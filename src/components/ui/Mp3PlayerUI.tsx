@@ -11,8 +11,11 @@ import {
   Pencil,
   Play,
   Plug,
+  RotateCcw,
+  Save,
   SkipBack,
   SkipForward,
+  Sparkles,
   Trash2,
   Upload,
   Usb,
@@ -24,8 +27,19 @@ import {
   useMusicPlayerStore,
   type MusicTrack,
 } from '../../store/useMusicPlayerStore';
+import {
+  HEADPHONE_STYLES,
+  MP3_CHARMS,
+  MP3_HOLDER_STYLES,
+  MP3_HOLDER_TEXTURES,
+  MP3_SHELL_COLORS,
+  MP3_SHELL_FINISHES,
+} from '../../data/mp3Customization';
+import { Mp3Customizer3D } from '../canvas/Mp3Customizer3D';
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
+
+type EditTab = 'shell' | 'holder' | 'charm' | 'headphones';
 
 /**
  * Dual-Mode Music Interface:
@@ -36,6 +50,10 @@ import { useLifeStore } from '../../store/useLifeStore';
 export const Mp3PlayerUI: React.FC = () => {
   const pocketOpen = useMusicPlayerStore((s) => s.pocketOpen);
   const pcStudioOpen = useMusicPlayerStore((s) => s.pcStudioOpen);
+  const mp3EditOpen = useMusicPlayerStore((s) => s.mp3EditOpen);
+  const draftCustomization = useMusicPlayerStore((s) => s.draftCustomization);
+  const mp3Customization = useMusicPlayerStore((s) => s.mp3Customization);
+  const editPulseSeq = useMusicPlayerStore((s) => s.editPulseSeq);
   const usbConnected = useMusicPlayerStore((s) => s.usbConnected);
   const transferringTrackId = useMusicPlayerStore((s) => s.transferringTrackId);
   const transferProgress = useMusicPlayerStore((s) => s.transferProgress);
@@ -51,6 +69,11 @@ export const Mp3PlayerUI: React.FC = () => {
 
   const setPocketOpen = useMusicPlayerStore((s) => s.setPocketOpen);
   const setPcStudioOpen = useMusicPlayerStore((s) => s.setPcStudioOpen);
+  const openMp3Editor = useMusicPlayerStore((s) => s.openMp3Editor);
+  const closeMp3Editor = useMusicPlayerStore((s) => s.closeMp3Editor);
+  const updateDraftCustomization = useMusicPlayerStore((s) => s.updateDraftCustomization);
+  const saveDefaultCustomization = useMusicPlayerStore((s) => s.saveDefaultCustomization);
+  const resetDraftToDefault = useMusicPlayerStore((s) => s.resetDraftToDefault);
   const connectUsb = useMusicPlayerStore((s) => s.connectUsb);
   const ejectUsb = useMusicPlayerStore((s) => s.ejectUsb);
   const unlockTrackWithStars = useMusicPlayerStore((s) => s.unlockTrackWithStars);
@@ -69,9 +92,11 @@ export const Mp3PlayerUI: React.FC = () => {
   const getUsedStorageMb = useMusicPlayerStore((s) => s.getUsedStorageMb);
 
   const stars = useGameStore((s) => s.roleplayCoins);
+  const skinTone = useGameStore((s) => s.character.skinTone);
   const creative = useLifeStore((s) => s.creative);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editTab, setEditTab] = useState<EditTab>('holder');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState('');
   const [draftArtist, setDraftArtist] = useState('');
@@ -86,7 +111,8 @@ export const Mp3PlayerUI: React.FC = () => {
         e.preventDefault();
         setPocketOpen(!useMusicPlayerStore.getState().pocketOpen);
       } else if (e.key === 'Escape') {
-        if (useMusicPlayerStore.getState().pcStudioOpen) setPcStudioOpen(false);
+        if (useMusicPlayerStore.getState().mp3EditOpen) closeMp3Editor();
+        else if (useMusicPlayerStore.getState().pcStudioOpen) setPcStudioOpen(false);
         else if (useMusicPlayerStore.getState().pocketOpen) setPocketOpen(false);
       }
     };
@@ -280,18 +306,388 @@ export const Mp3PlayerUI: React.FC = () => {
             })}
           </div>
 
-          {/* Plug into Computer Button */}
-          <button
-            type="button"
-            onClick={() => {
-              setPocketOpen(false);
-              setPcStudioOpen(true);
-            }}
-            className="w-full py-2 rounded-2xl bg-[#3c2f2f] hover:bg-[#2a2020] text-[#fffaf2] text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs cursor-pointer"
-          >
-            <Laptop className="w-3.5 h-3.5" />
-            <span>Plug into Computer (HearthSync PC)</span>
-          </button>
+          {/* Plug into Computer & Customize In-Hands Buttons */}
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              onClick={() => openMp3Editor()}
+              className="py-2 px-2 rounded-2xl bg-[#5c7c66] hover:bg-[#4a6753] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Edit MP3</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPocketOpen(false);
+                setPcStudioOpen(true);
+              }}
+              className="py-2 px-2 rounded-2xl bg-[#3c2f2f] hover:bg-[#2a2020] text-[#fffaf2] text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+            >
+              <Laptop className="w-3.5 h-3.5" />
+              <span>Sync PC</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 1.5 REAL-TIME IN-HANDS MP3 ACCESSORY & HEADPHONE CUSTOMIZER STUDIO */}
+      {mp3EditOpen && (
+        <div
+          data-hud="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 backdrop-blur-xs p-4"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) closeMp3Editor();
+          }}
+        >
+          <div className="bg-[#fffaf2] border-2 border-[#d8c4aa] rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+            {/* Header */}
+            <div className="flex items-center justify-between px-5 py-3.5 bg-[#f8efe2] border-b border-[#e5d5c0]">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-2xl bg-[#5c7c66] text-white flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="font-display font-bold text-lg text-[#3c2f2f]">
+                    HearthPod In-Hands Customizer — Live 3D Studio
+                  </h2>
+                  <p className="text-xs font-semibold text-[#7a6352]">
+                    Drag to inspect in your hands · Every charm, holder texture & headphone updates live!
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={closeMp3Editor}
+                className="p-2 rounded-xl hover:bg-[#e8d8c3] text-[#5c4838] cursor-pointer"
+                title="Close (Esc)"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Body: Left = Live 3D Hands & MP3 + Headphones, Right = Real-Time Controls */}
+            <div className="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0 overflow-hidden">
+              <div className="md:col-span-6 p-4 flex flex-col gap-2 bg-[#f5ecde] border-b md:border-b-0 md:border-r border-[#e5d5c0]">
+                <div className="flex-1 min-h-[290px]">
+                  <Mp3Customizer3D
+                    config={draftCustomization}
+                    skinTone={skinTone}
+                    editPulseSeq={editPulseSeq}
+                    screenAccent={currentTrack?.accentColor ?? '#5c7c66'}
+                  />
+                </div>
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#6d594a] px-1">
+                  <span>
+                    Holder: {MP3_HOLDER_STYLES.find((h) => h.id === draftCustomization.holderStyle)?.name} (
+                    {MP3_HOLDER_TEXTURES.find((t) => t.id === draftCustomization.holderTexture)?.name})
+                  </span>
+                  <span>
+                    {HEADPHONE_STYLES.find((h) => h.id === draftCustomization.headphoneStyle)?.icon}{' '}
+                    {HEADPHONE_STYLES.find((h) => h.id === draftCustomization.headphoneStyle)?.name}
+                  </span>
+                </div>
+              </div>
+
+              <div className="md:col-span-6 p-4 overflow-y-auto flex flex-col gap-4">
+                {/* Category Tabs */}
+                <div className="grid grid-cols-4 gap-1.5">
+                  {(
+                    [
+                      ['holder', '🎗️ Holders'],
+                      ['charm', '⭐ Charms'],
+                      ['headphones', '🎧 Audio'],
+                      ['shell', '🎨 Shell'],
+                    ] as [EditTab, string][]
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => setEditTab(id)}
+                      className={`py-2 rounded-xl text-xs font-bold cursor-pointer transition ${
+                        editTab === id
+                          ? 'bg-[#5c7c66] text-white shadow-xs'
+                          : 'bg-[#f4ebde] text-[#5c4838] hover:bg-[#e8d8c3]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* TAB: HOLDERS & TEXTURES */}
+                {editTab === 'holder' && (
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        Carry & Holder Technique
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {MP3_HOLDER_STYLES.map((h) => {
+                          const active = draftCustomization.holderStyle === h.id;
+                          return (
+                            <button
+                              key={h.id}
+                              type="button"
+                              onClick={() => updateDraftCustomization({ holderStyle: h.id })}
+                              className={`p-2.5 rounded-2xl border text-left cursor-pointer transition ${
+                                active
+                                  ? 'bg-emerald-50 border-[#5c7c66] ring-1 ring-[#5c7c66]'
+                                  : 'bg-white border-[#e9dcc9] hover:border-[#c8b295]'
+                              }`}
+                            >
+                              <div className="font-bold text-xs text-[#3c2f2f]">
+                                {h.icon} {h.name}
+                              </div>
+                              <div className="text-[10px] text-[#7a6352] mt-0.5">{h.perk}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        Holder Material Texture
+                      </div>
+                      <div className="grid grid-cols-3 gap-2">
+                        {MP3_HOLDER_TEXTURES.map((tex) => {
+                          const active = draftCustomization.holderTexture === tex.id;
+                          return (
+                            <button
+                              key={tex.id}
+                              type="button"
+                              onClick={() => updateDraftCustomization({ holderTexture: tex.id })}
+                              className={`p-2 rounded-xl border text-left cursor-pointer transition ${
+                                active
+                                  ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-400'
+                                  : 'bg-white border-[#e9dcc9] hover:border-[#c8b295]'
+                              }`}
+                            >
+                              <div className="font-bold text-[11px] text-[#3c2f2f]">{tex.name}</div>
+                              <div className="text-[9.5px] text-[#7a6352]">{tex.bumpHint}</div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        Holder Color
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {MP3_SHELL_COLORS.map((c) => (
+                          <button
+                            key={`hc-${c.hex}`}
+                            type="button"
+                            title={c.name}
+                            onClick={() => updateDraftCustomization({ holderColor: c.hex })}
+                            className={`w-7 h-7 rounded-full border-2 cursor-pointer transition ${
+                              draftCustomization.holderColor === c.hex
+                                ? 'border-[#3c2f2f] scale-115 shadow-md'
+                                : 'border-white shadow-xs'
+                            }`}
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB: CHARMS */}
+                {editTab === 'charm' && (
+                  <div className="space-y-3">
+                    <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352]">
+                      Dangling MP3 Charms (Sways Live in 3D!)
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      {MP3_CHARMS.map((ch) => {
+                        const active = draftCustomization.charm === ch.id;
+                        return (
+                          <button
+                            key={ch.id}
+                            type="button"
+                            onClick={() => updateDraftCustomization({ charm: ch.id })}
+                            className={`p-3 rounded-2xl border flex items-center gap-2.5 cursor-pointer transition ${
+                              active
+                                ? 'bg-amber-50 border-amber-500 ring-1 ring-amber-400'
+                                : 'bg-white border-[#e9dcc9] hover:border-[#c8b295]'
+                            }`}
+                          >
+                            <span className="text-xl">{ch.icon}</span>
+                            <div className="text-left">
+                              <div className="font-bold text-xs text-[#3c2f2f]">{ch.name}</div>
+                              <div className="text-[10px] text-[#7a6352]">
+                                {ch.id === 'none' ? 'Clean corner eyelet' : 'Animated dangling charm'}
+                              </div>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB: HEADPHONES */}
+                {editTab === 'headphones' && (
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        Headphone Style (Over-Ear, On-Ear, Wired & Bluetooth In-Ear)
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {HEADPHONE_STYLES.map((hp) => {
+                          const active = draftCustomization.headphoneStyle === hp.id;
+                          return (
+                            <button
+                              key={hp.id}
+                              type="button"
+                              onClick={() => updateDraftCustomization({ headphoneStyle: hp.id })}
+                              className={`p-2.5 rounded-2xl border text-left cursor-pointer transition ${
+                                active
+                                  ? 'bg-sky-50 border-sky-500 ring-1 ring-sky-400'
+                                  : 'bg-white border-[#e9dcc9] hover:border-[#c8b295]'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="font-bold text-xs text-[#3c2f2f]">
+                                  {hp.icon} {hp.name}
+                                </span>
+                                <span
+                                  className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded-full ${
+                                    hp.wireless ? 'bg-sky-100 text-sky-800' : 'bg-slate-200 text-slate-700'
+                                  }`}
+                                >
+                                  {hp.wireless ? 'Bluetooth' : 'Wired'}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-[#6d594a] mt-0.5 leading-snug">
+                                {hp.description}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        Headphone Accent Color
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {MP3_SHELL_COLORS.map((c) => (
+                          <button
+                            key={`hpc-${c.hex}`}
+                            type="button"
+                            title={c.name}
+                            onClick={() => updateDraftCustomization({ headphoneColor: c.hex })}
+                            className={`w-7 h-7 rounded-full border-2 cursor-pointer transition ${
+                              draftCustomization.headphoneColor === c.hex
+                                ? 'border-[#3c2f2f] scale-115 shadow-md'
+                                : 'border-white shadow-xs'
+                            }`}
+                            style={{ backgroundColor: c.hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* TAB: SHELL COLOR & FINISH */}
+                {editTab === 'shell' && (
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        MP3 Body Color
+                      </div>
+                      <div className="grid grid-cols-4 gap-2">
+                        {MP3_SHELL_COLORS.map((c) => {
+                          const active = draftCustomization.shellColor === c.hex;
+                          return (
+                            <button
+                              key={c.hex}
+                              type="button"
+                              onClick={() => updateDraftCustomization({ shellColor: c.hex })}
+                              className={`p-2 rounded-xl border flex flex-col items-center gap-1 cursor-pointer ${
+                                active ? 'border-[#3c2f2f] bg-[#f8efe2]' : 'border-[#e9dcc9] bg-white'
+                              }`}
+                            >
+                              <span
+                                className="w-6 h-6 rounded-full border border-black/15"
+                                style={{ backgroundColor: c.hex }}
+                              />
+                              <span className="text-[10px] font-bold text-[#3c2f2f]">{c.name}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#7a6352] mb-2">
+                        Body Surface Finish
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        {MP3_SHELL_FINISHES.map((fin) => {
+                          const active = draftCustomization.shellFinish === fin.id;
+                          return (
+                            <button
+                              key={fin.id}
+                              type="button"
+                              onClick={() => updateDraftCustomization({ shellFinish: fin.id })}
+                              className={`p-2.5 rounded-xl border font-bold text-xs cursor-pointer ${
+                                active
+                                  ? 'bg-emerald-50 border-[#5c7c66] text-[#3c2f2f]'
+                                  : 'bg-white border-[#e9dcc9] text-[#5c4838]'
+                              }`}
+                            >
+                              {fin.label}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Footer: Save as Default Build */}
+            <div className="px-5 py-3 bg-[#f8efe2] border-t border-[#e5d5c0] flex items-center justify-between gap-3 flex-wrap">
+              <div className="text-xs font-semibold text-[#6d594a]">
+                Saved default build:{' '}
+                <strong className="text-[#3c2f2f]">
+                  {MP3_HOLDER_STYLES.find((h) => h.id === mp3Customization.holderStyle)?.name}
+                </strong>{' '}
+                ·{' '}
+                <strong className="text-[#3c2f2f]">
+                  {HEADPHONE_STYLES.find((h) => h.id === mp3Customization.headphoneStyle)?.name}
+                </strong>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={resetDraftToDefault}
+                  className="px-3 py-2 rounded-xl bg-white border border-[#d8c4aa] hover:bg-[#efe3d2] text-xs font-bold text-[#5c4838] flex items-center gap-1 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" /> Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    saveDefaultCustomization();
+                    closeMp3Editor();
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[#5c7c66] hover:bg-[#4a6753] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" /> Save as Default Build
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
