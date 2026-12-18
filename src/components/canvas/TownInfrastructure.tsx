@@ -168,21 +168,37 @@ export const AnimatedTrafficLight: React.FC<{
 };
 
 /**
- * Painted white zebra crosswalk stripes across a 24'-wide street.
+ * Painted white zebra crosswalk stripes across a 24'-wide street (1 GPU InstancedMesh draw call!).
  */
+const CROSSWALK_OFFSETS = [-8.5, -5.1, -1.7, 1.7, 5.1, 8.5];
+
 export const CrosswalkStripes: React.FC<{
   position: [number, number, number];
   rotationY?: number;
-}> = ({ position, rotationY = 0 }) => (
-  <group position={position} rotation={[0, rotationY, 0]} userData={{ noGlow: true }}>
-    {[-8.5, -5.1, -1.7, 1.7, 5.1, 8.5].map((offset, idx) => (
-      <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, offset]}>
+}> = ({ position, rotationY = 0 }) => {
+  const instRef = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    if (!instRef.current) return;
+    const dummy = new THREE.Object3D();
+    CROSSWALK_OFFSETS.forEach((offset, idx) => {
+      dummy.position.set(0, 0, offset);
+      dummy.rotation.set(-Math.PI / 2, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      instRef.current!.setMatrixAt(idx, dummy.matrix);
+    });
+    instRef.current.instanceMatrix.needsUpdate = true;
+  }, []);
+
+  return (
+    <group position={position} rotation={[0, rotationY, 0]} userData={{ noGlow: true }}>
+      <instancedMesh ref={instRef} args={[undefined, undefined, CROSSWALK_OFFSETS.length]} raycast={() => null}>
         <planeGeometry args={[5.5, 1.8]} />
         <meshStandardMaterial color="#f8fafc" roughness={0.85} />
-      </mesh>
-    ))}
-  </group>
-);
+      </instancedMesh>
+    </group>
+  );
+};
 
 /**
  * Proper centered Front Walkway, East Service Walkway (to Supply Pallet & Driveway),
@@ -205,6 +221,20 @@ export const LotWalkwaysAndFence: React.FC = () => {
     return pts;
   }, []);
 
+  const jointsInstRef = useRef<THREE.InstancedMesh>(null);
+  useEffect(() => {
+    if (!jointsInstRef.current) return;
+    const dummy = new THREE.Object3D();
+    [13, 16.5, 20, 23.5, 27].forEach((z, idx) => {
+      dummy.position.set(0, -0.34, z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      jointsInstRef.current!.setMatrixAt(idx, dummy.matrix);
+    });
+    jointsInstRef.current.instanceMatrix.needsUpdate = true;
+  }, []);
+
   return (
     <group userData={{ noGlow: true }}>
       {/* Centered 5'-Wide Front Cobblestone & Paver Walkway (porch z=10 to front sidewalk z=32) */}
@@ -218,13 +248,11 @@ export const LotWalkwaysAndFence: React.FC = () => {
           roughness={0.88}
         />
       </mesh>
-      {/* Subtle stone expansion joints along the front walkway */}
-      {[13, 16.5, 20, 23.5, 27].map((z) => (
-        <mesh key={`wj-${z}`} position={[0, -0.34, z]}>
-          <boxGeometry args={[5.25, 0.02, 0.12]} />
-          <meshStandardMaterial color={COZY_PALETTE.limestoneTrim} roughness={0.95} />
-        </mesh>
-      ))}
+      {/* Subtle stone expansion joints along the front walkway (1 GPU InstancedMesh draw call!) */}
+      <instancedMesh ref={jointsInstRef} args={[undefined, undefined, 5]} raycast={() => null}>
+        <boxGeometry args={[5.25, 0.02, 0.12]} />
+        <meshStandardMaterial color={COZY_PALETTE.limestoneTrim} roughness={0.95} />
+      </instancedMesh>
 
       {/* Reusable Cozy Design Kit accents framing the centered walkway */}
       <CozyStonePlanter position={[-4.2, -0.45, 28.0]} bloomColor={COZY_PALETTE.bloomCoral} />

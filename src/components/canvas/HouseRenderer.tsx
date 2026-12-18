@@ -48,6 +48,49 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
     return shape;
   }, [halfW, peakH]);
 
+  const slopeLen = Math.hypot(halfW, peakH);
+  const slopeAngle = Math.atan2(peakH, halfW);
+  const rafterCount = Math.max(4, Math.floor(roof.depthFt / 2));
+  const isAFrame = roof.style === 'aframe';
+  const collarY = peakH * 0.62;
+  const collarSpan = Math.max(1, roof.widthFt * (1 - 0.62) - 0.4);
+
+  const raftersInstRef = useRef<THREE.InstancedMesh>(null);
+  const tiesInstRef = useRef<THREE.InstancedMesh>(null);
+
+  useEffect(() => {
+    if (roof.style === 'flat') return;
+    const dummy = new THREE.Object3D();
+    if (raftersInstRef.current) {
+      let slot = 0;
+      for (let i = 0; i < rafterCount; i++) {
+        const z = -roof.depthFt / 2 + 0.8 + (i * (roof.depthFt - 1.6)) / Math.max(1, rafterCount - 1);
+        dummy.position.set(-halfW / 2, peakH / 2, z);
+        dummy.rotation.set(0, 0, slopeAngle);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        raftersInstRef.current.setMatrixAt(slot++, dummy.matrix);
+
+        dummy.position.set(halfW / 2, peakH / 2, z);
+        dummy.rotation.set(0, 0, -slopeAngle);
+        dummy.updateMatrix();
+        raftersInstRef.current.setMatrixAt(slot++, dummy.matrix);
+      }
+      raftersInstRef.current.instanceMatrix.needsUpdate = true;
+    }
+    if (tiesInstRef.current) {
+      for (let i = 0; i < rafterCount; i++) {
+        const z = -roof.depthFt / 2 + 0.8 + (i * (roof.depthFt - 1.6)) / Math.max(1, rafterCount - 1);
+        dummy.position.set(0, isAFrame ? collarY : 0.18, z);
+        dummy.rotation.set(0, 0, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        tiesInstRef.current.setMatrixAt(i, dummy.matrix);
+      }
+      tiesInstRef.current.instanceMatrix.needsUpdate = true;
+    }
+  }, [roof.style, rafterCount, roof.depthFt, halfW, peakH, slopeAngle, isAFrame, collarY]);
+
   if (roof.style === 'flat') {
     const joistCount = Math.floor(roof.widthFt / 2);
     return (
@@ -96,15 +139,7 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
     );
   }
 
-  // Gable Roof with real triangular rafters + optional shingles
-  const slopeLen = Math.hypot(halfW, peakH);
-  const slopeAngle = Math.atan2(peakH, halfW);
-  const rafterCount = Math.max(4, Math.floor(roof.depthFt / 2));
-  const isAFrame = roof.style === 'aframe';
-  // Collar tie at ~62% of the rise; its span shrinks with the slope
-  const collarY = peakH * 0.62;
-  const collarSpan = Math.max(1, roof.widthFt * (1 - 0.62) - 0.4);
-
+  // Gable Roof with GPU-instanced triangular rafters & tie beams (2 draw calls instead of ~42!)
   return (
     <group position={[roof.center[0], roof.elevationFt, roof.center[1]]}>
       {/* Ridge Beam */}
@@ -123,58 +158,43 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
         <meshStandardMaterial color="#c4945a" roughness={0.8} />
       </mesh>
 
-      {/* Paired 24" O.C. Triangular Roof Rafters & Collar Ties */}
-      {Array.from({ length: rafterCount }).map((_, i) => {
-        const z = -roof.depthFt / 2 + 0.8 + (i * (roof.depthFt - 1.6)) / Math.max(1, rafterCount - 1);
-        return (
-          <group key={`rafter-pair-${i}`} position={[0, 0, z]}>
-            {/* Left Rafter */}
-            <mesh
-              position={[-halfW / 2, peakH / 2, 0]}
-              rotation={[0, 0, slopeAngle]}
-              castShadow
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                setHoveredPart({
-                  specId: 'roof_rafter',
-                  detailNote: 'Sloped 2×8 roof rafter carrying shingle & snow weight to outer walls',
-                });
-              }}
-            >
-              <boxGeometry args={[slopeLen + 0.8, 0.55, 0.15]} />
-              <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#e6c496" roughness={0.82} />
-            </mesh>
-            {/* Right Rafter */}
-            <mesh
-              position={[halfW / 2, peakH / 2, 0]}
-              rotation={[0, 0, -slopeAngle]}
-              castShadow
-              onPointerOver={(e) => {
-                e.stopPropagation();
-                setHoveredPart({
-                  specId: 'roof_rafter',
-                  detailNote: 'Sloped 2×8 roof rafter forming a rigid structural triangle',
-                });
-              }}
-            >
-              <boxGeometry args={[slopeLen + 0.8, 0.55, 0.15]} />
-              <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#e6c496" roughness={0.82} />
-            </mesh>
-            {/* Ceiling Joist / Tie Beam — A-Frames use a raised collar tie so the great room stays open */}
-            {isAFrame ? (
-              <mesh position={[0, collarY, 0]} castShadow>
-                <boxGeometry args={[collarSpan, 0.42, 0.2]} />
-                <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#c4945a" roughness={0.82} />
-              </mesh>
-            ) : (
-              <mesh position={[0, 0.18, 0]}>
-                <boxGeometry args={[roof.widthFt - 1.5, 0.32, 0.14]} />
-                <meshStandardMaterial color="#d4ab73" roughness={0.85} />
-              </mesh>
-            )}
-          </group>
-        );
-      })}
+      {/* GPU-Instanced Paired 24" O.C. Sloped Roof Rafters (1 draw call!) */}
+      <instancedMesh
+        key={`rafters-${rafterCount}-${slopeLen.toFixed(2)}`}
+        ref={raftersInstRef}
+        args={[undefined, undefined, rafterCount * 2]}
+        castShadow={!showShingles}
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredPart({
+            specId: 'roof_rafter',
+            detailNote: 'Sloped 2×8 roof rafter carrying shingle & snow weight to outer walls',
+          });
+        }}
+      >
+        <boxGeometry args={[slopeLen + 0.8, 0.55, 0.15]} />
+        <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#e6c496" roughness={0.82} />
+      </instancedMesh>
+
+      {/* GPU-Instanced Ceiling Joists / A-Frame Collar Ties (1 draw call!) */}
+      <instancedMesh
+        key={`ties-${rafterCount}-${isAFrame ? 'af' : 'gb'}`}
+        ref={tiesInstRef}
+        args={[undefined, undefined, rafterCount]}
+        castShadow={isAFrame && !showShingles}
+      >
+        {isAFrame ? (
+          <boxGeometry args={[collarSpan, 0.42, 0.2]} />
+        ) : (
+          <boxGeometry args={[roof.widthFt - 1.5, 0.32, 0.14]} />
+        )}
+        <meshStandardMaterial
+          map={isAFrame ? activeRafterTex : undefined}
+          normalMap={isAFrame ? pbrLumber?.normalMap : undefined}
+          color={isAFrame ? '#c4945a' : '#d4ab73'}
+          roughness={0.84}
+        />
+      </instancedMesh>
 
       {/* A-Frame Glass Gable Ends with Exposed Timber Mullions */}
       {isAFrame &&
