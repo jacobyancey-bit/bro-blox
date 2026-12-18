@@ -5,7 +5,12 @@ import { CharacterAppearance } from '../../types/character';
 import { BuilderTool } from '../../types/architecture';
 import type { Pose } from '../../data/interactions';
 import { useAvatarTextures } from '../../engine/avatarTextures';
-import { COZY_AVATAR_FACE, COZY_AVATAR_HEAD } from '../../engine/avatarFaceLayout';
+import {
+  COZY_AVATAR_FACE,
+  COZY_AVATAR_HEAD,
+  COZY_HAIR_CROWN,
+  COZY_HAIRSTYLE_BANGS,
+} from '../../engine/avatarFaceLayout';
 import { getCompositedFaceTexture } from '../../engine/faceCompositor';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
@@ -717,7 +722,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
           {/* Seamless Curved 2D Layered Face Patch (+Z, zero floating 3D eyes/blush/freckles) */}
           {faceTexture && (
-            <mesh scale={[1.06, 0.98, 1.0]}>
+            <mesh scale={[1.06, COZY_AVATAR_HEAD.scaleY, 1.0]}>
               <sphereGeometry
                 args={[
                   COZY_AVATAR_HEAD.facePatchRadius,
@@ -725,8 +730,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                   16,
                   Math.PI / 2 - 0.58,
                   1.16,
-                  Math.PI * 0.25,
-                  Math.PI * 0.5,
+                  COZY_AVATAR_HEAD.facePatchThetaStart,
+                  COZY_AVATAR_HEAD.facePatchThetaLength,
                 ]}
               />
               <meshStandardMaterial
@@ -741,25 +746,43 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </mesh>
           )}
 
-          {/* Sculpted Smooth Hair Cap (Dome + Soft Front Bangs + Rounded Back Volume) */}
-          <mesh position={[0, 0.08, -0.03]} scale={[1.1, 1.02, 1.06]} castShadow>
-            <sphereGeometry args={[0.56, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.54]} />
+          {/* Sculpted Smooth Hair Crown (sits strictly above the forehead so brows & eyes are 100% clear) */}
+          <mesh
+            position={COZY_HAIR_CROWN.position}
+            scale={COZY_HAIR_CROWN.scale}
+            castShadow
+          >
+            <sphereGeometry
+              args={[
+                COZY_HAIR_CROWN.radius,
+                22,
+                16,
+                0,
+                Math.PI * 2,
+                0,
+                COZY_HAIR_CROWN.thetaLength,
+              ]}
+            />
             <meshStandardMaterial color={hairColor} roughness={0.78} />
           </mesh>
-          {/* Rounded back hair shell (-Z) */}
+          {/* Rounded back hair shell (strictly -Z, phiStart=PI..2*PI) */}
           <mesh position={[0, 0.02, -0.14]} scale={[1.08, 1.0, 0.94]} castShadow>
             <sphereGeometry args={[0.54, 18, 14, Math.PI, Math.PI, Math.PI * 0.18, Math.PI * 0.72]} />
             <meshStandardMaterial color={hairColor} roughness={0.78} />
           </mesh>
-          {/* Soft swept forehead bangs */}
-          <mesh position={[-0.22, 0.36, 0.43]} rotation={[0.25, -0.18, -0.25]} scale={[1.15, 0.55, 0.55]}>
-            <sphereGeometry args={[0.24, 12, 10]} />
-            <meshStandardMaterial color={hairColor} roughness={0.78} />
-          </mesh>
-          <mesh position={[0.2, 0.37, 0.43]} rotation={[0.25, 0.18, 0.22]} scale={[1.15, 0.55, 0.55]}>
-            <sphereGeometry args={[0.24, 12, 10]} />
-            <meshStandardMaterial color={hairColor} roughness={0.78} />
-          </mesh>
+          {/* Per-Hairstyle Unique Front Bangs / Fringe Silhouette (verified above browTopY) */}
+          {(COZY_HAIRSTYLE_BANGS[hairStyle] ?? COZY_HAIRSTYLE_BANGS.ponytail).map((bang, idx) => (
+            <mesh
+              key={`bang-${hairStyle}-${idx}`}
+              position={bang.position}
+              rotation={bang.rotation}
+              scale={bang.scale}
+              castShadow
+            >
+              <sphereGeometry args={[bang.radius, 12, 10]} />
+              <meshStandardMaterial color={hairColor} roughness={0.78} />
+            </mesh>
+          ))}
 
           {/* Hairstyle-Specific Smooth Sculpted Volumes */}
           {hairStyle === 'ponytail' && (

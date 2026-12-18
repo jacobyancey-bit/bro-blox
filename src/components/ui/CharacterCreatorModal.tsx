@@ -115,6 +115,12 @@ export const CharacterCreatorModal: React.FC = () => {
     }
   }
 
+  const isPackCharacter = Boolean(
+    previewAppearance.animatedModelId &&
+      previewAppearance.animatedModelId !== 'custom' &&
+      !isModularRigModelId(previewAppearance.animatedModelId)
+  );
+
   const selectWardrobeItem = (category: WardrobeCategory, value: string) => {
     const owned = isOwned(category, value);
     if (owned) {
@@ -430,105 +436,124 @@ export const CharacterCreatorModal: React.FC = () => {
                     </div>
                   </div>
 
-                  <div>
-                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
-                      Eye Color &amp; Details
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {EYE_COLORS.map((ec) => (
-                        <button
-                          key={ec.hex}
-                          title={ec.name}
-                          onClick={() => updateCharacter({ animatedModelId: 'custom', eyeColor: ec.hex })}
-                          className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
-                            (character.eyeColor ?? '#3b2c22') === ec.hex
-                              ? 'border-[#3c2f2f] scale-115 shadow-md'
-                              : 'border-white hover:scale-110'
-                          }`}
-                          style={{ backgroundColor: ec.hex }}
-                        />
-                      ))}
-                      <button
-                        onClick={() =>
-                          updateCharacter({ animatedModelId: 'custom', hasBlush: !(character.hasBlush ?? true) })
-                        }
-                        className={`ml-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
-                          character.hasBlush ?? true
-                            ? 'bg-rose-100 text-rose-800 border border-rose-300'
-                            : 'bg-[#f2e8da] text-[#6e5645]'
-                        }`}
-                      >
-                        😊 Rosy Blush
-                      </button>
-                      <button
-                        onClick={() =>
-                          updateCharacter({ animatedModelId: 'custom', hasFreckles: !character.hasFreckles })
-                        }
-                        className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
-                          character.hasFreckles
-                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                            : 'bg-[#f2e8da] text-[#6e5645]'
-                        }`}
-                      >
-                        ✨ Freckles
-                      </button>
-                    </div>
-                  </div>
+                  <div className="space-y-3">
+                    {isPackCharacter && (
+                      <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 text-xs font-bold">
+                        Pick a Cozy Stylized outfit to customize your face.
+                      </div>
+                    )}
 
-                  {/* 2D Layered Face Expressions (Eyes, Brows, Mouth — live on Cozy Stylized avatar) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3">
-                    <div>
-                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Eye Style</div>
-                      <div className="flex flex-wrap gap-1">
-                        {EYE_STYLES.map((es) => (
+                    <div
+                      aria-disabled={isPackCharacter}
+                      className={isPackCharacter ? 'opacity-45 pointer-events-none select-none space-y-3' : 'space-y-3'}
+                    >
+                      <div>
+                        <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                          Eye Color &amp; Details
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          {EYE_COLORS.map((ec) => (
+                            <button
+                              key={ec.hex}
+                              disabled={isPackCharacter}
+                              title={ec.name}
+                              onClick={() => updateCharacter({ animatedModelId: 'custom', eyeColor: ec.hex })}
+                              className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                                (character.eyeColor ?? '#3b2c22') === ec.hex
+                                  ? 'border-[#3c2f2f] scale-115 shadow-md'
+                                  : 'border-white hover:scale-110'
+                              }`}
+                              style={{ backgroundColor: ec.hex }}
+                            />
+                          ))}
                           <button
-                            key={es.id}
-                            onClick={() => updateCharacter({ animatedModelId: 'custom', eyeStyle: es.id })}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                              (character.eyeStyle ?? 'cozy_round') === es.id
-                                ? 'bg-[#8a5a83] text-white'
-                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                            disabled={isPackCharacter}
+                            onClick={() =>
+                              updateCharacter({ animatedModelId: 'custom', hasBlush: !(character.hasBlush ?? true) })
+                            }
+                            className={`ml-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
+                              character.hasBlush ?? true
+                                ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                                : 'bg-[#f2e8da] text-[#6e5645]'
                             }`}
                           >
-                            {es.label}
+                            😊 Rosy Blush
                           </button>
-                        ))}
+                          <button
+                            disabled={isPackCharacter}
+                            onClick={() =>
+                              updateCharacter({ animatedModelId: 'custom', hasFreckles: !character.hasFreckles })
+                            }
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
+                              character.hasFreckles
+                                ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                                : 'bg-[#f2e8da] text-[#6e5645]'
+                            }`}
+                          >
+                            ✨ Freckles
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Eyebrows</div>
-                      <div className="flex flex-wrap gap-1">
-                        {BROW_STYLES.map((bs) => (
-                          <button
-                            key={bs.id}
-                            onClick={() => updateCharacter({ animatedModelId: 'custom', browStyle: bs.id })}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                              (character.browStyle ?? 'soft_arc') === bs.id
-                                ? 'bg-[#8a5a83] text-white'
-                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
-                            }`}
-                          >
-                            {bs.label}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Expression</div>
-                      <div className="flex flex-wrap gap-1">
-                        {MOUTH_STYLES.map((ms) => (
-                          <button
-                            key={ms.id}
-                            onClick={() => updateCharacter({ animatedModelId: 'custom', mouthStyle: ms.id })}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                              (character.mouthStyle ?? 'warm_smile') === ms.id
-                                ? 'bg-[#8a5a83] text-white'
-                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
-                            }`}
-                          >
-                            {ms.label}
-                          </button>
-                        ))}
+
+                      {/* 2D Layered Face Expressions (Eyes, Brows, Mouth — live on Cozy Stylized avatar) */}
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3">
+                        <div>
+                          <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Eye Style</div>
+                          <div className="flex flex-wrap gap-1">
+                            {EYE_STYLES.map((es) => (
+                              <button
+                                key={es.id}
+                                disabled={isPackCharacter}
+                                onClick={() => updateCharacter({ animatedModelId: 'custom', eyeStyle: es.id })}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                                  (character.eyeStyle ?? 'cozy_round') === es.id
+                                    ? 'bg-[#8a5a83] text-white'
+                                    : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                                }`}
+                              >
+                                {es.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Eyebrows</div>
+                          <div className="flex flex-wrap gap-1">
+                            {BROW_STYLES.map((bs) => (
+                              <button
+                                key={bs.id}
+                                disabled={isPackCharacter}
+                                onClick={() => updateCharacter({ animatedModelId: 'custom', browStyle: bs.id })}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                                  (character.browStyle ?? 'soft_arc') === bs.id
+                                    ? 'bg-[#8a5a83] text-white'
+                                    : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                                }`}
+                              >
+                                {bs.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Expression</div>
+                          <div className="flex flex-wrap gap-1">
+                            {MOUTH_STYLES.map((ms) => (
+                              <button
+                                key={ms.id}
+                                disabled={isPackCharacter}
+                                onClick={() => updateCharacter({ animatedModelId: 'custom', mouthStyle: ms.id })}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                                  (character.mouthStyle ?? 'warm_smile') === ms.id
+                                    ? 'bg-[#8a5a83] text-white'
+                                    : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                                }`}
+                              >
+                                {ms.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
                       </div>
                     </div>
                   </div>
