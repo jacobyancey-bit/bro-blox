@@ -162,7 +162,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/buildings',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimatemodularbuildings.html',
+    sourceUrl: 'https://quaternius.com/packs/buildings.html',
     usedInStep: 1,
   },
   {
@@ -172,7 +172,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/cars',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimatestylizedcars.html',
+    sourceUrl: 'https://quaternius.com/packs/cars.html',
     usedInStep: 1,
   },
   {
@@ -182,7 +182,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/characters',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimateanimatedcharacterpack.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimatedanimatedcharacter.html',
     usedInStep: 1,
   },
   {
@@ -192,7 +192,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/crops',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/crops.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimatecrops.html',
     usedInStep: 1,
   },
   {
@@ -232,7 +232,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/food',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimatefoodpack.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimatefood.html',
     usedInStep: 1,
   },
   {
@@ -242,7 +242,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/furniture2',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/furniture.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimatefurniture.html',
     usedInStep: 1,
   },
   {
@@ -262,7 +262,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/interior',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimateinterior.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimatehomeinterior.html',
     usedInStep: 1,
   },
   {
@@ -312,7 +312,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/platformer',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimateplatformerpack.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimateplatformer.html',
     usedInStep: 1,
   },
   {
@@ -342,7 +342,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/street',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/streetpack.html',
+    sourceUrl: 'https://quaternius.com/packs/modularstreets.html',
     usedInStep: 1,
   },
   {
@@ -352,7 +352,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/sushi',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimatefoodpack.html',
+    sourceUrl: 'https://quaternius.com/packs/sushirestaurantkit.html',
     usedInStep: 1,
   },
   {
@@ -362,7 +362,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/town-buildings',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimatemodularbuildings.html',
+    sourceUrl: 'https://quaternius.com/packs/ultimatetexturedbuildings.html',
     usedInStep: 1,
   },
   {
@@ -372,7 +372,7 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     path: 'packs/transport',
     author: 'Quaternius',
     licence: 'CC0-1.0',
-    sourceUrl: 'https://quaternius.com/packs/ultimatestylizedcars.html',
+    sourceUrl: 'https://quaternius.com/packs/publictransport.html',
     usedInStep: 1,
   },
 
