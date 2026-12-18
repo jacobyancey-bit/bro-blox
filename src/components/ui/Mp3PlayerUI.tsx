@@ -25,8 +25,15 @@ import {
 import {
   MP3_CAPACITY_MB,
   useMusicPlayerStore,
+  type CozyCastEqPreset,
   type MusicTrack,
 } from '../../store/useMusicPlayerStore';
+import {
+  CREEK_FM_STATIONS,
+  MUSIC_ERA_ORDER,
+  MUSIC_ERAS,
+  PHONE_MUSIC_APPS,
+} from '../../data/musicPathway';
 import {
   HEADPHONE_STYLES,
   MP3_CHARMS,
@@ -66,6 +73,15 @@ export const Mp3PlayerUI: React.FC = () => {
   const volume = useMusicPlayerStore((s) => s.volume);
   const spatialMode = useMusicPlayerStore((s) => s.spatialMode);
   const leaveCarStereoOn = useMusicPlayerStore((s) => s.leaveCarStereoOn);
+  const unlockedEras = useMusicPlayerStore((s) => s.unlockedEras);
+  const activeDeviceEra = useMusicPlayerStore((s) => s.activeDeviceEra);
+  const activePhoneApp = useMusicPlayerStore((s) => s.activePhoneApp);
+  const eqPreset = useMusicPlayerStore((s) => s.eqPreset);
+
+  const setActiveDeviceEra = useMusicPlayerStore((s) => s.setActiveDeviceEra);
+  const unlockEraWithStars = useMusicPlayerStore((s) => s.unlockEraWithStars);
+  const setActivePhoneApp = useMusicPlayerStore((s) => s.setActivePhoneApp);
+  const setEqPreset = useMusicPlayerStore((s) => s.setEqPreset);
 
   const setPocketOpen = useMusicPlayerStore((s) => s.setPocketOpen);
   const setPcStudioOpen = useMusicPlayerStore((s) => s.setPcStudioOpen);
@@ -129,11 +145,22 @@ export const Mp3PlayerUI: React.FC = () => {
     };
   }, [setPocketOpen, setPcStudioOpen]);
 
+  const activeEraDef = MUSIC_ERAS[activeDeviceEra];
+  const isSmartphone = activeDeviceEra === 'smartphone';
+
+  // Playable track list adapts to the active era (Vinyl/Walkman/CD/StreamLeaf = all unlocked; MP3 = USB-synced)
   const syncedTracks = syncedTrackIds
     .map((id) => library.find((t) => t.id === id))
     .filter((t): t is MusicTrack => !!t);
+  const playableTracks =
+    activeDeviceEra === 'mp3_player' || (isSmartphone && activePhoneApp === 'hearthpod_app')
+      ? syncedTracks
+      : library.filter((t) => creative || t.unlocked);
   const currentTrack =
-    syncedTracks.find((t) => t.id === currentTrackId) ?? syncedTracks[0] ?? null;
+    playableTracks.find((t) => t.id === currentTrackId) ??
+    syncedTracks.find((t) => t.id === currentTrackId) ??
+    playableTracks[0] ??
+    null;
 
   const usedMb = getUsedStorageMb();
   const usedPct = Math.min(100, (usedMb / MP3_CAPACITY_MB) * 100);
@@ -169,53 +196,104 @@ export const Mp3PlayerUI: React.FC = () => {
 
   return (
     <>
-      {/* 1. POCKET MP3 PLAYER MINI-DEVICE */}
-      {pocketOpen && !pcStudioOpen && (
+      {/* 1. 5-ERA MUSIC PLAYER DEVICE (VINYL → WALKMAN → CD → MP3 → HEARTHPHONE APPS) */}
+      {pocketOpen && !pcStudioOpen && !mp3EditOpen && (
         <div
           data-hud="true"
-          className="fixed bottom-14 right-4 z-40 w-[308px] rounded-[28px] bg-gradient-to-b from-[#f7efe2] to-[#eadcc8] border-2 border-[#d4bfa3] shadow-2xl p-3.5 select-none"
+          className={`fixed bottom-14 right-4 z-40 w-[332px] rounded-[28px] bg-gradient-to-b ${activeEraDef.shellGradient} border-2 border-[#d4bfa3]/80 shadow-2xl p-3.5 select-none`}
         >
+          {/* Music Technology Pathway Stepper (Vinyl → Walkman → CD → MP3 → Phone) */}
+          <div className="flex items-center justify-between gap-1 mb-2 bg-black/20 p-1 rounded-2xl">
+            {MUSIC_ERA_ORDER.map((eraId) => {
+              const def = MUSIC_ERAS[eraId];
+              const unlocked = creative || !!unlockedEras[eraId];
+              const selected = activeDeviceEra === eraId;
+              return (
+                <button
+                  key={eraId}
+                  type="button"
+                  onClick={() => {
+                    if (unlocked) {
+                      setActiveDeviceEra(eraId);
+                    } else {
+                      const res = unlockEraWithStars(eraId);
+                      if (!res.ok) useGameStore.getState().showToast(res.message);
+                    }
+                  }}
+                  title={
+                    unlocked
+                      ? `Switch to ${def.name} (${def.audioProfileLabel})`
+                      : `Unlock ${def.name} (${def.workShiftsRequired} shifts or ${def.unlockCostStars} ⭐)`
+                  }
+                  className={`flex-1 py-1 px-1 rounded-xl text-[10px] font-extrabold transition flex flex-col items-center cursor-pointer ${
+                    selected
+                      ? 'bg-white text-[#2a2020] shadow-sm scale-105'
+                      : unlocked
+                      ? 'text-white/90 hover:bg-white/15'
+                      : 'text-white/45 hover:bg-white/10'
+                  }`}
+                >
+                  <span className="text-xs leading-none">{unlocked ? def.icon : '🔒'}</span>
+                  <span className="text-[8.5px] mt-0.5 truncate max-w-full">{def.shortName}</span>
+                </button>
+              );
+            })}
+          </div>
+
           {/* Top hardware strip */}
           <div className="flex items-center justify-between mb-2">
-            <div className="flex items-center gap-1.5 text-xs font-black text-[#3c2f2f]">
-              <Disc3 className={`w-4 h-4 text-[#5c7c66] ${isPlaying ? 'animate-spin' : ''}`} />
-              <span>HearthPod Pocket MP3</span>
+            <div
+              className={`flex items-center gap-1.5 text-xs font-black ${
+                activeDeviceEra === 'mp3_player' || activeDeviceEra === 'cd_player'
+                  ? 'text-[#3c2f2f]'
+                  : 'text-white'
+              }`}
+            >
+              <Disc3 className={`w-4 h-4 ${isPlaying ? 'animate-spin' : ''}`} style={{ color: activeEraDef.accentHex }} />
+              <span>{activeEraDef.name}</span>
             </div>
             <button
               type="button"
               onClick={() => setPocketOpen(false)}
-              className="p-1 rounded-full hover:bg-[#dccab0] text-[#5c4838] cursor-pointer"
-              title="Put back in pocket (P / Esc)"
+              className={`p-1 rounded-full cursor-pointer ${
+                activeDeviceEra === 'mp3_player' || activeDeviceEra === 'cd_player'
+                  ? 'hover:bg-black/10 text-[#5c4838]'
+                  : 'hover:bg-white/15 text-white/80'
+              }`}
+              title="Put away (P / Esc)"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Backlit LCD Screen */}
-          <div className="rounded-2xl bg-[#1f2c27] border-2 border-[#344941] p-3 text-[#d8f3dc] shadow-inner">
+          {/* Backlit LCD / OLED Screen */}
+          <div
+            className="rounded-2xl border-2 border-white/15 p-3 text-[#d8f3dc] shadow-inner"
+            style={{ backgroundColor: activeEraDef.screenBg }}
+          >
             <div className="flex items-center justify-between text-[10px] font-bold text-[#95d5b2] mb-1.5">
               <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${spatialBadge.cls}`}>
                 {spatialBadge.icon}
-                {spatialBadge.label}
+                {activeEraDef.portable ? spatialBadge.label : 'Home Turntable Audio'}
               </span>
-              <span>{syncedTracks.length} tracks</span>
+              <span className="text-[9px] text-white/75">{activeEraDef.audioProfileLabel}</span>
             </div>
 
             {currentTrack ? (
               <div>
                 <div className="font-bold text-sm text-white truncate">{currentTrack.title}</div>
                 <div className="text-[11px] text-[#b7e4c7] truncate">
-                  {currentTrack.artist} · {currentTrack.album}
+                  {currentTrack.artist} · {activeEraDef.mediaIcon} {activeEraDef.mediaLabel}
                 </div>
-                {/* Animated cozy EQ bars */}
                 <div className="flex items-end gap-1 h-4 mt-2">
                   {[0.6, 1, 0.45, 0.85, 0.7, 0.95, 0.5, 0.8, 0.65, 0.9, 0.4, 0.75].map((h, i) => (
                     <div
                       key={i}
                       className={`flex-1 rounded-t-xs transition-all duration-150 ${
-                        isPlaying ? 'bg-[#74c69d] animate-pulse' : 'bg-[#40916c]/40'
+                        isPlaying ? 'animate-pulse' : 'opacity-35'
                       }`}
                       style={{
+                        backgroundColor: activeEraDef.accentHex,
                         height: isPlaying ? `${Math.round(h * 100)}%` : '22%',
                         animationDelay: `${i * 75}ms`,
                       }}
@@ -225,13 +303,36 @@ export const Mp3PlayerUI: React.FC = () => {
               </div>
             ) : (
               <div className="text-xs text-[#b7e4c7] py-2 text-center">
-                No songs synced yet — plug into PC!
+                No {activeEraDef.mediaLabel.toLowerCase()} ready yet!
+              </div>
+            )}
+
+            {/* SMARTPHONE APP LAUNCHER (ERA 5: HEARTHPHONE) */}
+            {isSmartphone && (
+              <div className="grid grid-cols-4 gap-1 mt-2.5 pt-2 border-t border-white/10">
+                {PHONE_MUSIC_APPS.map((app) => {
+                  const active = activePhoneApp === app.id;
+                  return (
+                    <button
+                      key={app.id}
+                      type="button"
+                      onClick={() => setActivePhoneApp(app.id)}
+                      title={app.perk}
+                      className={`py-1 px-1 rounded-xl text-[9px] font-bold flex flex-col items-center cursor-pointer transition ${
+                        active ? 'bg-white/20 text-white ring-1 ring-white/40' : 'text-white/65 hover:bg-white/10'
+                      }`}
+                    >
+                      <span className="text-sm leading-none">{app.icon}</span>
+                      <span className="mt-0.5 truncate max-w-full">{app.name}</span>
+                    </button>
+                  );
+                })}
               </div>
             )}
           </div>
 
-          {/* Tactile Click-Wheel Controls */}
-          <div className="flex items-center justify-center gap-3 my-3">
+          {/* Tactile Controls */}
+          <div className="flex items-center justify-center gap-3 my-2.5">
             <button
               type="button"
               onClick={() => void prevTrack()}
@@ -243,7 +344,8 @@ export const Mp3PlayerUI: React.FC = () => {
             <button
               type="button"
               onClick={() => void togglePlay()}
-              className="w-12 h-12 rounded-full bg-[#5c7c66] hover:bg-[#4a6753] text-white flex items-center justify-center shadow-md cursor-pointer"
+              className="w-11 h-11 rounded-full text-white flex items-center justify-center shadow-md cursor-pointer"
+              style={{ backgroundColor: activeEraDef.accentHex }}
               title={isPlaying ? 'Pause' : 'Play'}
             >
               {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
@@ -258,9 +360,15 @@ export const Mp3PlayerUI: React.FC = () => {
             </button>
           </div>
 
-          {/* Volume + Car Stereo Outside Toggle */}
+          {/* Volume */}
           <div className="flex items-center gap-2 px-1 mb-2">
-            <Volume2 className="w-3.5 h-3.5 text-[#5c4838] shrink-0" />
+            <Volume2
+              className={`w-3.5 h-3.5 shrink-0 ${
+                activeDeviceEra === 'mp3_player' || activeDeviceEra === 'cd_player'
+                  ? 'text-[#5c4838]'
+                  : 'text-white/80'
+              }`}
+            />
             <input
               type="range"
               min={0}
@@ -272,62 +380,138 @@ export const Mp3PlayerUI: React.FC = () => {
             />
           </div>
 
-          <label className="flex items-center justify-between text-[10.5px] font-bold text-[#5c4838] px-1 mb-2 cursor-pointer">
-            <span>🚗 Keep Car Stereo Playing Outside (3D)</span>
-            <input
-              type="checkbox"
-              checked={leaveCarStereoOn}
-              onChange={(e) => setLeaveCarStereoOn(e.target.checked)}
-              className="accent-[#5c7c66]"
-            />
-          </label>
+          {/* Car Stereo Toggle (for CD / MP3 / Phone eras) */}
+          {activeEraDef.carCompatible && (
+            <label
+              className={`flex items-center justify-between text-[10.5px] font-bold px-1 mb-2 cursor-pointer ${
+                activeDeviceEra === 'mp3_player' || activeDeviceEra === 'cd_player'
+                  ? 'text-[#5c4838]'
+                  : 'text-white/85'
+              }`}
+            >
+              <span>🚗 Keep Car Stereo Playing Outside (3D)</span>
+              <input
+                type="checkbox"
+                checked={leaveCarStereoOn}
+                onChange={(e) => setLeaveCarStereoOn(e.target.checked)}
+                className="accent-[#5c7c66]"
+              />
+            </label>
+          )}
 
-          {/* Synced Track List on Device */}
-          <div className="max-h-32 overflow-y-auto space-y-1 mb-2.5 pr-0.5">
-            {syncedTracks.map((t) => {
-              const active = currentTrack?.id === t.id;
-              return (
+          {/* Contextual App Body: CreekFM Stations / CozyCast EQ / Playable Track List */}
+          {isSmartphone && activePhoneApp === 'creekfm' ? (
+            <div className="max-h-32 overflow-y-auto space-y-1 mb-2.5 pr-0.5">
+              {CREEK_FM_STATIONS.map((st) => (
                 <button
-                  key={t.id}
+                  key={st.id}
                   type="button"
-                  onClick={() => void playTrack(t.id)}
-                  className={`w-full text-left px-2.5 py-1.5 rounded-xl text-[11px] flex items-center justify-between gap-2 cursor-pointer transition ${
-                    active
-                      ? 'bg-[#5c7c66] text-white font-bold'
-                      : 'bg-white/75 hover:bg-white text-[#3c2f2f] font-semibold'
+                  onClick={() => void playTrack(st.trackId)}
+                  className="w-full text-left px-2.5 py-1.5 rounded-xl text-[11px] bg-white/10 hover:bg-white/20 text-white font-bold flex items-center justify-between cursor-pointer"
+                >
+                  <span>
+                    {st.icon} {st.name}
+                  </span>
+                  <span className="text-[10px] text-amber-300 font-mono">{st.freq} FM</span>
+                </button>
+              ))}
+            </div>
+          ) : isSmartphone && activePhoneApp === 'cozycast' ? (
+            <div className="grid grid-cols-2 gap-1.5 mb-2.5">
+              {(
+                [
+                  ['normal', '✨ Hi-Fi Pure'],
+                  ['vinyl_warm', '📀 Vinyl Warmth'],
+                  ['bass_boost', '🔊 Deep Bass'],
+                  ['concert', '🏛️ Concert Hall'],
+                ] as [CozyCastEqPreset, string][]
+              ).map(([preset, label]) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setEqPreset(preset)}
+                  className={`py-2 px-2 rounded-xl text-[11px] font-bold cursor-pointer transition ${
+                    eqPreset === preset
+                      ? 'bg-purple-500 text-white shadow-sm'
+                      : 'bg-white/10 text-white/80 hover:bg-white/20'
                   }`}
                 >
-                  <span className="truncate">{t.title}</span>
-                  <span className={`text-[9.5px] truncate max-w-[95px] ${active ? 'text-emerald-100' : 'text-[#7a6352]'}`}>
-                    {t.artist}
-                  </span>
+                  {label}
                 </button>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="max-h-32 overflow-y-auto space-y-1 mb-2.5 pr-0.5">
+              {playableTracks.map((t) => {
+                const active = currentTrack?.id === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => void playTrack(t.id)}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-xl text-[11px] flex items-center justify-between gap-2 cursor-pointer transition ${
+                      active
+                        ? 'text-white font-bold'
+                        : 'bg-white/80 hover:bg-white text-[#3c2f2f] font-semibold'
+                    }`}
+                    style={active ? { backgroundColor: activeEraDef.accentHex } : undefined}
+                  >
+                    <span className="truncate">
+                      {activeEraDef.mediaIcon} {t.title}
+                    </span>
+                    <span className={`text-[9.5px] truncate max-w-[95px] ${active ? 'text-white/85' : 'text-[#7a6352]'}`}>
+                      {t.artist}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
 
-          {/* Plug into Computer & Customize In-Hands Buttons */}
-          <div className="grid grid-cols-2 gap-1.5">
-            <button
-              type="button"
-              onClick={() => openMp3Editor()}
-              className="py-2 px-2 rounded-2xl bg-[#5c7c66] hover:bg-[#4a6753] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Edit MP3</span>
-            </button>
+          {/* Action Buttons: Edit MP3 & Sync PC (unlocked at MP3 Era or Phone Era, or prompt to upgrade) */}
+          {activeEraDef.supportsCustomMp3 ? (
+            <div className="grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => openMp3Editor()}
+                className="py-2 px-2 rounded-2xl bg-[#5c7c66] hover:bg-[#4a6753] text-white text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Edit MP3</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPocketOpen(false);
+                  setPcStudioOpen(true);
+                }}
+                className="py-2 px-2 rounded-2xl bg-[#3c2f2f] hover:bg-[#2a2020] text-[#fffaf2] text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+              >
+                <Laptop className="w-3.5 h-3.5" />
+                <span>Sync PC</span>
+              </button>
+            </div>
+          ) : (
             <button
               type="button"
               onClick={() => {
-                setPocketOpen(false);
-                setPcStudioOpen(true);
+                const nextIdx = MUSIC_ERA_ORDER.indexOf(activeDeviceEra) + 1;
+                const nextEra = MUSIC_ERA_ORDER[nextIdx];
+                if (nextEra) {
+                  const res = unlockEraWithStars(nextEra);
+                  if (!res.ok) useGameStore.getState().showToast(res.message);
+                }
               }}
-              className="py-2 px-2 rounded-2xl bg-[#3c2f2f] hover:bg-[#2a2020] text-[#fffaf2] text-[11px] font-bold flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+              className="w-full py-2 px-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-extrabold shadow-xs cursor-pointer"
             >
-              <Laptop className="w-3.5 h-3.5" />
-              <span>Sync PC</span>
+              {(() => {
+                const nextEra = MUSIC_ERA_ORDER[MUSIC_ERA_ORDER.indexOf(activeDeviceEra) + 1];
+                if (!nextEra) return '✨ All Music Eras Unlocked!';
+                const nd = MUSIC_ERAS[nextEra];
+                return `⬆️ Upgrade to ${nd.icon} ${nd.shortName} (Work ${nd.workShiftsRequired} or ${nd.unlockCostStars} ⭐)`;
+              })()}
             </button>
-          </div>
+          )}
         </div>
       )}
 
