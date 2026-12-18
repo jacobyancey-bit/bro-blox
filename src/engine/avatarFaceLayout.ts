@@ -118,13 +118,14 @@ export const COZY_HAIRSTYLE_BANGS: Record<HairStyleId, readonly HairBangPiece[]>
     { position: [0.48, -0.14, 0.22], rotation: [0.04, 0, -0.05], scale: [0.65, 2.25, 0.62], radius: 0.18 },
   ],
   short: [
-    // Full tousled textured crop with spiky layered tufts across the forehead & short sideburns
-    { position: [-0.26, 0.38, 0.42], rotation: [0.2, -0.18, 0.24], scale: [1.05, 0.52, 0.6], radius: 0.18 },
-    { position: [-0.03, 0.39, 0.44], rotation: [0.22, 0, -0.14], scale: [1.1, 0.54, 0.62], radius: 0.19 },
-    { position: [0.21, 0.38, 0.43], rotation: [0.2, 0.16, -0.24], scale: [1.05, 0.52, 0.6], radius: 0.18 },
-    // Neat short temple sideburns
-    { position: [-0.46, 0.16, 0.22], rotation: [0, 0, 0.05], scale: [0.55, 0.95, 0.58], radius: 0.16 },
-    { position: [0.46, 0.16, 0.22], rotation: [0, 0, -0.05], scale: [0.55, 0.95, 0.58], radius: 0.16 },
+    // Distinct sporty side-parted spiky fringe + layered upper tufts (unmistakable from ponytail)
+    { position: [-0.3, 0.37, 0.4], rotation: [0.22, -0.25, 0.42], scale: [0.85, 0.56, 0.58], radius: 0.17 },
+    { position: [-0.1, 0.41, 0.43], rotation: [0.28, -0.1, 0.28], scale: [0.9, 0.64, 0.62], radius: 0.18 },
+    { position: [0.14, 0.4, 0.44], rotation: [0.26, 0.12, -0.32], scale: [1.05, 0.62, 0.62], radius: 0.18 },
+    { position: [0.34, 0.36, 0.37], rotation: [0.2, 0.28, -0.42], scale: [0.82, 0.54, 0.56], radius: 0.17 },
+    // Crisp short tapered sideburns (shorter & tighter than ponytail's cheek strands)
+    { position: [-0.48, 0.18, 0.18], rotation: [0, 0, 0.04], scale: [0.48, 0.72, 0.52], radius: 0.15 },
+    { position: [0.48, 0.18, 0.18], rotation: [0, 0, -0.04], scale: [0.48, 0.72, 0.52], radius: 0.15 },
   ],
   spacebuns: [
     // Playful wispy choppy bangs across the upper forehead + cute cheek-hugging side locks

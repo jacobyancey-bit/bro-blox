@@ -785,6 +785,24 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           ))}
 
           {/* Hairstyle-Specific Smooth Sculpted Volumes */}
+          {hairStyle === 'short' && (
+            <group>
+              {/* Playful sporty quiff & spiky crown tufts visible head-on */}
+              <mesh position={[-0.18, 0.62, 0.14]} rotation={[0.25, 0, 0.32]} castShadow>
+                <coneGeometry args={[0.17, 0.38, 10]} />
+                <meshStandardMaterial color={hairColor} roughness={0.78} />
+              </mesh>
+              <mesh position={[0.04, 0.66, 0.18]} rotation={[0.32, 0, -0.16]} castShadow>
+                <coneGeometry args={[0.19, 0.42, 10]} />
+                <meshStandardMaterial color={hairColor} roughness={0.78} />
+              </mesh>
+              <mesh position={[0.25, 0.6, 0.12]} rotation={[0.22, 0, -0.42]} castShadow>
+                <coneGeometry args={[0.16, 0.36, 10]} />
+                <meshStandardMaterial color={hairColor} roughness={0.78} />
+              </mesh>
+            </group>
+          )}
+
           {hairStyle === 'ponytail' && (
             <group position={[0, 0.1, COZY_AVATAR_FACE.ponytailZ]}>
               <mesh position={[0, 0.22, 0.12]}>
