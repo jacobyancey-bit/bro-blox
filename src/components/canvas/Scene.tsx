@@ -348,21 +348,40 @@ const AmbientAudioDriver: React.FC = () => {
 };
 
 /** Pre-compiles WebGL shaders asynchronously on mount & quality changes to eliminate first-seen orbit hitches */
-const ShaderPrewarmer: React.FC = () => {
+const ShaderPrewarmer: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
   const { gl, scene, camera } = useThree();
   const graphicsQuality = useGameStore((s) => s.graphicsQuality);
 
   useEffect(() => {
-    const id = window.setTimeout(() => {
-      const compileAsync = (gl as unknown as {
-        compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<void>;
-      }).compileAsync;
-      if (typeof compileAsync === 'function') {
-        compileAsync.call(gl, scene, camera).catch(() => {});
+    let cancelled = false;
+    const finish = () => {
+      if (!cancelled) onReady?.();
+    };
+    // Safety fallback so the loading veil can never get stuck
+    const safetyTimer = window.setTimeout(finish, 1800);
+
+    const run = async () => {
+      try {
+        const compileAsync = (gl as unknown as {
+          compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<void>;
+        }).compileAsync;
+        if (typeof compileAsync === 'function') {
+          await compileAsync.call(gl, scene, camera);
+        }
+      } catch {
+        // ignore WebGL compileAsync unsupported browsers
       }
-    }, 350);
-    return () => window.clearTimeout(id);
-  }, [gl, scene, camera, graphicsQuality]);
+      // Let one frame settle after shader compilation before revealing
+      requestAnimationFrame(() => requestAnimationFrame(finish));
+    };
+
+    const startTimer = window.setTimeout(() => void run(), 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(startTimer);
+      window.clearTimeout(safetyTimer);
+    };
+  }, [gl, scene, camera, graphicsQuality, onReady]);
 
   return null;
 };
@@ -541,31 +560,35 @@ export const Scene: React.FC = () => {
   const showRoof = useGameStore((s) => s.showRoof);
   const xrayLevel = useGameStore((s) => s.xrayLevel);
   const driveway = useGameStore((s) => s.driveway);
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+  const [shadersReady, setShadersReady] = useState(false);
 
   // Re-bakes ContactShadows cleanly (frames={1}) whenever walls, furniture, roof, or driveway change!
   const shadowBakeKey = `${blueprint.id}-${blueprint.walls.length}-${blueprint.furniture.length}-${showRoof}-${xrayLevel}-${driveway.x}-${driveway.z}`;
 
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.75]}
-      gl={{
-        antialias: true,
-        powerPreference: 'high-performance',
-        toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.04,
-        // Off during normal play for faster GPU frame pacing; photoCapture renders on-demand
-        preserveDrawingBuffer: false,
-      }}
-      camera={{ position: [22, 19, 28], fov: 46, near: 0.5, far: 2600 }}
-      className="w-full h-full"
-      onCreated={({ gl, scene, camera }) =>
-        registerPhotoCanvas(gl.domElement, () => gl.render(scene, camera))
-      }
-      onPointerMissed={() => setHoveredPart(null)}
-    >
-      <CozyAtmosphere />
-      <ShaderPrewarmer />
+    <div className="relative w-full h-full">
+      <Canvas
+        shadows
+        dpr={[1, 1.75]}
+        gl={{
+          // EffectComposer + SMAA handles anti-aliasing in Ultra; skip wasted Canvas MSAA resolve!
+          antialias: graphicsQuality !== 'ultra',
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.04,
+          // Off during normal play for faster GPU frame pacing; photoCapture renders on-demand
+          preserveDrawingBuffer: false,
+        }}
+        camera={{ position: [22, 19, 28], fov: 46, near: 0.5, far: 2600 }}
+        className="w-full h-full"
+        onCreated={({ gl, scene, camera }) =>
+          registerPhotoCanvas(gl.domElement, () => gl.render(scene, camera))
+        }
+        onPointerMissed={() => setHoveredPart(null)}
+      >
+        <CozyAtmosphere />
+        <ShaderPrewarmer onReady={() => setShadersReady(true)} />
       <AmbientAudioDriver />
       <WeatherEffects />
       <GraphicsPipeline />
@@ -613,6 +636,19 @@ export const Scene: React.FC = () => {
         blur={2.2}
         far={22}
       />
-    </Canvas>
+      </Canvas>
+      {!shadersReady && (
+        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-[#f6efe2]/90 backdrop-blur-xs transition-opacity">
+          <div className="px-5 py-3 rounded-2xl bg-[#fffaf2] border-2 border-[#e5d5c0] shadow-lg text-center">
+            <div className="text-sm font-display font-bold text-[#3c2f2f]">
+              🏡 Warming Shaders &amp; Maple Creek Valley…
+            </div>
+            <div className="text-[11px] font-semibold text-[#7a6352] mt-0.5">
+              Pre-compiling graphics for stutter-free play
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
   );
 };
