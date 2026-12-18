@@ -1,0 +1,169 @@
+export type HairStyleId =
+  | 'bob'
+  | 'ponytail'
+  | 'bun'
+  | 'long'
+  | 'short'
+  | 'spacebuns'
+  | 'braids'
+  | 'curly';
+export type AccessoryId =
+  | 'none'
+  | 'hardhat'
+  | 'beret'
+  | 'glasses'
+  | 'bow'
+  | 'sunhat'
+  | 'catears'
+  | 'flowercrown'
+  | 'crown';
+export type OutfitStyleId =
+  | 'casual'
+  | 'overalls'
+  | 'hoodie'
+  | 'pajamas'
+  | 'sundress'
+  | 'raincoat'
+  | 'blazer'
+  | 'gown';
+export type BackItemId = 'none' | 'toolpack' | 'backpack' | 'wings';
+export type CameraPerspective = 'third' | 'first';
+
+export interface CharacterAppearance {
+  name: string;
+  /** 'custom' uses the modular cozy avatar; any other ID loads /packs/characters/<id>.gltf */
+  animatedModelId: string;
+  skinTone: string;
+  eyeColor?: string;
+  hasBlush?: boolean;
+  hasFreckles?: boolean;
+  hairStyle: HairStyleId;
+  hairColor: string;
+  outfitStyle: OutfitStyleId;
+  topColor: string;
+  bottomColor: string;
+  shoeColor: string;
+  accessory: AccessoryId;
+  backItem?: BackItemId;
+  hasToolbelt: boolean;
+}
+
+export const ANIMATED_CHARACTER_OPTIONS: { id: string; label: string; badge: string }[] = [
+  { id: 'Casual_Female', label: 'Cozy Girl 1', badge: 'Animated 3D' },
+  { id: 'Casual2_Female', label: 'Cozy Girl 2', badge: 'Animated 3D' },
+  { id: 'Casual3_Female', label: 'Cozy Girl 3', badge: 'Animated 3D' },
+  { id: 'Worker_Female', label: 'Builder Girl', badge: 'Animated 3D' },
+  { id: 'Chef_Female', label: 'Bakery Chef', badge: 'Animated 3D' },
+  { id: 'Suit_Female', label: 'Lead Architect', badge: 'Animated 3D' },
+  { id: 'Cowboy_Female', label: 'Cowgirl', badge: 'Animated 3D' },
+  { id: 'Witch', label: 'Cozy Witch', badge: 'Animated 3D' },
+  { id: 'Pirate_Female', label: 'Pirate', badge: 'Animated 3D' },
+  { id: 'Ninja_Female', label: 'Ninja', badge: 'Animated 3D' },
+  { id: 'Casual_Male', label: 'Cozy Boy', badge: 'Animated 3D' },
+  { id: 'Worker_Male', label: 'Builder Boy', badge: 'Animated 3D' },
+  { id: 'Pug', label: 'Playful Pug', badge: 'Pet 3D' },
+  { id: 'custom', label: 'Custom Modular', badge: 'DIY Outfits' },
+];
+
+export const DEFAULT_CHARACTER: CharacterAppearance = {
+  name: 'Architect',
+  animatedModelId: 'Casual_Female',
+  skinTone: '#f3cfb3',
+  eyeColor: '#3b2c22',
+  hasBlush: true,
+  hasFreckles: false,
+  hairStyle: 'ponytail',
+  hairColor: '#5c3c28',
+  outfitStyle: 'overalls',
+  topColor: '#f7efe3',
+  bottomColor: '#5b7fa6',
+  shoeColor: '#d98a6c',
+  accessory: 'bow',
+  backItem: 'none',
+  hasToolbelt: true,
+};
+
+export const EYE_COLORS = [
+  { name: 'Chestnut', hex: '#3b2c22' },
+  { name: 'Hazel', hex: '#7a5c32' },
+  { name: 'Ocean Blue', hex: '#3b6ea5' },
+  { name: 'Emerald', hex: '#3e7b58' },
+  { name: 'Violet', hex: '#6c5296' },
+  { name: 'Amber', hex: '#b8762a' },
+  { name: 'Charcoal', hex: '#262b30' },
+  { name: 'Rose', hex: '#a84f6a' },
+];
+
+export const SKIN_TONES = [
+  { name: 'Porcelain', hex: '#fde0c8' },
+  { name: 'Warm Peach', hex: '#f3cfb3' },
+  { name: 'Honey', hex: '#e0ac82' },
+  { name: 'Caramel', hex: '#c68652' },
+  { name: 'Chestnut', hex: '#8d5524' },
+  { name: 'Deep Espresso', hex: '#5c3818' },
+];
+
+export const HAIR_COLORS = [
+  { name: 'Espresso', hex: '#2e1f18' },
+  { name: 'Chestnut', hex: '#5c3c28' },
+  { name: 'Honey Blonde', hex: '#d4a359' },
+  { name: 'Strawberry', hex: '#c4633e' },
+  { name: 'Rose Pink', hex: '#e295a8' },
+  { name: 'Lavender', hex: '#a991c7' },
+  { name: 'Sky Blue', hex: '#7ba7cc' },
+  { name: 'Mint', hex: '#7eb59e' },
+];
+
+export const HAIR_STYLES: { id: HairStyleId; label: string }[] = [
+  { id: 'ponytail', label: 'Ponytail' },
+  { id: 'bob', label: 'Cozy Bob' },
+  { id: 'bun', label: 'Top Bun' },
+  { id: 'long', label: 'Long Waves' },
+  { id: 'short', label: 'Short Crop' },
+  { id: 'spacebuns', label: 'Space Buns' },
+  { id: 'braids', label: 'Braided Pigtails' },
+  { id: 'curly', label: 'Curly Puff' },
+];
+
+export const OUTFIT_STYLES: { id: OutfitStyleId; label: string }[] = [
+  { id: 'overalls', label: 'Builder Overalls' },
+  { id: 'casual', label: 'Cozy Tee & Jeans' },
+  { id: 'hoodie', label: 'Comfy Hoodie' },
+  { id: 'pajamas', label: 'Cozy Pajamas' },
+  { id: 'sundress', label: 'Sundress & Cardigan' },
+  { id: 'raincoat', label: 'Raincoat & Boots' },
+  { id: 'blazer', label: 'Architect Blazer' },
+  { id: 'gown', label: 'Starlight Gown' },
+];
+
+export const ACCESSORIES: { id: AccessoryId; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'bow', label: 'Hair Bow' },
+  { id: 'hardhat', label: 'Architect Hard Hat' },
+  { id: 'glasses', label: 'Round Glasses' },
+  { id: 'beret', label: 'Artist Beret' },
+  { id: 'sunhat', label: 'Woven Sun Hat' },
+  { id: 'catears', label: 'Cat Ears Headband' },
+  { id: 'flowercrown', label: 'Flower Crown' },
+  { id: 'crown', label: 'Golden Mayor Crown' },
+];
+
+export const BACK_ITEMS: { id: BackItemId; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'toolpack', label: 'Builder Tool Pack' },
+  { id: 'backpack', label: 'Canvas Backpack' },
+  { id: 'wings', label: 'Cozy Fairy Wings' },
+];
+
+export const OUTFIT_COLORS = [
+  '#f7efe3',
+  '#d98a6c',
+  '#8ba88e',
+  '#5b7fa6',
+  '#c7b8d9',
+  '#f2d388',
+  '#dca3a7',
+  '#4a5568',
+  '#3b4d3b',
+  '#c97a5b',
+];

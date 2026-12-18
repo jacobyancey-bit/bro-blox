@@ -1,0 +1,20 @@
+# Dependencies & build outputs
+node_modules/
+dist/
+release/
+*.tsbuildinfo
+
+# Old pre-git manual backups (kept safely on disk, excluded from git history)
+backup-before-hearth-beam-*/
+
+# Logs & local environment
+*.log
+npm-debug.log*
+.env
+.env.local
+.env.*.local
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/settings.json

@@ -1,0 +1,1592 @@
+import { getGroundHeight, getWalkHeight } from '../../world/terrain';
+import { type FeetState, settleFeetOnGround } from '../../engine/terrainWalk';
+import { evaluateTerrainRuleset } from '../../data/terrainRulesets';
+import { useBiomeProgressionStore } from '../../store/useBiomeProgressionStore';
+import { useWeatherStore } from '../../store/useWeatherStore';
+import { useClockStore } from '../../store/useClockStore';
+import React, { useEffect, useRef } from 'react';
+import * as THREE from 'three';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useGameStore } from '../../store/useGameStore';
+import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
+import { isPointInsideHouse } from '../../engine/houseFootprint';
+import { paintCanvasManager } from '../../engine/paintCanvasManager';
+import { soundFX } from '../../engine/soundEffects';
+import { BuilderTool } from '../../types/architecture';
+import { CozyAvatar } from './CozyAvatar';
+import { AnimatedPackAvatar } from './AnimatedPackAvatar';
+import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
+import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
+import { useLifeStore } from '../../store/useLifeStore';
+import {
+  handleInteractKey,
+  handleSetDown,
+  handleToolOnWall,
+  handleWorldClick,
+} from '../../engine/lifeActions';
+import { MATERIALS, Pose } from '../../data/interactions';
+import { getFurnitureRule } from '../../data/furnitureRules';
+import {
+  activityRuntime,
+  chairPull,
+  Keyframe,
+  resolveFurnitureCollision,
+} from '../../engine/furnitureCollision';
+import { CarriedMaterial, Stud, DrywallSheet, InsulationRoll, Bucket } from './MaterialModels';
+import { FurnitureGeometry } from './FurnitureGeometry';
+import type { HeldOverride } from './CozyAvatar';
+
+// ---------- Body ----------
+const STAND_EYE_HEIGHT = 5.3;
+const CROUCH_EYE_HEIGHT = 3.1;
+const PLAYER_RADIUS_FT = 0.85;
+
+// ---------- Movement physics (feet, seconds) ----------
+const WALK_SPEED = 8.2;
+const RUN_SPEED = 13.5;
+const CROUCH_SPEED = 4.8;
+const GROUND_ACCEL = 70; // how fast you reach full speed
+const GROUND_FRICTION = 55; // how fast you stop when you let go
+const AIR_ACCEL = 22; // a little steering while in the air
+const GRAVITY = 34;
+const FALL_GRAVITY_MULT = 1.55; // falls faster than it rises = snappy, not floaty
+const JUMP_VELOCITY = 12.5;
+const JUMP_CUT = 0.5; // let go of Space early = smaller hop
+const MAX_FALL_SPEED = 60;
+const COYOTE_TIME = 0.12; // can still jump just after stepping off an edge
+const JUMP_BUFFER = 0.14; // Space pressed just before landing still counts
+
+// ---------- Third-person camera ----------
+const CAM_MIN_DIST = 3.5;
+const CAM_MAX_DIST = 22;
+const CAM_WALL_PADDING = 0.45;
+const MODE_BLEND_SECONDS = 0.8;
+
+const BUILDER_QUICK_TOOLS: BuilderTool[] = [
+  'hammer',
+  'sheathing',
+  'siding',
+  'shingles',
+  'insulate',
+  'drywall',
+  'mud',
+  'primer',
+  'paintbrush',
+];
+
+/**
+ * Dual-Perspective Roblox / Bloxburg-style Builder Controller:
+ * - Third-person avatar by default. Scroll to zoom; zoom all the way in for first-person, out to leave it.
+ * - [V] still toggles first/third person.
+ * - Click canvas to engage Pointer-Lock look (Esc to release), or hold right-drag to look.
+ * - 1-9 swap tools.
+ * - WASD walk with momentum, Shift run, Space jump (tap = small hop, hold = full jump), C crouch, E doors.
+ * - Camera glides in from Build mode and never clips through walls.
+ */
+/** A furniture item shrunk to fit in her arms (measures itself once its model has loaded) */
+const FittedFurniture: React.FC<{
+  item: { type: string; color: string; customGlbUrl?: string; customHeightFt?: number };
+  maxSize: number;
+}> = ({ item, maxSize }) => {
+  const outer = useRef<THREE.Group>(null);
+  const inner = useRef<THREE.Group>(null);
+  const box = useRef(new THREE.Box3());
+  const size = useRef(new THREE.Vector3());
+  const checks = useRef(0);
+  useFrame(() => {
+    if (!outer.current || !inner.current || checks.current > 90) return;
+    checks.current += 1;
+    inner.current.scale.setScalar(1);
+    box.current.setFromObject(inner.current);
+    box.current.getSize(size.current);
+    const biggest = Math.max(size.current.x, size.current.y, size.current.z);
+    if (biggest > 0.01) outer.current.scale.setScalar(Math.min(1, maxSize / biggest));
+  });
+  return (
+    <group ref={outer}>
+      <group ref={inner}>
+        <FurnitureGeometry
+          type={item.type as never}
+          color={item.color}
+          customGlbUrl={item.customGlbUrl}
+          customHeightFt={item.customHeightFt}
+        />
+      </group>
+    </group>
+  );
+};
+
+/** Whatever the avatar is carrying, posed to match what she's doing with it */
+const CarriedThing: React.FC<{
+  carry: NonNullable<ReturnType<typeof useLifeStore.getState>['carry']>;
+  activityPose: Pose | null;
+}> = ({ carry, activityPose }) => {
+  if (carry.kind === 'furniture') {
+    if (carry.rolled) {
+      return (
+        <mesh position={[0, 2.35, 0.95]} rotation={[0, 0, Math.PI / 2]} castShadow>
+          <cylinderGeometry args={[0.32, 0.32, 4.2, 16]} />
+          <meshStandardMaterial color={carry.item.color} roughness={0.95} />
+        </mesh>
+      );
+    }
+    return (
+      <group position={[0, 1.7, 1.0]}>
+        <FittedFurniture item={carry.item} maxSize={1.9} />
+      </group>
+    );
+  }
+
+  // Building in progress: the material is at the wall instead of in her arms
+  switch (activityPose) {
+    case 'hammer':
+      // A stud stood up against the wall, getting nailed in
+      return <Stud position={[0.2, 4.0, 1.55]} rotation={[Math.PI / 2, 0, 0]} />;
+    case 'hang':
+      // Drywall sheet lifted up flat against the wall
+      return (
+        <group position={[0, 2.6, 1.65]} rotation={[Math.PI / 2, Math.PI / 2, 0]}>
+          <DrywallSheet y={-0.021} />
+        </group>
+      );
+    case 'roll':
+      return (
+        <group position={[0, 0, 1.6]}>
+          <InsulationRoll />
+        </group>
+      );
+    case 'trowel':
+      return (
+        <group position={[1.3, 0, 0.6]}>
+          <Bucket kind="mud" />
+        </group>
+      );
+    case 'prime':
+      return (
+        <group position={[1.3, 0, 0.6]}>
+          <Bucket kind="primer" />
+        </group>
+      );
+    default:
+      // Sitting or doing other things with full hands isn't possible, so this is plain carrying
+      return <CarriedMaterial material={carry.material} />;
+  }
+};
+
+export const BuilderController: React.FC = () => {
+  const { camera, gl, scene } = useThree();
+  const mode = useGameStore((s) => s.mode);
+  const activeTool = useGameStore((s) => s.activeTool);
+  const paintColor = useGameStore((s) => s.paintColor);
+  const character = useGameStore((s) => s.character);
+  const cameraPerspective = useGameStore((s) => s.cameraPerspective);
+  const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
+  const builderWarpRequest = useGameStore((s) => s.builderWarpRequest);
+  const activityPose = useLifeStore((s) => s.activity?.pose ?? null);
+  const carryState = useLifeStore((s) => s.carry);
+
+  const keysRef = useRef<Record<string, boolean>>({});
+  const tappedKeysRef = useRef<Record<string, number>>({});
+  const isRightDragRef = useRef(false);
+  const isActionRef = useRef(false);
+
+  // Player world position, velocity & facing
+  const playerPosRef = useRef(new THREE.Vector3(0, 0, 4.5));
+  const velRef = useRef(new THREE.Vector3()); // horizontal velocity (x, z)
+  const avatarYawRef = useRef(Math.PI);
+  const camYawRef = useRef(0);
+  const camPitchRef = useRef(-0.18);
+
+  // Vertical physics
+  const feetYRef = useRef(0);
+  const velYRef = useRef(0);
+  const coyoteRef = useRef(0);
+  const jumpBufferRef = useRef(0);
+  const wasGroundedRef = useRef(true);
+  const landDipRef = useRef(0);
+  const feetStateRef = useRef<FeetState>({ feetY: 0, velY: 0, grounded: true });
+  const eyeHeightRef = useRef(STAND_EYE_HEIGHT);
+
+  const walkBobRef = useRef(0);
+  const swingRef = useRef(0);
+
+  // Camera smoothing, zoom & collision
+  const camDistTargetRef = useRef(cameraHandoff.camDist);
+  const camDistRef = useRef(cameraHandoff.camDist);
+  const camClampedDistRef = useRef(cameraHandoff.camDist);
+  const liftRef = useRef(0);
+  const focusRef = useRef(new THREE.Vector3());
+  const focusInitRef = useRef(false);
+  const camBlockersRef = useRef<THREE.Object3D[]>([]);
+  const lastBlockerScanRef = useRef(0);
+
+  // Mode-switch blend (glide from wherever the camera was)
+  const blendTRef = useRef(1);
+  const blendFromPos = useRef(new THREE.Vector3());
+  const blendFromQuat = useRef(new THREE.Quaternion());
+
+  const avatarGroupRef = useRef<THREE.Group>(null);
+  const poseGroupRef = useRef<THREE.Group>(null);
+  const lastStandSeqRef = useRef(0);
+  // ---- Activity transitions (walk up → sit down → … → get up) ----
+  const phaseRef = useRef<'none' | 'approach' | 'enter' | 'active' | 'exit'>('none');
+  const actKeyRef = useRef(0);
+  const segIdxRef = useRef(0);
+  const segTRef = useRef(0);
+  const segFromRef = useRef<{ x: number; z: number; y: number; yaw: number; lie: number; chair: number }>({
+    x: 0,
+    z: 0,
+    y: 0,
+    yaw: 0,
+    lie: 0,
+    chair: 0,
+  });
+  const poseStateRef = useRef({ y: 0, lie: 0, pose: 'stand' as string });
+  const approachRef = useRef({ t: 0, best: Infinity, stuck: 0 });
+  const handGroupRef = useRef<THREE.Group>(null);
+  const avatarAnimRef = useRef({
+    walkPhase: 0,
+    isMoving: false,
+    isRunning: false,
+    isJumping: false,
+    isCrouching: false,
+    swing: 0,
+    pose: 'stand' as Pose,
+    carryKind: null as string | null,
+    seated: false,
+  });
+
+  // Pre-allocated vectors (zero GC in useFrame!)
+  const raycasterRef = useRef(new THREE.Raycaster());
+  const camRayRef = useRef(new THREE.Raycaster());
+  const centerNDC = useRef(new THREE.Vector2(0, 0));
+  const forwardVec = useRef(new THREE.Vector3());
+  const rightVec = useRef(new THREE.Vector3());
+  const moveVec = useRef(new THREE.Vector3());
+  const targetVelVec = useRef(new THREE.Vector3());
+  const handOffsetVec = useRef(new THREE.Vector3());
+  const desiredPos = useRef(new THREE.Vector3());
+  const desiredQuat = useRef(new THREE.Quaternion());
+  const camDirVec = useRef(new THREE.Vector3());
+  const lookTargetVec = useRef(new THREE.Vector3());
+  const lookMatrix = useRef(new THREE.Matrix4());
+  const lookEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
+  const prevPaintUVRef = useRef<[number, number] | null>(null);
+  const lastSoundRef = useRef(0);
+  const lastParticleRef = useRef(0);
+  const lastStudBeepRef = useRef(0);
+  const lastHoverCheckRef = useRef(0);
+  const lastTerrainHudRef = useRef(0);
+
+  const startCameraBlend = () => {
+    blendFromPos.current.copy(camera.position);
+    blendFromQuat.current.copy(camera.quaternion);
+    blendTRef.current = 0;
+  };
+
+  // Entering Builder Mode: resume where the player left off, camera glides down from Build view
+  useEffect(() => {
+    if (mode !== 'builder') return;
+
+    if (cameraHandoff.hasPlayer) {
+      playerPosRef.current.copy(cameraHandoff.playerPos);
+      avatarYawRef.current = cameraHandoff.avatarYaw;
+    } else {
+      // Spawn outside on the sunny front porch walkway facing the house (never trapped inside walls!)
+      playerPosRef.current.set(0, 0, 14.5);
+      avatarYawRef.current = Math.PI;
+    }
+    playerPosRef.current.y = 0;
+    feetYRef.current = 0;
+    velYRef.current = 0;
+    velRef.current.set(0, 0, 0);
+    eyeHeightRef.current = STAND_EYE_HEIGHT;
+
+    // Put the follow camera on the same side the Build camera was looking from,
+    // so the glide is a short swoop instead of a spin around the house.
+    const dx = camera.position.x - playerPosRef.current.x;
+    const dz = camera.position.z - playerPosRef.current.z;
+    camYawRef.current = Math.hypot(dx, dz) > 0.5 ? Math.atan2(dx, dz) : 0;
+    camPitchRef.current = -0.22;
+    // Ignore any "step out of the chair" request left over from before
+    lastStandSeqRef.current = useLifeStore.getState().standRequest?.seq ?? lastStandSeqRef.current;
+    camDistTargetRef.current = cameraHandoff.camDist;
+    camDistRef.current = cameraHandoff.camDist;
+    camClampedDistRef.current = cameraHandoff.camDist;
+    focusInitRef.current = false;
+    lastBlockerScanRef.current = 0;
+
+    startCameraBlend();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode]);
+
+  // One-click Room Warp requests (also glide)
+  useEffect(() => {
+    if (mode !== 'builder' || !builderWarpRequest) return;
+    const [wx, wy, wz] = builderWarpRequest.position;
+    // Never land inside a wall or a piece of furniture, and stay on the same side of the house (never jump outside!)
+    const game0 = useGameStore.getState();
+    const startInside = isPointInsideHouse(wx, wz, game0.blueprint);
+    let bestX = wx;
+    let bestZ = wz;
+    const isClearSpot = (cx: number, cz: number) => {
+      if (isPointInsideHouse(cx, cz, game0.blueprint) !== startInside) return false;
+      const w = resolvePlayerWallCollision(cx, cz, PLAYER_RADIUS_FT, game0.blueprint.walls, game0.closedDoorIds);
+      const f = resolveFurnitureCollision(w.x, w.z, PLAYER_RADIUS_FT);
+      return Math.hypot(f.x - cx, f.z - cz) < 0.25;
+    };
+    if (!isClearSpot(wx, wz)) {
+      let found = false;
+      for (const r of [1.5, 2.8, 4.2, 5.8]) {
+        for (let a = 0; a < 8; a++) {
+          const ang = (a * Math.PI) / 4;
+          const cx = wx + Math.cos(ang) * r;
+          const cz = wz + Math.sin(ang) * r;
+          if (isClearSpot(cx, cz)) {
+            bestX = cx;
+            bestZ = cz;
+            found = true;
+            break;
+          }
+        }
+        if (found) break;
+      }
+      if (!found) {
+        const w0 = resolvePlayerWallCollision(wx, wz, PLAYER_RADIUS_FT, game0.blueprint.walls, game0.closedDoorIds);
+        const f0 = resolveFurnitureCollision(w0.x, w0.z, PLAYER_RADIUS_FT);
+        bestX = f0.x;
+        bestZ = f0.z;
+      }
+    }
+    playerPosRef.current.set(bestX, wy, bestZ);
+    feetYRef.current = wy;
+    velYRef.current = 0;
+    velRef.current.set(0, 0, 0);
+    camYawRef.current = builderWarpRequest.yaw;
+    camPitchRef.current = -0.15;
+    avatarYawRef.current = builderWarpRequest.yaw + Math.PI;
+    focusInitRef.current = false;
+    // A warp ends whatever she was doing, without snapping her back to the old seat
+    if (useLifeStore.getState().activity) useLifeStore.getState().endActivity(undefined, true);
+    lastStandSeqRef.current = useLifeStore.getState().standRequest?.seq ?? lastStandSeqRef.current;
+    phaseRef.current = 'none';
+    poseStateRef.current = { y: 0, lie: 0, pose: 'stand' };
+    chairPull.forEach((_, key) => chairPull.set(key, 0));
+    startCameraBlend();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [builderWarpRequest, mode]);
+
+  // Glide when switching first <-> third person too
+  useEffect(() => {
+    if (mode !== 'builder') return;
+    startCameraBlend();
+    blendTRef.current = 0.35; // shorter blend for perspective swaps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraPerspective]);
+
+  const runCrosshairAction = (isInitialClick: boolean) => {
+    const state = useGameStore.getState();
+    const raycaster = raycasterRef.current;
+    raycaster.setFromCamera(centerNDC.current, camera);
+    raycaster.far =
+      state.activeTool === 'shingles'
+        ? camClampedDistRef.current + 28
+        : state.cameraPerspective === 'third'
+        ? camClampedDistRef.current + 12
+        : 12;
+
+    const hits = raycaster.intersectObjects(scene.children, true);
+    const hit = hits.find(
+      (h) =>
+        h.object.userData &&
+        (h.object.userData.wallId ||
+          h.object.userData.doorOpeningId ||
+          (state.activeTool === 'shingles' && h.object.userData.roofShingleHit))
+    );
+    if (!hit) return;
+
+    const data = hit.object.userData as {
+      wallId?: string;
+      isPaintableDrywall?: boolean;
+      doorOpeningId?: string;
+      roofShingleHit?: boolean;
+      specId?: string;
+    };
+
+    if (data.roofShingleHit && isInitialClick && state.activeTool === 'shingles') {
+      state.applyRoofShinglesTool();
+      state.triggerParticles([hit.point.x, hit.point.y, hit.point.z], '#57534e');
+      return;
+    }
+
+    if (data.doorOpeningId && isInitialClick && state.activeTool === 'inspect') {
+      state.toggleDoor(data.doorOpeningId);
+      return;
+    }
+
+    if (!data.wallId) return;
+    const wall = state.blueprint.walls.find((w) => w.id === data.wallId);
+    if (!wall) return;
+
+    const tool = state.activeTool;
+
+    // Priming now uses a real bucket of primer (unless Creative mode is on)
+    if (tool === 'primer' && !useLifeStore.getState().creative) {
+      if (isInitialClick) {
+        const dx0 = wall.end[0] - wall.start[0];
+        const dz0 = wall.end[1] - wall.start[1];
+        const len0 = Math.max(0.1, Math.hypot(dx0, dz0));
+        const along0 = ((hit.point.x - wall.start[0]) * dx0 + (hit.point.z - wall.start[1]) * dz0) / len0;
+        const idx0 = Math.max(0, Math.min(wall.layers.drywallPanels.length - 1, Math.floor(along0 / 4)));
+        handleToolOnWall('primer', wall.id, idx0, [hit.point.x, hit.point.y, hit.point.z]);
+      }
+      return;
+    }
+
+    if ((tool === 'paintbrush' || tool === 'roller' || tool === 'primer') && data.isPaintableDrywall && hit.uv) {
+      if (state.realismAssist && isInitialClick) {
+        state.interactWithWallTool(wall.id);
+        state.setWallPaintProgress(wall.id, 100);
+        state.triggerParticles(
+          [hit.point.x, hit.point.y, hit.point.z],
+          tool === 'primer' ? '#f6f4ef' : state.paintColor
+        );
+        return;
+      }
+
+      const u = 1 - hit.uv.x;
+      const v = hit.uv.y;
+      const pct = paintCanvasManager.paintStroke(
+        wall.id,
+        u,
+        v,
+        state.paintColor,
+        tool,
+        wall.layers.isPrimed,
+        isInitialClick ? null : prevPaintUVRef.current
+      );
+      prevPaintUVRef.current = [u, v];
+
+      if (tool === 'paintbrush' || tool === 'roller') {
+        state.setWallPaintProgress(wall.id, pct);
+      } else if (tool === 'primer' && !wall.layers.isPrimed && isInitialClick) {
+        state.interactWithWallTool(wall.id);
+      }
+
+      const now = performance.now();
+      if (now - lastSoundRef.current > 140) {
+        lastSoundRef.current = now;
+        soundFX.playBrush();
+      }
+      if (now - lastParticleRef.current > 240) {
+        lastParticleRef.current = now;
+        state.triggerParticles(
+          [hit.point.x, hit.point.y, hit.point.z],
+          tool === 'primer' ? '#f6f4ef' : state.paintColor
+        );
+      }
+      return;
+    }
+
+    if (isInitialClick) {
+      const dx = wall.end[0] - wall.start[0];
+      const dz = wall.end[1] - wall.start[1];
+      const len = Math.max(0.1, Math.hypot(dx, dz));
+      const distAlong = ((hit.point.x - wall.start[0]) * dx + (hit.point.z - wall.start[1]) * dz) / len;
+      const panelIndex = Math.max(
+        0,
+        Math.min(wall.layers.drywallPanels.length - 1, Math.floor(distAlong / 4))
+      );
+
+      // Framing, insulation, drywall & mud need the real material in your hands (see lifeActions)
+      if (handleToolOnWall(tool, wall.id, panelIndex, [hit.point.x, hit.point.y, hit.point.z])) return;
+
+      state.interactWithWallTool(wall.id, panelIndex);
+
+      const particleColor =
+        tool === 'hammer'
+          ? '#deb887'
+          : tool === 'insulate'
+          ? '#f2b5c4'
+          : tool === 'drywall' || tool === 'mud'
+          ? '#f2efe9'
+          : '#d98a6c';
+      state.triggerParticles([hit.point.x, hit.point.y, hit.point.z], particleColor);
+    }
+  };
+
+  useEffect(() => {
+    if (mode !== 'builder') return;
+    const dom = gl.domElement;
+
+    const onPointerLockChange = () => {
+      const locked = document.pointerLockElement === dom;
+      useGameStore.getState().setPointerLocked(locked);
+      if (!locked) {
+        isActionRef.current = false;
+        prevPaintUVRef.current = null;
+      }
+    };
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      // Ignore hotkeys while typing (e.g. character name)
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      keysRef.current[e.code] = true;
+      // Latch short taps so quick key presses always produce at least a small step (~0.11s)
+      if (
+        e.code === 'KeyW' ||
+        e.code === 'KeyS' ||
+        e.code === 'KeyA' ||
+        e.code === 'KeyD' ||
+        e.code === 'ArrowUp' ||
+        e.code === 'ArrowDown' ||
+        e.code === 'ArrowLeft' ||
+        e.code === 'ArrowRight'
+      ) {
+        tappedKeysRef.current[e.code] = 0.11;
+      }
+
+      if (e.code === 'Space') {
+        e.preventDefault(); // stop the page from scrolling / pressing a focused button
+        // Space gets you up from a chair / bed instead of jumping
+        if (useLifeStore.getState().activity) {
+          if (!e.repeat) useLifeStore.getState().endActivity();
+          return;
+        }
+        if (!e.repeat) jumpBufferRef.current = JUMP_BUFFER;
+      }
+
+      // G = set down whatever you're carrying
+      if (e.code === 'KeyG' && !e.repeat) {
+        handleSetDown();
+      }
+
+      if (e.code === 'KeyE' && !e.repeat) {
+        // Action bubbles first (what you're looking at), then doors, then the nearest furniture
+        if (!handleInteractKey('primary')) {
+          const state = useGameStore.getState();
+          if (state.nearbyDoorId) {
+            state.toggleDoor(state.nearbyDoorId);
+          } else {
+            handleInteractKey('fallback');
+          }
+        }
+      }
+
+      if (e.code === 'KeyV' && !e.repeat) {
+        useGameStore.getState().toggleCameraPerspective();
+      }
+
+      if (e.code === 'KeyC' || e.code === 'ControlLeft') {
+        useGameStore.getState().setCrouching(true);
+      }
+
+      if (e.key >= '1' && e.key <= '9') {
+        const idx = Number(e.key) - 1;
+        const nextTool = BUILDER_QUICK_TOOLS[idx];
+        if (nextTool) {
+          useGameStore.getState().setActiveTool(nextTool);
+        }
+      }
+    };
+
+    const onKeyUp = (e: KeyboardEvent) => {
+      keysRef.current[e.code] = false;
+      if (e.code === 'Space' && velYRef.current > 0) {
+        velYRef.current *= JUMP_CUT; // short hop when Space is tapped
+      }
+      if (e.code === 'KeyC' || e.code === 'ControlLeft') {
+        useGameStore.getState().setCrouching(false);
+      }
+    };
+
+    // Window lost focus (alt-tab, clicked a menu): stop walking so the player doesn't run off forever
+    const onBlur = () => {
+      keysRef.current = {};
+      isRightDragRef.current = false;
+      isActionRef.current = false;
+      useGameStore.getState().setCrouching(false);
+    };
+
+    // Scroll = Roblox-style zoom. All the way in = first person, scroll out to come back.
+    const onWheel = (e: WheelEvent) => {
+      const state = useGameStore.getState();
+      const zoomingIn = e.deltaY < 0;
+      if (state.cameraPerspective === 'first') {
+        if (!zoomingIn) {
+          camDistTargetRef.current = CAM_MIN_DIST + 1.5;
+          camDistRef.current = 0.5;
+          state.setCameraPerspective('third');
+        }
+        return;
+      }
+      if (zoomingIn && camDistTargetRef.current <= CAM_MIN_DIST + 0.01) {
+        state.setCameraPerspective('first');
+        return;
+      }
+      const factor = zoomingIn ? 0.86 : 1.16;
+      camDistTargetRef.current = THREE.MathUtils.clamp(
+        camDistTargetRef.current * factor,
+        CAM_MIN_DIST,
+        CAM_MAX_DIST
+      );
+      cameraHandoff.camDist = camDistTargetRef.current;
+    };
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (useGameStore.getState().characterCreatorOpen) return;
+      if ((e.target as HTMLElement | null)?.closest?.('[data-hud]')) return;
+      if (e.button === 2) {
+        isRightDragRef.current = true;
+        return;
+      }
+      if (e.button === 0) {
+        const locked = document.pointerLockElement === dom;
+        // Clicked furniture, the supply pallet, a dropped item, or a wall while carrying?
+        if (handleWorldClick(locked, e.clientX, e.clientY)) return;
+        if (!locked) {
+          if (dom.isConnected && typeof dom.requestPointerLock === 'function') {
+            try {
+              Promise.resolve(dom.requestPointerLock()).catch(() => {});
+            } catch {
+              // ignore pointer lock rejections when focus changes
+            }
+          }
+          return;
+        }
+        isActionRef.current = true;
+        swingRef.current = 1;
+        prevPaintUVRef.current = null;
+        runCrosshairAction(true);
+      }
+    };
+
+    const onMouseUp = (e: MouseEvent) => {
+      if (e.button === 2) {
+        isRightDragRef.current = false;
+      } else if (e.button === 0) {
+        isActionRef.current = false;
+        prevPaintUVRef.current = null;
+      }
+    };
+
+    const onMouseMove = (e: MouseEvent) => {
+      const locked = document.pointerLockElement === dom;
+      if (!locked && !isRightDragRef.current) return;
+      camYawRef.current -= e.movementX * 0.0028;
+      camPitchRef.current = Math.max(
+        -Math.PI / 2.4,
+        Math.min(Math.PI / 2.6, camPitchRef.current - e.movementY * 0.0028)
+      );
+    };
+
+    const onContextMenu = (e: MouseEvent) => e.preventDefault();
+
+    document.addEventListener('pointerlockchange', onPointerLockChange);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
+    dom.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('mousemove', onMouseMove);
+    dom.addEventListener('wheel', onWheel, { passive: true });
+    dom.addEventListener('contextmenu', onContextMenu);
+
+    return () => {
+      document.removeEventListener('pointerlockchange', onPointerLockChange);
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
+      dom.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('mousemove', onMouseMove);
+      dom.removeEventListener('wheel', onWheel);
+      dom.removeEventListener('contextmenu', onContextMenu);
+      keysRef.current = {};
+      isRightDragRef.current = false;
+      isActionRef.current = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mode, gl, camera, scene]);
+
+  /** Collects walls, columns & TALL furniture (>= 4.5') the follow-camera should not pass through. */
+  const refreshCameraBlockers = (now: number) => {
+    if (now - lastBlockerScanRef.current < 500) return;
+    lastBlockerScanRef.current = now;
+    const furnById = new Map(
+      useGameStore.getState().blueprint.furniture.map((f) => [f.id, f])
+    );
+    const list: THREE.Object3D[] = [];
+    scene.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.visible) return;
+      let cur: THREE.Object3D | null = mesh;
+      let isBlocker = false;
+      while (cur) {
+        const ud = cur.userData || {};
+        if (ud.isPlayerAvatar) {
+          isBlocker = false;
+          break;
+        }
+        if (ud.wallId || ud.doorOpeningId || ud.camBlock) {
+          isBlocker = true;
+          break;
+        }
+        if (ud.lifeFurnitureId) {
+          const f = furnById.get(ud.lifeFurnitureId as string);
+          // Only tall furniture (bookshelves, bunk beds, wardrobes, fridges, showers) blocks the camera;
+          // low tables/chairs/sofas never yank the camera forward!
+          isBlocker = !f || getFurnitureRule(f.type).footprint[2] >= 4.5;
+          break;
+        }
+        cur = cur.parent;
+      }
+      if (isBlocker) list.push(mesh);
+    });
+    camBlockersRef.current = list;
+  };
+
+  /**
+   * Treats every wall in the blueprint as solid for the camera — windows included — so the
+   * camera can never end up outside the house peeking in through a window. Only OPEN doorways
+   * let the camera through. Works on the floor plan (2D), so it's cheap and never misses.
+   * Returns the furthest the camera may go along its ray (in feet), or `maxDist` if clear.
+   */
+  const clampCameraToWalls = (
+    fx: number,
+    fz: number,
+    dirX: number,
+    dirZ: number,
+    dirHoriz: number, // horizontal length of the (unit) 3D direction
+    maxDist: number,
+    walls: ReturnType<typeof useGameStore.getState>['blueprint']['walls'],
+    closedDoorIds: Record<string, boolean>
+  ): number => {
+    if (dirHoriz < 0.05) return maxDist; // looking straight down: walls can't be in the way
+    const dx = dirX * maxDist;
+    const dz = dirZ * maxDist;
+    let bestT = 1;
+    for (const wall of walls) {
+      if (!wall.layers.hasFraming && !wall.layers.drywallPanels.some(Boolean)) continue;
+      const ax = wall.start[0];
+      const az = wall.start[1];
+      const ex = wall.end[0] - ax;
+      const ez = wall.end[1] - az;
+      const denom = dx * ez - dz * ex;
+      if (Math.abs(denom) < 1e-6) continue; // parallel
+      const apx = ax - fx;
+      const apz = az - fz;
+      const t = (apx * ez - apz * ex) / denom; // along camera ray
+      const u = (apx * dz - apz * dx) / denom; // along wall
+      if (t <= 0 || t >= bestT || u < 0 || u > 1) continue;
+      const along = u * Math.hypot(ex, ez);
+      const throughOpenDoor = wall.openings.some(
+        (op: { type: string; id: string; offsetFt: number; widthFt: number }) =>
+          op.type === 'door' &&
+          !closedDoorIds[op.id] &&
+          along > op.offsetFt + 0.3 &&
+          along < op.offsetFt + op.widthFt - 0.3
+      );
+      if (throughOpenDoor) continue;
+      bestT = t;
+    }
+    if (bestT >= 1) return maxDist;
+    // Stop short of the wall (half wall thickness + padding), measured along the 3D ray
+    return Math.max(1.2, bestT * maxDist - (0.25 + CAM_WALL_PADDING) / dirHoriz);
+  };
+
+  useFrame((_, delta) => {
+    if (mode !== 'builder') return;
+    const state = useGameStore.getState();
+    // While driving a vehicle, DrivableVehicles controls camera & avatar seat
+    if (state.drivingVehicleId) return;
+
+    const dt = Math.min(delta, 0.05);
+    const keys = keysRef.current;
+    const now = performance.now();
+    const life = useLifeStore.getState();
+    const act = life.activity;
+    const carry = life.carry;
+
+    // An activity just ended: step out of the chair / bed onto the floor
+    if (life.standRequest && life.standRequest.seq !== lastStandSeqRef.current) {
+      lastStandSeqRef.current = life.standRequest.seq;
+      const out = resolvePlayerWallCollision(
+        life.standRequest.x,
+        life.standRequest.z,
+        PLAYER_RADIUS_FT,
+        state.blueprint.walls,
+        state.closedDoorIds
+      );
+      playerPosRef.current.set(out.x, 0, out.z);
+      velRef.current.set(0, 0, 0);
+      feetYRef.current = 0;
+      velYRef.current = 0;
+    }
+
+    if (keys['KeyQ']) camYawRef.current += 1.8 * dt;
+
+    // ---------- Input direction relative to camera ----------
+    const forward = forwardVec.current.set(-Math.sin(camYawRef.current), 0, -Math.cos(camYawRef.current));
+    const right = rightVec.current.set(Math.cos(camYawRef.current), 0, -Math.sin(camYawRef.current));
+    const move = moveVec.current.set(0, 0, 0);
+
+    const tapped = tappedKeysRef.current;
+    const isPressed = (code: string) => {
+      if (keys[code]) return true;
+      if ((tapped[code] ?? 0) > 0) {
+        tapped[code] = Math.max(0, tapped[code] - dt);
+        return true;
+      }
+      return false;
+    };
+
+    if (isPressed('KeyW') || isPressed('ArrowUp')) move.add(forward);
+    if (isPressed('KeyS') || isPressed('ArrowDown')) move.sub(forward);
+    if (isPressed('KeyD') || isPressed('ArrowRight')) move.add(right);
+    if (isPressed('KeyA') || isPressed('ArrowLeft')) move.sub(right);
+
+    // ---------- Live Biome & Terrain Ruleset Evaluation ----------
+    const biomeProg = useBiomeProgressionStore.getState();
+    const terrainEval = evaluateTerrainRuleset(
+      playerPosRef.current.x,
+      playerPosRef.current.z,
+      useWeatherStore.getState().weather,
+      useClockStore.getState().season,
+      biomeProg.equippedGear,
+      biomeProg.equippedVehicleKits
+    );
+    if (terrainEval.insideBiomeRadius) {
+      biomeProg.discoverBiome(terrainEval.biome.id);
+    }
+    if (now - lastTerrainHudRef.current > 350) {
+      lastTerrainHudRef.current = now;
+      biomeProg.setLiveStatus({
+        biomeId: terrainEval.biome.id,
+        biomeName: terrainEval.biome.name,
+        biomeIcon: terrainEval.biome.icon,
+        terrainLabel: terrainEval.rule.label,
+        terrainIcon: terrainEval.rule.icon,
+        hazardHint: terrainEval.hazardHint,
+        speedPct: Math.round(terrainEval.walkSpeedMult * 100),
+        isDriving: false,
+      });
+    }
+
+    const isCrouching = !!(keys['KeyC'] || keys['ControlLeft']);
+    const wantsRun = !!(keys['ShiftLeft'] || keys['ShiftRight']);
+    const heavyLoad = carry?.kind === 'material' && MATERIALS[carry.material].heavy;
+    const maxSpeed =
+      (isCrouching ? CROUCH_SPEED : wantsRun && !heavyLoad ? RUN_SPEED : WALK_SPEED) *
+      (heavyLoad ? 0.8 : 1) *
+      terrainEval.walkSpeedMult;
+    const hasInput = move.lengthSq() > 0.001;
+    if (hasInput) move.normalize();
+
+    let speed = 0;
+    let isMoving = false;
+
+    if (act && act.path && act.path.length > 0) {
+      // ---------- Activity with a movement path (sit, sleep, eat, build…) ----------
+      const path = act.path;
+      if (act.key !== actKeyRef.current) {
+        actKeyRef.current = act.key;
+        phaseRef.current = 'approach';
+        approachRef.current = { t: 0, best: Infinity, stuck: 0 };
+        segIdxRef.current = 0;
+        segTRef.current = 0;
+      }
+      const ps = poseStateRef.current;
+      const beginSegments = (fromIdx: number) => {
+        segIdxRef.current = fromIdx;
+        segTRef.current = 0;
+        segFromRef.current = {
+          x: playerPosRef.current.x,
+          z: playerPosRef.current.z,
+          y: ps.y,
+          yaw: avatarYawRef.current,
+          lie: ps.lie,
+          chair: 0,
+        };
+        const k = path[fromIdx];
+        if (k?.chair) segFromRef.current.chair = chairPull.get(k.chair.key) ?? 0;
+      };
+      const stopActivityNow = () => {
+        // Cancelled before she sat down: no stand-up teleport
+        lastStandSeqRef.current = act.key;
+        life.endActivity(undefined, true);
+        phaseRef.current = 'none';
+        chairPull.forEach((_, key) => chairPull.set(key, 0));
+      };
+
+      if (phaseRef.current === 'approach') {
+        if (hasInput || act.exiting) {
+          stopActivityNow();
+        } else {
+          // Walk to the first keyframe, going around furniture (but into the piece being used)
+          const target = path[0];
+          const dx = target.x - playerPosRef.current.x;
+          const dz = target.z - playerPosRef.current.z;
+          const dist = Math.hypot(dx, dz);
+          const ap = approachRef.current;
+          ap.t += dt;
+          if (dist < ap.best - 0.05) {
+            ap.best = dist;
+            ap.stuck = 0;
+          } else {
+            ap.stuck += dt;
+          }
+          if (dist < 0.3) {
+            playerPosRef.current.x = target.x;
+            playerPosRef.current.z = target.z;
+            phaseRef.current = 'enter';
+            beginSegments(1);
+          } else if (ap.stuck > 0.9 || ap.t > 7) {
+            // Blocked (e.g. tight corner): glide the last bit instead of getting stuck
+            phaseRef.current = 'enter';
+            beginSegments(0);
+          } else {
+            const step = Math.min(dist, WALK_SPEED * dt);
+            let nx = playerPosRef.current.x + (dx / dist) * step;
+            let nz = playerPosRef.current.z + (dz / dist) * step;
+            const w = resolvePlayerWallCollision(nx, nz, PLAYER_RADIUS_FT, state.blueprint.walls, state.closedDoorIds);
+            const f = resolveFurnitureCollision(w.x, w.z, PLAYER_RADIUS_FT, act.furnitureId ?? null);
+            nx = f.x;
+            nz = f.z;
+            const movedX = nx - playerPosRef.current.x;
+            const movedZ = nz - playerPosRef.current.z;
+            playerPosRef.current.x = nx;
+            playerPosRef.current.z = nz;
+            speed = Math.hypot(movedX, movedZ) / Math.max(dt, 1e-4);
+            isMoving = speed > 0.6;
+            if (isMoving) {
+              avatarYawRef.current += angleDelta(avatarYawRef.current, Math.atan2(movedX, movedZ)) * damp(12, dt);
+              walkBobRef.current += dt * speed * 1.28;
+            }
+          }
+        }
+      }
+
+      if (phaseRef.current === 'active') {
+        if (hasInput) life.endActivity();
+        if (act.exiting) {
+          phaseRef.current = 'exit';
+          beginSegments(path.length - 2);
+        }
+      } else if (phaseRef.current === 'enter' && act.exiting) {
+        // Changed her mind halfway down: stand back up from here
+        phaseRef.current = 'exit';
+        beginSegments(Math.max(-1, segIdxRef.current - 1));
+      }
+
+      if (phaseRef.current === 'enter' || phaseRef.current === 'exit') {
+        const forward = phaseRef.current === 'enter';
+        const idx = segIdxRef.current;
+        if (idx < 0 || idx >= path.length) {
+          if (forward) {
+            phaseRef.current = 'active';
+          } else {
+            phaseRef.current = 'none';
+            chairPull.forEach((_, key) => chairPull.set(key, 0));
+            life.finishActivity();
+          }
+        } else {
+          const to: Keyframe = path[idx];
+          // Going up uses the duration of the segment it reverses
+          const durRaw = forward ? to.dur : path[idx + 1]?.dur ?? 0.4;
+          const dur = Math.max(0.25, durRaw || 0.5);
+          segTRef.current = Math.min(1, segTRef.current + dt / dur);
+          const e = easeInOutCubic(segTRef.current);
+          const from = segFromRef.current;
+          playerPosRef.current.x = from.x + (to.x - from.x) * e;
+          playerPosRef.current.z = from.z + (to.z - from.z) * e;
+          ps.y = from.y + (to.y - from.y) * e;
+          ps.lie = from.lie + (to.lie - from.lie) * e;
+          avatarYawRef.current = from.yaw + angleDelta(from.yaw, to.yaw) * e;
+          // Getting up: switch to the pose of where she's going (legs straighten as she rises)
+          ps.pose = to.pose;
+          if (to.chair) chairPull.set(to.chair.key, from.chair + (to.chair.pull - from.chair) * e);
+          if (segTRef.current >= 1) {
+            if (forward) {
+              if (idx + 1 >= path.length) phaseRef.current = 'active';
+              else beginSegments(idx + 1);
+            } else if (idx - 1 < 0) {
+              phaseRef.current = 'none';
+              chairPull.forEach((_, key) => chairPull.set(key, 0));
+              life.finishActivity();
+            } else {
+              beginSegments(idx - 1);
+            }
+          }
+        }
+      }
+
+      if (phaseRef.current === 'active') {
+        const last = path[path.length - 1];
+        playerPosRef.current.x = last.x;
+        playerPosRef.current.z = last.z;
+        ps.y = last.y;
+        ps.lie = last.lie;
+        ps.pose = act.pose;
+        avatarYawRef.current += angleDelta(avatarYawRef.current, last.yaw) * damp(12, dt);
+        // If the avatar just sat/lied down facing straight into the camera, gently swing the camera behind them
+        const facingDiff = Math.abs(angleDelta(camYawRef.current, last.yaw));
+        if (facingDiff < 0.7 && !isRightDragRef.current && document.pointerLockElement !== gl.domElement) {
+          camYawRef.current += angleDelta(camYawRef.current, last.yaw + Math.PI) * damp(3.5, dt);
+        }
+      }
+
+      activityRuntime.key = act.key;
+      activityRuntime.phase = phaseRef.current;
+      playerPosRef.current.y = 0;
+      feetYRef.current = 0;
+      velYRef.current = 0;
+      velRef.current.set(0, 0, 0);
+      jumpBufferRef.current = 0;
+    } else if (act) {
+      // ---------- Activity without a path (fallback: glide into place) ----------
+      if (hasInput) life.endActivity();
+      const k = damp(10, dt);
+      playerPosRef.current.x += (act.anchor[0] - playerPosRef.current.x) * k;
+      playerPosRef.current.z += (act.anchor[2] - playerPosRef.current.z) * k;
+      playerPosRef.current.y = 0;
+      feetYRef.current = 0;
+      velYRef.current = 0;
+      velRef.current.set(0, 0, 0);
+      avatarYawRef.current += angleDelta(avatarYawRef.current, act.yaw) * damp(10, dt);
+      jumpBufferRef.current = 0;
+      poseStateRef.current = { y: act.anchor[1], lie: act.pose === 'lie' ? 1 : 0, pose: act.pose };
+      activityRuntime.key = act.key;
+      activityRuntime.phase = 'active';
+    } else {
+
+    // ---------- Grounded / coyote / jump buffer ----------
+    // Ground = terrain under the feet (0 on every flat pad, so building and furniture are unchanged)
+    const groundHere = getWalkHeight(playerPosRef.current.x, playerPosRef.current.z);
+    const grounded = feetYRef.current <= groundHere + 0.001 && velYRef.current <= 0;
+    coyoteRef.current = grounded ? COYOTE_TIME : coyoteRef.current - dt;
+    jumpBufferRef.current -= dt;
+    if (jumpBufferRef.current > 0 && coyoteRef.current > 0) {
+      velYRef.current = JUMP_VELOCITY * terrainEval.jumpBoostMult;
+      jumpBufferRef.current = 0;
+      coyoteRef.current = 0;
+    }
+
+    // ---------- Horizontal momentum ----------
+    const vel = velRef.current;
+    const targetVel = targetVelVec.current.copy(move).multiplyScalar(hasInput ? maxSpeed : 0);
+    const accel = !grounded ? AIR_ACCEL : hasInput ? GROUND_ACCEL : GROUND_FRICTION;
+    const dvx = targetVel.x - vel.x;
+    const dvz = targetVel.z - vel.z;
+    const dvLen = Math.hypot(dvx, dvz);
+    const maxStep = accel * dt;
+    if (dvLen <= maxStep) {
+      vel.x = targetVel.x;
+      vel.z = targetVel.z;
+    } else {
+      vel.x += (dvx / dvLen) * maxStep;
+      vel.z += (dvz / dvLen) * maxStep;
+    }
+
+    // Move in 2 sub-steps so running into thin walls never tunnels through
+    const startX = playerPosRef.current.x;
+    const startZ = playerPosRef.current.z;
+    for (let i = 0; i < 2; i++) {
+      const resolved = resolvePlayerWallCollision(
+        playerPosRef.current.x + vel.x * dt * 0.5,
+        playerPosRef.current.z + vel.z * dt * 0.5,
+        PLAYER_RADIUS_FT,
+        state.blueprint.walls,
+        state.closedDoorIds
+      );
+      // ...and around furniture (measured from the real models)
+      const solid = resolveFurnitureCollision(resolved.x, resolved.z, PLAYER_RADIUS_FT);
+      const again = resolvePlayerWallCollision(solid.x, solid.z, PLAYER_RADIUS_FT, state.blueprint.walls, state.closedDoorIds);
+      playerPosRef.current.x = again.x;
+      playerPosRef.current.z = again.z;
+    }
+    // Real velocity after wall sliding (so you don't keep "pushing" into a wall)
+    if (dt > 0) {
+      vel.x = (playerPosRef.current.x - startX) / dt;
+      vel.z = (playerPosRef.current.z - startZ) / dt;
+    }
+    speed = Math.hypot(vel.x, vel.z);
+    isMoving = speed > 0.6;
+
+    // Face the direction you're actually moving
+    if (isMoving) {
+      const targetAvatarYaw = Math.atan2(vel.x, vel.z);
+      avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(12, dt);
+      walkBobRef.current += dt * speed * 1.28;
+    }
+
+    // ---------- Vertical: gravity, Wind-Glider slow-fall, landing ----------
+    const g = velYRef.current < 0 ? GRAVITY * FALL_GRAVITY_MULT : GRAVITY;
+    velYRef.current = Math.max(-MAX_FALL_SPEED, velYRef.current - g * dt);
+    if (terrainEval.gliderActive && keys['Space'] && velYRef.current < -3.5) {
+      velYRef.current = -3.5;
+    }
+    feetYRef.current += velYRef.current * dt;
+    // Land on the terrain, or stay glued to it walking downhill (engine/terrainWalk)
+    const feet = feetStateRef.current;
+    feet.feetY = feetYRef.current;
+    feet.velY = velYRef.current;
+    feet.grounded = wasGroundedRef.current;
+    const impact = settleFeetOnGround(feet, getWalkHeight(playerPosRef.current.x, playerPosRef.current.z));
+    if (impact > 8) {
+      landDipRef.current = Math.min(0.55, impact * 0.022); // little camera "oomph" on landing
+    }
+    feetYRef.current = feet.feetY;
+    velYRef.current = feet.velY;
+    wasGroundedRef.current = feet.grounded;
+    playerPosRef.current.y = feetYRef.current;
+    phaseRef.current = 'none';
+    activityRuntime.phase = 'none';
+    poseStateRef.current.y += (0 - poseStateRef.current.y) * damp(10, dt);
+    poseStateRef.current.lie += (0 - poseStateRef.current.lie) * damp(8, dt);
+    poseStateRef.current.pose = carry ? 'carry' : 'stand';
+    } // end normal movement
+    landDipRef.current = Math.max(0, landDipRef.current - dt * 2.4);
+
+    const targetEye = isCrouching ? CROUCH_EYE_HEIGHT : STAND_EYE_HEIGHT;
+    eyeHeightRef.current += (targetEye - eyeHeightRef.current) * damp(10, dt);
+
+    // Share with Architect Mode so the Build camera flies out from here
+    cameraHandoff.hasPlayer = true;
+    cameraHandoff.playerPos.copy(playerPosRef.current);
+    cameraHandoff.avatarYaw = avatarYawRef.current;
+    cameraHandoff.camYaw = camYawRef.current;
+    cameraHandoff.camPitch = camPitchRef.current;
+
+    // ---------- Tool swing ----------
+    if (
+      isActionRef.current &&
+      (activeTool === 'paintbrush' || activeTool === 'roller' || activeTool === 'primer')
+    ) {
+      swingRef.current = 0.5 + 0.5 * Math.sin(now * 0.018);
+    } else {
+      swingRef.current = Math.max(0, swingRef.current - dt * 4.5);
+    }
+
+    // ---------- Avatar ----------
+    avatarAnimRef.current.walkPhase = walkBobRef.current;
+    avatarAnimRef.current.isMoving = isMoving;
+    avatarAnimRef.current.isRunning = speed > (WALK_SPEED + RUN_SPEED) / 2;
+    avatarAnimRef.current.isJumping =
+      feetYRef.current - getWalkHeight(playerPosRef.current.x, playerPosRef.current.z) > 0.15;
+    avatarAnimRef.current.isCrouching = isCrouching;
+    avatarAnimRef.current.swing = swingRef.current;
+
+    const ps = poseStateRef.current;
+    const pose = (
+      act && phaseRef.current !== 'approach' ? ps.pose : carry ? 'carry' : 'stand'
+    ) as Pose;
+    avatarAnimRef.current.pose = pose;
+    avatarAnimRef.current.carryKind = carry ? (carry.kind === 'material' ? carry.material : 'furniture') : null;
+    avatarAnimRef.current.seated = ps.lie < 0.5 && Math.abs(ps.y) > 0.05;
+
+    if (avatarGroupRef.current) {
+      avatarGroupRef.current.position.copy(playerPosRef.current);
+      avatarGroupRef.current.rotation.y = avatarYawRef.current;
+    }
+    // Sit / lie offsets live on an inner group so they never fight the walking yaw
+    if (poseGroupRef.current) {
+      poseGroupRef.current.position.y = ps.y;
+      poseGroupRef.current.rotation.x = -ps.lie * (Math.PI / 2);
+    }
+
+    // ---------- Camera ----------
+    if (state.cameraPerspective === 'third') {
+      // Smoothed focus point: quick sideways, softer vertically so jumps don't jolt the view
+      const focusTargetY =
+        playerPosRef.current.y + (isCrouching ? 2.8 : 3.9) - landDipRef.current;
+      const focus = focusRef.current;
+      if (!focusInitRef.current) {
+        focus.set(playerPosRef.current.x, focusTargetY, playerPosRef.current.z);
+        focusInitRef.current = true;
+      } else {
+        const kH = damp(16, dt);
+        const kV = damp(7, dt);
+        focus.x += (playerPosRef.current.x - focus.x) * kH;
+        focus.z += (playerPosRef.current.z - focus.z) * kH;
+        focus.y += (focusTargetY - focus.y) * kV;
+      }
+
+      // Smooth zoom
+      camDistRef.current += (camDistTargetRef.current - camDistRef.current) * damp(10, dt);
+
+      // Direction from focus to camera
+      const pitch = THREE.MathUtils.clamp(camPitchRef.current, -1.2, 0.55);
+      const dir = camDirVec.current.set(
+        Math.sin(camYawRef.current) * Math.cos(pitch),
+        -Math.sin(pitch) + 1.0 / Math.max(camDistRef.current, 1),
+        Math.cos(camYawRef.current) * Math.cos(pitch)
+      ).normalize();
+
+      // Camera collision: pull in when a wall is between you and the camera
+      refreshCameraBlockers(now);
+      let allowed = camDistRef.current;
+      const ray = camRayRef.current;
+      ray.set(focus, dir);
+      ray.near = 0;
+      ray.far = camDistRef.current + CAM_WALL_PADDING;
+      const hits = ray.intersectObjects(camBlockersRef.current, false);
+      if (hits.length > 0) {
+        allowed = Math.max(1.2, hits[0].distance - CAM_WALL_PADDING);
+      }
+      allowed = Math.min(
+        allowed,
+        clampCameraToWalls(
+          focus.x,
+          focus.z,
+          dir.x,
+          dir.z,
+          Math.hypot(dir.x, dir.z),
+          camDistRef.current,
+          state.blueprint.walls,
+          state.closedDoorIds
+        )
+      );
+      // Hills: march the boom and stop short of the first point that dips under the terrain
+      for (let d = 1.5; d < allowed; d += 1) {
+        const sx = focus.x + dir.x * d;
+        const sy = focus.y + dir.y * d;
+        const sz = focus.z + dir.z * d;
+        if (sy < getGroundHeight(sx, sz) + 0.8) {
+          allowed = Math.max(1.2, d - 1);
+          break;
+        }
+      }
+      // Snap in instantly (no clipping), ease back out gently
+      if (allowed < camClampedDistRef.current) {
+        camClampedDistRef.current = allowed;
+      } else {
+        camClampedDistRef.current += (allowed - camClampedDistRef.current) * damp(5, dt);
+      }
+
+      desiredPos.current.copy(focus).addScaledVector(dir, camClampedDistRef.current);
+
+      // Backed into a wall? Lift the camera up to look over her head instead of
+      // ending up inside the avatar (Roblox does the same thing).
+      const closeness = THREE.MathUtils.clamp((4 - camClampedDistRef.current) / 2.8, 0, 1);
+      liftRef.current += (closeness * 1.6 - liftRef.current) * damp(9, dt);
+      desiredPos.current.y += liftRef.current;
+      // Never below the ground under the camera (0.6 on the pads, as before)
+      desiredPos.current.y = Math.max(
+        getGroundHeight(desiredPos.current.x, desiredPos.current.z) + 1.08,
+        desiredPos.current.y
+      );
+
+      // Hide the avatar whenever the camera is close to her head (including mid-blend or indoors)
+      if (avatarGroupRef.current) {
+        const headDist = Math.hypot(
+          camera.position.x - playerPosRef.current.x,
+          camera.position.y - (playerPosRef.current.y + 3.8),
+          camera.position.z - playerPosRef.current.z
+        );
+        avatarGroupRef.current.visible =
+          camClampedDistRef.current > 3.8 && headDist > 3.3;
+      }
+      // When squeezed close, aim past her at a point out in front (over-the-head view),
+      // instead of staring down at the floor right under the camera.
+      const lookT = lookTargetVec.current.copy(focus);
+      const lookAhead = (liftRef.current / 1.6) * 7;
+      const dh = Math.hypot(dir.x, dir.z);
+      if (dh > 0.05) {
+        lookT.x -= (dir.x / dh) * lookAhead;
+        lookT.z -= (dir.z / dh) * lookAhead;
+      }
+      lookMatrix.current.lookAt(desiredPos.current, lookT, camera.up);
+      desiredQuat.current.setFromRotationMatrix(lookMatrix.current);
+    } else {
+      desiredPos.current.set(
+        playerPosRef.current.x,
+        playerPosRef.current.y +
+          eyeHeightRef.current +
+          Math.sin(walkBobRef.current) * 0.05 * Math.min(1, speed / WALK_SPEED) -
+          landDipRef.current * 0.5,
+        playerPosRef.current.z
+      );
+      lookEuler.current.set(camPitchRef.current, camYawRef.current, 0, 'YXZ');
+      desiredQuat.current.setFromEuler(lookEuler.current);
+    }
+
+    // Glide from previous view (mode switch / warp / perspective swap)
+    if (blendTRef.current < 1) {
+      blendTRef.current = Math.min(1, blendTRef.current + dt / MODE_BLEND_SECONDS);
+      const e = easeInOutCubic(blendTRef.current);
+      camera.position.lerpVectors(blendFromPos.current, desiredPos.current, e);
+      camera.quaternion.slerpQuaternions(blendFromQuat.current, desiredQuat.current, e);
+    } else {
+      camera.position.copy(desiredPos.current);
+      camera.quaternion.copy(desiredQuat.current);
+    }
+
+    // First-Person In-Hand Tool Viewmodel
+    if (state.cameraPerspective === 'first' && handGroupRef.current) {
+      const bobX = Math.cos(walkBobRef.current * 0.5) * 0.025;
+      const bobY = Math.abs(Math.sin(walkBobRef.current * 0.5)) * 0.025;
+
+      const offset = handOffsetVec.current.set(
+        0.52 + bobX - swingRef.current * 0.06,
+        -0.42 - bobY + swingRef.current * 0.07,
+        -0.95 - swingRef.current * 0.12
+      );
+      offset.applyQuaternion(camera.quaternion);
+      handGroupRef.current.position.copy(camera.position).add(offset);
+      handGroupRef.current.quaternion.copy(camera.quaternion);
+      handGroupRef.current.rotateX(-swingRef.current * 0.32);
+      handGroupRef.current.rotateZ(swingRef.current * 0.14);
+    }
+
+    // Detect nearby door for [E] Open/Close prompt
+    const nearDoor = findNearestDoor(playerPosRef.current.x, playerPosRef.current.z, state.blueprint.walls);
+    const nearId = nearDoor ? nearDoor.openingId : null;
+    if (nearId !== state.nearbyDoorId) {
+      state.setNearbyDoorId(nearId);
+    }
+
+    // Detect nearby parked vehicle for [F] Ride / Drive / Dealership prompt (never through house walls!)
+    let nearVeh: 'bicycle' | 'pickup' | 'hatchback' | null = null;
+    const playerIndoors = isPointInsideHouse(
+      playerPosRef.current.x,
+      playerPosRef.current.z,
+      state.blueprint
+    );
+    if (!playerIndoors) {
+      let bestVehDist = 6.2;
+      for (const vid of ['bicycle', 'pickup', 'hatchback'] as const) {
+        const vp = state.vehiclePositions[vid];
+        if (!vp) continue;
+        const d = Math.hypot(playerPosRef.current.x - vp.x, playerPosRef.current.z - vp.z);
+        const maxD = vid === 'bicycle' ? 4.8 : 6.2;
+        if (d < maxD && d < bestVehDist) {
+          bestVehDist = d;
+          nearVeh = vid;
+        }
+      }
+    }
+    if (nearVeh !== state.nearbyVehicleId) {
+      state.setNearbyVehicleId(nearVeh);
+    }
+
+    // Check if walking into an Active Job Waypoint Beacon!
+    if (state.activeJob && state.activeJob.id !== 'home_painter') {
+      const def = NEIGHBORHOOD_JOBS.find((j) => j.id === state.activeJob!.id);
+      if (def) {
+        const [tx, tz] = state.activeJob.stage === 1 ? def.pickupPos : def.dropoffPos;
+        if (Math.hypot(playerPosRef.current.x - tx, playerPosRef.current.z - tz) < 6.5) {
+          state.advanceOrCompleteJob();
+        }
+      }
+    }
+
+    // Pointer-Lock Continuous Painting & Crosshair Hover
+    const locked = document.pointerLockElement === gl.domElement;
+    if (locked) {
+      if (
+        isActionRef.current &&
+        (state.activeTool === 'paintbrush' || state.activeTool === 'roller' || state.activeTool === 'primer')
+      ) {
+        runCrosshairAction(false);
+      }
+
+      if (now - lastHoverCheckRef.current > 110) {
+        lastHoverCheckRef.current = now;
+        const raycaster = raycasterRef.current;
+        raycaster.setFromCamera(centerNDC.current, camera);
+        raycaster.far = state.cameraPerspective === 'third' ? camClampedDistRef.current + 12 : 12;
+        const hits = raycaster.intersectObjects(scene.children, true);
+        const hit = hits.find((h) => h.object.userData && h.object.userData.specId);
+        if (hit) {
+          const ud = hit.object.userData as {
+            specId: string;
+            wallId?: string;
+            detailNote?: string;
+            isPaintableDrywall?: boolean;
+          };
+          state.setHoveredPart({
+            specId: ud.specId,
+            wallId: ud.wallId,
+            detailNote: ud.detailNote,
+          });
+
+          if (state.activeTool === 'studfinder' && ud.isPaintableDrywall && ud.wallId && hit.uv) {
+            const wall = state.blueprint.walls.find((w) => w.id === ud.wallId);
+            if (wall) {
+              const len = Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]);
+              const distFt = (1 - hit.uv.x) * len;
+              const spacing = 16 / 12;
+              const rem = distFt % spacing;
+              if (rem < 0.14 || spacing - rem < 0.14) {
+                if (now - lastStudBeepRef.current > 450) {
+                  lastStudBeepRef.current = now;
+                  soundFX.playStudBeep();
+                  state.showToast(`Stud Finder BEEP! Solid 2×4 stud at ${distFt.toFixed(1)}'`);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  });
+
+  if (mode !== 'builder' || drivingVehicleId) return null;
+
+  const bristleColor = activeTool === 'primer' ? '#f6f4ef' : paintColor;
+
+  // What's in her hand during an activity (hammer while framing, book while reading…)
+  const heldOverride: HeldOverride | undefined =
+    activityPose === 'hammer'
+      ? 'hammer'
+      : activityPose === 'trowel'
+      ? 'trowel'
+      : activityPose === 'prime'
+      ? 'primer'
+      : activityPose === 'read'
+      ? 'book'
+      : activityPose === 'eat'
+      ? 'snack'
+      : activityPose || carryState
+      ? 'none'
+      : undefined;
+
+  return (
+    <>
+      {/* === THIRD-PERSON CUSTOMIZABLE AVATAR === */}
+      {cameraPerspective === 'third' && (
+        <group ref={avatarGroupRef} userData={{ isPlayerAvatar: true, noGlow: true }}>
+          <group ref={poseGroupRef}>
+            {character.animatedModelId && character.animatedModelId !== 'custom' ? (
+              <AnimatedPackAvatar
+                modelId={character.animatedModelId}
+                appearance={character}
+                animStateRef={avatarAnimRef}
+              />
+            ) : (
+              <CozyAvatar
+                appearance={character}
+                activeTool={activeTool}
+                paintColor={paintColor}
+                animStateRef={avatarAnimRef}
+                heldOverride={heldOverride}
+              />
+            )}
+            {carryState && <CarriedThing carry={carryState} activityPose={activityPose} />}
+          </group>
+        </group>
+      )}
+
+      {/* === FIRST-PERSON IN-HAND TOOL VIEWMODEL (when toggled via V or full zoom-in) === */}
+      {cameraPerspective === 'first' && (
+        <group ref={handGroupRef} renderOrder={999} userData={{ noGlow: true }}>
+          {activeTool === 'paintbrush' && (
+            <group rotation={[0.35, -0.25, 0.18]} scale={0.95}>
+              <mesh position={[0, -0.22, 0]}>
+                <cylinderGeometry args={[0.028, 0.042, 0.42, 12]} />
+                <meshStandardMaterial color="#c88a55" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, 0.04, 0]}>
+                <boxGeometry args={[0.13, 0.11, 0.042]} />
+                <meshStandardMaterial color="#d1d5db" metalness={0.75} roughness={0.28} />
+              </mesh>
+              <mesh position={[0, 0.15, 0]}>
+                <boxGeometry args={[0.125, 0.13, 0.036]} />
+                <meshStandardMaterial color="#e6d3b3" roughness={0.95} />
+              </mesh>
+              <mesh position={[0, 0.23, 0]}>
+                <boxGeometry args={[0.128, 0.08, 0.04]} />
+                <meshStandardMaterial color={bristleColor} roughness={0.45} />
+              </mesh>
+            </group>
+          )}
+
+          {(activeTool === 'roller' || activeTool === 'primer') && (
+            <group rotation={[0.3, -0.15, 0.12]} scale={0.95}>
+              <mesh position={[0, -0.24, 0]}>
+                <cylinderGeometry args={[0.035, 0.038, 0.34, 12]} />
+                <meshStandardMaterial color="#4a6fa5" roughness={0.65} />
+              </mesh>
+              <mesh position={[0, 0.02, 0]}>
+                <cylinderGeometry args={[0.012, 0.012, 0.24, 8]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.2} />
+              </mesh>
+              <mesh position={[0.02, 0.16, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.068, 0.068, 0.34, 16]} />
+                <meshStandardMaterial color={bristleColor} roughness={0.85} />
+              </mesh>
+            </group>
+          )}
+
+          {activeTool === 'hammer' && (
+            <group rotation={[0.25, -0.2, 0.15]} scale={0.95}>
+              <mesh position={[0, -0.15, 0]}>
+                <cylinderGeometry args={[0.028, 0.036, 0.52, 10]} />
+                <meshStandardMaterial color="#b07d4f" roughness={0.7} />
+              </mesh>
+              <mesh position={[0, 0.13, -0.05]}>
+                <boxGeometry args={[0.07, 0.075, 0.24]} />
+                <meshStandardMaterial color="#64748b" metalness={0.75} roughness={0.35} />
+              </mesh>
+            </group>
+          )}
+
+          {activeTool === 'drywall' && (
+            <group rotation={[0.1, -0.35, 0.05]} position={[-0.08, 0.04, 0]}>
+              <mesh>
+                <boxGeometry args={[0.36, 0.44, 0.024]} />
+                <meshStandardMaterial color="#ddd7cc" roughness={0.92} />
+              </mesh>
+              <mesh position={[0, 0, 0.014]}>
+                <boxGeometry args={[0.32, 0.03, 0.005]} />
+                <meshStandardMaterial color="#94a3b8" />
+              </mesh>
+            </group>
+          )}
+
+          {activeTool === 'mud' && (
+            <group rotation={[0.35, -0.25, 0.15]}>
+              <mesh position={[0, -0.16, 0]}>
+                <cylinderGeometry args={[0.028, 0.032, 0.24, 10]} />
+                <meshStandardMaterial color="#d97706" roughness={0.6} />
+              </mesh>
+              <mesh position={[0, 0.06, 0]}>
+                <boxGeometry args={[0.24, 0.2, 0.01]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.8} roughness={0.25} />
+              </mesh>
+              <mesh position={[0, 0.14, 0.012]}>
+                <boxGeometry args={[0.2, 0.06, 0.025]} />
+                <meshStandardMaterial color="#f8f6f0" roughness={0.9} />
+              </mesh>
+            </group>
+          )}
+
+          {activeTool === 'insulate' && (
+            <group rotation={[0.15, -0.3, 0.1]}>
+              <mesh>
+                <boxGeometry args={[0.28, 0.36, 0.11]} />
+                <meshStandardMaterial color="#f2b5c4" roughness={0.98} />
+              </mesh>
+            </group>
+          )}
+
+          {activeTool === 'studfinder' && (
+            <group rotation={[0.2, -0.2, 0.08]}>
+              <mesh>
+                <boxGeometry args={[0.14, 0.26, 0.055]} />
+                <meshStandardMaterial color="#f59e0b" roughness={0.45} />
+              </mesh>
+              <mesh position={[0, 0.05, 0.03]}>
+                <boxGeometry args={[0.09, 0.07, 0.01]} />
+                <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={0.6} />
+              </mesh>
+            </group>
+          )}
+        </group>
+      )}
+    </>
+  );
+};

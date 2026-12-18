@@ -1,0 +1,17 @@
+# Heavy dependencies, build outputs, and 3D asset packs (excluded from AI indexing)
+node_modules/
+dist/
+public/packs/
+public/models/
+public/textures/
+*.glb
+*.gltf
+*.bin
+*.obj
+*.mtl
+*.fbx
+*.blend
+*.png
+*.jpg
+*.jpeg
+*.zip

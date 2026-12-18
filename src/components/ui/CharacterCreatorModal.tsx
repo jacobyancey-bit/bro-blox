@@ -1,0 +1,736 @@
+import React, { useEffect, useState } from 'react';
+import { Canvas, useThree } from '@react-three/fiber';
+import { OrbitControls } from '@react-three/drei';
+import {
+  Sparkles,
+  User,
+  X,
+  Lock,
+  ShoppingBag,
+  Shuffle,
+  Bookmark,
+  Trash2,
+  Star,
+} from 'lucide-react';
+import {
+  ACCESSORIES,
+  ANIMATED_CHARACTER_OPTIONS,
+  BACK_ITEMS,
+  CharacterAppearance,
+  EYE_COLORS,
+  HAIR_COLORS,
+  HAIR_STYLES,
+  OUTFIT_COLORS,
+  OUTFIT_STYLES,
+  SKIN_TONES,
+} from '../../types/character';
+import { WARDROBE_BY_ID, WardrobeCategory, wardrobeKey } from '../../data/wardrobeCatalog';
+import { useGameStore } from '../../store/useGameStore';
+import { useLifeStore } from '../../store/useLifeStore';
+import { useWardrobeStore } from '../../store/useWardrobeStore';
+import { CozyAvatar } from '../canvas/CozyAvatar';
+import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
+
+type StudioTab = 'face' | 'outfits' | 'accessories' | 'costumes' | 'saved';
+
+interface TryOnItem {
+  category: WardrobeCategory;
+  value: string;
+  label: string;
+  price: number;
+  icon: string;
+}
+
+/** Smoothly adjusts the preview camera between Full Body and Face Close-Up */
+const PreviewCameraZoom: React.FC<{ closeUp: boolean }> = ({ closeUp }) => {
+  const { camera } = useThree();
+  useEffect(() => {
+    if (closeUp) {
+      camera.position.set(0, 3.7, 3.1);
+    } else {
+      camera.position.set(0, 3.1, 6.8);
+    }
+  }, [closeUp, camera]);
+  return null;
+};
+
+export const CharacterCreatorModal: React.FC = () => {
+  const open = useGameStore((s) => s.characterCreatorOpen);
+  const character = useGameStore((s) => s.character);
+  const activeTool = useGameStore((s) => s.activeTool);
+  const paintColor = useGameStore((s) => s.paintColor);
+  const coins = useGameStore((s) => s.roleplayCoins);
+  const showToast = useGameStore((s) => s.showToast);
+
+  const setOpen = useGameStore((s) => s.setCharacterCreatorOpen);
+  const updateCharacter = useGameStore((s) => s.updateCharacter);
+  const setMode = useGameStore((s) => s.setMode);
+  const setCameraPerspective = useGameStore((s) => s.setCameraPerspective);
+
+  const creative = useLifeStore((s) => s.creative);
+  const ownedIds = useWardrobeStore((s) => s.ownedIds);
+  const savedPresets = useWardrobeStore((s) => s.savedPresets);
+  const isOwned = useWardrobeStore((s) => s.isOwned);
+  const buyItem = useWardrobeStore((s) => s.buyItem);
+  const savePreset = useWardrobeStore((s) => s.savePreset);
+  const deletePreset = useWardrobeStore((s) => s.deletePreset);
+  void ownedIds;
+
+  const [tab, setTab] = useState<StudioTab>('face');
+  const [closeUp, setCloseUp] = useState(false);
+  const [tryOn, setTryOn] = useState<TryOnItem | null>(null);
+  const [presetName, setPresetName] = useState('');
+
+  useEffect(() => {
+    if (!open) {
+      setTryOn(null);
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, setOpen]);
+
+  if (!open) return null;
+
+  // Build live preview appearance (merges any locked Boutique item currently being "Tried On")
+  const previewAppearance: CharacterAppearance = { ...character };
+  if (tryOn) {
+    if (tryOn.category === 'hair') {
+      previewAppearance.animatedModelId = 'custom';
+      previewAppearance.hairStyle = tryOn.value as CharacterAppearance['hairStyle'];
+    } else if (tryOn.category === 'outfit') {
+      previewAppearance.animatedModelId = 'custom';
+      previewAppearance.outfitStyle = tryOn.value as CharacterAppearance['outfitStyle'];
+    } else if (tryOn.category === 'accessory') {
+      previewAppearance.accessory = tryOn.value as CharacterAppearance['accessory'];
+    } else if (tryOn.category === 'back') {
+      previewAppearance.backItem = tryOn.value as CharacterAppearance['backItem'];
+    } else if (tryOn.category === 'costume') {
+      previewAppearance.animatedModelId = tryOn.value;
+    }
+  }
+
+  const selectWardrobeItem = (category: WardrobeCategory, value: string) => {
+    const owned = isOwned(category, value);
+    if (owned) {
+      setTryOn(null);
+      if (category === 'hair') updateCharacter({ animatedModelId: 'custom', hairStyle: value as CharacterAppearance['hairStyle'] });
+      else if (category === 'outfit') updateCharacter({ animatedModelId: 'custom', outfitStyle: value as CharacterAppearance['outfitStyle'] });
+      else if (category === 'accessory') updateCharacter({ accessory: value as CharacterAppearance['accessory'] });
+      else if (category === 'back') updateCharacter({ backItem: value as CharacterAppearance['backItem'] });
+      else if (category === 'costume') updateCharacter({ animatedModelId: value });
+    } else {
+      const def = WARDROBE_BY_ID[wardrobeKey(category, value)];
+      if (def) {
+        setTryOn({
+          category,
+          value,
+          label: def.label,
+          price: def.price,
+          icon: def.icon,
+        });
+      }
+    }
+  };
+
+  const handleBuyTryOn = () => {
+    if (!tryOn) return;
+    const res = buyItem(tryOn.category, tryOn.value);
+    if (!res.ok) {
+      showToast(res.message);
+      return;
+    }
+    // Equip immediately after purchase!
+    const { category, value } = tryOn;
+    setTryOn(null);
+    if (category === 'hair') updateCharacter({ animatedModelId: 'custom', hairStyle: value as CharacterAppearance['hairStyle'] });
+    else if (category === 'outfit') updateCharacter({ animatedModelId: 'custom', outfitStyle: value as CharacterAppearance['outfitStyle'] });
+    else if (category === 'accessory') updateCharacter({ accessory: value as CharacterAppearance['accessory'] });
+    else if (category === 'back') updateCharacter({ backItem: value as CharacterAppearance['backItem'] });
+    else if (category === 'costume') updateCharacter({ animatedModelId: value });
+  };
+
+  const handleRandomize = () => {
+    setTryOn(null);
+    const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)];
+    const ownedPackModels = ANIMATED_CHARACTER_OPTIONS.filter(
+      (opt) => opt.id !== 'custom' && opt.id !== 'Pug' && isOwned('costume', opt.id)
+    );
+    const ownedHairs = HAIR_STYLES.filter((h) => isOwned('hair', h.id));
+    const ownedOutfits = OUTFIT_STYLES.filter((o) => isOwned('outfit', o.id));
+    const ownedAcc = ACCESSORIES.filter((a) => isOwned('accessory', a.id));
+    const ownedBack = BACK_ITEMS.filter((b) => isOwned('back', b.id));
+    const nextModelId =
+      character.animatedModelId === 'custom'
+        ? 'custom'
+        : ownedPackModels.length > 0
+        ? pick(ownedPackModels).id
+        : 'Casual_Female';
+    updateCharacter({
+      animatedModelId: nextModelId,
+      skinTone: pick(SKIN_TONES).hex,
+      eyeColor: pick(EYE_COLORS).hex,
+      hasBlush: Math.random() > 0.25,
+      hasFreckles: Math.random() > 0.65,
+      hairStyle: pick(ownedHairs).id,
+      hairColor: pick(HAIR_COLORS).hex,
+      outfitStyle: pick(ownedOutfits).id,
+      topColor: pick(OUTFIT_COLORS),
+      bottomColor: pick(OUTFIT_COLORS),
+      shoeColor: pick(OUTFIT_COLORS),
+      accessory: pick(ownedAcc).id,
+      backItem: pick(ownedBack).id,
+    });
+  };
+
+  const handleDoneAndPlay = () => {
+    setTryOn(null);
+    setOpen(false);
+    setCameraPerspective('third');
+    setMode('builder');
+  };
+
+  const renderWardrobePill = (
+    category: WardrobeCategory,
+    value: string,
+    label: string,
+    isCurrent: boolean
+  ) => {
+    const owned = isOwned(category, value);
+    const def = WARDROBE_BY_ID[wardrobeKey(category, value)];
+    const isTrying = tryOn?.category === category && tryOn.value === value;
+    return (
+      <button
+        key={value}
+        onClick={() => selectWardrobeItem(category, value)}
+        title={def?.tagline}
+        className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition border ${
+          isTrying
+            ? 'bg-amber-400 border-amber-500 text-[#3c2f2f] shadow-sm'
+            : isCurrent
+            ? 'bg-[#8a5a83] border-[#71456b] text-white shadow-sm'
+            : owned
+            ? 'bg-[#f4ebf3] border-[#e6d6e4] text-[#5c4838] hover:bg-[#ead9e8]'
+            : 'bg-white border-[#e5d5c0] text-[#6e5645] hover:border-amber-400'
+        }`}
+      >
+        <span>{label}</span>
+        {!owned && def && def.price > 0 && (
+          <span className="flex items-center gap-0.5 text-[10px] font-black px-1.5 py-px rounded-full bg-amber-100 text-amber-900">
+            <Lock className="w-2.5 h-2.5" />
+            {def.price}⭐
+          </span>
+        )}
+      </button>
+    );
+  };
+
+  const tabs: { id: StudioTab; label: string }[] = [
+    { id: 'face', label: '😊 Face & Hair' },
+    { id: 'outfits', label: '👗 Outfits' },
+    { id: 'accessories', label: '👑 Hats & Bags' },
+    { id: 'costumes', label: '🎭 3D Costumes' },
+    { id: 'saved', label: `💾 Looks (${savedPresets.length})` },
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) setOpen(false);
+      }}
+    >
+      <div className="hb-pop bg-[#fffaf2] border-2 border-[#e5d5c0] rounded-3xl shadow-2xl w-full max-w-5xl max-h-[90vh] flex flex-col overflow-hidden">
+        {/* Header */}
+        <div className="flex items-center justify-between px-5 py-3.5 border-b border-[#e9dcc9] bg-[#f8efe2]">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-2xl bg-[#8a5a83] text-white flex items-center justify-center shadow-xs">
+              <User className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-lg text-[#3c2f2f]">
+                Character Studio &amp; Thread &amp; Timber Boutique
+              </h2>
+              <p className="text-xs font-semibold text-[#7a6352]">
+                Customize your look, Try On boutique outfits live in 3D, and save your favorite presets!
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 bg-amber-100 border border-amber-300 rounded-xl px-2.5 py-1 text-xs font-extrabold text-amber-900">
+              <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+              <span>{creative ? '∞' : coins}</span>
+            </div>
+            <button
+              onClick={() => setOpen(false)}
+              className="p-2 rounded-xl hover:bg-[#e8d8c3] text-[#5c4838] cursor-pointer"
+              title="Close (Esc)"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Body: Live 3D Turntable (Left) + 5-Tab Boutique Studio (Right) */}
+        <div className="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0 overflow-hidden">
+          {/* Left: 3D Dressing Room Turntable */}
+          <div className="md:col-span-5 bg-gradient-to-b from-[#dbeefa] to-[#f4eadc] relative min-h-[320px] border-b md:border-b-0 md:border-r border-[#e9dcc9]">
+            {/* Top-left Camera Focus & Randomize controls */}
+            <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
+              <button
+                onClick={() => setCloseUp((c) => !c)}
+                className="bg-[#fffaf2]/90 hover:bg-white border border-[#e5d5c0] text-[#3c2f2f] text-[11px] font-extrabold px-2.5 py-1 rounded-xl shadow-xs cursor-pointer transition"
+              >
+                {closeUp ? '🧍 Full Body' : '😊 Face Close-Up'}
+              </button>
+              <button
+                onClick={handleRandomize}
+                className="flex items-center gap-1 bg-[#fffaf2]/90 hover:bg-white border border-[#e5d5c0] text-[#3c2f2f] text-[11px] font-extrabold px-2.5 py-1 rounded-xl shadow-xs cursor-pointer transition"
+                title="Randomize from your owned wardrobe"
+              >
+                <Shuffle className="w-3 h-3" />
+                <span>Random</span>
+              </button>
+            </div>
+
+            <Canvas shadows camera={{ position: [0, 3.1, 6.8], fov: 40 }}>
+              <PreviewCameraZoom closeUp={closeUp} />
+              <ambientLight intensity={0.78} color="#fff7eb" />
+              <directionalLight position={[5, 8, 6]} intensity={1.25} castShadow />
+              <group position={[0, -0.35, 0]}>
+                {previewAppearance.animatedModelId && previewAppearance.animatedModelId !== 'custom' ? (
+                  <AnimatedPackAvatar
+                    modelId={previewAppearance.animatedModelId}
+                    targetHeightFt={previewAppearance.animatedModelId === 'Pug' ? 2.8 : 4.6}
+                    appearance={previewAppearance}
+                    forcedClip="Idle"
+                    previewSpin
+                  />
+                ) : (
+                  <CozyAvatar
+                    appearance={previewAppearance}
+                    activeTool={activeTool}
+                    paintColor={paintColor}
+                    previewSpin
+                  />
+                )}
+                {/* Cozy wooden dressing-room pedestal */}
+                <mesh position={[0, -0.18, 0]} receiveShadow>
+                  <cylinderGeometry args={[1.65, 1.85, 0.32, 24]} />
+                  <meshStandardMaterial color="#d9b487" roughness={0.75} />
+                </mesh>
+              </group>
+              <OrbitControls
+                enableZoom={false}
+                enablePan={false}
+                target={[0, closeUp ? 3.3 : 2.0, 0]}
+              />
+            </Canvas>
+
+            {/* Live "Try On" Boutique Purchase Banner */}
+            {tryOn ? (
+              <div className="absolute bottom-3 left-3 right-3 bg-[#fffaf2]/96 border-2 border-amber-400 rounded-2xl p-2.5 shadow-xl flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[10px] font-black uppercase text-amber-700">
+                    🛍️ Trying On Boutique Item
+                  </div>
+                  <div className="text-xs font-black text-[#3c2f2f] truncate">
+                    {tryOn.icon} {tryOn.label}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => setTryOn(null)}
+                    className="px-2 py-1.5 rounded-xl bg-[#f2e8da] hover:bg-[#e5d4be] text-[#5c4838] text-[11px] font-bold cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    onClick={handleBuyTryOn}
+                    className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#c8714e] hover:bg-[#b55f3d] text-white text-[11px] font-extrabold shadow-xs cursor-pointer"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>Buy {tryOn.price} ⭐</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 bg-[#3c2f2f]/80 text-[#fff8ee] text-[11px] font-bold px-3 py-1 rounded-full whitespace-nowrap">
+                Drag to rotate • {character.name || 'Architect'}
+              </div>
+            )}
+          </div>
+
+          {/* Right: 5-Tab Customization & Boutique Panel */}
+          <div className="md:col-span-7 flex flex-col min-h-0 overflow-hidden">
+            {/* Studio Tabs */}
+            <div className="flex flex-wrap gap-1 px-4 pt-3 pb-2 border-b border-[#efe3d2] bg-[#fdf7ee]">
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  onClick={() => setTab(t.id)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
+                    tab === t.id
+                      ? 'bg-[#8a5a83] text-white shadow-xs'
+                      : 'bg-[#f2e8da] text-[#5c4838] hover:bg-[#e5d4be]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="p-5 overflow-y-auto flex-1 space-y-4">
+              {/* TAB 1: FACE & HAIR */}
+              {tab === 'face' && (
+                <>
+                  <div>
+                    <label className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide">
+                      Character Name
+                    </label>
+                    <input
+                      type="text"
+                      value={character.name}
+                      maxLength={20}
+                      onChange={(e) => updateCharacter({ name: e.target.value })}
+                      placeholder="Enter your name..."
+                      className="mt-1 w-full bg-white border border-[#e5d5c0] rounded-xl px-3 py-1.5 text-sm font-bold text-[#3c2f2f] focus:outline-none focus:border-[#8a5a83]"
+                    />
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                      Skin Tone
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {SKIN_TONES.map((st) => (
+                        <button
+                          key={st.hex}
+                          title={st.name}
+                          onClick={() => updateCharacter({ skinTone: st.hex })}
+                          className={`w-7 h-7 rounded-full border-2 cursor-pointer transition ${
+                            character.skinTone === st.hex
+                              ? 'border-[#3c2f2f] scale-115 shadow-md'
+                              : 'border-white hover:scale-110'
+                          }`}
+                          style={{ backgroundColor: st.hex }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                      Eye Color &amp; Details
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {EYE_COLORS.map((ec) => (
+                        <button
+                          key={ec.hex}
+                          title={ec.name}
+                          onClick={() => updateCharacter({ animatedModelId: 'custom', eyeColor: ec.hex })}
+                          className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                            (character.eyeColor ?? '#3b2c22') === ec.hex
+                              ? 'border-[#3c2f2f] scale-115 shadow-md'
+                              : 'border-white hover:scale-110'
+                          }`}
+                          style={{ backgroundColor: ec.hex }}
+                        />
+                      ))}
+                      <button
+                        onClick={() =>
+                          updateCharacter({ animatedModelId: 'custom', hasBlush: !(character.hasBlush ?? true) })
+                        }
+                        className={`ml-1 px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
+                          character.hasBlush ?? true
+                            ? 'bg-rose-100 text-rose-800 border border-rose-300'
+                            : 'bg-[#f2e8da] text-[#6e5645]'
+                        }`}
+                      >
+                        😊 Rosy Blush
+                      </button>
+                      <button
+                        onClick={() =>
+                          updateCharacter({ animatedModelId: 'custom', hasFreckles: !character.hasFreckles })
+                        }
+                        className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
+                          character.hasFreckles
+                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                            : 'bg-[#f2e8da] text-[#6e5645]'
+                        }`}
+                      >
+                        ✨ Freckles
+                      </button>
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                      Hair Color (Works live on all 3D Character Pack models!)
+                    </div>
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {HAIR_COLORS.map((hc) => (
+                        <button
+                          key={hc.hex}
+                          title={hc.name}
+                          onClick={() => updateCharacter({ hairColor: hc.hex })}
+                          className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                            character.hairColor === hc.hex
+                              ? 'border-[#3c2f2f] scale-115 shadow-md'
+                              : 'border-white hover:scale-110'
+                          }`}
+                          style={{ backgroundColor: hc.hex }}
+                        />
+                      ))}
+                    </div>
+                    <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
+                      Classic Modular DIY Hairstyles (Switches to Blocky Mode)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {HAIR_STYLES.map((hs) =>
+                        renderWardrobePill(
+                          'hair',
+                          hs.id,
+                          hs.label,
+                          character.animatedModelId === 'custom' && character.hairStyle === hs.id
+                        )
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* TAB 2: OUTFITS & COLORS */}
+              {tab === 'outfits' && (
+                <>
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                      Sculpted 3D Character Pack Outfits (All Colors &amp; Accessories Customizable!)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ANIMATED_CHARACTER_OPTIONS.filter((opt) => opt.id !== 'custom').map((opt) =>
+                        renderWardrobePill(
+                          'costume',
+                          opt.id,
+                          opt.label,
+                          character.animatedModelId === opt.id
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                    {(
+                      [
+                        ['Top / Jacket Color', 'topColor'],
+                        ['Bottom / Pants Color', 'bottomColor'],
+                        ['Belt / Hat / Trim Color', 'shoeColor'],
+                      ] as const
+                    ).map(([label, field]) => (
+                      <div key={field} className="bg-white border border-[#efe3d2] rounded-2xl p-3">
+                        <div className="text-[11px] font-extrabold text-[#5c4838] mb-2">{label}</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {OUTFIT_COLORS.map((hex) => (
+                            <button
+                              key={hex}
+                              onClick={() => updateCharacter({ [field]: hex })}
+                              className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                                character[field] === hex
+                                  ? 'border-[#3c2f2f] scale-115 shadow-sm'
+                                  : 'border-white hover:scale-110'
+                              }`}
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="pt-1 border-t border-[#efe3d2]">
+                    <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
+                      Classic Modular DIY Outfits (Switches to Blocky Mode)
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {OUTFIT_STYLES.map((os) =>
+                        renderWardrobePill(
+                          'outfit',
+                          os.id,
+                          os.label,
+                          character.animatedModelId === 'custom' && character.outfitStyle === os.id
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2 bg-[#f8f1e6] border border-[#e5d5c0] px-3 py-2 rounded-xl cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={character.hasToolbelt}
+                      onChange={(e) => updateCharacter({ hasToolbelt: e.target.checked })}
+                      className="accent-[#c8714e] w-4 h-4"
+                    />
+                    <span className="text-xs font-extrabold text-[#4a3728]">
+                      Wear Carpenter&apos;s Leather Toolbelt
+                    </span>
+                  </label>
+                </>
+              )}
+
+              {/* TAB 3: ACCESSORIES & BACK */}
+              {tab === 'accessories' && (
+                <>
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                      Headwear, Glasses &amp; Crowns
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ACCESSORIES.map((acc) =>
+                        renderWardrobePill(
+                          'accessory',
+                          acc.id,
+                          acc.label,
+                          character.accessory === acc.id
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                      Backpacks, Tool Packs &amp; Wings
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {BACK_ITEMS.map((bi) =>
+                        renderWardrobePill(
+                          'back',
+                          bi.id,
+                          bi.label,
+                          (character.backItem ?? 'none') === bi.id
+                        )
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="text-[11px] font-semibold text-[#5c4838] bg-[#eef5ee] border border-[#d4e5d4] rounded-xl px-3 py-2">
+                    👑 <strong>Bonus Unlock:</strong> Claiming the <strong>Maple Creek Grand Charter</strong>{' '}
+                    automatically unlocks the <strong>Golden Mayor Crown</strong> for free!
+                  </div>
+                </>
+              )}
+
+              {/* TAB 4: RIGGED 3D COSTUMES */}
+              {tab === 'costumes' && (
+                <div>
+                  <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
+                    Full Animated 3D Costumes (Switch back to Custom Modular anytime!)
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ANIMATED_CHARACTER_OPTIONS.map((opt) =>
+                      renderWardrobePill(
+                        'costume',
+                        opt.id,
+                        opt.label,
+                        (character.animatedModelId || 'custom') === opt.id
+                      )
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: SAVED LOOKS / CLOSET PRESETS */}
+              {tab === 'saved' && (
+                <div className="space-y-3">
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={presetName}
+                      maxLength={22}
+                      onChange={(e) => setPresetName(e.target.value)}
+                      placeholder="Name this outfit (e.g. Rainy Day, Gala)..."
+                      className="flex-1 bg-white border border-[#e5d5c0] rounded-xl px-3 py-1.5 text-xs font-bold text-[#3c2f2f] focus:outline-none focus:border-[#8a5a83]"
+                    />
+                    <button
+                      onClick={() => {
+                        const res = savePreset(presetName, character);
+                        showToast(res.message);
+                        if (res.ok) setPresetName('');
+                      }}
+                      className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#5c7c66] hover:bg-[#4a6753] text-white text-xs font-extrabold cursor-pointer transition"
+                    >
+                      <Bookmark className="w-3.5 h-3.5" />
+                      <span>Save Look</span>
+                    </button>
+                  </div>
+
+                  {savedPresets.length === 0 ? (
+                    <div className="text-center py-6 bg-[#f8f1e6] border border-dashed border-[#dfd0bc] rounded-2xl text-xs font-semibold text-[#7c6655]">
+                      No saved outfits yet! Style your character and click <strong>Save Look</strong> to swap outfits in 1 click from any closet or vanity in your house.
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {savedPresets.map((preset) => (
+                        <div
+                          key={preset.id}
+                          className="flex items-center justify-between gap-2 bg-white border border-[#e8d9c5] rounded-2xl p-3"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-xs font-black text-[#3c2f2f] truncate">
+                              👗 {preset.name}
+                            </div>
+                            <div className="text-[10.5px] font-semibold text-[#7c6655] truncate">
+                              {preset.appearance.animatedModelId === 'custom'
+                                ? `${preset.appearance.outfitStyle} · ${preset.appearance.hairStyle}`
+                                : preset.appearance.animatedModelId}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              onClick={() => {
+                                setTryOn(null);
+                                updateCharacter(preset.appearance);
+                                showToast(`👗 Switched to "${preset.name}"!`);
+                              }}
+                              className="px-2.5 py-1 rounded-xl bg-[#8a5a83] hover:bg-[#71456b] text-white text-[11px] font-extrabold cursor-pointer"
+                            >
+                              Wear
+                            </button>
+                            <button
+                              onClick={() => deletePreset(preset.id)}
+                              className="p-1.5 rounded-xl bg-[#f2e8da] hover:bg-rose-100 text-[#6e5645] hover:text-rose-700 cursor-pointer"
+                              title="Delete preset"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Footer Action Bar */}
+            <div className="px-5 py-3 border-t border-[#e9dcc9] bg-[#fdf7ee] flex items-center justify-between gap-2">
+              <span className="text-[11px] font-semibold text-[#7c6655]">
+                💡 Tip: Click any Wardrobe, Dresser, or Gilded Vanity in your home to open your closet!
+              </span>
+              <button
+                onClick={handleDoneAndPlay}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-2xl bg-[#5c7c66] hover:bg-[#4a6753] text-white text-xs font-extrabold shadow-sm cursor-pointer transition shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Done &amp; Play</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
