@@ -22,7 +22,7 @@
       "color": "/textures/clapboard/color.png",
       "normal": "/textures/clapboard/normal.png",
       "roughness": "/textures/clapboard/roughness.png",
-      "repeat": [3, 2]
+      "repeat": [1, 2]
     },
     "osb": {
       "color": "/textures/osb/color.png",

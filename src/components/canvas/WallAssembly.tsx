@@ -1105,7 +1105,7 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
                 }}
                 onClick={handleWallClick}
               >
-                <boxGeometry args={[w + 0.04, h, 0.07]} />
+                <boxGeometry args={[w, h, 0.07]} />
                 <meshStandardMaterial
                   map={activeSidingPbr?.map ?? (wall.sidingStyle === 'stucco' ? undefined : clapboardTex)}
                   normalMap={activeSidingPbr?.normalMap}

@@ -162,7 +162,7 @@ writePbrSet('concrete', (u, v) => {
   return { r: base, g: base - 2, b: base - 6, h, roughVal: 0.78 + speckle * 0.14 };
 });
 
-// 3. Hardwood oak planks
+// 3. Hardwood oak planks (strictly integer-periodic in u and v)
 writePbrSet('hardwood', (u, v) => {
   const planks = 6;
   const pIdx = Math.floor(v * planks);
@@ -170,7 +170,9 @@ writePbrSet('hardwood', (u, v) => {
   const stagger = (pIdx % 2) * 0.5;
   const uS = (u + stagger) % 1;
   const seam = pLocal < 0.03 || uS < 0.012 ? 0 : 1;
-  const grain = fbm(u * 0.4, v * 5.0 + pIdx * 0.3, 12, 71 + pIdx);
+  const grain =
+    tileNoise2(u, v, 4, 36, 71 + pIdx) * 0.65 +
+    tileNoise2(u, v, 8, 72, 113 + pIdx) * 0.35;
   const tone = 0.88 + hash2(pIdx, Math.floor(uS * 2), 99) * 0.22;
   const h = seam * (0.4 + grain * 0.5);
   return {
@@ -182,21 +184,26 @@ writePbrSet('hardwood', (u, v) => {
   };
 });
 
-// 4. Clapboard horizontal siding (neutral white so exteriorColor tints cleanly!)
+// 4. Clapboard horizontal siding (100% periodic in u and v, smooth lap bevel, neutral white so exteriorColor tints cleanly!)
 writePbrSet('clapboard', (u, v) => {
   const boards = 8;
   const bLocal = (v * boards) % 1;
-  const bevel = bLocal < 0.09 ? 0.15 : 0.35 + bLocal * 0.65;
-  const grain = tileNoise(u, v * 4, 24, 105) * 0.1;
+  // Smooth Hermite transition at the board shadow lip so normals never spike
+  const lipT = Math.min(1, bLocal / 0.12);
+  const lipSmooth = lipT * lipT * (3 - 2 * lipT);
+  const bevel = 0.18 + lipSmooth * (0.22 + bLocal * 0.6);
+  const grain =
+    tileNoise2(u, v, 4, 32, 105) * 0.045 +
+    tileNoise2(u, v, 8, 64, 149) * 0.025;
   const h = bevel + grain;
-  const shade = 212 + h * 40;
-  return { r: shade, g: shade, b: shade, h, roughVal: 0.62 + (1 - bevel) * 0.2 };
+  const shade = 216 + h * 36;
+  return { r: shade, g: shade, b: shade, h, roughVal: 0.62 + (1 - bevel) * 0.16 };
 });
 
 // 5. OSB structural wood-chip sheathing
 writePbrSet('osb', (u, v) => {
-  const flakesA = tileNoise(u * 2, v, 24, 131);
-  const flakesB = tileNoise(u, v * 2, 32, 173);
+  const flakesA = tileNoise2(u, v, 48, 24, 131);
+  const flakesB = tileNoise2(u, v, 32, 64, 173);
   const chip = Math.round((flakesA * 0.55 + flakesB * 0.45) * 4) / 4;
   return {
     r: 175 + chip * 45,
@@ -207,10 +214,12 @@ writePbrSet('osb', (u, v) => {
   };
 });
 
-// 6. Framing lumber (2x4 kiln-dried pine)
+// 6. Framing lumber (2x4 kiln-dried pine, strictly integer-periodic in u and v)
 writePbrSet('lumber', (u, v) => {
-  const grain = fbm(u * 0.35, v * 4.5, 10, 211);
-  const ring = Math.sin(v * Math.PI * 14 + grain * 5) * 0.5 + 0.5;
+  const grain =
+    tileNoise2(u, v, 4, 36, 211) * 0.65 +
+    tileNoise2(u, v, 8, 72, 233) * 0.35;
+  const ring = Math.sin(v * Math.PI * 14 + grain * 4) * 0.5 + 0.5;
   const h = grain * 0.6 + ring * 0.4;
   return {
     r: 202 + h * 34,
