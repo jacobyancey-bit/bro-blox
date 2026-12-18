@@ -66,21 +66,45 @@ export const NaturalLandscape: React.FC = () => {
   const canopy1InstRef = useRef<THREE.InstancedMesh>(null);
   const canopy2InstRef = useRef<THREE.InstancedMesh>(null);
   const rockInstRef = useRef<THREE.InstancedMesh>(null);
-  const gltfTreeRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const gltfTreeRefs = useRef<Record<string, THREE.InstancedMesh | null>>({});
   const gltfRockRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
-  const [treeParts, setTreeParts] = useState<ExtractedMeshPart[] | null>(null);
+  const [treeVariants, setTreeVariants] = useState<ExtractedMeshPart[][] | null>(null);
   const [rockVariants, setRockVariants] = useState<ExtractedMeshPart[] | null>(null);
   const [waterNormalMap, setWaterNormalMap] = useState<THREE.Texture | null>(null);
 
-  // Load real GLTF geometry/materials + creek water normal map
+  // Load 4 season-aware multi-branch tree variants for GPU-instanced forest rendering
+  useEffect(() => {
+    let active = true;
+    const TREE_URLS =
+      season === 'winter'
+        ? [
+            '/packs/flo-bit-nature/glb/pine_tree_1_snow.glb',
+            '/packs/flo-bit-nature/glb/pine_tree_2_snow.glb',
+            '/packs/kaykit-forest/Tree_Bare_1_A_Color1.gltf',
+            '/packs/flo-bit-nature/glb/common_tree_1_snow.glb',
+          ]
+        : [
+            '/packs/nature-megakit/CommonTree_1.gltf',
+            '/packs/nature-megakit/CommonTree_2.gltf',
+            '/packs/nature-megakit/CommonTree_3.gltf',
+            '/packs/nature-megakit/Pine_1.gltf',
+          ];
+    Promise.all(TREE_URLS.map((u) => loadNormalizedGlb(u, 13.0))).then((models) => {
+      if (!active) return;
+      const extracted = models
+        .map((m) => (m ? extractMeshParts(m) : []))
+        .filter((parts) => parts.length > 0);
+      if (extracted.length > 0) setTreeVariants(extracted);
+    });
+    return () => {
+      active = false;
+    };
+  }, [season]);
+
+  // Load 4 rounder river rock GLTF variants + creek water normal map once
   useEffect(() => {
     let active = true;
     let loadedNormal: THREE.Texture | null = null;
-    loadNormalizedGlb('/packs/kaykit-forest/Tree_1_A_Color1.gltf', 12.5).then((model) => {
-      if (!active || !model) return;
-      const extracted = extractMeshParts(model);
-      if (extracted.length > 0) setTreeParts(extracted);
-    });
     const ROCK_URLS = [
       '/packs/nature-megakit/Rock_Medium_1.gltf',
       '/packs/nature-megakit/Rock_Medium_2.gltf',
@@ -236,19 +260,23 @@ export const NaturalLandscape: React.FC = () => {
       biome.blossomGladeActive && season !== 'winter' ? '#f2b5c4' : seasonCfg.foliageSecondary
     );
 
-    if (treeParts && treeParts.length > 0) {
-      treeParts.forEach((_, partIdx) => {
-        const inst = gltfTreeRefs.current[partIdx];
-        if (!inst) return;
-        treeSpecs.forEach((t, i) => {
-          const gy = getGroundHeight(t.x, t.z) - 0.05;
-          dummy.position.set(t.x, gy, t.z);
-          dummy.rotation.set(0, t.rot, 0);
-          dummy.scale.set(t.s, t.s, t.s);
-          dummy.updateMatrix();
-          inst.setMatrixAt(i, dummy.matrix);
+    if (treeVariants && treeVariants.length > 0) {
+      treeVariants.forEach((parts, vIdx) => {
+        const subset = treeSpecs.filter((_, idx) => idx % treeVariants.length === vIdx);
+        parts.forEach((_, partIdx) => {
+          const inst = gltfTreeRefs.current[`${vIdx}-${partIdx}`];
+          if (!inst) return;
+          subset.forEach((t, i) => {
+            const gy = getGroundHeight(t.x, t.z) - 0.08;
+            dummy.position.set(t.x, gy, t.z);
+            dummy.rotation.set(0, t.rot, 0);
+            dummy.scale.set(t.s, t.s, t.s);
+            dummy.updateMatrix();
+            inst.setMatrixAt(i, dummy.matrix);
+          });
+          inst.count = subset.length;
+          inst.instanceMatrix.needsUpdate = true;
         });
-        inst.instanceMatrix.needsUpdate = true;
       });
     } else if (trunkInstRef.current && canopy1InstRef.current && canopy2InstRef.current) {
       treeSpecs.forEach((t, i) => {
@@ -304,7 +332,7 @@ export const NaturalLandscape: React.FC = () => {
       });
       rockInstRef.current.instanceMatrix.needsUpdate = true;
     }
-  }, [treeSpecs, riverRocks, seasonCfg, biome.blossomGladeActive, season, treeParts, rockVariants]);
+  }, [treeSpecs, riverRocks, seasonCfg, biome.blossomGladeActive, season, treeVariants, rockVariants]);
 
   // Maple Creek water: one ribbon following the same centreline the terrain carves and
   // isWaterPoint() tests, so the drawn water and the placement rules always agree.
@@ -395,19 +423,21 @@ export const NaturalLandscape: React.FC = () => {
           </group>
         ))}
 
-      {/* GPU-Instanced Forest Trees (KayKit GLTF meshes with code-built fallback while loading) */}
-      {treeParts && treeParts.length > 0 ? (
-        treeParts.map((part, idx) => (
-          <instancedMesh
-            key={`kk-tree-${idx}-${totalTrees}`}
-            ref={(el) => {
-              gltfTreeRefs.current[idx] = el;
-            }}
-            args={[part.geometry, part.material, totalTrees]}
-            castShadow
-            receiveShadow
-          />
-        ))
+      {/* GPU-Instanced Forest Trees (4 season-aware stylized GLTF variants with code fallback while loading) */}
+      {treeVariants && treeVariants.length > 0 ? (
+        treeVariants.flatMap((parts, vIdx) =>
+          parts.map((part, partIdx) => (
+            <instancedMesh
+              key={`forest-tree-${season}-${vIdx}-${partIdx}-${totalTrees}`}
+              ref={(el) => {
+                gltfTreeRefs.current[`${vIdx}-${partIdx}`] = el;
+              }}
+              args={[part.geometry, part.material, totalTrees]}
+              castShadow
+              receiveShadow
+            />
+          ))
+        )
       ) : (
         <>
           <instancedMesh

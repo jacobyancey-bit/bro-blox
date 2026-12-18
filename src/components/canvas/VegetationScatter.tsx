@@ -221,14 +221,27 @@ export const VegetationScatter: React.FC = () => {
 
   return (
     <group name="seeded-vegetation-scatter" userData={{ noGlow: true }}>
-      {layers.map(({ cfg, instances }) => (
-        <InstancedScatterLayer
-          key={cfg.id}
-          cfg={cfg}
-          modelUrl={cfg.modelBySeason[season]}
-          instances={instances}
-        />
-      ))}
+      {layers.flatMap(({ cfg, instances }) => {
+        const variants = cfg.variantsBySeason?.[season];
+        if (variants && variants.length > 1) {
+          return variants.map((url, vIdx) => (
+            <InstancedScatterLayer
+              key={`${cfg.id}-v${vIdx}`}
+              cfg={cfg}
+              modelUrl={url}
+              instances={instances.filter((_, idx) => idx % variants.length === vIdx)}
+            />
+          ));
+        }
+        return [
+          <InstancedScatterLayer
+            key={cfg.id}
+            cfg={cfg}
+            modelUrl={cfg.modelBySeason[season]}
+            instances={instances}
+          />,
+        ];
+      })}
     </group>
   );
 };

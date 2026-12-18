@@ -611,44 +611,24 @@ export const HouseRenderer: React.FC = () => {
 
       {/* Clean Back-Corner Lot Trees — season-aware (snow-dusted conifers in Winter!) */}
       {[
-        [-19, -15, 14.5, '/packs/nature/MapleTree_1.gltf'],
-        [19, -15, 15.5, '/packs/nature/BirchTree_1.gltf'],
-      ].map(([tx, tz, heightFt, defaultUrl], i) => (
+        [-19, -15, 14.5, '/packs/nature-megakit/CommonTree_1.gltf', '/packs/flo-bit-nature/glb/pine_tree_1_snow.glb'],
+        [19, -15, 15.5, '/packs/nature-megakit/CommonTree_2.gltf', '/packs/flo-bit-nature/glb/pine_tree_2_snow.glb'],
+      ].map(([tx, tz, heightFt, defaultUrl, winterUrl], i) => (
         <CameraAwareTree
           key={`tree-${i}`}
           position={[tx as number, -0.5, tz as number]}
         >
-          {season === 'winter' ? (
-            <group>
-              {/* Stylized snow-dusted winter conifer */}
-              <mesh position={[0, 2.2, 0]} castShadow>
-                <cylinderGeometry args={[0.55, 0.85, 4.4, 8]} />
-                <meshStandardMaterial color="#6b4c38" roughness={0.9} />
-              </mesh>
-              <mesh position={[0, 6.2, 0]} castShadow>
-                <coneGeometry args={[4.2, 5.2, 10]} />
-                <meshStandardMaterial color={seasonCfg.foliagePrimary} roughness={0.85} />
-              </mesh>
-              <mesh position={[0, 7.6, 0]}>
-                <coneGeometry args={[3.3, 2.4, 10]} />
-                <meshStandardMaterial color="#eef5fa" roughness={0.75} />
-              </mesh>
-              <mesh position={[0, 9.8, 0]} castShadow>
-                <coneGeometry args={[3.1, 4.4, 10]} />
-                <meshStandardMaterial color={seasonCfg.foliagePrimary} roughness={0.85} />
-              </mesh>
-              <mesh position={[0, 11.1, 0]}>
-                <coneGeometry args={[2.2, 2.2, 10]} />
-                <meshStandardMaterial color="#f4f9fc" roughness={0.72} />
-              </mesh>
-            </group>
-          ) : (
-            <GlbModel
-              url={treeOverride ? treeOverride.url : (defaultUrl as string)}
-              targetHeightFt={treeOverride ? (treeOverride.targetHeightFt ?? 15) : (heightFt as number)}
-              rotationY={i * 1.15}
-            />
-          )}
+          <GlbModel
+            url={
+              season === 'winter'
+                ? (winterUrl as string)
+                : treeOverride && i === 0
+                ? treeOverride.url
+                : (defaultUrl as string)
+            }
+            targetHeightFt={treeOverride ? (treeOverride.targetHeightFt ?? 15) : (heightFt as number)}
+            rotationY={i * 1.15}
+          />
         </CameraAwareTree>
       ))}
 
