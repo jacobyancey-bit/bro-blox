@@ -8,8 +8,9 @@ import {
 import { DEFAULT_CHARACTER } from '../../types/character';
 
 describe('characterPackCustomizer', () => {
-  it('defaults new players to the sculpted Animated Character Pack instead of blocky custom', () => {
-    expect(DEFAULT_CHARACTER.animatedModelId).toBe('Casual_Female');
+  it('defaults new players to Cozy Stylized (CozyAvatar v2), not a Classic Blocky pack costume', () => {
+    expect(DEFAULT_CHARACTER.animatedModelId).toBe('custom');
+    expect(DEFAULT_CHARACTER.cozyDefaultMigrated).toBe(true);
   });
 
   it('classifies all 12 humanoid pack material names to the right customization slots', () => {

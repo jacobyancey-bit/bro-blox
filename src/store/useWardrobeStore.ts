@@ -6,6 +6,7 @@ import { useGameStore } from './useGameStore';
 import { useLifeStore } from './useLifeStore';
 import { useEndGameStore } from './useEndGameStore';
 import { soundFX } from '../engine/soundEffects';
+import { migrateToCozyDefault } from '../engine/cozyDefaultMigration';
 
 export const WARDROBE_STORAGE_KEY = 'hearth_and_beam_wardrobe_v1';
 
@@ -27,7 +28,12 @@ function loadWardrobe(): PersistedWardrobe {
     const p = JSON.parse(raw) as Partial<PersistedWardrobe>;
     return {
       ownedIds: p.ownedIds ?? {},
-      savedPresets: Array.isArray(p.savedPresets) ? p.savedPresets.slice(0, 6) : [],
+      savedPresets: Array.isArray(p.savedPresets)
+        ? p.savedPresets.slice(0, 6).map((preset) => ({
+            ...preset,
+            appearance: migrateToCozyDefault(preset.appearance) as CharacterAppearance,
+          }))
+        : [],
     };
   } catch {
     return { ownedIds: {}, savedPresets: [] };

@@ -125,7 +125,7 @@ export function migrateAppearanceV1ToV2(
 export function appearanceV2ToLegacyV1(v2: AppearanceV2): CharacterAppearance {
   return {
     name: v2.name,
-    animatedModelId: v2.bodyType === 'regular_male' ? 'Casual_Male' : 'Casual_Female',
+    animatedModelId: 'custom',
     skinTone: v2.skinTone,
     eyeColor: v2.face.eyeColor,
     eyeStyle: v2.face.eyeStyle,

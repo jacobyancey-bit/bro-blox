@@ -163,7 +163,7 @@ function makeTutorialDoneJson() {
 function makeCharacterJson(overrides: Partial<typeof DEFAULT_CHARACTER> = {}) {
   return JSON.stringify({
     ...DEFAULT_CHARACTER,
-    animatedModelId: 'Casual_Female',
+    animatedModelId: 'custom',
     ...overrides,
   });
 }
@@ -397,7 +397,7 @@ export function buildTestSaveFixtures(): TestSaveSnapshot[] {
       id: 'character-studio-rich',
       label: 'Character Studio & Boutique QA',
       category: 'Character & Town',
-      description: '2,500 ★ on a finished lot with sculpted Casual_Female avatar ready to test recoloring, Try-On, accessories & presets.',
+      description: '2,500 ★ on a finished lot with the Cozy Stylized avatar ready to test recoloring, Try-On, accessories & presets.',
       storage: {
         hearth_and_beam_active_session_v1: makeSessionJson({
           blueprint: buildStarterBlueprintAtStage({
@@ -414,7 +414,6 @@ export function buildTestSaveFixtures(): TestSaveSnapshot[] {
           wallPaintProgress: { 'st-back': 100, 'st-front': 100, 'st-east': 100, 'st-west': 100 },
         }),
         hearth_and_beam_character_v1: makeCharacterJson({
-          animatedModelId: 'Casual_Female',
           accessory: 'beret',
           backItem: 'backpack',
         }),
@@ -488,7 +487,7 @@ export function buildTestSaveFixtures(): TestSaveSnapshot[] {
           unlockedStreets: { west: true, east: true, south: true, farm: true },
           wallPaintProgress: { 'st-back': 100, 'st-front': 100, 'st-east': 100, 'st-west': 100 },
         }),
-        hearth_and_beam_character_v1: makeCharacterJson({ animatedModelId: 'Suit_Female' }),
+        hearth_and_beam_character_v1: makeCharacterJson({ outfitStyle: 'blazer', hasToolbelt: false }),
         hearth_and_beam_coins_v1: '5000',
         hearth_and_beam_life_v1: makeLifeJson({ creative: true }),
         hearth_and_beam_starter_journey_v1: JSON.stringify({
@@ -532,7 +531,7 @@ export function buildTestSaveFixtures(): TestSaveSnapshot[] {
           unlockedStreets: { west: true, east: true, south: true, farm: true },
           wallPaintProgress: { 'st-back': 100, 'st-front': 100, 'st-east': 100, 'st-west': 100 },
         }),
-        hearth_and_beam_character_v1: makeCharacterJson({ animatedModelId: 'Casual_Female' }),
+        hearth_and_beam_character_v1: makeCharacterJson(),
         hearth_and_beam_coins_v1: '2000',
         hearth_and_beam_life_v1: makeLifeJson({}),
         hearth_and_beam_starter_journey_v1: JSON.stringify({

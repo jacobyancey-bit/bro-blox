@@ -224,12 +224,11 @@ export const CharacterCreatorModal: React.FC = () => {
     const ownedOutfits = OUTFIT_STYLES.filter((o) => isOwned('outfit', o.id));
     const ownedAcc = ACCESSORIES.filter((a) => isOwned('accessory', a.id));
     const ownedBack = BACK_ITEMS.filter((b) => isOwned('back', b.id));
+    // Cozy Stylized is the default; only re-roll among Classic Blocky Costumes if one is worn
     const nextModelId =
-      character.animatedModelId === 'custom'
+      character.animatedModelId === 'custom' || ownedPackModels.length === 0
         ? 'custom'
-        : ownedPackModels.length > 0
-        ? pick(ownedPackModels).id
-        : 'Casual_Female';
+        : pick(ownedPackModels).id;
     updateCharacter({
       animatedModelId: nextModelId,
       skinTone: pick(SKIN_TONES).hex,
@@ -848,10 +847,16 @@ export const CharacterCreatorModal: React.FC = () => {
                     </span>
                   </label>
 
-                  <div className="pt-2 border-t border-[#efe3d2]">
-                    <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
-                      Classic 3D Character Pack Costumes
-                    </div>
+                  <details
+                    className="pt-2 border-t border-[#efe3d2] group"
+                    open={character.animatedModelId !== 'custom' && !isModularRigModelId(character.animatedModelId)}
+                  >
+                    <summary className="cursor-pointer select-none text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
+                      Classic Blocky Costumes (optional)
+                    </summary>
+                    <p className="text-[10.5px] font-semibold text-[#8a7362] mb-1.5">
+                      Older rigged pack models. Face, fashion layers and patterns only work on Cozy Stylized.
+                    </p>
                     <div className="flex flex-wrap gap-1.5">
                       {ANIMATED_CHARACTER_OPTIONS.filter((opt) => opt.id !== 'custom').map((opt) =>
                         renderWardrobePill(
@@ -862,7 +867,7 @@ export const CharacterCreatorModal: React.FC = () => {
                         )
                       )}
                     </div>
-                  </div>
+                  </details>
                 </>
               )}
 

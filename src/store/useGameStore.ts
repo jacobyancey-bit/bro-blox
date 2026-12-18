@@ -34,6 +34,7 @@ import {
   idbPutBuilds,
 } from '../utils/idbStorage';
 import { hmrSingleton } from '../utils/hmrSingleton';
+import { migrateToCozyDefault } from '../engine/cozyDefaultMigration';
 
 const STORAGE_KEY = 'hearth_and_beam_saved_builds_v1';
 const ACTIVE_SESSION_KEY = 'hearth_and_beam_active_session_v1';
@@ -87,7 +88,10 @@ function loadCharacterFromStorage(): CharacterAppearance {
   try {
     const raw = localStorage.getItem(CHARACTER_STORAGE_KEY);
     if (!raw) return DEFAULT_CHARACTER;
-    return { ...DEFAULT_CHARACTER, ...JSON.parse(raw) };
+    const saved = JSON.parse(raw) as Partial<CharacterAppearance>;
+    const migrated = migrateToCozyDefault(saved);
+    if (migrated !== saved) localStorage.setItem(CHARACTER_STORAGE_KEY, JSON.stringify(migrated));
+    return { ...DEFAULT_CHARACTER, ...migrated };
   } catch {
     return DEFAULT_CHARACTER;
   }

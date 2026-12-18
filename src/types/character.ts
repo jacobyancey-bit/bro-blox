@@ -60,20 +60,23 @@ export interface CharacterAppearance {
   accessory: AccessoryId;
   backItem?: BackItemId;
   hasToolbelt: boolean;
+  /** Set once the save has been moved onto Cozy Stylized (CozyAvatar v2) as the default look */
+  cozyDefaultMigrated?: boolean;
 }
 
+/** Optional Classic Blocky Costumes (rigged pack models). "Cozy" names only the stylized look. */
 export const ANIMATED_CHARACTER_OPTIONS: { id: string; label: string; badge: string }[] = [
-  { id: 'Casual_Female', label: 'Cozy Girl 1', badge: 'Animated 3D' },
-  { id: 'Casual2_Female', label: 'Cozy Girl 2', badge: 'Animated 3D' },
-  { id: 'Casual3_Female', label: 'Cozy Girl 3', badge: 'Animated 3D' },
+  { id: 'Casual_Female', label: 'Classic Girl 1', badge: 'Animated 3D' },
+  { id: 'Casual2_Female', label: 'Classic Girl 2', badge: 'Animated 3D' },
+  { id: 'Casual3_Female', label: 'Classic Girl 3', badge: 'Animated 3D' },
   { id: 'Worker_Female', label: 'Builder Girl', badge: 'Animated 3D' },
   { id: 'Chef_Female', label: 'Bakery Chef', badge: 'Animated 3D' },
   { id: 'Suit_Female', label: 'Lead Architect', badge: 'Animated 3D' },
   { id: 'Cowboy_Female', label: 'Cowgirl', badge: 'Animated 3D' },
-  { id: 'Witch', label: 'Cozy Witch', badge: 'Animated 3D' },
+  { id: 'Witch', label: 'Classic Witch', badge: 'Animated 3D' },
   { id: 'Pirate_Female', label: 'Pirate', badge: 'Animated 3D' },
   { id: 'Ninja_Female', label: 'Ninja', badge: 'Animated 3D' },
-  { id: 'Casual_Male', label: 'Cozy Boy', badge: 'Animated 3D' },
+  { id: 'Casual_Male', label: 'Classic Boy', badge: 'Animated 3D' },
   { id: 'Worker_Male', label: 'Builder Boy', badge: 'Animated 3D' },
   { id: 'Pug', label: 'Playful Pug', badge: 'Pet 3D' },
   { id: 'custom', label: 'Cozy Stylized (DIY)', badge: 'Full Custom' },
@@ -81,7 +84,7 @@ export const ANIMATED_CHARACTER_OPTIONS: { id: string; label: string; badge: str
 
 export const DEFAULT_CHARACTER: CharacterAppearance = {
   name: 'Architect',
-  animatedModelId: 'Casual_Female',
+  animatedModelId: 'custom',
   skinTone: '#f3cfb3',
   eyeColor: '#3b2c22',
   eyeStyle: 'cozy_round',
@@ -98,6 +101,7 @@ export const DEFAULT_CHARACTER: CharacterAppearance = {
   accessory: 'bow',
   backItem: 'none',
   hasToolbelt: true,
+  cozyDefaultMigrated: true,
 };
 
 export const EYE_COLORS = [
