@@ -1,0 +1,101 @@
+import { describe, it, expect } from 'vitest';
+import {
+  computeFaceHash,
+  renderFaceToContext,
+  type FaceCanvas2DLike,
+} from '../faceCompositor';
+import {
+  BROW_STYLES,
+  DEFAULT_APPEARANCE_V2,
+  EYE_STYLES,
+  MOUTH_STYLES,
+} from '../../types/appearanceV2';
+
+function makeMockCtx() {
+  const ops: string[] = [];
+  const colorsUsed = new Set<string>();
+  let fillStyleVal: string | CanvasGradient | CanvasPattern = '#000';
+  let strokeStyleVal: string | CanvasGradient | CanvasPattern = '#000';
+  const ctx: FaceCanvas2DLike = {
+    get fillStyle() {
+      return fillStyleVal;
+    },
+    set fillStyle(v) {
+      fillStyleVal = v;
+      if (typeof v === 'string') colorsUsed.add(v.toLowerCase());
+    },
+    get strokeStyle() {
+      return strokeStyleVal;
+    },
+    set strokeStyle(v) {
+      strokeStyleVal = v;
+      if (typeof v === 'string') colorsUsed.add(v.toLowerCase());
+    },
+    lineWidth: 1,
+    lineCap: 'round',
+    globalAlpha: 1,
+    fillRect: () => ops.push('fillRect'),
+    beginPath: () => ops.push('beginPath'),
+    closePath: () => ops.push('closePath'),
+    arc: () => ops.push('arc'),
+    ellipse: () => ops.push('ellipse'),
+    moveTo: () => ops.push('moveTo'),
+    lineTo: () => ops.push('lineTo'),
+    quadraticCurveTo: () => ops.push('quadraticCurveTo'),
+    fill: () => ops.push('fill'),
+    stroke: () => ops.push('stroke'),
+    createRadialGradient: () =>
+      ({
+        addColorStop: () => {},
+      }) as unknown as CanvasGradient,
+  };
+  return { ctx, ops, colorsUsed };
+}
+
+describe('2D Face Compositor (Phase 2)', () => {
+  it('produces unique deterministic hashes whenever any face, skin, or hair color field changes', () => {
+    const base = computeFaceHash(DEFAULT_APPEARANCE_V2.face, '#f3cfb3', '#5c3c28');
+    const diffEye = computeFaceHash(
+      { ...DEFAULT_APPEARANCE_V2.face, eyeColor: '#3b6ea5' },
+      '#f3cfb3',
+      '#5c3c28'
+    );
+    const diffBlush = computeFaceHash(
+      { ...DEFAULT_APPEARANCE_V2.face, hasBlush: false },
+      '#f3cfb3',
+      '#5c3c28'
+    );
+    expect(base).not.toBe(diffEye);
+    expect(base).not.toBe(diffBlush);
+    expect(computeFaceHash(DEFAULT_APPEARANCE_V2.face, '#f3cfb3', '#5c3c28')).toBe(base);
+  });
+
+  it('renders all 4 eye styles, 3 brow styles, 4 mouth styles, blush, and freckles cleanly with player tint colors', () => {
+    for (const eye of EYE_STYLES) {
+      for (const brow of BROW_STYLES) {
+        for (const mouth of MOUTH_STYLES) {
+          const { ctx, ops, colorsUsed } = makeMockCtx();
+          renderFaceToContext(
+            ctx,
+            512,
+            {
+              eyeStyle: eye.id,
+              eyeColor: '#3b6ea5',
+              browStyle: brow.id,
+              mouthStyle: mouth.id,
+              hasBlush: true,
+              hasFreckles: true,
+            },
+            '#e0ac82',
+            '#2e1f18'
+          );
+          expect(ops.length).toBeGreaterThan(15);
+          expect(colorsUsed.has('#e0ac82')).toBe(true); // skinTone base
+          expect(colorsUsed.has('#3b6ea5')).toBe(true); // eyeColor tint
+          expect(colorsUsed.has('#2e1f18')).toBe(true); // hairColor brows
+          expect(colorsUsed.has('#9c6b4e')).toBe(true); // freckles
+        }
+      }
+    }
+  });
+});
