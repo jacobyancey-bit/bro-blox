@@ -85,4 +85,41 @@ describe('MP3 Player, Work Unlocks, Metadata Editing & PC USB Sync', () => {
     useMusicPlayerStore.getState().ejectUsb();
     expect(useMusicPlayerStore.getState().usbConnected).toBe(false);
   });
+
+  it('supports live real-time MP3 customization draft, reset, and saving as default build', () => {
+    const store = useMusicPlayerStore.getState();
+    store.openMp3Editor();
+    expect(useMusicPlayerStore.getState().mp3EditOpen).toBe(true);
+
+    const pulseBefore = useMusicPlayerStore.getState().editPulseSeq;
+    useMusicPlayerStore.getState().updateDraftCustomization({
+      holderStyle: 'armband',
+      holderTexture: 'leather',
+      charm: 'crystal',
+      headphoneStyle: 'cat_ear_bluetooth',
+      headphoneColor: '#e07a9a',
+    });
+
+    // Live draft updates immediately without overwriting saved default yet
+    expect(useMusicPlayerStore.getState().editPulseSeq).toBe(pulseBefore + 1);
+    expect(useMusicPlayerStore.getState().draftCustomization.headphoneStyle).toBe('cat_ear_bluetooth');
+    expect(useMusicPlayerStore.getState().mp3Customization.headphoneStyle).toBe('cozy_over_ear');
+
+    // Resetting reverts draft to saved default
+    useMusicPlayerStore.getState().resetDraftToDefault();
+    expect(useMusicPlayerStore.getState().draftCustomization.headphoneStyle).toBe('cozy_over_ear');
+
+    // Pick new accessories & save as default build
+    useMusicPlayerStore.getState().updateDraftCustomization({
+      holderStyle: 'car_dash_mount',
+      holderTexture: 'carbon_weave',
+      charm: 'anchor',
+      headphoneStyle: 'bluetooth_earbuds',
+    });
+    useMusicPlayerStore.getState().saveDefaultCustomization();
+    expect(useMusicPlayerStore.getState().mp3Customization.holderStyle).toBe('car_dash_mount');
+    expect(useMusicPlayerStore.getState().mp3Customization.holderTexture).toBe('carbon_weave');
+    expect(useMusicPlayerStore.getState().mp3Customization.charm).toBe('anchor');
+    expect(useMusicPlayerStore.getState().mp3Customization.headphoneStyle).toBe('bluetooth_earbuds');
+  });
 });

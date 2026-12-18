@@ -5,6 +5,10 @@ import { soundFX } from '../engine/soundEffects';
 import { useGameStore } from './useGameStore';
 import { useLifeStore } from './useLifeStore';
 import { deleteCustomAudioBlob, loadCustomAudioBlob, saveCustomAudioBlob } from '../utils/musicIdb';
+import {
+  DEFAULT_MP3_CUSTOMIZATION,
+  type Mp3CustomizationConfig,
+} from '../data/mp3Customization';
 
 export const MUSIC_PLAYER_STORAGE_KEY = 'hearth_and_beam_mp3_v1';
 export const MP3_CAPACITY_MB = 64;
@@ -123,6 +127,8 @@ interface PersistedMp3State {
   workShiftsCompleted: number;
   volume: number;
   leaveCarStereoOn: boolean;
+  /** Saved default MP3 hardware, holder, texture, charm & headphone build */
+  mp3Customization: Mp3CustomizationConfig;
 }
 
 function defaultLibrary(): MusicTrack[] {
@@ -136,6 +142,7 @@ function loadMp3State(): PersistedMp3State {
     workShiftsCompleted: 0,
     volume: 0.55,
     leaveCarStereoOn: true,
+    mp3Customization: { ...DEFAULT_MP3_CUSTOMIZATION },
   };
   try {
     const raw = localStorage.getItem(MUSIC_PLAYER_STORAGE_KEY);
@@ -154,6 +161,7 @@ function loadMp3State(): PersistedMp3State {
       workShiftsCompleted: typeof p.workShiftsCompleted === 'number' ? p.workShiftsCompleted : 0,
       volume: typeof p.volume === 'number' ? p.volume : 0.55,
       leaveCarStereoOn: p.leaveCarStereoOn ?? true,
+      mp3Customization: { ...DEFAULT_MP3_CUSTOMIZATION, ...(p.mp3Customization ?? {}) },
     };
   } catch {
     return fallback;
@@ -184,6 +192,11 @@ export function parseAudioFilename(filename: string): { title: string; artist: s
 export interface MusicPlayerState extends PersistedMp3State {
   pocketOpen: boolean;
   pcStudioOpen: boolean;
+  mp3EditOpen: boolean;
+  /** Live draft edited in real time inside the In-Hands MP3 Customizer */
+  draftCustomization: Mp3CustomizationConfig;
+  /** Incremented on each live edit to trigger a subtle right-thumb click-wheel tap animation */
+  editPulseSeq: number;
   usbConnected: boolean;
   transferringTrackId: string | null;
   transferProgress: number;
@@ -196,6 +209,11 @@ export interface MusicPlayerState extends PersistedMp3State {
 
   setPocketOpen: (open: boolean) => void;
   setPcStudioOpen: (open: boolean) => void;
+  openMp3Editor: () => void;
+  closeMp3Editor: () => void;
+  updateDraftCustomization: (patch: Partial<Mp3CustomizationConfig>) => void;
+  saveDefaultCustomization: () => void;
+  resetDraftToDefault: () => void;
 
   /** Plugs/ejects the Pocket MP3 Player into the HearthSync PC via USB */
   connectUsb: () => void;
@@ -245,6 +263,7 @@ function persist(s: MusicPlayerState) {
     workShiftsCompleted: s.workShiftsCompleted,
     volume: s.volume,
     leaveCarStereoOn: s.leaveCarStereoOn,
+    mp3Customization: s.mp3Customization,
   });
 }
 
@@ -263,6 +282,9 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
       ...initial,
       pocketOpen: false,
       pcStudioOpen: false,
+      mp3EditOpen: false,
+      draftCustomization: { ...initial.mp3Customization },
+      editPulseSeq: 0,
       usbConnected: false,
       transferringTrackId: null,
       transferProgress: 0,
@@ -287,6 +309,44 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
           else soundFX.playMenuClose();
         }
         set({ pcStudioOpen: open, ...(open ? {} : { usbConnected: false }) });
+      },
+
+      openMp3Editor: () => {
+        soundFX.playMenuOpen();
+        set({
+          mp3EditOpen: true,
+          pocketOpen: false,
+          pcStudioOpen: false,
+          draftCustomization: { ...get().mp3Customization },
+        });
+      },
+
+      closeMp3Editor: () => {
+        soundFX.playMenuClose();
+        set({ mp3EditOpen: false });
+      },
+
+      updateDraftCustomization: (patch) => {
+        soundFX.playUiClick();
+        set((s) => ({
+          draftCustomization: { ...s.draftCustomization, ...patch },
+          editPulseSeq: s.editPulseSeq + 1,
+        }));
+      },
+
+      saveDefaultCustomization: () => {
+        const next = { ...get().draftCustomization };
+        set({ mp3Customization: next });
+        persist(get());
+        soundFX.playTransferComplete();
+        useGameStore.getState().showToast(
+          '💾 Saved your custom MP3 Player, Holder, Charm & Headphones as your Default Build!'
+        );
+      },
+
+      resetDraftToDefault: () => {
+        soundFX.playUiClick();
+        set({ draftCustomization: { ...get().mp3Customization } });
       },
 
       connectUsb: () => {
@@ -619,11 +679,15 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
           workShiftsCompleted: 0,
           volume: 0.55,
           leaveCarStereoOn: true,
+          mp3Customization: { ...DEFAULT_MP3_CUSTOMIZATION },
         };
         set({
           ...fresh,
           pocketOpen: false,
           pcStudioOpen: false,
+          mp3EditOpen: false,
+          draftCustomization: { ...DEFAULT_MP3_CUSTOMIZATION },
+          editPulseSeq: 0,
           usbConnected: false,
           transferringTrackId: null,
           transferProgress: 0,
