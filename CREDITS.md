@@ -21,4 +21,13 @@ anyway, with thanks. The terrain assets are listed in `src/data/assetCatalog.ts`
 | KayKit Forest Nature Pack | Kay Lousberg (KayKit) | [itch.io](https://kaylousberg.itch.io/kaykit-forest) | CC0 1.0 |
 | Low Poly Nature Pack | flo-bit | [GitHub](https://github.com/flo-bit/low-poly-asset-packs/tree/main/nature-pack) · [itch.io](https://flo-bit.itch.io/) | CC0 1.0 |
 
+## Audio & Sound Effects
+
+| Asset | Author | Source | Licence |
+|---|---|---|---|
+| Impact Sounds | Kenney | [kenney.nl](https://kenney.nl/assets/impact-sounds) | CC0 1.0 |
+| Interface Sounds | Kenney | [kenney.nl](https://kenney.nl/assets/interface-sounds) | CC0 1.0 |
+| Music Jingles | Kenney | [kenney.nl](https://kenney.nl/assets/music-jingles) | CC0 1.0 |
+| RPG Audio | Kenney | [kenney.nl](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
+
 Library assets fetched via [3D Valley](https://3dvalley.com), a free CC0 3D asset library.
