@@ -33,7 +33,7 @@ import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
 import { isModularRigModelId } from '../../engine/appearanceMigration';
 import { BROW_STYLES, EYE_STYLES, MOUTH_STYLES } from '../../types/appearanceV2';
 
-type StudioTab = 'face' | 'outfits' | 'accessories' | 'costumes' | 'saved';
+type StudioTab = 'face' | 'hair' | 'outfits' | 'accessories' | 'colors' | 'saved';
 
 interface TryOnItem {
   category: WardrobeCategory;
@@ -82,6 +82,15 @@ export const CharacterCreatorModal: React.FC = () => {
   const [closeUp, setCloseUp] = useState(false);
   const [tryOn, setTryOn] = useState<TryOnItem | null>(null);
   const [presetName, setPresetName] = useState('');
+
+  const handleTabChange = (next: StudioTab) => {
+    setTab(next);
+    if (next === 'face' || next === 'hair') {
+      setCloseUp(true);
+    } else if (next === 'outfits' || next === 'colors') {
+      setCloseUp(false);
+    }
+  };
 
   useEffect(() => {
     if (!open) {
@@ -240,10 +249,11 @@ export const CharacterCreatorModal: React.FC = () => {
   };
 
   const tabs: { id: StudioTab; label: string }[] = [
-    { id: 'face', label: '😊 Face & Hair' },
-    { id: 'outfits', label: '👗 Outfits' },
-    { id: 'accessories', label: '👑 Hats & Bags' },
-    { id: 'costumes', label: '🎭 3D Costumes' },
+    { id: 'face', label: '😊 Face' },
+    { id: 'hair', label: '💇 Hair' },
+    { id: 'outfits', label: '👗 Outfit' },
+    { id: 'accessories', label: '👑 Accessories' },
+    { id: 'colors', label: '🎨 Colors' },
     { id: 'saved', label: `💾 Looks (${savedPresets.length})` },
   ];
 
@@ -385,7 +395,7 @@ export const CharacterCreatorModal: React.FC = () => {
               {tabs.map((t) => (
                 <button
                   key={t.id}
-                  onClick={() => setTab(t.id)}
+                  onClick={() => handleTabChange(t.id)}
                   className={`px-3 py-1.5 rounded-xl text-xs font-extrabold cursor-pointer transition ${
                     tab === t.id
                       ? 'bg-[#8a5a83] text-white shadow-xs'
@@ -398,7 +408,7 @@ export const CharacterCreatorModal: React.FC = () => {
             </div>
 
             <div className="p-5 overflow-y-auto flex-1 space-y-4">
-              {/* TAB 1: FACE & HAIR */}
+              {/* TAB 1: FACE */}
               {tab === 'face' && (
                 <>
                   <div>
@@ -438,8 +448,14 @@ export const CharacterCreatorModal: React.FC = () => {
 
                   <div className="space-y-3">
                     {isPackCharacter && (
-                      <div className="bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 text-xs font-bold">
-                        Pick a Cozy Stylized outfit to customize your face.
+                      <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 text-xs font-bold">
+                        <span>Pick a Cozy Stylized outfit to customize your face.</span>
+                        <button
+                          onClick={() => updateCharacter({ animatedModelId: 'custom' })}
+                          className="px-2.5 py-1 rounded-lg bg-[#8a5a83] hover:bg-[#71456b] text-white text-[11px] font-extrabold cursor-pointer transition"
+                        >
+                          Switch to Cozy Stylized
+                        </button>
                       </div>
                     )}
 
@@ -557,18 +573,23 @@ export const CharacterCreatorModal: React.FC = () => {
                       </div>
                     </div>
                   </div>
+                </>
+              )}
 
+              {/* TAB 2: HAIR */}
+              {tab === 'hair' && (
+                <>
                   <div>
                     <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
-                      Hair Color (Works live on all 3D Character Pack models!)
+                      Hair Color
                     </div>
-                    <div className="flex flex-wrap gap-2 mb-3">
+                    <div className="flex flex-wrap gap-2">
                       {HAIR_COLORS.map((hc) => (
                         <button
                           key={hc.hex}
                           title={hc.name}
                           onClick={() => updateCharacter({ hairColor: hc.hex })}
-                          className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                          className={`w-7 h-7 rounded-full border-2 cursor-pointer transition ${
                             character.hairColor === hc.hex
                               ? 'border-[#3c2f2f] scale-115 shadow-md'
                               : 'border-white hover:scale-110'
@@ -577,7 +598,10 @@ export const CharacterCreatorModal: React.FC = () => {
                         />
                       ))}
                     </div>
-                    <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
+                  </div>
+
+                  <div>
+                    <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
                       Cozy Stylized Hairstyles (Full Custom 3D)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -594,56 +618,12 @@ export const CharacterCreatorModal: React.FC = () => {
                 </>
               )}
 
-              {/* TAB 2: OUTFITS & COLORS */}
+              {/* TAB 3: OUTFITS & COSTUMES */}
               {tab === 'outfits' && (
                 <>
                   <div>
                     <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
-                      Sculpted 3D Character Pack Outfits (All Colors &amp; Accessories Customizable!)
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {ANIMATED_CHARACTER_OPTIONS.filter((opt) => opt.id !== 'custom').map((opt) =>
-                        renderWardrobePill(
-                          'costume',
-                          opt.id,
-                          opt.label,
-                          character.animatedModelId === opt.id
-                        )
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                    {(
-                      [
-                        ['Top / Jacket Color', 'topColor'],
-                        ['Bottom / Pants Color', 'bottomColor'],
-                        ['Belt / Hat / Trim Color', 'shoeColor'],
-                      ] as const
-                    ).map(([label, field]) => (
-                      <div key={field} className="bg-white border border-[#efe3d2] rounded-2xl p-3">
-                        <div className="text-[11px] font-extrabold text-[#5c4838] mb-2">{label}</div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {OUTFIT_COLORS.map((hex) => (
-                            <button
-                              key={hex}
-                              onClick={() => updateCharacter({ [field]: hex })}
-                              className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
-                                character[field] === hex
-                                  ? 'border-[#3c2f2f] scale-115 shadow-sm'
-                                  : 'border-white hover:scale-110'
-                              }`}
-                              style={{ backgroundColor: hex }}
-                            />
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="pt-1 border-t border-[#efe3d2]">
-                    <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
-                      Cozy Stylized Outfits (Full Custom 3D)
+                      Cozy Stylized Outfits (Full Custom Face, Hair &amp; Colors)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {OUTFIT_STYLES.map((os) =>
@@ -668,10 +648,26 @@ export const CharacterCreatorModal: React.FC = () => {
                       Wear Carpenter&apos;s Leather Toolbelt
                     </span>
                   </label>
+
+                  <div className="pt-2 border-t border-[#efe3d2]">
+                    <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
+                      Classic 3D Character Pack Costumes
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {ANIMATED_CHARACTER_OPTIONS.filter((opt) => opt.id !== 'custom').map((opt) =>
+                        renderWardrobePill(
+                          'costume',
+                          opt.id,
+                          opt.label,
+                          character.animatedModelId === opt.id
+                        )
+                      )}
+                    </div>
+                  </div>
                 </>
               )}
 
-              {/* TAB 3: ACCESSORIES & BACK */}
+              {/* TAB 4: ACCESSORIES & BACK */}
               {tab === 'accessories' && (
                 <>
                   <div>
@@ -713,22 +709,72 @@ export const CharacterCreatorModal: React.FC = () => {
                 </>
               )}
 
-              {/* TAB 4: RIGGED 3D COSTUMES */}
-              {tab === 'costumes' && (
-                <div>
-                  <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
-                    Full Animated 3D Costumes (Switch back to Custom Modular anytime!)
+              {/* TAB 5: COLORS (Unified Palette Studio) */}
+              {tab === 'colors' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="bg-white border border-[#efe3d2] rounded-2xl p-3">
+                    <div className="text-[11px] font-extrabold text-[#5c4838] mb-2">Skin Tone</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {SKIN_TONES.map((st) => (
+                        <button
+                          key={st.hex}
+                          title={st.name}
+                          onClick={() => updateCharacter({ skinTone: st.hex })}
+                          className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                            character.skinTone === st.hex
+                              ? 'border-[#3c2f2f] scale-115 shadow-sm'
+                              : 'border-white hover:scale-110'
+                          }`}
+                          style={{ backgroundColor: st.hex }}
+                        />
+                      ))}
+                    </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {ANIMATED_CHARACTER_OPTIONS.map((opt) =>
-                      renderWardrobePill(
-                        'costume',
-                        opt.id,
-                        opt.label,
-                        (character.animatedModelId || 'custom') === opt.id
-                      )
-                    )}
+
+                  <div className="bg-white border border-[#efe3d2] rounded-2xl p-3">
+                    <div className="text-[11px] font-extrabold text-[#5c4838] mb-2">Hair Color</div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {HAIR_COLORS.map((hc) => (
+                        <button
+                          key={hc.hex}
+                          title={hc.name}
+                          onClick={() => updateCharacter({ hairColor: hc.hex })}
+                          className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                            character.hairColor === hc.hex
+                              ? 'border-[#3c2f2f] scale-115 shadow-sm'
+                              : 'border-white hover:scale-110'
+                          }`}
+                          style={{ backgroundColor: hc.hex }}
+                        />
+                      ))}
+                    </div>
                   </div>
+
+                  {(
+                    [
+                      ['Top / Jacket Color', 'topColor'],
+                      ['Bottom / Pants Color', 'bottomColor'],
+                      ['Shoes / Trim Color', 'shoeColor'],
+                    ] as const
+                  ).map(([label, field]) => (
+                    <div key={field} className="bg-white border border-[#efe3d2] rounded-2xl p-3">
+                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-2">{label}</div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {OUTFIT_COLORS.map((hex) => (
+                          <button
+                            key={hex}
+                            onClick={() => updateCharacter({ [field]: hex })}
+                            className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                              character[field] === hex
+                                ? 'border-[#3c2f2f] scale-115 shadow-sm'
+                                : 'border-white hover:scale-110'
+                            }`}
+                            style={{ backgroundColor: hex }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  ))}
                 </div>
               )}
 
