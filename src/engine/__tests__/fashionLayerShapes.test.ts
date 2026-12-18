@@ -1,8 +1,12 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { AVATAR_RIG } from '../avatarPoseRig';
 import {
+  SHAWL_DEPTH,
   SHAWL_FRONT_OPENING,
   SHAWL_PANEL,
+  buildShawlDrapeGeometry,
+  shawlPanelSurface,
   SHAWL_PROFILE,
   VEST_SHAPE,
   shawlPanelProfile,
@@ -68,5 +72,38 @@ describe('Starlight Shawl front panels lie flat and blend into the drape', () =>
     expect(Math.abs(SHAWL_PANEL.yTop - drapeTopY)).toBeLessThan(0.1);
     // panels fall well below the drape hem, down the chest
     expect(SHAWL_PANEL.yBottom).toBeLessThan(SHAWL_PROFILE[0][1] - 0.15);
+  });
+});
+
+describe('Shawl drape blends into the panels (no hard fold line)', () => {
+  const geo = buildShawlDrapeGeometry();
+  const pos = geo.attributes.position;
+  const world = (i: number) => new THREE.Vector3(pos.getX(i), pos.getY(i), pos.getZ(i) * SHAWL_DEPTH);
+
+  it('lays the drape front edge just on top of the panel surface', () => {
+    // Lathe vertices are column-major: column 0 is phi = +opening, the last column phi = -opening
+    const rows = SHAWL_PROFILE.length;
+    const cols = pos.count / rows;
+    for (const [col, phi] of [[0, SHAWL_FRONT_OPENING], [cols - 1, -SHAWL_FRONT_OPENING]] as const) {
+      for (let r = 0; r < rows; r++) {
+        const p = world(col * rows + r);
+        const panel = shawlPanelSurface(p.y, phi);
+        expect(p.distanceTo(panel), `edge col ${col} y=${p.y.toFixed(2)}`).toBeLessThan(0.03);
+        // sits on top of the panel, never sinking through it
+        expect(Math.hypot(p.x / 1.08, p.z / 0.78)).toBeGreaterThan(Math.hypot(panel.x / 1.08, panel.z / 0.78));
+      }
+    }
+  });
+
+  it('curves in smoothly: no jumps between neighbouring columns', () => {
+    const rows = SHAWL_PROFILE.length;
+    const cols = pos.count / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 1; c < cols; c++) {
+        const a = world((c - 1) * rows + r);
+        const b = world(c * rows + r);
+        expect(a.distanceTo(b)).toBeLessThan(0.2);
+      }
+    }
   });
 });

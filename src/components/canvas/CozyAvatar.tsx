@@ -22,11 +22,10 @@ import {
 } from '../../engine/avatarPoseRig';
 import {
   SHAWL_DEPTH,
-  SHAWL_FRONT_OPENING,
   SHAWL_PANEL,
   VEST_SHAPE,
+  getShawlDrapeGeometry,
   shawlPanelProfile,
-  shawlProfile,
   vestProfile,
 } from '../../engine/fashionLayerShapes';
 
@@ -219,7 +218,6 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const { fabricMap, fabricNormal, skinMap } = useAvatarTextures();
   const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
   const vestGeometryProfile = useMemo(() => vestProfile(), []);
-  const shawlGeometryProfile = useMemo(() => shawlProfile(), []);
   const shawlPanelGeometryProfile = useMemo(() => shawlPanelProfile(), []);
 
   // Optional Dress-to-Impress clothing fabric pattern texture (stripes, polka, plaid, stars, hearts)
@@ -592,9 +590,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           <group>
             {/* Soft drape following the shoulder line, over the shoulder caps and upper arms, open at the front */}
             <mesh scale={[1, 1, SHAWL_DEPTH]} castShadow>
-              <latheGeometry
-                args={[shawlGeometryProfile, 32, SHAWL_FRONT_OPENING, Math.PI * 2 - SHAWL_FRONT_OPENING * 2]}
-              />
+              <primitive object={getShawlDrapeGeometry()} attach="geometry" />
               <meshStandardMaterial
                 color={shoeColor}
                 emissive={shoeColor}

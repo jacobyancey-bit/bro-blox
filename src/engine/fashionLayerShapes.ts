@@ -88,3 +88,54 @@ export function shawlPanelProfile(steps = 16): THREE.Vector2[] {
   }
   return pts;
 }
+
+/** Angular band (radians) over which the drape curves in to lie flush on the front panels */
+export const SHAWL_EDGE_BLEND = 0.55;
+/** Gap left between the blended drape edge and the panel surface */
+const SHAWL_EDGE_GAP = 0.012;
+const PANEL_SCALE_X = 1.08;
+const PANEL_SCALE_Z = 0.78;
+
+/** Panel surface point (world, avatar-local) at height y and lathe angle phi. */
+export function shawlPanelSurface(y: number, phi: number, extra = 0): THREE.Vector3 {
+  const r = shirtRadiusAt(y) + SHAWL_PANEL.offset + extra;
+  return new THREE.Vector3(PANEL_SCALE_X * r * Math.sin(phi), y, PANEL_SCALE_Z * r * Math.cos(phi));
+}
+
+/**
+ * Drape geometry (local space, to be drawn with scale [1, 1, SHAWL_DEPTH]). Near each front edge
+ * the drape curves inward with a smoothstep so its edge lies just on top of the front panel:
+ * no floating cut edge, so no hard fold line where the drape crosses the panels.
+ */
+export function buildShawlDrapeGeometry(segments = 40): THREE.BufferGeometry {
+  const geo = new THREE.LatheGeometry(
+    shawlProfile(),
+    segments,
+    SHAWL_FRONT_OPENING,
+    Math.PI * 2 - SHAWL_FRONT_OPENING * 2
+  );
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i);
+    const phi = Math.atan2(v.x, v.z);
+    const d = Math.abs(phi) - SHAWL_FRONT_OPENING; // 0 at the front edge
+    if (d >= SHAWL_EDGE_BLEND) continue;
+    const s = 1 - Math.max(0, d) / SHAWL_EDGE_BLEND;
+    const w = s * s * (3 - 2 * s); // smoothstep
+    const target = shawlPanelSurface(v.y, phi, SHAWL_EDGE_GAP);
+    target.z /= SHAWL_DEPTH; // undo the drape mesh's z scale
+    v.lerp(target, w);
+    pos.setXYZ(i, v.x, v.y, v.z);
+  }
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+let cachedDrape: THREE.BufferGeometry | null = null;
+/** Shared drape geometry for every avatar wearing the shawl (built once). */
+export function getShawlDrapeGeometry(): THREE.BufferGeometry {
+  if (!cachedDrape) cachedDrape = buildShawlDrapeGeometry();
+  return cachedDrape;
+}
