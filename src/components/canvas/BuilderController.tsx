@@ -14,8 +14,9 @@ import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
 import { terrainFoley } from '../../engine/terrainFoley';
 import { BuilderTool } from '../../types/architecture';
-import { CozyAvatar } from './CozyAvatar';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
+import { ModularAvatar } from './ModularAvatar';
+import { isModularRigModelId, migrateAppearanceV1ToV2 } from '../../engine/appearanceMigration';
 import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
 import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
 import { useLifeStore } from '../../store/useLifeStore';
@@ -1486,19 +1487,16 @@ export const BuilderController: React.FC = () => {
       {cameraPerspective === 'third' && (
         <group ref={avatarGroupRef} userData={{ isPlayerAvatar: true, noGlow: true }}>
           <group ref={poseGroupRef}>
-            {character.animatedModelId && character.animatedModelId !== 'custom' ? (
+            {isModularRigModelId(character.animatedModelId) ? (
+              <ModularAvatar
+                appearance={migrateAppearanceV1ToV2(character)}
+                animStateRef={avatarAnimRef}
+              />
+            ) : (
               <AnimatedPackAvatar
                 modelId={character.animatedModelId}
                 appearance={character}
                 animStateRef={avatarAnimRef}
-              />
-            ) : (
-              <CozyAvatar
-                appearance={character}
-                activeTool={activeTool}
-                paintColor={paintColor}
-                animStateRef={avatarAnimRef}
-                heldOverride={heldOverride}
               />
             )}
             {carryState && <CarriedThing carry={carryState} activityPose={activityPose} />}

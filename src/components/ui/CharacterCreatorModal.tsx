@@ -28,8 +28,9 @@ import { WARDROBE_BY_ID, WardrobeCategory, wardrobeKey } from '../../data/wardro
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
 import { useWardrobeStore } from '../../store/useWardrobeStore';
-import { CozyAvatar } from '../canvas/CozyAvatar';
 import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
+import { ModularAvatar } from '../canvas/ModularAvatar';
+import { isModularRigModelId, migrateAppearanceV1ToV2 } from '../../engine/appearanceMigration';
 
 type StudioTab = 'face' | 'outfits' | 'accessories' | 'costumes' | 'saved';
 
@@ -302,19 +303,19 @@ export const CharacterCreatorModal: React.FC = () => {
               <ambientLight intensity={0.78} color="#fff7eb" />
               <directionalLight position={[5, 8, 6]} intensity={1.25} castShadow />
               <group position={[0, -0.35, 0]}>
-                {previewAppearance.animatedModelId && previewAppearance.animatedModelId !== 'custom' ? (
+                {isModularRigModelId(previewAppearance.animatedModelId) ? (
+                  <ModularAvatar
+                    appearance={migrateAppearanceV1ToV2(previewAppearance)}
+                    targetHeightFt={previewAppearance.animatedModelId === 'universal_teen' ? 4.4 : 4.75}
+                    forcedClip="Idle_Loop"
+                    previewSpin={!closeUp}
+                  />
+                ) : (
                   <AnimatedPackAvatar
                     modelId={previewAppearance.animatedModelId}
                     targetHeightFt={previewAppearance.animatedModelId === 'Pug' ? 2.8 : 4.6}
                     appearance={previewAppearance}
                     forcedClip="Idle"
-                    previewSpin={!closeUp}
-                  />
-                ) : (
-                  <CozyAvatar
-                    appearance={previewAppearance}
-                    activeTool={activeTool}
-                    paintColor={paintColor}
                     previewSpin={!closeUp}
                   />
                 )}

@@ -36,10 +36,17 @@ const TOP_TO_LEGACY_OUTFIT: Record<TopPartId, OutfitStyleId> = {
 
 function inferBodyTypeFromLegacyModel(modelId?: string): BodyTypeId {
   if (!modelId) return DEFAULT_APPEARANCE_V2.bodyType;
-  if (modelId.toLowerCase().includes('male') && !modelId.toLowerCase().includes('female')) {
+  const low = modelId.toLowerCase();
+  if (low === 'universal_teen') return 'teen';
+  if (low.includes('male') && !low.includes('female')) {
     return 'regular_male';
   }
   return 'regular_female';
+}
+
+export function isModularRigModelId(modelId?: string): boolean {
+  if (!modelId) return true;
+  return modelId === 'custom' || modelId.startsWith('universal_');
 }
 
 export function isAppearanceV2(val: unknown): val is AppearanceV2 {
