@@ -41,6 +41,34 @@ function startStaticDistServer(distDir) {
     const server = http.createServer((req, res) => {
       const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
       let relPath = decodeURIComponent(reqUrl.pathname);
+
+      // Dynamic backend MP3 discovery endpoint (scans dist/music/ for .mp3/.wav/.ogg/.m4a)
+      if (relPath === '/api/music/list') {
+        const musicDir = path.join(distDir, 'music');
+        const audioExts = new Set(['.mp3', '.wav', '.ogg', '.m4a']);
+        let files = [];
+        try {
+          if (fs.existsSync(musicDir)) {
+            files = fs
+              .readdirSync(musicDir)
+              .filter((f) => audioExts.has(path.extname(f).toLowerCase()))
+              .map((filename) => {
+                const stat = fs.statSync(path.join(musicDir, filename));
+                return {
+                  filename,
+                  url: `/music/${encodeURIComponent(filename)}`,
+                  sizeBytes: stat.size,
+                };
+              });
+          }
+        } catch {
+          files = [];
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-cache' });
+        res.end(JSON.stringify({ files }));
+        return;
+      }
+
       if (relPath === '/' || !relPath) relPath = '/index.html';
 
       // Prevent path traversal outside distDir

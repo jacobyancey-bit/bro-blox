@@ -1,9 +1,44 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+const AUDIO_EXTS = new Set(['.mp3', '.wav', '.ogg', '.m4a']);
+
+/** Exposes GET /api/music/list in dev so any .mp3 dropped into public/music/ auto-appears in HearthSync PC! */
+function backendMusicPlugin(): Plugin {
+  return {
+    name: 'hb-backend-music-api',
+    configureServer(server) {
+      server.middlewares.use('/api/music/list', (_req, res) => {
+        const musicDir = path.resolve(process.cwd(), 'public', 'music');
+        try {
+          if (!fs.existsSync(musicDir)) fs.mkdirSync(musicDir, { recursive: true });
+          const files = fs
+            .readdirSync(musicDir)
+            .filter((f) => AUDIO_EXTS.has(path.extname(f).toLowerCase()))
+            .map((filename) => {
+              const stat = fs.statSync(path.join(musicDir, filename));
+              return {
+                filename,
+                url: `/music/${encodeURIComponent(filename)}`,
+                sizeBytes: stat.size,
+              };
+            });
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ files }));
+        } catch {
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ files: [] }));
+        }
+      });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), backendMusicPlugin()],
   server: {
     host: true,
     port: 5173,
