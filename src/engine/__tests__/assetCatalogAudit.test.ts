@@ -8,6 +8,8 @@ import { computePackModelScale } from '../modelScale';
 import { evaluateFurniturePlacement } from '../furniturePlacement';
 import { FurnitureType } from '../../types/architecture';
 import {
+  findCatalogEntryForPublicPath,
+  PUBLIC_ASSET_CATALOG,
   TERRAIN_ASSET_CATALOG,
   TERRAIN_DOWNLOAD_BUDGET_BYTES,
   TERRAIN_PROP_TRIANGLE_BUDGET,
@@ -125,6 +127,57 @@ describe('Terrain asset catalog: licences, credits, formats and budgets', () => 
       0
     );
     expect(total).toBeLessThanOrEqual(TERRAIN_DOWNLOAD_BUDGET_BYTES);
+  });
+});
+
+describe('Full public/ asset catalog guardrails (Phase 1)', () => {
+  const ALLOWED_LICENCES = new Set(['CC0-1.0', 'Royalty-Free-Sonniss', 'Project-Original']);
+
+  it('every file under public/ is covered by PUBLIC_ASSET_CATALOG with a verified licence', async () => {
+    const { fs, path, root } = await loadNode();
+    const publicDir = path.join(root, 'public');
+    const allFiles = listFiles(fs, path, publicDir).map((f) =>
+      path.relative(publicDir, f).replace(/\\/g, '/')
+    );
+    expect(allFiles.length).toBeGreaterThan(100);
+    for (const rel of allFiles) {
+      const entry = findCatalogEntryForPublicPath(rel);
+      expect(entry, `public/${rel} has no entry in PUBLIC_ASSET_CATALOG`).toBeDefined();
+      expect(ALLOWED_LICENCES.has(entry!.licence), `invalid licence on ${entry!.id}`).toBe(true);
+    }
+  });
+
+  it('every asset URL referenced in src/ maps to a catalog entry', async () => {
+    const { fs, path, root } = await loadNode();
+    const srcDir = path.join(root, 'src');
+    const srcFiles = listFiles(fs, path, srcDir).filter(
+      (f) => (f.endsWith('.ts') || f.endsWith('.tsx')) && !f.includes('__tests__')
+    );
+    const urlRx = /['"`](\/(?:packs|audio|textures|models|terrain)\/[^'"`${}\s]+)['"`]/g;
+    const foundUrls = new Set<string>();
+    for (const f of srcFiles) {
+      const text = fs.readFileSync(f, 'utf8');
+      let m: RegExpExecArray | null;
+      while ((m = urlRx.exec(text)) !== null) {
+        foundUrls.add(m[1]);
+      }
+    }
+    expect(foundUrls.size).toBeGreaterThan(20);
+    for (const url of foundUrls) {
+      const entry = findCatalogEntryForPublicPath(url);
+      expect(entry, `src/ asset URL "${url}" is not in PUBLIC_ASSET_CATALOG`).toBeDefined();
+    }
+  });
+
+  it('every third-party entry in PUBLIC_ASSET_CATALOG is credited in CREDITS.md by name and sourceUrl', async () => {
+    const { fs, path, root } = await loadNode();
+    const credits = fs.readFileSync(path.join(root, 'CREDITS.md'), 'utf8');
+    for (const a of PUBLIC_ASSET_CATALOG) {
+      if (a.licence === 'Project-Original') continue;
+      expect(a.sourceUrl, `${a.id} sourceUrl`).toMatch(/^https:\/\//);
+      expect(credits.includes(a.name), `CREDITS.md is missing "${a.name}"`).toBe(true);
+      expect(credits.includes(a.sourceUrl), `CREDITS.md is missing sourceUrl for "${a.name}"`).toBe(true);
+    }
   });
 });
 
