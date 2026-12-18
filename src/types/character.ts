@@ -29,6 +29,10 @@ export type OutfitStyleId =
   | 'blazer'
   | 'gown';
 export type BackItemId = 'none' | 'toolpack' | 'backpack' | 'wings';
+export type FabricPatternId = 'solid' | 'stripes' | 'polka' | 'plaid' | 'stars' | 'hearts';
+export type LayerItemId = 'none' | 'scarf' | 'capelet' | 'apron' | 'vest' | 'shawl';
+export type CheekDecalId = 'none' | 'stars' | 'hearts' | 'sparkles';
+export type StudioPoseId = 'idle' | 'wave' | 'cheer' | 'runway' | 'twirl';
 export type CameraPerspective = 'third' | 'first';
 
 export interface CharacterAppearance {
@@ -42,9 +46,14 @@ export interface CharacterAppearance {
   mouthStyle?: MouthStyleId;
   hasBlush?: boolean;
   hasFreckles?: boolean;
+  hasLashes?: boolean;
+  cheekDecal?: CheekDecalId;
+  lipColor?: string;
   hairStyle: HairStyleId;
   hairColor: string;
   outfitStyle: OutfitStyleId;
+  fabricPattern?: FabricPatternId;
+  layerItem?: LayerItemId;
   topColor: string;
   bottomColor: string;
   shoeColor: string;
@@ -174,4 +183,49 @@ export const OUTFIT_COLORS = [
   '#4a5568',
   '#3b4d3b',
   '#c97a5b',
+  '#f48fb1',
+  '#81d4fa',
+  '#b39ddb',
+  '#ffcc80',
+];
+
+export const FABRIC_PATTERNS: { id: FabricPatternId; label: string }[] = [
+  { id: 'solid', label: 'Solid' },
+  { id: 'stripes', label: 'Cozy Stripes' },
+  { id: 'polka', label: 'Polka Dots' },
+  { id: 'plaid', label: 'Gingham Plaid' },
+  { id: 'stars', label: 'Starry Print' },
+  { id: 'hearts', label: 'Sweet Hearts' },
+];
+
+export const LAYER_ITEMS: { id: LayerItemId; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'scarf', label: 'Knit Scarf' },
+  { id: 'capelet', label: 'Cozy Capelet' },
+  { id: 'apron', label: 'Ruffled Apron' },
+  { id: 'vest', label: 'Quilted Vest' },
+  { id: 'shawl', label: 'Starlight Shawl' },
+];
+
+export const CHEEK_DECALS: { id: CheekDecalId; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'stars', label: '⭐ Star Stickers' },
+  { id: 'hearts', label: '💖 Cheek Hearts' },
+  { id: 'sparkles', label: '✨ Shimmer Dots' },
+];
+
+export const LIP_COLORS: { name: string; hex: string }[] = [
+  { name: 'Natural', hex: '#6e4234' },
+  { name: 'Rose Pink', hex: '#d46a84' },
+  { name: 'Coral Peach', hex: '#d97a63' },
+  { name: 'Berry Gloss', hex: '#a8446c' },
+  { name: 'Warm Honey', hex: '#b56c4c' },
+];
+
+export const STUDIO_POSES: { id: StudioPoseId; label: string }[] = [
+  { id: 'idle', label: '🧍 Idle' },
+  { id: 'wave', label: '👋 Wave' },
+  { id: 'cheer', label: '⭐ Cheer' },
+  { id: 'runway', label: '✨ Runway' },
+  { id: 'twirl', label: '💃 Twirl' },
 ];

@@ -10,6 +10,8 @@ import {
   EYE_STYLES,
   MOUTH_STYLES,
 } from '../../types/appearanceV2';
+import { CHEEK_DECALS, FABRIC_PATTERNS } from '../../types/character';
+import { renderFashionPatternToContext, type PatternCanvas2DLike } from '../fashionPatternTextures';
 
 function makeMockCtx() {
   const ops: string[] = [];
@@ -107,5 +109,46 @@ describe('2D Face Compositor (Phase 2)', () => {
     expect(ops).not.toContain('fillRect');
     expect(colorsUsed.has('#f3cfb3')).toBe(false);
     expect(colorsUsed.has(DEFAULT_APPEARANCE_V2.face.eyeColor)).toBe(true);
+  });
+
+  it('renders Dress-to-Impress glam face accents (soft lashes, cheek stickers, lip tints) with unique hashes', () => {
+    const baseHash = computeFaceHash(DEFAULT_APPEARANCE_V2.face, '#f3cfb3', '#5c3c28');
+    for (const decal of CHEEK_DECALS) {
+      const { ctx, ops, colorsUsed } = makeMockCtx();
+      const face = {
+        ...DEFAULT_APPEARANCE_V2.face,
+        hasLashes: true,
+        cheekDecal: decal.id,
+        lipColor: '#d46a84',
+      };
+      renderFaceToContext(ctx, 512, face, '#f3cfb3', '#5c3c28', true);
+      expect(ops.length).toBeGreaterThan(20);
+      expect(colorsUsed.has('#d46a84')).toBe(true);
+      expect(computeFaceHash(face, '#f3cfb3', '#5c3c28')).not.toBe(baseHash);
+    }
+  });
+
+  it('renders all 6 Dress-to-Impress clothing fabric patterns cleanly onto a tileable canvas', () => {
+    for (const fp of FABRIC_PATTERNS) {
+      const ops: string[] = [];
+      const pCtx: PatternCanvas2DLike = {
+        fillStyle: '#fff',
+        strokeStyle: '#000',
+        lineWidth: 1,
+        globalAlpha: 1,
+        fillRect: () => ops.push('fillRect'),
+        beginPath: () => ops.push('beginPath'),
+        closePath: () => ops.push('closePath'),
+        arc: () => ops.push('arc'),
+        moveTo: () => ops.push('moveTo'),
+        lineTo: () => ops.push('lineTo'),
+        fill: () => ops.push('fill'),
+      };
+      renderFashionPatternToContext(pCtx, 256, fp.id, '#5b7fa6');
+      expect(ops[0]).toBe('fillRect');
+      if (fp.id !== 'solid') {
+        expect(ops.length).toBeGreaterThan(3);
+      }
+    }
   });
 });

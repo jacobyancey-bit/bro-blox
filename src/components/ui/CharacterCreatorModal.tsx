@@ -16,13 +16,19 @@ import {
   ACCESSORIES,
   ANIMATED_CHARACTER_OPTIONS,
   BACK_ITEMS,
+  CHEEK_DECALS,
   CharacterAppearance,
   EYE_COLORS,
+  FABRIC_PATTERNS,
   HAIR_COLORS,
   HAIR_STYLES,
+  LAYER_ITEMS,
+  LIP_COLORS,
   OUTFIT_COLORS,
   OUTFIT_STYLES,
   SKIN_TONES,
+  STUDIO_POSES,
+  type StudioPoseId,
 } from '../../types/character';
 import { WARDROBE_BY_ID, WardrobeCategory, wardrobeKey } from '../../data/wardrobeCatalog';
 import { useGameStore } from '../../store/useGameStore';
@@ -80,6 +86,7 @@ export const CharacterCreatorModal: React.FC = () => {
 
   const [tab, setTab] = useState<StudioTab>('face');
   const [closeUp, setCloseUp] = useState(false);
+  const [studioPose, setStudioPose] = useState<StudioPoseId>('idle');
   const [tryOn, setTryOn] = useState<TryOnItem | null>(null);
   const [presetName, setPresetName] = useState('');
 
@@ -195,9 +202,14 @@ export const CharacterCreatorModal: React.FC = () => {
       mouthStyle: pick(MOUTH_STYLES).id,
       hasBlush: Math.random() > 0.25,
       hasFreckles: Math.random() > 0.65,
+      hasLashes: Math.random() > 0.45,
+      cheekDecal: pick(CHEEK_DECALS).id,
+      lipColor: pick(LIP_COLORS).hex,
       hairStyle: pick(ownedHairs).id,
       hairColor: pick(HAIR_COLORS).hex,
       outfitStyle: pick(ownedOutfits).id,
+      fabricPattern: pick(FABRIC_PATTERNS).id,
+      layerItem: pick(LAYER_ITEMS).id,
       topColor: pick(OUTFIT_COLORS),
       bottomColor: pick(OUTFIT_COLORS),
       shoeColor: pick(OUTFIT_COLORS),
@@ -338,13 +350,18 @@ export const CharacterCreatorModal: React.FC = () => {
                     appearance={previewAppearance}
                     activeTool={activeTool}
                     paintColor={paintColor}
-                    previewSpin={!closeUp}
+                    previewSpin={!closeUp && studioPose === 'idle'}
+                    studioPose={closeUp ? 'idle' : studioPose}
                   />
                 )}
-                {/* Cozy wooden dressing-room pedestal */}
+                {/* Cozy Runway Dressing-Room Pedestal with Soft Gold Rim */}
                 <mesh position={[0, -0.18, 0]} receiveShadow>
-                  <cylinderGeometry args={[1.65, 1.85, 0.32, 24]} />
-                  <meshStandardMaterial color="#d9b487" roughness={0.75} />
+                  <cylinderGeometry args={[1.65, 1.85, 0.32, 28]} />
+                  <meshStandardMaterial color="#d9b487" roughness={0.72} />
+                </mesh>
+                <mesh position={[0, -0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                  <torusGeometry args={[1.66, 0.045, 10, 32]} />
+                  <meshStandardMaterial color="#f0c048" metalness={0.75} roughness={0.25} />
                 </mesh>
               </group>
               <OrbitControls
@@ -353,6 +370,25 @@ export const CharacterCreatorModal: React.FC = () => {
                 target={[0, closeUp ? 3.3 : 2.0, 0]}
               />
             </Canvas>
+
+            {/* Dress-to-Impress Live Runway Pose Bar */}
+            {!tryOn && !isPackCharacter && !closeUp && (
+              <div className="absolute bottom-11 left-2 right-2 z-10 flex flex-wrap justify-center gap-1">
+                {STUDIO_POSES.map((p) => (
+                  <button
+                    key={p.id}
+                    onClick={() => setStudioPose(p.id)}
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold cursor-pointer transition border ${
+                      studioPose === p.id
+                        ? 'bg-[#8a5a83] border-[#71456b] text-white shadow-xs'
+                        : 'bg-[#fffaf2]/90 border-[#e5d5c0] text-[#4a3728] hover:bg-white'
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Live "Try On" Boutique Purchase Banner */}
             {tryOn ? (
@@ -508,6 +544,61 @@ export const CharacterCreatorModal: React.FC = () => {
                           >
                             ✨ Freckles
                           </button>
+                          <button
+                            disabled={isPackCharacter}
+                            onClick={() =>
+                              updateCharacter({ animatedModelId: 'custom', hasLashes: !character.hasLashes })
+                            }
+                            className={`px-2.5 py-1 rounded-xl text-[11px] font-extrabold cursor-pointer transition ${
+                              character.hasLashes
+                                ? 'bg-purple-100 text-purple-900 border border-purple-300'
+                                : 'bg-[#f2e8da] text-[#6e5645]'
+                            }`}
+                          >
+                            👁️ Soft Lashes
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Glam Cheek Stickers & Lip Tint */}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3">
+                        <div>
+                          <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Cheek Stickers</div>
+                          <div className="flex flex-wrap gap-1">
+                            {CHEEK_DECALS.map((cd) => (
+                              <button
+                                key={cd.id}
+                                disabled={isPackCharacter}
+                                onClick={() => updateCharacter({ animatedModelId: 'custom', cheekDecal: cd.id })}
+                                className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                                  (character.cheekDecal ?? 'none') === cd.id
+                                    ? 'bg-[#8a5a83] text-white'
+                                    : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                                }`}
+                              >
+                                {cd.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Lip Tint</div>
+                          <div className="flex flex-wrap gap-1.5 items-center">
+                            {LIP_COLORS.map((lc) => (
+                              <button
+                                key={lc.hex}
+                                disabled={isPackCharacter}
+                                title={lc.name}
+                                onClick={() => updateCharacter({ animatedModelId: 'custom', lipColor: lc.hex })}
+                                className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                                  (character.lipColor ?? '#6e4234') === lc.hex
+                                    ? 'border-[#3c2f2f] scale-115 shadow-sm'
+                                    : 'border-white hover:scale-110'
+                                }`}
+                                style={{ backgroundColor: lc.hex }}
+                              />
+                            ))}
+                          </div>
                         </div>
                       </div>
 
@@ -634,6 +725,48 @@ export const CharacterCreatorModal: React.FC = () => {
                           character.animatedModelId === 'custom' && character.outfitStyle === os.id
                         )
                       )}
+                    </div>
+                  </div>
+
+                  {/* Dress-to-Impress Fashion Layering & Fabric Prints */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3">
+                    <div>
+                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">
+                        Fashion Layer (Stacks Over Any Outfit!)
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {LAYER_ITEMS.map((li) => (
+                          <button
+                            key={li.id}
+                            onClick={() => updateCharacter({ animatedModelId: 'custom', layerItem: li.id })}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                              (character.layerItem ?? 'none') === li.id
+                                ? 'bg-[#8a5a83] text-white'
+                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                            }`}
+                          >
+                            {li.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Fabric Pattern</div>
+                      <div className="flex flex-wrap gap-1">
+                        {FABRIC_PATTERNS.map((fp) => (
+                          <button
+                            key={fp.id}
+                            onClick={() => updateCharacter({ animatedModelId: 'custom', fabricPattern: fp.id })}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                              (character.fabricPattern ?? 'solid') === fp.id
+                                ? 'bg-[#8a5a83] text-white'
+                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                            }`}
+                          >
+                            {fp.label}
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
 

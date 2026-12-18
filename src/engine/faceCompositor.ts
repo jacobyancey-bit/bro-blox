@@ -38,6 +38,9 @@ export function computeFaceHash(
     face.mouthStyle,
     face.hasBlush ? 'b1' : 'b0',
     face.hasFreckles ? 'f1' : 'f0',
+    face.hasLashes ? 'l1' : 'l0',
+    face.cheekDecal ?? 'none',
+    (face.lipColor ?? '#6e4234').toLowerCase(),
   ].join('|');
 }
 
@@ -160,6 +163,61 @@ export function renderFaceToContext(
     ctx.beginPath();
     ctx.ellipse(ex, eyeY - ry * 0.12, rx * 1.04, ry * 0.92, 0, Math.PI * 1.1, Math.PI * 1.9);
     ctx.stroke();
+
+    // Optional Dress-to-Impress soft winged eyelashes
+    if (face.hasLashes) {
+      const side = ex < s * 0.5 ? -1 : 1;
+      ctx.strokeStyle = '#241a16';
+      ctx.lineWidth = s * 0.011;
+      ctx.beginPath();
+      ctx.moveTo(ex + side * rx * 0.85, eyeY - ry * 0.42);
+      ctx.lineTo(ex + side * (rx * 1.28), eyeY - ry * 0.72);
+      ctx.moveTo(ex + side * rx * 0.62, eyeY - ry * 0.68);
+      ctx.lineTo(ex + side * (rx * 1.02), eyeY - ry * 1.02);
+      ctx.stroke();
+    }
+  }
+
+  // 4b. Optional Cheek Stickers / Glam Decals (kid-safe stars, hearts, shimmer dots)
+  if (face.cheekDecal && face.cheekDecal !== 'none') {
+    const decalY = s * 0.585;
+    for (const dx of [s * 0.23, s * 0.77]) {
+      if (face.cheekDecal === 'stars') {
+        ctx.fillStyle = '#f6c945';
+        ctx.beginPath();
+        for (let k = 0; k < 10; k++) {
+          const r = k % 2 === 0 ? s * 0.028 : s * 0.013;
+          const a = (k * Math.PI) / 5 - Math.PI / 2;
+          const px = dx + Math.cos(a) * r;
+          const py = decalY + Math.sin(a) * r;
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      } else if (face.cheekDecal === 'hearts') {
+        ctx.fillStyle = '#ec6a92';
+        const r = s * 0.022;
+        ctx.beginPath();
+        ctx.arc(dx - r * 0.45, decalY - r * 0.15, r * 0.52, 0, Math.PI * 2);
+        ctx.arc(dx + r * 0.45, decalY - r * 0.15, r * 0.52, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(dx - r * 0.9, decalY);
+        ctx.lineTo(dx, decalY + r * 0.95);
+        ctx.lineTo(dx + r * 0.9, decalY);
+        ctx.closePath();
+        ctx.fill();
+      } else if (face.cheekDecal === 'sparkles') {
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.9;
+        ctx.beginPath();
+        ctx.arc(dx, decalY - s * 0.012, s * 0.012, 0, Math.PI * 2);
+        ctx.arc(dx + (dx < s * 0.5 ? -1 : 1) * s * 0.024, decalY + s * 0.014, s * 0.008, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    }
   }
 
   // 5. Eyebrows (3 styles tinted by hairColor)
@@ -185,10 +243,10 @@ export function renderFaceToContext(
     ctx.stroke();
   }
 
-  // 6. Mouth (4 expressions)
+  // 6. Mouth (4 expressions, tinted with lipColor)
   const mouthY = s * 0.67;
-  ctx.strokeStyle = '#6e4234';
-  ctx.lineWidth = s * 0.016;
+  ctx.strokeStyle = face.lipColor ?? '#6e4234';
+  ctx.lineWidth = s * 0.017;
   ctx.lineCap = 'round';
   if (face.mouthStyle === 'warm_smile') {
     ctx.beginPath();

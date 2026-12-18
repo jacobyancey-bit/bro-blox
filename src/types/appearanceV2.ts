@@ -1,4 +1,4 @@
-import type { AccessoryId, BackItemId, HairStyleId } from './character';
+import type { AccessoryId, BackItemId, CheekDecalId, HairStyleId } from './character';
 
 export const APPEARANCE_SCHEMA_VERSION = 2 as const;
 
@@ -37,6 +37,9 @@ export interface FaceAppearanceV2 {
   mouthStyle: MouthStyleId;
   hasBlush: boolean;
   hasFreckles: boolean;
+  hasLashes?: boolean;
+  cheekDecal?: CheekDecalId;
+  lipColor?: string;
 }
 
 export interface OutfitAppearanceV2 {
