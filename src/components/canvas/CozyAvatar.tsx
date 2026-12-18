@@ -13,7 +13,13 @@ import {
 } from '../../engine/avatarFaceLayout';
 import { getCompositedFaceTexture } from '../../engine/faceCompositor';
 import { getFashionPatternTexture } from '../../engine/fashionPatternTextures';
-import { gamePoseTargets, studioPoseTargets } from '../../engine/avatarPoseRig';
+import {
+  AVATAR_RIG,
+  LEG_MESH,
+  capsuleSpan,
+  gamePoseTargets,
+  studioPoseTargets,
+} from '../../engine/avatarPoseRig';
 import {
   SHAWL_DEPTH,
   SHAWL_FRONT_OPENING,
@@ -52,6 +58,8 @@ interface CozyAvatarProps {
 }
 
 const SEATED: Pose[] = ['sit', 'floorsit', 'read'];
+const thighSpan = capsuleSpan(LEG_MESH.thighCylTop, LEG_MESH.thighCylBottom);
+const shinSpan = capsuleSpan(LEG_MESH.shinCylTop, LEG_MESH.shinCylBottom);
 
 export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   appearance,
@@ -261,9 +269,9 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           ['r', 0.27, rightLegRef, rightShinRef],
         ] as const).map(([side, hx, legRef, shinRef]) => (
           <group key={`leg-${side}`} ref={legRef} position={[hx, 1.55, 0]}>
-            {/* Thigh: hip (0) to past the knee (-0.62) so the bend stays rounded */}
-            <mesh position={[0, -0.31, 0]} castShadow>
-              <capsuleGeometry args={[0.21, 0.42, 8, 16]} />
+            {/* Thigh: cylinder ends exactly at the knee pivot (no crease when straight) */}
+            <mesh position={[0, thighSpan.centerY, 0]} castShadow>
+              <capsuleGeometry args={[LEG_MESH.radius, thighSpan.length, 8, 16]} />
               <meshStandardMaterial
                 color={bottomColor}
                 map={fabricMap ?? undefined}
@@ -272,10 +280,10 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 roughness={0.82}
               />
             </mesh>
-            <group ref={shinRef} position={[0, -0.62, 0]}>
-              {/* Shin: overlaps the thigh at the knee, ends inside the ankle cuff */}
-              <mesh position={[0, -0.27, 0]} castShadow>
-                <capsuleGeometry args={[0.21, 0.36, 8, 16]} />
+            <group ref={shinRef} position={[0, -AVATAR_RIG.thighLength, 0]}>
+              {/* Shin: cylinder starts exactly at the knee pivot, ends inside the ankle cuff */}
+              <mesh position={[0, shinSpan.centerY, 0]} castShadow>
+                <capsuleGeometry args={[LEG_MESH.radius, shinSpan.length, 8, 16]} />
                 <meshStandardMaterial
                   color={bottomColor}
                   map={fabricMap ?? undefined}

@@ -5,6 +5,8 @@ import {
   HAIR_TOP_Y,
   HEAD_HALF_WIDTH,
   HEAD_HEIGHT,
+  LEG_MESH,
+  straightLegRadiusAt,
   computeAvatarJoints,
   computeLegJoints,
   gamePoseTargets,
@@ -133,6 +135,20 @@ describe('Sit pose (chair)', () => {
       expect(j.lKnee).toBe(0);
       expect(j.rKnee).toBe(0);
     }
+  });
+});
+
+describe('Standing leg has no knee crease', () => {
+  it('keeps the full leg radius through the knee on a straight leg', () => {
+    const knee = -AVATAR_RIG.thighLength;
+    for (let y = LEG_MESH.thighCylTop; y >= knee + LEG_MESH.shinCylBottom; y -= 0.005) {
+      expect(straightLegRadiusAt(y), `radius at hip-local y=${y.toFixed(3)}`).toBeCloseTo(LEG_MESH.radius, 9);
+    }
+  });
+
+  it('meets the two cylinders exactly at the knee pivot', () => {
+    expect(LEG_MESH.thighCylBottom).toBe(-AVATAR_RIG.thighLength);
+    expect(LEG_MESH.shinCylTop).toBe(0);
   });
 });
 

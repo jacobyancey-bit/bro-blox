@@ -69,6 +69,41 @@ export const AVATAR_RIG = {
   torso: { radius: 0.5, yMin: 2.34 - 0.34, yMax: 2.34 + 0.34, scaleX: 1.08, scaleZ: 0.78 },
 } as const;
 
+/**
+ * Leg capsule meshes. The thigh's cylinder runs from just below the hip exactly to the knee pivot,
+ * and the shin's from the knee pivot down, so a straight leg is one unbroken cylinder (no pinch
+ * where two end caps would otherwise meet). When bent, each end cap sits inside the other segment.
+ */
+export const LEG_MESH = {
+  radius: 0.21,
+  /** Thigh cylinder, in hip-local Y */
+  thighCylTop: -0.1,
+  thighCylBottom: -AVATAR_RIG.thighLength,
+  /** Shin cylinder, in knee-local Y */
+  shinCylTop: 0,
+  shinCylBottom: -0.45,
+} as const;
+
+/** capsuleGeometry args + centre Y for a cylinder span (top > bottom) */
+export function capsuleSpan(top: number, bottom: number) {
+  return { centerY: (top + bottom) / 2, length: top - bottom };
+}
+
+/** Radius of a straight (unbent) leg at hip-local height y: union of both capsules. */
+export function straightLegRadiusAt(y: number): number {
+  const r = LEG_MESH.radius;
+  const capsule = (top: number, bottom: number) => {
+    if (y <= top && y >= bottom) return r;
+    const d = y > top ? y - top : bottom - y;
+    return d >= r ? 0 : Math.sqrt(r * r - d * d);
+  };
+  const knee = -AVATAR_RIG.thighLength;
+  return Math.max(
+    capsule(LEG_MESH.thighCylTop, LEG_MESH.thighCylBottom),
+    capsule(knee + LEG_MESH.shinCylTop, knee + LEG_MESH.shinCylBottom)
+  );
+}
+
 /** Top of the hair crown in avatar-local space (no torso bounce) */
 export const HAIR_TOP_Y = AVATAR_RIG.hair.center[1] + AVATAR_RIG.hair.radii[1];
 /** Half-width of head + hair silhouette */
