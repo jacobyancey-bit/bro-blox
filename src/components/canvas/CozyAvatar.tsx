@@ -1,9 +1,10 @@
-import React, { useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { CharacterAppearance } from '../../types/character';
 import { BuilderTool } from '../../types/architecture';
 import type { Pose } from '../../data/interactions';
+import { useAvatarTextures } from '../../engine/avatarTextures';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
 export type HeldOverride = BuilderTool | 'trowel' | 'book' | 'snack' | 'none';
@@ -191,6 +192,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
   const held: HeldOverride = heldOverride ?? activeTool;
   const heldColor = held === 'primer' ? '#f6f4ef' : paintColor;
+  const { fabricMap, fabricNormal, skinMap, eyeMap } = useAvatarTextures();
+  const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
 
   return (
     <group ref={rootRef} userData={{ noGlow: true }}>
@@ -199,7 +202,13 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         <group ref={leftLegRef} position={[-0.3, 1.55, 0]}>
           <mesh position={[0, -0.65, 0]} castShadow>
             <boxGeometry args={[0.42, 1.25, 0.44]} />
-            <meshStandardMaterial color={bottomColor} roughness={0.8} />
+            <meshStandardMaterial
+              color={bottomColor}
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              normalScale={fabricNormalScale}
+              roughness={0.82}
+            />
           </mesh>
           <mesh position={[0, -1.38, 0.08]} castShadow>
             <boxGeometry args={[0.46, 0.3, 0.62]} />
@@ -210,7 +219,13 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         <group ref={rightLegRef} position={[0.3, 1.55, 0]}>
           <mesh position={[0, -0.65, 0]} castShadow>
             <boxGeometry args={[0.42, 1.25, 0.44]} />
-            <meshStandardMaterial color={bottomColor} roughness={0.8} />
+            <meshStandardMaterial
+              color={bottomColor}
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              normalScale={fabricNormalScale}
+              roughness={0.82}
+            />
           </mesh>
           <mesh position={[0, -1.38, 0.08]} castShadow>
             <boxGeometry args={[0.46, 0.3, 0.62]} />
@@ -221,7 +236,13 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {/* === TORSO & OUTFIT STYLE === */}
         <mesh position={[0, 2.38, 0]} castShadow>
           <boxGeometry args={[1.08, 1.55, 0.62]} />
-          <meshStandardMaterial color={topColor} roughness={0.8} />
+          <meshStandardMaterial
+            color={topColor}
+            map={fabricMap ?? undefined}
+            normalMap={fabricNormal ?? undefined}
+            normalScale={fabricNormalScale}
+            roughness={0.82}
+          />
         </mesh>
 
         {/* Overalls Bib & Straps (centered at z=0 with depth 0.66 so front AND back match!) */}
@@ -229,15 +250,21 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           <group>
             <mesh position={[0, 2.22, 0]} castShadow>
               <boxGeometry args={[1.11, 1.06, 0.66]} />
-              <meshStandardMaterial color={bottomColor} roughness={0.82} />
+              <meshStandardMaterial
+                color={bottomColor}
+                map={fabricMap ?? undefined}
+                normalMap={fabricNormal ?? undefined}
+                normalScale={fabricNormalScale}
+                roughness={0.84}
+              />
             </mesh>
             <mesh position={[-0.32, 2.95, 0]}>
               <boxGeometry args={[0.18, 0.48, 0.67]} />
-              <meshStandardMaterial color={bottomColor} roughness={0.82} />
+              <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.84} />
             </mesh>
             <mesh position={[0.32, 2.95, 0]}>
               <boxGeometry args={[0.18, 0.48, 0.67]} />
-              <meshStandardMaterial color={bottomColor} roughness={0.82} />
+              <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.84} />
             </mesh>
             {/* Brass overall buttons */}
             <mesh position={[-0.32, 2.75, 0.35]}>
@@ -568,20 +595,20 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {/* === HEAD, FACE & HAIRSTYLE === */}
         <group position={[0, 3.72, 0]}>
-          {/* Cozy Rounded Head */}
+          {/* Cozy Rounded Head (with subtle soft skin texture) */}
           <mesh castShadow>
             <boxGeometry args={[1.05, 1.02, 0.98]} />
-            <meshStandardMaterial color={skinTone} roughness={0.68} />
+            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
 
-          {/* Friendly Eyes, Optional Rosy Blush & Freckles (front is +Z) */}
-          <mesh position={[-0.22, 0.06, 0.5]}>
-            <sphereGeometry args={[0.078, 10, 10]} />
-            <meshStandardMaterial color={eyeColor} roughness={0.25} />
+          {/* Friendly Eyes (expressive iris + pupil + catchlight texture), Optional Rosy Blush & Freckles (front is +Z) */}
+          <mesh position={[-0.22, 0.06, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
+            <sphereGeometry args={[0.082, 12, 12]} />
+            <meshStandardMaterial color={eyeColor} map={eyeMap ?? undefined} roughness={0.22} />
           </mesh>
-          <mesh position={[0.22, 0.06, 0.5]}>
-            <sphereGeometry args={[0.078, 10, 10]} />
-            <meshStandardMaterial color={eyeColor} roughness={0.25} />
+          <mesh position={[0.22, 0.06, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
+            <sphereGeometry args={[0.082, 12, 12]} />
+            <meshStandardMaterial color={eyeColor} map={eyeMap ?? undefined} roughness={0.22} />
           </mesh>
           {hasBlush && (
             <>

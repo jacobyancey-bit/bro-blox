@@ -1,11 +1,13 @@
 import React from 'react';
 import type { AccessoryId, BackItemId } from '../../types/character';
+import { useAvatarTextures } from '../../engine/avatarTextures';
 
 /**
  * Shared 3D headwear, glasses & crowns — rendered in head-local coordinates
  * so both the rigged Animated Character Pack (via Head bone portal) and CozyAvatar can wear them.
  */
 export const AvatarHeadAccessory: React.FC<{ accessory: AccessoryId }> = ({ accessory }) => {
+  const { fabricMap, fabricNormal } = useAvatarTextures();
   if (!accessory || accessory === 'none') return null;
 
   return (
@@ -27,11 +29,16 @@ export const AvatarHeadAccessory: React.FC<{ accessory: AccessoryId }> = ({ acce
         <group position={[0.08, 0.62, -0.02]} rotation={[0.1, 0, -0.18]}>
           <mesh castShadow>
             <cylinderGeometry args={[0.66, 0.58, 0.24, 16]} />
-            <meshStandardMaterial color="#c85a5a" roughness={0.88} />
+            <meshStandardMaterial
+              color="#c85a5a"
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              roughness={0.88}
+            />
           </mesh>
           <mesh position={[0, 0.16, 0]}>
             <cylinderGeometry args={[0.05, 0.05, 0.14, 8]} />
-            <meshStandardMaterial color="#c85a5a" roughness={0.88} />
+            <meshStandardMaterial color="#c85a5a" map={fabricMap ?? undefined} roughness={0.88} />
           </mesh>
         </group>
       )}
@@ -40,15 +47,15 @@ export const AvatarHeadAccessory: React.FC<{ accessory: AccessoryId }> = ({ acce
         <group position={[0.38, 0.58, 0.22]} rotation={[0, 0.2, -0.25]}>
           <mesh position={[-0.18, 0, 0]}>
             <boxGeometry args={[0.26, 0.18, 0.1]} />
-            <meshStandardMaterial color="#e87a90" roughness={0.7} />
+            <meshStandardMaterial color="#e87a90" map={fabricMap ?? undefined} roughness={0.7} />
           </mesh>
           <mesh position={[0.18, 0, 0]}>
             <boxGeometry args={[0.26, 0.18, 0.1]} />
-            <meshStandardMaterial color="#e87a90" roughness={0.7} />
+            <meshStandardMaterial color="#e87a90" map={fabricMap ?? undefined} roughness={0.7} />
           </mesh>
           <mesh>
             <sphereGeometry args={[0.09, 8, 8]} />
-            <meshStandardMaterial color="#d65c75" roughness={0.7} />
+            <meshStandardMaterial color="#d65c75" map={fabricMap ?? undefined} roughness={0.7} />
           </mesh>
         </group>
       )}
@@ -74,15 +81,25 @@ export const AvatarHeadAccessory: React.FC<{ accessory: AccessoryId }> = ({ acce
         <group position={[0, 0.56, 0]}>
           <mesh castShadow>
             <cylinderGeometry args={[1.18, 1.22, 0.08, 22]} />
-            <meshStandardMaterial color="#e6c992" roughness={0.88} />
+            <meshStandardMaterial
+              color="#e6c992"
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              roughness={0.88}
+            />
           </mesh>
           <mesh position={[0, 0.22, 0]} castShadow>
             <cylinderGeometry args={[0.55, 0.64, 0.42, 18]} />
-            <meshStandardMaterial color="#e6c992" roughness={0.88} />
+            <meshStandardMaterial
+              color="#e6c992"
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              roughness={0.88}
+            />
           </mesh>
           <mesh position={[0, 0.08, 0]}>
             <cylinderGeometry args={[0.65, 0.65, 0.1, 18]} />
-            <meshStandardMaterial color="#e07a6b" roughness={0.7} />
+            <meshStandardMaterial color="#e07a6b" map={fabricMap ?? undefined} roughness={0.7} />
           </mesh>
         </group>
       )}
