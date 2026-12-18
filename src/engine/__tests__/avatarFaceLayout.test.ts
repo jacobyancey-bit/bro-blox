@@ -8,7 +8,9 @@ import {
   COZY_HAIR_CROWN,
   COZY_HAIRSTYLE_BANGS,
 } from '../avatarFaceLayout';
-import { ANIMATED_CHARACTER_OPTIONS, HAIR_STYLES } from '../../types/character';
+import { ANIMATED_CHARACTER_OPTIONS, HAIR_STYLES, OUTFIT_STYLES } from '../../types/character';
+import { BIOME_RESIDENTS } from '../../data/biomeResidents';
+import { buildResidentAppearance } from '../residentAppearance';
 
 describe('CozyAvatar face orientation & feature placement', () => {
   it('places eyes, blush, freckles, and glasses on the same +Z forward side as the face', () => {
@@ -100,5 +102,28 @@ describe('CozyAvatar face orientation & feature placement', () => {
 
     // All 8 hairstyles must have unique front silhouettes
     expect(signatures.size).toBe(HAIR_STYLES.length);
+  });
+
+  it('maps all 14 town & biome residents onto valid kid-safe CozyAvatar v2 appearances', () => {
+    expect(BIOME_RESIDENTS.length).toBe(14);
+    const validHairs = new Set(HAIR_STYLES.map((h) => h.id));
+    const validOutfits = new Set(OUTFIT_STYLES.map((o) => o.id));
+    const seenHairs = new Set<string>();
+    const seenOutfits = new Set<string>();
+
+    for (const resident of BIOME_RESIDENTS) {
+      const app = buildResidentAppearance(resident);
+      expect(app.animatedModelId).toBe('custom');
+      expect(app.skinTone).toBe(resident.palette.skinTone);
+      expect(app.topColor).toBe(resident.palette.topColor);
+      expect(app.bottomColor).toBe(resident.palette.bottomColor);
+      expect(validHairs.has(app.hairStyle)).toBe(true);
+      expect(validOutfits.has(app.outfitStyle)).toBe(true);
+      seenHairs.add(app.hairStyle);
+      seenOutfits.add(app.outfitStyle);
+    }
+
+    expect(seenHairs.size).toBeGreaterThanOrEqual(6);
+    expect(seenOutfits.size).toBeGreaterThanOrEqual(5);
   });
 });

@@ -1,171 +1,178 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { BIOME_RESIDENTS, type AnimalFolkSpecies, type BiomeResidentDef } from '../../data/biomeResidents';
 import { BIOME_RESOURCES } from '../../data/biomeRulesets';
-import { applyAppearanceToGltfScene, findSkeletonBones } from '../../engine/characterPackCustomizer';
-import { harmonizeObjectMaterials } from '../../engine/materialHarmonizer';
+import { buildResidentAppearance } from '../../engine/residentAppearance';
 import { getGroundHeight } from '../../world/terrain';
 import { useBiomeProgressionStore } from '../../store/useBiomeProgressionStore';
 import { useGameStore } from '../../store/useGameStore';
-
-const gltfLoader = new GLTFLoader();
-const residentGltfCache = new Map<string, Promise<GLTF | null>>();
-
-function loadResidentGltf(url: string): Promise<GLTF | null> {
-  const cached = residentGltfCache.get(url);
-  if (cached) return cached;
-  const p = new Promise<GLTF | null>((resolve) => {
-    gltfLoader.load(
-      url,
-      (gltf) => resolve(gltf),
-      undefined,
-      () => resolve(null)
-    );
-  });
-  residentGltfCache.set(url, p);
-  return p;
-}
+import { CozyAvatar } from './CozyAvatar';
 
 /**
- * Builds sculpted anthropomorphic animal head features (ears, snout/beak, antlers)
- * and tail attached to the humanoid skeleton's Head & Torso bones so animal-folk
- * share the exact same humanoid body, clothing, and animations as human residents.
+ * Sculpted anthropomorphic animal ears, snouts/beaks, antlers & tails anchored
+ * in CozyAvatar v2 coordinates (head center y = 3.74, torso back y = 1.95)
+ * so all 7 Animal-Folk residents share the exact same cozy stylized rig & clothing as humans.
  */
-function attachAnimalFolkFeatures(
-  root: THREE.Object3D,
-  species: AnimalFolkSpecies,
-  furColor: string,
-  muzzleColor: string
-) {
-  const { headBone, torsoBone } = findSkeletonBones(root);
-  const furMat = new THREE.MeshStandardMaterial({ color: furColor, roughness: 0.78 });
-  const muzzleMat = new THREE.MeshStandardMaterial({ color: muzzleColor, roughness: 0.75 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: '#1f1a18', roughness: 0.6 });
-  const pinkMat = new THREE.MeshStandardMaterial({ color: '#f4a7b9', roughness: 0.75 });
-  const antlerMat = new THREE.MeshStandardMaterial({ color: '#c4a484', roughness: 0.72 });
+const AnimalFolkOverlay: React.FC<{
+  species: AnimalFolkSpecies;
+  furColor: string;
+  muzzleColor: string;
+}> = ({ species, furColor, muzzleColor }) => {
+  return (
+    <group userData={{ noGlow: true }}>
+      {/* Head-mounted species ears / antlers / snout (head center = [0, 3.74, 0]) */}
+      <group position={[0, 3.74, 0]}>
+        {(species === 'bear' || species === 'otter') && (
+          <>
+            {[-1, 1].map((sx) => (
+              <mesh key={`ear-${sx}`} position={[sx * 0.44, 0.48, -0.02]} castShadow>
+                <sphereGeometry args={[species === 'bear' ? 0.2 : 0.14, 12, 10]} />
+                <meshStandardMaterial color={furColor} roughness={0.78} />
+              </mesh>
+            ))}
+            <mesh position={[0, -0.1, 0.52]} scale={[1.15, 0.78, 0.9]}>
+              <sphereGeometry args={[0.16, 12, 10]} />
+              <meshStandardMaterial color={muzzleColor} roughness={0.75} />
+            </mesh>
+            <mesh position={[0, -0.04, 0.65]}>
+              <sphereGeometry args={[0.055, 10, 8]} />
+              <meshStandardMaterial color="#1f1a18" roughness={0.5} />
+            </mesh>
+          </>
+        )}
 
-  if (headBone) {
-    const headGroup = new THREE.Group();
-    headGroup.name = `animal_folk_head_${species}`;
+        {species === 'rabbit' && (
+          <>
+            {[-1, 1].map((sx) => (
+              <group key={`ear-${sx}`} position={[sx * 0.24, 0.88, -0.04]} rotation={[0, 0, -sx * 0.14]}>
+                <mesh castShadow>
+                  <capsuleGeometry args={[0.1, 0.56, 8, 12]} />
+                  <meshStandardMaterial color={furColor} roughness={0.78} />
+                </mesh>
+                <mesh position={[0, 0, 0.055]}>
+                  <capsuleGeometry args={[0.055, 0.42, 6, 8]} />
+                  <meshStandardMaterial color="#f4a7b9" roughness={0.75} />
+                </mesh>
+              </group>
+            ))}
+            <mesh position={[0, -0.06, 0.57]}>
+              <sphereGeometry args={[0.05, 10, 8]} />
+              <meshStandardMaterial color="#f4a7b9" roughness={0.65} />
+            </mesh>
+          </>
+        )}
 
-    if (species === 'bear' || species === 'otter') {
-      const earR = species === 'bear' ? 0.13 : 0.085;
-      for (const sx of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(earR, 10, 10), furMat);
-        ear.position.set(sx * 0.24, 0.36, 0.0);
-        headGroup.add(ear);
-      }
-      const snout = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), muzzleMat);
-      snout.scale.set(1.1, 0.78, 1.0);
-      snout.position.set(0, 0.13, 0.24);
-      headGroup.add(snout);
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), darkMat);
-      nose.position.set(0, 0.17, 0.36);
-      headGroup.add(nose);
-    } else if (species === 'rabbit') {
-      for (const sx of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.34, 6, 8), furMat);
-        ear.position.set(sx * 0.13, 0.54, -0.02);
-        ear.rotation.z = -sx * 0.12;
-        headGroup.add(ear);
-        const inner = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, 0.24, 4, 6), pinkMat);
-        inner.position.set(sx * 0.13, 0.54, 0.025);
-        inner.rotation.z = -sx * 0.12;
-        headGroup.add(inner);
-      }
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), pinkMat);
-      nose.position.set(0, 0.15, 0.28);
-      headGroup.add(nose);
-    } else if (species === 'wolf' || species === 'fox') {
-      for (const sx of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 6), furMat);
-        ear.position.set(sx * 0.19, 0.42, 0.0);
-        ear.rotation.z = -sx * 0.22;
-        headGroup.add(ear);
-      }
-      const snout = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 8), muzzleMat);
-      snout.rotation.x = Math.PI / 2;
-      snout.position.set(0, 0.13, 0.32);
-      headGroup.add(snout);
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.038, 8, 8), darkMat);
-      nose.position.set(0, 0.14, 0.45);
-      headGroup.add(nose);
-    } else if (species === 'owl') {
-      for (const sx of [-1, 1]) {
-        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 5), furMat);
-        tuft.position.set(sx * 0.22, 0.39, 0.02);
-        tuft.rotation.z = -sx * 0.35;
-        headGroup.add(tuft);
-      }
-      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.16, 6), muzzleMat);
-      beak.rotation.x = Math.PI / 2 + 0.25;
-      beak.position.set(0, 0.15, 0.28);
-      headGroup.add(beak);
-    } else if (species === 'deer') {
-      for (const sx of [-1, 1]) {
-        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), furMat);
-        ear.scale.set(1.4, 0.7, 0.6);
-        ear.position.set(sx * 0.26, 0.32, 0.0);
-        headGroup.add(ear);
-        const mainAntler = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.03, 0.38, 6), antlerMat);
-        mainAntler.position.set(sx * 0.14, 0.52, 0.0);
-        mainAntler.rotation.z = -sx * 0.3;
-        headGroup.add(mainAntler);
-        const tine = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.18, 6), antlerMat);
-        tine.position.set(sx * 0.21, 0.56, 0.05);
-        tine.rotation.z = -sx * 0.7;
-        headGroup.add(tine);
-      }
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.04, 8, 8), darkMat);
-      nose.position.set(0, 0.14, 0.28);
-      headGroup.add(nose);
-    }
+        {(species === 'wolf' || species === 'fox') && (
+          <>
+            {[-1, 1].map((sx) => (
+              <mesh key={`ear-${sx}`} position={[sx * 0.36, 0.62, -0.02]} rotation={[0, 0, -sx * 0.24]} castShadow>
+                <coneGeometry args={[0.18, 0.44, 8]} />
+                <meshStandardMaterial color={furColor} roughness={0.78} />
+              </mesh>
+            ))}
+            <mesh position={[0, -0.1, 0.56]} rotation={[Math.PI / 2, 0, 0]}>
+              <coneGeometry args={[0.16, 0.34, 10]} />
+              <meshStandardMaterial color={muzzleColor} roughness={0.75} />
+            </mesh>
+            <mesh position={[0, -0.09, 0.73]}>
+              <sphereGeometry args={[0.05, 8, 8]} />
+              <meshStandardMaterial color="#1f1a18" roughness={0.5} />
+            </mesh>
+          </>
+        )}
 
-    headBone.add(headGroup);
-  }
+        {species === 'owl' && (
+          <>
+            {[-1, 1].map((sx) => (
+              <mesh key={`tuft-${sx}`} position={[sx * 0.4, 0.56, 0.04]} rotation={[0, 0, -sx * 0.38]} castShadow>
+                <coneGeometry args={[0.12, 0.32, 6]} />
+                <meshStandardMaterial color={furColor} roughness={0.78} />
+              </mesh>
+            ))}
+            <mesh position={[0, -0.06, 0.58]} rotation={[Math.PI / 2 + 0.2, 0, 0]}>
+              <coneGeometry args={[0.09, 0.22, 6]} />
+              <meshStandardMaterial color={muzzleColor} roughness={0.65} />
+            </mesh>
+          </>
+        )}
 
-  if (torsoBone) {
-    const tailGroup = new THREE.Group();
-    tailGroup.name = `animal_folk_tail_${species}`;
-    if (species === 'fox' || species === 'wolf' || species === 'otter') {
-      const tail = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 0.42, 6, 8), furMat);
-      tail.position.set(0, -0.05, -0.28);
-      tail.rotation.x = -0.75;
-      tailGroup.add(tail);
-      if (species === 'fox') {
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.085, 8, 8), muzzleMat);
-        tip.position.set(0, -0.2, -0.44);
-        tailGroup.add(tip);
-      }
-    } else if (species === 'rabbit' || species === 'bear' || species === 'deer') {
-      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), species === 'rabbit' ? muzzleMat : furMat);
-      puff.position.set(0, -0.05, -0.22);
-      tailGroup.add(puff);
-    }
-    torsoBone.add(tailGroup);
-  }
-}
+        {species === 'deer' && (
+          <>
+            {[-1, 1].map((sx) => (
+              <group key={`antler-${sx}`}>
+                <mesh position={[sx * 0.48, 0.4, -0.02]} scale={[1.4, 0.7, 0.6]}>
+                  <sphereGeometry args={[0.14, 10, 8]} />
+                  <meshStandardMaterial color={furColor} roughness={0.78} />
+                </mesh>
+                <mesh position={[sx * 0.24, 0.82, -0.02]} rotation={[0, 0, -sx * 0.3]} castShadow>
+                  <cylinderGeometry args={[0.032, 0.048, 0.6, 8]} />
+                  <meshStandardMaterial color="#c4a484" roughness={0.72} />
+                </mesh>
+                <mesh position={[sx * 0.38, 0.9, 0.06]} rotation={[0, 0, -sx * 0.7]} castShadow>
+                  <cylinderGeometry args={[0.024, 0.034, 0.3, 6]} />
+                  <meshStandardMaterial color="#c4a484" roughness={0.72} />
+                </mesh>
+              </group>
+            ))}
+            <mesh position={[0, -0.06, 0.56]}>
+              <sphereGeometry args={[0.052, 8, 8]} />
+              <meshStandardMaterial color="#1f1a18" roughness={0.5} />
+            </mesh>
+          </>
+        )}
+      </group>
+
+      {/* Tail anchored to lower back (y = 1.9, -Z) */}
+      <group position={[0, 1.9, -0.44]}>
+        {(species === 'fox' || species === 'wolf' || species === 'otter') && (
+          <>
+            <mesh position={[0, -0.08, -0.18]} rotation={[-0.78, 0, 0]} castShadow>
+              <capsuleGeometry args={[0.14, 0.62, 8, 10]} />
+              <meshStandardMaterial color={furColor} roughness={0.78} />
+            </mesh>
+            {species === 'fox' && (
+              <mesh position={[0, -0.32, -0.42]}>
+                <sphereGeometry args={[0.15, 10, 8]} />
+                <meshStandardMaterial color={muzzleColor} roughness={0.75} />
+              </mesh>
+            )}
+          </>
+        )}
+        {(species === 'rabbit' || species === 'bear' || species === 'deer') && (
+          <mesh position={[0, -0.04, -0.08]} castShadow>
+            <sphereGeometry args={[0.18, 10, 10]} />
+            <meshStandardMaterial color={species === 'rabbit' ? muzzleColor : furColor} roughness={0.8} />
+          </mesh>
+        )}
+      </group>
+    </group>
+  );
+};
 
 const BiomeResidentActor: React.FC<{ resident: BiomeResidentDef }> = ({ resident }) => {
   const { camera } = useThree();
   const groupRef = useRef<THREE.Group>(null);
-  const mixerRef = useRef<THREE.AnimationMixer | null>(null);
-  const [model, setModel] = useState<THREE.Object3D | null>(null);
+  const animStateRef = useRef({
+    walkPhase: 0,
+    isMoving: false,
+    isCrouching: false,
+    swing: 0,
+  });
   const [hovered, setHovered] = useState(false);
   const [inRange, setInRange] = useState(false);
   const lastCheckRef = useRef(0);
 
+  const appearance = useMemo(() => buildResidentAppearance(resident), [resident]);
   const baseY = useMemo(
     () => getGroundHeight(resident.homePos[0], resident.homePos[1]),
     [resident.homePos]
   );
 
-  // Proximity-gate model loading so distant biomes cost 0 draw calls until approached
+  // Proximity-gate rendering so distant biomes cost 0 draw calls until approached
   useFrame(({ clock }, delta) => {
+    const dt = Math.min(delta, 0.05);
     const now = clock.elapsedTime;
     if (now - lastCheckRef.current > 0.6) {
       lastCheckRef.current = now;
@@ -177,11 +184,7 @@ const BiomeResidentActor: React.FC<{ resident: BiomeResidentDef }> = ({ resident
       if (shouldRender !== inRange) setInRange(shouldRender);
     }
 
-    if (mixerRef.current) {
-      mixerRef.current.update(Math.min(delta, 0.05));
-    }
-
-    // Gentle idle patrol loop around homePos
+    // Gentle idle patrol loop around homePos with smooth CozyAvatar walk cycle
     if (groupRef.current && inRange && resident.patrolRadiusFt > 0) {
       const t = now * 0.28 + resident.rotationY * 3;
       const x = resident.homePos[0] + Math.cos(t) * resident.patrolRadiusFt;
@@ -189,56 +192,12 @@ const BiomeResidentActor: React.FC<{ resident: BiomeResidentDef }> = ({ resident
       const y = getGroundHeight(x, z);
       groupRef.current.position.set(x, y, z);
       groupRef.current.rotation.y = Math.atan2(-Math.sin(t), Math.cos(t));
+      animStateRef.current.isMoving = true;
+      animStateRef.current.walkPhase += dt * 4.2;
+    } else {
+      animStateRef.current.isMoving = false;
     }
   });
-
-  useEffect(() => {
-    if (!inRange) return;
-    let active = true;
-    const url = `/packs/characters/${resident.modelId}.gltf`;
-    loadResidentGltf(url).then((gltf) => {
-      if (!active || !gltf) return;
-      const clone = SkeletonUtils.clone(gltf.scene);
-      harmonizeObjectMaterials(clone);
-      applyAppearanceToGltfScene(clone, resident.palette, resident.modelId);
-
-      // Attach sculpted animal-folk head/ears/tail onto the shared humanoid skeleton
-      if (resident.speciesType === 'animal_folk' && resident.animalSpecies) {
-        attachAnimalFolkFeatures(
-          clone,
-          resident.animalSpecies,
-          resident.palette.skinTone,
-          resident.muzzleColor ?? '#f5e6d3'
-        );
-      }
-
-      // Normalize to 5.4 ft humanoid height
-      const box = new THREE.Box3().setFromObject(clone);
-      const size = box.getSize(new THREE.Vector3());
-      const scale = size.y > 0.01 ? 5.4 / size.y : 1;
-      clone.scale.setScalar(scale);
-      const box2 = new THREE.Box3().setFromObject(clone);
-      clone.position.y -= box2.min.y;
-
-      const mixer = new THREE.AnimationMixer(clone);
-      const walkClip =
-        gltf.animations.find((a) => /walk/i.test(a.name)) ||
-        gltf.animations.find((a) => /idle/i.test(a.name)) ||
-        gltf.animations[0];
-      if (walkClip) {
-        const action = mixer.clipAction(walkClip);
-        action.timeScale = 0.78;
-        action.play();
-      }
-      mixerRef.current = mixer;
-      setModel(clone);
-    });
-    return () => {
-      active = false;
-      mixerRef.current?.stopAllAction();
-      mixerRef.current = null;
-    };
-  }, [inRange, resident]);
 
   const handleInteract = (e: { stopPropagation?: () => void }) => {
     e.stopPropagation?.();
@@ -251,7 +210,7 @@ const BiomeResidentActor: React.FC<{ resident: BiomeResidentDef }> = ({ resident
     );
   };
 
-  if (!inRange || !model) return null;
+  if (!inRange) return null;
 
   return (
     <group
@@ -266,9 +225,22 @@ const BiomeResidentActor: React.FC<{ resident: BiomeResidentDef }> = ({ resident
       onPointerOut={() => setHovered(false)}
       onClick={handleInteract}
     >
-      <primitive object={model} />
+      <group scale={1.12}>
+        <CozyAvatar
+          appearance={appearance}
+          animStateRef={animStateRef}
+          heldOverride="none"
+        />
+        {resident.speciesType === 'animal_folk' && resident.animalSpecies && (
+          <AnimalFolkOverlay
+            species={resident.animalSpecies}
+            furColor={resident.palette.skinTone}
+            muzzleColor={resident.muzzleColor ?? '#f5e6d3'}
+          />
+        )}
+      </group>
       {hovered && (
-        <Html position={[0, 6.4, 0]} center distanceFactor={28} style={{ pointerEvents: 'none' }}>
+        <Html position={[0, 6.2, 0]} center distanceFactor={28} style={{ pointerEvents: 'none' }}>
           <div className="px-2.5 py-1.5 rounded-xl bg-[#fffaf2]/95 border border-[#d8c4aa] shadow-lg text-center whitespace-nowrap">
             <div className="text-[11px] font-bold text-[#3c2f2f]">
               {resident.speciesBadge} · {resident.name}
