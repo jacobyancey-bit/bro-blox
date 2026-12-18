@@ -49,9 +49,6 @@ export interface CharacterAppearance {
 }
 
 export const ANIMATED_CHARACTER_OPTIONS: { id: string; label: string; badge: string }[] = [
-  { id: 'universal_female', label: 'Modular A (New)', badge: 'Universal Rig' },
-  { id: 'universal_male', label: 'Modular B (New)', badge: 'Universal Rig' },
-  { id: 'universal_teen', label: 'Modular Petite', badge: 'Universal Rig' },
   { id: 'Casual_Female', label: 'Cozy Girl 1', badge: 'Animated 3D' },
   { id: 'Casual2_Female', label: 'Cozy Girl 2', badge: 'Animated 3D' },
   { id: 'Casual3_Female', label: 'Cozy Girl 3', badge: 'Animated 3D' },
@@ -65,11 +62,14 @@ export const ANIMATED_CHARACTER_OPTIONS: { id: string; label: string; badge: str
   { id: 'Casual_Male', label: 'Cozy Boy', badge: 'Animated 3D' },
   { id: 'Worker_Male', label: 'Builder Boy', badge: 'Animated 3D' },
   { id: 'Pug', label: 'Playful Pug', badge: 'Pet 3D' },
+  { id: 'custom', label: 'Custom Modular', badge: 'DIY Outfits' },
+  { id: 'universal_female', label: 'Experimental Rig A', badge: 'Preview' },
+  { id: 'universal_male', label: 'Experimental Rig B', badge: 'Preview' },
 ];
 
 export const DEFAULT_CHARACTER: CharacterAppearance = {
   name: 'Architect',
-  animatedModelId: 'universal_female',
+  animatedModelId: 'Casual_Female',
   skinTone: '#f3cfb3',
   eyeColor: '#3b2c22',
   hasBlush: true,

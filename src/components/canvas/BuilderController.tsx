@@ -14,6 +14,7 @@ import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
 import { terrainFoley } from '../../engine/terrainFoley';
 import { BuilderTool } from '../../types/architecture';
+import { CozyAvatar } from './CozyAvatar';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { ModularAvatar } from './ModularAvatar';
 import { isModularRigModelId, migrateAppearanceV1ToV2 } from '../../engine/appearanceMigration';
@@ -1492,11 +1493,19 @@ export const BuilderController: React.FC = () => {
                 appearance={migrateAppearanceV1ToV2(character)}
                 animStateRef={avatarAnimRef}
               />
-            ) : (
+            ) : character.animatedModelId && character.animatedModelId !== 'custom' ? (
               <AnimatedPackAvatar
                 modelId={character.animatedModelId}
                 appearance={character}
                 animStateRef={avatarAnimRef}
+              />
+            ) : (
+              <CozyAvatar
+                appearance={character}
+                activeTool={activeTool}
+                paintColor={paintColor}
+                animStateRef={avatarAnimRef}
+                heldOverride={heldOverride}
               />
             )}
             {carryState && <CarriedThing carry={carryState} activityPose={activityPose} />}

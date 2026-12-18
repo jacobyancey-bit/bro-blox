@@ -45,8 +45,8 @@ function inferBodyTypeFromLegacyModel(modelId?: string): BodyTypeId {
 }
 
 export function isModularRigModelId(modelId?: string): boolean {
-  if (!modelId) return true;
-  return modelId === 'custom' || modelId.startsWith('universal_');
+  if (!modelId) return false;
+  return modelId.startsWith('universal_');
 }
 
 export function isAppearanceV2(val: unknown): val is AppearanceV2 {

@@ -28,6 +28,7 @@ import { WARDROBE_BY_ID, WardrobeCategory, wardrobeKey } from '../../data/wardro
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
 import { useWardrobeStore } from '../../store/useWardrobeStore';
+import { CozyAvatar } from '../canvas/CozyAvatar';
 import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
 import { ModularAvatar } from '../canvas/ModularAvatar';
 import { isModularRigModelId, migrateAppearanceV1ToV2 } from '../../engine/appearanceMigration';
@@ -310,12 +311,19 @@ export const CharacterCreatorModal: React.FC = () => {
                     forcedClip="Idle_Loop"
                     previewSpin={!closeUp}
                   />
-                ) : (
+                ) : previewAppearance.animatedModelId && previewAppearance.animatedModelId !== 'custom' ? (
                   <AnimatedPackAvatar
                     modelId={previewAppearance.animatedModelId}
                     targetHeightFt={previewAppearance.animatedModelId === 'Pug' ? 2.8 : 4.6}
                     appearance={previewAppearance}
                     forcedClip="Idle"
+                    previewSpin={!closeUp}
+                  />
+                ) : (
+                  <CozyAvatar
+                    appearance={previewAppearance}
+                    activeTool={activeTool}
+                    paintColor={paintColor}
                     previewSpin={!closeUp}
                   />
                 )}
