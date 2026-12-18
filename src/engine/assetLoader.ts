@@ -94,7 +94,7 @@ export async function initAssetManifests(): Promise<void> {
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.RepeatWrapping;
           t.repeat.set(rep[0], rep[1]);
-          t.anisotropy = 4;
+          t.anisotropy = 16;
           if (isColor) t.colorSpace = THREE.SRGBColorSpace;
           t.needsUpdate = true;
           return t;

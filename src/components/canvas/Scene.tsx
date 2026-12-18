@@ -3,7 +3,7 @@ import '../../engine/heightFog';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, ContactShadows, Stars, Html } from '@react-three/drei';
+import { OrbitControls, ContactShadows, Stars, Html, Bvh } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
@@ -29,6 +29,7 @@ import { GradientSkyDome } from './GradientSkyDome';
 import { WEATHER_CONFIGS } from '../../data/weather';
 import { useWeatherStore } from '../../store/useWeatherStore';
 import { useClockStore } from '../../store/useClockStore';
+import { useBiomeProgressionStore } from '../../store/useBiomeProgressionStore';
 import { computeAtmosphereForHour } from '../../engine/atmosphereLighting';
 import { InteractionController, LifePhysicsColliders } from './InteractionController';
 import { cameraHandoff, easeInOutCubic } from '../../engine/cameraHandoff';
@@ -336,10 +337,32 @@ const AmbientAudioDriver: React.FC = () => {
       dt: Math.min(delta, 0.1),
       timeOfDay: game.timeOfDay,
       isRaining: weather === 'rain' || weather === 'storm',
+      isStorming: weather === 'storm',
+      biomeId: useBiomeProgressionStore.getState().liveStatus?.biomeId,
       indoors,
       muted: game.isMuted,
     });
   });
+
+  return null;
+};
+
+/** Pre-compiles WebGL shaders asynchronously on mount & quality changes to eliminate first-seen orbit hitches */
+const ShaderPrewarmer: React.FC = () => {
+  const { gl, scene, camera } = useThree();
+  const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      const compileAsync = (gl as unknown as {
+        compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<void>;
+      }).compileAsync;
+      if (typeof compileAsync === 'function') {
+        compileAsync.call(gl, scene, camera).catch(() => {});
+      }
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, [gl, scene, camera, graphicsQuality]);
 
   return null;
 };
@@ -372,16 +395,14 @@ const CozyAtmosphere: React.FC = () => {
         color={atm.sunColor}
         {...SHADOW_PROPS}
       />
-      {/* Cozy warm porch lantern glow at dusk & night */}
-      {atm.windowGlow > 0.15 && (
-        <pointLight
-          position={[0, 7.2, 10.6]}
-          color="#ffd089"
-          intensity={10 * atm.windowGlow}
-          distance={24}
-          decay={2}
-        />
-      )}
+      {/* Cozy warm porch lantern glow at dusk & night (always mounted to avoid shader rebuild hitches) */}
+      <pointLight
+        position={[0, 7.2, 10.6]}
+        color="#ffd089"
+        intensity={atm.windowGlow > 0.15 ? 10 * atm.windowGlow : 0}
+        distance={24}
+        decay={2}
+      />
     </>
   );
 };
@@ -536,7 +557,7 @@ export const Scene: React.FC = () => {
         // Off during normal play for faster GPU frame pacing; photoCapture renders on-demand
         preserveDrawingBuffer: false,
       }}
-      camera={{ position: [22, 19, 28], fov: 46, near: 0.1, far: 2600 }}
+      camera={{ position: [22, 19, 28], fov: 46, near: 0.5, far: 2600 }}
       className="w-full h-full"
       onCreated={({ gl, scene, camera }) =>
         registerPhotoCanvas(gl.domElement, () => gl.render(scene, camera))
@@ -544,37 +565,40 @@ export const Scene: React.FC = () => {
       onPointerMissed={() => setHoveredPart(null)}
     >
       <CozyAtmosphere />
+      <ShaderPrewarmer />
       <AmbientAudioDriver />
       <WeatherEffects />
       <GraphicsPipeline />
       <ArchitectCameraRig />
       <BuilderController />
-      <Suspense fallback={null}>
-        <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
-          <WorldTerrain />
-          <VegetationTreeColliders />
-          <HouseRenderer />
-          <NeighborhoodWorld />
-          <DrivableVehicles />
-          <LifePhysicsColliders />
-        </Physics>
-      </Suspense>
-      <ParticleBurst />
-      <ObjectGrabController />
-      {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}
-      <InteractionController />
-      {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
-      <RepairCrewService />
-      {/* End-Game: Golden Maple Creek Clocktower & Fountain Plaza */}
-      <GrandMonument />
-      {/* Zelda-Style Soft Landscape, Maple Creek Waterway & Emergent Biomes */}
-      <NaturalLandscape />
-      {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
-      <LivingWorldBiomes />
-      {/* 3D Spatial Audio Bridge for Pocket Headphones & Car Stereo */}
-      <SpatialMusicBridge />
-      {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
-      <VegetationScatter />
+      <Bvh firstHitOnly>
+        <Suspense fallback={null}>
+          <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
+            <WorldTerrain />
+            <VegetationTreeColliders />
+            <HouseRenderer />
+            <NeighborhoodWorld />
+            <DrivableVehicles />
+            <LifePhysicsColliders />
+          </Physics>
+        </Suspense>
+        <ParticleBurst />
+        <ObjectGrabController />
+        {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}
+        <InteractionController />
+        {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
+        <RepairCrewService />
+        {/* End-Game: Golden Maple Creek Clocktower & Fountain Plaza */}
+        <GrandMonument />
+        {/* Zelda-Style Soft Landscape, Maple Creek Waterway & Emergent Biomes */}
+        <NaturalLandscape />
+        {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
+        <LivingWorldBiomes />
+        {/* 3D Spatial Audio Bridge for Pocket Headphones & Car Stereo */}
+        <SpatialMusicBridge />
+        {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
+        <VegetationScatter />
+      </Bvh>
       <HoverGlowController />
       <PerfStatsProbe />
       <WorldViewProbe />

@@ -28,8 +28,8 @@ export const GraphicsPipeline: React.FC = () => {
 
   return (
     <>
-      {/* Soft Natural Daylight Shadows */}
-      {graphicsQuality === 'ultra' && <SoftShadows size={14} samples={12} focus={0.6} />}
+      {/* Soft Natural Daylight Shadows (8 samples: sharp look with ~33% lower GPU shadow cost) */}
+      {graphicsQuality === 'ultra' && <SoftShadows size={14} samples={8} focus={0.6} />}
 
       {/* Image-based lighting from a CC0 1k HDRI per preset (asset catalog: sky-day / sky-sunset /
           sky-night). Lighting and reflections only: the visible sky is the gradient dome.
