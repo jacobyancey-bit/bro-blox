@@ -265,7 +265,8 @@ const HingedDoorLeaf: React.FC<{
 const InstancedWallStuds: React.FC<{
   studs: { sx: number; origIdx: number; removed: boolean }[];
   studH: number;
-  lumberTex: THREE.CanvasTexture;
+  lumberTex: THREE.Texture;
+  lumberNormal?: THREE.Texture;
   studColor: string;
   studRoughness: number;
   wallId: string;
@@ -277,6 +278,7 @@ const InstancedWallStuds: React.FC<{
   studs,
   studH,
   lumberTex,
+  lumberNormal,
   studColor,
   studRoughness,
   wallId,
@@ -344,7 +346,7 @@ const InstancedWallStuds: React.FC<{
       }}
     >
       <boxGeometry args={[STUD_THICK_FT, studH, STUD_DEPTH_FT]} />
-      <meshStandardMaterial map={lumberTex} color={studColor} roughness={studRoughness} />
+      <meshStandardMaterial map={lumberTex} normalMap={lumberNormal} color={studColor} roughness={studRoughness} />
     </instancedMesh>
   );
 };
@@ -390,6 +392,8 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
   const clapboardBump = useMemo(() => textureLib.getClapboardBump(), []);
   const pbrClapboard = getPbrSlot('clapboard');
   const pbrOsb = getPbrSlot('osb');
+  const pbrLumber = getPbrSlot('lumber');
+  const activeLumberTex = pbrLumber?.map ?? lumberTex;
 
   const dx = wall.end[0] - wall.start[0];
   const dz = wall.end[1] - wall.start[1];
@@ -746,7 +750,7 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
             onClick={handleWallClick}
           >
             <boxGeometry args={[lengthFt, PLATE_HEIGHT_FT, STUD_DEPTH_FT]} />
-            <meshStandardMaterial map={lumberTex} color="#d4ab78" roughness={0.84} />
+            <meshStandardMaterial map={activeLumberTex} normalMap={pbrLumber?.normalMap} color="#d4ab78" roughness={0.84} />
           </mesh>
 
           {/* Double Top Plate */}
@@ -761,7 +765,7 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
             onClick={handleWallClick}
           >
             <boxGeometry args={[lengthFt, PLATE_HEIGHT_FT * 2, STUD_DEPTH_FT]} />
-            <meshStandardMaterial map={lumberTex} color="#dfba88" roughness={0.84} />
+            <meshStandardMaterial map={activeLumberTex} normalMap={pbrLumber?.normalMap} color="#dfba88" roughness={0.84} />
           </mesh>
 
           {/* Batched GPU-Instanced Regular 16" O.C. Vertical Studs (1 draw call per wall, stable instanceId!) */}
@@ -778,7 +782,8 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
                 );
               })}
             studH={wall.heightFt - PLATE_HEIGHT_FT * 3}
-            lumberTex={lumberTex}
+            lumberTex={activeLumberTex}
+            lumberNormal={pbrLumber?.normalMap}
             studColor={framingVis.color}
             studRoughness={framingVis.roughness}
             wallId={wall.id}
@@ -916,7 +921,7 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
                     }}
                   >
                     <boxGeometry args={[op.widthFt + STUD_THICK_FT * 2, headerHeight, STUD_DEPTH_FT]} />
-                    <meshStandardMaterial map={lumberTex} color="#c9955e" roughness={0.78} />
+                    <meshStandardMaterial map={activeLumberTex} normalMap={pbrLumber?.normalMap} color="#c9955e" roughness={0.78} />
                   </mesh>
                 ) : (
                   /* Friendly Glowing Amber Ghost when Header is Removed */

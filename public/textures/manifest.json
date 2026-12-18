@@ -1,21 +1,40 @@
 {
   "slots": {
-    "brick": {
-      "color": "/packs/medieval-village/T_Brick_BaseColor.png",
-      "normal": "/packs/medieval-village/T_Brick_Normal.png",
-      "roughness": "/packs/medieval-village/T_Brick_Roughness.png",
-      "repeat": [3, 2]
+    "lawn": {
+      "color": "/textures/lawn/color.png",
+      "normal": "/textures/lawn/normal.png",
+      "roughness": "/textures/lawn/roughness.png",
+      "repeat": [8, 8]
     },
-    "cobblestone": {
-      "color": "/packs/medieval-village/T_UnevenBrick_BaseColor.png",
-      "normal": "/packs/medieval-village/T_UnevenBrick_Normal.png",
-      "roughness": "/packs/medieval-village/T_UnevenBrick_Roughness.png",
+    "concrete": {
+      "color": "/textures/concrete/color.png",
+      "normal": "/textures/concrete/normal.png",
+      "roughness": "/textures/concrete/roughness.png",
       "repeat": [4, 4]
     },
-    "plaster": {
-      "color": "/packs/medieval-village/T_Plaster_BaseColor.png",
-      "normal": "/packs/medieval-village/T_Plaster_Normal.png",
+    "hardwood": {
+      "color": "/textures/hardwood/color.png",
+      "normal": "/textures/hardwood/normal.png",
+      "roughness": "/textures/hardwood/roughness.png",
+      "repeat": [4, 4]
+    },
+    "clapboard": {
+      "color": "/textures/clapboard/color.png",
+      "normal": "/textures/clapboard/normal.png",
+      "roughness": "/textures/clapboard/roughness.png",
+      "repeat": [3, 2]
+    },
+    "osb": {
+      "color": "/textures/osb/color.png",
+      "normal": "/textures/osb/normal.png",
+      "roughness": "/textures/osb/roughness.png",
       "repeat": [2, 2]
+    },
+    "lumber": {
+      "color": "/textures/lumber/color.png",
+      "normal": "/textures/lumber/normal.png",
+      "roughness": "/textures/lumber/roughness.png",
+      "repeat": [1, 3]
     },
     "shingles": {
       "color": "/packs/medieval-village/T_RoundTiles_BaseColor.png",
@@ -23,16 +42,33 @@
       "roughness": "/packs/medieval-village/T_RoundTiles_Roughness.png",
       "repeat": [5, 3]
     },
+    "stoneFoundation": {
+      "color": "/packs/medieval-village/T_RockTrim_BaseColor.png",
+      "normal": "/packs/medieval-village/T_RockTrim_Normal.png",
+      "repeat": [4, 1]
+    },
     "woodTrim": {
       "color": "/packs/medieval-village/T_WoodTrim_BaseColor.png",
       "normal": "/packs/medieval-village/T_WoodTrim_Normal.png",
       "roughness": "/packs/medieval-village/T_WoodTrim_Roughness.png",
       "repeat": [2, 2]
     },
-    "stoneFoundation": {
-      "color": "/packs/medieval-village/T_RockTrim_BaseColor.png",
-      "normal": "/packs/medieval-village/T_RockTrim_Normal.png",
-      "repeat": [4, 1]
+    "cobblestone": {
+      "color": "/packs/medieval-village/T_UnevenBrick_BaseColor.png",
+      "normal": "/packs/medieval-village/T_UnevenBrick_Normal.png",
+      "roughness": "/packs/medieval-village/T_UnevenBrick_Roughness.png",
+      "repeat": [4, 4]
+    },
+    "brick": {
+      "color": "/packs/medieval-village/T_Brick_BaseColor.png",
+      "normal": "/packs/medieval-village/T_Brick_Normal.png",
+      "roughness": "/packs/medieval-village/T_Brick_Roughness.png",
+      "repeat": [3, 2]
+    },
+    "plaster": {
+      "color": "/packs/medieval-village/T_Plaster_BaseColor.png",
+      "normal": "/packs/medieval-village/T_Plaster_Normal.png",
+      "repeat": [2, 2]
     }
   }
 }
