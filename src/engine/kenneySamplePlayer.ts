@@ -77,6 +77,7 @@ export const KENNEY_SFX_BANKS = {
     '/audio/kenney/impact/impactMining_000.ogg',
     '/audio/kenney/impact/impactMining_001.ogg',
     '/audio/kenney/impact/impactMining_002.ogg',
+    '/audio/sonniss/sfx_rock_drop.ogg',
   ],
   landRoad: [
     '/audio/kenney/impact/impactGeneric_light_000.ogg',
@@ -91,11 +92,13 @@ export const KENNEY_SFX_BANKS = {
     '/audio/kenney/impact/impactWood_heavy_002.ogg',
     '/audio/kenney/impact/impactPlank_medium_000.ogg',
     '/audio/kenney/impact/impactPlank_medium_001.ogg',
+    '/audio/sonniss/sfx_stone_hammer.ogg',
   ],
   screw: [
+    '/audio/sonniss/sfx_drill_burst.ogg',
+    '/audio/sonniss/sfx_staple_gun.ogg',
     '/audio/kenney/impact/impactMetal_light_000.ogg',
     '/audio/kenney/impact/impactMetal_light_001.ogg',
-    '/audio/kenney/impact/impactMetal_light_002.ogg',
   ],
   brush: [
     '/audio/kenney/rpg/cloth1.ogg',
@@ -123,11 +126,13 @@ export const KENNEY_SFX_BANKS = {
 
   // Nintendo-crisp UI, MP3 & PC sync sounds
   uiClick: [
+    '/audio/sonniss/sfx_kawaii_click.ogg',
     '/audio/kenney/interface/click_001.ogg',
     '/audio/kenney/interface/click_002.ogg',
     '/audio/kenney/interface/click_003.ogg',
   ],
   pop: [
+    '/audio/sonniss/sfx_kawaii_pop.ogg',
     '/audio/kenney/interface/pluck_001.ogg',
     '/audio/kenney/interface/pluck_002.ogg',
   ],

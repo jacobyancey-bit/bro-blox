@@ -4,12 +4,25 @@
  *   night crickets, surface-aware footsteps, and the Grand Charter victory fanfare.
  * - Respects global mute state and softly attenuates outdoor ambience when indoors.
  */
+const SONNISS_AMBIENCE_URLS = {
+  forestDay: '/audio/sonniss/amb_forest_day.ogg',
+  forestNight: '/audio/sonniss/amb_forest_night.ogg',
+  creek: '/audio/sonniss/amb_creek.ogg',
+  shoreWaves: '/audio/sonniss/amb_shore_waves.ogg',
+  rain: '/audio/sonniss/amb_rain.ogg',
+  thunderRain: '/audio/sonniss/amb_thunder_rain.ogg',
+} as const;
+
+type SonnissAmbienceKey = keyof typeof SONNISS_AMBIENCE_URLS;
+
 class AmbientSoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuf: AudioBuffer | null = null;
   private breezeSrc: AudioBufferSourceNode | null = null;
   private breezeGain: GainNode | null = null;
   private masterGain: GainNode | null = null;
+  private ambLoops = new Map<SonnissAmbienceKey, { src: AudioBufferSourceNode; gain: GainNode }>();
+  private ambLoading = new Set<SonnissAmbienceKey>();
   private chirpTimer = 0;
   private cricketTimer = 0;
   private running = false;
@@ -69,13 +82,49 @@ class AmbientSoundEngine {
     this.breezeSrc = src;
     this.breezeGain = gain;
     this.running = true;
+
+    // Lazily load studio Sonniss environmental ambience loops
+    this.ensureAmbienceLoop(ctx, 'forestDay');
+    this.ensureAmbienceLoop(ctx, 'forestNight');
+    this.ensureAmbienceLoop(ctx, 'creek');
+    this.ensureAmbienceLoop(ctx, 'shoreWaves');
+    this.ensureAmbienceLoop(ctx, 'rain');
+    this.ensureAmbienceLoop(ctx, 'thunderRain');
   }
 
-  /** Called periodically from the 3D scene loop to drive living time-of-day ambience */
+  private ensureAmbienceLoop(ctx: AudioContext, key: SonnissAmbienceKey) {
+    if (this.ambLoops.has(key) || this.ambLoading.has(key) || typeof fetch === 'undefined') return;
+    if (!this.masterGain) return;
+    this.ambLoading.add(key);
+    fetch(SONNISS_AMBIENCE_URLS[key])
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((buf) => (buf ? ctx.decodeAudioData(buf) : null))
+      .then((decoded) => {
+        if (!decoded || !this.masterGain) return;
+        const src = ctx.createBufferSource();
+        src.buffer = decoded;
+        src.loop = true;
+        const gain = ctx.createGain();
+        gain.gain.value = 0;
+        src.connect(gain).connect(this.masterGain);
+        src.start();
+        this.ambLoops.set(key, { src, gain });
+      })
+      .catch(() => {
+        // Procedural breeze/birdsong fallback stays active
+      })
+      .finally(() => {
+        this.ambLoading.delete(key);
+      });
+  }
+
+  /** Called periodically from the 3D scene loop to drive living time-of-day & biome ambience */
   public update(opts: {
     dt: number;
     timeOfDay: 'day' | 'sunset' | 'night';
     isRaining: boolean;
+    isStorming?: boolean;
+    biomeId?: string;
     indoors: boolean;
     muted: boolean;
   }) {
@@ -96,6 +145,20 @@ class AmbientSoundEngine {
     if (this.masterGain) {
       this.masterGain.gain.setTargetAtTime(0.45 * indoorAtten, now, 0.25);
     }
+
+    // Crossfade real Sonniss studio environmental loops based on time, weather & biome
+    const isCoastal = opts.biomeId === 'cove' || opts.biomeId === 'lighthouse';
+    const setLoopVol = (key: SonnissAmbienceKey, vol: number) => {
+      const loop = this.ambLoops.get(key);
+      if (loop) loop.gain.gain.setTargetAtTime(vol, now, 0.6);
+    };
+    setLoopVol('forestDay', !opts.isRaining && opts.timeOfDay !== 'night' ? 0.42 : 0);
+    setLoopVol('forestNight', !opts.isRaining && opts.timeOfDay === 'night' ? 0.38 : 0);
+    setLoopVol('creek', !opts.isRaining && !isCoastal ? 0.16 : 0);
+    setLoopVol('shoreWaves', isCoastal ? 0.36 : 0);
+    setLoopVol('rain', opts.isRaining && !opts.isStorming ? 0.45 : 0);
+    setLoopVol('thunderRain', opts.isRaining && opts.isStorming ? 0.52 : 0);
+
     if (this.breezeGain) {
       // Soft daytime/sunset breeze (yields to rain audio during storms)
       const targetBreeze = opts.isRaining ? 0.02 : opts.timeOfDay === 'sunset' ? 0.11 : 0.07;

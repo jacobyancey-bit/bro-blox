@@ -68,5 +68,17 @@ describe('Terrain-Reactive Footstep, Jump & Landing Foley', () => {
       expect(KENNEY_SFX_BANKS[mapping.landBank].length).toBeGreaterThan(0);
     }
     expect(resolveKenneyTerrainBanks('meadow_grass', true).stepBank).toBe('stepWood');
+
+    // Verify all 6 curated Sonniss studio environmental ambience loops exist on disk
+    for (const amb of [
+      'amb_forest_day.ogg',
+      'amb_forest_night.ogg',
+      'amb_creek.ogg',
+      'amb_shore_waves.ogg',
+      'amb_rain.ogg',
+      'amb_thunder_rain.ogg',
+    ]) {
+      expect(fs.existsSync(path.join(publicDir, 'audio', 'sonniss', amb)), `missing ${amb}`).toBe(true);
+    }
   });
 });
