@@ -29,5 +29,6 @@ anyway, with thanks. The terrain assets are listed in `src/data/assetCatalog.ts`
 | Interface Sounds | Kenney | [kenney.nl](https://kenney.nl/assets/interface-sounds) | CC0 1.0 |
 | Music Jingles | Kenney | [kenney.nl](https://kenney.nl/assets/music-jingles) | CC0 1.0 |
 | RPG Audio | Kenney | [kenney.nl](https://kenney.nl/assets/rpg-audio) | CC0 1.0 |
+| GDC Game Audio Bundles (Curated Ambience & Foley) | Sonniss & Contributing Sound Designers | [sonniss.com/gameaudiogdc](https://sonniss.com/gameaudiogdc) | Royalty-Free Commercial |
 
 Library assets fetched via [3D Valley](https://3dvalley.com), a free CC0 3D asset library.
