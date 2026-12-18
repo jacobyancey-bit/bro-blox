@@ -9,6 +9,14 @@ import {
   DEFAULT_MP3_CUSTOMIZATION,
   type Mp3CustomizationConfig,
 } from '../data/mp3Customization';
+import {
+  MUSIC_ERA_ORDER,
+  MUSIC_ERAS,
+  type MusicEraId,
+  type PhoneMusicAppId,
+} from '../data/musicPathway';
+
+export type CozyCastEqPreset = 'normal' | 'vinyl_warm' | 'bass_boost' | 'concert';
 
 export const MUSIC_PLAYER_STORAGE_KEY = 'hearth_and_beam_mp3_v1';
 export const MP3_CAPACITY_MB = 64;
@@ -129,6 +137,21 @@ interface PersistedMp3State {
   leaveCarStereoOn: boolean;
   /** Saved default MP3 hardware, holder, texture, charm & headphone build */
   mp3Customization: Mp3CustomizationConfig;
+  /** 5-Era Music Technology Pathway unlocks (vinyl → walkman → cd_player → mp3_player → smartphone) */
+  unlockedEras: Record<MusicEraId, boolean>;
+  activeDeviceEra: MusicEraId;
+  activePhoneApp: PhoneMusicAppId;
+  eqPreset: CozyCastEqPreset;
+}
+
+function defaultUnlockedEras(): Record<MusicEraId, boolean> {
+  return {
+    vinyl: true,
+    walkman: false,
+    cd_player: false,
+    mp3_player: false,
+    smartphone: false,
+  };
 }
 
 function defaultLibrary(): MusicTrack[] {
@@ -143,6 +166,10 @@ function loadMp3State(): PersistedMp3State {
     volume: 0.55,
     leaveCarStereoOn: true,
     mp3Customization: { ...DEFAULT_MP3_CUSTOMIZATION },
+    unlockedEras: defaultUnlockedEras(),
+    activeDeviceEra: 'vinyl',
+    activePhoneApp: 'streamleaf',
+    eqPreset: 'normal',
   };
   try {
     const raw = localStorage.getItem(MUSIC_PLAYER_STORAGE_KEY);
@@ -162,6 +189,10 @@ function loadMp3State(): PersistedMp3State {
       volume: typeof p.volume === 'number' ? p.volume : 0.55,
       leaveCarStereoOn: p.leaveCarStereoOn ?? true,
       mp3Customization: { ...DEFAULT_MP3_CUSTOMIZATION, ...(p.mp3Customization ?? {}) },
+      unlockedEras: { ...defaultUnlockedEras(), ...(p.unlockedEras ?? {}) },
+      activeDeviceEra: p.activeDeviceEra ?? 'vinyl',
+      activePhoneApp: p.activePhoneApp ?? 'streamleaf',
+      eqPreset: p.eqPreset ?? 'normal',
     };
   } catch {
     return fallback;
@@ -249,6 +280,13 @@ export interface MusicPlayerState extends PersistedMp3State {
   setLeaveCarStereoOn: (on: boolean) => void;
   setSpatialState: (mode: SpatialAudioMode, parkedCarPos?: [number, number, number] | null) => void;
 
+  /** 5-Era Music Technology Pathway actions */
+  isEraUnlocked: (eraId: MusicEraId) => boolean;
+  setActiveDeviceEra: (eraId: MusicEraId) => boolean;
+  unlockEraWithStars: (eraId: MusicEraId) => { ok: boolean; message: string };
+  setActivePhoneApp: (appId: PhoneMusicAppId) => void;
+  setEqPreset: (preset: CozyCastEqPreset) => void;
+
   getUsedStorageMb: () => number;
   resetMp3Store: () => void;
 }
@@ -264,7 +302,21 @@ function persist(s: MusicPlayerState) {
     volume: s.volume,
     leaveCarStereoOn: s.leaveCarStereoOn,
     mp3Customization: s.mp3Customization,
+    unlockedEras: s.unlockedEras,
+    activeDeviceEra: s.activeDeviceEra,
+    activePhoneApp: s.activePhoneApp,
+    eqPreset: s.eqPreset,
   });
+}
+
+function applyAudioEqForEra(eraId: MusicEraId, eqPreset: CozyCastEqPreset) {
+  const era = MUSIC_ERAS[eraId];
+  if (eraId === 'smartphone') {
+    if (eqPreset === 'vinyl_warm') return musicPlayerEngine.setEraAudioProfile(4.2, 6800);
+    if (eqPreset === 'bass_boost') return musicPlayerEngine.setEraAudioProfile(7.0, 18000);
+    if (eqPreset === 'concert') return musicPlayerEngine.setEraAudioProfile(3.5, 20000);
+  }
+  musicPlayerEngine.setEraAudioProfile(era.eqLowDb, era.eqHighHz);
 }
 
 export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
@@ -377,14 +429,42 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
           return t;
         });
 
-        set({ workShiftsCompleted: nextShifts, library: nextLib });
+        // Also unlock new Music Technology Pathway Eras as work milestones are reached!
+        const nextEras = { ...get().unlockedEras };
+        const newlyUnlockedEras: MusicEraId[] = [];
+        for (const eraId of MUSIC_ERA_ORDER) {
+          const def = MUSIC_ERAS[eraId];
+          if (!nextEras[eraId] && nextShifts >= def.workShiftsRequired) {
+            nextEras[eraId] = true;
+            newlyUnlockedEras.push(eraId);
+          }
+        }
+
+        const nextActiveEra =
+          newlyUnlockedEras.length > 0
+            ? newlyUnlockedEras[newlyUnlockedEras.length - 1]
+            : get().activeDeviceEra;
+
+        set({
+          workShiftsCompleted: nextShifts,
+          library: nextLib,
+          unlockedEras: nextEras,
+          activeDeviceEra: nextActiveEra,
+        });
+        applyAudioEqForEra(nextActiveEra, get().eqPreset);
         persist(get());
 
-        if (newlyUnlocked.length > 0) {
+        if (newlyUnlockedEras.length > 0) {
+          soundFX.playSongUnlock();
+          const eraDef = MUSIC_ERAS[newlyUnlockedEras[newlyUnlockedEras.length - 1]];
+          useGameStore.getState().showToast(
+            `${eraDef.icon} Music Upgrade Unlocked! You earned the ${eraDef.name}! Press [P] to try it!`
+          );
+        } else if (newlyUnlocked.length > 0) {
           soundFX.playSongUnlock();
           const names = newlyUnlocked.map((t) => `"${t.title}"`).join(', ');
           useGameStore.getState().showToast(
-            `🎵 Work Milestone! Unlocked ${names} on your PC — plug in your MP3 Player to transfer!`
+            `🎵 Work Milestone! Unlocked ${names} — Press [P] to listen or transfer!`
           );
         }
         return newlyUnlocked;
@@ -588,13 +668,23 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
           useGameStore.getState().showToast('🔌 Eject your MP3 Player from the PC USB port first to listen!');
           return false;
         }
-        if (!state.syncedTrackIds.includes(trackId)) {
-          useGameStore.getState().showToast('💻 Transfer this song onto your Pocket MP3 Player first!');
-          return false;
-        }
         const track = state.library.find((t) => t.id === trackId);
         if (!track) return false;
+        const creative = useLifeStore.getState().creative;
+        const isCloudOrPhysical =
+          state.activeDeviceEra !== 'mp3_player' ||
+          (state.activeDeviceEra === 'mp3_player' && state.syncedTrackIds.includes(trackId));
 
+        if (!isCloudOrPhysical) {
+          useGameStore.getState().showToast('💻 Transfer this song onto your Pocket MP3 Player via USB first!');
+          return false;
+        }
+        if (!track.unlocked && !creative) {
+          useGameStore.getState().showToast(`🔒 Unlock "${track.title}" by working first!`);
+          return false;
+        }
+
+        applyAudioEqForEra(state.activeDeviceEra, state.eqPreset);
         const wasPlaying = state.isPlaying;
         let ok = false;
         if (track.sourceKind === 'procedural') {
@@ -671,6 +761,73 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
         set({ spatialMode, parkedCarPos });
       },
 
+      isEraUnlocked: (eraId) => {
+        if (useLifeStore.getState().creative) return true;
+        return !!get().unlockedEras[eraId];
+      },
+
+      setActiveDeviceEra: (eraId) => {
+        if (!get().isEraUnlocked(eraId)) return false;
+        soundFX.playUiClick();
+        set({ activeDeviceEra: eraId });
+        applyAudioEqForEra(eraId, get().eqPreset);
+        persist(get());
+        return true;
+      },
+
+      unlockEraWithStars: (eraId) => {
+        const def = MUSIC_ERAS[eraId];
+        if (!def) return { ok: false, message: 'Unknown music player era.' };
+        if (get().unlockedEras[eraId]) {
+          get().setActiveDeviceEra(eraId);
+          return { ok: true, message: `${def.name} is already unlocked!` };
+        }
+        // Require the previous era in the pathway to be unlocked first (unless Creative mode)
+        const life = useLifeStore.getState();
+        const idx = MUSIC_ERA_ORDER.indexOf(eraId);
+        if (!life.creative && idx > 0) {
+          const prevEraId = MUSIC_ERA_ORDER[idx - 1];
+          if (!get().unlockedEras[prevEraId]) {
+            const prevDef = MUSIC_ERAS[prevEraId];
+            return {
+              ok: false,
+              message: `Unlock ${prevDef.icon} ${prevDef.name} first on the Music Pathway!`,
+            };
+          }
+        }
+
+        const cost = life.creative ? 0 : def.unlockCostStars;
+        if (cost > 0 && !life.spendCoins(cost)) {
+          return {
+            ok: false,
+            message: `Need ${cost} ⭐ (or ${def.workShiftsRequired} work shifts) to unlock ${def.name}.`,
+          };
+        }
+
+        const nextEras = { ...get().unlockedEras, [eraId]: true };
+        set({ unlockedEras: nextEras, activeDeviceEra: eraId });
+        applyAudioEqForEra(eraId, get().eqPreset);
+        persist(get());
+        soundFX.playSongUnlock();
+        useGameStore.getState().showToast(
+          `${def.icon} Unlocked ${def.name}! (${def.audioProfileLabel})`
+        );
+        return { ok: true, message: `Unlocked ${def.name}!` };
+      },
+
+      setActivePhoneApp: (appId) => {
+        soundFX.playUiClick();
+        set({ activePhoneApp: appId });
+        persist(get());
+      },
+
+      setEqPreset: (preset) => {
+        soundFX.playUiClick();
+        set({ eqPreset: preset });
+        applyAudioEqForEra(get().activeDeviceEra, preset);
+        persist(get());
+      },
+
       resetMp3Store: () => {
         musicPlayerEngine.stop();
         const fresh: PersistedMp3State = {
@@ -680,6 +837,10 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
           volume: 0.55,
           leaveCarStereoOn: true,
           mp3Customization: { ...DEFAULT_MP3_CUSTOMIZATION },
+          unlockedEras: defaultUnlockedEras(),
+          activeDeviceEra: 'vinyl',
+          activePhoneApp: 'streamleaf',
+          eqPreset: 'normal',
         };
         set({
           ...fresh,

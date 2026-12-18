@@ -122,4 +122,37 @@ describe('MP3 Player, Work Unlocks, Metadata Editing & PC USB Sync', () => {
     expect(useMusicPlayerStore.getState().mp3Customization.charm).toBe('anchor');
     expect(useMusicPlayerStore.getState().mp3Customization.headphoneStyle).toBe('bluetooth_earbuds');
   });
+
+  it('progresses through the 5-era Music Pathway (Vinyl -> Walkman -> CD -> MP3 -> Smartphone Apps)', () => {
+    const store = useMusicPlayerStore.getState();
+
+    // Starts on Vinyl Turntable
+    expect(store.activeDeviceEra).toBe('vinyl');
+    expect(store.isEraUnlocked('vinyl')).toBe(true);
+    expect(store.isEraUnlocked('walkman')).toBe(false);
+    expect(store.isEraUnlocked('smartphone')).toBe(false);
+
+    // Cannot skip straight to Smartphone before unlocking prior eras
+    const skipAttempt = store.unlockEraWithStars('smartphone');
+    expect(skipAttempt.ok).toBe(false);
+
+    // Unlock Walkman with Stars
+    const walkmanRes = useMusicPlayerStore.getState().unlockEraWithStars('walkman');
+    expect(walkmanRes.ok).toBe(true);
+    expect(useMusicPlayerStore.getState().activeDeviceEra).toBe('walkman');
+
+    // Working 5 shifts unlocks CD Player, MP3 Player, and Smartphone Hub automatically
+    useMusicPlayerStore.getState().recordWorkCompleted(5);
+    expect(useMusicPlayerStore.getState().isEraUnlocked('cd_player')).toBe(true);
+    expect(useMusicPlayerStore.getState().isEraUnlocked('mp3_player')).toBe(true);
+    expect(useMusicPlayerStore.getState().isEraUnlocked('smartphone')).toBe(true);
+    expect(useMusicPlayerStore.getState().activeDeviceEra).toBe('smartphone');
+
+    // Switch Smartphone Music Apps & CozyCast EQ Presets
+    useMusicPlayerStore.getState().setActivePhoneApp('creekfm');
+    expect(useMusicPlayerStore.getState().activePhoneApp).toBe('creekfm');
+    useMusicPlayerStore.getState().setActivePhoneApp('cozycast');
+    useMusicPlayerStore.getState().setEqPreset('vinyl_warm');
+    expect(useMusicPlayerStore.getState().eqPreset).toBe('vinyl_warm');
+  });
 });

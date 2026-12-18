@@ -127,6 +127,8 @@ class SpatialMusicPlayerEngine {
 
   private volume = 0.55;
   private spatialMode: SpatialAudioMode = 'headphones';
+  private eraEqLowDb = 2.5;
+  private eraEqHighHz = 18000;
   private playing = false;
   private onTrackEndedCb: (() => void) | null = null;
 
@@ -177,15 +179,15 @@ class SpatialMusicPlayerEngine {
     if (!this.ctx || !this.eqLow || !this.eqHigh || !this.panner) return;
     const t = this.ctx.currentTime;
     if (this.spatialMode === 'headphones') {
-      this.eqLow.gain.setTargetAtTime(2.5, t, 0.08);
-      this.eqHigh.frequency.setTargetAtTime(18000, t, 0.08);
+      this.eqLow.gain.setTargetAtTime(this.eraEqLowDb, t, 0.08);
+      this.eqHigh.frequency.setTargetAtTime(this.eraEqHighHz, t, 0.08);
       this.panner.positionX?.setTargetAtTime(0, t, 0.05);
       this.panner.positionY?.setTargetAtTime(0, t, 0.05);
       this.panner.positionZ?.setTargetAtTime(0, t, 0.05);
     } else if (this.spatialMode === 'car_inside') {
       // Warm car cabin bass resonance + slightly softer highs
-      this.eqLow.gain.setTargetAtTime(5.0, t, 0.08);
-      this.eqHigh.frequency.setTargetAtTime(11500, t, 0.08);
+      this.eqLow.gain.setTargetAtTime(this.eraEqLowDb + 2.2, t, 0.08);
+      this.eqHigh.frequency.setTargetAtTime(Math.min(this.eraEqHighHz, 11500), t, 0.08);
       this.panner.positionX?.setTargetAtTime(0, t, 0.05);
       this.panner.positionY?.setTargetAtTime(0, t, 0.05);
       this.panner.positionZ?.setTargetAtTime(-1.2, t, 0.05);
@@ -194,6 +196,13 @@ class SpatialMusicPlayerEngine {
       this.eqLow.gain.setTargetAtTime(3.0, t, 0.1);
       this.eqHigh.frequency.setTargetAtTime(1850, t, 0.1);
     }
+  }
+
+  /** Applies authentic era EQ character (Vinyl warm analog, Cassette tape, CD digital, MP3, Phone Hi-Fi) */
+  setEraAudioProfile(eqLowDb: number, eqHighHz: number) {
+    this.eraEqLowDb = eqLowDb;
+    this.eraEqHighHz = eqHighHz;
+    this.applySpatialProfile();
   }
 
   setOnTrackEnded(cb: (() => void) | null) {
