@@ -385,6 +385,12 @@ const ShaderPrewarmer: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
         if (typeof compileAsync === 'function') {
           await compileAsync.call(gl, scene, camera);
         }
+        // Pre-warm BVH raycasting & first render-target pass behind the loading veil
+        // so the very first camera drag / mouse move has zero one-time hitch!
+        const warmRay = new THREE.Raycaster();
+        warmRay.setFromCamera(new THREE.Vector2(0, 0), camera);
+        warmRay.intersectObjects(scene.children, true);
+        gl.render(scene, camera);
       } catch {
         // ignore if WebGL compileAsync is unavailable
       }
