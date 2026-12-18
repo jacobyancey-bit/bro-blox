@@ -21,6 +21,8 @@ uniform vec3 uZenith;
 uniform vec3 uSunColor;
 uniform vec3 uSunDir;
 uniform float uSunStrength;
+uniform sampler2D uNightSkyMap;
+uniform float uHasNightMap;
 varying vec3 vDir;
 ${AERIAL_FOG_GLSL}
 void main() {
@@ -29,6 +31,14 @@ void main() {
   vec3 horizon = hbAerialFogColor( uFogColor, 1000.0 );
   float t = pow( smoothstep( -0.02, 0.62, dir.y ), 0.75 );
   vec3 col = mix( horizon, uZenith, t );
+  // Night stars & moon texture fades in smoothly above the horizon as daylight dims
+  float nightFade = clamp( 1.0 - uSunStrength, 0.0, 1.0 ) * uHasNightMap * smoothstep( 0.02, 0.24, dir.y );
+  if ( nightFade > 0.001 ) {
+    float u = atan( dir.z, dir.x ) / ( 2.0 * 3.14159265 ) + 0.5;
+    float v = clamp( asin( clamp( dir.y, -1.0, 1.0 ) ) / 3.14159265 + 0.5, 0.0, 1.0 );
+    vec3 nightSample = texture2D( uNightSkyMap, vec2( u, v ) ).rgb;
+    col += nightSample * nightFade;
+  }
   // Sun glow that follows the sun arc: wide warm halo plus a soft disc
   float s = max( dot( dir, uSunDir ), 0.0 );
   col += uSunColor * uSunStrength * ( pow( s, 10.0 ) * 0.22 + pow( s, 90.0 ) * 0.35 + pow( s, 900.0 ) * 1.1 );
@@ -62,6 +72,8 @@ export const GradientSkyDome: React.FC<Props> = ({ zenithColor, sunColor, sunPos
           uSunColor: { value: new THREE.Color() },
           uSunDir: { value: new THREE.Vector3(0, 1, 0) },
           uSunStrength: { value: 1 },
+          uNightSkyMap: { value: null },
+          uHasNightMap: { value: 0 },
         },
         side: THREE.BackSide,
         depthWrite: false,
@@ -71,6 +83,38 @@ export const GradientSkyDome: React.FC<Props> = ({ zenithColor, sunColor, sunPos
       }),
     []
   );
+
+  // Load night starfield + moon texture once (gracefully falls back to pure gradient if unavailable)
+  useEffect(() => {
+    let active = true;
+    let loadedTex: THREE.Texture | null = null;
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      '/textures/atmosphere/night_stars_moon.png',
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.colorSpace = THREE.SRGBColorSpace;
+        loadedTex = tex;
+        material.uniforms.uNightSkyMap.value = tex;
+        material.uniforms.uHasNightMap.value = 1;
+      },
+      undefined,
+      () => {
+        // Silent fallback to pure gradient sky
+      }
+    );
+    return () => {
+      active = false;
+      material.uniforms.uHasNightMap.value = 0;
+      material.uniforms.uNightSkyMap.value = null;
+      loadedTex?.dispose();
+    };
+  }, [material]);
 
   useEffect(() => () => material.dispose(), [material]);
 
