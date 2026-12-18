@@ -39,24 +39,38 @@ describe('CozyAvatar face orientation & feature placement', () => {
     expect(ANIMATED_CHARACTER_OPTIONS.some((o) => o.id === 'custom')).toBe(true);
   });
 
-  it('keeps the hair crown and every hairstyle bang mesh strictly above the eyebrow & eye region', () => {
-    // Verify crown dome bottom stays above browTopY & eyeTopY
+  it('keeps the eye/brow rectangle clear while covering the upper forehead with distinct front silhouettes', () => {
+    // Verify crown dome bottom stays above browTopY
     const crownBottomY =
       COZY_HAIR_CROWN.position[1] +
       COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[1] * Math.cos(COZY_HAIR_CROWN.thetaLength);
     expect(crownBottomY).toBeGreaterThan(COZY_AVATAR_FACE_BOUNDS.browTopY);
-    expect(crownBottomY).toBeGreaterThan(COZY_AVATAR_FACE_BOUNDS.eyeTopY);
 
-    // Verify every hairstyle's actual 3D bang meshes stay above browTopY and have distinct front silhouettes
+    // Protected front eye & eyebrow rectangle only (side/temple framing outside ±eyeBrowHalfWidth is allowed!)
+    const eyeBrowBox = new THREE.Box3(
+      new THREE.Vector3(
+        -COZY_AVATAR_FACE_BOUNDS.eyeBrowHalfWidth,
+        COZY_AVATAR_FACE_BOUNDS.eyeBottomY,
+        COZY_AVATAR_FACE_BOUNDS.eyeBrowMinZ
+      ),
+      new THREE.Vector3(
+        COZY_AVATAR_FACE_BOUNDS.eyeBrowHalfWidth,
+        COZY_AVATAR_FACE_BOUNDS.browTopY,
+        0.9
+      )
+    );
+
     const signatures = new Set<string>();
     for (const style of HAIR_STYLES) {
       const bangs = COZY_HAIRSTYLE_BANGS[style.id];
-      expect(bangs.length, `${style.id} should define front bang pieces`).toBeGreaterThan(0);
+      expect(bangs.length, `${style.id} should define front hairline & framing pieces`).toBeGreaterThan(0);
 
       signatures.add(JSON.stringify(bangs));
 
+      let lowestForeheadY = Infinity;
+
       for (const piece of bangs) {
-        const geo = new THREE.SphereGeometry(piece.radius, 8, 8);
+        const geo = new THREE.SphereGeometry(piece.radius, 12, 10);
         const mesh = new THREE.Mesh(geo);
         mesh.position.set(...piece.position);
         if (piece.rotation) mesh.rotation.set(...piece.rotation);
@@ -65,11 +79,23 @@ describe('CozyAvatar face orientation & feature placement', () => {
         const box = new THREE.Box3().setFromObject(mesh);
         geo.dispose();
 
+        // Check that no bang/framing piece intrudes into the protected eye & eyebrow rectangle
         expect(
-          box.min.y,
-          `${style.id} bang mesh min.y (${box.min.y.toFixed(3)}) must stay above browTopY (${COZY_AVATAR_FACE_BOUNDS.browTopY.toFixed(3)})`
-        ).toBeGreaterThan(COZY_AVATAR_FACE_BOUNDS.browTopY);
+          box.intersectsBox(eyeBrowBox),
+          `${style.id} piece at [${piece.position.join(', ')}] (box x:[${box.min.x.toFixed(2)},${box.max.x.toFixed(2)}] y:[${box.min.y.toFixed(2)},${box.max.y.toFixed(2)}] z:[${box.min.z.toFixed(2)},${box.max.z.toFixed(2)}]) must not cover the eye/brow rectangle`
+        ).toBe(false);
+
+        // Track how low the front forehead hair reaches (pieces overlapping the center forehead X span)
+        if (box.min.x < COZY_AVATAR_FACE_BOUNDS.eyeBrowHalfWidth && box.max.x > -COZY_AVATAR_FACE_BOUNDS.eyeBrowHalfWidth) {
+          lowestForeheadY = Math.min(lowestForeheadY, box.min.y);
+        }
       }
+
+      // Every style must cover the upper forehead (within ~0.09 above browTopY — no bare/bald forehead!)
+      expect(
+        lowestForeheadY,
+        `${style.id} forehead hairline (${lowestForeheadY.toFixed(3)}) should sit close above browTopY (${COZY_AVATAR_FACE_BOUNDS.browTopY.toFixed(3)})`
+      ).toBeLessThanOrEqual(COZY_AVATAR_FACE_BOUNDS.browTopY + 0.09);
     }
 
     // All 8 hairstyles must have unique front silhouettes

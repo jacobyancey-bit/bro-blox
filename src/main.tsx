@@ -4,6 +4,17 @@ import { bootstrapTestSaveFromUrl, installWindowTestApi } from './testing/testSa
 import './index.css';
 
 async function startApp() {
+  const isDev = Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
+  if (isDev && new URLSearchParams(window.location.search).get('hairGallery') === '1') {
+    const { default: HairstyleGallery } = await import('./components/dev/HairstyleGallery');
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <React.StrictMode>
+        <HairstyleGallery />
+      </React.StrictMode>
+    );
+    return;
+  }
+
   // Apply ?testSave=<id> or ?restoreRealSave=1 BEFORE importing App/Zustand stores
   // so every store hydrates cleanly from the requested test save on first mount!
   await bootstrapTestSaveFromUrl();
