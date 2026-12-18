@@ -3,7 +3,7 @@ import { DECOR_PACKS } from '../../data/decorPacks';
 import { FURNITURE_RULES, getFurnitureRule } from '../../data/furnitureRules';
 import { FURNITURE_INTERACTIONS } from '../../data/interactions';
 import { SHOWCASE_BLUEPRINTS } from '../../data/blueprints';
-import { PACK_OBJ_MTL_MAP } from '../../components/canvas/FurnitureGeometry';
+import { NATURE_GLTF_MAP, PACK_OBJ_MTL_MAP } from '../../components/canvas/FurnitureGeometry';
 import { computePackModelScale } from '../modelScale';
 import { evaluateFurniturePlacement } from '../furniturePlacement';
 import { FurnitureType } from '../../types/architecture';
@@ -355,5 +355,59 @@ describe('Systemic Asset Catalog & Placement Invariants (All 10 Packs)', () => {
       }
     }
     expect(checkedCount).toBeGreaterThan(20);
+  });
+
+  it('audits every FurnitureType for 3D model resolution (manifest + PACK_OBJ_MTL_MAP + NATURE_GLTF_MAP) and verifies files exist', async () => {
+    const { fs, path, root } = await loadNode();
+    const publicDir = path.join(root, 'public');
+    const typesSrc = fs.readFileSync(path.join(root, 'src/types/architecture.ts'), 'utf8');
+    const match = typesSrc.match(/export type FurnitureType\s*=([\s\S]*?);/);
+    expect(match).toBeTruthy();
+    const allTypes = [...match![1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]) as FurnitureType[];
+    expect(allTypes.length).toBeGreaterThan(100);
+
+    const manifestPath = path.join(publicDir, 'models/manifest.json');
+    const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as {
+      overrides?: Record<string, { url: string }>;
+    };
+    const overrides = manifest.overrides ?? {};
+
+    const resolved: Array<{ type: string; source: 'manifest' | 'obj' | 'gltf'; asset: string }> = [];
+    const codeOnly: string[] = [];
+
+    for (const t of allTypes) {
+      if (overrides[t]?.url) {
+        const rel = overrides[t].url.replace(/^\//, '');
+        expect(fs.existsSync(path.join(publicDir, rel)), `Missing manifest asset for ${t}: ${rel}`).toBe(true);
+        resolved.push({ type: t, source: 'manifest', asset: overrides[t].url });
+      } else if (PACK_OBJ_MTL_MAP[t]) {
+        const spec = PACK_OBJ_MTL_MAP[t]!;
+        const objRel = `${spec.basePath.replace(/^\//, '')}/${spec.file}.obj`;
+        const mtlRel = `${spec.basePath.replace(/^\//, '')}/${spec.file}.mtl`;
+        expect(fs.existsSync(path.join(publicDir, objRel)), `Missing OBJ for ${t}: ${objRel}`).toBe(true);
+        expect(fs.existsSync(path.join(publicDir, mtlRel)), `Missing MTL for ${t}: ${mtlRel}`).toBe(true);
+        resolved.push({ type: t, source: 'obj', asset: `/${objRel}` });
+      } else if (NATURE_GLTF_MAP[t]) {
+        const rel = NATURE_GLTF_MAP[t]!.url.replace(/^\//, '');
+        expect(fs.existsSync(path.join(publicDir, rel)), `Missing GLTF for ${t}: ${rel}`).toBe(true);
+        resolved.push({ type: t, source: 'gltf', asset: NATURE_GLTF_MAP[t]!.url });
+      } else {
+        codeOnly.push(t);
+      }
+    }
+
+    const pct = ((resolved.length / allTypes.length) * 100).toFixed(1);
+    const bySource = {
+      manifest: resolved.filter((r) => r.source === 'manifest').length,
+      obj: resolved.filter((r) => r.source === 'obj').length,
+      gltf: resolved.filter((r) => r.source === 'gltf').length,
+    };
+    console.log(
+      `[Furniture Model Coverage] ${resolved.length}/${allTypes.length} (${pct}%) — ` +
+        `manifest: ${bySource.manifest}, PACK_OBJ_MTL_MAP: ${bySource.obj}, NATURE_GLTF_MAP: ${bySource.gltf} | ` +
+        `code-only (${codeOnly.length}): ${codeOnly.join(', ')}`
+    );
+
+    expect(resolved.length / allTypes.length).toBeGreaterThanOrEqual(0.85);
   });
 });

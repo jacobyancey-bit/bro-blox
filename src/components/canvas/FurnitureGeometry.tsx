@@ -205,7 +205,7 @@ const InteriorPackModel: React.FC<{
   );
 };
 
-const NATURE_GLTF_MAP: Partial<Record<FurnitureType, { url: string; heightFt: number; glows?: boolean }>> = {
+export const NATURE_GLTF_MAP: Partial<Record<FurnitureType, { url: string; heightFt: number; glows?: boolean }>> = {
   mapletree: { url: '/packs/nature/MapleTree_1.gltf', heightFt: 15.5 },
   birchtree: { url: '/packs/nature/BirchTree_1.gltf', heightFt: 16.5 },
   flowerbush: { url: '/packs/nature/Bush_Large_Flowers.gltf', heightFt: 3.0 },
