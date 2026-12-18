@@ -101,7 +101,7 @@ export const NaturalLandscape: React.FC = () => {
     };
   }, [season]);
 
-  // Load 4 rounder river rock GLTF variants + creek water normal map once
+  // Load 3 rounder river rock GLTF variants (all natural proportions, no flat slabs) + creek water normal map once
   useEffect(() => {
     let active = true;
     let loadedNormal: THREE.Texture | null = null;
@@ -109,9 +109,8 @@ export const NaturalLandscape: React.FC = () => {
       '/packs/nature-megakit/Rock_Medium_1.gltf',
       '/packs/nature-megakit/Rock_Medium_2.gltf',
       '/packs/nature-megakit/Rock_Medium_3.gltf',
-      '/packs/nature-megakit/RockPath_Round_Wide.gltf',
     ];
-    Promise.all(ROCK_URLS.map((u) => loadNormalizedGlb(u, 1.45))).then((models) => {
+    Promise.all(ROCK_URLS.map((u) => loadNormalizedGlb(u, 0.85))).then((models) => {
       if (!active) return;
       const extracted = models
         .map((m) => (m ? extractMeshParts(m)[0] : null))
@@ -212,21 +211,23 @@ export const NaturalLandscape: React.FC = () => {
     return arr;
   }, [totalTrees, biome.blossomGladeActive]);
 
-  // Smooth river stones along both Maple Creek banks (split across 4 rounder boulder variants)
+  // Scattered river stones (~0.6-1.9 ft) hugging the outer Maple Creek banks, keeping water & footbridge clear
   const riverRocks = useMemo(() => {
     const arr: { x: number; z: number; sx: number; sy: number; sz: number; rot: number; tiltX: number; variant: number }[] = [];
-    for (let i = 0; i < 42; i++) {
-      const x = -58 + (i / 41) * 94 + (seeded(i * 2) - 0.5) * 4;
+    for (let i = 0; i < 30; i++) {
+      const x = -56 + (i / 29) * 92 + (seeded(i * 2) - 0.5) * 3.5;
+      // Keep the arched footbridge span (x in [-6.5, 6.5]) completely clear of rocks
+      if (Math.abs(x) < 6.5) continue;
       const side = i % 2 === 0 ? 1 : -1;
       arr.push({
         x,
-        z: getCreekCenterZ(x) + side * (7.2 + seeded(i * 3) * 2.2),
-        sx: 0.9 + seeded(i * 5) * 1.35,
-        sy: 0.5 + seeded(i * 7) * 0.65,
-        sz: 0.85 + seeded(i * 9) * 1.25,
+        z: getCreekCenterZ(x) + side * (7.4 + seeded(i * 3) * 2.2),
+        sx: 0.65 + seeded(i * 5) * 0.85,
+        sy: 0.55 + seeded(i * 7) * 0.6,
+        sz: 0.65 + seeded(i * 9) * 0.8,
         rot: seeded(i * 11) * Math.PI * 2,
-        tiltX: (seeded(i * 13) - 0.5) * 0.22,
-        variant: i % 4,
+        tiltX: (seeded(i * 13) - 0.5) * 0.18,
+        variant: i % 3,
       });
     }
     return arr;
