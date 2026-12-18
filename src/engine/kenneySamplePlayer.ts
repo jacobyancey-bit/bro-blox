@@ -13,6 +13,8 @@ export interface SamplePlayOptions {
   pitchMax?: number;
   /** Optional lowpass filter cutoff (Hz) for muffled/warm effects */
   lowpassHz?: number;
+  /** Optional highpass filter cutoff (Hz) to remove boomy sub-bass drum thump on footsteps */
+  highpassHz?: number;
 }
 
 export const KENNEY_SFX_BANKS = {
@@ -58,6 +60,18 @@ export const KENNEY_SFX_BANKS = {
     '/audio/kenney/rpg/footstep02.ogg',
     '/audio/kenney/rpg/footstep03.ogg',
     '/audio/kenney/rpg/footstep04.ogg',
+  ],
+
+  // Real Sonniss layered movement foley (clothing rustle, grass foliage brush, soft snow crunch)
+  clothMove: [
+    '/audio/sonniss/sfx_cloth_move_1.ogg',
+    '/audio/sonniss/sfx_cloth_move_2.ogg',
+  ],
+  grassBrush: [
+    '/audio/sonniss/sfx_grass_brush.ogg',
+  ],
+  snowCrunch: [
+    '/audio/sonniss/sfx_snow_crunch.ogg',
   ],
 
   // Terrain landing impacts
@@ -204,6 +218,30 @@ class KenneySamplePlayer {
     return this.ctx;
   }
 
+  private preloadedMovement = false;
+
+  /** Pre-warms all footstep & movement foley banks on first user gesture so step #1 is real audio */
+  preloadMovementBanks() {
+    if (this.preloadedMovement) return;
+    this.preloadedMovement = true;
+    const banks: KenneyBankId[] = [
+      'stepGrass',
+      'stepConcrete',
+      'stepWood',
+      'stepSnow',
+      'stepSand',
+      'stepDirt',
+      'clothMove',
+      'grassBrush',
+      'snowCrunch',
+      'landSoft',
+      'landWood',
+      'landStone',
+      'landRoad',
+    ];
+    for (const b of banks) this.preloadBank(b);
+  }
+
   /** Pre-warms a bank of .ogg clips in the background so playback has zero latency */
   preloadBank(bankId: KenneyBankId) {
     const ctx = this.ensureCtx();
@@ -271,14 +309,22 @@ class KenneySamplePlayer {
     const gain = ctx.createGain();
     gain.gain.value = opts.volume ?? 0.55;
 
+    let tail: AudioNode = src;
+    if (opts.highpassHz) {
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = opts.highpassHz;
+      tail.connect(hp);
+      tail = hp;
+    }
     if (opts.lowpassHz) {
       const lp = ctx.createBiquadFilter();
       lp.type = 'lowpass';
       lp.frequency.value = opts.lowpassHz;
-      src.connect(lp).connect(gain).connect(ctx.destination);
-    } else {
-      src.connect(gain).connect(ctx.destination);
+      tail.connect(lp);
+      tail = lp;
     }
+    tail.connect(gain).connect(ctx.destination);
 
     src.start();
     return true;
@@ -286,3 +332,14 @@ class KenneySamplePlayer {
 }
 
 export const kenneySamples = new KenneySamplePlayer();
+
+// Auto-warm real footstep & movement foley on the very first user gesture
+if (typeof window !== 'undefined') {
+  const warmOnce = () => {
+    kenneySamples.preloadMovementBanks();
+    window.removeEventListener('pointerdown', warmOnce);
+    window.removeEventListener('keydown', warmOnce);
+  };
+  window.addEventListener('pointerdown', warmOnce, { passive: true });
+  window.addEventListener('keydown', warmOnce, { passive: true });
+}

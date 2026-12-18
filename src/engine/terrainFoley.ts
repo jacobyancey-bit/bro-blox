@@ -254,21 +254,21 @@ class TerrainFoleyEngine {
       src.start(now, Math.random() * 0.08, profile.noiseDurationSec + 0.02);
     }
 
-    // 2) Tactile heel / body impact thump
-    const thump = ctx.createOscillator();
-    const thumpGain = ctx.createGain();
-    thump.type = 'triangle';
-    thump.frequency.setValueAtTime(profile.thumpStartHz * pitchJitter, now);
-    thump.frequency.exponentialRampToValueAtTime(
-      Math.max(32, profile.thumpEndHz * pitchJitter),
-      now + 0.075
-    );
-    thumpGain.gain.setValueAtTime(0.0001, now);
-    thumpGain.gain.linearRampToValueAtTime(0.12 * masterVol, now + 0.006);
-    thumpGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.085);
-    thump.connect(thumpGain).connect(ctx.destination);
-    thump.start(now);
-    thump.stop(now + 0.095);
+    // 2) Subtle heel friction noise (no pitched drum oscillator!)
+    if (this.noiseBuffer) {
+      const heel = ctx.createBufferSource();
+      heel.buffer = this.noiseBuffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'bandpass';
+      hp.frequency.setValueAtTime(900 * pitchJitter, now);
+      hp.Q.setValueAtTime(0.8, now);
+      const hg = ctx.createGain();
+      hg.gain.setValueAtTime(0.0001, now);
+      hg.gain.linearRampToValueAtTime(0.045 * masterVol, now + 0.008);
+      hg.gain.exponentialRampToValueAtTime(0.0008, now + 0.06);
+      heel.connect(hp).connect(hg).connect(ctx.destination);
+      heel.start(now, Math.random() * 0.08, 0.07);
+    }
 
     // 3) Extra crisp crunch micro-grain for snow, gravel & rock
     if (profile.hasCrispCrunch && this.noiseBuffer) {
@@ -308,24 +308,50 @@ class TerrainFoleyEngine {
   playFootstep(terrain: TerrainCategory, cadence: StepCadence, isIndoorsWood = false) {
     if (soundFX.muted) return;
     const banks = resolveKenneyTerrainBanks(terrain, isIndoorsWood);
-    const intensity = cadence === 'crouch' ? 0.36 : cadence === 'run' ? 0.92 : 0.64;
+    const intensity = cadence === 'crouch' ? 0.34 : cadence === 'run' ? 0.88 : 0.6;
     this.footSide *= -1;
     const sideShift = this.footSide > 0 ? 1.03 : 0.97;
+
+    // 1) Real studio surface footstep with 165Hz highpass so it never sounds boomy/drum-like
     const playedSample = kenneySamples.playBank(banks.stepBank, {
-      volume: intensity * 0.65,
+      volume: intensity * 0.34,
       pitchMin: banks.pitchShift * sideShift * 0.94,
       pitchMax: banks.pitchShift * sideShift * 1.06,
+      highpassHz: 165,
       lowpassHz: banks.lowpassHz,
     });
 
-    // Layer wet mud squelch / water droplet splash on top, or use synth fallback if sample still decoding
+    // 2) Real Sonniss clothing rustle micro-layer (the secret to living-character movement!)
+    kenneySamples.playBank('clothMove', {
+      volume: intensity * 0.24,
+      pitchMin: 0.92,
+      pitchMax: 1.12,
+      highpassHz: 240,
+    });
+
+    // 3) Real Sonniss foliage brush on grass & crisp snow crunch on snow
+    if (!isIndoorsWood && terrain === 'meadow_grass') {
+      kenneySamples.playBank('grassBrush', {
+        volume: intensity * 0.34,
+        pitchMin: 0.9,
+        pitchMax: 1.15,
+      });
+    } else if (!isIndoorsWood && terrain === 'snow_ice') {
+      kenneySamples.playBank('snowCrunch', {
+        volume: intensity * 0.38,
+        pitchMin: 0.92,
+        pitchMax: 1.12,
+      });
+    }
+
+    // Layer wet mud squelch / water droplet splash on top, or use soft friction fallback if still decoding
     if (playedSample && terrain !== 'muddy_ground' && terrain !== 'shallow_water') return;
 
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const profile = computeFoleyProfile(terrain, isIndoorsWood);
     const pitchJitter = sideShift * (0.96 + Math.random() * 0.08);
-    this.triggerSurfaceImpulse(ctx, profile, playedSample ? intensity * 0.55 : intensity, pitchJitter);
+    this.triggerSurfaceImpulse(ctx, profile, playedSample ? intensity * 0.45 : intensity * 0.65, pitchJitter);
   }
 
   playJump(terrain: TerrainCategory, isIndoorsWood = false, hasBoost = false) {

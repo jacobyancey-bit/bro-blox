@@ -1134,7 +1134,7 @@ export const BuilderController: React.FC = () => {
       const targetAvatarYaw = Math.atan2(vel.x, vel.z);
       avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(12, dt);
       walkBobRef.current += dt * speed * 1.28;
-      const stepPhase = Math.floor(walkBobRef.current / Math.PI);
+      const stepPhase = Math.floor(walkBobRef.current / (Math.PI * 1.38));
       if (grounded && stepPhase !== lastStepPhaseRef.current) {
         lastStepPhaseRef.current = stepPhase;
         const cadence = isCrouching ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
