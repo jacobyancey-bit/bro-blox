@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import * as THREE from 'three';
 import { Canvas, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import {
@@ -49,9 +50,12 @@ interface TryOnItem {
   icon: string;
 }
 
-/** Smoothly adjusts the preview camera between Full Body and Face Close-Up */
-const PreviewCameraZoom: React.FC<{ closeUp: boolean }> = ({ closeUp }) => {
-  const { camera } = useThree();
+/** Smoothly adjusts the preview camera between Full Body and Face Close-Up, and syncs viewport after modal open animation */
+const PreviewCameraZoom: React.FC<{
+  closeUp: boolean;
+  containerRef: React.RefObject<HTMLDivElement | null>;
+}> = ({ closeUp, containerRef }) => {
+  const { camera, gl, setSize } = useThree();
   useEffect(() => {
     if (closeUp) {
       camera.position.set(0, 3.7, 3.1);
@@ -59,6 +63,38 @@ const PreviewCameraZoom: React.FC<{ closeUp: boolean }> = ({ closeUp }) => {
       camera.position.set(0, 3.1, 6.8);
     }
   }, [closeUp, camera]);
+
+  useEffect(() => {
+    const syncSize = () => {
+      const el = containerRef.current;
+      if (!el) return;
+      const w = Math.max(1, Math.round(el.clientWidth));
+      const h = Math.max(1, Math.round(el.clientHeight));
+      setSize(w, h);
+      gl.setSize(w, h, false);
+      if (camera instanceof THREE.PerspectiveCamera) {
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+    };
+
+    syncSize();
+    const t1 = window.setTimeout(syncSize, 120);
+    const t2 = window.setTimeout(syncSize, 320);
+
+    let ro: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined' && containerRef.current) {
+      ro = new ResizeObserver(() => syncSize());
+      ro.observe(containerRef.current);
+    }
+
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+      ro?.disconnect();
+    };
+  }, [camera, gl, setSize, containerRef]);
+
   return null;
 };
 
@@ -89,6 +125,7 @@ export const CharacterCreatorModal: React.FC = () => {
   const [studioPose, setStudioPose] = useState<StudioPoseId>('idle');
   const [tryOn, setTryOn] = useState<TryOnItem | null>(null);
   const [presetName, setPresetName] = useState('');
+  const previewContainerRef = useRef<HTMLDivElement>(null);
 
   const handleTabChange = (next: StudioTab) => {
     setTab(next);
@@ -311,7 +348,10 @@ export const CharacterCreatorModal: React.FC = () => {
         {/* Body: Live 3D Turntable (Left) + 5-Tab Boutique Studio (Right) */}
         <div className="grid grid-cols-1 md:grid-cols-12 flex-1 min-h-0 overflow-hidden">
           {/* Left: 3D Dressing Room Turntable */}
-          <div className="md:col-span-5 bg-gradient-to-b from-[#dbeefa] to-[#f4eadc] relative min-h-[320px] border-b md:border-b-0 md:border-r border-[#e9dcc9]">
+          <div
+            ref={previewContainerRef}
+            className="md:col-span-5 bg-gradient-to-b from-[#dbeefa] to-[#f4eadc] relative min-h-[360px] h-full border-b md:border-b-0 md:border-r border-[#e9dcc9]"
+          >
             {/* Top-left Camera Focus & Randomize controls */}
             <div className="absolute top-3 left-3 z-10 flex items-center gap-1.5">
               <button
@@ -330,8 +370,13 @@ export const CharacterCreatorModal: React.FC = () => {
               </button>
             </div>
 
-            <Canvas shadows camera={{ position: [0, 3.1, 6.8], fov: 40 }}>
-              <PreviewCameraZoom closeUp={closeUp} />
+            <Canvas
+              className="w-full h-full block"
+              style={{ width: '100%', height: '100%' }}
+              shadows
+              camera={{ position: [0, 3.1, 6.8], fov: 40 }}
+            >
+              <PreviewCameraZoom closeUp={closeUp} containerRef={previewContainerRef} />
               <ambientLight intensity={0.78} color="#fff7eb" />
               <directionalLight position={[5, 8, 6]} intensity={1.25} castShadow />
               <group position={[0, -0.35, 0]}>
@@ -729,43 +774,64 @@ export const CharacterCreatorModal: React.FC = () => {
                   </div>
 
                   {/* Dress-to-Impress Fashion Layering & Fabric Prints */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3">
-                    <div>
-                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">
-                        Fashion Layer (Stacks Over Any Outfit!)
+                  <div className="space-y-2.5">
+                    {isPackCharacter && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3 py-2 text-xs font-bold">
+                        <span>Pick a Cozy Stylized outfit to customize Fashion Layers &amp; Fabric Patterns.</span>
+                        <button
+                          onClick={() => updateCharacter({ animatedModelId: 'custom' })}
+                          className="px-2.5 py-1 rounded-lg bg-[#8a5a83] hover:bg-[#71456b] text-white text-[11px] font-extrabold cursor-pointer transition"
+                        >
+                          Switch to Cozy Stylized
+                        </button>
                       </div>
-                      <div className="flex flex-wrap gap-1">
-                        {LAYER_ITEMS.map((li) => (
-                          <button
-                            key={li.id}
-                            onClick={() => updateCharacter({ animatedModelId: 'custom', layerItem: li.id })}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                              (character.layerItem ?? 'none') === li.id
-                                ? 'bg-[#8a5a83] text-white'
-                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
-                            }`}
-                          >
-                            {li.label}
-                          </button>
-                        ))}
+                    )}
+
+                    <div
+                      aria-disabled={isPackCharacter}
+                      className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3 ${
+                        isPackCharacter ? 'opacity-45 pointer-events-none select-none' : ''
+                      }`}
+                    >
+                      <div>
+                        <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">
+                          Fashion Layer (Stacks Over Any Outfit!)
+                        </div>
+                        <div className="flex flex-wrap gap-1">
+                          {LAYER_ITEMS.map((li) => (
+                            <button
+                              key={li.id}
+                              disabled={isPackCharacter}
+                              onClick={() => updateCharacter({ animatedModelId: 'custom', layerItem: li.id })}
+                              className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                                (character.layerItem ?? 'none') === li.id
+                                  ? 'bg-[#8a5a83] text-white'
+                                  : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                              }`}
+                            >
+                              {li.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Fabric Pattern</div>
-                      <div className="flex flex-wrap gap-1">
-                        {FABRIC_PATTERNS.map((fp) => (
-                          <button
-                            key={fp.id}
-                            onClick={() => updateCharacter({ animatedModelId: 'custom', fabricPattern: fp.id })}
-                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
-                              (character.fabricPattern ?? 'solid') === fp.id
-                                ? 'bg-[#8a5a83] text-white'
-                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
-                            }`}
-                          >
-                            {fp.label}
-                          </button>
-                        ))}
+                      <div>
+                        <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Fabric Pattern</div>
+                        <div className="flex flex-wrap gap-1">
+                          {FABRIC_PATTERNS.map((fp) => (
+                            <button
+                              key={fp.id}
+                              disabled={isPackCharacter}
+                              onClick={() => updateCharacter({ animatedModelId: 'custom', fabricPattern: fp.id })}
+                              className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                                (character.fabricPattern ?? 'solid') === fp.id
+                                  ? 'bg-[#8a5a83] text-white'
+                                  : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                              }`}
+                            >
+                              {fp.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>

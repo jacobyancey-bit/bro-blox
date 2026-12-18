@@ -155,39 +155,40 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     let rArmZ = 0;
 
     if (!animStateRef && studioPose !== 'idle') {
-      // Dress-to-Impress live runway studio poses
+      // Dress-to-Impress live runway studio poses (pivoting cleanly around the shoulder joint)
       if (studioPose === 'wave') {
         lLeg = 0;
         rLeg = 0;
-        lArm = -0.15;
-        rArm = -2.65;
-        rArmZ = 0.28 + Math.sin(t * 7) * 0.28;
+        lArm = -0.12;
+        lArmZ = 0.08;
+        rArm = -2.42;
+        rArmZ = -0.24 + Math.sin(t * 7) * 0.22;
         torsoY = Math.sin(t * 3) * 0.02;
       } else if (studioPose === 'cheer') {
         lLeg = 0.05;
         rLeg = -0.05;
-        lArm = -2.75 + Math.sin(t * 6) * 0.14;
-        rArm = -2.75 - Math.sin(t * 6) * 0.14;
-        lArmZ = -0.22;
-        rArmZ = 0.22;
-        torsoY = Math.abs(Math.sin(t * 5)) * 0.1;
+        lArm = -2.48 + Math.sin(t * 6) * 0.12;
+        rArm = -2.48 - Math.sin(t * 6) * 0.12;
+        lArmZ = 0.22;
+        rArmZ = -0.22;
+        torsoY = Math.abs(Math.sin(t * 5)) * 0.09;
       } else if (studioPose === 'runway') {
-        lLeg = -0.18;
+        lLeg = -0.16;
         rLeg = 0.14;
-        lArm = -0.45;
-        lArmZ = -0.35;
-        rArm = -0.2;
-        rArmZ = 0.18;
+        lArm = -0.35;
+        lArmZ = -0.32;
+        rArm = -0.18;
+        rArmZ = 0.14;
         torsoY = Math.sin(t * 2.2) * 0.018;
       } else {
         // twirl
         lLeg = Math.sin(t * 5) * 0.12;
         rLeg = -Math.sin(t * 5) * 0.12;
-        lArm = -0.5;
-        rArm = -0.5;
-        lArmZ = -0.68;
-        rArmZ = 0.68;
-        torsoY = Math.abs(Math.sin(t * 5)) * 0.05;
+        lArm = -0.35;
+        rArm = -0.35;
+        lArmZ = -0.62;
+        rArmZ = 0.62;
+        torsoY = Math.abs(Math.sin(t * 5)) * 0.04;
       }
     } else if (pose === 'stand' || (pose === 'carry' && moving)) {
       // Walking / idle (carrying keeps the arms in the carry pose but legs still walk)
@@ -719,53 +720,75 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           </group>
         )}
 
-        {/* === LEFT ARM (smooth rounded full sleeve + cuff + cozy hand) === */}
-        <group ref={leftArmRef} position={[-0.68, 2.88, 0]}>
-          <mesh position={[0, -0.48, 0]} castShadow>
-            <capsuleGeometry args={[0.175, 0.72, 8, 14]} />
+        {/* === LEFT ARM (shoulder ball joint at pivot + smooth rounded full sleeve + cuff + cozy hand) === */}
+        <group ref={leftArmRef} position={[-0.56, 2.76, 0]}>
+          {/* Rounded shoulder cap anchored at [0,0,0] so raised poses never gap */}
+          <mesh castShadow>
+            <sphereGeometry args={[0.19, 14, 12]} />
             <meshStandardMaterial
               color={topColor}
-              map={fabricMap ?? undefined}
+              map={activeTopMap}
+              normalMap={fabricNormal ?? undefined}
+              normalScale={fabricNormalScale}
+              roughness={0.8}
+            />
+          </mesh>
+          <mesh position={[0, -0.42, 0]} castShadow>
+            <capsuleGeometry args={[0.17, 0.68, 8, 14]} />
+            <meshStandardMaterial
+              color={topColor}
+              map={activeTopMap}
               normalMap={fabricNormal ?? undefined}
               normalScale={fabricNormalScale}
               roughness={0.8}
             />
           </mesh>
           {/* Wrist cuff */}
-          <mesh position={[0, -0.92, 0]}>
-            <cylinderGeometry args={[0.175, 0.165, 0.1, 14]} />
-            <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.85} />
+          <mesh position={[0, -0.84, 0]}>
+            <cylinderGeometry args={[0.172, 0.162, 0.1, 14]} />
+            <meshStandardMaterial color={topColor} map={activeTopMap} roughness={0.85} />
           </mesh>
-          <mesh position={[0, -1.08, 0]} castShadow>
-            <sphereGeometry args={[0.165, 14, 12]} />
+          <mesh position={[0, -1.0, 0]} castShadow>
+            <sphereGeometry args={[0.16, 14, 12]} />
             <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
         </group>
 
-        {/* === RIGHT ARM + HELD TOOL / ITEM (smooth rounded full sleeve + cuff + cozy hand) === */}
-        <group ref={rightArmRef} position={[0.68, 2.88, 0]}>
-          <mesh position={[0, -0.48, 0]} castShadow>
-            <capsuleGeometry args={[0.175, 0.72, 8, 14]} />
+        {/* === RIGHT ARM + HELD TOOL / ITEM (shoulder ball joint at pivot + full sleeve + cuff + hand) === */}
+        <group ref={rightArmRef} position={[0.56, 2.76, 0]}>
+          {/* Rounded shoulder cap anchored at [0,0,0] so Wave/Cheer/Twirl never gap */}
+          <mesh castShadow>
+            <sphereGeometry args={[0.19, 14, 12]} />
             <meshStandardMaterial
               color={topColor}
-              map={fabricMap ?? undefined}
+              map={activeTopMap}
+              normalMap={fabricNormal ?? undefined}
+              normalScale={fabricNormalScale}
+              roughness={0.8}
+            />
+          </mesh>
+          <mesh position={[0, -0.42, 0]} castShadow>
+            <capsuleGeometry args={[0.17, 0.68, 8, 14]} />
+            <meshStandardMaterial
+              color={topColor}
+              map={activeTopMap}
               normalMap={fabricNormal ?? undefined}
               normalScale={fabricNormalScale}
               roughness={0.8}
             />
           </mesh>
           {/* Wrist cuff */}
-          <mesh position={[0, -0.92, 0]}>
-            <cylinderGeometry args={[0.175, 0.165, 0.1, 14]} />
-            <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.85} />
+          <mesh position={[0, -0.84, 0]}>
+            <cylinderGeometry args={[0.172, 0.162, 0.1, 14]} />
+            <meshStandardMaterial color={topColor} map={activeTopMap} roughness={0.85} />
           </mesh>
-          <mesh position={[0, -1.08, 0]} castShadow>
-            <sphereGeometry args={[0.165, 14, 12]} />
+          <mesh position={[0, -1.0, 0]} castShadow>
+            <sphereGeometry args={[0.16, 14, 12]} />
             <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
 
           {/* Item Held in Hand */}
-          <group position={[0, -1.18, 0.24]} rotation={[Math.PI * 0.35, 0, 0]}>
+          <group position={[0, -1.1, 0.24]} rotation={[Math.PI * 0.35, 0, 0]}>
             {held === 'paintbrush' && (
               <group>
                 <mesh position={[0, 0.15, 0]}>
