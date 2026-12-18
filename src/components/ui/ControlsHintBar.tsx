@@ -86,6 +86,14 @@ export const ControlsHintBar: React.FC = () => {
         </button>
         <button
           type="button"
+          onClick={() => window.dispatchEvent(new CustomEvent('hb:toggle-mp3-pocket'))}
+          title="Pocket MP3 Player & HearthSync PC (P)"
+          className="px-2 py-0.5 rounded-lg bg-[#3c2f2f] hover:bg-[#2a2020] text-[#fffaf2] text-[10px] font-extrabold cursor-pointer transition"
+        >
+          🎧 MP3 (P)
+        </button>
+        <button
+          type="button"
           onClick={() => setControlsHelpOpen(true)}
           title="All Controls & Shortcuts"
           className="ml-1 p-1 rounded-lg hover:bg-[#e8d8c3] text-[#7a6352] hover:text-[#3c2f2f] cursor-pointer transition"

@@ -14,6 +14,7 @@ import { TestSaveDrawer } from './components/ui/TestSaveDrawer';
 import { ControlsHintBar } from './components/ui/ControlsHintBar';
 import { WaypointCompass } from './components/ui/WaypointCompass';
 import { WorldMapModal } from './components/ui/WorldMapModal';
+import { Mp3PlayerUI } from './components/ui/Mp3PlayerUI';
 import { useGameStore } from './store/useGameStore';
 import { useLifeStore } from './store/useLifeStore';
 import { useEconomyStore } from './store/useEconomyStore';
@@ -359,6 +360,7 @@ export const App: React.FC = () => {
       </Suspense>
       <TestSaveDrawer />
       <WorldMapModal />
+      <Mp3PlayerUI />
     </div>
   );
 };

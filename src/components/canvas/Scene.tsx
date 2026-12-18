@@ -22,6 +22,7 @@ import { RepairCrewService } from './RepairCrewService';
 import { GrandMonument } from './GrandMonument';
 import { NaturalLandscape } from './NaturalLandscape';
 import { LivingWorldBiomes } from './LivingWorldBiomes';
+import { SpatialMusicBridge } from './SpatialMusicBridge';
 import { WorldTerrain } from './WorldTerrain';
 import { VegetationScatter, VegetationTreeColliders } from './VegetationScatter';
 import { GradientSkyDome } from './GradientSkyDome';
@@ -570,6 +571,8 @@ export const Scene: React.FC = () => {
       <NaturalLandscape />
       {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
       <LivingWorldBiomes />
+      {/* 3D Spatial Audio Bridge for Pocket Headphones & Car Stereo */}
+      <SpatialMusicBridge />
       {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
       <VegetationScatter />
       <HoverGlowController />
