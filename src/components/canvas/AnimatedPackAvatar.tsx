@@ -13,11 +13,6 @@ import type { CharacterAppearance } from '../../types/character';
 import { AvatarBackItem, AvatarHeadAccessory } from './AvatarAccessories';
 import { Mp3Headphones3D } from './Mp3Headphones3D';
 import { useMusicPlayerStore } from '../../store/useMusicPlayerStore';
-import { useAvatarTextures } from '../../engine/avatarTextures';
-import {
-  computePackFaceOverlayLayout,
-  type PackFaceOverlayLayout,
-} from '../../engine/avatarFaceLayout';
 
 const loader = new GLTFLoader();
 const rawGltfCache = new Map<string, Promise<GLTF | null>>();
@@ -101,12 +96,10 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
     headBone: THREE.Object3D | null;
     torsoBone: THREE.Object3D | null;
   }>({ headBone: null, torsoBone: null });
-  const [faceLayout, setFaceLayout] = useState<PackFaceOverlayLayout | null>(null);
 
   const mp3Playing = useMusicPlayerStore((s) => s.isPlaying);
   const mp3SpatialMode = useMusicPlayerStore((s) => s.spatialMode);
   const mp3Customization = useMusicPlayerStore((s) => s.mp3Customization);
-  const { eyeMap } = useAvatarTextures();
 
   const heightFt = targetHeightFt ?? (modelId === 'Pug' ? 2.4 : 5.2);
 
@@ -123,8 +116,7 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
         applyAppearanceToGltfScene(clone, appearanceRef.current, modelId);
       }
       cloneRef.current = clone;
-      const foundBones = findSkeletonBones(clone);
-      setBones(foundBones);
+      setBones(findSkeletonBones(clone));
 
       // Auto-scale to real-world feet with feet planted at y = 0
       const box = new THREE.Box3().setFromObject(clone);
@@ -138,13 +130,6 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
       clone.scale.setScalar(scale);
       clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
       wrapper.add(clone);
-
-      // Measure real Face primitive bounds in Head-bone local space after scaling
-      setFaceLayout(
-        foundBones.headBone && modelId !== 'Pug'
-          ? computePackFaceOverlayLayout(wrapper, foundBones.headBone)
-          : null
-      );
 
       // Build independent skeletal AnimationMixer
       const mixer = new THREE.AnimationMixer(clone);
@@ -195,7 +180,6 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
       active = false;
       cloneRef.current = null;
       setBones({ headBone: null, torsoBone: null });
-      setFaceLayout(null);
       mixerRef.current?.stopAllAction();
       mixerRef.current = null;
     };
@@ -298,94 +282,12 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
           />,
           bones.headBone
         )}
-      {/* Live customizable Face overlay (eye color iris, rosy blush, freckles) derived from real Face mesh bounds */}
-      {showWearables &&
-        bones.headBone &&
-        faceLayout &&
-        appearance &&
-        createPortal(
-          <group name="pack-avatar-face-overlay" userData={{ noGlow: true }}>
-            <mesh position={faceLayout.leftEye} rotation={faceLayout.eyeIrisRotation} renderOrder={5}>
-              <circleGeometry args={[faceLayout.eyeRadius, 20]} />
-              <meshStandardMaterial
-                color={appearance.eyeColor}
-                map={eyeMap ?? undefined}
-                roughness={0.22}
-                depthWrite={false}
-                polygonOffset
-                polygonOffsetFactor={-4}
-                polygonOffsetUnits={-4}
-              />
-            </mesh>
-            <mesh position={faceLayout.rightEye} rotation={faceLayout.eyeIrisRotation} renderOrder={5}>
-              <circleGeometry args={[faceLayout.eyeRadius, 20]} />
-              <meshStandardMaterial
-                color={appearance.eyeColor}
-                map={eyeMap ?? undefined}
-                roughness={0.22}
-                depthWrite={false}
-                polygonOffset
-                polygonOffsetFactor={-4}
-                polygonOffsetUnits={-4}
-              />
-            </mesh>
-            {appearance.hasBlush && (
-              <>
-                <mesh position={faceLayout.leftBlush} renderOrder={5}>
-                  <circleGeometry args={[faceLayout.blushRadius, 16]} />
-                  <meshStandardMaterial
-                    color="#f2a7a7"
-                    transparent
-                    opacity={0.82}
-                    roughness={0.9}
-                    depthWrite={false}
-                    polygonOffset
-                    polygonOffsetFactor={-4}
-                    polygonOffsetUnits={-4}
-                  />
-                </mesh>
-                <mesh position={faceLayout.rightBlush} renderOrder={5}>
-                  <circleGeometry args={[faceLayout.blushRadius, 16]} />
-                  <meshStandardMaterial
-                    color="#f2a7a7"
-                    transparent
-                    opacity={0.82}
-                    roughness={0.9}
-                    depthWrite={false}
-                    polygonOffset
-                    polygonOffsetFactor={-4}
-                    polygonOffsetUnits={-4}
-                  />
-                </mesh>
-              </>
-            )}
-            {appearance.hasFreckles &&
-              faceLayout.freckleXs.map((fx, i) => (
-                <mesh
-                  key={`pk-fr-${i}`}
-                  position={[fx, faceLayout.frecklesY - (i % 2) * 0.025, faceLayout.frecklesZ]}
-                  renderOrder={5}
-                >
-                  <circleGeometry args={[faceLayout.freckleRadius, 10]} />
-                  <meshStandardMaterial
-                    color="#9c6b4e"
-                    roughness={0.9}
-                    depthWrite={false}
-                    polygonOffset
-                    polygonOffsetFactor={-4}
-                    polygonOffsetUnits={-4}
-                  />
-                </mesh>
-              ))}
-          </group>,
-          bones.headBone
-        )}
       {showWearables &&
         bones.headBone &&
         appearance?.accessory &&
         appearance.accessory !== 'none' &&
         createPortal(
-          <group position={[0, 0.54, 0.04]} scale={0.82}>
+          <group position={[0, 0.54, 0.02]} scale={0.82}>
             <AvatarHeadAccessory accessory={appearance.accessory} />
           </group>,
           bones.headBone
