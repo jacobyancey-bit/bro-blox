@@ -1,3 +1,5 @@
+import type { BrowStyleId, EyeStyleId, MouthStyleId } from './appearanceV2';
+
 export type HairStyleId =
   | 'bob'
   | 'ponytail'
@@ -35,6 +37,9 @@ export interface CharacterAppearance {
   animatedModelId: string;
   skinTone: string;
   eyeColor?: string;
+  eyeStyle?: EyeStyleId;
+  browStyle?: BrowStyleId;
+  mouthStyle?: MouthStyleId;
   hasBlush?: boolean;
   hasFreckles?: boolean;
   hairStyle: HairStyleId;
@@ -62,9 +67,7 @@ export const ANIMATED_CHARACTER_OPTIONS: { id: string; label: string; badge: str
   { id: 'Casual_Male', label: 'Cozy Boy', badge: 'Animated 3D' },
   { id: 'Worker_Male', label: 'Builder Boy', badge: 'Animated 3D' },
   { id: 'Pug', label: 'Playful Pug', badge: 'Pet 3D' },
-  { id: 'custom', label: 'Custom Modular', badge: 'DIY Outfits' },
-  { id: 'universal_female', label: 'Experimental Rig A', badge: 'Preview' },
-  { id: 'universal_male', label: 'Experimental Rig B', badge: 'Preview' },
+  { id: 'custom', label: 'Cozy Stylized (DIY)', badge: 'Full Custom' },
 ];
 
 export const DEFAULT_CHARACTER: CharacterAppearance = {
@@ -72,6 +75,9 @@ export const DEFAULT_CHARACTER: CharacterAppearance = {
   animatedModelId: 'Casual_Female',
   skinTone: '#f3cfb3',
   eyeColor: '#3b2c22',
+  eyeStyle: 'cozy_round',
+  browStyle: 'soft_arc',
+  mouthStyle: 'warm_smile',
   hasBlush: true,
   hasFreckles: false,
   hairStyle: 'ponytail',

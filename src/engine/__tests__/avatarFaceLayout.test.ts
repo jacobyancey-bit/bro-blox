@@ -4,6 +4,7 @@ import {
   COZY_AVATAR_FACE,
   COZY_AVATAR_HEAD,
 } from '../avatarFaceLayout';
+import { ANIMATED_CHARACTER_OPTIONS } from '../../types/character';
 
 describe('CozyAvatar face orientation & feature placement', () => {
   it('places eyes, blush, freckles, and glasses on the same +Z forward side as the face', () => {
@@ -26,5 +27,11 @@ describe('CozyAvatar face orientation & feature placement', () => {
   it('places back hair and ponytail on the opposite (-Z) side of the head from the face', () => {
     expect(COZY_AVATAR_FACE.backHairZ * AVATAR_FACE_FORWARD_Z).toBeLessThan(0);
     expect(COZY_AVATAR_FACE.ponytailZ * AVATAR_FACE_FORWARD_Z).toBeLessThan(COZY_AVATAR_HEAD.backZ);
+  });
+
+  it('places the curved 2D face patch strictly proud of the rounded head sphere and keeps kid-safe options only', () => {
+    expect(COZY_AVATAR_HEAD.facePatchRadius).toBeGreaterThan(COZY_AVATAR_HEAD.radius);
+    expect(ANIMATED_CHARACTER_OPTIONS.some((o) => o.id.startsWith('universal_'))).toBe(false);
+    expect(ANIMATED_CHARACTER_OPTIONS.some((o) => o.id === 'custom')).toBe(true);
   });
 });

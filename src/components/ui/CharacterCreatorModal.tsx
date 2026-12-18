@@ -30,8 +30,8 @@ import { useLifeStore } from '../../store/useLifeStore';
 import { useWardrobeStore } from '../../store/useWardrobeStore';
 import { CozyAvatar } from '../canvas/CozyAvatar';
 import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
-import { ModularAvatar } from '../canvas/ModularAvatar';
-import { isModularRigModelId, migrateAppearanceV1ToV2 } from '../../engine/appearanceMigration';
+import { isModularRigModelId } from '../../engine/appearanceMigration';
+import { BROW_STYLES, EYE_STYLES, MOUTH_STYLES } from '../../types/appearanceV2';
 
 type StudioTab = 'face' | 'outfits' | 'accessories' | 'costumes' | 'saved';
 
@@ -175,6 +175,9 @@ export const CharacterCreatorModal: React.FC = () => {
       animatedModelId: nextModelId,
       skinTone: pick(SKIN_TONES).hex,
       eyeColor: pick(EYE_COLORS).hex,
+      eyeStyle: pick(EYE_STYLES).id,
+      browStyle: pick(BROW_STYLES).id,
+      mouthStyle: pick(MOUTH_STYLES).id,
       hasBlush: Math.random() > 0.25,
       hasFreckles: Math.random() > 0.65,
       hairStyle: pick(ownedHairs).id,
@@ -304,14 +307,9 @@ export const CharacterCreatorModal: React.FC = () => {
               <ambientLight intensity={0.78} color="#fff7eb" />
               <directionalLight position={[5, 8, 6]} intensity={1.25} castShadow />
               <group position={[0, -0.35, 0]}>
-                {isModularRigModelId(previewAppearance.animatedModelId) ? (
-                  <ModularAvatar
-                    appearance={migrateAppearanceV1ToV2(previewAppearance)}
-                    targetHeightFt={previewAppearance.animatedModelId === 'universal_teen' ? 4.4 : 4.75}
-                    forcedClip="Idle_Loop"
-                    previewSpin={!closeUp}
-                  />
-                ) : previewAppearance.animatedModelId && previewAppearance.animatedModelId !== 'custom' ? (
+                {previewAppearance.animatedModelId &&
+                previewAppearance.animatedModelId !== 'custom' &&
+                !isModularRigModelId(previewAppearance.animatedModelId) ? (
                   <AnimatedPackAvatar
                     modelId={previewAppearance.animatedModelId}
                     targetHeightFt={previewAppearance.animatedModelId === 'Pug' ? 2.8 : 4.6}
@@ -477,6 +475,64 @@ export const CharacterCreatorModal: React.FC = () => {
                     </div>
                   </div>
 
+                  {/* 2D Layered Face Expressions (Eyes, Brows, Mouth — live on Cozy Stylized avatar) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 bg-white/80 border border-[#efe3d2] rounded-2xl p-3">
+                    <div>
+                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Eye Style</div>
+                      <div className="flex flex-wrap gap-1">
+                        {EYE_STYLES.map((es) => (
+                          <button
+                            key={es.id}
+                            onClick={() => updateCharacter({ animatedModelId: 'custom', eyeStyle: es.id })}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                              (character.eyeStyle ?? 'cozy_round') === es.id
+                                ? 'bg-[#8a5a83] text-white'
+                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                            }`}
+                          >
+                            {es.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Eyebrows</div>
+                      <div className="flex flex-wrap gap-1">
+                        {BROW_STYLES.map((bs) => (
+                          <button
+                            key={bs.id}
+                            onClick={() => updateCharacter({ animatedModelId: 'custom', browStyle: bs.id })}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                              (character.browStyle ?? 'soft_arc') === bs.id
+                                ? 'bg-[#8a5a83] text-white'
+                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                            }`}
+                          >
+                            {bs.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[11px] font-extrabold text-[#5c4838] mb-1.5">Expression</div>
+                      <div className="flex flex-wrap gap-1">
+                        {MOUTH_STYLES.map((ms) => (
+                          <button
+                            key={ms.id}
+                            onClick={() => updateCharacter({ animatedModelId: 'custom', mouthStyle: ms.id })}
+                            className={`px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition ${
+                              (character.mouthStyle ?? 'warm_smile') === ms.id
+                                ? 'bg-[#8a5a83] text-white'
+                                : 'bg-[#f4ebf3] text-[#5c4838] hover:bg-[#ead9e8]'
+                            }`}
+                          >
+                            {ms.label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
                   <div>
                     <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide mb-1.5">
                       Hair Color (Works live on all 3D Character Pack models!)
@@ -497,7 +553,7 @@ export const CharacterCreatorModal: React.FC = () => {
                       ))}
                     </div>
                     <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
-                      Classic Modular DIY Hairstyles (Switches to Blocky Mode)
+                      Cozy Stylized Hairstyles (Full Custom 3D)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {HAIR_STYLES.map((hs) =>
@@ -562,7 +618,7 @@ export const CharacterCreatorModal: React.FC = () => {
 
                   <div className="pt-1 border-t border-[#efe3d2]">
                     <div className="text-[11px] font-extrabold text-[#7a6352] uppercase tracking-wide mb-1.5">
-                      Classic Modular DIY Outfits (Switches to Blocky Mode)
+                      Cozy Stylized Outfits (Full Custom 3D)
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {OUTFIT_STYLES.map((os) =>

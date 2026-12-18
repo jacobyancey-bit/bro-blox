@@ -6,6 +6,7 @@ import { BuilderTool } from '../../types/architecture';
 import type { Pose } from '../../data/interactions';
 import { useAvatarTextures } from '../../engine/avatarTextures';
 import { COZY_AVATAR_FACE, COZY_AVATAR_HEAD } from '../../engine/avatarFaceLayout';
+import { getCompositedFaceTexture } from '../../engine/faceCompositor';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
 export type HeldOverride = BuilderTool | 'trowel' | 'book' | 'snack' | 'none';
@@ -109,6 +110,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
+  const headRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -175,14 +177,24 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       rightArmRef.current.rotation.z += (rArmZ - rightArmRef.current.rotation.z) * k(12);
     }
     if (torsoRef.current) {
-      torsoRef.current.position.y += (torsoY - torsoRef.current.position.y) * k(12);
+      const idleBreath = pose === 'stand' && !moving && !crouching ? Math.sin(t * 2.2) * 0.018 : 0;
+      const walkBounce = moving && pose === 'stand' ? Math.abs(Math.sin(phase)) * 0.04 : 0;
+      const targetY = torsoY + idleBreath + walkBounce;
+      torsoRef.current.position.y += (targetY - torsoRef.current.position.y) * k(12);
       torsoRef.current.rotation.x += (lean - torsoRef.current.rotation.x) * k(10);
+    }
+    if (headRef.current) {
+      const targetHeadZ = pose === 'stand' && !moving ? Math.sin(t * 1.4) * 0.025 : 0;
+      headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(8);
     }
   });
 
   const {
     skinTone,
     eyeColor = '#3b2c22',
+    eyeStyle = 'cozy_round',
+    browStyle = 'soft_arc',
+    mouthStyle = 'warm_smile',
     hasBlush = true,
     hasFreckles = false,
     hairStyle,
@@ -198,16 +210,36 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
   const held: HeldOverride = heldOverride ?? activeTool;
   const heldColor = held === 'primer' ? '#f6f4ef' : paintColor;
-  const { fabricMap, fabricNormal, skinMap, eyeMap } = useAvatarTextures();
+  const { fabricMap, fabricNormal, skinMap } = useAvatarTextures();
   const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
+
+  // Layered 2D face texture composited onto a seamless transparent curved spherical face patch
+  const faceTexture = useMemo(
+    () =>
+      getCompositedFaceTexture(
+        {
+          eyeStyle,
+          eyeColor,
+          browStyle,
+          mouthStyle,
+          hasBlush,
+          hasFreckles,
+        },
+        skinTone,
+        hairColor,
+        { size: 512, flipY: true, transparentBg: true }
+      ),
+    [eyeStyle, eyeColor, browStyle, mouthStyle, hasBlush, hasFreckles, skinTone, hairColor]
+  );
 
   return (
     <group ref={rootRef} userData={{ noGlow: true }}>
       <group ref={torsoRef}>
-        {/* === LEGS & SHOES === */}
-        <group ref={leftLegRef} position={[-0.3, 1.55, 0]}>
-          <mesh position={[0, -0.65, 0]} castShadow>
-            <boxGeometry args={[0.42, 1.25, 0.44]} />
+        {/* === LEGS & SHOES (Smooth Rounded Full-Coverage Pants/Leggings + Cozy Shoes) === */}
+        <group ref={leftLegRef} position={[-0.27, 1.55, 0]}>
+          {/* Smooth rounded pant / legging leg */}
+          <mesh position={[0, -0.62, 0]} castShadow>
+            <capsuleGeometry args={[0.21, 0.88, 8, 16]} />
             <meshStandardMaterial
               color={bottomColor}
               map={fabricMap ?? undefined}
@@ -216,15 +248,26 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.82}
             />
           </mesh>
-          <mesh position={[0, -1.38, 0.08]} castShadow>
-            <boxGeometry args={[0.46, 0.3, 0.62]} />
-            <meshStandardMaterial color={shoeColor} roughness={0.65} />
+          {/* Ankle cuff */}
+          <mesh position={[0, -1.16, 0]}>
+            <cylinderGeometry args={[0.215, 0.21, 0.12, 16]} />
+            <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.85} />
+          </mesh>
+          {/* Rounded cozy shoe + sole */}
+          <mesh position={[0, -1.36, 0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <capsuleGeometry args={[0.17, 0.26, 8, 14]} />
+            <meshStandardMaterial color={shoeColor} roughness={0.58} />
+          </mesh>
+          <mesh position={[0, -1.49, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
+            <capsuleGeometry args={[0.175, 0.27, 6, 12]} />
+            <meshStandardMaterial color="#f5f0e6" roughness={0.8} />
           </mesh>
         </group>
 
-        <group ref={rightLegRef} position={[0.3, 1.55, 0]}>
-          <mesh position={[0, -0.65, 0]} castShadow>
-            <boxGeometry args={[0.42, 1.25, 0.44]} />
+        <group ref={rightLegRef} position={[0.27, 1.55, 0]}>
+          {/* Smooth rounded pant / legging leg */}
+          <mesh position={[0, -0.62, 0]} castShadow>
+            <capsuleGeometry args={[0.21, 0.88, 8, 16]} />
             <meshStandardMaterial
               color={bottomColor}
               map={fabricMap ?? undefined}
@@ -233,15 +276,26 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.82}
             />
           </mesh>
-          <mesh position={[0, -1.38, 0.08]} castShadow>
-            <boxGeometry args={[0.46, 0.3, 0.62]} />
-            <meshStandardMaterial color={shoeColor} roughness={0.65} />
+          {/* Ankle cuff */}
+          <mesh position={[0, -1.16, 0]}>
+            <cylinderGeometry args={[0.215, 0.21, 0.12, 16]} />
+            <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.85} />
+          </mesh>
+          {/* Rounded cozy shoe + sole */}
+          <mesh position={[0, -1.36, 0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+            <capsuleGeometry args={[0.17, 0.26, 8, 14]} />
+            <meshStandardMaterial color={shoeColor} roughness={0.58} />
+          </mesh>
+          <mesh position={[0, -1.49, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
+            <capsuleGeometry args={[0.175, 0.27, 6, 12]} />
+            <meshStandardMaterial color="#f5f0e6" roughness={0.8} />
           </mesh>
         </group>
 
-        {/* === TORSO & OUTFIT STYLE === */}
-        <mesh position={[0, 2.38, 0]} castShadow>
-          <boxGeometry args={[1.08, 1.55, 0.62]} />
+        {/* === TORSO & KID-SAFE FULL-COVERAGE OUTFIT MESHES === */}
+        {/* Smooth rounded sweater/shirt core (tapered soft capsule-like silhouette, never blocky) */}
+        <mesh position={[0, 2.34, 0]} scale={[1.08, 1.0, 0.78]} castShadow>
+          <capsuleGeometry args={[0.5, 0.68, 10, 20]} />
           <meshStandardMaterial
             color={topColor}
             map={fabricMap ?? undefined}
@@ -250,12 +304,22 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             roughness={0.82}
           />
         </mesh>
+        {/* Cozy crewneck collar ring */}
+        <mesh position={[0, 3.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.26, 0.065, 10, 20]} />
+          <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.85} />
+        </mesh>
+        {/* Soft rounded neck */}
+        <mesh position={[0, 3.16, 0]}>
+          <cylinderGeometry args={[0.17, 0.19, 0.24, 16]} />
+          <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
+        </mesh>
 
-        {/* Overalls Bib & Straps (centered at z=0 with depth 0.66 so front AND back match!) */}
+        {/* Overalls Bib & Straps (smooth rounded denim shell wrapping front & back) */}
         {outfitStyle === 'overalls' && (
           <group>
-            <mesh position={[0, 2.22, 0]} castShadow>
-              <boxGeometry args={[1.11, 1.06, 0.66]} />
+            <mesh position={[0, 2.15, 0]} scale={[1.12, 1.0, 0.82]} castShadow>
+              <cylinderGeometry args={[0.51, 0.53, 1.02, 20]} />
               <meshStandardMaterial
                 color={bottomColor}
                 map={fabricMap ?? undefined}
@@ -264,74 +328,87 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 roughness={0.84}
               />
             </mesh>
-            <mesh position={[-0.32, 2.95, 0]}>
-              <boxGeometry args={[0.18, 0.48, 0.67]} />
+            {/* Front & back bib panel */}
+            <mesh position={[0, 2.52, 0]} scale={[0.88, 1.0, 0.84]} castShadow>
+              <cylinderGeometry args={[0.48, 0.5, 0.52, 18]} />
               <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.84} />
             </mesh>
-            <mesh position={[0.32, 2.95, 0]}>
-              <boxGeometry args={[0.18, 0.48, 0.67]} />
-              <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.84} />
-            </mesh>
+            {/* Rounded shoulder straps */}
+            {[-0.28, 0.28].map((sx, i) => (
+              <mesh key={`strap-${i}`} position={[sx, 2.86, 0]} scale={[1, 1, 1.85]}>
+                <torusGeometry args={[0.2, 0.055, 8, 16]} />
+                <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.84} />
+              </mesh>
+            ))}
             {/* Brass overall buttons */}
-            <mesh position={[-0.32, 2.75, 0.35]}>
-              <sphereGeometry args={[0.05, 8, 8]} />
+            <mesh position={[-0.28, 2.72, 0.4]}>
+              <sphereGeometry args={[0.052, 10, 10]} />
               <meshStandardMaterial color="#e6b85c" metalness={0.7} roughness={0.3} />
             </mesh>
-            <mesh position={[0.32, 2.75, 0.35]}>
-              <sphereGeometry args={[0.05, 8, 8]} />
+            <mesh position={[0.28, 2.72, 0.4]}>
+              <sphereGeometry args={[0.052, 10, 10]} />
               <meshStandardMaterial color="#e6b85c" metalness={0.7} roughness={0.3} />
             </mesh>
           </group>
         )}
 
-        {/* Cozy Hoodie Hood & Pocket */}
+        {/* Cozy Hoodie Hood, Pocket & Drawstrings */}
         {outfitStyle === 'hoodie' && (
           <group>
-            <mesh position={[0, 1.98, 0.33]}>
-              <boxGeometry args={[0.72, 0.42, 0.1]} />
-              <meshStandardMaterial color={topColor} roughness={0.9} />
+            {/* Rounded kangaroo pocket */}
+            <mesh position={[0, 1.98, 0.36]} rotation={[0, 0, Math.PI / 2]}>
+              <capsuleGeometry args={[0.17, 0.42, 8, 12]} />
+              <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.9} />
             </mesh>
-            <mesh position={[0, 3.08, -0.25]}>
-              <boxGeometry args={[0.85, 0.35, 0.35]} />
-              <meshStandardMaterial color={topColor} roughness={0.9} />
+            {/* Puffed hood resting on back of shoulders */}
+            <mesh position={[0, 3.02, -0.24]} scale={[1.15, 0.72, 0.9]}>
+              <sphereGeometry args={[0.38, 16, 12]} />
+              <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.9} />
             </mesh>
+            {/* Cozy white hoodie drawstrings */}
+            {[-0.12, 0.12].map((dx, i) => (
+              <mesh key={`hs-${i}`} position={[dx, 2.76, 0.41]}>
+                <capsuleGeometry args={[0.02, 0.28, 6, 8]} />
+                <meshStandardMaterial color="#f7f3eb" roughness={0.85} />
+              </mesh>
+            ))}
           </group>
         )}
 
-        {/* Boutique Outfit: Cozy Pajamas (collar & pearl buttons) */}
+        {/* Boutique Outfit: Cozy Pajamas (rounded collar & pearl buttons) */}
         {outfitStyle === 'pajamas' && (
           <group>
-            <mesh position={[0, 3.06, 0.28]}>
-              <boxGeometry args={[0.68, 0.18, 0.14]} />
+            <mesh position={[0, 3.0, 0.04]} rotation={[0.18, 0, 0]} scale={[1.08, 1, 0.88]}>
+              <cylinderGeometry args={[0.34, 0.44, 0.16, 18]} />
               <meshStandardMaterial color="#faf6f0" roughness={0.85} />
             </mesh>
-            {[2.72, 2.38, 2.04].map((by, i) => (
-              <mesh key={`pjb-${i}`} position={[0, by, 0.35]}>
-                <sphereGeometry args={[0.055, 8, 8]} />
+            {[2.7, 2.38, 2.06].map((by, i) => (
+              <mesh key={`pjb-${i}`} position={[0, by, 0.41]}>
+                <sphereGeometry args={[0.055, 10, 10]} />
                 <meshStandardMaterial color="#faf6f0" roughness={0.5} />
               </mesh>
             ))}
           </group>
         )}
 
-        {/* Boutique Outfit: Sundress & Cardigan */}
+        {/* Boutique Outfit: Sundress & Full-Sleeve Cardigan (with full leggings underneath) */}
         {outfitStyle === 'sundress' && (
           <group>
             {/* Flared pleated skirt */}
-            <mesh position={[0, 1.38, 0]} castShadow>
-              <cylinderGeometry args={[0.58, 0.92, 1.15, 16]} />
-              <meshStandardMaterial color={bottomColor} roughness={0.82} />
+            <mesh position={[0, 1.42, 0]} castShadow>
+              <cylinderGeometry args={[0.52, 0.92, 1.15, 22]} />
+              <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.82} />
             </mesh>
-            {/* Waist ribbon */}
-            <mesh position={[0, 1.94, 0]}>
-              <cylinderGeometry args={[0.59, 0.6, 0.16, 16]} />
+            {/* Soft waist ribbon */}
+            <mesh position={[0, 1.98, 0]}>
+              <cylinderGeometry args={[0.53, 0.54, 0.15, 22]} />
               <meshStandardMaterial color="#f5e6d3" roughness={0.7} />
             </mesh>
-            {/* Open cardigan side panels */}
-            {[-0.36, 0.36].map((cx, i) => (
-              <mesh key={`card-${i}`} position={[cx, 2.48, 0.32]}>
-                <boxGeometry args={[0.32, 1.18, 0.08]} />
-                <meshStandardMaterial color={topColor} roughness={0.9} />
+            {/* Rounded cozy cardigan front trim */}
+            {[-0.28, 0.28].map((cx, i) => (
+              <mesh key={`card-${i}`} position={[cx, 2.46, 0.34]}>
+                <capsuleGeometry args={[0.14, 0.85, 8, 12]} />
+                <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.9} />
               </mesh>
             ))}
           </group>
@@ -340,17 +417,17 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {/* Boutique Outfit: Glossy Raincoat & Storm Collar */}
         {outfitStyle === 'raincoat' && (
           <group>
-            <mesh position={[0, 1.55, 0]} castShadow>
-              <cylinderGeometry args={[0.62, 0.82, 1.1, 14]} />
+            <mesh position={[0, 1.56, 0]} castShadow>
+              <cylinderGeometry args={[0.56, 0.82, 1.12, 20]} />
               <meshStandardMaterial color={topColor} roughness={0.25} metalness={0.08} />
             </mesh>
-            <mesh position={[0, 3.08, 0]} castShadow>
-              <cylinderGeometry args={[0.56, 0.62, 0.24, 14]} />
+            <mesh position={[0, 3.04, 0]} castShadow>
+              <cylinderGeometry args={[0.42, 0.52, 0.24, 18]} />
               <meshStandardMaterial color={topColor} roughness={0.25} />
             </mesh>
-            {[2.72, 2.32, 1.92].map((by, i) => (
-              <mesh key={`rcb-${i}`} position={[0, by, 0.36]}>
-                <sphereGeometry args={[0.06, 8, 8]} />
+            {[2.7, 2.32, 1.94].map((by, i) => (
+              <mesh key={`rcb-${i}`} position={[0, by, 0.42]}>
+                <sphereGeometry args={[0.058, 10, 10]} />
                 <meshStandardMaterial color="#3b4252" roughness={0.4} />
               </mesh>
             ))}
@@ -360,34 +437,34 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {/* Boutique Outfit: Tailored Architect Blazer */}
         {outfitStyle === 'blazer' && (
           <group>
-            {/* Crisp white inner V-shirt */}
-            <mesh position={[0, 2.6, 0.33]}>
-              <boxGeometry args={[0.38, 0.92, 0.05]} />
+            {/* Crisp white inner shirt collar */}
+            <mesh position={[0, 2.62, 0.37]}>
+              <capsuleGeometry args={[0.14, 0.56, 8, 12]} />
               <meshStandardMaterial color="#ffffff" roughness={0.7} />
             </mesh>
             {/* Gold architect lapel pin */}
-            <mesh position={[0.28, 2.75, 0.36]}>
-              <sphereGeometry args={[0.06, 8, 8]} />
+            <mesh position={[0.26, 2.74, 0.41]}>
+              <sphereGeometry args={[0.055, 10, 10]} />
               <meshStandardMaterial color="#d4a037" metalness={0.8} roughness={0.2} />
             </mesh>
-            {/* Structured blazer coat tail */}
-            <mesh position={[0, 1.68, 0]} castShadow>
-              <boxGeometry args={[1.14, 0.42, 0.66]} />
-              <meshStandardMaterial color={topColor} roughness={0.68} />
+            {/* Structured rounded blazer hem */}
+            <mesh position={[0, 1.7, 0]} scale={[1.1, 1, 0.8]} castShadow>
+              <cylinderGeometry args={[0.53, 0.56, 0.46, 20]} />
+              <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.68} />
             </mesh>
           </group>
         )}
 
-        {/* Boutique Outfit: Starlight Evening Gown */}
+        {/* Boutique Outfit: Starlight Evening Gown (full-coverage modest party dress) */}
         {outfitStyle === 'gown' && (
           <group>
-            <mesh position={[0, 1.05, 0]} castShadow>
-              <cylinderGeometry args={[0.58, 1.18, 1.95, 20]} />
+            <mesh position={[0, 1.08, 0]} castShadow>
+              <cylinderGeometry args={[0.52, 1.16, 1.92, 24]} />
               <meshStandardMaterial color={bottomColor} roughness={0.42} metalness={0.14} />
             </mesh>
             {/* Golden waist sash */}
-            <mesh position={[0, 1.96, 0]}>
-              <cylinderGeometry args={[0.6, 0.62, 0.18, 18]} />
+            <mesh position={[0, 2.0, 0]}>
+              <cylinderGeometry args={[0.54, 0.56, 0.16, 22]} />
               <meshStandardMaterial color="#f0c048" metalness={0.75} roughness={0.25} />
             </mesh>
           </group>
@@ -481,27 +558,49 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           </group>
         )}
 
-        {/* === LEFT ARM (holds the book's other side when reading) === */}
-        <group ref={leftArmRef} position={[-0.74, 2.95, 0]}>
-          <mesh position={[0, -0.52, 0]} castShadow>
-            <boxGeometry args={[0.36, 1.15, 0.38]} />
-            <meshStandardMaterial color={topColor} roughness={0.8} />
+        {/* === LEFT ARM (smooth rounded full sleeve + cuff + cozy hand) === */}
+        <group ref={leftArmRef} position={[-0.68, 2.88, 0]}>
+          <mesh position={[0, -0.48, 0]} castShadow>
+            <capsuleGeometry args={[0.175, 0.72, 8, 14]} />
+            <meshStandardMaterial
+              color={topColor}
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              normalScale={fabricNormalScale}
+              roughness={0.8}
+            />
           </mesh>
-          <mesh position={[0, -1.16, 0]} castShadow>
-            <sphereGeometry args={[0.18, 10, 10]} />
-            <meshStandardMaterial color={skinTone} roughness={0.7} />
+          {/* Wrist cuff */}
+          <mesh position={[0, -0.92, 0]}>
+            <cylinderGeometry args={[0.175, 0.165, 0.1, 14]} />
+            <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.85} />
+          </mesh>
+          <mesh position={[0, -1.08, 0]} castShadow>
+            <sphereGeometry args={[0.165, 14, 12]} />
+            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
         </group>
 
-        {/* === RIGHT ARM + HELD TOOL / ITEM === */}
-        <group ref={rightArmRef} position={[0.74, 2.95, 0]}>
-          <mesh position={[0, -0.52, 0]} castShadow>
-            <boxGeometry args={[0.36, 1.15, 0.38]} />
-            <meshStandardMaterial color={topColor} roughness={0.8} />
+        {/* === RIGHT ARM + HELD TOOL / ITEM (smooth rounded full sleeve + cuff + cozy hand) === */}
+        <group ref={rightArmRef} position={[0.68, 2.88, 0]}>
+          <mesh position={[0, -0.48, 0]} castShadow>
+            <capsuleGeometry args={[0.175, 0.72, 8, 14]} />
+            <meshStandardMaterial
+              color={topColor}
+              map={fabricMap ?? undefined}
+              normalMap={fabricNormal ?? undefined}
+              normalScale={fabricNormalScale}
+              roughness={0.8}
+            />
           </mesh>
-          <mesh position={[0, -1.16, 0]} castShadow>
-            <sphereGeometry args={[0.18, 10, 10]} />
-            <meshStandardMaterial color={skinTone} roughness={0.7} />
+          {/* Wrist cuff */}
+          <mesh position={[0, -0.92, 0]}>
+            <cylinderGeometry args={[0.175, 0.165, 0.1, 14]} />
+            <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.85} />
+          </mesh>
+          <mesh position={[0, -1.08, 0]} castShadow>
+            <sphereGeometry args={[0.165, 14, 12]} />
+            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
 
           {/* Item Held in Hand */}
@@ -599,81 +698,106 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           </group>
         </group>
 
-        {/* === HEAD, FACE & HAIRSTYLE === */}
-        <group position={[0, 3.72, 0]}>
-          {/* Cozy Rounded Head (with subtle soft skin texture; front face is +Z) */}
-          <mesh castShadow>
-            <boxGeometry args={[COZY_AVATAR_HEAD.width, COZY_AVATAR_HEAD.height, COZY_AVATAR_HEAD.depth]} />
+        {/* === HEAD, 2D LAYERED FACE & SCULPTED HAIRSTYLE === */}
+        <group ref={headRef} position={[0, 3.74, 0]}>
+          {/* Cozy Smooth Rounded Head Sphere (Animal Crossing / vinyl-toy proportions; front face is +Z) */}
+          <mesh scale={[1.06, 0.98, 1.0]} castShadow>
+            <sphereGeometry args={[COZY_AVATAR_HEAD.radius, 24, 20]} />
+            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
+          </mesh>
+          {/* Cute Rounded Side Ears */}
+          <mesh position={[-0.55, -0.02, -0.02]} scale={[0.55, 0.85, 0.65]}>
+            <sphereGeometry args={[0.15, 12, 10]} />
+            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
+          </mesh>
+          <mesh position={[0.55, -0.02, -0.02]} scale={[0.55, 0.85, 0.65]}>
+            <sphereGeometry args={[0.15, 12, 10]} />
             <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
 
-          {/* Friendly Forward-Facing Eyes (planar +Z CircleGeometry keeps iris & catchlight undistorted!) */}
-          <mesh position={COZY_AVATAR_FACE.leftEye} rotation={COZY_AVATAR_FACE.eyeIrisRotation}>
-            <circleGeometry args={[0.092, 20]} />
-            <meshStandardMaterial color={eyeColor} map={eyeMap ?? undefined} roughness={0.22} />
-          </mesh>
-          <mesh position={COZY_AVATAR_FACE.rightEye} rotation={COZY_AVATAR_FACE.eyeIrisRotation}>
-            <circleGeometry args={[0.092, 20]} />
-            <meshStandardMaterial color={eyeColor} map={eyeMap ?? undefined} roughness={0.22} />
-          </mesh>
-          {hasBlush && (
-            <>
-              <mesh position={COZY_AVATAR_FACE.leftBlush}>
-                <circleGeometry args={[0.095, 16]} />
-                <meshStandardMaterial color="#f2a7a7" transparent opacity={0.82} roughness={0.9} />
-              </mesh>
-              <mesh position={COZY_AVATAR_FACE.rightBlush}>
-                <circleGeometry args={[0.095, 16]} />
-                <meshStandardMaterial color="#f2a7a7" transparent opacity={0.82} roughness={0.9} />
-              </mesh>
-            </>
-          )}
-          {hasFreckles && (
-            <>
-              {[-0.26, -0.18, 0.18, 0.26].map((fx, i) => (
-                <mesh key={`fr-${i}`} position={[fx, -0.04 - (i % 2) * 0.04, COZY_AVATAR_FACE.frecklesZ]}>
-                  <circleGeometry args={[0.024, 10]} />
-                  <meshStandardMaterial color="#9c6b4e" roughness={0.9} />
-                </mesh>
-              ))}
-            </>
+          {/* Seamless Curved 2D Layered Face Patch (+Z, zero floating 3D eyes/blush/freckles) */}
+          {faceTexture && (
+            <mesh scale={[1.06, 0.98, 1.0]}>
+              <sphereGeometry
+                args={[
+                  COZY_AVATAR_HEAD.facePatchRadius,
+                  20,
+                  16,
+                  Math.PI / 2 - 0.58,
+                  1.16,
+                  Math.PI * 0.25,
+                  Math.PI * 0.5,
+                ]}
+              />
+              <meshStandardMaterial
+                map={faceTexture}
+                transparent
+                alphaTest={0.02}
+                depthWrite={false}
+                roughness={0.55}
+                polygonOffset
+                polygonOffsetFactor={-1}
+              />
+            </mesh>
           )}
 
-          {/* Hair Cap (Base for all hairstyles; back hair sits on -Z) */}
-          <mesh position={[0, 0.34, -0.04]} castShadow>
-            <boxGeometry args={[1.14, 0.45, 1.08]} />
+          {/* Sculpted Smooth Hair Cap (Dome + Soft Front Bangs + Rounded Back Volume) */}
+          <mesh position={[0, 0.08, -0.03]} scale={[1.1, 1.02, 1.06]} castShadow>
+            <sphereGeometry args={[0.56, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.54]} />
             <meshStandardMaterial color={hairColor} roughness={0.78} />
           </mesh>
-          <mesh position={[0, 0.05, COZY_AVATAR_FACE.backHairZ]} castShadow>
-            <boxGeometry args={[1.12, 0.95, 0.28]} />
+          {/* Rounded back hair shell (-Z) */}
+          <mesh position={[0, 0.02, -0.14]} scale={[1.08, 1.0, 0.94]} castShadow>
+            <sphereGeometry args={[0.54, 18, 14, Math.PI, Math.PI, Math.PI * 0.18, Math.PI * 0.72]} />
+            <meshStandardMaterial color={hairColor} roughness={0.78} />
+          </mesh>
+          {/* Soft swept forehead bangs */}
+          <mesh position={[-0.22, 0.36, 0.43]} rotation={[0.25, -0.18, -0.25]} scale={[1.15, 0.55, 0.55]}>
+            <sphereGeometry args={[0.24, 12, 10]} />
+            <meshStandardMaterial color={hairColor} roughness={0.78} />
+          </mesh>
+          <mesh position={[0.2, 0.37, 0.43]} rotation={[0.25, 0.18, 0.22]} scale={[1.15, 0.55, 0.55]}>
+            <sphereGeometry args={[0.24, 12, 10]} />
             <meshStandardMaterial color={hairColor} roughness={0.78} />
           </mesh>
 
-          {/* Hairstyle-Specific Sculpted Volumes */}
+          {/* Hairstyle-Specific Smooth Sculpted Volumes */}
           {hairStyle === 'ponytail' && (
             <group position={[0, 0.1, COZY_AVATAR_FACE.ponytailZ]}>
-              <mesh rotation={[0.35, 0, 0]} castShadow>
-                <capsuleGeometry args={[0.22, 0.65, 8, 12]} />
+              <mesh position={[0, 0.22, 0.12]}>
+                <torusGeometry args={[0.14, 0.045, 8, 14]} />
+                <meshStandardMaterial color="#e87a90" roughness={0.6} />
+              </mesh>
+              <mesh rotation={[0.38, 0, 0]} castShadow>
+                <capsuleGeometry args={[0.21, 0.62, 10, 14]} />
                 <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
             </group>
           )}
 
           {hairStyle === 'bun' && (
-            <mesh position={[0, 0.72, -0.15]} castShadow>
-              <sphereGeometry args={[0.36, 14, 14]} />
-              <meshStandardMaterial color={hairColor} roughness={0.78} />
-            </mesh>
+            <group position={[0, 0.72, -0.12]}>
+              <mesh castShadow>
+                <sphereGeometry args={[0.33, 16, 14]} />
+                <meshStandardMaterial color={hairColor} roughness={0.78} />
+              </mesh>
+              <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                <torusGeometry args={[0.22, 0.045, 8, 16]} />
+                <meshStandardMaterial color="#e87a90" roughness={0.6} />
+              </mesh>
+            </group>
           )}
 
           {hairStyle === 'bob' && (
             <group>
-              <mesh position={[-0.56, -0.08, 0.02]} castShadow>
-                <boxGeometry args={[0.2, 0.95, 0.95]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
-              </mesh>
-              <mesh position={[0.56, -0.08, 0.02]} castShadow>
-                <boxGeometry args={[0.2, 0.95, 0.95]} />
+              {[-0.52, 0.52].map((sx, i) => (
+                <mesh key={`bob-${i}`} position={[sx, -0.1, 0.0]} rotation={[0, 0, sx < 0 ? 0.08 : -0.08]} castShadow>
+                  <capsuleGeometry args={[0.2, 0.55, 10, 14]} />
+                  <meshStandardMaterial color={hairColor} roughness={0.78} />
+                </mesh>
+              ))}
+              <mesh position={[0, -0.22, -0.44]} scale={[1.15, 0.75, 0.6]} castShadow>
+                <sphereGeometry args={[0.45, 16, 12]} />
                 <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
             </group>
@@ -681,29 +805,27 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
           {hairStyle === 'long' && (
             <group>
-              <mesh position={[0, -0.58, -0.46]} castShadow>
-                <boxGeometry args={[1.14, 1.2, 0.32]} />
+              <mesh position={[0, -0.48, -0.44]} scale={[1.15, 1.0, 0.55]} castShadow>
+                <capsuleGeometry args={[0.45, 0.65, 10, 16]} />
                 <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
-              <mesh position={[-0.55, -0.25, -0.05]} castShadow>
-                <boxGeometry args={[0.22, 1.35, 0.82]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
-              </mesh>
-              <mesh position={[0.55, -0.25, -0.05]} castShadow>
-                <boxGeometry args={[0.22, 1.35, 0.82]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
-              </mesh>
+              {[-0.51, 0.51].map((sx, i) => (
+                <mesh key={`lng-${i}`} position={[sx, -0.34, -0.06]} castShadow>
+                  <capsuleGeometry args={[0.19, 0.95, 10, 14]} />
+                  <meshStandardMaterial color={hairColor} roughness={0.78} />
+                </mesh>
+              ))}
             </group>
           )}
 
           {hairStyle === 'spacebuns' && (
             <group>
-              <mesh position={[-0.46, 0.66, -0.05]} castShadow>
-                <sphereGeometry args={[0.3, 14, 14]} />
+              <mesh position={[-0.46, 0.64, -0.05]} castShadow>
+                <sphereGeometry args={[0.29, 16, 14]} />
                 <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
-              <mesh position={[0.46, 0.66, -0.05]} castShadow>
-                <sphereGeometry args={[0.3, 14, 14]} />
+              <mesh position={[0.46, 0.64, -0.05]} castShadow>
+                <sphereGeometry args={[0.29, 16, 14]} />
                 <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
             </group>
@@ -711,16 +833,16 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
           {hairStyle === 'braids' && (
             <group>
-              {[-0.58, 0.58].map((bx, i) => (
-                <group key={`br-${i}`} position={[bx, -0.15, -0.2]}>
-                  {[0, -0.32, -0.64].map((by, j) => (
+              {[-0.55, 0.55].map((bx, i) => (
+                <group key={`br-${i}`} position={[bx, -0.12, -0.18]}>
+                  {[0, -0.3, -0.6].map((by, j) => (
                     <mesh key={j} position={[0, by, 0]} castShadow>
-                      <sphereGeometry args={[0.19 - j * 0.02, 10, 10]} />
+                      <sphereGeometry args={[0.18 - j * 0.02, 12, 12]} />
                       <meshStandardMaterial color={hairColor} roughness={0.78} />
                     </mesh>
                   ))}
-                  <mesh position={[0, -0.82, 0]}>
-                    <sphereGeometry args={[0.09, 8, 8]} />
+                  <mesh position={[0, -0.78, 0]}>
+                    <sphereGeometry args={[0.09, 10, 10]} />
                     <meshStandardMaterial color="#e87a90" roughness={0.6} />
                   </mesh>
                 </group>
@@ -731,15 +853,15 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           {hairStyle === 'curly' && (
             <group>
               {[
-                [0, 0.64, -0.08, 0.42],
+                [0, 0.62, -0.06, 0.4],
                 [-0.44, 0.48, -0.06, 0.34],
                 [0.44, 0.48, -0.06, 0.34],
-                [-0.55, 0.08, -0.12, 0.3],
-                [0.55, 0.08, -0.12, 0.3],
-                [0, 0.25, -0.55, 0.38],
+                [-0.54, 0.08, -0.12, 0.3],
+                [0.54, 0.08, -0.12, 0.3],
+                [0, 0.25, -0.52, 0.36],
               ].map(([cx, cy, cz, cr], i) => (
                 <mesh key={`cp-${i}`} position={[cx, cy, cz]} castShadow>
-                  <sphereGeometry args={[cr, 12, 12]} />
+                  <sphereGeometry args={[cr, 14, 14]} />
                   <meshStandardMaterial color={hairColor} roughness={0.85} />
                 </mesh>
               ))}
@@ -791,7 +913,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           )}
 
           {accessory === 'glasses' && (
-            <group position={[0, 0.06, 0.53]}>
+            <group position={[0, 0.06, COZY_AVATAR_FACE.glassesZ]}>
               <mesh position={[-0.22, 0, 0]}>
                 <torusGeometry args={[0.16, 0.03, 8, 18]} />
                 <meshStandardMaterial color="#3c2f2f" metalness={0.5} roughness={0.3} />

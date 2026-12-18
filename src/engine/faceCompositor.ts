@@ -8,6 +8,7 @@ export interface FaceCanvas2DLike {
   lineCap: CanvasLineCap;
   globalAlpha: number;
   fillRect(x: number, y: number, w: number, h: number): void;
+  clearRect?(x: number, y: number, w: number, h: number): void;
   beginPath(): void;
   closePath(): void;
   arc(x: number, y: number, r: number, start: number, end: number, ccw?: boolean): void;
@@ -50,14 +51,19 @@ export function renderFaceToContext(
   size: number,
   face: FaceAppearanceV2,
   skinTone: string,
-  hairColor: string
+  hairColor: string,
+  transparentBg = false
 ): void {
   const s = size;
 
-  // 1. Base skin fill
+  // 1. Base skin fill (or clear transparent layer for seamless spherical overlay)
   ctx.globalAlpha = 1;
-  ctx.fillStyle = skinTone;
-  ctx.fillRect(0, 0, s, s);
+  if (transparentBg) {
+    ctx.clearRect?.(0, 0, s, s);
+  } else {
+    ctx.fillStyle = skinTone;
+    ctx.fillRect(0, 0, s, s);
+  }
 
   // 2. Soft Rosy Blush (strictly below the eyes on left & right cheeks)
   if (face.hasBlush) {
@@ -212,6 +218,14 @@ export function renderFaceToContext(
   }
 }
 
+export interface FaceTextureOptions {
+  size?: number;
+  /** Standard Three.js procedural geometry uses flipY=true; glTF UVs use flipY=false */
+  flipY?: boolean;
+  /** When true, omits the opaque skin background so features blend seamlessly onto a rounded head mesh */
+  transparentBg?: boolean;
+}
+
 /**
  * Returns a cached 512x512 sRGB CanvasTexture for the given face + skin + hair colors.
  * Only recomposites when appearance hash changes (zero per-frame cost).
@@ -220,11 +234,21 @@ export function getCompositedFaceTexture(
   face: FaceAppearanceV2,
   skinTone: string,
   hairColor: string,
-  size = 512
+  sizeOrOptions: number | FaceTextureOptions = 512
 ): THREE.CanvasTexture | null {
   if (typeof document === 'undefined') return null;
 
-  const key = `${size}:${computeFaceHash(face, skinTone, hairColor)}`;
+  const opts: FaceTextureOptions =
+    typeof sizeOrOptions === 'number' ? { size: sizeOrOptions } : sizeOrOptions;
+  const size = opts.size ?? 512;
+  const flipY = opts.flipY ?? false;
+  const transparentBg = opts.transparentBg ?? false;
+
+  const key = `${size}:${flipY ? 'fy1' : 'fy0'}:${transparentBg ? 'tr1' : 'tr0'}:${computeFaceHash(
+    face,
+    skinTone,
+    hairColor
+  )}`;
   const cached = faceTextureCache.get(key);
   if (cached) return cached;
 
@@ -234,11 +258,11 @@ export function getCompositedFaceTexture(
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
 
-  renderFaceToContext(ctx, size, face, skinTone, hairColor);
+  renderFaceToContext(ctx, size, face, skinTone, hairColor, transparentBg);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.flipY = false; // glTF UV convention
+  tex.flipY = flipY;
   tex.anisotropy = 4;
   tex.needsUpdate = true;
 

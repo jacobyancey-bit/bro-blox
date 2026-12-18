@@ -35,6 +35,7 @@ function makeMockCtx() {
     lineCap: 'round',
     globalAlpha: 1,
     fillRect: () => ops.push('fillRect'),
+    clearRect: () => ops.push('clearRect'),
     beginPath: () => ops.push('beginPath'),
     closePath: () => ops.push('closePath'),
     arc: () => ops.push('arc'),
@@ -97,5 +98,14 @@ describe('2D Face Compositor (Phase 2)', () => {
         }
       }
     }
+  });
+
+  it('supports transparent background mode for seamless spherical CozyAvatar face overlay', () => {
+    const { ctx, ops, colorsUsed } = makeMockCtx();
+    renderFaceToContext(ctx, 512, DEFAULT_APPEARANCE_V2.face, '#f3cfb3', '#5c3c28', true);
+    expect(ops).toContain('clearRect');
+    expect(ops).not.toContain('fillRect');
+    expect(colorsUsed.has('#f3cfb3')).toBe(false);
+    expect(colorsUsed.has(DEFAULT_APPEARANCE_V2.face.eyeColor)).toBe(true);
   });
 });
