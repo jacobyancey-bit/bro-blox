@@ -184,6 +184,16 @@ export const KENNEY_SFX_BANKS = {
     '/audio/kenney/interface/switch_002.ogg',
   ],
 
+  // Stud-finder beep & vehicle horn (CC0 Kenney interface samples)
+  studBeep: [
+    '/audio/kenney/interface/glass_001.ogg',
+    '/audio/kenney/interface/glass_002.ogg',
+    '/audio/kenney/interface/glass_003.ogg',
+  ],
+  carHorn: [
+    '/audio/kenney/interface/bong_001.ogg',
+  ],
+
   // Joyful Pizzicato & NES-style reward jingles
   rewardJingle: [
     '/audio/kenney/jingles/jingles_PIZZI10.ogg',

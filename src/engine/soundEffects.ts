@@ -136,6 +136,8 @@ class CozySoundEngine {
   }
 
   playStudBeep() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('studBeep', { volume: 0.42, pitchMin: 1.05, pitchMax: 1.15 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -191,6 +193,8 @@ class CozySoundEngine {
   }
 
   playHorn() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('carHorn', { volume: 0.55, pitchMin: 0.94, pitchMax: 1.04 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
