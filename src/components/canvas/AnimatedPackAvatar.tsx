@@ -97,6 +97,10 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
     torsoBone: THREE.Object3D | null;
   }>({ headBone: null, torsoBone: null });
 
+  const mp3Playing = useMusicPlayerStore((s) => s.isPlaying);
+  const mp3SpatialMode = useMusicPlayerStore((s) => s.spatialMode);
+  const mp3Customization = useMusicPlayerStore((s) => s.mp3Customization);
+
   const heightFt = targetHeightFt ?? (modelId === 'Pug' ? 2.4 : 5.2);
 
   useEffect(() => {
@@ -258,9 +262,6 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
   if (!sceneObj) return null;
 
   const showWearables = Boolean(appearance) && modelId !== 'Pug';
-  const mp3Playing = useMusicPlayerStore((s) => s.isPlaying);
-  const mp3SpatialMode = useMusicPlayerStore((s) => s.spatialMode);
-  const mp3Customization = useMusicPlayerStore((s) => s.mp3Customization);
   const wearingHeadphones = showWearables && !forcedClip && mp3Playing && mp3SpatialMode === 'headphones';
 
   return (
