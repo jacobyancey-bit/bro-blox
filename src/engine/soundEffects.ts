@@ -1,7 +1,8 @@
+import { kenneySamples } from './kenneySamplePlayer';
+
 /**
- * Original Nintendo-inspired cozy procedural Web Audio SFX engine.
- * 100% original synthesis (warm marimba harmonics, wooden foley, bubbly UI chirps,
- * sparkling major-9th reward chimes, USB/MP3 sync tones) — zero copyrighted samples.
+ * Original Nintendo-inspired cozy Web Audio SFX engine backed by studio-recorded
+ * Kenney CC0 game audio samples (with automatic procedural synth fallback).
  */
 class CozySoundEngine {
   private ctx: AudioContext | null = null;
@@ -65,6 +66,8 @@ class CozySoundEngine {
   }
 
   playHammer() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('hammer', { volume: 0.62, pitchMin: 0.92, pitchMax: 1.08 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -84,6 +87,8 @@ class CozySoundEngine {
   }
 
   playDrywallScrew() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('screw', { volume: 0.5, pitchMin: 0.95, pitchMax: 1.12 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -104,6 +109,8 @@ class CozySoundEngine {
   }
 
   playBrush() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('brush', { volume: 0.48, pitchMin: 0.92, pitchMax: 1.08 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const bufferSize = Math.floor(ctx.sampleRate * 0.07);
@@ -137,6 +144,8 @@ class CozySoundEngine {
 
   /** Rubbery, playful Nintendo-style bubble pop */
   playPop() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('pop', { volume: 0.5, pitchMin: 0.95, pitchMax: 1.08 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -154,12 +163,16 @@ class CozySoundEngine {
   }
 
   playUiClick() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('uiClick', { volume: 0.45, pitchMin: 0.96, pitchMax: 1.06 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     this.playMarimbaNote(ctx, 659.25, ctx.currentTime, 0.07, 0.09);
   }
 
   playMenuOpen() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('menuOpen', { volume: 0.48, pitchMin: 0.98, pitchMax: 1.05 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -168,6 +181,8 @@ class CozySoundEngine {
   }
 
   playMenuClose() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('menuClose', { volume: 0.46, pitchMin: 0.96, pitchMax: 1.04 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -194,6 +209,9 @@ class CozySoundEngine {
 
   /** Cozy major-9th sparkling reward chime */
   playRewardChime() {
+    if (this.muted) return;
+    kenneySamples.playBank('coins', { volume: 0.35, pitchMin: 0.98, pitchMax: 1.06 });
+    if (kenneySamples.playBank('rewardJingle', { volume: 0.45, pitchMin: 1.0, pitchMax: 1.0 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -204,6 +222,8 @@ class CozySoundEngine {
 
   /** Tactile USB plug-in ascending chime for plugging MP3 player into PC */
   playUsbPlugIn() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('usbIn', { volume: 0.52, pitchMin: 0.98, pitchMax: 1.04 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -214,6 +234,8 @@ class CozySoundEngine {
 
   /** Descending safe-eject chime */
   playUsbEject() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('usbOut', { volume: 0.5, pitchMin: 0.96, pitchMax: 1.02 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -224,6 +246,8 @@ class CozySoundEngine {
 
   /** Gentle retro data-sync blip during MP3 transfer */
   playTransferTick() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('transferTick', { volume: 0.34, pitchMin: 0.95, pitchMax: 1.15 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -233,6 +257,8 @@ class CozySoundEngine {
 
   /** Joyful 5-note completion fanfare when song finishes transferring to MP3 player */
   playTransferComplete() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('transferComplete', { volume: 0.55, pitchMin: 0.98, pitchMax: 1.03 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -243,6 +269,8 @@ class CozySoundEngine {
 
   /** Cushioned click + cozy harmonic shimmer when putting on headphones */
   playHeadphonesOn() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('headphonesOn', { volume: 0.48, pitchMin: 0.98, pitchMax: 1.04 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -251,6 +279,8 @@ class CozySoundEngine {
   }
 
   playHeadphonesOff() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('headphonesOff', { volume: 0.45, pitchMin: 0.96, pitchMax: 1.02 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -260,6 +290,8 @@ class CozySoundEngine {
 
   /** Triumphant 6-note discovery jingle when unlocking a new song by working */
   playSongUnlock() {
+    if (this.muted) return;
+    if (kenneySamples.playBank('songUnlockJingle', { volume: 0.5, pitchMin: 1.0, pitchMax: 1.0 })) return;
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -267,6 +299,15 @@ class CozySoundEngine {
     notes.forEach((freq, i) => {
       this.playMarimbaNote(ctx, freq, now + i * 0.075, 0.34, 0.12);
     });
+  }
+  playDoorOpen() {
+    if (this.muted) return;
+    kenneySamples.playBank('doorOpen', { volume: 0.52, pitchMin: 0.95, pitchMax: 1.05 });
+  }
+
+  playDoorClose() {
+    if (this.muted) return;
+    kenneySamples.playBank('doorClose', { volume: 0.52, pitchMin: 0.95, pitchMax: 1.05 });
   }
 }
 

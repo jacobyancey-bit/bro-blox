@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { computeFoleyProfile, computeLandingIntensity } from '../terrainFoley';
+import fs from 'node:fs';
+import path from 'node:path';
+import {
+  computeFoleyProfile,
+  computeLandingIntensity,
+  resolveKenneyTerrainBanks,
+} from '../terrainFoley';
+import { KENNEY_SFX_BANKS } from '../kenneySamplePlayer';
 import type { TerrainCategory } from '../../data/biomeRulesets';
 
 const ALL_TERRAINS: TerrainCategory[] = [
@@ -43,5 +50,23 @@ describe('Terrain-Reactive Footstep, Jump & Landing Foley', () => {
     expect(lightHop).toBeGreaterThanOrEqual(0.25);
     expect(mediumDrop).toBeGreaterThan(lightHop);
     expect(heavyRidgeDrop).toBe(1.0);
+  });
+
+  it('ships every Kenney CC0 .ogg clip referenced by KENNEY_SFX_BANKS on disk and maps every terrain', () => {
+    const publicDir = path.resolve(process.cwd(), 'public');
+    for (const [bankName, urls] of Object.entries(KENNEY_SFX_BANKS)) {
+      expect(urls.length, `bank ${bankName}`).toBeGreaterThan(0);
+      for (const u of urls) {
+        const filePath = path.join(publicDir, u.replace(/^\//, ''));
+        expect(fs.existsSync(filePath), `missing Kenney audio file: ${u}`).toBe(true);
+      }
+    }
+
+    for (const terrain of ALL_TERRAINS) {
+      const mapping = resolveKenneyTerrainBanks(terrain, false);
+      expect(KENNEY_SFX_BANKS[mapping.stepBank].length).toBeGreaterThan(0);
+      expect(KENNEY_SFX_BANKS[mapping.landBank].length).toBeGreaterThan(0);
+    }
+    expect(resolveKenneyTerrainBanks('meadow_grass', true).stepBank).toBe('stepWood');
   });
 });

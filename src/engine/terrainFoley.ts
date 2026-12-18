@@ -1,5 +1,34 @@
 import type { TerrainCategory } from '../data/biomeRulesets';
 import { soundFX } from './soundEffects';
+import { kenneySamples, type KenneyBankId } from './kenneySamplePlayer';
+
+/** Maps each terrain surface (or indoor hardwood) to its studio-recorded Kenney footstep & landing bank */
+export function resolveKenneyTerrainBanks(
+  terrain: TerrainCategory,
+  isIndoorsWood = false
+): { stepBank: KenneyBankId; landBank: KenneyBankId; pitchShift: number; lowpassHz?: number } {
+  if (isIndoorsWood) {
+    return { stepBank: 'stepWood', landBank: 'landWood', pitchShift: 1.0 };
+  }
+  switch (terrain) {
+    case 'paved_road':
+      return { stepBank: 'stepConcrete', landBank: 'landRoad', pitchShift: 1.0 };
+    case 'steep_rock':
+      return { stepBank: 'stepConcrete', landBank: 'landStone', pitchShift: 1.12 };
+    case 'meadow_grass':
+      return { stepBank: 'stepGrass', landBank: 'landSoft', pitchShift: 1.0 };
+    case 'dirt_trail':
+      return { stepBank: 'stepDirt', landBank: 'landSoft', pitchShift: 0.98 };
+    case 'coastal_sand':
+      return { stepBank: 'stepSand', landBank: 'landSoft', pitchShift: 0.94 };
+    case 'muddy_ground':
+      return { stepBank: 'stepGrass', landBank: 'landSoft', pitchShift: 0.78, lowpassHz: 1100 };
+    case 'snow_ice':
+      return { stepBank: 'stepSnow', landBank: 'landSoft', pitchShift: 1.02 };
+    case 'shallow_water':
+      return { stepBank: 'stepSnow', landBank: 'landSoft', pitchShift: 1.18, lowpassHz: 2400 };
+  }
+}
 
 export type StepCadence = 'crouch' | 'walk' | 'run';
 
@@ -277,24 +306,46 @@ class TerrainFoleyEngine {
   }
 
   playFootstep(terrain: TerrainCategory, cadence: StepCadence, isIndoorsWood = false) {
+    if (soundFX.muted) return;
+    const banks = resolveKenneyTerrainBanks(terrain, isIndoorsWood);
+    const intensity = cadence === 'crouch' ? 0.36 : cadence === 'run' ? 0.92 : 0.64;
+    this.footSide *= -1;
+    const sideShift = this.footSide > 0 ? 1.03 : 0.97;
+    const playedSample = kenneySamples.playBank(banks.stepBank, {
+      volume: intensity * 0.65,
+      pitchMin: banks.pitchShift * sideShift * 0.94,
+      pitchMax: banks.pitchShift * sideShift * 1.06,
+      lowpassHz: banks.lowpassHz,
+    });
+
+    // Layer wet mud squelch / water droplet splash on top, or use synth fallback if sample still decoding
+    if (playedSample && terrain !== 'muddy_ground' && terrain !== 'shallow_water') return;
+
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const profile = computeFoleyProfile(terrain, isIndoorsWood);
-    this.footSide *= -1;
-    // Slight left/right alternation + organic ±5% jitter so steps never feel mechanical
-    const pitchJitter = (this.footSide > 0 ? 1.03 : 0.97) * (0.96 + Math.random() * 0.08);
-    const intensity = cadence === 'crouch' ? 0.36 : cadence === 'run' ? 0.92 : 0.64;
-    this.triggerSurfaceImpulse(ctx, profile, intensity, pitchJitter);
+    const pitchJitter = sideShift * (0.96 + Math.random() * 0.08);
+    this.triggerSurfaceImpulse(ctx, profile, playedSample ? intensity * 0.55 : intensity, pitchJitter);
   }
 
   playJump(terrain: TerrainCategory, isIndoorsWood = false, hasBoost = false) {
+    if (soundFX.muted) return;
+    const banks = resolveKenneyTerrainBanks(terrain, isIndoorsWood);
+    const playedSample = kenneySamples.playBank(banks.stepBank, {
+      volume: 0.55,
+      pitchMin: banks.pitchShift * 1.06,
+      pitchMax: banks.pitchShift * 1.16,
+      lowpassHz: banks.lowpassHz,
+    });
+
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const profile = computeFoleyProfile(terrain, isIndoorsWood);
     const now = ctx.currentTime;
 
-    // Terrain push-off scuff
-    this.triggerSurfaceImpulse(ctx, profile, 0.72, 1.08);
+    if (!playedSample) {
+      this.triggerSurfaceImpulse(ctx, profile, 0.72, 1.08);
+    }
 
     // Playful Nintendo-style light upward hop whoosh
     const osc = ctx.createOscillator();
@@ -311,12 +362,22 @@ class TerrainFoleyEngine {
   }
 
   playLanding(terrain: TerrainCategory, impactSpeed: number, isIndoorsWood = false) {
+    if (soundFX.muted) return;
+    const banks = resolveKenneyTerrainBanks(terrain, isIndoorsWood);
+    const intensity = computeLandingIntensity(impactSpeed);
+    const playedSample = kenneySamples.playBank(banks.landBank, {
+      volume: Math.min(0.85, intensity * 0.8),
+      pitchMin: Math.max(0.7, banks.pitchShift * (1.06 - intensity * 0.2)),
+      pitchMax: banks.pitchShift * (1.14 - intensity * 0.16),
+      lowpassHz: banks.lowpassHz,
+    });
+    if (playedSample && terrain !== 'muddy_ground' && terrain !== 'shallow_water') return;
+
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const profile = computeFoleyProfile(terrain, isIndoorsWood);
-    const intensity = computeLandingIntensity(impactSpeed);
     // Double-foot settle: heavier primary hit + tiny 30ms secondary scuff
-    this.triggerSurfaceImpulse(ctx, profile, intensity * 1.15, 0.88);
+    this.triggerSurfaceImpulse(ctx, profile, playedSample ? intensity * 0.65 : intensity * 1.15, 0.88);
     window.setTimeout(() => {
       if (this.ctx) {
         this.triggerSurfaceImpulse(this.ctx, profile, intensity * 0.45, 1.04);
@@ -325,6 +386,8 @@ class TerrainFoleyEngine {
   }
 
   playGliderOpen() {
+    if (soundFX.muted) return;
+    if (kenneySamples.playBank('gliderOpen', { volume: 0.6, pitchMin: 0.72, pitchMax: 0.84 })) return;
     const ctx = this.ensureCtx();
     if (!ctx || !this.noiseBuffer) return;
     const now = ctx.currentTime;
