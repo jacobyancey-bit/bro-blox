@@ -1,4 +1,75 @@
 {
-  "overrides": {},
+  "overrides": {
+    "tree": {
+      "url": "/packs/nature-megakit/CommonTree_1.gltf",
+      "targetHeightFt": 16,
+      "rotationY": 0
+    },
+    "bench": {
+      "url": "/packs/fantasy-props/Bench.gltf",
+      "targetHeightFt": 2.8,
+      "rotationY": 0
+    },
+    "chandelier": {
+      "url": "/packs/fantasy-props/Chandelier.gltf",
+      "targetHeightFt": 2.2,
+      "rotationY": 0
+    },
+    "floatingshelf": {
+      "url": "/packs/fantasy-props/Shelf_Simple.gltf",
+      "targetHeightFt": 1.0,
+      "rotationY": 0
+    },
+    "bookstack": {
+      "url": "/packs/fantasy-props/Book_Stack_2.gltf",
+      "targetHeightFt": 1.0,
+      "rotationY": 0
+    },
+    "coffeemug": {
+      "url": "/packs/fantasy-props/Mug.gltf",
+      "targetHeightFt": 0.65,
+      "rotationY": 0
+    },
+    "candle": {
+      "url": "/packs/fantasy-props/CandleStick.gltf",
+      "targetHeightFt": 1.1,
+      "rotationY": 0
+    },
+    "vase": {
+      "url": "/packs/fantasy-props/Vase_2.gltf",
+      "targetHeightFt": 1.4,
+      "rotationY": 0
+    },
+    "wallsconce": {
+      "url": "/packs/fantasy-props/Lantern_Wall.gltf",
+      "targetHeightFt": 1.5,
+      "rotationY": 0
+    },
+    "coathook": {
+      "url": "/packs/fantasy-props/Peg_Rack.gltf",
+      "targetHeightFt": 1.1,
+      "rotationY": 0
+    },
+    "sidetable": {
+      "url": "/packs/fantasy-props/Nightstand_Shelf.gltf",
+      "targetHeightFt": 2.3,
+      "rotationY": 0
+    },
+    "ottoman": {
+      "url": "/packs/fantasy-props/Stool.gltf",
+      "targetHeightFt": 1.7,
+      "rotationY": 0
+    },
+    "patiolight": {
+      "url": "/packs/fantasy-props/CandleStick_Stand.gltf",
+      "targetHeightFt": 5.8,
+      "rotationY": 0
+    },
+    "fence": {
+      "url": "/packs/medieval-village/Prop_WoodenFence_Single.gltf",
+      "targetHeightFt": 3.4,
+      "rotationY": 0
+    }
+  },
   "customDecor": []
 }
