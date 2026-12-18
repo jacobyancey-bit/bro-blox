@@ -13,6 +13,8 @@ import type { CharacterAppearance } from '../../types/character';
 import { AvatarBackItem, AvatarHeadAccessory } from './AvatarAccessories';
 import { Mp3Headphones3D } from './Mp3Headphones3D';
 import { useMusicPlayerStore } from '../../store/useMusicPlayerStore';
+import { useAvatarTextures } from '../../engine/avatarTextures';
+import { PACK_AVATAR_FACE } from '../../engine/avatarFaceLayout';
 
 const loader = new GLTFLoader();
 const rawGltfCache = new Map<string, Promise<GLTF | null>>();
@@ -100,6 +102,7 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
   const mp3Playing = useMusicPlayerStore((s) => s.isPlaying);
   const mp3SpatialMode = useMusicPlayerStore((s) => s.spatialMode);
   const mp3Customization = useMusicPlayerStore((s) => s.mp3Customization);
+  const { eyeMap } = useAvatarTextures();
 
   const heightFt = targetHeightFt ?? (modelId === 'Pug' ? 2.4 : 5.2);
 
@@ -282,12 +285,59 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
           />,
           bones.headBone
         )}
+      {/* Live customizable Face overlay (eye color iris, rosy blush, freckles) anchored to Head bone */}
+      {showWearables &&
+        bones.headBone &&
+        appearance &&
+        createPortal(
+          <group name="pack-avatar-face-overlay" userData={{ noGlow: true }}>
+            <mesh position={PACK_AVATAR_FACE.leftEye} rotation={PACK_AVATAR_FACE.eyeIrisRotation}>
+              <circleGeometry args={[PACK_AVATAR_FACE.eyeRadius, 20]} />
+              <meshStandardMaterial
+                color={appearance.eyeColor}
+                map={eyeMap ?? undefined}
+                roughness={0.22}
+              />
+            </mesh>
+            <mesh position={PACK_AVATAR_FACE.rightEye} rotation={PACK_AVATAR_FACE.eyeIrisRotation}>
+              <circleGeometry args={[PACK_AVATAR_FACE.eyeRadius, 20]} />
+              <meshStandardMaterial
+                color={appearance.eyeColor}
+                map={eyeMap ?? undefined}
+                roughness={0.22}
+              />
+            </mesh>
+            {appearance.hasBlush && (
+              <>
+                <mesh position={PACK_AVATAR_FACE.leftBlush}>
+                  <circleGeometry args={[PACK_AVATAR_FACE.blushRadius, 16]} />
+                  <meshStandardMaterial color="#f2a7a7" transparent opacity={0.78} roughness={0.9} />
+                </mesh>
+                <mesh position={PACK_AVATAR_FACE.rightBlush}>
+                  <circleGeometry args={[PACK_AVATAR_FACE.blushRadius, 16]} />
+                  <meshStandardMaterial color="#f2a7a7" transparent opacity={0.78} roughness={0.9} />
+                </mesh>
+              </>
+            )}
+            {appearance.hasFreckles &&
+              PACK_AVATAR_FACE.freckleXs.map((fx, i) => (
+                <mesh
+                  key={`pk-fr-${i}`}
+                  position={[fx, PACK_AVATAR_FACE.frecklesY - (i % 2) * 0.03, PACK_AVATAR_FACE.frecklesZ]}
+                >
+                  <circleGeometry args={[0.02, 10]} />
+                  <meshStandardMaterial color="#9c6b4e" roughness={0.9} />
+                </mesh>
+              ))}
+          </group>,
+          bones.headBone
+        )}
       {showWearables &&
         bones.headBone &&
         appearance?.accessory &&
         appearance.accessory !== 'none' &&
         createPortal(
-          <group position={[0, 0.54, 0.02]} scale={0.82}>
+          <group position={[0, 0.54, 0.04]} scale={0.82}>
             <AvatarHeadAccessory accessory={appearance.accessory} />
           </group>,
           bones.headBone

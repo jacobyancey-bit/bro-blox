@@ -32,3 +32,23 @@ export const COZY_AVATAR_FACE = {
   /** Ponytail Z (-Z, behind back hair) */
   ponytailZ: -0.68,
 } as const;
+
+/**
+ * Head-bone-local face overlay coordinates for Quaternius AnimatedPackAvatar models
+ * (Head bind-pose at y=2.022, z=0.052; Face white ovals at y=2.47..2.758, z=0.385..0.502).
+ * All features sit strictly on +Z proud of the Face front surface (z=0.450).
+ */
+export const PACK_AVATAR_HEAD_FRONT_Z = 0.45;
+
+export const PACK_AVATAR_FACE = {
+  leftEye: [-0.2, 0.592, 0.456] as [number, number, number],
+  rightEye: [0.2, 0.592, 0.456] as [number, number, number],
+  eyeRadius: 0.105,
+  eyeIrisRotation: [0, 0, 0] as [number, number, number],
+  leftBlush: [-0.28, 0.455, 0.452] as [number, number, number],
+  rightBlush: [0.28, 0.455, 0.452] as [number, number, number],
+  blushRadius: 0.088,
+  frecklesY: 0.495,
+  frecklesZ: 0.454,
+  freckleXs: [-0.24, -0.17, 0.17, 0.24] as const,
+} as const;
