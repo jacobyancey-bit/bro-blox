@@ -84,7 +84,7 @@ export interface WallSegment {
   /** Exterior siding color (hex) */
   exteriorColor: string;
   /** Siding style */
-  sidingStyle: 'clapboard' | 'stucco' | 'cedar' | 'shingle';
+  sidingStyle: 'clapboard' | 'stucco' | 'cedar' | 'shingle' | 'brick';
   openings: Opening[];
   layers: WallLayers;
 }

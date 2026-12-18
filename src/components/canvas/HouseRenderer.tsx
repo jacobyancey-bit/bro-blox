@@ -22,7 +22,10 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
   const showShingles = xrayLevel >= 2 && roof.hasShingles;
   const shingleTex = useMemo(() => textureLib.getShingleTexture(), []);
   const shingleBump = useMemo(() => textureLib.getShingleBump(), []);
+  const pbrShingles = getPbrSlot('shingles');
   const lumberTex = useMemo(() => textureLib.getLumberTexture(), []);
+  const pbrLumber = getPbrSlot('lumber');
+  const activeRafterTex = pbrLumber?.map ?? lumberTex;
   const halfW = roof.widthFt / 2;
   const peakH = roof.pitchRise;
   // Glass gable-end infill shape for A-Frames (kept above the flat-roof early return: rules of hooks)
@@ -139,7 +142,7 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
               }}
             >
               <boxGeometry args={[slopeLen + 0.8, 0.55, 0.15]} />
-              <meshStandardMaterial map={lumberTex} color="#e6c496" roughness={0.82} />
+              <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#e6c496" roughness={0.82} />
             </mesh>
             {/* Right Rafter */}
             <mesh
@@ -155,13 +158,13 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
               }}
             >
               <boxGeometry args={[slopeLen + 0.8, 0.55, 0.15]} />
-              <meshStandardMaterial map={lumberTex} color="#e6c496" roughness={0.82} />
+              <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#e6c496" roughness={0.82} />
             </mesh>
             {/* Ceiling Joist / Tie Beam — A-Frames use a raised collar tie so the great room stays open */}
             {isAFrame ? (
               <mesh position={[0, collarY, 0]} castShadow>
                 <boxGeometry args={[collarSpan, 0.42, 0.2]} />
-                <meshStandardMaterial map={lumberTex} color="#c4945a" roughness={0.82} />
+                <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#c4945a" roughness={0.82} />
               </mesh>
             ) : (
               <mesh position={[0, 0.18, 0]}>
@@ -202,7 +205,7 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
               return (
                 <mesh key={i} position={[x, h / 2, 0]} castShadow>
                   <boxGeometry args={[0.28, h, 0.28]} />
-                  <meshStandardMaterial map={lumberTex} color="#a8784a" roughness={0.82} />
+                  <meshStandardMaterial map={activeRafterTex} normalMap={pbrLumber?.normalMap} color="#a8784a" roughness={0.82} />
                 </mesh>
               );
             })}
@@ -262,8 +265,10 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
           >
             <boxGeometry args={[slopeLen + 1.1, 0.22, roof.depthFt + 0.8]} />
             <meshStandardMaterial
-              map={shingleTex}
-              bumpMap={shingleBump}
+              map={pbrShingles?.map ?? shingleTex}
+              normalMap={pbrShingles?.normalMap}
+              roughnessMap={pbrShingles?.roughnessMap}
+              bumpMap={pbrShingles?.normalMap ? undefined : shingleBump}
               bumpScale={0.07}
               color={roof.color}
               roughness={0.85}
@@ -284,8 +289,10 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
           >
             <boxGeometry args={[slopeLen + 1.1, 0.22, roof.depthFt + 0.8]} />
             <meshStandardMaterial
-              map={shingleTex}
-              bumpMap={shingleBump}
+              map={pbrShingles?.map ?? shingleTex}
+              normalMap={pbrShingles?.normalMap}
+              roughnessMap={pbrShingles?.roughnessMap}
+              bumpMap={pbrShingles?.normalMap ? undefined : shingleBump}
               bumpScale={0.07}
               color={roof.color}
               roughness={0.85}
@@ -326,6 +333,8 @@ const PorchColumnMesh: React.FC<{ col: PorchColumn }> = ({ col }) => {
   const activeTool = useGameStore((s) => s.activeTool);
   const setHoveredPart = useGameStore((s) => s.setHoveredPart);
   const togglePorchColumn = useGameStore((s) => s.togglePorchColumn);
+  const pbrStone = getPbrSlot('stoneFoundation');
+  const pbrWoodTrim = getPbrSlot('woodTrim');
 
   if (col.removed) {
     return (
@@ -384,18 +393,33 @@ const PorchColumnMesh: React.FC<{ col: PorchColumn }> = ({ col }) => {
           {/* Stone / brick lower pedestal */}
           <mesh position={[0, 1.6, 0]} castShadow receiveShadow>
             <boxGeometry args={[1.15, 3.2, 1.15]} />
-            <meshStandardMaterial color="#b9a89a" roughness={0.9} />
+            <meshStandardMaterial
+              map={pbrStone?.map}
+              normalMap={pbrStone?.normalMap}
+              color="#c9bfb4"
+              roughness={0.9}
+            />
           </mesh>
           {/* Tapered crisp white upper column */}
           <mesh position={[0, 3.2 + (col.heightFt - 3.2) / 2, 0]} castShadow receiveShadow>
             <cylinderGeometry args={[0.32, 0.44, col.heightFt - 3.2, 4]} />
-            <meshStandardMaterial color="#faf6f0" roughness={0.5} />
+            <meshStandardMaterial
+              map={pbrWoodTrim?.map}
+              normalMap={pbrWoodTrim?.normalMap}
+              color="#faf6f0"
+              roughness={0.5}
+            />
           </mesh>
         </>
       ) : (
         <mesh position={[0, col.heightFt / 2, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.55, col.heightFt, 0.55]} />
-          <meshStandardMaterial color={col.style === 'modern' ? '#4a5568' : '#b8844c'} roughness={0.7} />
+          <meshStandardMaterial
+            map={pbrWoodTrim?.map}
+            normalMap={pbrWoodTrim?.normalMap}
+            color={col.style === 'modern' ? '#4a5568' : '#b8844c'}
+            roughness={0.7}
+          />
         </mesh>
       )}
     </group>
@@ -549,6 +573,7 @@ export const HouseRenderer: React.FC = () => {
 
   const pbrLawn = getPbrSlot('lawn');
   const pbrConcrete = getPbrSlot('concrete');
+  const pbrStoneFoundation = getPbrSlot('stoneFoundation');
   const pbrHardwood = getPbrSlot('hardwood');
   const treeOverride = getModelOverride('tree');
   const season = useClockStore((s) => s.season);
@@ -642,8 +667,8 @@ export const HouseRenderer: React.FC = () => {
       >
         <boxGeometry args={[foundation.widthFt + 0.8, 0.52, foundation.depthFt + 0.8]} />
         <meshStandardMaterial
-          map={pbrConcrete?.map ?? concreteTex}
-          normalMap={pbrConcrete?.normalMap}
+          map={pbrStoneFoundation?.map ?? pbrConcrete?.map ?? concreteTex}
+          normalMap={pbrStoneFoundation?.normalMap ?? pbrConcrete?.normalMap}
           roughnessMap={pbrConcrete?.roughnessMap}
           roughness={0.92}
         />

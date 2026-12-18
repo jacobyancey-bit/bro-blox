@@ -8,6 +8,7 @@ import {
   InstancedFencePosts,
 } from './CozyDesignKit';
 import { useGameStore } from '../../store/useGameStore';
+import { getPbrSlot } from '../../engine/assetLoader';
 
 let cachedStopTexture: THREE.CanvasTexture | null = null;
 
@@ -171,6 +172,7 @@ export const CrosswalkStripes: React.FC<{
 export const LotWalkwaysAndFence: React.FC = () => {
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const isNight = timeOfDay === 'night' || timeOfDay === 'sunset';
+  const pbrCobble = getPbrSlot('cobblestone');
 
   const allPostPositions = useMemo<[number, number, number][]>(() => {
     const pts: [number, number, number][] = [];
@@ -186,10 +188,16 @@ export const LotWalkwaysAndFence: React.FC = () => {
 
   return (
     <group userData={{ noGlow: true }}>
-      {/* Centered 5'-Wide Front Concrete & Paver Walkway (porch z=10 to front sidewalk z=32) */}
+      {/* Centered 5'-Wide Front Cobblestone & Paver Walkway (porch z=10 to front sidewalk z=32) */}
       <mesh position={[0, -0.41, 21]} receiveShadow>
         <boxGeometry args={[5.2, 0.13, 21]} />
-        <meshStandardMaterial color={COZY_PALETTE.limestone} roughness={0.88} />
+        <meshStandardMaterial
+          map={pbrCobble?.map}
+          normalMap={pbrCobble?.normalMap}
+          roughnessMap={pbrCobble?.roughnessMap}
+          color={COZY_PALETTE.limestone}
+          roughness={0.88}
+        />
       </mesh>
       {/* Subtle stone expansion joints along the front walkway */}
       {[13, 16.5, 20, 23.5, 27].map((z) => (

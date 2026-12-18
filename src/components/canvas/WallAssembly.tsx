@@ -391,9 +391,17 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
   const clapboardTex = useMemo(() => textureLib.getClapboardTexture(), []);
   const clapboardBump = useMemo(() => textureLib.getClapboardBump(), []);
   const pbrClapboard = getPbrSlot('clapboard');
+  const pbrBrick = getPbrSlot('brick');
+  const pbrPlaster = getPbrSlot('plaster');
   const pbrOsb = getPbrSlot('osb');
   const pbrLumber = getPbrSlot('lumber');
   const activeLumberTex = pbrLumber?.map ?? lumberTex;
+  const activeSidingPbr =
+    wall.sidingStyle === 'brick'
+      ? pbrBrick
+      : wall.sidingStyle === 'stucco'
+      ? pbrPlaster
+      : pbrClapboard;
 
   const dx = wall.end[0] - wall.start[0];
   const dz = wall.end[1] - wall.start[1];
@@ -1099,10 +1107,11 @@ export const WallAssembly: React.FC<WallAssemblyProps> = ({ wall }) => {
               >
                 <boxGeometry args={[w + 0.04, h, 0.07]} />
                 <meshStandardMaterial
-                  map={wall.sidingStyle === 'stucco' ? undefined : pbrClapboard?.map ?? clapboardTex}
-                  normalMap={wall.sidingStyle === 'stucco' ? undefined : pbrClapboard?.normalMap}
+                  map={activeSidingPbr?.map ?? (wall.sidingStyle === 'stucco' ? undefined : clapboardTex)}
+                  normalMap={activeSidingPbr?.normalMap}
+                  roughnessMap={activeSidingPbr?.roughnessMap}
                   bumpMap={
-                    wall.sidingStyle === 'stucco' || pbrClapboard?.normalMap
+                    wall.sidingStyle === 'stucco' || activeSidingPbr?.normalMap
                       ? undefined
                       : clapboardBump
                   }
