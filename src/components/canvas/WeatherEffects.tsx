@@ -1,8 +1,9 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { WEATHER_CONFIGS } from '../../data/weather';
 import { useWeatherStore } from '../../store/useWeatherStore';
+import { useClockStore } from '../../store/useClockStore';
 import { useGameStore } from '../../store/useGameStore';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { weatherAudio } from '../../engine/weatherAudio';
@@ -15,18 +16,63 @@ const RAIN_HEIGHT = 42;
 /**
  * Stage 3a 3D Weather Renderer:
  * - Ticks the weather cycle, wind gusts, lightning, and per-wall moisture/damage
- * - Renders GPU-instanced falling rain streaks slanted by wind
+ * - Renders GPU-instanced falling rain streaks (or drifting snowflakes in Winter) using sprite textures
  * - Renders an overcast cloud dome, storm lightning flashes, fog dimming, and indoor-muffled audio
  */
 export const WeatherEffects: React.FC = () => {
   const { camera, scene } = useThree();
   const weather = useWeatherStore((s) => s.weather);
   const lightningFlash = useWeatherStore((s) => s.lightningFlash);
+  const season = useClockStore((s) => s.season);
+  const isSnow = season === 'winter';
 
   const rainRef = useRef<THREE.InstancedMesh>(null);
   const cloudRef = useRef<THREE.Mesh>(null);
   const dummy = useMemo(() => new THREE.Object3D(), []);
   const tmpColor = useMemo(() => new THREE.Color(), []);
+  const [rainTex, setRainTex] = useState<THREE.Texture | null>(null);
+  const [snowTex, setSnowTex] = useState<THREE.Texture | null>(null);
+
+  // Load rain-streak & snowflake sprite textures once (falls back gracefully to untextured quads)
+  useEffect(() => {
+    let active = true;
+    const loader = new THREE.TextureLoader();
+    let loadedRain: THREE.Texture | null = null;
+    let loadedSnow: THREE.Texture | null = null;
+    loader.load(
+      '/textures/atmosphere/rain_streak.png',
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        loadedRain = tex;
+        setRainTex(tex);
+      },
+      undefined,
+      () => {}
+    );
+    loader.load(
+      '/textures/atmosphere/snowflake.png',
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.colorSpace = THREE.SRGBColorSpace;
+        loadedSnow = tex;
+        setSnowTex(tex);
+      },
+      undefined,
+      () => {}
+    );
+    return () => {
+      active = false;
+      loadedRain?.dispose();
+      loadedSnow?.dispose();
+    };
+  }, []);
 
   // Pre-allocated raindrop offsets relative to camera XZ (zero per-frame allocations!)
   const drops = useMemo(() => {
@@ -80,20 +126,25 @@ export const WeatherEffects: React.FC = () => {
       cloudRef.current.rotation.y += dt * (0.015 + curWind * 0.04);
     }
 
-    // 6. Update GPU-instanced rain streaks
+    // 6. Update GPU-instanced rain streaks or winter snowflakes
     const inst = rainRef.current;
     if (inst) {
       const visibleCount = Math.floor(RAIN_COUNT * cfg.rainIntensity);
       inst.count = visibleCount;
       if (visibleCount > 0) {
-        const windTilt = curWind * 0.24;
+        const curSeason = useClockStore.getState().season;
+        const snowing = curSeason === 'winter';
+        const windTilt = snowing ? curWind * 0.08 : curWind * 0.24;
         const cx = camera.position.x;
         const cz = camera.position.z;
+        const t = performance.now() * 0.001;
 
         for (let i = 0; i < visibleCount; i++) {
           const idx = i * 4;
-          let rx = drops[idx + 0] - curWind * 14 * dt;
-          let ry = drops[idx + 1] - drops[idx + 3] * dt;
+          const speedScale = snowing ? 0.18 : 1.0;
+          const sway = snowing ? Math.sin(t * 1.8 + i * 0.7) * 1.4 * dt : 0;
+          let rx = drops[idx + 0] - curWind * (snowing ? 4.5 : 14) * dt + sway;
+          let ry = drops[idx + 1] - drops[idx + 3] * speedScale * dt;
           const rz = drops[idx + 2];
 
           if (ry < 0) {
@@ -106,8 +157,14 @@ export const WeatherEffects: React.FC = () => {
           drops[idx + 1] = ry;
 
           dummy.position.set(cx + rx, ry, cz + rz);
-          dummy.rotation.set(0, 0, windTilt);
-          dummy.scale.set(1, 1 + curWind * 0.4, 1);
+          // Billboard horizontally toward the camera so sprite quads are always legible
+          const yaw = Math.atan2(-rx, -rz);
+          dummy.rotation.set(0, yaw, windTilt);
+          if (snowing) {
+            dummy.scale.set(0.46, 0.46, 1);
+          } else {
+            dummy.scale.set(0.16, 1.55 * (1 + curWind * 0.35), 1);
+          }
           dummy.updateMatrix();
           inst.setMatrixAt(i, dummy.matrix);
         }
@@ -117,6 +174,7 @@ export const WeatherEffects: React.FC = () => {
   });
 
   const cfg = WEATHER_CONFIGS[weather];
+  const activeSprite = isSnow ? snowTex : rainTex;
 
   return (
     <group userData={{ noGlow: true }}>
@@ -134,18 +192,23 @@ export const WeatherEffects: React.FC = () => {
         </mesh>
       )}
 
-      {/* GPU-Instanced Falling Rain Streaks */}
+      {/* GPU-Instanced Falling Rain Streaks / Winter Snowflakes (sprite-textured with code fallback) */}
       <instancedMesh
         ref={rainRef}
         args={[undefined, undefined, RAIN_COUNT]}
         frustumCulled={false}
         visible={cfg.rainIntensity > 0}
+        raycast={() => null}
       >
-        <boxGeometry args={[0.045, 1.35, 0.045]} />
+        {activeSprite ? <planeGeometry args={[1, 1]} /> : <boxGeometry args={[0.25, 1, 0.25]} />}
         <meshBasicMaterial
-          color={weather === 'storm' ? '#c7d9eb' : '#d8eaf8'}
+          key={isSnow ? 'snow-sprite' : 'rain-sprite'}
+          map={activeSprite ?? undefined}
+          color={isSnow ? '#ffffff' : weather === 'storm' ? '#c7d9eb' : '#d8eaf8'}
           transparent
-          opacity={weather === 'storm' ? 0.58 : 0.42}
+          opacity={isSnow ? 0.85 : weather === 'storm' ? 0.72 : 0.56}
+          alphaTest={0.04}
+          side={THREE.DoubleSide}
           depthWrite={false}
         />
       </instancedMesh>
