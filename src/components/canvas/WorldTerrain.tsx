@@ -283,7 +283,42 @@ export const WorldTerrain: React.FC = () => {
   const applyStampAt = useTerrainEditStore((s) => s.applyStampAt);
 
   const [hoverPt, setHoverPt] = useState<[number, number, number] | null>(null);
+  const [coveWaterNormal, setCoveWaterNormal] = useState<THREE.Texture | null>(null);
+  const coveNormalScale = useMemo(() => new THREE.Vector2(0.4, 0.4), []);
   const sculptingActive = mode === 'architect' && brushMode !== 'off';
+
+  useEffect(() => {
+    let active = true;
+    let loadedTex: THREE.Texture | null = null;
+    new THREE.TextureLoader().load(
+      '/textures/atmosphere/creek_water_normal.png',
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(12, 12);
+        loadedTex = tex;
+        setCoveWaterNormal(tex);
+      },
+      undefined,
+      () => {}
+    );
+    return () => {
+      active = false;
+      loadedTex?.dispose();
+    };
+  }, []);
+
+  useFrame((_, delta) => {
+    if (coveWaterNormal) {
+      const dt = Math.min(delta, 0.05);
+      coveWaterNormal.offset.x = (coveWaterNormal.offset.x + dt * 0.06) % 1;
+      coveWaterNormal.offset.y = (coveWaterNormal.offset.y + dt * 0.03) % 1;
+    }
+  });
 
   const seasonCfg = SEASON_CONFIGS[season];
   const atm = computeAtmosphereForHour(currentHour, 1);
@@ -391,8 +426,10 @@ export const WorldTerrain: React.FC = () => {
           color={season === 'winter' ? '#6b9ab8' : '#3d8fa8'}
           emissive="#1e4e63"
           emissiveIntensity={0.18}
-          roughness={0.18}
-          metalness={0.15}
+          normalMap={coveWaterNormal ?? undefined}
+          normalScale={coveNormalScale}
+          roughness={0.16}
+          metalness={0.18}
           transparent
           opacity={0.88}
         />

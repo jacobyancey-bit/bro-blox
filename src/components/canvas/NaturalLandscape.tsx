@@ -70,10 +70,12 @@ export const NaturalLandscape: React.FC = () => {
   const gltfRockRef = useRef<THREE.InstancedMesh>(null);
   const [treeParts, setTreeParts] = useState<ExtractedMeshPart[] | null>(null);
   const [rockPart, setRockPart] = useState<ExtractedMeshPart | null>(null);
+  const [waterNormalMap, setWaterNormalMap] = useState<THREE.Texture | null>(null);
 
-  // Load real KayKit Forest tree & river rock GLTF geometry/materials once for GPU-instanced rendering
+  // Load real KayKit Forest tree & river rock GLTF geometry/materials + creek water normal map
   useEffect(() => {
     let active = true;
+    let loadedNormal: THREE.Texture | null = null;
     loadNormalizedGlb('/packs/kaykit-forest/Tree_1_A_Color1.gltf', 12.5).then((model) => {
       if (!active || !model) return;
       const extracted = extractMeshParts(model);
@@ -84,16 +86,39 @@ export const NaturalLandscape: React.FC = () => {
       const extracted = extractMeshParts(model);
       if (extracted.length > 0) setRockPart(extracted[0]);
     });
+    const texLoader = new THREE.TextureLoader();
+    texLoader.load(
+      '/textures/atmosphere/creek_water_normal.png',
+      (tex) => {
+        if (!active) {
+          tex.dispose();
+          return;
+        }
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(9, 2.2);
+        loadedNormal = tex;
+        setWaterNormalMap(tex);
+      },
+      undefined,
+      () => {}
+    );
     return () => {
       active = false;
+      loadedNormal?.dispose();
     };
   }, []);
 
-  // Subtle living shimmer on Maple Creek water
-  useFrame((state) => {
+  // Subtle living shimmer + scrolling ripple normal map on Maple Creek water
+  useFrame((state, delta) => {
     if (waterMatRef.current) {
       const t = state.clock.elapsedTime;
       waterMatRef.current.emissiveIntensity = 0.14 + Math.sin(t * 1.6) * 0.05;
+    }
+    if (waterNormalMap) {
+      const dt = Math.min(delta, 0.05);
+      waterNormalMap.offset.x = (waterNormalMap.offset.x + dt * 0.14) % 1;
+      waterNormalMap.offset.y = (waterNormalMap.offset.y + dt * 0.04) % 1;
     }
   });
 
@@ -262,11 +287,14 @@ export const NaturalLandscape: React.FC = () => {
   const creekRibbon = useMemo(() => {
     const steps = 54;
     const positions: number[] = [];
+    const uvs: number[] = [];
     const indices: number[] = [];
     for (let i = 0; i <= steps; i++) {
-      const x = CREEK_RIBBON_MIN_X + (i / steps) * (CREEK_RIBBON_MAX_X - CREEK_RIBBON_MIN_X);
+      const u = i / steps;
+      const x = CREEK_RIBBON_MIN_X + u * (CREEK_RIBBON_MAX_X - CREEK_RIBBON_MIN_X);
       const cz = getCreekCenterZ(x);
       positions.push(x, 0, cz - CREEK_RIBBON_HALF_WIDTH, x, 0, cz + CREEK_RIBBON_HALF_WIDTH);
+      uvs.push(u, 0, u, 1);
       if (i < steps) {
         const a = i * 2;
         indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -274,10 +302,13 @@ export const NaturalLandscape: React.FC = () => {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
     geo.setIndex(indices);
     geo.computeVertexNormals();
     return geo;
   }, []);
+
+  const waterNormalScale = useMemo(() => new THREE.Vector2(0.45, 0.45), []);
 
   useEffect(() => () => creekRibbon.dispose(), [creekRibbon]);
 
@@ -292,8 +323,10 @@ export const NaturalLandscape: React.FC = () => {
           color={seasonCfg.waterColor}
           emissive={seasonCfg.waterColor}
           emissiveIntensity={0.14}
-          roughness={0.18}
-          metalness={0.22}
+          normalMap={waterNormalMap ?? undefined}
+          normalScale={waterNormalScale}
+          roughness={0.16}
+          metalness={0.24}
           transparent
           opacity={0.88}
           side={THREE.DoubleSide}
