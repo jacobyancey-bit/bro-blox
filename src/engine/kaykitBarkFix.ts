@@ -30,9 +30,9 @@ function getWarmBrownKayKitTexture(orig: THREE.Texture): THREE.Texture {
   const y0 = Math.floor(h * 0.25);
   const cellH = Math.ceil(h * 0.25);
   const grad = ctx.createLinearGradient(0, y0, 0, y0 + cellH);
-  grad.addColorStop(0, '#7c563a');
-  grad.addColorStop(0.55, '#6b4a32');
-  grad.addColorStop(1, '#48301e');
+  grad.addColorStop(0, '#8f5b34');
+  grad.addColorStop(0.55, '#734625');
+  grad.addColorStop(1, '#4c2c15');
   ctx.fillStyle = grad;
   ctx.fillRect(0, y0, cellW, cellH);
 
