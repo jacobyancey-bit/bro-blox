@@ -167,10 +167,11 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       } else if (studioPose === 'cheer') {
         lLeg = 0.05;
         rLeg = -0.05;
-        lArm = -2.48 + Math.sin(t * 6) * 0.12;
-        rArm = -2.48 - Math.sin(t * 6) * 0.12;
-        lArmZ = 0.22;
-        rArmZ = -0.22;
+        // Raise both arms fully overhead in a joyful wide "Y" cheer (hands high above hair, clear of face)
+        lArm = -3.06 + Math.sin(t * 6) * 0.08;
+        rArm = -3.06 - Math.sin(t * 6) * 0.08;
+        lArmZ = 0.38;
+        rArmZ = -0.38;
         torsoY = Math.abs(Math.sin(t * 5)) * 0.09;
       } else if (studioPose === 'runway') {
         lLeg = -0.16;
