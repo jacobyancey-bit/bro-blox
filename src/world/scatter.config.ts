@@ -55,25 +55,25 @@ export const SCATTER_CATEGORIES: ScatterCategoryConfig[] = [
   {
     id: 'commonTree',
     modelBySeason: {
-      spring: '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
-      summer: '/packs/kaykit-forest/Tree_3_B_Color1.gltf',
-      autumn: '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
+      spring: '/packs/kaykit-forest/Tree_1_A_Color1.gltf',
+      summer: '/packs/kaykit-forest/Tree_1_B_Color1.gltf',
+      autumn: '/packs/kaykit-forest/Tree_2_C_Color1.gltf',
       winter: '/packs/kaykit-forest/Tree_Bare_1_A_Color1.gltf',
     },
     variantsBySeason: {
       spring: [
-        '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
-        '/packs/kaykit-forest/Tree_3_B_Color1.gltf',
-        '/packs/kaykit-forest/Tree_2_B_Color1.gltf',
+        '/packs/kaykit-forest/Tree_1_A_Color1.gltf',
+        '/packs/kaykit-forest/Tree_1_B_Color1.gltf',
+        '/packs/kaykit-forest/Tree_2_C_Color1.gltf',
       ],
       summer: [
-        '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
-        '/packs/kaykit-forest/Tree_3_B_Color1.gltf',
+        '/packs/kaykit-forest/Tree_1_A_Color1.gltf',
+        '/packs/kaykit-forest/Tree_1_B_Color1.gltf',
         '/packs/kaykit-forest/Tree_2_B_Color1.gltf',
       ],
       autumn: [
-        '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
-        '/packs/kaykit-forest/Tree_3_B_Color1.gltf',
+        '/packs/kaykit-forest/Tree_1_B_Color1.gltf',
+        '/packs/kaykit-forest/Tree_2_C_Color1.gltf',
         '/packs/kaykit-forest/Tree_Bare_1_A_Color1.gltf',
       ],
       winter: [
@@ -91,30 +91,30 @@ export const SCATTER_CATEGORIES: ScatterCategoryConfig[] = [
   {
     id: 'pineTree',
     modelBySeason: {
-      spring: '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
-      summer: '/packs/kaykit-forest/Tree_4_B_Color1.gltf',
+      spring: '/packs/flo-bit-nature/glb/pine_tree_3.glb',
+      summer: '/packs/flo-bit-nature/glb/pine_tree_1.glb',
       autumn: '/packs/flo-bit-nature/glb/pine_tree_3.glb',
       winter: '/packs/flo-bit-nature/glb/pine_tree_1_snow.glb',
     },
     variantsBySeason: {
       spring: [
-        '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
-        '/packs/kaykit-forest/Tree_4_B_Color1.gltf',
         '/packs/flo-bit-nature/glb/pine_tree_3.glb',
+        '/packs/flo-bit-nature/glb/pine_tree_1.glb',
+        '/packs/kaykit-forest/Tree_2_A_Color1.gltf',
       ],
       summer: [
-        '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
-        '/packs/kaykit-forest/Tree_4_B_Color1.gltf',
+        '/packs/flo-bit-nature/glb/pine_tree_3.glb',
         '/packs/flo-bit-nature/glb/pine_tree_1.glb',
+        '/packs/kaykit-forest/Tree_2_B_Color1.gltf',
       ],
       autumn: [
-        '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
-        '/packs/kaykit-forest/Tree_4_B_Color1.gltf',
         '/packs/flo-bit-nature/glb/pine_tree_3.glb',
+        '/packs/kaykit-forest/Tree_2_A_Color1.gltf',
+        '/packs/kaykit-forest/Tree_2_C_Color1.gltf',
       ],
       winter: [
         '/packs/flo-bit-nature/glb/pine_tree_1_snow.glb',
-        '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
+        '/packs/kaykit-forest/Tree_2_A_Color1.gltf',
         '/packs/kaykit-forest/Tree_Bare_1_A_Color1.gltf',
       ],
     },

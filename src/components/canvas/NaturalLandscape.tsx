@@ -72,7 +72,7 @@ export const NaturalLandscape: React.FC = () => {
   const [rockVariants, setRockVariants] = useState<ExtractedMeshPart[] | null>(null);
   const [waterNormalMap, setWaterNormalMap] = useState<THREE.Texture | null>(null);
 
-  // Load 4 season-aware low-poly tree variants (~404-1,300 tris each instead of 4,000-6,200 tris)
+  // Load 4 season-aware low-poly tree variants (normal brown trunks, 530-1,004 tris each)
   useEffect(() => {
     let active = true;
     const TREE_URLS =
@@ -80,12 +80,12 @@ export const NaturalLandscape: React.FC = () => {
         ? [
             '/packs/flo-bit-nature/glb/pine_tree_1_snow.glb',
             '/packs/kaykit-forest/Tree_Bare_1_A_Color1.gltf',
-            '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
+            '/packs/kaykit-forest/Tree_2_A_Color1.gltf',
           ]
         : [
-            '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
-            '/packs/kaykit-forest/Tree_3_B_Color1.gltf',
-            '/packs/flo-bit-nature/glb/pine_tree_1.glb',
+            '/packs/kaykit-forest/Tree_1_A_Color1.gltf',
+            '/packs/kaykit-forest/Tree_1_B_Color1.gltf',
+            '/packs/kaykit-forest/Tree_2_C_Color1.gltf',
             '/packs/flo-bit-nature/glb/pine_tree_3.glb',
           ];
     Promise.all(TREE_URLS.map((u) => loadNormalizedGlb(u, 13.0))).then((models) => {
