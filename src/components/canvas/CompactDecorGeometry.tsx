@@ -26,7 +26,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
       return (
         <group>
           {/* Wall cover plate */}
-          <mesh position={[0, 0.32, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.32, 0]}>
             <boxGeometry args={[0.38, 0.56, 0.05]} />
             <meshStandardMaterial color="#faf6f0" roughness={0.45} {...matProps} />
           </mesh>
@@ -46,7 +46,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'outlet':
       return (
         <group>
-          <mesh position={[0, 0.3, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.3, 0]}>
             <boxGeometry args={[0.36, 0.54, 0.04]} />
             <meshStandardMaterial color="#faf6f0" roughness={0.45} {...matProps} />
           </mesh>
@@ -76,7 +76,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'thermostat':
       return (
         <group>
-          <mesh position={[0, 0.32, 0.02]} castShadow={!ghost}>
+          <mesh position={[0, 0.32, 0.02]}>
             <cylinderGeometry args={[0.28, 0.28, 0.12, 20]} />
             <meshStandardMaterial color="#d8d4ce" metalness={0.45} roughness={0.35} {...matProps} />
           </mesh>
@@ -96,7 +96,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'wallclock':
       return (
         <group>
-          <mesh position={[0, 0.65, 0.03]} rotation={[Math.PI / 2, 0, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.65, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.62, 0.62, 0.12, 24]} />
             <meshStandardMaterial color="#c99b49" metalness={0.55} roughness={0.35} {...matProps} />
           </mesh>
@@ -119,7 +119,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'framedart':
       return (
         <group>
-          <mesh position={[0, 0.8, 0.02]} castShadow={!ghost}>
+          <mesh position={[0, 0.8, 0.02]}>
             <boxGeometry args={[1.95, 1.5, 0.09]} />
             <meshStandardMaterial color="#8a5a3c" roughness={0.65} {...matProps} />
           </mesh>
@@ -143,7 +143,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
       return (
         <group>
           {/* Solid oak floating shelf */}
-          <mesh position={[0, 0.25, 0.32]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 0.25, 0.32]} receiveShadow={!ghost}>
             <boxGeometry args={[2.55, 0.14, 0.72]} />
             <meshStandardMaterial color={color} roughness={0.72} {...matProps} />
           </mesh>
@@ -166,7 +166,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'wallsconce':
       return (
         <group>
-          <mesh position={[0, 0.45, 0.04]} rotation={[Math.PI / 2, 0, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.45, 0.04]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.2, 0.2, 0.08, 16]} />
             <meshStandardMaterial color="#c99b49" metalness={0.65} roughness={0.3} {...matProps} />
           </mesh>
@@ -174,7 +174,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             <boxGeometry args={[0.07, 0.07, 0.32]} />
             <meshStandardMaterial color="#c99b49" metalness={0.65} roughness={0.3} {...matProps} />
           </mesh>
-          <mesh position={[0, 0.72, 0.34]} castShadow={!ghost}>
+          <mesh position={[0, 0.72, 0.34]}>
             <cylinderGeometry args={[0.18, 0.28, 0.44, 16]} />
             <meshStandardMaterial
               color="#fff5dd"
@@ -191,7 +191,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'coathooks':
       return (
         <group>
-          <mesh position={[0, 0.26, 0.04]} castShadow={!ghost}>
+          <mesh position={[0, 0.26, 0.04]}>
             <boxGeometry args={[1.75, 0.3, 0.08]} />
             <meshStandardMaterial color={color} roughness={0.75} {...matProps} />
           </mesh>
@@ -218,7 +218,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             <meshStandardMaterial color="#c99b49" metalness={0.65} roughness={0.3} {...matProps} />
           </mesh>
           {/* Folded cozy towel */}
-          <mesh position={[0, 0.05, 0.22]} castShadow={!ghost}>
+          <mesh position={[0, 0.05, 0.22]}>
             <boxGeometry args={[1.05, 0.62, 0.1]} />
             <meshStandardMaterial color={color} roughness={0.92} {...matProps} />
           </mesh>
@@ -228,7 +228,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'chalkboard':
       return (
         <group>
-          <mesh position={[0, 0.8, 0.02]} castShadow={!ghost}>
+          <mesh position={[0, 0.8, 0.02]}>
             <boxGeometry args={[2.15, 1.52, 0.08]} />
             <meshStandardMaterial color="#a67c52" roughness={0.75} {...matProps} />
           </mesh>
@@ -249,7 +249,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'desklamp':
       return (
         <group>
-          <mesh position={[0, 0.05, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.05, 0]}>
             <cylinderGeometry args={[0.24, 0.28, 0.1, 16]} />
             <meshStandardMaterial color="#c99b49" metalness={0.6} roughness={0.35} {...matProps} />
           </mesh>
@@ -257,7 +257,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             <cylinderGeometry args={[0.03, 0.035, 0.92, 8]} />
             <meshStandardMaterial color="#c99b49" metalness={0.6} roughness={0.35} {...matProps} />
           </mesh>
-          <mesh position={[0, 1.0, 0.1]} rotation={[0.35, 0, 0]} castShadow={!ghost}>
+          <mesh position={[0, 1.0, 0.1]} rotation={[0.35, 0, 0]}>
             <coneGeometry args={[0.26, 0.34, 14]} />
             <meshStandardMaterial
               color={color}
@@ -273,11 +273,11 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'succulent':
       return (
         <group>
-          <mesh position={[0, 0.2, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.2, 0]}>
             <cylinderGeometry args={[0.24, 0.18, 0.4, 12]} />
             <meshStandardMaterial color="#c8714e" roughness={0.82} {...matProps} />
           </mesh>
-          <mesh position={[0, 0.48, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.48, 0]}>
             <dodecahedronGeometry args={[0.24, 0]} />
             <meshStandardMaterial color="#6b9e78" roughness={0.75} {...matProps} />
           </mesh>
@@ -287,15 +287,15 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'coffeemaker':
       return (
         <group>
-          <mesh position={[0, 0.08, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.08, 0]}>
             <boxGeometry args={[0.82, 0.16, 0.72]} />
             <meshStandardMaterial color="#4a5568" roughness={0.45} {...matProps} />
           </mesh>
-          <mesh position={[0, 0.56, -0.14]} castShadow={!ghost}>
+          <mesh position={[0, 0.56, -0.14]}>
             <boxGeometry args={[0.78, 0.92, 0.42]} />
             <meshStandardMaterial color={color} roughness={0.42} {...matProps} />
           </mesh>
-          <mesh position={[0, 0.94, 0.12]} castShadow={!ghost}>
+          <mesh position={[0, 0.94, 0.12]}>
             <boxGeometry args={[0.74, 0.22, 0.38]} />
             <meshStandardMaterial color={color} roughness={0.42} {...matProps} />
           </mesh>
@@ -310,7 +310,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'toaster':
       return (
         <group>
-          <mesh position={[0, 0.32, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.32, 0]}>
             <boxGeometry args={[0.78, 0.56, 0.52]} />
             <meshStandardMaterial color={color} roughness={0.35} metalness={0.25} {...matProps} />
           </mesh>
@@ -332,7 +332,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             [0.24, 0.14, '#5c7c66'],
             [0.4, -0.1, '#486581'],
           ].map(([by, rot, col], i) => (
-            <mesh key={i} position={[0, by as number, 0]} rotation={[0, rot as number, 0]} castShadow={!ghost}>
+            <mesh key={i} position={[0, by as number, 0]} rotation={[0, rot as number, 0]}>
               <boxGeometry args={[0.76, 0.15, 0.56]} />
               <meshStandardMaterial color={col as string} roughness={0.78} {...matProps} />
             </mesh>
@@ -343,7 +343,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'candle':
       return (
         <group>
-          <mesh position={[0, 0.2, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.2, 0]}>
             <cylinderGeometry args={[0.16, 0.16, 0.4, 14]} />
             <meshStandardMaterial color={color} roughness={0.45} {...matProps} />
           </mesh>
@@ -362,7 +362,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'flowervase':
       return (
         <group>
-          <mesh position={[0, 0.34, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.34, 0]}>
             <cylinderGeometry args={[0.16, 0.22, 0.68, 14]} />
             <meshStandardMaterial color="#f5efe6" roughness={0.4} {...matProps} />
           </mesh>
@@ -371,7 +371,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             [0.1, 0.9, -0.04, '#f2d388'],
             [0, 0.95, 0.08, color],
           ].map(([fx, fy, fz, col], i) => (
-            <mesh key={i} position={[fx as number, fy as number, fz as number]} castShadow={!ghost}>
+            <mesh key={i} position={[fx as number, fy as number, fz as number]}>
               <sphereGeometry args={[0.13, 10, 10]} />
               <meshStandardMaterial color={col as string} roughness={0.75} {...matProps} />
             </mesh>
@@ -382,7 +382,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'alarmclock':
       return (
         <group>
-          <mesh position={[0, 0.24, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.24, 0]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.22, 0.22, 0.16, 16]} />
             <meshStandardMaterial color={color} roughness={0.4} metalness={0.3} {...matProps} />
           </mesh>
@@ -405,7 +405,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'pouf':
       return (
         <group>
-          <mesh position={[0, 0.56, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 0.56, 0]} receiveShadow={!ghost}>
             <cylinderGeometry args={[0.72, 0.68, 1.12, 18]} />
             <meshStandardMaterial color={color} roughness={0.94} {...matProps} />
           </mesh>
@@ -415,7 +415,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'sidetable':
       return (
         <group>
-          <mesh position={[0, 1.84, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 1.84, 0]} receiveShadow={!ghost}>
             <boxGeometry args={[1.45, 0.12, 1.45]} />
             <meshStandardMaterial color={color} roughness={0.7} {...matProps} />
           </mesh>
@@ -425,7 +425,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             [-0.58, 0.58],
             [0.58, 0.58],
           ].map(([lx, lz], i) => (
-            <mesh key={i} position={[lx, 0.9, lz]} castShadow={!ghost}>
+            <mesh key={i} position={[lx, 0.9, lz]}>
               <boxGeometry args={[0.12, 1.8, 0.12]} />
               <meshStandardMaterial color="#7c553a" roughness={0.75} {...matProps} />
             </mesh>
@@ -437,7 +437,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
       return (
         <group>
           {/* Bench top */}
-          <mesh position={[0, 1.52, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 1.52, 0]} receiveShadow={!ghost}>
             <boxGeometry args={[2.35, 0.14, 1.15]} />
             <meshStandardMaterial color={color} roughness={0.72} {...matProps} />
           </mesh>
@@ -447,7 +447,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
             <meshStandardMaterial color="#b08968" roughness={0.78} {...matProps} />
           </mesh>
           {[-1.08, 1.08].map((sx) => (
-            <mesh key={sx} position={[sx, 0.75, 0]} castShadow={!ghost}>
+            <mesh key={sx} position={[sx, 0.75, 0]}>
               <boxGeometry args={[0.12, 1.5, 1.08]} />
               <meshStandardMaterial color="#7c553a" roughness={0.78} {...matProps} />
             </mesh>
@@ -458,7 +458,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'laundrybasket':
       return (
         <group>
-          <mesh position={[0, 0.92, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 0.92, 0]} receiveShadow={!ghost}>
             <cylinderGeometry args={[0.66, 0.52, 1.84, 14]} />
             <meshStandardMaterial color={color} roughness={0.9} {...matProps} />
           </mesh>
@@ -472,7 +472,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'petbed':
       return (
         <group>
-          <mesh position={[0, 0.24, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 0.24, 0]} receiveShadow={!ghost}>
             <cylinderGeometry args={[0.85, 0.9, 0.48, 18]} />
             <meshStandardMaterial color={color} roughness={0.92} {...matProps} />
           </mesh>
@@ -486,11 +486,11 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'coatstand':
       return (
         <group>
-          <mesh position={[0, 0.08, 0]} castShadow={!ghost}>
+          <mesh position={[0, 0.08, 0]}>
             <cylinderGeometry args={[0.58, 0.62, 0.16, 14]} />
             <meshStandardMaterial color="#6b4c38" roughness={0.75} {...matProps} />
           </mesh>
-          <mesh position={[0, 2.7, 0]} castShadow={!ghost}>
+          <mesh position={[0, 2.7, 0]}>
             <cylinderGeometry args={[0.09, 0.12, 5.2, 10]} />
             <meshStandardMaterial color={color} roughness={0.75} {...matProps} />
           </mesh>
@@ -510,7 +510,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'minifridge':
       return (
         <group>
-          <mesh position={[0, 1.25, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 1.25, 0]} receiveShadow={!ghost}>
             <boxGeometry args={[1.55, 2.5, 1.55]} />
             <meshStandardMaterial color={color} roughness={0.35} metalness={0.18} {...matProps} />
           </mesh>
@@ -525,16 +525,16 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
     case 'stepstool':
       return (
         <group>
-          <mesh position={[0, 1.04, 0]} castShadow={!ghost} receiveShadow={!ghost}>
+          <mesh position={[0, 1.04, 0]} receiveShadow={!ghost}>
             <boxGeometry args={[1.15, 0.12, 0.82]} />
             <meshStandardMaterial color={color} roughness={0.75} {...matProps} />
           </mesh>
-          <mesh position={[0, 0.52, 0.28]} castShadow={!ghost}>
+          <mesh position={[0, 0.52, 0.28]}>
             <boxGeometry args={[1.05, 0.1, 0.42]} />
             <meshStandardMaterial color={color} roughness={0.75} {...matProps} />
           </mesh>
           {[-0.48, 0.48].map((sx) => (
-            <mesh key={sx} position={[sx, 0.52, 0]} castShadow={!ghost}>
+            <mesh key={sx} position={[sx, 0.52, 0]}>
               <boxGeometry args={[0.1, 1.04, 0.8]} />
               <meshStandardMaterial color="#7c553a" roughness={0.78} {...matProps} />
             </mesh>

@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
@@ -20,12 +20,44 @@ import {
   StopSign,
 } from './TownInfrastructure';
 
+/** Distance-culled Html label so off-screen/distant town signs don't thrash DOM layout while orbiting */
+const NearHtml: React.FC<{
+  position: [number, number, number];
+  center?: boolean;
+  distanceFactor?: number;
+  maxDist?: number;
+  children: React.ReactNode;
+}> = ({ position, center = true, distanceFactor = 45, maxDist = 115, children }) => {
+  const anchorRef = useRef<THREE.Group>(null);
+  const worldPos = useRef(new THREE.Vector3());
+  const lastCheck = useRef(0);
+  const [visible, setVisible] = useState(true);
+
+  useFrame(({ camera, clock }) => {
+    if (clock.elapsedTime - lastCheck.current < 0.35 || !anchorRef.current) return;
+    lastCheck.current = clock.elapsedTime;
+    anchorRef.current.getWorldPosition(worldPos.current);
+    const next = camera.position.distanceTo(worldPos.current) <= maxDist;
+    if (next !== visible) setVisible(next);
+  });
+
+  return (
+    <group ref={anchorRef} position={position}>
+      {visible && (
+        <Html center={center} distanceFactor={distanceFactor} style={{ pointerEvents: 'none' }}>
+          {children}
+        </Html>
+      )}
+    </group>
+  );
+};
+
 const StreetLamp: React.FC<{ position: [number, number, number]; isNight: boolean }> = ({
   position,
   isNight,
 }) => (
   <group position={position} userData={{ noGlow: true }}>
-    <mesh position={[0, 5.5, 0]} castShadow>
+    <mesh position={[0, 5.5, 0]}>
       <cylinderGeometry args={[0.16, 0.22, 11, 8]} />
       <meshStandardMaterial color="#3b4252" roughness={0.6} />
     </mesh>
@@ -86,14 +118,14 @@ const JobWaypointBeacon: React.FC = () => {
           depthWrite={false}
         />
       </mesh>
-      <Html position={[0, 8, 0]} center distanceFactor={36}>
+      <NearHtml position={[0, 8, 0]} center distanceFactor={36}>
         <div
           className="px-3 py-1 rounded-full text-white font-extrabold text-xs shadow-lg whitespace-nowrap border-2 border-white/80"
           style={{ backgroundColor: def.accentColor }}
         >
           ★ {label}
         </div>
-      </Html>
+      </NearHtml>
     </group>
   );
 };
@@ -132,32 +164,32 @@ const TownPlannerDebugOverlay: React.FC = () => {
             <edgesGeometry args={[new THREE.BoxGeometry(p.w, 0.2, p.d)]} />
             <lineBasicMaterial color={p.color} />
           </lineSegments>
-          <Html position={[0, 1.5, -p.d / 2 + 2]} center distanceFactor={45}>
+          <NearHtml position={[0, 1.5, -p.d / 2 + 2]} center distanceFactor={45}>
             <div
               className="text-white text-[10px] font-extrabold px-2 py-0.5 rounded-lg shadow whitespace-nowrap"
               style={{ backgroundColor: p.color }}
             >
               {p.label}
             </div>
-          </Html>
+          </NearHtml>
         </group>
       ))}
 
-      <Html position={[0, 1.2, 46]} center distanceFactor={42}>
+      <NearHtml position={[0, 1.2, 46]} center distanceFactor={42}>
         <div className="bg-sky-700/95 text-white text-[11px] font-extrabold px-2.5 py-1 rounded-lg shadow whitespace-nowrap border border-sky-300">
           ↔ Maple St: 24&apos;-0&quot; (Two 12&apos; Lanes)
         </div>
-      </Html>
-      <Html position={[0, 1.2, 32]} center distanceFactor={42}>
+      </NearHtml>
+      <NearHtml position={[0, 1.2, 32]} center distanceFactor={42}>
         <div className="bg-slate-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
           Front Sidewalk: 5&apos;-0&quot;
         </div>
-      </Html>
-      <Html position={[24, 1.2, 21]} center distanceFactor={42}>
+      </NearHtml>
+      <NearHtml position={[24, 1.2, 21]} center distanceFactor={42}>
         <div className="bg-amber-700/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md whitespace-nowrap">
           Driveway: 14&apos; × 22&apos;
         </div>
-      </Html>
+      </NearHtml>
     </group>
   );
 };
@@ -371,11 +403,11 @@ export const NeighborhoodWorld: React.FC = () => {
                 <FurnitureGeometry type="cupcake" color="#e894a6" />
               </group>
             </group>
-            <Html position={[-2, 16.2, -2]} center distanceFactor={45}>
+            <NearHtml position={[-2, 16.2, -2]} center distanceFactor={45}>
               <div className="bg-[#c95b74] text-white font-display font-bold text-xs px-3 py-1 rounded-xl shadow-md whitespace-nowrap">
                 ☕ Maple Street Bakery Cafe
               </div>
-            </Html>
+            </NearHtml>
             <group position={[4.5, 0.2, 4.2]} rotation={[0, -0.4, 0]}>
               <AnimatedPackAvatar modelId="Chef_Female" forcedClip="Idle" />
             </group>
@@ -464,11 +496,11 @@ export const NeighborhoodWorld: React.FC = () => {
               <boxGeometry args={[5.5, 2.0, 3.6]} />
               <meshStandardMaterial color="#e5e0d5" roughness={0.9} />
             </mesh>
-            <Html position={[4, 7.6, -5]} center distanceFactor={45}>
+            <NearHtml position={[4, 7.6, -5]} center distanceFactor={45}>
               <div className="bg-[#9a4a2b] text-white font-display font-bold text-xs px-3 py-1 rounded-xl shadow-md whitespace-nowrap">
                 🪵 Oak &amp; Beam Lumberyard
               </div>
-            </Html>
+            </NearHtml>
           </group>
 
           {/* Cozy Solid-Mesh Maple Creek Clinic + Ambulance (replaces broken n-gon Hospital.obj) */}
@@ -512,11 +544,11 @@ export const NeighborhoodWorld: React.FC = () => {
                 <boxGeometry args={[0.95, 3.0, 0.16]} />
                 <meshStandardMaterial color="#d9534f" roughness={0.5} />
               </mesh>
-              <Html position={[0, 17.5, 0]} center distanceFactor={45}>
+              <NearHtml position={[0, 17.5, 0]} center distanceFactor={45}>
                 <div className="bg-[#5c7c66] text-white font-display font-bold text-xs px-3 py-1 rounded-xl shadow-md whitespace-nowrap">
                   🏥 Maple Creek Clinic
                 </div>
-              </Html>
+              </NearHtml>
             </group>
           </RigidBody>
           <group position={[53, -0.45, 12]} rotation={[0, -Math.PI / 2, 0]}>
@@ -591,11 +623,11 @@ export const NeighborhoodWorld: React.FC = () => {
                 </mesh>
               </group>
             ))}
-            <Html position={[2, 10.5, -2]} center distanceFactor={45}>
+            <NearHtml position={[2, 10.5, -2]} center distanceFactor={45}>
               <div className="bg-[#4b7355] text-white font-display font-bold text-xs px-3 py-1 rounded-xl shadow-md whitespace-nowrap">
                 🌸 Bloom &amp; Timber Garden Shop
               </div>
-            </Html>
+            </NearHtml>
           </group>
         </group>
       )}
@@ -637,11 +669,11 @@ export const NeighborhoodWorld: React.FC = () => {
           <group position={[-2, 0, -5]} rotation={[0, 0.9, 0]}>
             <FurnitureGeometry type="pig" color="#f2a7b8" />
           </group>
-          <Html position={[6, 17, 12]} center distanceFactor={50}>
+          <NearHtml position={[6, 17, 12]} center distanceFactor={50}>
             <div className="bg-[#a84232] text-white font-display font-bold text-xs px-3 py-1 rounded-xl shadow-md whitespace-nowrap">
               🌾 Sunny Meadow Farmstead
             </div>
-          </Html>
+          </NearHtml>
         </group>
       )}
 
