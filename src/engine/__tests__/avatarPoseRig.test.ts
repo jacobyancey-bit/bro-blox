@@ -4,11 +4,12 @@ import {
   AVATAR_RIG,
   HAIR_TOP_Y,
   HEAD_HALF_WIDTH,
+  HEAD_HEIGHT,
   computeAvatarJoints,
+  computeLegJoints,
   gamePoseTargets,
   insideHead,
   insideTorso,
-  sleeveLayout,
   studioPoseTargets,
   toTorsoLocal,
   type AvatarJointTargets,
@@ -59,31 +60,23 @@ describe('CozyAvatar v2 pose rig geometry', () => {
       const { left, right } = localJoints(j);
       expect(left.shoulder.distanceTo(new THREE.Vector3(...AVATAR_RIG.shoulderL))).toBeLessThan(1e-6);
       expect(right.shoulder.distanceTo(new THREE.Vector3(...AVATAR_RIG.shoulderR))).toBeLessThan(1e-6);
-      expect(left.hand.distanceTo(left.shoulder)).toBeCloseTo(AVATAR_RIG.armLength * j.lReach, 6);
-      expect(right.hand.distanceTo(right.shoulder)).toBeCloseTo(AVATAR_RIG.armLength * j.rReach, 6);
-    }
-  });
-
-  it('stretches the sleeve from the shoulder to the hand for any reach', () => {
-    for (const reach of [1, 1.4, 1.8]) {
-      const s = sleeveLayout(reach);
-      const top = s.centerY + 0.51 * s.scaleY;
-      const bottom = s.centerY - 0.51 * s.scaleY;
-      expect(top).toBeCloseTo(0.09, 6);
-      // the hand (radius 0.16 at -reach) overlaps the sleeve end, so the wrist never gaps
-      expect(bottom).toBeLessThan(-reach + 0.16);
-      expect(-1.0 + s.handOffsetY).toBeCloseTo(-reach, 6);
+      // normal-length arms in every pose (no toon stretch)
+      expect(left.hand.distanceTo(left.shoulder)).toBeCloseTo(AVATAR_RIG.armLength, 6);
+      expect(right.hand.distanceTo(right.shoulder)).toBeCloseTo(AVATAR_RIG.armLength, 6);
     }
   });
 });
 
 describe('Cheer pose', () => {
-  it('raises both hands above the hair and outside the head width, on their own side', () => {
+  it('raises both hands at least half a head above the shoulders, outside the head width, on their own side', () => {
     for (const t of TIMES) {
       const { left, right } = localJoints(studioPoseTargets('cheer', t));
       const msg = `t=${t.toFixed(2)} L${fmt(left.hand)} R${fmt(right.hand)}`;
-      expect(left.hand.y, `left hand above hair ${msg}`).toBeGreaterThan(HAIR_TOP_Y);
-      expect(right.hand.y, `right hand above hair ${msg}`).toBeGreaterThan(HAIR_TOP_Y);
+      expect(left.hand.y, `left hand height ${msg}`).toBeGreaterThan(left.shoulder.y + HEAD_HEIGHT / 2);
+      expect(right.hand.y, `right hand height ${msg}`).toBeGreaterThan(right.shoulder.y + HEAD_HEIGHT / 2);
+      // a "V" at about head height: not above the hair
+      expect(left.hand.y).toBeLessThan(HAIR_TOP_Y);
+      expect(right.hand.y).toBeLessThan(HAIR_TOP_Y);
       // outward: left hand on -X, right on +X, clear of the head silhouette including the hand radius
       expect(left.hand.x, `left hand outside head ${msg}`).toBeLessThan(-(HEAD_HALF_WIDTH + AVATAR_RIG.handRadius));
       expect(right.hand.x, `right hand outside head ${msg}`).toBeGreaterThan(HEAD_HALF_WIDTH + AVATAR_RIG.handRadius);
@@ -113,6 +106,33 @@ describe('Cheer pose', () => {
     const old = { ...studioPoseTargets('cheer', 0), lArmZ: 0.38, rArmZ: -0.38 };
     const { left } = localJoints(old);
     expect(Math.abs(left.hand.x)).toBeLessThan(Math.abs(left.shoulder.x));
+  });
+});
+
+describe('Sit pose (chair)', () => {
+  it('keeps thighs horizontal and bends the knees ~90 degrees so the shins hang down', () => {
+    for (const j of [gamePoseTargets('sit', 0, true, null), gamePoseTargets('eat', 0.4, true, null)]) {
+      const legs = computeLegJoints(j);
+      for (const leg of [legs.left, legs.right]) {
+        const thigh = leg.knee.clone().sub(leg.hip);
+        const shin = leg.ankle.clone().sub(leg.knee);
+        expect(thigh.z, 'thigh points forward').toBeGreaterThan(0.55);
+        expect(Math.abs(thigh.y), 'thigh roughly horizontal').toBeLessThan(0.1);
+        expect(shin.y, 'shin hangs down').toBeLessThan(-0.7);
+        expect(Math.abs(shin.z), 'shin roughly vertical').toBeLessThan(0.1);
+        const kneeAngle = thigh.angleTo(shin);
+        expect(kneeAngle).toBeGreaterThan(Math.PI / 2 - 0.2);
+        expect(kneeAngle).toBeLessThan(Math.PI / 2 + 0.2);
+      }
+    }
+  });
+
+  it('keeps straight legs for floor poses and standing', () => {
+    for (const pose of ['floorsit', 'read', 'stand'] as const) {
+      const j = gamePoseTargets(pose, 0, pose !== 'stand', null);
+      expect(j.lKnee).toBe(0);
+      expect(j.rKnee).toBe(0);
+    }
   });
 });
 

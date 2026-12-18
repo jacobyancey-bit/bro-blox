@@ -20,6 +20,8 @@ export interface GalleryTile {
   studioPose?: StudioPoseId;
   gamePose?: { pose: Pose; seated?: boolean; carryKind?: string | null };
   held?: HeldOverride;
+  /** Scene prop drawn with the avatar (chair under the Sit pose) */
+  prop?: 'chair';
   /** Frozen animation time (keeps oscillating poses deterministic) */
   t: number;
 }
@@ -45,6 +47,7 @@ const POSES: {
   studioPose?: StudioPoseId;
   gamePose?: GalleryTile['gamePose'];
   held?: HeldOverride;
+  prop?: GalleryTile['prop'];
   t: number;
 }[] = [
   { id: 'idle', label: 'Idle', studioPose: 'idle', held: 'none', t: 0 },
@@ -52,7 +55,7 @@ const POSES: {
   { id: 'cheer', label: 'Cheer', studioPose: 'cheer', held: 'none', t: 0.3 },
   { id: 'runway', label: 'Runway', studioPose: 'runway', held: 'none', t: 0 },
   { id: 'twirl', label: 'Twirl', studioPose: 'twirl', held: 'none', t: 0.3 },
-  { id: 'sit', label: 'Sit', gamePose: { pose: 'sit', seated: true }, held: 'none', t: 0 },
+  { id: 'sit', label: 'Sit', gamePose: { pose: 'sit', seated: true }, held: 'none', prop: 'chair', t: 0 },
   { id: 'carry', label: 'Carry', gamePose: { pose: 'carry', carryKind: null }, held: 'none', t: 0 },
   // t = 0 is the hammer's raised wind-up (max(0, sin) = 0)
   { id: 'hammer', label: 'Hammer', gamePose: { pose: 'hammer' }, held: 'hammer', t: 0 },
@@ -69,6 +72,7 @@ export const GALLERY_TILES: GalleryTile[] = [
       studioPose: p.studioPose,
       gamePose: p.gamePose,
       held: p.held,
+      prop: p.prop,
       t: p.t,
     }))
   ),

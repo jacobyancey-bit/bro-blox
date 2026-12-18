@@ -13,7 +13,8 @@ import { COZY_AVATAR_HEAD, COZY_HAIR_CROWN } from './avatarFaceLayout';
  * - Arm Euler order is three.js default 'XYZ', so Z (spread) is applied to the hanging
  *   arm first, then X (raise). With X near -PI (arm overhead), a negative Z on the left
  *   arm and a positive Z on the right arm push the hands OUTWARD.
- * - `reach` stretches the sleeve and moves the hand to `-reach` (1 = normal length).
+ * - Each leg pivots at its hip; the lower leg is a child group pivoting at the knee.
+ *   Positive knee X folds the shin backward (chair sit: thigh -PI/2, knee +PI/2).
  */
 
 export interface AvatarJointTargets {
@@ -27,16 +28,23 @@ export interface AvatarJointTargets {
   torsoY: number;
   /** Torso group forward lean (rotation.x) */
   lean: number;
-  lReach: number;
-  rReach: number;
+  /** Knee bend (rotation.x of the lower leg relative to the thigh; 0 = straight) */
+  lKnee: number;
+  rKnee: number;
 }
 
 export const AVATAR_RIG = {
   shoulderL: [-0.56, 2.76, 0] as const,
   shoulderR: [0.56, 2.76, 0] as const,
   shoulderRadius: 0.19,
-  /** Distance shoulder -> hand centre at reach 1 */
+  /** Distance shoulder -> hand centre */
   armLength: 1.0,
+  hipL: [-0.27, 1.55, 0] as const,
+  hipR: [0.27, 1.55, 0] as const,
+  /** Hip -> knee pivot */
+  thighLength: 0.62,
+  /** Knee -> ankle (shoe centre) */
+  shinLength: 0.74,
   /** No real elbow joint: the elbow is the middle of the straight arm */
   elbowFraction: 0.5,
   handRadius: 0.16,
@@ -65,6 +73,8 @@ export const AVATAR_RIG = {
 export const HAIR_TOP_Y = AVATAR_RIG.hair.center[1] + AVATAR_RIG.hair.radii[1];
 /** Half-width of head + hair silhouette */
 export const HEAD_HALF_WIDTH = Math.max(AVATAR_RIG.head.radii[0], AVATAR_RIG.hair.radii[0]);
+/** Full height of the head sphere */
+export const HEAD_HEIGHT = AVATAR_RIG.head.radii[1] * 2;
 
 const BASE: AvatarJointTargets = {
   lLeg: 0,
@@ -75,9 +85,12 @@ const BASE: AvatarJointTargets = {
   rArmZ: 0,
   torsoY: 0,
   lean: 0,
-  lReach: 1,
-  rReach: 1,
+  lKnee: 0,
+  rKnee: 0,
 };
+
+/** Chair sit: thighs forward (horizontal), knees bent ~90 degrees so the shins hang down */
+const CHAIR_SIT_LEGS = { lLeg: -1.5, rLeg: -1.5, lKnee: 1.5, rKnee: 1.5 };
 
 /** Character Studio poses (Idle, Wave, Cheer, Runway, Twirl) at time t. */
 export function studioPoseTargets(pose: StudioPoseId, t: number): AvatarJointTargets {
@@ -93,18 +106,16 @@ export function studioPoseTargets(pose: StudioPoseId, t: number): AvatarJointTar
         torsoY: Math.sin(t * 3) * 0.02,
       };
     case 'cheer':
-      // Joyful wide "Y": both arms overhead and spread outward, toon-stretched so the
-      // hands clear the top of the hair (a rigid 1.0 arm tops out near head centre).
+      // Joyful wide "V": normal-length arms raised and spread outward, hands at about
+      // head height beside (never behind or through) the head.
       return {
         ...BASE,
         lLeg: 0.05,
         rLeg: -0.05,
-        lArm: -3.04 + Math.sin(t * 6) * 0.05,
-        rArm: -3.04 - Math.sin(t * 6) * 0.05,
-        lArmZ: -0.3,
-        rArmZ: 0.3,
-        lReach: 1.85,
-        rReach: 1.85,
+        lArm: -3.0 + Math.sin(t * 6) * 0.06,
+        rArm: -3.0 - Math.sin(t * 6) * 0.06,
+        lArmZ: -0.48,
+        rArmZ: 0.48,
         torsoY: Math.abs(Math.sin(t * 5)) * 0.09,
       };
     case 'runway':
@@ -143,10 +154,10 @@ export function gamePoseTargets(
   carryKind: string | null | undefined
 ): AvatarJointTargets {
   const base = BASE;
-  const sitLegs = { lLeg: -1.5, rLeg: -1.5 };
   switch (pose) {
     case 'sit':
-      return { ...base, ...sitLegs, lArm: -0.35, rArm: -0.35 };
+      return { ...base, ...CHAIR_SIT_LEGS, lArm: -0.35, rArm: -0.35 };
+    // Floor poses (fireplace, TV fallback, reading spot) keep straight legs out in front
     case 'floorsit':
       return { ...base, lLeg: -1.55, rLeg: -1.55, lArm: -0.45, rArm: -0.45 };
     case 'read':
@@ -154,7 +165,7 @@ export function gamePoseTargets(
     case 'eat':
       return {
         ...base,
-        ...(seated ? sitLegs : {}),
+        ...(seated ? CHAIR_SIT_LEGS : {}),
         lArm: -0.45,
         rArm: -2.05 + 0.35 * Math.sin(t * 6),
       };
@@ -196,15 +207,6 @@ export function gamePoseTargets(
   }
 }
 
-/** Sleeve mesh layout for a given reach (sleeve top stays at the shoulder, bottom follows the hand). */
-export function sleeveLayout(reach: number): { centerY: number; scaleY: number; handOffsetY: number } {
-  // Unstretched sleeve capsule: centre -0.42, total height 0.68 + 2*0.17 = 1.02 -> spans +0.09..-0.93
-  const top = 0.09;
-  const baseHeight = 1.02;
-  const height = baseHeight + (reach - 1) * AVATAR_RIG.armLength;
-  return { centerY: top - height / 2, scaleY: height / baseHeight, handOffsetY: -(reach - 1) * AVATAR_RIG.armLength };
-}
-
 export interface ArmJointsWorld {
   shoulder: THREE.Vector3;
   elbow: THREE.Vector3;
@@ -222,7 +224,6 @@ function armJoints(
   shoulderLocal: readonly [number, number, number],
   rotX: number,
   rotZ: number,
-  reach: number,
   torso: THREE.Matrix4
 ): ArmJointsWorld {
   const armMatrix = new THREE.Matrix4().compose(
@@ -231,7 +232,7 @@ function armJoints(
     new THREE.Vector3(1, 1, 1)
   );
   const world = torso.clone().multiply(armMatrix);
-  const len = AVATAR_RIG.armLength * reach;
+  const len = AVATAR_RIG.armLength;
   return {
     shoulder: new THREE.Vector3(0, 0, 0).applyMatrix4(world),
     elbow: new THREE.Vector3(0, -len * AVATAR_RIG.elbowFraction, 0).applyMatrix4(world),
@@ -247,9 +248,46 @@ export function computeAvatarJoints(j: AvatarJointTargets): AvatarJointsWorld {
     new THREE.Vector3(1, 1, 1)
   );
   return {
-    left: armJoints(AVATAR_RIG.shoulderL, j.lArm, j.lArmZ, j.lReach, torsoMatrix),
-    right: armJoints(AVATAR_RIG.shoulderR, j.rArm, j.rArmZ, j.rReach, torsoMatrix),
+    left: armJoints(AVATAR_RIG.shoulderL, j.lArm, j.lArmZ, torsoMatrix),
+    right: armJoints(AVATAR_RIG.shoulderR, j.rArm, j.rArmZ, torsoMatrix),
     torsoMatrix,
+  };
+}
+
+export interface LegJointsWorld {
+  hip: THREE.Vector3;
+  knee: THREE.Vector3;
+  ankle: THREE.Vector3;
+}
+
+function legJoints(hipLocal: readonly [number, number, number], hipX: number, knee: number, torso: THREE.Matrix4): LegJointsWorld {
+  const thigh = torso.clone().multiply(
+    new THREE.Matrix4().compose(
+      new THREE.Vector3(...hipLocal),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(hipX, 0, 0)),
+      new THREE.Vector3(1, 1, 1)
+    )
+  );
+  const shin = thigh.clone().multiply(
+    new THREE.Matrix4().compose(
+      new THREE.Vector3(0, -AVATAR_RIG.thighLength, 0),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(knee, 0, 0)),
+      new THREE.Vector3(1, 1, 1)
+    )
+  );
+  return {
+    hip: new THREE.Vector3().applyMatrix4(thigh),
+    knee: new THREE.Vector3().applyMatrix4(shin),
+    ankle: new THREE.Vector3(0, -AVATAR_RIG.shinLength, 0).applyMatrix4(shin),
+  };
+}
+
+/** World positions of hips, knees and ankles (legs hang from the torso group, like the mesh). */
+export function computeLegJoints(j: AvatarJointTargets): { left: LegJointsWorld; right: LegJointsWorld } {
+  const { torsoMatrix } = computeAvatarJoints(j);
+  return {
+    left: legJoints(AVATAR_RIG.hipL, j.lLeg, j.lKnee, torsoMatrix),
+    right: legJoints(AVATAR_RIG.hipR, j.rLeg, j.rKnee, torsoMatrix),
   };
 }
 

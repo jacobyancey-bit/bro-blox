@@ -13,7 +13,14 @@ import {
 } from '../../engine/avatarFaceLayout';
 import { getCompositedFaceTexture } from '../../engine/faceCompositor';
 import { getFashionPatternTexture } from '../../engine/fashionPatternTextures';
-import { gamePoseTargets, sleeveLayout, studioPoseTargets } from '../../engine/avatarPoseRig';
+import { gamePoseTargets, studioPoseTargets } from '../../engine/avatarPoseRig';
+import {
+  SHAWL_DEPTH,
+  SHAWL_FRONT_OPENING,
+  VEST_SHAPE,
+  shawlProfile,
+  vestProfile,
+} from '../../engine/fashionLayerShapes';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
 export type HeldOverride = BuilderTool | 'trowel' | 'book' | 'snack' | 'none';
@@ -63,11 +70,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const rightArmRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
-  const leftSleeveRef = useRef<THREE.Mesh>(null);
-  const rightSleeveRef = useRef<THREE.Mesh>(null);
-  const leftHandRef = useRef<THREE.Group>(null);
-  const rightHandRef = useRef<THREE.Group>(null);
-  const reachRef = useRef({ l: 1, r: 1 });
+  const leftShinRef = useRef<THREE.Group>(null);
+  const rightShinRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -104,9 +108,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     let lean = 0;
     let lArmZ = 0;
     let rArmZ = 0;
-
-    let lReach = 1;
-    let rReach = 1;
+    let lKnee = 0;
+    let rKnee = 0;
 
     if (!animStateRef && studioPose !== 'idle') {
       // Dress-to-Impress studio poses: joint targets live in avatarPoseRig (numerically tested)
@@ -119,8 +122,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       rArmZ = p.rArmZ;
       torsoY = p.torsoY;
       lean = p.lean;
-      lReach = p.lReach;
-      rReach = p.rReach;
+      lKnee = p.lKnee;
+      rKnee = p.rKnee;
     } else if (pose === 'stand' || (pose === 'carry' && moving)) {
       // Walking / idle (carrying keeps the arms in the carry pose but legs still walk)
       const legSwing = moving ? Math.sin(phase) * 0.55 : 0;
@@ -148,24 +151,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       lean = p.lean;
       lArmZ = p.lArmZ;
       rArmZ = p.rArmZ;
+      lKnee = p.lKnee;
+      rKnee = p.rKnee;
     }
-
-    // Toon arm reach (Cheer stretches the sleeves so the hands clear the hair)
-    reachRef.current.l += (lReach - reachRef.current.l) * k(12);
-    reachRef.current.r += (rReach - reachRef.current.r) * k(12);
-    const applyReach = (sleeve: THREE.Mesh | null, hand: THREE.Group | null, reach: number) => {
-      const lay = sleeveLayout(reach);
-      if (sleeve) {
-        sleeve.position.y = lay.centerY;
-        sleeve.scale.y = lay.scaleY;
-      }
-      if (hand) hand.position.y = lay.handOffsetY;
-    };
-    applyReach(leftSleeveRef.current, leftHandRef.current, reachRef.current.l);
-    applyReach(rightSleeveRef.current, rightHandRef.current, reachRef.current.r);
 
     if (leftLegRef.current) leftLegRef.current.rotation.x += (lLeg - leftLegRef.current.rotation.x) * k(14);
     if (rightLegRef.current) rightLegRef.current.rotation.x += (rLeg - rightLegRef.current.rotation.x) * k(14);
+    if (leftShinRef.current) leftShinRef.current.rotation.x += (lKnee - leftShinRef.current.rotation.x) * k(14);
+    if (rightShinRef.current) rightShinRef.current.rotation.x += (rKnee - rightShinRef.current.rotation.x) * k(14);
     if (leftArmRef.current) {
       leftArmRef.current.rotation.x += (lArm - leftArmRef.current.rotation.x) * k(14);
       leftArmRef.current.rotation.z += (lArmZ - leftArmRef.current.rotation.z) * k(12);
@@ -215,6 +208,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const heldColor = held === 'primer' ? '#f6f4ef' : paintColor;
   const { fabricMap, fabricNormal, skinMap } = useAvatarTextures();
   const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
+  const vestGeometryProfile = useMemo(() => vestProfile(), []);
+  const shawlGeometryProfile = useMemo(() => shawlProfile(), []);
 
   // Optional Dress-to-Impress clothing fabric pattern texture (stripes, polka, plaid, stars, hearts)
   const patternMap = useMemo(
@@ -260,62 +255,52 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   return (
     <group ref={rootRef} userData={{ noGlow: true }}>
       <group ref={torsoRef}>
-        {/* === LEGS & SHOES (Smooth Rounded Full-Coverage Pants/Leggings + Cozy Shoes) === */}
-        <group ref={leftLegRef} position={[-0.27, 1.55, 0]}>
-          {/* Smooth rounded pant / legging leg */}
-          <mesh position={[0, -0.62, 0]} castShadow>
-            <capsuleGeometry args={[0.21, 0.88, 8, 16]} />
-            <meshStandardMaterial
-              color={bottomColor}
-              map={fabricMap ?? undefined}
-              normalMap={fabricNormal ?? undefined}
-              normalScale={fabricNormalScale}
-              roughness={0.82}
-            />
-          </mesh>
-          {/* Ankle cuff */}
-          <mesh position={[0, -1.16, 0]}>
-            <cylinderGeometry args={[0.215, 0.21, 0.12, 16]} />
-            <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.85} />
-          </mesh>
-          {/* Rounded cozy shoe + sole */}
-          <mesh position={[0, -1.36, 0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <capsuleGeometry args={[0.17, 0.26, 8, 14]} />
-            <meshStandardMaterial color={shoeColor} roughness={0.58} />
-          </mesh>
-          <mesh position={[0, -1.49, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
-            <capsuleGeometry args={[0.175, 0.27, 6, 12]} />
-            <meshStandardMaterial color="#f5f0e6" roughness={0.8} />
-          </mesh>
-        </group>
-
-        <group ref={rightLegRef} position={[0.27, 1.55, 0]}>
-          {/* Smooth rounded pant / legging leg */}
-          <mesh position={[0, -0.62, 0]} castShadow>
-            <capsuleGeometry args={[0.21, 0.88, 8, 16]} />
-            <meshStandardMaterial
-              color={bottomColor}
-              map={fabricMap ?? undefined}
-              normalMap={fabricNormal ?? undefined}
-              normalScale={fabricNormalScale}
-              roughness={0.82}
-            />
-          </mesh>
-          {/* Ankle cuff */}
-          <mesh position={[0, -1.16, 0]}>
-            <cylinderGeometry args={[0.215, 0.21, 0.12, 16]} />
-            <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.85} />
-          </mesh>
-          {/* Rounded cozy shoe + sole */}
-          <mesh position={[0, -1.36, 0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-            <capsuleGeometry args={[0.17, 0.26, 8, 14]} />
-            <meshStandardMaterial color={shoeColor} roughness={0.58} />
-          </mesh>
-          <mesh position={[0, -1.49, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
-            <capsuleGeometry args={[0.175, 0.27, 6, 12]} />
-            <meshStandardMaterial color="#f5f0e6" roughness={0.8} />
-          </mesh>
-        </group>
+        {/* === LEGS & SHOES (thigh pivots at the hip, shin + shoe pivot at the knee for chair sits) === */}
+        {([
+          ['l', -0.27, leftLegRef, leftShinRef],
+          ['r', 0.27, rightLegRef, rightShinRef],
+        ] as const).map(([side, hx, legRef, shinRef]) => (
+          <group key={`leg-${side}`} ref={legRef} position={[hx, 1.55, 0]}>
+            {/* Thigh: hip (0) to past the knee (-0.62) so the bend stays rounded */}
+            <mesh position={[0, -0.31, 0]} castShadow>
+              <capsuleGeometry args={[0.21, 0.42, 8, 16]} />
+              <meshStandardMaterial
+                color={bottomColor}
+                map={fabricMap ?? undefined}
+                normalMap={fabricNormal ?? undefined}
+                normalScale={fabricNormalScale}
+                roughness={0.82}
+              />
+            </mesh>
+            <group ref={shinRef} position={[0, -0.62, 0]}>
+              {/* Shin: overlaps the thigh at the knee, ends inside the ankle cuff */}
+              <mesh position={[0, -0.27, 0]} castShadow>
+                <capsuleGeometry args={[0.21, 0.36, 8, 16]} />
+                <meshStandardMaterial
+                  color={bottomColor}
+                  map={fabricMap ?? undefined}
+                  normalMap={fabricNormal ?? undefined}
+                  normalScale={fabricNormalScale}
+                  roughness={0.82}
+                />
+              </mesh>
+              {/* Ankle cuff */}
+              <mesh position={[0, -0.54, 0]}>
+                <cylinderGeometry args={[0.215, 0.21, 0.12, 16]} />
+                <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.85} />
+              </mesh>
+              {/* Rounded cozy shoe + sole */}
+              <mesh position={[0, -0.74, 0.09]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+                <capsuleGeometry args={[0.17, 0.26, 8, 14]} />
+                <meshStandardMaterial color={shoeColor} roughness={0.58} />
+              </mesh>
+              <mesh position={[0, -0.87, 0.09]} rotation={[Math.PI / 2, 0, 0]}>
+                <capsuleGeometry args={[0.175, 0.27, 6, 12]} />
+                <meshStandardMaterial color="#f5f0e6" roughness={0.8} />
+              </mesh>
+            </group>
+          </group>
+        ))}
 
         {/* === TORSO & KID-SAFE FULL-COVERAGE OUTFIT MESHES === */}
         {/* Smooth rounded sweater/shirt core (tapered soft capsule-like silhouette, never blocky) */}
@@ -498,14 +483,36 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {/* === DRESS-TO-IMPRESS KID-SAFE FASHION LAYERING SLOT (stacks over any outfit!) === */}
         {layerItem === 'scarf' && (
           <group>
-            <mesh position={[0, 3.03, 0.02]} rotation={[Math.PI / 2, 0, 0]} castShadow>
-              <torusGeometry args={[0.33, 0.12, 12, 22]} />
-              <meshStandardMaterial color={shoeColor} map={fabricMap ?? undefined} roughness={0.88} />
+            {/* Chunky knit wrap around the neck */}
+            <mesh position={[0, 3.02, 0.02]} rotation={[Math.PI / 2, 0, 0]} scale={[1.05, 1, 1]} castShadow>
+              <torusGeometry args={[0.3, 0.16, 14, 24]} />
+              <meshStandardMaterial color={shoeColor} map={fabricMap ?? undefined} roughness={0.9} />
             </mesh>
-            <mesh position={[0.18, 2.58, 0.42]} rotation={[0.08, 0, -0.08]} castShadow>
-              <capsuleGeometry args={[0.1, 0.48, 8, 12]} />
-              <meshStandardMaterial color={shoeColor} map={fabricMap ?? undefined} roughness={0.88} />
+            {/* Knot at the front, off to the right */}
+            <mesh position={[0.16, 2.9, 0.4]} scale={[1.1, 0.9, 0.8]} castShadow>
+              <sphereGeometry args={[0.14, 14, 12]} />
+              <meshStandardMaterial color={shoeColor} map={fabricMap ?? undefined} roughness={0.9} />
             </mesh>
+            {/* Two flat tails hanging from the knot, with fringe ends */}
+            {(
+              [
+                [0.1, 2.58, 0.45, 0.1, 0.42],
+                [0.27, 2.63, 0.43, -0.2, 0.32],
+              ] as const
+            ).map(([tx, ty, tz, rz, len], i) => (
+              <group key={`scarf-tail-${i}`} position={[tx, ty, tz]} rotation={[0.12, 0, rz]}>
+                <mesh scale={[1, 1, 0.45]} castShadow>
+                  <capsuleGeometry args={[0.1, len, 8, 12]} />
+                  <meshStandardMaterial color={shoeColor} map={fabricMap ?? undefined} roughness={0.9} />
+                </mesh>
+                {[-0.06, 0, 0.06].map((fx) => (
+                  <mesh key={fx} position={[fx, -len / 2 - 0.13, 0]}>
+                    <cylinderGeometry args={[0.018, 0.018, 0.1, 6]} />
+                    <meshStandardMaterial color={shoeColor} roughness={0.95} />
+                  </mesh>
+                ))}
+              </group>
+            ))}
           </group>
         )}
 
@@ -544,13 +551,26 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {layerItem === 'vest' && (
           <group>
-            <mesh position={[0, 2.42, 0]} scale={[1.15, 1.0, 0.86]} castShadow>
-              <cylinderGeometry args={[0.5, 0.52, 1.04, 20]} />
-              <meshStandardMaterial color={shoeColor} map={fabricMap ?? undefined} roughness={0.76} />
+            {/* Open-front quilted shell hugging the shirt capsule (same [1.08, 1, 0.78] scale) */}
+            <mesh scale={[1.08, 1, 0.78]} castShadow>
+              <latheGeometry
+                args={[
+                  vestGeometryProfile,
+                  28,
+                  VEST_SHAPE.frontOpening,
+                  Math.PI * 2 - VEST_SHAPE.frontOpening * 2,
+                ]}
+              />
+              <meshStandardMaterial
+                color={shoeColor}
+                map={fabricMap ?? undefined}
+                roughness={0.76}
+                side={THREE.DoubleSide}
+              />
             </mesh>
-            {[2.76, 2.46, 2.16].map((vy, i) => (
-              <mesh key={`vb-${i}`} position={[0, vy, 0.44]}>
-                <sphereGeometry args={[0.048, 8, 8]} />
+            {[2.74, 2.48, 2.22].map((vy, i) => (
+              <mesh key={`vb-${i}`} position={[0.13, vy, 0.4]}>
+                <sphereGeometry args={[0.04, 8, 8]} />
                 <meshStandardMaterial color="#e8dcc8" roughness={0.5} />
               </mesh>
             ))}
@@ -559,19 +579,30 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {layerItem === 'shawl' && (
           <group>
-            <mesh position={[0, 2.86, -0.04]} rotation={[Math.PI / 2, 0, 0]} scale={[1.18, 0.9, 1]} castShadow>
-              <torusGeometry args={[0.48, 0.13, 12, 24]} />
+            {/* Soft drape following the shoulder line, over the shoulder caps and upper arms, open at the front */}
+            <mesh scale={[1, 1, SHAWL_DEPTH]} castShadow>
+              <latheGeometry
+                args={[shawlGeometryProfile, 32, SHAWL_FRONT_OPENING, Math.PI * 2 - SHAWL_FRONT_OPENING * 2]}
+              />
               <meshStandardMaterial
                 color={shoeColor}
                 emissive={shoeColor}
-                emissiveIntensity={0.14}
-                roughness={0.4}
-                metalness={0.18}
+                emissiveIntensity={0.12}
+                roughness={0.45}
+                metalness={0.15}
+                side={THREE.DoubleSide}
               />
             </mesh>
-            {[-0.32, 0.32].map((sx, i) => (
-              <mesh key={`sh-${i}`} position={[sx, 2.42, 0.39]} rotation={[0.08, 0, sx * 0.15]}>
-                <capsuleGeometry args={[0.085, 0.56, 8, 12]} />
+            {/* Front panels falling from each shoulder down over the chest */}
+            {[-1, 1].map((side) => (
+              <mesh
+                key={`shawl-panel-${side}`}
+                position={[side * 0.33, 2.52, 0.55]}
+                rotation={[0.2, 0, side * 0.06]}
+                scale={[1, 1, 0.35]}
+                castShadow
+              >
+                <capsuleGeometry args={[0.12, 0.7, 8, 12]} />
                 <meshStandardMaterial color={shoeColor} roughness={0.45} metalness={0.15} />
               </mesh>
             ))}
@@ -679,7 +710,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
-          <mesh ref={leftSleeveRef} position={[0, -0.42, 0]} castShadow>
+          <mesh position={[0, -0.42, 0]} castShadow>
             <capsuleGeometry args={[0.17, 0.68, 8, 14]} />
             <meshStandardMaterial
               color={topColor}
@@ -689,7 +720,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
-          <group ref={leftHandRef}>
+          <group>
           {/* Wrist cuff */}
           <mesh position={[0, -0.84, 0]}>
             <cylinderGeometry args={[0.172, 0.162, 0.1, 14]} />
@@ -715,7 +746,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
-          <mesh ref={rightSleeveRef} position={[0, -0.42, 0]} castShadow>
+          <mesh position={[0, -0.42, 0]} castShadow>
             <capsuleGeometry args={[0.17, 0.68, 8, 14]} />
             <meshStandardMaterial
               color={topColor}
@@ -725,7 +756,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
-          <group ref={rightHandRef}>
+          <group>
           {/* Wrist cuff */}
           <mesh position={[0, -0.84, 0]}>
             <cylinderGeometry args={[0.172, 0.162, 0.1, 14]} />

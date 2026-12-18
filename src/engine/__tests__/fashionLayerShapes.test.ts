@@ -1,0 +1,43 @@
+import { describe, expect, it } from 'vitest';
+import { AVATAR_RIG } from '../avatarPoseRig';
+import { SHAWL_PROFILE, VEST_SHAPE, shawlRadiusAt, shirtRadiusAt, vestProfile } from '../fashionLayerShapes';
+
+describe('Quilted Vest stays inside the shirt silhouette', () => {
+  it('hugs the shirt capsule within a thin offset at every height', () => {
+    for (const p of vestProfile(40)) {
+      const shirt = shirtRadiusAt(p.y);
+      expect(shirt, `shirt exists at y=${p.y.toFixed(2)}`).toBeGreaterThan(0);
+      expect(p.x - shirt).toBeGreaterThan(0); // never sinks into the shirt
+      expect(p.x - shirt).toBeLessThanOrEqual(VEST_SHAPE.offset + 1e-9);
+    }
+  });
+
+  it('ends above the belly curve, so nothing pokes out below the shirt', () => {
+    expect(VEST_SHAPE.yBottom).toBeGreaterThanOrEqual(AVATAR_RIG.torso.yMin);
+    // the widest point of the vest is no wider than the shirt plus the offset
+    const maxR = Math.max(...vestProfile(40).map((p) => p.x));
+    expect(maxR).toBeLessThanOrEqual(AVATAR_RIG.torso.radius + VEST_SHAPE.offset + 1e-9);
+  });
+});
+
+describe('Starlight Shawl drapes over the shoulders', () => {
+  it('covers both shoulder caps (every point of the shoulder ball above its centre sits inside the drape)', () => {
+    const [sx, sy] = [Math.abs(AVATAR_RIG.shoulderR[0]), AVATAR_RIG.shoulderR[1]];
+    const r = AVATAR_RIG.shoulderRadius;
+    for (let a = 0; a <= Math.PI; a += Math.PI / 24) {
+      const x = sx + r * Math.cos(a);
+      const y = sy + r * Math.sin(a);
+      expect(shawlRadiusAt(y), `shoulder point (${x.toFixed(2)}, ${y.toFixed(2)})`).toBeGreaterThan(Math.abs(x) + 0.02);
+    }
+  });
+
+  it('sits on the collar line at the top and falls to mid-chest, not a ring floating around the neck', () => {
+    const top = SHAWL_PROFILE[SHAWL_PROFILE.length - 1];
+    const bottom = SHAWL_PROFILE[0];
+    expect(top[0]).toBeLessThan(0.4); // narrow at the neck
+    expect(top[1]).toBeGreaterThan(3.0);
+    expect(bottom[1]).toBeLessThan(2.4); // reaches down past the shoulders
+    // monotonic shoulder slope: widens as it falls
+    for (let i = 1; i < SHAWL_PROFILE.length; i++) expect(SHAWL_PROFILE[i][0]).toBeLessThanOrEqual(SHAWL_PROFILE[i - 1][0]);
+  });
+});

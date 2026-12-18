@@ -33,6 +33,32 @@ const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
         animStateRef={tile.gamePose ? animStateRef : undefined}
         frozenTime={tile.t}
       />
+      {tile.prop === 'chair' && <GalleryChair />}
+    </group>
+  );
+};
+
+/** Plain chair: seat top at 1.34 (lifeActions SEAT_ROOT offset), floor at the standing sole (-0.12). */
+const GalleryChair: React.FC = () => {
+  const wood = <meshStandardMaterial color="#b98a5e" roughness={0.8} />;
+  return (
+    <group>
+      <mesh position={[0, 1.28, 0.2]}>
+        <boxGeometry args={[1.3, 0.12, 1.0]} />
+        {wood}
+      </mesh>
+      <mesh position={[0, 1.98, -0.36]}>
+        <boxGeometry args={[1.3, 1.3, 0.1]} />
+        {wood}
+      </mesh>
+      {[-0.56, 0.56].flatMap((x) =>
+        [-0.24, 0.62].map((z) => (
+          <mesh key={`${x}-${z}`} position={[x, 0.55, z]}>
+            <boxGeometry args={[0.1, 1.34, 0.1]} />
+            {wood}
+          </mesh>
+        ))
+      )}
     </group>
   );
 };
