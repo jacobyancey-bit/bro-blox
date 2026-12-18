@@ -186,6 +186,16 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     usedInStep: 1,
   },
   {
+    id: 'pack-universal-characters',
+    name: 'Quaternius Universal Base Characters',
+    kind: 'pack',
+    path: 'packs/universal-characters',
+    author: 'Quaternius',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://quaternius.com/packs/universalbasecharacters.html',
+    usedInStep: 1,
+  },
+  {
     id: 'pack-crops',
     name: 'Quaternius Nature Crops Pack',
     kind: 'pack',

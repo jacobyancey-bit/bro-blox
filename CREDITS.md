@@ -26,6 +26,7 @@ Hearth & Beam uses these third-party assets. Most are CC0 1.0 (public domain) an
 | Quaternius Modular Buildings Pack | Quaternius | [quaternius.com](https://quaternius.com/packs/buildings.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | Quaternius Ultimate Stylized Cars | Quaternius | [quaternius.com](https://quaternius.com/packs/cars.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | Quaternius Ultimate Animated Character Pack | Quaternius | [quaternius.com](https://quaternius.com/packs/ultimatedanimatedcharacter.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
+| Quaternius Universal Base Characters | Quaternius | [quaternius.com](https://quaternius.com/packs/universalbasecharacters.html) | CC0-1.0 | Verified HTTP 200 + CC0 1.0 in `License_Standard.txt` & pack page |
 | Quaternius Nature Crops Pack | Quaternius | [quaternius.com](https://quaternius.com/packs/ultimatecrops.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | Quaternius Fantasy Props MegaKit | Quaternius | [quaternius.com](https://quaternius.com/packs/fantasypropsmegakit.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | Quaternius Farm Buildings Pack | Quaternius | [quaternius.com](https://quaternius.com/packs/farmbuildings.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
