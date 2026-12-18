@@ -51,24 +51,28 @@ function hash2(x, y, seed) {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
 }
 
-function tileNoise(u, v, freq, seed) {
-  const fx = u * freq;
-  const fy = v * freq;
+function tileNoise2(u, v, fxFreq, fyFreq, seed) {
+  const fx = u * fxFreq;
+  const fy = v * fyFreq;
   const x0 = Math.floor(fx);
   const y0 = Math.floor(fy);
   const tx = fx - x0;
   const ty = fy - y0;
   const sx = tx * tx * (3 - 2 * tx);
   const sy = ty * ty * (3 - 2 * ty);
-  const ix0 = ((x0 % freq) + freq) % freq;
-  const iy0 = ((y0 % freq) + freq) % freq;
-  const ix1 = (ix0 + 1) % freq;
-  const iy1 = (iy0 + 1) % freq;
+  const ix0 = ((x0 % fxFreq) + fxFreq) % fxFreq;
+  const iy0 = ((y0 % fyFreq) + fyFreq) % fyFreq;
+  const ix1 = (ix0 + 1) % fxFreq;
+  const iy1 = (iy0 + 1) % fyFreq;
   const a = hash2(ix0, iy0, seed);
   const b = hash2(ix1, iy0, seed);
   const c = hash2(ix0, iy1, seed);
   const d = hash2(ix1, iy1, seed);
   return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+}
+
+function tileNoise(u, v, freq, seed) {
+  return tileNoise2(u, v, freq, freq, seed);
 }
 
 function fbm(u, v, baseFreq, seed) {
@@ -217,4 +221,20 @@ writePbrSet('lumber', (u, v) => {
   };
 });
 
-console.log('Generated 6 seamless 512x512 PBR texture sets in public/textures/.');
+// 7. Painted craftsman wood trim / porch columns (truly seamless vertical fine grain, neutral white so material color tints cleanly)
+writePbrSet('woodTrim', (u, v) => {
+  const grain =
+    tileNoise2(u, v, 32, 4, 251) * 0.65 +
+    tileNoise2(u, v, 64, 8, 277) * 0.35;
+  const subtle = 0.4 + grain * 0.28;
+  const shade = 232 + grain * 18;
+  return {
+    r: shade,
+    g: shade - 1,
+    b: shade - 3,
+    h: subtle,
+    roughVal: 0.44 + (1 - grain) * 0.14,
+  };
+});
+
+console.log('Generated 7 seamless 512x512 PBR texture sets in public/textures/.');

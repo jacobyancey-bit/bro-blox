@@ -43,15 +43,16 @@
       "repeat": [5, 3]
     },
     "stoneFoundation": {
-      "color": "/packs/medieval-village/T_RockTrim_BaseColor.png",
-      "normal": "/packs/medieval-village/T_RockTrim_Normal.png",
-      "repeat": [4, 1]
+      "color": "/packs/medieval-village/T_Brick_BaseColor.png",
+      "normal": "/packs/medieval-village/T_Brick_Normal.png",
+      "roughness": "/packs/medieval-village/T_Brick_Roughness.png",
+      "repeat": [2, 1]
     },
     "woodTrim": {
-      "color": "/packs/medieval-village/T_WoodTrim_BaseColor.png",
-      "normal": "/packs/medieval-village/T_WoodTrim_Normal.png",
-      "roughness": "/packs/medieval-village/T_WoodTrim_Roughness.png",
-      "repeat": [2, 2]
+      "color": "/textures/woodTrim/color.png",
+      "normal": "/textures/woodTrim/normal.png",
+      "roughness": "/textures/woodTrim/roughness.png",
+      "repeat": [1, 2]
     },
     "cobblestone": {
       "color": "/packs/medieval-village/T_UnevenBrick_BaseColor.png",
