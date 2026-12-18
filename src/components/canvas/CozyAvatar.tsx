@@ -23,7 +23,9 @@ import {
 import {
   SHAWL_DEPTH,
   SHAWL_FRONT_OPENING,
+  SHAWL_PANEL,
   VEST_SHAPE,
+  shawlPanelProfile,
   shawlProfile,
   vestProfile,
 } from '../../engine/fashionLayerShapes';
@@ -218,6 +220,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
   const vestGeometryProfile = useMemo(() => vestProfile(), []);
   const shawlGeometryProfile = useMemo(() => shawlProfile(), []);
+  const shawlPanelGeometryProfile = useMemo(() => shawlPanelProfile(), []);
 
   // Optional Dress-to-Impress clothing fabric pattern texture (stripes, polka, plaid, stars, hearts)
   const patternMap = useMemo(
@@ -601,17 +604,25 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 side={THREE.DoubleSide}
               />
             </mesh>
-            {/* Front panels falling from each shoulder down over the chest */}
+            {/* Flat front panels lying on the chest, tucked under the drape's front edges */}
             {[-1, 1].map((side) => (
-              <mesh
-                key={`shawl-panel-${side}`}
-                position={[side * 0.33, 2.52, 0.55]}
-                rotation={[0.2, 0, side * 0.06]}
-                scale={[1, 1, 0.35]}
-                castShadow
-              >
-                <capsuleGeometry args={[0.12, 0.7, 8, 12]} />
-                <meshStandardMaterial color={shoeColor} roughness={0.45} metalness={0.15} />
+              <mesh key={`shawl-panel-${side}`} scale={[1.08, 1, 0.78]} castShadow>
+                <latheGeometry
+                  args={[
+                    shawlPanelGeometryProfile,
+                    10,
+                    side > 0 ? SHAWL_PANEL.phiInner : -SHAWL_PANEL.phiOuter,
+                    SHAWL_PANEL.phiOuter - SHAWL_PANEL.phiInner,
+                  ]}
+                />
+                <meshStandardMaterial
+                  color={shoeColor}
+                  emissive={shoeColor}
+                  emissiveIntensity={0.12}
+                  roughness={0.45}
+                  metalness={0.15}
+                  side={THREE.DoubleSide}
+                />
               </mesh>
             ))}
           </group>

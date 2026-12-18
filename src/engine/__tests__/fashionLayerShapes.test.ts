@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { AVATAR_RIG } from '../avatarPoseRig';
-import { SHAWL_PROFILE, VEST_SHAPE, shawlRadiusAt, shirtRadiusAt, vestProfile } from '../fashionLayerShapes';
+import {
+  SHAWL_FRONT_OPENING,
+  SHAWL_PANEL,
+  SHAWL_PROFILE,
+  VEST_SHAPE,
+  shawlPanelProfile,
+  shawlRadiusAt,
+  shirtRadiusAt,
+  vestProfile,
+} from '../fashionLayerShapes';
 
 describe('Quilted Vest stays inside the shirt silhouette', () => {
   it('hugs the shirt capsule within a thin offset at every height', () => {
@@ -39,5 +48,25 @@ describe('Starlight Shawl drapes over the shoulders', () => {
     expect(bottom[1]).toBeLessThan(2.4); // reaches down past the shoulders
     // monotonic shoulder slope: widens as it falls
     for (let i = 1; i < SHAWL_PROFILE.length; i++) expect(SHAWL_PROFILE[i][0]).toBeLessThanOrEqual(SHAWL_PROFILE[i - 1][0]);
+  });
+});
+
+describe('Starlight Shawl front panels lie flat and blend into the drape', () => {
+  it('hug the chest within a thin offset (flat, not tubes)', () => {
+    for (const p of shawlPanelProfile(40)) {
+      const shirt = shirtRadiusAt(p.y);
+      expect(shirt).toBeGreaterThan(0);
+      expect(p.x - shirt).toBeGreaterThan(0);
+      expect(p.x - shirt).toBeLessThanOrEqual(SHAWL_PANEL.offset + 1e-9);
+    }
+  });
+
+  it('tuck under the drape front edge and start at the drape neckline', () => {
+    expect(SHAWL_PANEL.phiOuter).toBeGreaterThan(SHAWL_FRONT_OPENING + 0.1);
+    expect(SHAWL_PANEL.phiInner).toBeLessThan(SHAWL_FRONT_OPENING);
+    const drapeTopY = SHAWL_PROFILE[SHAWL_PROFILE.length - 1][1];
+    expect(Math.abs(SHAWL_PANEL.yTop - drapeTopY)).toBeLessThan(0.1);
+    // panels fall well below the drape hem, down the chest
+    expect(SHAWL_PANEL.yBottom).toBeLessThan(SHAWL_PROFILE[0][1] - 0.15);
   });
 });

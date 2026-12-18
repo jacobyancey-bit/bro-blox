@@ -65,3 +65,26 @@ export function shawlRadiusAt(y: number): number {
 export function shawlProfile(): THREE.Vector2[] {
   return SHAWL_PROFILE.map(([r, y]) => new THREE.Vector2(r, y));
 }
+
+/**
+ * Starlight Shawl front panels: thin strips lying flat on the chest (same shirt-hugging lathe
+ * as the vest, mesh scale [1.08, 1, 0.78]), running from the drape's neckline down. Their outer
+ * edge tucks under the drape's front edge so the two read as one piece of fabric.
+ */
+export const SHAWL_PANEL = {
+  yBottom: 1.98,
+  yTop: 3.02,
+  offset: 0.035,
+  /** Angular span either side of +Z (radians) */
+  phiInner: 0.16,
+  phiOuter: 0.6,
+} as const;
+
+export function shawlPanelProfile(steps = 16): THREE.Vector2[] {
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i <= steps; i++) {
+    const y = SHAWL_PANEL.yBottom + ((SHAWL_PANEL.yTop - SHAWL_PANEL.yBottom) * i) / steps;
+    pts.push(new THREE.Vector2(shirtRadiusAt(y) + SHAWL_PANEL.offset, y));
+  }
+  return pts;
+}
