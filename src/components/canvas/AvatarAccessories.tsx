@@ -1,6 +1,7 @@
 import React from 'react';
 import type { AccessoryId, BackItemId } from '../../types/character';
 import { useAvatarTextures } from '../../engine/avatarTextures';
+import { COZY_AVATAR_FACE } from '../../engine/avatarFaceLayout';
 
 /**
  * Shared 3D headwear, glasses & crowns — rendered in head-local coordinates
@@ -61,7 +62,7 @@ export const AvatarHeadAccessory: React.FC<{ accessory: AccessoryId }> = ({ acce
       )}
 
       {accessory === 'glasses' && (
-        <group position={[0, 0.06, 0.53]}>
+        <group position={[0, 0.06, COZY_AVATAR_FACE.glassesZ]}>
           <mesh position={[-0.22, 0, 0]}>
             <torusGeometry args={[0.16, 0.03, 8, 18]} />
             <meshStandardMaterial color="#3c2f2f" metalness={0.5} roughness={0.3} />

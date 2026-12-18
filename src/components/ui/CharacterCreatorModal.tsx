@@ -308,14 +308,14 @@ export const CharacterCreatorModal: React.FC = () => {
                     targetHeightFt={previewAppearance.animatedModelId === 'Pug' ? 2.8 : 4.6}
                     appearance={previewAppearance}
                     forcedClip="Idle"
-                    previewSpin
+                    previewSpin={!closeUp}
                   />
                 ) : (
                   <CozyAvatar
                     appearance={previewAppearance}
                     activeTool={activeTool}
                     paintColor={paintColor}
-                    previewSpin
+                    previewSpin={!closeUp}
                   />
                 )}
                 {/* Cozy wooden dressing-room pedestal */}

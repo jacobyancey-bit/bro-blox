@@ -203,8 +203,13 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
     const dt = Math.min(delta, 0.05);
     mixerRef.current?.update(dt);
 
-    if (previewSpin && rootRef.current) {
-      rootRef.current.rotation.y += dt * 0.55;
+    if (rootRef.current) {
+      if (previewSpin) {
+        rootRef.current.rotation.y += dt * 0.55;
+      } else if (forcedClip) {
+        // Face Close-Up in Character Studio: smoothly face the +Z preview camera
+        rootRef.current.rotation.y *= Math.max(0, 1 - dt * 10);
+      }
     }
 
     // Subtle rhythmic headphone groove when listening to Pocket MP3 on foot

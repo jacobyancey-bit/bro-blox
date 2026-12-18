@@ -5,6 +5,7 @@ import { CharacterAppearance } from '../../types/character';
 import { BuilderTool } from '../../types/architecture';
 import type { Pose } from '../../data/interactions';
 import { useAvatarTextures } from '../../engine/avatarTextures';
+import { COZY_AVATAR_FACE, COZY_AVATAR_HEAD } from '../../engine/avatarFaceLayout';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
 export type HeldOverride = BuilderTool | 'trowel' | 'book' | 'snack' | 'none';
@@ -113,8 +114,13 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const dt = Math.min(delta, 0.05);
     const k = (rate: number) => Math.min(1, dt * rate);
 
-    if (previewSpin && rootRef.current) {
-      rootRef.current.rotation.y += dt * 0.55;
+    if (rootRef.current) {
+      if (previewSpin) {
+        rootRef.current.rotation.y += dt * 0.55;
+      } else if (!animStateRef) {
+        // Face Close-Up mode in Character Studio: smoothly face the +Z preview camera
+        rootRef.current.rotation.y *= Math.max(0, 1 - dt * 10);
+      }
     }
 
     const anim = animStateRef?.current;
@@ -595,57 +601,57 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {/* === HEAD, FACE & HAIRSTYLE === */}
         <group position={[0, 3.72, 0]}>
-          {/* Cozy Rounded Head (with subtle soft skin texture) */}
+          {/* Cozy Rounded Head (with subtle soft skin texture; front face is +Z) */}
           <mesh castShadow>
-            <boxGeometry args={[1.05, 1.02, 0.98]} />
+            <boxGeometry args={[COZY_AVATAR_HEAD.width, COZY_AVATAR_HEAD.height, COZY_AVATAR_HEAD.depth]} />
             <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
 
-          {/* Friendly Eyes (expressive iris + pupil + catchlight texture), Optional Rosy Blush & Freckles (front is +Z) */}
-          <mesh position={[-0.22, 0.06, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
-            <sphereGeometry args={[0.082, 12, 12]} />
+          {/* Friendly Forward-Facing Eyes (planar +Z CircleGeometry keeps iris & catchlight undistorted!) */}
+          <mesh position={COZY_AVATAR_FACE.leftEye} rotation={COZY_AVATAR_FACE.eyeIrisRotation}>
+            <circleGeometry args={[0.092, 20]} />
             <meshStandardMaterial color={eyeColor} map={eyeMap ?? undefined} roughness={0.22} />
           </mesh>
-          <mesh position={[0.22, 0.06, 0.5]} rotation={[0, -Math.PI / 2, 0]}>
-            <sphereGeometry args={[0.082, 12, 12]} />
+          <mesh position={COZY_AVATAR_FACE.rightEye} rotation={COZY_AVATAR_FACE.eyeIrisRotation}>
+            <circleGeometry args={[0.092, 20]} />
             <meshStandardMaterial color={eyeColor} map={eyeMap ?? undefined} roughness={0.22} />
           </mesh>
           {hasBlush && (
             <>
-              <mesh position={[-0.32, -0.09, 0.495]}>
-                <sphereGeometry args={[0.08, 8, 8]} />
-                <meshStandardMaterial color="#f2a7a7" roughness={0.9} />
+              <mesh position={COZY_AVATAR_FACE.leftBlush}>
+                <circleGeometry args={[0.095, 16]} />
+                <meshStandardMaterial color="#f2a7a7" transparent opacity={0.82} roughness={0.9} />
               </mesh>
-              <mesh position={[0.32, -0.09, 0.495]}>
-                <sphereGeometry args={[0.08, 8, 8]} />
-                <meshStandardMaterial color="#f2a7a7" roughness={0.9} />
+              <mesh position={COZY_AVATAR_FACE.rightBlush}>
+                <circleGeometry args={[0.095, 16]} />
+                <meshStandardMaterial color="#f2a7a7" transparent opacity={0.82} roughness={0.9} />
               </mesh>
             </>
           )}
           {hasFreckles && (
             <>
               {[-0.26, -0.18, 0.18, 0.26].map((fx, i) => (
-                <mesh key={`fr-${i}`} position={[fx, -0.04 - (i % 2) * 0.04, 0.498]}>
-                  <sphereGeometry args={[0.022, 6, 6]} />
+                <mesh key={`fr-${i}`} position={[fx, -0.04 - (i % 2) * 0.04, COZY_AVATAR_FACE.frecklesZ]}>
+                  <circleGeometry args={[0.024, 10]} />
                   <meshStandardMaterial color="#9c6b4e" roughness={0.9} />
                 </mesh>
               ))}
             </>
           )}
 
-          {/* Hair Cap (Base for all hairstyles) */}
+          {/* Hair Cap (Base for all hairstyles; back hair sits on -Z) */}
           <mesh position={[0, 0.34, -0.04]} castShadow>
             <boxGeometry args={[1.14, 0.45, 1.08]} />
             <meshStandardMaterial color={hairColor} roughness={0.78} />
           </mesh>
-          <mesh position={[0, 0.05, -0.44]} castShadow>
+          <mesh position={[0, 0.05, COZY_AVATAR_FACE.backHairZ]} castShadow>
             <boxGeometry args={[1.12, 0.95, 0.28]} />
             <meshStandardMaterial color={hairColor} roughness={0.78} />
           </mesh>
 
           {/* Hairstyle-Specific Sculpted Volumes */}
           {hairStyle === 'ponytail' && (
-            <group position={[0, 0.1, -0.68]}>
+            <group position={[0, 0.1, COZY_AVATAR_FACE.ponytailZ]}>
               <mesh rotation={[0.35, 0, 0]} castShadow>
                 <capsuleGeometry args={[0.22, 0.65, 8, 12]} />
                 <meshStandardMaterial color={hairColor} roughness={0.78} />
