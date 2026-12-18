@@ -3,7 +3,7 @@ import '../../engine/heightFog';
 import React, { Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, ContactShadows, Stars, Html, Bvh } from '@react-three/drei';
+import { OrbitControls, ContactShadows, Stars, Html, Bvh, useProgress } from '@react-three/drei';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
@@ -347,20 +347,37 @@ const AmbientAudioDriver: React.FC = () => {
   return null;
 };
 
-/** Pre-compiles WebGL shaders asynchronously on mount & quality changes to eliminate first-seen orbit hitches */
+/**
+ * Waits until THREE.DefaultLoadingManager (drei useProgress) finishes loading GLBs/OBJs/HDRIs
+ * and settles, then runs `gl.compileAsync(scene, camera)` before lifting the loading overlay.
+ * Eliminates visible 300–550 ms first-load shader-compile freezes.
+ */
 const ShaderPrewarmer: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
   const { gl, scene, camera } = useThree();
   const graphicsQuality = useGameStore((s) => s.graphicsQuality);
+  const { active, loaded, total } = useProgress();
+  const doneRef = useRef(false);
 
+  // Hard 9.5s safety fallback so the loading overlay can never get stuck
   useEffect(() => {
-    let cancelled = false;
-    const finish = () => {
-      if (!cancelled) onReady?.();
-    };
-    // Safety fallback so the loading veil can never get stuck
-    const safetyTimer = window.setTimeout(finish, 1800);
+    const safety = window.setTimeout(() => {
+      if (!doneRef.current) {
+        doneRef.current = true;
+        onReady?.();
+      }
+    }, 9500);
+    return () => window.clearTimeout(safety);
+  }, [onReady]);
 
-    const run = async () => {
+  // Once assets have loaded and stayed idle for 550ms, compile all shaders asynchronously then reveal
+  useEffect(() => {
+    if (doneRef.current) return;
+    if (active) return;
+    if (total > 0 && loaded < total) return;
+
+    let cancelled = false;
+    const settleTimer = window.setTimeout(async () => {
+      if (cancelled || doneRef.current) return;
       try {
         const compileAsync = (gl as unknown as {
           compileAsync?: (s: THREE.Object3D, c: THREE.Camera) => Promise<void>;
@@ -369,21 +386,48 @@ const ShaderPrewarmer: React.FC<{ onReady?: () => void }> = ({ onReady }) => {
           await compileAsync.call(gl, scene, camera);
         }
       } catch {
-        // ignore WebGL compileAsync unsupported browsers
+        // ignore if WebGL compileAsync is unavailable
       }
-      // Let one frame settle after shader compilation before revealing
-      requestAnimationFrame(() => requestAnimationFrame(finish));
-    };
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!cancelled && !doneRef.current) {
+            doneRef.current = true;
+            onReady?.();
+          }
+        })
+      );
+    }, loaded > 0 ? 550 : 1200);
 
-    const startTimer = window.setTimeout(() => void run(), 120);
     return () => {
       cancelled = true;
-      window.clearTimeout(startTimer);
-      window.clearTimeout(safetyTimer);
+      window.clearTimeout(settleTimer);
     };
-  }, [gl, scene, camera, graphicsQuality, onReady]);
+  }, [gl, scene, camera, graphicsQuality, active, loaded, total, onReady]);
 
   return null;
+};
+
+const StartupLoadingVeil: React.FC = () => {
+  const { progress, active } = useProgress();
+  const pct = Math.min(99, Math.max(5, Math.round(progress)));
+  return (
+    <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-[#f6efe2]/95 backdrop-blur-xs transition-opacity">
+      <div className="w-72 px-5 py-4 rounded-2xl bg-[#fffaf2] border-2 border-[#e5d5c0] shadow-xl text-center space-y-2">
+        <div className="text-sm font-display font-bold text-[#3c2f2f]">
+          🏡 Loading Maple Creek Valley…
+        </div>
+        <div className="w-full h-2 rounded-full bg-[#eadcc8] overflow-hidden">
+          <div
+            className="h-full bg-[#5c7c66] transition-all duration-200"
+            style={{ width: `${active ? pct : 98}%` }}
+          />
+        </div>
+        <div className="text-[11px] font-semibold text-[#7a6352]">
+          {active ? `Loading 3D world assets (${pct}%)…` : 'Warming GPU shaders for smooth play…'}
+        </div>
+      </div>
+    </div>
+  );
 };
 
 const CozyAtmosphere: React.FC = () => {
@@ -637,18 +681,7 @@ export const Scene: React.FC = () => {
         far={22}
       />
       </Canvas>
-      {!shadersReady && (
-        <div className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center bg-[#f6efe2]/90 backdrop-blur-xs transition-opacity">
-          <div className="px-5 py-3 rounded-2xl bg-[#fffaf2] border-2 border-[#e5d5c0] shadow-lg text-center">
-            <div className="text-sm font-display font-bold text-[#3c2f2f]">
-              🏡 Warming Shaders &amp; Maple Creek Valley…
-            </div>
-            <div className="text-[11px] font-semibold text-[#7a6352] mt-0.5">
-              Pre-compiling graphics for stutter-free play
-            </div>
-          </div>
-        </div>
-      )}
+      {!shadersReady && <StartupLoadingVeil />}
     </div>
   );
 };
