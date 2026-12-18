@@ -6,6 +6,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { SEASON_CONFIGS } from '../../data/seasons';
 import { computeEmergentBiomes } from '../../engine/biomeEngine';
 import { loadNormalizedGlb } from '../../engine/assetLoader';
+import { applyWarmBrownKayKitBark } from '../../engine/kaykitBarkFix';
 import { CREEK_WATER_Y, getCreekCenterZ, getGroundHeight, getSurface } from '../../world/terrain';
 
 interface ExtractedMeshPart {
@@ -14,7 +15,7 @@ interface ExtractedMeshPart {
 }
 
 /** Extracts baked world-space BufferGeometries + Materials from a normalized GLB/GLTF for InstancedMesh rendering */
-function extractMeshParts(root: THREE.Object3D): ExtractedMeshPart[] {
+function extractMeshParts(root: THREE.Object3D, modelUrl?: string): ExtractedMeshPart[] {
   const parts: ExtractedMeshPart[] = [];
   root.updateMatrixWorld(true);
   root.traverse((obj) => {
@@ -23,7 +24,8 @@ function extractMeshParts(root: THREE.Object3D): ExtractedMeshPart[] {
     const geo = mesh.geometry.clone();
     geo.applyMatrix4(mesh.matrixWorld);
     const rawMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-    const mat = rawMat ? rawMat.clone() : new THREE.MeshStandardMaterial({ color: '#7a8a68', roughness: 0.85 });
+    const baseMat = rawMat ? rawMat.clone() : new THREE.MeshStandardMaterial({ color: '#7a8a68', roughness: 0.85 });
+    const mat = applyWarmBrownKayKitBark(baseMat, modelUrl);
     parts.push({ geometry: geo, material: mat });
   });
   return parts;
@@ -91,7 +93,7 @@ export const NaturalLandscape: React.FC = () => {
     Promise.all(TREE_URLS.map((u) => loadNormalizedGlb(u, 13.0))).then((models) => {
       if (!active) return;
       const extracted = models
-        .map((m) => (m ? extractMeshParts(m) : []))
+        .map((m, idx) => (m ? extractMeshParts(m, TREE_URLS[idx]) : []))
         .filter((parts) => parts.length > 0);
       if (extracted.length > 0) setTreeVariants(extracted);
     });

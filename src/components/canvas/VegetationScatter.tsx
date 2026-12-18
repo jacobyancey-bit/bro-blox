@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CylinderCollider, RigidBody } from '@react-three/rapier';
 import { loadNormalizedGlb } from '../../engine/assetLoader';
+import { applyWarmBrownKayKitBark } from '../../engine/kaykitBarkFix';
 import {
   generateSeededScatter,
   getScatterTreeColliders,
@@ -97,11 +98,13 @@ const InstancedScatterLayer: React.FC<{
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh || !mesh.geometry) return;
         const windUniforms: Array<{ uWindTime: { value: number } }> = [];
-        let mat: THREE.Material | THREE.Material[] = mesh.material;
+        let mat: THREE.Material | THREE.Material[] = Array.isArray(mesh.material)
+          ? mesh.material.map((m) => applyWarmBrownKayKitBark(m, modelUrl))
+          : applyWarmBrownKayKitBark(mesh.material, modelUrl);
         if (cfg.windSway) {
-          mat = Array.isArray(mesh.material)
-            ? mesh.material.map((m) => applyWindSwayToMaterial(m, windUniforms))
-            : applyWindSwayToMaterial(mesh.material, windUniforms);
+          mat = Array.isArray(mat)
+            ? mat.map((m) => applyWindSwayToMaterial(m, windUniforms))
+            : applyWindSwayToMaterial(mat, windUniforms);
         }
         collected.push({
           geometry: mesh.geometry,
