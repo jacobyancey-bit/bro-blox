@@ -1,3 +1,8 @@
+/**
+ * Original Nintendo-inspired cozy procedural Web Audio SFX engine.
+ * 100% original synthesis (warm marimba harmonics, wooden foley, bubbly UI chirps,
+ * sparkling major-9th reward chimes, USB/MP3 sync tones) — zero copyrighted samples.
+ */
 class CozySoundEngine {
   private ctx: AudioContext | null = null;
   public muted = false;
@@ -5,7 +10,9 @@ class CozySoundEngine {
   private ensureCtx(): AudioContext | null {
     if (this.muted) return null;
     if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (AudioCtx) {
         this.ctx = new AudioCtx();
       }
@@ -16,54 +23,106 @@ class CozySoundEngine {
     return this.ctx;
   }
 
+  /** Helper: warm marimba/kalimba note with soft harmonic overtone */
+  private playMarimbaNote(
+    ctx: AudioContext,
+    freq: number,
+    startTime: number,
+    duration = 0.24,
+    volume = 0.13
+  ) {
+    const osc = ctx.createOscillator();
+    const overtone = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const overGain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    overtone.type = 'triangle';
+    overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(4800, freq * 5), startTime);
+
+    gain.gain.setValueAtTime(0.0001, startTime);
+    gain.gain.linearRampToValueAtTime(volume, startTime + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration);
+
+    overGain.gain.setValueAtTime(0.0001, startTime);
+    overGain.gain.linearRampToValueAtTime(volume * 0.28, startTime + 0.006);
+    overGain.gain.exponentialRampToValueAtTime(0.0008, startTime + duration * 0.55);
+
+    osc.connect(filter);
+    overtone.connect(overGain).connect(filter);
+    filter.connect(gain).connect(ctx.destination);
+
+    osc.start(startTime);
+    overtone.start(startTime);
+    osc.stop(startTime + duration + 0.02);
+    overtone.stop(startTime + duration + 0.02);
+  }
+
   playHammer() {
     const ctx = this.ensureCtx();
     if (!ctx) return;
+    const now = ctx.currentTime;
+    // Tactile wooden thump + crisp nail ping
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(190, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(55, ctx.currentTime + 0.09);
-    gain.gain.setValueAtTime(0.22, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(62, now + 0.085);
+    gain.gain.setValueAtTime(0.24, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
     osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.12);
+    osc.start(now);
+    osc.stop(now + 0.12);
+
+    this.playMarimbaNote(ctx, 740, now + 0.01, 0.07, 0.06);
   }
 
   playDrywallScrew() {
     const ctx = this.ensureCtx();
     if (!ctx) return;
+    const now = ctx.currentTime;
     const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
     osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(320, ctx.currentTime);
-    osc.frequency.linearRampToValueAtTime(540, ctx.currentTime + 0.1);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.13);
+    osc.frequency.setValueAtTime(290, now);
+    osc.frequency.linearRampToValueAtTime(560, now + 0.09);
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(1600, now);
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.12);
+    this.playMarimbaNote(ctx, 880, now + 0.07, 0.07, 0.05);
   }
 
   playBrush() {
     const ctx = this.ensureCtx();
     if (!ctx) return;
-    const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+    const bufferSize = Math.floor(ctx.sampleRate * 0.07);
     const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      const env = Math.sin((i / bufferSize) * Math.PI);
+      data[i] = (Math.random() * 2 - 1) * env;
     }
     const noise = ctx.createBufferSource();
     noise.buffer = buffer;
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'bandpass';
-    filter.frequency.value = 1100;
+    filter.frequency.value = 1250;
+    filter.Q.value = 1.2;
 
     const gain = ctx.createGain();
-    gain.gain.value = 0.08;
+    gain.gain.value = 0.09;
 
     noise.connect(filter).connect(gain).connect(ctx.destination);
     noise.start();
@@ -72,30 +131,48 @@ class CozySoundEngine {
   playStudBeep() {
     const ctx = this.ensureCtx();
     if (!ctx) return;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(1480, ctx.currentTime);
-    gain.gain.setValueAtTime(0.11, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.13);
+    const now = ctx.currentTime;
+    this.playMarimbaNote(ctx, 1318.5, now, 0.1, 0.1);
   }
 
+  /** Rubbery, playful Nintendo-style bubble pop */
   playPop() {
     const ctx = this.ensureCtx();
     if (!ctx) return;
+    const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(420, ctx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(680, ctx.currentTime + 0.07);
-    gain.gain.setValueAtTime(0.12, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+    osc.frequency.setValueAtTime(380, now);
+    osc.frequency.exponentialRampToValueAtTime(760, now + 0.065);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
     osc.connect(gain).connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.1);
+    osc.start(now);
+    osc.stop(now + 0.1);
+  }
+
+  playUiClick() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    this.playMarimbaNote(ctx, 659.25, ctx.currentTime, 0.07, 0.09);
+  }
+
+  playMenuOpen() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.playMarimbaNote(ctx, 523.25, now, 0.12, 0.09);
+    this.playMarimbaNote(ctx, 783.99, now + 0.055, 0.16, 0.1);
+  }
+
+  playMenuClose() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.playMarimbaNote(ctx, 659.25, now, 0.1, 0.08);
+    this.playMarimbaNote(ctx, 440, now + 0.05, 0.14, 0.08);
   }
 
   playHorn() {
@@ -115,20 +192,80 @@ class CozySoundEngine {
     });
   }
 
+  /** Cozy major-9th sparkling reward chime */
   playRewardChime() {
     const ctx = this.ensureCtx();
     if (!ctx) return;
     const now = ctx.currentTime;
-    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(freq, now + i * 0.08);
-      gain.gain.setValueAtTime(0.12, now + i * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(now + i * 0.08);
-      osc.stop(now + i * 0.08 + 0.24);
+    [523.25, 659.25, 783.99, 987.77, 1174.66].forEach((freq, i) => {
+      this.playMarimbaNote(ctx, freq, now + i * 0.065, 0.28, 0.11);
+    });
+  }
+
+  /** Tactile USB plug-in ascending chime for plugging MP3 player into PC */
+  playUsbPlugIn() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [440, 587.33, 880].forEach((freq, i) => {
+      this.playMarimbaNote(ctx, freq, now + i * 0.06, 0.16, 0.1);
+    });
+  }
+
+  /** Descending safe-eject chime */
+  playUsbEject() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [880, 587.33, 440].forEach((freq, i) => {
+      this.playMarimbaNote(ctx, freq, now + i * 0.06, 0.16, 0.09);
+    });
+  }
+
+  /** Gentle retro data-sync blip during MP3 transfer */
+  playTransferTick() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const pitch = 740 + Math.random() * 240;
+    this.playMarimbaNote(ctx, pitch, now, 0.055, 0.055);
+  }
+
+  /** Joyful 5-note completion fanfare when song finishes transferring to MP3 player */
+  playTransferComplete() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [587.33, 739.99, 880, 1174.66, 1479.98].forEach((freq, i) => {
+      this.playMarimbaNote(ctx, freq, now + i * 0.06, 0.3, 0.11);
+    });
+  }
+
+  /** Cushioned click + cozy harmonic shimmer when putting on headphones */
+  playHeadphonesOn() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.playMarimbaNote(ctx, 330, now, 0.08, 0.09);
+    this.playMarimbaNote(ctx, 659.25, now + 0.045, 0.18, 0.09);
+  }
+
+  playHeadphonesOff() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    this.playMarimbaNote(ctx, 523.25, now, 0.08, 0.08);
+    this.playMarimbaNote(ctx, 330, now + 0.045, 0.12, 0.07);
+  }
+
+  /** Triumphant 6-note discovery jingle when unlocking a new song by working */
+  playSongUnlock() {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1318.51];
+    notes.forEach((freq, i) => {
+      this.playMarimbaNote(ctx, freq, now + i * 0.075, 0.34, 0.12);
     });
   }
 }
