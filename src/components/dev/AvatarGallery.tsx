@@ -1,0 +1,167 @@
+import React, { useEffect, useMemo, useRef } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
+import { CozyAvatar } from '../canvas/CozyAvatar';
+import { GALLERY_TILES, type GalleryTile } from './avatarGalleryTiles';
+
+declare global {
+  interface Window {
+    __avatarGalleryReady?: boolean;
+    __avatarGalleryTiles?: string[];
+  }
+}
+
+/** World units per cell: tallest pose (Cheer hands) reaches ~4.6, feet sit at ~-0.12 */
+const CELL_WORLD_H = 5.7;
+const FEET_MARGIN = 0.45;
+
+const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
+  const animStateRef = useRef({
+    walkPhase: 0,
+    isMoving: false,
+    isCrouching: false,
+    swing: 0,
+    pose: tile.gamePose?.pose,
+    carryKind: tile.gamePose?.carryKind ?? null,
+    seated: tile.gamePose?.seated ?? false,
+  });
+  return (
+    <group rotation={[0, tile.view === 'side' ? Math.PI / 2 : 0, 0]}>
+      <CozyAvatar
+        appearance={tile.appearance}
+        heldOverride={tile.held ?? 'none'}
+        studioPose={tile.studioPose ?? 'idle'}
+        animStateRef={tile.gamePose ? animStateRef : undefined}
+        frozenTime={tile.t}
+      />
+    </group>
+  );
+};
+
+/** Flags the page as ready once a few frames have rendered with every texture in place. */
+const ReadyFlag: React.FC = () => {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 20) window.__avatarGalleryReady = true;
+  });
+  return null;
+};
+
+const AvatarSheet: React.FC<{
+  title?: string;
+  tiles: GalleryTile[];
+  cols: number;
+  cellW: number;
+  cellH: number;
+  testId: string;
+}> = ({ title, tiles, cols, cellW, cellH, testId }) => {
+  const rows = Math.ceil(tiles.length / cols);
+  const zoom = cellH / CELL_WORLD_H;
+  const cellWorldW = cellW / zoom;
+  const width = cols * cellW;
+  const height = rows * cellH;
+  // Camera centred on the sheet: cell (c, r) centre sits at x = (c - (cols-1)/2) * cellWorldW
+  const layout = useMemo(
+    () =>
+      tiles.map((tile, i) => {
+        const c = i % cols;
+        const r = Math.floor(i / cols);
+        const x = (c - (cols - 1) / 2) * cellWorldW;
+        const cellBottom = ((rows - 1) / 2 - r) * CELL_WORLD_H - CELL_WORLD_H / 2;
+        return { tile, x, y: cellBottom + FEET_MARGIN };
+      }),
+    [tiles, cols, rows, cellWorldW]
+  );
+
+  return (
+    <section className="mb-8">
+      {title && <h2 className="text-lg font-black mb-2">{title}</h2>}
+      <div
+        data-testid={testId}
+        className="relative bg-gradient-to-b from-[#dbeefa] to-[#f4eadc] border-2 border-[#e5d5c0] rounded-xl overflow-hidden"
+        style={{ width, height }}
+      >
+        <Canvas
+          orthographic
+          gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
+          camera={{ position: [0, 0, 40], zoom, near: 0.1, far: 200 }}
+          style={{ width, height }}
+          dpr={1}
+        >
+          <ambientLight intensity={0.85} color="#fff7eb" />
+          <directionalLight position={[3, 6, 8]} intensity={1.15} />
+          <directionalLight position={[-6, 3, 4]} intensity={0.35} />
+          {layout.map(({ tile, x, y }) => (
+            <group key={tile.id} position={[x, y, 0]}>
+              <GalleryAvatar tile={tile} />
+            </group>
+          ))}
+          <ReadyFlag />
+        </Canvas>
+        {/* Cell grid + labels */}
+        <div
+          className="absolute inset-0 grid pointer-events-none"
+          style={{ gridTemplateColumns: `repeat(${cols}, ${cellW}px)`, gridAutoRows: `${cellH}px` }}
+        >
+          {tiles.map((tile) => (
+            <div key={tile.id} className="border border-white/50 flex items-end justify-center">
+              <span className="mb-1 px-2 py-0.5 rounded-md bg-white/80 text-[11px] font-extrabold text-[#3c2f2f]">
+                {tile.label}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+};
+
+/**
+ * Dev-only CozyAvatar v2 gallery (`/?avatarGallery=1`): every pose front + side and every
+ * outfit + fashion layer from the front. `&tile=<id>` renders one large tile;
+ * `&sheet=poses|outfits` renders one sheet. `npm run avatar:snap` screenshots these pages.
+ */
+export const AvatarGallery: React.FC = () => {
+  const params = new URLSearchParams(window.location.search);
+  const tileId = params.get('tile');
+  const sheet = params.get('sheet');
+
+  useEffect(() => {
+    window.__avatarGalleryTiles = GALLERY_TILES.map((t) => t.id);
+  }, []);
+
+  if (tileId) {
+    const tile = GALLERY_TILES.find((t) => t.id === tileId);
+    return (
+      <div className="min-h-screen bg-[#f6efe5] p-4 font-sans text-[#3c2f2f]">
+        {tile ? (
+          <AvatarSheet tiles={[tile]} cols={1} cellW={420} cellH={620} testId="avatar-sheet" />
+        ) : (
+          <p>Unknown tile “{tileId}”.</p>
+        )}
+      </div>
+    );
+  }
+
+  const poses = GALLERY_TILES.filter((t) => t.group === 'poses');
+  const outfits = GALLERY_TILES.filter((t) => t.group === 'outfits');
+
+  return (
+    <div className="min-h-screen bg-[#f6efe5] p-6 font-sans text-[#3c2f2f]">
+      <div className="mb-4">
+        <h1 className="text-2xl font-black">CozyAvatar v2 — Pose &amp; Outfit Gallery</h1>
+        <p className="text-sm font-semibold text-[#6e5645]">
+          Dev-only (`?avatarGallery=1`). Frozen animation time, orthographic camera. Snapshot with `npm run avatar:snap`.
+        </p>
+      </div>
+      {sheet !== 'outfits' && (
+        <AvatarSheet title="Poses (front + side)" tiles={poses} cols={4} cellW={230} cellH={330} testId="avatar-sheet-poses" />
+      )}
+      {sheet !== 'poses' && (
+        <AvatarSheet title="Outfits + fashion layers (front)" tiles={outfits} cols={5} cellW={200} cellH={300} testId="avatar-sheet-outfits" />
+      )}
+    </div>
+  );
+};
+
+export default AvatarGallery;

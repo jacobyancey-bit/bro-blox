@@ -13,6 +13,7 @@ import {
 } from '../../engine/avatarFaceLayout';
 import { getCompositedFaceTexture } from '../../engine/faceCompositor';
 import { getFashionPatternTexture } from '../../engine/fashionPatternTextures';
+import { gamePoseTargets, sleeveLayout, studioPoseTargets } from '../../engine/avatarPoseRig';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
 export type HeldOverride = BuilderTool | 'trowel' | 'book' | 'snack' | 'none';
@@ -39,70 +40,11 @@ interface CozyAvatarProps {
   previewSpin?: boolean;
   /** Dress-to-Impress inspired live runway pose in Character Studio */
   studioPose?: StudioPoseId;
+  /** Dev gallery / snapshots: freeze the animation clock at this time and snap joints to their targets */
+  frozenTime?: number;
 }
 
 const SEATED: Pose[] = ['sit', 'floorsit', 'read'];
-
-/** Target joint angles (radians) for a pose at time t. Arms/legs: negative x = forward/up. */
-function poseTargets(
-  pose: Pose,
-  t: number,
-  seated: boolean,
-  carryKind: string | null | undefined
-): { lLeg: number; rLeg: number; lArm: number; rArm: number; torsoY: number; lean: number; rArmZ: number } {
-  const base = { lLeg: 0, rLeg: 0, lArm: -0.1, rArm: -0.1, torsoY: 0, lean: 0, rArmZ: 0 };
-  const sitLegs = { lLeg: -1.5, rLeg: -1.5 };
-  switch (pose) {
-    case 'sit':
-      return { ...base, ...sitLegs, lArm: -0.35, rArm: -0.35 };
-    case 'floorsit':
-      return { ...base, lLeg: -1.55, rLeg: -1.55, lArm: -0.45, rArm: -0.45 };
-    case 'read':
-      return { ...base, lLeg: -1.55, rLeg: -1.55, lArm: -1.25, rArm: -1.25, lean: 0.12 };
-    case 'eat':
-      return {
-        ...base,
-        ...(seated ? sitLegs : {}),
-        lArm: -0.45,
-        rArm: -2.05 + 0.35 * Math.sin(t * 6),
-      };
-    case 'lie':
-      return { ...base, lArm: -0.05, rArm: -0.05 };
-    case 'work':
-      return { ...base, lArm: -1.05, rArm: -1.15 + 0.12 * Math.sin(t * 7), lean: 0.12 };
-    case 'shower':
-      return { ...base, lArm: -2.7 + 0.18 * Math.sin(t * 8), rArm: -2.7 + 0.18 * Math.sin(t * 8 + Math.PI) };
-    case 'wash':
-      return { ...base, lArm: -1.2 + 0.14 * Math.sin(t * 10), rArm: -1.2 + 0.14 * Math.sin(t * 10 + Math.PI), lean: 0.1 };
-    case 'cook':
-      return { ...base, lArm: -1.0, rArm: -1.3 + 0.25 * Math.sin(t * 5), lean: 0.08 };
-    case 'pet':
-      return { ...base, torsoY: -0.45, lean: 0.35, lArm: -0.6, rArm: -1.3 + 0.22 * Math.sin(t * 6) };
-    case 'hammer':
-      return { ...base, lArm: -1.05, rArm: -2.45 + 1.25 * Math.max(0, Math.sin(t * 9)), lean: 0.12 };
-    case 'roll':
-      return { ...base, torsoY: -0.45, lean: 0.45, lArm: -1.4 + 0.25 * Math.sin(t * 4), rArm: -1.4 + 0.25 * Math.sin(t * 4) };
-    case 'hang':
-      return { ...base, lArm: -2.75, rArm: -2.75 + 0.1 * Math.sin(t * 6) };
-    case 'trowel':
-      return { ...base, lArm: -1.1, rArm: -1.7 + 0.45 * Math.sin(t * 5) };
-    case 'prime':
-      return { ...base, lArm: -0.6, rArm: -2.0 + 0.65 * Math.sin(t * 3) };
-    case 'fold':
-      return { ...base, torsoY: -0.45, lean: 0.4, lArm: -1.3 + 0.3 * Math.sin(t * 5), rArm: -1.3 + 0.3 * Math.sin(t * 5 + 0.6) };
-    case 'pull':
-      // Gripping the chair back and leaning back to slide it out
-      return { ...base, lArm: -1.35, rArm: -1.35, lean: -0.12 };
-    case 'carry':
-      if (carryKind === 'lumber') return { ...base, lArm: -1.0, rArm: -2.85 };
-      if (carryKind === 'drywall') return { ...base, lArm: -1.05, rArm: -0.25, rArmZ: 0.12 };
-      if (carryKind === 'mud' || carryKind === 'primer') return { ...base, lArm: -0.1, rArm: 0, rArmZ: 0.18 };
-      return { ...base, lArm: -1.25, rArm: -1.25 };
-    case 'stand':
-    default:
-      return base;
-  }
-}
 
 export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   appearance,
@@ -112,6 +54,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   heldOverride,
   previewSpin = false,
   studioPose = 'idle',
+  frozenTime,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
@@ -120,12 +63,20 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const rightArmRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
+  const leftSleeveRef = useRef<THREE.Mesh>(null);
+  const rightSleeveRef = useRef<THREE.Mesh>(null);
+  const leftHandRef = useRef<THREE.Group>(null);
+  const rightHandRef = useRef<THREE.Group>(null);
+  const reachRef = useRef({ l: 1, r: 1 });
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const k = (rate: number) => Math.min(1, dt * rate);
+    const frozen = frozenTime !== undefined;
+    const k = (rate: number) => (frozen ? 1 : Math.min(1, dt * rate));
 
-    if (rootRef.current) {
+    if (rootRef.current && frozen) {
+      if (!animStateRef) rootRef.current.rotation.y = studioPose === 'runway' ? 0.24 : 0;
+    } else if (rootRef.current) {
       if (studioPose === 'twirl') {
         rootRef.current.rotation.y += dt * 2.2;
       } else if (previewSpin) {
@@ -143,7 +94,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const crouching = anim ? anim.isCrouching : false;
     const swing = anim ? anim.swing : 0;
     const pose: Pose = anim?.pose ?? 'stand';
-    const t = state.clock.elapsedTime;
+    const t = frozen ? frozenTime : state.clock.elapsedTime;
 
     let lLeg: number;
     let rLeg: number;
@@ -154,43 +105,22 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     let lArmZ = 0;
     let rArmZ = 0;
 
+    let lReach = 1;
+    let rReach = 1;
+
     if (!animStateRef && studioPose !== 'idle') {
-      // Dress-to-Impress live runway studio poses (pivoting cleanly around the shoulder joint)
-      if (studioPose === 'wave') {
-        lLeg = 0;
-        rLeg = 0;
-        lArm = -0.12;
-        lArmZ = 0.08;
-        rArm = -2.42;
-        rArmZ = -0.24 + Math.sin(t * 7) * 0.22;
-        torsoY = Math.sin(t * 3) * 0.02;
-      } else if (studioPose === 'cheer') {
-        lLeg = 0.05;
-        rLeg = -0.05;
-        // Raise both arms fully overhead in a joyful wide "Y" cheer (hands high above hair, clear of face)
-        lArm = -3.06 + Math.sin(t * 6) * 0.08;
-        rArm = -3.06 - Math.sin(t * 6) * 0.08;
-        lArmZ = 0.38;
-        rArmZ = -0.38;
-        torsoY = Math.abs(Math.sin(t * 5)) * 0.09;
-      } else if (studioPose === 'runway') {
-        lLeg = -0.16;
-        rLeg = 0.14;
-        lArm = -0.35;
-        lArmZ = -0.32;
-        rArm = -0.18;
-        rArmZ = 0.14;
-        torsoY = Math.sin(t * 2.2) * 0.018;
-      } else {
-        // twirl
-        lLeg = Math.sin(t * 5) * 0.12;
-        rLeg = -Math.sin(t * 5) * 0.12;
-        lArm = -0.35;
-        rArm = -0.35;
-        lArmZ = -0.62;
-        rArmZ = 0.62;
-        torsoY = Math.abs(Math.sin(t * 5)) * 0.04;
-      }
+      // Dress-to-Impress studio poses: joint targets live in avatarPoseRig (numerically tested)
+      const p = studioPoseTargets(studioPose, t);
+      lLeg = p.lLeg;
+      rLeg = p.rLeg;
+      lArm = p.lArm;
+      rArm = p.rArm;
+      lArmZ = p.lArmZ;
+      rArmZ = p.rArmZ;
+      torsoY = p.torsoY;
+      lean = p.lean;
+      lReach = p.lReach;
+      rReach = p.rReach;
     } else if (pose === 'stand' || (pose === 'carry' && moving)) {
       // Walking / idle (carrying keeps the arms in the carry pose but legs still walk)
       const legSwing = moving ? Math.sin(phase) * 0.55 : 0;
@@ -198,7 +128,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       lLeg = legSwing;
       rLeg = -legSwing;
       if (pose === 'carry') {
-        const c = poseTargets('carry', t, false, anim?.carryKind);
+        const c = gamePoseTargets('carry', t, false, anim?.carryKind);
         lArm = c.lArm;
         rArm = c.rArm;
         rArmZ = c.rArmZ;
@@ -209,15 +139,30 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       }
       torsoY = crouching ? -0.45 : 0;
     } else {
-      const p = poseTargets(pose, t, SEATED.includes(pose) || !!anim?.seated, anim?.carryKind);
+      const p = gamePoseTargets(pose, t, SEATED.includes(pose) || !!anim?.seated, anim?.carryKind);
       lLeg = p.lLeg;
       rLeg = p.rLeg;
       lArm = p.lArm;
       rArm = p.rArm;
       torsoY = p.torsoY;
       lean = p.lean;
+      lArmZ = p.lArmZ;
       rArmZ = p.rArmZ;
     }
+
+    // Toon arm reach (Cheer stretches the sleeves so the hands clear the hair)
+    reachRef.current.l += (lReach - reachRef.current.l) * k(12);
+    reachRef.current.r += (rReach - reachRef.current.r) * k(12);
+    const applyReach = (sleeve: THREE.Mesh | null, hand: THREE.Group | null, reach: number) => {
+      const lay = sleeveLayout(reach);
+      if (sleeve) {
+        sleeve.position.y = lay.centerY;
+        sleeve.scale.y = lay.scaleY;
+      }
+      if (hand) hand.position.y = lay.handOffsetY;
+    };
+    applyReach(leftSleeveRef.current, leftHandRef.current, reachRef.current.l);
+    applyReach(rightSleeveRef.current, rightHandRef.current, reachRef.current.r);
 
     if (leftLegRef.current) leftLegRef.current.rotation.x += (lLeg - leftLegRef.current.rotation.x) * k(14);
     if (rightLegRef.current) rightLegRef.current.rotation.x += (rLeg - rightLegRef.current.rotation.x) * k(14);
@@ -734,7 +679,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
-          <mesh position={[0, -0.42, 0]} castShadow>
+          <mesh ref={leftSleeveRef} position={[0, -0.42, 0]} castShadow>
             <capsuleGeometry args={[0.17, 0.68, 8, 14]} />
             <meshStandardMaterial
               color={topColor}
@@ -744,6 +689,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
+          <group ref={leftHandRef}>
           {/* Wrist cuff */}
           <mesh position={[0, -0.84, 0]}>
             <cylinderGeometry args={[0.172, 0.162, 0.1, 14]} />
@@ -753,6 +699,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             <sphereGeometry args={[0.16, 14, 12]} />
             <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.68} />
           </mesh>
+        </group>
         </group>
 
         {/* === RIGHT ARM + HELD TOOL / ITEM (shoulder ball joint at pivot + full sleeve + cuff + hand) === */}
@@ -768,7 +715,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
-          <mesh position={[0, -0.42, 0]} castShadow>
+          <mesh ref={rightSleeveRef} position={[0, -0.42, 0]} castShadow>
             <capsuleGeometry args={[0.17, 0.68, 8, 14]} />
             <meshStandardMaterial
               color={topColor}
@@ -778,6 +725,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               roughness={0.8}
             />
           </mesh>
+          <group ref={rightHandRef}>
           {/* Wrist cuff */}
           <mesh position={[0, -0.84, 0]}>
             <cylinderGeometry args={[0.172, 0.162, 0.1, 14]} />
@@ -881,6 +829,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               </group>
             )}
           </group>
+        </group>
         </group>
 
         {/* === HEAD, 2D LAYERED FACE & SCULPTED HAIRSTYLE === */}

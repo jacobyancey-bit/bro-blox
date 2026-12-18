@@ -14,6 +14,15 @@ async function startApp() {
     );
     return;
   }
+  if (isDev && new URLSearchParams(window.location.search).get('avatarGallery') === '1') {
+    const { default: AvatarGallery } = await import('./components/dev/AvatarGallery');
+    ReactDOM.createRoot(document.getElementById('root')!).render(
+      <React.StrictMode>
+        <AvatarGallery />
+      </React.StrictMode>
+    );
+    return;
+  }
 
   // Apply ?testSave=<id> or ?restoreRealSave=1 BEFORE importing App/Zustand stores
   // so every store hydrates cleanly from the requested test save on first mount!
