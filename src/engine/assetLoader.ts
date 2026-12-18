@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { harmonizeObjectMaterials } from './materialHarmonizer';
@@ -40,6 +41,7 @@ export interface LoadedPbrSet {
 }
 
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const objLoader = new OBJLoader();
 const texLoader = new THREE.TextureLoader();
 
@@ -181,7 +183,7 @@ export function loadNormalizedGlb(url: string, targetHeightFt = 3.5): Promise<TH
   return promise;
 }
 
-/** Loads, caches, harmonizes, and auto-normalizes an .obj model with an isolated pack texture */
+/** Loads, caches, harmonizes, and auto-normalizes a pack model with an isolated palette texture (prefers compressed .glb, falls back to .obj) */
 export function loadNormalizedObj(
   objUrl: string,
   textureUrl: string,
@@ -197,45 +199,56 @@ export function loadNormalizedObj(
     paletteTexCache.set(textureUrl, tex);
   }
 
+  const finalize = (rawRoot: THREE.Object3D): THREE.Group => {
+    const root = rawRoot.clone(true);
+    // Strip any stray line primitives that render as white wireframe edges
+    const strayLines: THREE.Object3D[] = [];
+    root.traverse((child) => {
+      if ((child as THREE.Line).isLine || (child as THREE.LineSegments).isLineSegments) {
+        strayLines.push(child);
+      }
+    });
+    for (const line of strayLines) {
+      line.parent?.remove(line);
+    }
+    harmonizeObjectMaterials(root, {
+      overrideMap: tex,
+      isPaletteTexture: true,
+      warmTint: true,
+    });
+
+    const box = new THREE.Box3().setFromObject(root);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.y, 0.001);
+    const scale = targetHeightFt / maxDim;
+
+    const wrapper = new THREE.Group();
+    root.scale.setScalar(scale);
+    root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+    wrapper.add(root);
+    return wrapper;
+  };
+
+  const glbUrl = objUrl.replace(/\.obj$/i, '.glb');
   const promise = new Promise<THREE.Group | null>((resolve) => {
-    objLoader.load(
-      objUrl,
-      (obj) => {
-        const root = obj.clone(true);
-        // Strip any stray OBJ line primitives (`l ...`) that render as white wireframe edges
-        const strayLines: THREE.Object3D[] = [];
-        root.traverse((child) => {
-          if ((child as THREE.Line).isLine || (child as THREE.LineSegments).isLineSegments) {
-            strayLines.push(child);
-          }
-        });
-        for (const line of strayLines) {
-          line.parent?.remove(line);
-        }
-        harmonizeObjectMaterials(root, {
-          overrideMap: tex,
-          isPaletteTexture: true,
-          warmTint: true,
-        });
+    const fallbackObj = () => {
+      objLoader.load(
+        objUrl,
+        (obj) => resolve(finalize(obj)),
+        undefined,
+        () => resolve(null)
+      );
+    };
 
-        const box = new THREE.Box3().setFromObject(root);
-        const size = new THREE.Vector3();
-        const center = new THREE.Vector3();
-        box.getSize(size);
-        box.getCenter(center);
-
-        const maxDim = Math.max(size.y, 0.001);
-        const scale = targetHeightFt / maxDim;
-
-        const wrapper = new THREE.Group();
-        root.scale.setScalar(scale);
-        root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-        wrapper.add(root);
-
-        resolve(wrapper);
-      },
+    gltfLoader.load(
+      glbUrl,
+      (gltf) => resolve(finalize(gltf.scene)),
       undefined,
-      () => resolve(null)
+      () => fallbackObj()
     );
   });
 
@@ -243,7 +256,7 @@ export function loadNormalizedObj(
   return promise;
 }
 
-/** Loads, caches, harmonizes, and auto-normalizes a multi-material .obj + .mtl model */
+/** Loads, caches, harmonizes, and auto-normalizes a multi-material pack model (prefers Meshopt+WebP .glb, falls back to .obj + .mtl) */
 export function loadNormalizedObjWithMtl(
   objUrl: string,
   mtlUrl: string,
@@ -253,53 +266,80 @@ export function loadNormalizedObjWithMtl(
   const cached = objMtlCache.get(cacheKey);
   if (cached) return cached;
 
+  const glbUrl = objUrl.replace(/\.obj$/i, '.glb');
   const promise = new Promise<THREE.Group | null>((resolve) => {
-    const mtlLoader = new MTLLoader();
-    mtlLoader.load(
-      mtlUrl,
-      (materials) => {
-        materials.preload();
-        const loader = new OBJLoader();
-        loader.setMaterials(materials);
-        loader.load(
-          objUrl,
-          (obj) => {
-            const root = obj.clone(true);
-            // Blender exports MTL Kd values in linear space — lift them cleanly to cozy sRGB before harmonizing!
-            root.traverse((node) => {
-              if (!(node as THREE.Mesh).isMesh) return;
-              const mesh = node as THREE.Mesh;
-              const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-              for (const m of mats) {
-                if (m && 'color' in m && (m as THREE.MeshPhongMaterial).color instanceof THREE.Color) {
-                  const col = (m as THREE.MeshPhongMaterial).color;
-                  col.convertLinearToSRGB();
+    const fallbackObjMtl = () => {
+      const mtlLoader = new MTLLoader();
+      mtlLoader.load(
+        mtlUrl,
+        (materials) => {
+          materials.preload();
+          const loader = new OBJLoader();
+          loader.setMaterials(materials);
+          loader.load(
+            objUrl,
+            (obj) => {
+              const root = obj.clone(true);
+              // Blender exports MTL Kd values in linear space — lift them cleanly to cozy sRGB before harmonizing!
+              root.traverse((node) => {
+                if (!(node as THREE.Mesh).isMesh) return;
+                const mesh = node as THREE.Mesh;
+                const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+                for (const m of mats) {
+                  if (m && 'color' in m && (m as THREE.MeshPhongMaterial).color instanceof THREE.Color) {
+                    const col = (m as THREE.MeshPhongMaterial).color;
+                    col.convertLinearToSRGB();
+                  }
                 }
-              }
-            });
+              });
 
-            harmonizeObjectMaterials(root, { warmTint: true });
+              harmonizeObjectMaterials(root, { warmTint: true });
 
-            const box = new THREE.Box3().setFromObject(root);
-            const size = new THREE.Vector3();
-            const center = new THREE.Vector3();
-            box.getSize(size);
-            box.getCenter(center);
+              const box = new THREE.Box3().setFromObject(root);
+              const size = new THREE.Vector3();
+              const center = new THREE.Vector3();
+              box.getSize(size);
+              box.getCenter(center);
 
-            const scale = targetHeightFt / Math.max(size.y, 0.001);
-            const wrapper = new THREE.Group();
-            root.scale.setScalar(scale);
-            root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
-            wrapper.add(root);
+              const scale = targetHeightFt / Math.max(size.y, 0.001);
+              const wrapper = new THREE.Group();
+              root.scale.setScalar(scale);
+              root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+              wrapper.add(root);
 
-            resolve(wrapper);
-          },
-          undefined,
-          () => resolve(null)
-        );
+              resolve(wrapper);
+            },
+            undefined,
+            () => resolve(null)
+          );
+        },
+        undefined,
+        () => resolve(null)
+      );
+    };
+
+    gltfLoader.load(
+      glbUrl,
+      (gltf) => {
+        const root = gltf.scene.clone(true);
+        harmonizeObjectMaterials(root, { warmTint: true });
+
+        const box = new THREE.Box3().setFromObject(root);
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        const scale = targetHeightFt / Math.max(size.y, 0.001);
+        const wrapper = new THREE.Group();
+        root.scale.setScalar(scale);
+        root.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
+        wrapper.add(root);
+
+        resolve(wrapper);
       },
       undefined,
-      () => resolve(null)
+      () => fallbackObjMtl()
     );
   });
 

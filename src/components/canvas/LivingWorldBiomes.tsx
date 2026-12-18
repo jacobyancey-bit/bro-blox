@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { loadNormalizedGlb, loadNormalizedObjWithMtl } from '../../engine/assetLoader';
 import { harmonizeObjectMaterials } from '../../engine/materialHarmonizer';
@@ -11,6 +12,7 @@ import { resolveLandmarkY, WORLD_ANIMALS, WORLD_LANDMARKS } from '../../world/wo
 import { BiomeResidents3D } from './BiomeResidents3D';
 
 const gltfLoader = new GLTFLoader();
+gltfLoader.setMeshoptDecoder(MeshoptDecoder);
 const rawGltfCache = new Map<string, Promise<GLTF | null>>();
 
 function loadCachedGltf(url: string): Promise<GLTF | null> {

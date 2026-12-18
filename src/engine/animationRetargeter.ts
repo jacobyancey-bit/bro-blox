@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 /**
  * Maps Unreal/Quaternius 2024+ Universal Animation Library (UAL1_Standard.glb)
@@ -45,6 +46,7 @@ export const CURATED_UAL1_CLIPS = [
 export type Ual1ClipName = (typeof CURATED_UAL1_CLIPS)[number];
 
 const ualLoader = new GLTFLoader();
+ualLoader.setMeshoptDecoder(MeshoptDecoder);
 let cachedUalPromise: Promise<THREE.AnimationClip[]> | null = null;
 
 /**
