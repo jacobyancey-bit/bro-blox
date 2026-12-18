@@ -79,6 +79,36 @@
       "url": "/packs/medieval-village/Prop_WoodenFence_Single.gltf",
       "targetHeightFt": 3.4,
       "rotationY": 0
+    },
+    "picketfence": {
+      "url": "/packs/medieval-village/Prop_WoodenFence_Single.gltf",
+      "targetHeightFt": 3.2,
+      "rotationY": 0
+    },
+    "daybed": {
+      "url": "/packs/fantasy-props/Bed_Twin2.gltf",
+      "targetHeightFt": 2.5,
+      "rotationY": 0
+    },
+    "parkbench": {
+      "url": "/packs/fantasy-props/Bench.gltf",
+      "targetHeightFt": 2.8,
+      "rotationY": 0
+    },
+    "trashbin": {
+      "url": "/packs/fantasy-props/Barrel.gltf",
+      "targetHeightFt": 2.4,
+      "rotationY": 0
+    },
+    "shoerack": {
+      "url": "/packs/fantasy-props/Shelf_Simple.gltf",
+      "targetHeightFt": 1.8,
+      "rotationY": 0
+    },
+    "coatstand": {
+      "url": "/packs/fantasy-props/CandleStick_Stand.gltf",
+      "targetHeightFt": 5.4,
+      "rotationY": 0
     }
   },
   "customDecor": []
