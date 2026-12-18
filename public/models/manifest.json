@@ -15,7 +15,7 @@
       "targetHeightFt": 2.2,
       "rotationY": 0
     },
-    "floatingshelf": {
+    "wallshelf": {
       "url": "/packs/fantasy-props/Shelf_Simple.gltf",
       "targetHeightFt": 1.0,
       "rotationY": 0
@@ -25,17 +25,12 @@
       "targetHeightFt": 1.0,
       "rotationY": 0
     },
-    "coffeemug": {
-      "url": "/packs/fantasy-props/Mug.gltf",
-      "targetHeightFt": 0.65,
-      "rotationY": 0
-    },
     "candle": {
       "url": "/packs/fantasy-props/CandleStick.gltf",
       "targetHeightFt": 1.1,
       "rotationY": 0
     },
-    "vase": {
+    "flowervase": {
       "url": "/packs/fantasy-props/Vase_2.gltf",
       "targetHeightFt": 1.4,
       "rotationY": 0
@@ -45,7 +40,7 @@
       "targetHeightFt": 1.5,
       "rotationY": 0
     },
-    "coathook": {
+    "coathooks": {
       "url": "/packs/fantasy-props/Peg_Rack.gltf",
       "targetHeightFt": 1.1,
       "rotationY": 0
@@ -55,9 +50,24 @@
       "targetHeightFt": 2.3,
       "rotationY": 0
     },
-    "ottoman": {
+    "stepstool": {
       "url": "/packs/fantasy-props/Stool.gltf",
-      "targetHeightFt": 1.7,
+      "targetHeightFt": 1.4,
+      "rotationY": 0
+    },
+    "pouf": {
+      "url": "/packs/fantasy-props/Barrel.gltf",
+      "targetHeightFt": 1.4,
+      "rotationY": 0
+    },
+    "laundrybasket": {
+      "url": "/packs/fantasy-props/Bucket_Wooden_1.gltf",
+      "targetHeightFt": 1.8,
+      "rotationY": 0
+    },
+    "petbed": {
+      "url": "/packs/fantasy-props/Bed_Twin1.gltf",
+      "targetHeightFt": 1.1,
       "rotationY": 0
     },
     "patiolight": {
