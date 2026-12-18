@@ -11,39 +11,8 @@ import {
 import { loadRetargetedUalClipsForCharacter } from '../../engine/animationRetargeter';
 import type { CharacterAppearance } from '../../types/character';
 import { AvatarBackItem, AvatarHeadAccessory } from './AvatarAccessories';
+import { Mp3Headphones3D } from './Mp3Headphones3D';
 import { useMusicPlayerStore } from '../../store/useMusicPlayerStore';
-
-/** Sculpted 3D Cozy Over-Ear Headphones attached to the avatar's Head bone while listening to Pocket MP3 */
-const CozyHeadphonesMesh: React.FC = () => {
-  const pulseRef = useRef<THREE.Group>(null);
-  useFrame(({ clock }) => {
-    if (!pulseRef.current) return;
-    const beat = 1 + Math.sin(clock.elapsedTime * 7.2) * 0.045;
-    pulseRef.current.scale.setScalar(beat);
-  });
-  return (
-    <group ref={pulseRef} position={[0, 0.25, 0.01]}>
-      {/* Cushioned headband arch over top of head */}
-      <mesh position={[0, 0.14, 0]} rotation={[0, 0, 0]}>
-        <torusGeometry args={[0.29, 0.042, 8, 20, Math.PI]} />
-        <meshStandardMaterial color="#5c7c66" roughness={0.45} metalness={0.2} />
-      </mesh>
-      {/* Left & Right earcups + glowing warm music accent ring */}
-      {[-1, 1].map((sx) => (
-        <group key={sx} position={[sx * 0.29, 0.09, 0]} rotation={[0, 0, Math.PI / 2]}>
-          <mesh>
-            <cylinderGeometry args={[0.115, 0.115, 0.075, 14]} />
-            <meshStandardMaterial color="#3c2f2f" roughness={0.75} />
-          </mesh>
-          <mesh position={[0, sx * 0.036, 0]}>
-            <cylinderGeometry args={[0.09, 0.09, 0.025, 14]} />
-            <meshStandardMaterial color="#d4a373" emissive="#f4c26b" emissiveIntensity={0.45} roughness={0.35} />
-          </mesh>
-        </group>
-      ))}
-    </group>
-  );
-};
 
 const loader = new GLTFLoader();
 const rawGltfCache = new Map<string, Promise<GLTF | null>>();
@@ -291,6 +260,7 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
   const showWearables = Boolean(appearance) && modelId !== 'Pug';
   const mp3Playing = useMusicPlayerStore((s) => s.isPlaying);
   const mp3SpatialMode = useMusicPlayerStore((s) => s.spatialMode);
+  const mp3Customization = useMusicPlayerStore((s) => s.mp3Customization);
   const wearingHeadphones = showWearables && !forcedClip && mp3Playing && mp3SpatialMode === 'headphones';
 
   return (
@@ -298,7 +268,14 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
       <primitive object={sceneObj} />
       {wearingHeadphones &&
         bones.headBone &&
-        createPortal(<CozyHeadphonesMesh />, bones.headBone)}
+        createPortal(
+          <Mp3Headphones3D
+            style={mp3Customization.headphoneStyle}
+            color={mp3Customization.headphoneColor}
+            animateBeat={true}
+          />,
+          bones.headBone
+        )}
       {showWearables &&
         bones.headBone &&
         appearance?.accessory &&
