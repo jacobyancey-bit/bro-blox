@@ -1,11 +1,33 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useClockStore } from '../../store/useClockStore';
 import { useGameStore } from '../../store/useGameStore';
 import { SEASON_CONFIGS } from '../../data/seasons';
 import { computeEmergentBiomes } from '../../engine/biomeEngine';
+import { loadNormalizedGlb } from '../../engine/assetLoader';
 import { CREEK_WATER_Y, getCreekCenterZ, getGroundHeight, getSurface } from '../../world/terrain';
+
+interface ExtractedMeshPart {
+  geometry: THREE.BufferGeometry;
+  material: THREE.Material;
+}
+
+/** Extracts baked world-space BufferGeometries + Materials from a normalized GLB/GLTF for InstancedMesh rendering */
+function extractMeshParts(root: THREE.Object3D): ExtractedMeshPart[] {
+  const parts: ExtractedMeshPart[] = [];
+  root.updateMatrixWorld(true);
+  root.traverse((obj) => {
+    const mesh = obj as THREE.Mesh;
+    if (!mesh.isMesh || !mesh.geometry) return;
+    const geo = mesh.geometry.clone();
+    geo.applyMatrix4(mesh.matrixWorld);
+    const rawMat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+    const mat = rawMat ? rawMat.clone() : new THREE.MeshStandardMaterial({ color: '#7a8a68', roughness: 0.85 });
+    parts.push({ geometry: geo, material: mat });
+  });
+  return parts;
+}
 
 /** Maple Creek water ribbon extent: from inside the cove basin to just past the east bend */
 // Starts where the creek spills into the lower cove basin (its own water plane, 0.3 lower)
@@ -44,6 +66,28 @@ export const NaturalLandscape: React.FC = () => {
   const canopy1InstRef = useRef<THREE.InstancedMesh>(null);
   const canopy2InstRef = useRef<THREE.InstancedMesh>(null);
   const rockInstRef = useRef<THREE.InstancedMesh>(null);
+  const gltfTreeRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const gltfRockRef = useRef<THREE.InstancedMesh>(null);
+  const [treeParts, setTreeParts] = useState<ExtractedMeshPart[] | null>(null);
+  const [rockPart, setRockPart] = useState<ExtractedMeshPart | null>(null);
+
+  // Load real KayKit Forest tree & river rock GLTF geometry/materials once for GPU-instanced rendering
+  useEffect(() => {
+    let active = true;
+    loadNormalizedGlb('/packs/kaykit-forest/Tree_1_A_Color1.gltf', 12.5).then((model) => {
+      if (!active || !model) return;
+      const extracted = extractMeshParts(model);
+      if (extracted.length > 0) setTreeParts(extracted);
+    });
+    loadNormalizedGlb('/packs/kaykit-forest/Rock_1_A_Color1.gltf', 1.9).then((model) => {
+      if (!active || !model) return;
+      const extracted = extractMeshParts(model);
+      if (extracted.length > 0) setRockPart(extracted[0]);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   // Subtle living shimmer on Maple Creek water
   useFrame((state) => {
@@ -149,7 +193,7 @@ export const NaturalLandscape: React.FC = () => {
     };
   }, [geos]);
 
-  // Populate instanced tree transforms & seasonal/biome colors
+  // Populate instanced tree transforms & seasonal/biome colors (GLTF instanced meshes + code fallback)
   useEffect(() => {
     const dummy = new THREE.Object3D();
     const cPrimary = new THREE.Color(seasonCfg.foliagePrimary);
@@ -157,7 +201,21 @@ export const NaturalLandscape: React.FC = () => {
       biome.blossomGladeActive && season !== 'winter' ? '#f2b5c4' : seasonCfg.foliageSecondary
     );
 
-    if (trunkInstRef.current && canopy1InstRef.current && canopy2InstRef.current) {
+    if (treeParts && treeParts.length > 0) {
+      treeParts.forEach((_, partIdx) => {
+        const inst = gltfTreeRefs.current[partIdx];
+        if (!inst) return;
+        treeSpecs.forEach((t, i) => {
+          const gy = getGroundHeight(t.x, t.z) - 0.05;
+          dummy.position.set(t.x, gy, t.z);
+          dummy.rotation.set(0, t.rot, 0);
+          dummy.scale.set(t.s, t.s, t.s);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+        });
+        inst.instanceMatrix.needsUpdate = true;
+      });
+    } else if (trunkInstRef.current && canopy1InstRef.current && canopy2InstRef.current) {
       treeSpecs.forEach((t, i) => {
         const gy = getGroundHeight(t.x, t.z) + 0.03;
         dummy.position.set(t.x, gy + 2.4 * t.s, t.z);
@@ -186,17 +244,18 @@ export const NaturalLandscape: React.FC = () => {
       if (canopy2InstRef.current.instanceColor) canopy2InstRef.current.instanceColor.needsUpdate = true;
     }
 
-    if (rockInstRef.current) {
+    const activeRockInst = rockPart ? gltfRockRef.current : rockInstRef.current;
+    if (activeRockInst) {
       riverRocks.forEach((r, i) => {
-        dummy.position.set(r.x, getGroundHeight(r.x, r.z) + 0.13, r.z);
+        dummy.position.set(r.x, getGroundHeight(r.x, r.z) - 0.08, r.z);
         dummy.rotation.set(0, r.rot, 0);
         dummy.scale.set(r.sx, r.sy, r.sz);
         dummy.updateMatrix();
-        rockInstRef.current!.setMatrixAt(i, dummy.matrix);
+        activeRockInst.setMatrixAt(i, dummy.matrix);
       });
-      rockInstRef.current.instanceMatrix.needsUpdate = true;
+      activeRockInst.instanceMatrix.needsUpdate = true;
     }
-  }, [treeSpecs, riverRocks, seasonCfg, biome.blossomGladeActive, season]);
+  }, [treeSpecs, riverRocks, seasonCfg, biome.blossomGladeActive, season, treeParts, rockPart]);
 
   // Maple Creek water: one ribbon following the same centreline the terrain carves and
   // isWaterPoint() tests, so the drawn water and the placement rules always agree.
@@ -279,38 +338,63 @@ export const NaturalLandscape: React.FC = () => {
           </group>
         ))}
 
-      {/* GPU-Instanced Forest Trunks, 2-Tier Stylized Canopies & River Stones */}
-      <instancedMesh
-        ref={trunkInstRef}
-        args={[geos.trunk, undefined, totalTrees]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color="#8a6244" roughness={0.88} />
-      </instancedMesh>
-      <instancedMesh
-        ref={canopy1InstRef}
-        args={[geos.canopy1, undefined, totalTrees]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial roughness={0.82} />
-      </instancedMesh>
-      <instancedMesh
-        ref={canopy2InstRef}
-        args={[geos.canopy2, undefined, totalTrees]}
-        castShadow
-      >
-        <meshStandardMaterial roughness={0.82} />
-      </instancedMesh>
-      <instancedMesh
-        ref={rockInstRef}
-        args={[geos.rock, undefined, riverRocks.length]}
-        castShadow
-        receiveShadow
-      >
-        <meshStandardMaterial color="#9aa3ab" roughness={0.9} />
-      </instancedMesh>
+      {/* GPU-Instanced Forest Trees (KayKit GLTF meshes with code-built fallback while loading) */}
+      {treeParts && treeParts.length > 0 ? (
+        treeParts.map((part, idx) => (
+          <instancedMesh
+            key={`kk-tree-${idx}-${totalTrees}`}
+            ref={(el) => {
+              gltfTreeRefs.current[idx] = el;
+            }}
+            args={[part.geometry, part.material, totalTrees]}
+            castShadow
+            receiveShadow
+          />
+        ))
+      ) : (
+        <>
+          <instancedMesh
+            ref={trunkInstRef}
+            args={[geos.trunk, undefined, totalTrees]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial color="#8a6244" roughness={0.88} />
+          </instancedMesh>
+          <instancedMesh
+            ref={canopy1InstRef}
+            args={[geos.canopy1, undefined, totalTrees]}
+            castShadow
+            receiveShadow
+          >
+            <meshStandardMaterial roughness={0.82} />
+          </instancedMesh>
+          <instancedMesh
+            ref={canopy2InstRef}
+            args={[geos.canopy2, undefined, totalTrees]}
+            castShadow
+          >
+            <meshStandardMaterial roughness={0.82} />
+          </instancedMesh>
+        </>
+      )}
+
+      {/* GPU-Instanced River Stones (KayKit Rock GLTF with dodecahedron fallback while loading) */}
+      {rockPart ? (
+        <instancedMesh
+          ref={gltfRockRef}
+          args={[rockPart.geometry, rockPart.material, riverRocks.length]}
+          receiveShadow
+        />
+      ) : (
+        <instancedMesh
+          ref={rockInstRef}
+          args={[geos.rock, undefined, riverRocks.length]}
+          receiveShadow
+        >
+          <meshStandardMaterial color="#9aa3ab" roughness={0.9} />
+        </instancedMesh>
+      )}
     </group>
   );
 };
