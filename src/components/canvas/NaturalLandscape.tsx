@@ -72,22 +72,21 @@ export const NaturalLandscape: React.FC = () => {
   const [rockVariants, setRockVariants] = useState<ExtractedMeshPart[] | null>(null);
   const [waterNormalMap, setWaterNormalMap] = useState<THREE.Texture | null>(null);
 
-  // Load 4 season-aware multi-branch tree variants for GPU-instanced forest rendering
+  // Load 4 season-aware low-poly tree variants (~404-1,300 tris each instead of 4,000-6,200 tris)
   useEffect(() => {
     let active = true;
     const TREE_URLS =
       season === 'winter'
         ? [
             '/packs/flo-bit-nature/glb/pine_tree_1_snow.glb',
-            '/packs/flo-bit-nature/glb/pine_tree_2_snow.glb',
             '/packs/kaykit-forest/Tree_Bare_1_A_Color1.gltf',
-            '/packs/flo-bit-nature/glb/common_tree_1_snow.glb',
+            '/packs/kaykit-forest/Tree_4_A_Color1.gltf',
           ]
         : [
-            '/packs/nature-megakit/CommonTree_1.gltf',
-            '/packs/nature-megakit/CommonTree_2.gltf',
-            '/packs/nature-megakit/CommonTree_3.gltf',
-            '/packs/nature-megakit/Pine_1.gltf',
+            '/packs/kaykit-forest/Tree_3_A_Color1.gltf',
+            '/packs/kaykit-forest/Tree_3_B_Color1.gltf',
+            '/packs/flo-bit-nature/glb/pine_tree_1.glb',
+            '/packs/flo-bit-nature/glb/pine_tree_3.glb',
           ];
     Promise.all(TREE_URLS.map((u) => loadNormalizedGlb(u, 13.0))).then((models) => {
       if (!active) return;
