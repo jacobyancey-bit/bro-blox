@@ -67,12 +67,12 @@ export const NaturalLandscape: React.FC = () => {
   const canopy2InstRef = useRef<THREE.InstancedMesh>(null);
   const rockInstRef = useRef<THREE.InstancedMesh>(null);
   const gltfTreeRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
-  const gltfRockRef = useRef<THREE.InstancedMesh>(null);
+  const gltfRockRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const [treeParts, setTreeParts] = useState<ExtractedMeshPart[] | null>(null);
-  const [rockPart, setRockPart] = useState<ExtractedMeshPart | null>(null);
+  const [rockVariants, setRockVariants] = useState<ExtractedMeshPart[] | null>(null);
   const [waterNormalMap, setWaterNormalMap] = useState<THREE.Texture | null>(null);
 
-  // Load real KayKit Forest tree & river rock GLTF geometry/materials + creek water normal map
+  // Load real GLTF geometry/materials + creek water normal map
   useEffect(() => {
     let active = true;
     let loadedNormal: THREE.Texture | null = null;
@@ -81,10 +81,18 @@ export const NaturalLandscape: React.FC = () => {
       const extracted = extractMeshParts(model);
       if (extracted.length > 0) setTreeParts(extracted);
     });
-    loadNormalizedGlb('/packs/kaykit-forest/Rock_1_A_Color1.gltf', 1.9).then((model) => {
-      if (!active || !model) return;
-      const extracted = extractMeshParts(model);
-      if (extracted.length > 0) setRockPart(extracted[0]);
+    const ROCK_URLS = [
+      '/packs/nature-megakit/Rock_Medium_1.gltf',
+      '/packs/nature-megakit/Rock_Medium_2.gltf',
+      '/packs/nature-megakit/Rock_Medium_3.gltf',
+      '/packs/nature-megakit/RockPath_Round_Wide.gltf',
+    ];
+    Promise.all(ROCK_URLS.map((u) => loadNormalizedGlb(u, 1.45))).then((models) => {
+      if (!active) return;
+      const extracted = models
+        .map((m) => (m ? extractMeshParts(m)[0] : null))
+        .filter((p): p is ExtractedMeshPart => !!p);
+      if (extracted.length > 0) setRockVariants(extracted);
     });
     const texLoader = new THREE.TextureLoader();
     texLoader.load(
@@ -180,19 +188,21 @@ export const NaturalLandscape: React.FC = () => {
     return arr;
   }, [totalTrees, biome.blossomGladeActive]);
 
-  // Smooth river stones along both Maple Creek banks (follows the carved channel's centreline)
+  // Smooth river stones along both Maple Creek banks (split across 4 rounder boulder variants)
   const riverRocks = useMemo(() => {
-    const arr: { x: number; z: number; sx: number; sy: number; sz: number; rot: number }[] = [];
+    const arr: { x: number; z: number; sx: number; sy: number; sz: number; rot: number; tiltX: number; variant: number }[] = [];
     for (let i = 0; i < 42; i++) {
       const x = -58 + (i / 41) * 94 + (seeded(i * 2) - 0.5) * 4;
       const side = i % 2 === 0 ? 1 : -1;
       arr.push({
         x,
         z: getCreekCenterZ(x) + side * (7.2 + seeded(i * 3) * 2.2),
-        sx: 1.0 + seeded(i * 5) * 1.4,
-        sy: 0.55 + seeded(i * 7) * 0.65,
-        sz: 0.9 + seeded(i * 9) * 1.3,
-        rot: seeded(i * 11) * Math.PI,
+        sx: 0.9 + seeded(i * 5) * 1.35,
+        sy: 0.5 + seeded(i * 7) * 0.65,
+        sz: 0.85 + seeded(i * 9) * 1.25,
+        rot: seeded(i * 11) * Math.PI * 2,
+        tiltX: (seeded(i * 13) - 0.5) * 0.22,
+        variant: i % 4,
       });
     }
     return arr;
@@ -269,18 +279,32 @@ export const NaturalLandscape: React.FC = () => {
       if (canopy2InstRef.current.instanceColor) canopy2InstRef.current.instanceColor.needsUpdate = true;
     }
 
-    const activeRockInst = rockPart ? gltfRockRef.current : rockInstRef.current;
-    if (activeRockInst) {
+    if (rockVariants && rockVariants.length > 0) {
+      rockVariants.forEach((_, vIdx) => {
+        const inst = gltfRockRefs.current[vIdx];
+        if (!inst) return;
+        const subset = riverRocks.filter((r) => r.variant % rockVariants.length === vIdx);
+        subset.forEach((r, i) => {
+          dummy.position.set(r.x, getGroundHeight(r.x, r.z) - 0.12, r.z);
+          dummy.rotation.set(r.tiltX, r.rot, 0);
+          dummy.scale.set(r.sx, r.sy, r.sz);
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+        });
+        inst.count = subset.length;
+        inst.instanceMatrix.needsUpdate = true;
+      });
+    } else if (rockInstRef.current) {
       riverRocks.forEach((r, i) => {
         dummy.position.set(r.x, getGroundHeight(r.x, r.z) - 0.08, r.z);
-        dummy.rotation.set(0, r.rot, 0);
+        dummy.rotation.set(r.tiltX, r.rot, 0);
         dummy.scale.set(r.sx, r.sy, r.sz);
         dummy.updateMatrix();
-        activeRockInst.setMatrixAt(i, dummy.matrix);
+        rockInstRef.current!.setMatrixAt(i, dummy.matrix);
       });
-      activeRockInst.instanceMatrix.needsUpdate = true;
+      rockInstRef.current.instanceMatrix.needsUpdate = true;
     }
-  }, [treeSpecs, riverRocks, seasonCfg, biome.blossomGladeActive, season, treeParts, rockPart]);
+  }, [treeSpecs, riverRocks, seasonCfg, biome.blossomGladeActive, season, treeParts, rockVariants]);
 
   // Maple Creek water: one ribbon following the same centreline the terrain carves and
   // isWaterPoint() tests, so the drawn water and the placement rules always agree.
@@ -412,13 +436,18 @@ export const NaturalLandscape: React.FC = () => {
         </>
       )}
 
-      {/* GPU-Instanced River Stones (KayKit Rock GLTF with dodecahedron fallback while loading) */}
-      {rockPart ? (
-        <instancedMesh
-          ref={gltfRockRef}
-          args={[rockPart.geometry, rockPart.material, riverRocks.length]}
-          receiveShadow
-        />
+      {/* GPU-Instanced River Stones (4 rounder Stylized Nature MegaKit variants with dodecahedron fallback) */}
+      {rockVariants && rockVariants.length > 0 ? (
+        rockVariants.map((part, vIdx) => (
+          <instancedMesh
+            key={`river-rock-${vIdx}`}
+            ref={(el) => {
+              gltfRockRefs.current[vIdx] = el;
+            }}
+            args={[part.geometry, part.material, riverRocks.length]}
+            receiveShadow
+          />
+        ))
       ) : (
         <instancedMesh
           ref={rockInstRef}
