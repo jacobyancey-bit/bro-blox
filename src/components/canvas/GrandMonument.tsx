@@ -161,9 +161,7 @@ export const GrandMonument: React.FC = () => {
         </group>
       ))}
 
-      {isNight && (
-        <pointLight position={[0, 17, 0]} color="#ffd98a" intensity={28} distance={48} decay={2} />
-      )}
+      <pointLight position={[0, 17, 0]} color="#ffd98a" intensity={isNight ? 28 : 0} distance={48} decay={2} />
 
       {/* Commemorative Plaza Plaque */}
       <Html position={[0, 25.5, 0]} center distanceFactor={42} style={{ pointerEvents: 'none' }}>

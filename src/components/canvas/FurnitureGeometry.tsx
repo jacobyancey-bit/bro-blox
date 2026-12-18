@@ -99,18 +99,20 @@ const STREETLIGHT_HEADS: Partial<Record<FurnitureType, [number, number, number][
 const StreetlightGlow: React.FC<{ type: FurnitureType; heightFt: number }> = ({ type, heightFt }) => {
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const heads = STREETLIGHT_HEADS[type];
-  if (!heads || timeOfDay === 'day') return null;
+  if (!heads) return null;
+  const lit = timeOfDay !== 'day';
   return (
     <>
       {heads.map(([x, yFrac, z], i) => (
-        <pointLight
-          key={i}
-          position={[x, heightFt * yFrac, z]}
-          color="#ffd98a"
-          intensity={14}
-          distance={26}
-          decay={2}
-        />
+        <mesh key={i} position={[x, heightFt * yFrac, z]}>
+          <sphereGeometry args={[0.38, 10, 10]} />
+          <meshStandardMaterial
+            color="#fff3cc"
+            emissive="#ffd98a"
+            emissiveIntensity={lit ? 2.2 : 0.15}
+            roughness={0.2}
+          />
+        </mesh>
       ))}
     </>
   );
@@ -177,10 +179,16 @@ const InteriorPackModel: React.FC<{
     <group>
       <primitive object={group} />
       {!ghost && extraLight === 'lamp' && (
-        <pointLight position={[0, heightFt - 0.5, 0]} color="#ffdf9e" intensity={8} distance={16} decay={2} />
+        <mesh position={[0, heightFt - 0.45, 0]}>
+          <sphereGeometry args={[0.22, 8, 8]} />
+          <meshStandardMaterial color="#fff4d2" emissive="#ffdf9e" emissiveIntensity={1.6} />
+        </mesh>
       )}
       {!ghost && extraLight === 'fireplace' && (
-        <pointLight position={[0, 1.8, 1.6]} color="#ff9e44" intensity={10} distance={18} decay={2} />
+        <mesh position={[0, 1.1, 0.8]}>
+          <sphereGeometry args={[0.32, 8, 8]} />
+          <meshStandardMaterial color="#ffb36b" emissive="#ff8c2b" emissiveIntensity={1.8} />
+        </mesh>
       )}
     </group>
   );
@@ -492,7 +500,7 @@ export const FurnitureGeometry: React.FC<FurnitureGeometryProps> = ({
             <planeGeometry args={[2.3, 1.6]} />
             <meshStandardMaterial color="#a8c9b0" roughness={0.85} {...matProps} />
           </mesh>
-          {!ghost && <pointLight position={[0, 1.6, 1.5]} color="#ff9e44" intensity={10} distance={18} decay={2} />}
+          {/* Emissive fire glow uses Bloom without triggering shader rebuilds */}
         </group>
       )}
 
@@ -678,7 +686,7 @@ export const FurnitureGeometry: React.FC<FurnitureGeometryProps> = ({
             <cylinderGeometry args={[0.1, 0.1, 1.4, 8]} />
             <meshStandardMaterial color="#475569" metalness={0.6} roughness={0.4} {...matProps} />
           </mesh>
-          {!ghost && <pointLight position={[-1.5, 3.5, -0.4]} color="#ffe2a8" intensity={4} distance={10} decay={2} />}
+          {/* Emissive desk lamp bulb uses Bloom without triggering shader rebuilds */}
         </group>
       )}
 
@@ -939,7 +947,7 @@ export const FurnitureGeometry: React.FC<FurnitureGeometryProps> = ({
               {...matProps}
             />
           </mesh>
-          {!ghost && <pointLight position={[0, 4.9, 0]} color="#ffdf9e" intensity={8} distance={16} decay={2} />}
+          {/* Emissive shade uses Bloom without triggering shader rebuilds */}
         </group>
       )}
 
@@ -960,7 +968,7 @@ export const FurnitureGeometry: React.FC<FurnitureGeometryProps> = ({
               {...matProps}
             />
           </mesh>
-          {!ghost && <pointLight position={[0, 6.6, 0]} color="#ffdf8e" intensity={12} distance={22} decay={2} />}
+          {/* Emissive lantern globe uses Bloom without triggering shader rebuilds */}
         </group>
       )}
 
@@ -1510,9 +1518,7 @@ export const FurnitureGeometry: React.FC<FurnitureGeometryProps> = ({
               {...matProps}
             />
           </mesh>
-          {!ghost && (
-            <pointLight position={[0, 5.5, 0]} color="#ffe2a8" intensity={10} distance={18} decay={2} />
-          )}
+          {/* Emissive chandelier crystals use Bloom without triggering shader rebuilds */}
         </group>
       )}
 
@@ -1579,9 +1585,7 @@ export const FurnitureGeometry: React.FC<FurnitureGeometryProps> = ({
           ghost={ghost}
           fallback={proceduralFallback}
         />
-        {!ghost && natureGltf.glows && (
-          <pointLight position={[0, natureGltf.heightFt * 0.65, 0]} color="#ffd58a" intensity={7} distance={14} decay={2} />
-        )}
+        {/* Emissive paper lantern uses Bloom without triggering shader rebuilds */}
       </group>
     );
   }

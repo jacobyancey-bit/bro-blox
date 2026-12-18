@@ -147,9 +147,10 @@ const WestHillLighthouse: React.FC<{ windowGlow: number }> = ({ windowGlow }) =>
                 depthWrite={false}
               />
             </mesh>
-            <pointLight color="#ffd885" intensity={24 * windowGlow} distance={60} decay={2} />
           </>
         )}
+        {/* Always mounted; faded by windowGlow to prevent Three.js shader recompilation hitches */}
+        <pointLight color="#ffd885" intensity={nightActive ? 24 * windowGlow : 0} distance={60} decay={2} />
       </group>
     </group>
   );

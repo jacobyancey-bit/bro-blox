@@ -104,7 +104,7 @@ const StarterBicycleMesh: React.FC<{ isNight: boolean; riding: boolean }> = ({ i
         emissiveIntensity={isNight ? 1.8 : 0.25}
       />
     </mesh>
-    {isNight && <pointLight position={[0, 2.5, 2.4]} color="#fff1bf" intensity={10} distance={18} decay={2} />}
+    <pointLight position={[0, 2.5, 2.4]} color="#fff1bf" intensity={isNight ? 10 : 0} distance={18} decay={2} />
     {/* Show player avatar seated on the bike while riding */}
     {riding && (
       <group position={[0, 1.35, -0.55]}>
@@ -242,7 +242,7 @@ const PackCarMesh: React.FC<{
     <group ref={suspensionRef} userData={{ noGlow: true }}>
       <primitive object={carGroup} />
       {showRoofCargo && <RoofCargo roofY={targetHeightFt} />}
-      {isNight && <pointLight position={[0, 2.2, 8.2]} color="#fff1bf" intensity={18} distance={28} decay={2} />}
+      <pointLight position={[0, 2.2, 8.2]} color="#fff1bf" intensity={isNight ? 18 : 0} distance={28} decay={2} />
     </group>
   );
 };

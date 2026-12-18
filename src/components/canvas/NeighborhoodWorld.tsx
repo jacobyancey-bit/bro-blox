@@ -41,7 +41,8 @@ const StreetLamp: React.FC<{ position: [number, number, number]; isNight: boolea
         emissiveIntensity={isNight ? 1.8 : 0.2}
       />
     </mesh>
-    {isNight && <pointLight position={[1.4, 9.8, 0]} color="#ffd98a" intensity={18} distance={28} decay={2} />}
+    {/* Keep light permanently mounted & fade intensity to avoid Three.js shader rebuild hitches */}
+    <pointLight position={[1.4, 9.8, 0]} color="#ffd98a" intensity={isNight ? 18 : 0} distance={28} decay={2} />
   </group>
 );
 

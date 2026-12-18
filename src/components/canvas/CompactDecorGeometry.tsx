@@ -184,7 +184,7 @@ export const CompactDecorGeometry: React.FC<CompactDecorProps> = ({
               {...matProps}
             />
           </mesh>
-          {!ghost && <pointLight position={[0, 0.72, 0.5]} color="#ffdf9e" intensity={4.5} distance={10} decay={2} />}
+          {/* Emissive bulb + Bloom gives cozy glow without triggering shader rebuilds on placement */}
         </group>
       );
 
