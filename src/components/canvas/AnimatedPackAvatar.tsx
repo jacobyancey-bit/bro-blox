@@ -14,7 +14,10 @@ import { AvatarBackItem, AvatarHeadAccessory } from './AvatarAccessories';
 import { Mp3Headphones3D } from './Mp3Headphones3D';
 import { useMusicPlayerStore } from '../../store/useMusicPlayerStore';
 import { useAvatarTextures } from '../../engine/avatarTextures';
-import { PACK_AVATAR_FACE } from '../../engine/avatarFaceLayout';
+import {
+  computePackFaceOverlayLayout,
+  type PackFaceOverlayLayout,
+} from '../../engine/avatarFaceLayout';
 
 const loader = new GLTFLoader();
 const rawGltfCache = new Map<string, Promise<GLTF | null>>();
@@ -98,6 +101,7 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
     headBone: THREE.Object3D | null;
     torsoBone: THREE.Object3D | null;
   }>({ headBone: null, torsoBone: null });
+  const [faceLayout, setFaceLayout] = useState<PackFaceOverlayLayout | null>(null);
 
   const mp3Playing = useMusicPlayerStore((s) => s.isPlaying);
   const mp3SpatialMode = useMusicPlayerStore((s) => s.spatialMode);
@@ -119,7 +123,8 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
         applyAppearanceToGltfScene(clone, appearanceRef.current, modelId);
       }
       cloneRef.current = clone;
-      setBones(findSkeletonBones(clone));
+      const foundBones = findSkeletonBones(clone);
+      setBones(foundBones);
 
       // Auto-scale to real-world feet with feet planted at y = 0
       const box = new THREE.Box3().setFromObject(clone);
@@ -133,6 +138,13 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
       clone.scale.setScalar(scale);
       clone.position.set(-center.x * scale, -box.min.y * scale, -center.z * scale);
       wrapper.add(clone);
+
+      // Measure real Face primitive bounds in Head-bone local space after scaling
+      setFaceLayout(
+        foundBones.headBone && modelId !== 'Pug'
+          ? computePackFaceOverlayLayout(wrapper, foundBones.headBone)
+          : null
+      );
 
       // Build independent skeletal AnimationMixer
       const mixer = new THREE.AnimationMixer(clone);
@@ -183,6 +195,7 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
       active = false;
       cloneRef.current = null;
       setBones({ headBone: null, torsoBone: null });
+      setFaceLayout(null);
       mixerRef.current?.stopAllAction();
       mixerRef.current = null;
     };
@@ -285,48 +298,83 @@ export const AnimatedPackAvatar: React.FC<AnimatedPackAvatarProps> = ({
           />,
           bones.headBone
         )}
-      {/* Live customizable Face overlay (eye color iris, rosy blush, freckles) anchored to Head bone */}
+      {/* Live customizable Face overlay (eye color iris, rosy blush, freckles) derived from real Face mesh bounds */}
       {showWearables &&
         bones.headBone &&
+        faceLayout &&
         appearance &&
         createPortal(
           <group name="pack-avatar-face-overlay" userData={{ noGlow: true }}>
-            <mesh position={PACK_AVATAR_FACE.leftEye} rotation={PACK_AVATAR_FACE.eyeIrisRotation}>
-              <circleGeometry args={[PACK_AVATAR_FACE.eyeRadius, 20]} />
+            <mesh position={faceLayout.leftEye} rotation={faceLayout.eyeIrisRotation} renderOrder={5}>
+              <circleGeometry args={[faceLayout.eyeRadius, 20]} />
               <meshStandardMaterial
                 color={appearance.eyeColor}
                 map={eyeMap ?? undefined}
                 roughness={0.22}
+                depthWrite={false}
+                polygonOffset
+                polygonOffsetFactor={-4}
+                polygonOffsetUnits={-4}
               />
             </mesh>
-            <mesh position={PACK_AVATAR_FACE.rightEye} rotation={PACK_AVATAR_FACE.eyeIrisRotation}>
-              <circleGeometry args={[PACK_AVATAR_FACE.eyeRadius, 20]} />
+            <mesh position={faceLayout.rightEye} rotation={faceLayout.eyeIrisRotation} renderOrder={5}>
+              <circleGeometry args={[faceLayout.eyeRadius, 20]} />
               <meshStandardMaterial
                 color={appearance.eyeColor}
                 map={eyeMap ?? undefined}
                 roughness={0.22}
+                depthWrite={false}
+                polygonOffset
+                polygonOffsetFactor={-4}
+                polygonOffsetUnits={-4}
               />
             </mesh>
             {appearance.hasBlush && (
               <>
-                <mesh position={PACK_AVATAR_FACE.leftBlush}>
-                  <circleGeometry args={[PACK_AVATAR_FACE.blushRadius, 16]} />
-                  <meshStandardMaterial color="#f2a7a7" transparent opacity={0.78} roughness={0.9} />
+                <mesh position={faceLayout.leftBlush} renderOrder={5}>
+                  <circleGeometry args={[faceLayout.blushRadius, 16]} />
+                  <meshStandardMaterial
+                    color="#f2a7a7"
+                    transparent
+                    opacity={0.82}
+                    roughness={0.9}
+                    depthWrite={false}
+                    polygonOffset
+                    polygonOffsetFactor={-4}
+                    polygonOffsetUnits={-4}
+                  />
                 </mesh>
-                <mesh position={PACK_AVATAR_FACE.rightBlush}>
-                  <circleGeometry args={[PACK_AVATAR_FACE.blushRadius, 16]} />
-                  <meshStandardMaterial color="#f2a7a7" transparent opacity={0.78} roughness={0.9} />
+                <mesh position={faceLayout.rightBlush} renderOrder={5}>
+                  <circleGeometry args={[faceLayout.blushRadius, 16]} />
+                  <meshStandardMaterial
+                    color="#f2a7a7"
+                    transparent
+                    opacity={0.82}
+                    roughness={0.9}
+                    depthWrite={false}
+                    polygonOffset
+                    polygonOffsetFactor={-4}
+                    polygonOffsetUnits={-4}
+                  />
                 </mesh>
               </>
             )}
             {appearance.hasFreckles &&
-              PACK_AVATAR_FACE.freckleXs.map((fx, i) => (
+              faceLayout.freckleXs.map((fx, i) => (
                 <mesh
                   key={`pk-fr-${i}`}
-                  position={[fx, PACK_AVATAR_FACE.frecklesY - (i % 2) * 0.03, PACK_AVATAR_FACE.frecklesZ]}
+                  position={[fx, faceLayout.frecklesY - (i % 2) * 0.025, faceLayout.frecklesZ]}
+                  renderOrder={5}
                 >
-                  <circleGeometry args={[0.02, 10]} />
-                  <meshStandardMaterial color="#9c6b4e" roughness={0.9} />
+                  <circleGeometry args={[faceLayout.freckleRadius, 10]} />
+                  <meshStandardMaterial
+                    color="#9c6b4e"
+                    roughness={0.9}
+                    depthWrite={false}
+                    polygonOffset
+                    polygonOffsetFactor={-4}
+                    polygonOffsetUnits={-4}
+                  />
                 </mesh>
               ))}
           </group>,
