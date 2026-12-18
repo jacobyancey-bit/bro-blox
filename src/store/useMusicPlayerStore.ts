@@ -1,0 +1,639 @@
+import { create } from 'zustand';
+import { hmrSingleton } from '../utils/hmrSingleton';
+import { musicPlayerEngine, type SpatialAudioMode } from '../engine/musicPlayerEngine';
+import { soundFX } from '../engine/soundEffects';
+import { useGameStore } from './useGameStore';
+import { useLifeStore } from './useLifeStore';
+import { deleteCustomAudioBlob, loadCustomAudioBlob, saveCustomAudioBlob } from '../utils/musicIdb';
+
+export const MUSIC_PLAYER_STORAGE_KEY = 'hearth_and_beam_mp3_v1';
+export const MP3_CAPACITY_MB = 64;
+
+export type TrackSourceKind = 'procedural' | 'backend_mp3' | 'uploaded_mp3';
+
+export interface MusicTrack {
+  id: string;
+  title: string;
+  artist: string;
+  album: string;
+  genre: string;
+  sourceKind: TrackSourceKind;
+  /** For 'procedural': synth pattern ID. For 'backend_mp3': '/music/...'. For 'uploaded_mp3': IndexedDB key */
+  sourceRef: string;
+  /** File size in MB shown on the retro 64 MB MP3 player storage bar */
+  sizeMb: number;
+  /** Number of work shifts/jobs needed to unlock automatically (or pay unlockCostStars) */
+  workShiftsRequired: number;
+  unlockCostStars: number;
+  unlocked: boolean;
+  accentColor: string;
+}
+
+export const BUILTIN_TRACKS: readonly MusicTrack[] = [
+  {
+    id: 'synth-maple-morning',
+    title: 'Maple Morning Stroll',
+    artist: 'Hearth & Beam Ensemble',
+    album: 'Valley Mornings',
+    genre: 'Cozy Marimba',
+    sourceKind: 'procedural',
+    sourceRef: 'synth-maple-morning',
+    sizeMb: 3.4,
+    workShiftsRequired: 0,
+    unlockCostStars: 0,
+    unlocked: true,
+    accentColor: '#5c7c66',
+  },
+  {
+    id: 'synth-hearth-groove',
+    title: 'Hammer & Hearth Groove',
+    artist: 'Clara & The Framing Crew',
+    album: 'Workshop Beats',
+    genre: 'Cozy Pop',
+    sourceKind: 'procedural',
+    sourceRef: 'synth-hearth-groove',
+    sizeMb: 4.1,
+    workShiftsRequired: 1,
+    unlockCostStars: 25,
+    unlocked: false,
+    accentColor: '#c8714e',
+  },
+  {
+    id: 'synth-cove-shanty',
+    title: 'Pirate Cove Breeze',
+    artist: 'Captain Coral Quartet',
+    album: 'Tidal Melodies',
+    genre: 'Harbor Folk',
+    sourceKind: 'procedural',
+    sourceRef: 'synth-cove-shanty',
+    sizeMb: 4.4,
+    workShiftsRequired: 2,
+    unlockCostStars: 45,
+    unlocked: false,
+    accentColor: '#2b6cb0',
+  },
+  {
+    id: 'synth-meadow-waltz',
+    title: 'Sunlit Meadow Waltz',
+    artist: 'Clover & The Orchard Trio',
+    album: 'Golden Harvest',
+    genre: 'Acoustic Waltz',
+    sourceKind: 'procedural',
+    sourceRef: 'synth-meadow-waltz',
+    sizeMb: 3.8,
+    workShiftsRequired: 3,
+    unlockCostStars: 65,
+    unlocked: false,
+    accentColor: '#d97706',
+  },
+  {
+    id: 'synth-frostpine-stars',
+    title: 'Frostpine Starlight',
+    artist: 'Dr. Lyra Synth Lab',
+    album: 'Observatory Nights',
+    genre: 'Ambient Bell',
+    sourceKind: 'procedural',
+    sourceRef: 'synth-frostpine-stars',
+    sizeMb: 4.6,
+    workShiftsRequired: 4,
+    unlockCostStars: 85,
+    unlocked: false,
+    accentColor: '#0ea5e9',
+  },
+  {
+    id: 'synth-night-drive',
+    title: 'Maple Street Night Drive',
+    artist: 'Bramble Lo-Fi Collective',
+    album: 'Dashboard Glow',
+    genre: 'Cozy Lo-Fi',
+    sourceKind: 'procedural',
+    sourceRef: 'synth-night-drive',
+    sizeMb: 5.0,
+    workShiftsRequired: 5,
+    unlockCostStars: 110,
+    unlocked: false,
+    accentColor: '#7c3aed',
+  },
+];
+
+interface PersistedMp3State {
+  library: MusicTrack[];
+  /** Track IDs that have been transferred onto the Pocket MP3 Player via USB */
+  syncedTrackIds: string[];
+  workShiftsCompleted: number;
+  volume: number;
+  leaveCarStereoOn: boolean;
+}
+
+function defaultLibrary(): MusicTrack[] {
+  return BUILTIN_TRACKS.map((t) => ({ ...t }));
+}
+
+function loadMp3State(): PersistedMp3State {
+  const fallback: PersistedMp3State = {
+    library: defaultLibrary(),
+    syncedTrackIds: ['synth-maple-morning'],
+    workShiftsCompleted: 0,
+    volume: 0.55,
+    leaveCarStereoOn: true,
+  };
+  try {
+    const raw = localStorage.getItem(MUSIC_PLAYER_STORAGE_KEY);
+    if (!raw) return fallback;
+    const p = JSON.parse(raw) as Partial<PersistedMp3State>;
+    const savedLib = Array.isArray(p.library) ? p.library : [];
+    // Ensure all built-in tracks exist while preserving user metadata edits & custom tracks
+    const byId = new Map<string, MusicTrack>();
+    for (const b of BUILTIN_TRACKS) byId.set(b.id, { ...b });
+    for (const s of savedLib) {
+      if (s && s.id) byId.set(s.id, { ...byId.get(s.id), ...s });
+    }
+    return {
+      library: Array.from(byId.values()),
+      syncedTrackIds: Array.isArray(p.syncedTrackIds) ? p.syncedTrackIds : ['synth-maple-morning'],
+      workShiftsCompleted: typeof p.workShiftsCompleted === 'number' ? p.workShiftsCompleted : 0,
+      volume: typeof p.volume === 'number' ? p.volume : 0.55,
+      leaveCarStereoOn: p.leaveCarStereoOn ?? true,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function saveMp3State(s: PersistedMp3State) {
+  try {
+    localStorage.setItem(MUSIC_PLAYER_STORAGE_KEY, JSON.stringify(s));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+/** Parses "Artist - Title.mp3" or "Title.mp3" cleanly for backend/uploaded MP3s */
+export function parseAudioFilename(filename: string): { title: string; artist: string } {
+  const base = filename.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim();
+  const dashIdx = base.indexOf(' - ');
+  if (dashIdx > 0) {
+    return {
+      artist: base.slice(0, dashIdx).trim() || 'Unknown Artist',
+      title: base.slice(dashIdx + 3).trim() || base,
+    };
+  }
+  return { title: base || 'Untitled Track', artist: 'Custom MP3' };
+}
+
+export interface MusicPlayerState extends PersistedMp3State {
+  pocketOpen: boolean;
+  pcStudioOpen: boolean;
+  usbConnected: boolean;
+  transferringTrackId: string | null;
+  transferProgress: number;
+
+  isPlaying: boolean;
+  currentTrackId: string | null;
+  spatialMode: SpatialAudioMode;
+  /** World position of the car stereo when playing in 'car_exterior' mode */
+  parkedCarPos: [number, number, number] | null;
+
+  setPocketOpen: (open: boolean) => void;
+  setPcStudioOpen: (open: boolean) => void;
+
+  /** Plugs/ejects the Pocket MP3 Player into the HearthSync PC via USB */
+  connectUsb: () => void;
+  ejectUsb: () => void;
+
+  /** Called when the player completes a job or industry shift — unlocks new songs! */
+  recordWorkCompleted: (count?: number) => MusicTrack[];
+  unlockTrackWithStars: (trackId: string) => { ok: boolean; message: string };
+
+  /** Real-life metadata editing (Title, Artist, Album, Genre) */
+  editTrackMetadata: (
+    trackId: string,
+    patch: Partial<Pick<MusicTrack, 'title' | 'artist' | 'album' | 'genre'>>
+  ) => void;
+
+  /** Transfers an unlocked track from PC Library → Pocket MP3 Player (requires USB connected!) */
+  transferTrackToMp3: (trackId: string, instant?: boolean) => Promise<{ ok: boolean; message: string }>;
+  removeTrackFromMp3: (trackId: string) => void;
+
+  /** Scans GET /api/music/list for real .mp3 files in public/music/ */
+  scanBackendMusicFolder: () => Promise<number>;
+  /** Imports a local .mp3/.wav/.ogg file from the user's PC into IndexedDB + PC Library */
+  importLocalMp3File: (file: File) => Promise<{ ok: boolean; track?: MusicTrack; message: string }>;
+  deleteCustomTrack: (trackId: string) => Promise<void>;
+
+  /** Playback controls (only plays songs synced onto the Pocket MP3 Player!) */
+  playTrack: (trackId: string) => Promise<boolean>;
+  togglePlay: () => Promise<void>;
+  stopPlayback: () => void;
+  nextTrack: () => Promise<void>;
+  prevTrack: () => Promise<void>;
+  setVolume: (vol: number) => void;
+  setLeaveCarStereoOn: (on: boolean) => void;
+  setSpatialState: (mode: SpatialAudioMode, parkedCarPos?: [number, number, number] | null) => void;
+
+  getUsedStorageMb: () => number;
+  resetMp3Store: () => void;
+}
+
+const initial = loadMp3State();
+musicPlayerEngine.setVolume(initial.volume);
+
+function persist(s: MusicPlayerState) {
+  saveMp3State({
+    library: s.library,
+    syncedTrackIds: s.syncedTrackIds,
+    workShiftsCompleted: s.workShiftsCompleted,
+    volume: s.volume,
+    leaveCarStereoOn: s.leaveCarStereoOn,
+  });
+}
+
+export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
+  create<MusicPlayerState>((set, get) => {
+    musicPlayerEngine.setOnTrackEnded(() => {
+      void get().nextTrack();
+    });
+    if (typeof window !== 'undefined') {
+      window.addEventListener('hb:work-completed', () => {
+        get().recordWorkCompleted(1);
+      });
+    }
+
+    return {
+      ...initial,
+      pocketOpen: false,
+      pcStudioOpen: false,
+      usbConnected: false,
+      transferringTrackId: null,
+      transferProgress: 0,
+
+      isPlaying: false,
+      currentTrackId: initial.syncedTrackIds[0] ?? null,
+      spatialMode: 'headphones',
+      parkedCarPos: null,
+
+      setPocketOpen: (open) => {
+        if (open) soundFX.playMenuOpen();
+        else soundFX.playMenuClose();
+        set({ pocketOpen: open });
+      },
+
+      setPcStudioOpen: (open) => {
+        if (open) {
+          soundFX.playMenuOpen();
+          void get().scanBackendMusicFolder();
+        } else {
+          if (get().usbConnected) soundFX.playUsbEject();
+          else soundFX.playMenuClose();
+        }
+        set({ pcStudioOpen: open, ...(open ? {} : { usbConnected: false }) });
+      },
+
+      connectUsb: () => {
+        if (get().usbConnected) return;
+        // Pause pocket playback while plugged into PC USB
+        if (get().isPlaying) {
+          musicPlayerEngine.stop();
+        }
+        soundFX.playUsbPlugIn();
+        set({ usbConnected: true, isPlaying: false });
+      },
+
+      ejectUsb: () => {
+        if (!get().usbConnected) return;
+        soundFX.playUsbEject();
+        set({ usbConnected: false, transferringTrackId: null, transferProgress: 0 });
+      },
+
+      recordWorkCompleted: (count = 1) => {
+        const nextShifts = get().workShiftsCompleted + count;
+        const newlyUnlocked: MusicTrack[] = [];
+        const nextLib = get().library.map((t) => {
+          if (!t.unlocked && t.workShiftsRequired > 0 && nextShifts >= t.workShiftsRequired) {
+            const updated = { ...t, unlocked: true };
+            newlyUnlocked.push(updated);
+            return updated;
+          }
+          return t;
+        });
+
+        set({ workShiftsCompleted: nextShifts, library: nextLib });
+        persist(get());
+
+        if (newlyUnlocked.length > 0) {
+          soundFX.playSongUnlock();
+          const names = newlyUnlocked.map((t) => `"${t.title}"`).join(', ');
+          useGameStore.getState().showToast(
+            `🎵 Work Milestone! Unlocked ${names} on your PC — plug in your MP3 Player to transfer!`
+          );
+        }
+        return newlyUnlocked;
+      },
+
+      unlockTrackWithStars: (trackId) => {
+        const track = get().library.find((t) => t.id === trackId);
+        if (!track) return { ok: false, message: 'Track not found.' };
+        if (track.unlocked) return { ok: true, message: 'Already unlocked!' };
+
+        const life = useLifeStore.getState();
+        const cost = life.creative ? 0 : track.unlockCostStars;
+        if (cost > 0 && !life.spendCoins(cost)) {
+          return {
+            ok: false,
+            message: `Need ${cost} ⭐ (or complete ${track.workShiftsRequired} work shifts) to unlock "${track.title}".`,
+          };
+        }
+
+        const nextLib = get().library.map((t) => (t.id === trackId ? { ...t, unlocked: true } : t));
+        set({ library: nextLib });
+        persist(get());
+        soundFX.playSongUnlock();
+        useGameStore.getState().showToast(
+          `🎵 Unlocked "${track.title}" by ${track.artist}! Transfer it to your MP3 Player via USB.`
+        );
+        return { ok: true, message: `Unlocked "${track.title}"!` };
+      },
+
+      editTrackMetadata: (trackId, patch) => {
+        const nextLib = get().library.map((t) => {
+          if (t.id !== trackId) return t;
+          return {
+            ...t,
+            title: patch.title !== undefined ? patch.title.trim() || t.title : t.title,
+            artist: patch.artist !== undefined ? patch.artist.trim() || t.artist : t.artist,
+            album: patch.album !== undefined ? patch.album.trim() || t.album : t.album,
+            genre: patch.genre !== undefined ? patch.genre.trim() || t.genre : t.genre,
+          };
+        });
+        set({ library: nextLib });
+        persist(get());
+        soundFX.playUiClick();
+      },
+
+      getUsedStorageMb: () => {
+        const state = get();
+        const byId = new Map(state.library.map((t) => [t.id, t]));
+        let total = 0;
+        for (const id of state.syncedTrackIds) {
+          total += byId.get(id)?.sizeMb ?? 0;
+        }
+        return Math.round(total * 10) / 10;
+      },
+
+      transferTrackToMp3: async (trackId, instant = false) => {
+        const state = get();
+        if (!state.usbConnected) {
+          return { ok: false, message: 'Plug your Pocket MP3 Player into the computer USB port first!' };
+        }
+        const track = state.library.find((t) => t.id === trackId);
+        if (!track) return { ok: false, message: 'Track not found.' };
+        if (!track.unlocked && !useLifeStore.getState().creative) {
+          return { ok: false, message: `Unlock "${track.title}" by working first before transferring!` };
+        }
+        if (state.syncedTrackIds.includes(trackId)) {
+          return { ok: true, message: `"${track.title}" is already on your MP3 Player.` };
+        }
+        if (state.getUsedStorageMb() + track.sizeMb > MP3_CAPACITY_MB) {
+          return {
+            ok: false,
+            message: `MP3 Player storage full (${MP3_CAPACITY_MB} MB max)! Remove a track first.`,
+          };
+        }
+
+        if (!instant) {
+          set({ transferringTrackId: trackId, transferProgress: 10 });
+          for (const step of [28, 52, 76, 94, 100]) {
+            soundFX.playTransferTick();
+            await new Promise((r) => setTimeout(r, 180));
+            if (!get().usbConnected) {
+              set({ transferringTrackId: null, transferProgress: 0 });
+              return { ok: false, message: 'Transfer cancelled — USB disconnected.' };
+            }
+            set({ transferProgress: step });
+          }
+        }
+
+        const nextSynced = [...get().syncedTrackIds, trackId];
+        set({
+          syncedTrackIds: nextSynced,
+          transferringTrackId: null,
+          transferProgress: 0,
+          currentTrackId: get().currentTrackId ?? trackId,
+        });
+        persist(get());
+        soundFX.playTransferComplete();
+        return { ok: true, message: `Transferred "${track.title}" to Pocket MP3 Player!` };
+      },
+
+      removeTrackFromMp3: (trackId) => {
+        const nextSynced = get().syncedTrackIds.filter((id) => id !== trackId);
+        const wasCurrent = get().currentTrackId === trackId;
+        if (wasCurrent && get().isPlaying) {
+          musicPlayerEngine.stop();
+        }
+        set({
+          syncedTrackIds: nextSynced,
+          isPlaying: wasCurrent ? false : get().isPlaying,
+          currentTrackId: wasCurrent ? nextSynced[0] ?? null : get().currentTrackId,
+        });
+        persist(get());
+        soundFX.playUiClick();
+      },
+
+      scanBackendMusicFolder: async () => {
+        if (typeof fetch === 'undefined') return 0;
+        try {
+          const resp = await fetch('/api/music/list', { cache: 'no-store' });
+          if (!resp.ok) return 0;
+          const data = (await resp.json()) as {
+            files?: Array<{ filename: string; url: string; sizeBytes: number }>;
+          };
+          const files = data.files ?? [];
+          if (files.length === 0) return 0;
+
+          const existingById = new Map(get().library.map((t) => [t.id, t]));
+          let added = 0;
+          for (const f of files) {
+            const id = `backend-${f.filename}`;
+            if (!existingById.has(id)) {
+              const { title, artist } = parseAudioFilename(f.filename);
+              existingById.set(id, {
+                id,
+                title,
+                artist,
+                album: 'Backend Music Folder',
+                genre: 'Custom MP3',
+                sourceKind: 'backend_mp3',
+                sourceRef: f.url,
+                sizeMb: Math.max(0.5, Math.round((f.sizeBytes / (1024 * 1024)) * 10) / 10),
+                workShiftsRequired: 0,
+                unlockCostStars: 0,
+                unlocked: true,
+                accentColor: '#ec4899',
+              });
+              added++;
+            }
+          }
+          if (added > 0) {
+            set({ library: Array.from(existingById.values()) });
+            persist(get());
+          }
+          return added;
+        } catch {
+          return 0;
+        }
+      },
+
+      importLocalMp3File: async (file) => {
+        const id = `upload-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const saved = await saveCustomAudioBlob(id, file);
+        if (!saved) {
+          return { ok: false, message: 'Could not save audio file to local browser storage.' };
+        }
+        const { title, artist } = parseAudioFilename(file.name);
+        const track: MusicTrack = {
+          id,
+          title,
+          artist,
+          album: 'My PC Music',
+          genre: 'Imported MP3',
+          sourceKind: 'uploaded_mp3',
+          sourceRef: id,
+          sizeMb: Math.max(0.5, Math.round((file.size / (1024 * 1024)) * 10) / 10),
+          workShiftsRequired: 0,
+          unlockCostStars: 0,
+          unlocked: true,
+          accentColor: '#f43f5e',
+        };
+        set({ library: [...get().library, track] });
+        persist(get());
+        soundFX.playPop();
+        return { ok: true, track, message: `Imported "${track.title}" into HearthSync PC!` };
+      },
+
+      deleteCustomTrack: async (trackId) => {
+        const track = get().library.find((t) => t.id === trackId);
+        if (!track || track.sourceKind === 'procedural') return;
+        if (track.sourceKind === 'uploaded_mp3') {
+          await deleteCustomAudioBlob(track.sourceRef);
+        }
+        get().removeTrackFromMp3(trackId);
+        set({ library: get().library.filter((t) => t.id !== trackId) });
+        persist(get());
+      },
+
+      playTrack: async (trackId) => {
+        const state = get();
+        if (state.usbConnected) {
+          useGameStore.getState().showToast('🔌 Eject your MP3 Player from the PC USB port first to listen!');
+          return false;
+        }
+        if (!state.syncedTrackIds.includes(trackId)) {
+          useGameStore.getState().showToast('💻 Transfer this song onto your Pocket MP3 Player first!');
+          return false;
+        }
+        const track = state.library.find((t) => t.id === trackId);
+        if (!track) return false;
+
+        const wasPlaying = state.isPlaying;
+        let ok = false;
+        if (track.sourceKind === 'procedural') {
+          ok = musicPlayerEngine.playProcedural(track.sourceRef);
+        } else if (track.sourceKind === 'backend_mp3') {
+          ok = await musicPlayerEngine.playAudioUrl(track.sourceRef, false);
+        } else if (track.sourceKind === 'uploaded_mp3') {
+          const blob = await loadCustomAudioBlob(track.sourceRef);
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            ok = await musicPlayerEngine.playAudioUrl(url, true);
+          }
+        }
+
+        if (ok) {
+          if (!wasPlaying && state.spatialMode === 'headphones') {
+            soundFX.playHeadphonesOn();
+          }
+          set({ isPlaying: true, currentTrackId: trackId });
+        }
+        return ok;
+      },
+
+      togglePlay: async () => {
+        const state = get();
+        if (state.isPlaying) {
+          musicPlayerEngine.stop();
+          if (state.spatialMode === 'headphones') soundFX.playHeadphonesOff();
+          set({ isPlaying: false });
+          return;
+        }
+        const target = state.currentTrackId ?? state.syncedTrackIds[0];
+        if (!target) {
+          useGameStore.getState().showToast('🎧 Your Pocket MP3 Player is empty — plug into your PC to transfer songs!');
+          return;
+        }
+        await get().playTrack(target);
+      },
+
+      stopPlayback: () => {
+        musicPlayerEngine.stop();
+        set({ isPlaying: false });
+      },
+
+      nextTrack: async () => {
+        const { syncedTrackIds, currentTrackId } = get();
+        if (syncedTrackIds.length === 0) return;
+        const idx = currentTrackId ? syncedTrackIds.indexOf(currentTrackId) : -1;
+        const nextId = syncedTrackIds[(idx + 1) % syncedTrackIds.length];
+        await get().playTrack(nextId);
+      },
+
+      prevTrack: async () => {
+        const { syncedTrackIds, currentTrackId } = get();
+        if (syncedTrackIds.length === 0) return;
+        const idx = currentTrackId ? syncedTrackIds.indexOf(currentTrackId) : 0;
+        const prevId = syncedTrackIds[(idx - 1 + syncedTrackIds.length) % syncedTrackIds.length];
+        await get().playTrack(prevId);
+      },
+
+      setVolume: (vol) => {
+        const clamped = Math.max(0, Math.min(1, vol));
+        musicPlayerEngine.setVolume(clamped);
+        set({ volume: clamped });
+        persist(get());
+      },
+
+      setLeaveCarStereoOn: (on) => {
+        set({ leaveCarStereoOn: on });
+        persist(get());
+      },
+
+      setSpatialState: (spatialMode, parkedCarPos = null) => {
+        set({ spatialMode, parkedCarPos });
+      },
+
+      resetMp3Store: () => {
+        musicPlayerEngine.stop();
+        const fresh: PersistedMp3State = {
+          library: defaultLibrary(),
+          syncedTrackIds: ['synth-maple-morning'],
+          workShiftsCompleted: 0,
+          volume: 0.55,
+          leaveCarStereoOn: true,
+        };
+        set({
+          ...fresh,
+          pocketOpen: false,
+          pcStudioOpen: false,
+          usbConnected: false,
+          transferringTrackId: null,
+          transferProgress: 0,
+          isPlaying: false,
+          currentTrackId: 'synth-maple-morning',
+          spatialMode: 'headphones',
+          parkedCarPos: null,
+        });
+        saveMp3State(fresh);
+      },
+    };
+  })
+);

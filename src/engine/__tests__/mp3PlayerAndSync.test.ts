@@ -1,0 +1,88 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import {
+  BUILTIN_TRACKS,
+  MP3_CAPACITY_MB,
+  parseAudioFilename,
+  useMusicPlayerStore,
+} from '../../store/useMusicPlayerStore';
+import { PROCEDURAL_SONGS } from '../musicPlayerEngine';
+import { useLifeStore } from '../../store/useLifeStore';
+import { useGameStore } from '../../store/useGameStore';
+
+describe('MP3 Player, Work Unlocks, Metadata Editing & PC USB Sync', () => {
+  beforeEach(() => {
+    useLifeStore.setState({ creative: false });
+    useGameStore.setState({ roleplayCoins: 300 });
+    useMusicPlayerStore.getState().resetMp3Store();
+  });
+
+  it('has valid original zero-copyright procedural patterns for all 6 built-in tracks', () => {
+    expect(BUILTIN_TRACKS.length).toBe(6);
+    for (const track of BUILTIN_TRACKS) {
+      const pattern = PROCEDURAL_SONGS[track.sourceRef];
+      expect(pattern).toBeDefined();
+      expect(pattern.melody.length).toBeGreaterThan(0);
+      expect(pattern.bass.length).toBeGreaterThan(0);
+      expect(pattern.chords.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('parses real-world MP3 filenames into Song Title and Artist Name', () => {
+    expect(parseAudioFilename('Cozy Beats - Morning Coffee.mp3')).toEqual({
+      artist: 'Cozy Beats',
+      title: 'Morning Coffee',
+    });
+    expect(parseAudioFilename('Sunset_Drive.wav')).toEqual({
+      artist: 'Custom MP3',
+      title: 'Sunset Drive',
+    });
+  });
+
+  it('unlocks new songs progressively as the player completes work shifts', () => {
+    const store = useMusicPlayerStore.getState();
+    expect(store.library.filter((t) => t.unlocked).length).toBe(1);
+
+    const unlocked1 = store.recordWorkCompleted(1);
+    expect(unlocked1.map((t) => t.id)).toEqual(['synth-hearth-groove']);
+
+    const unlockedMore = useMusicPlayerStore.getState().recordWorkCompleted(4);
+    expect(unlockedMore.length).toBe(4);
+    expect(useMusicPlayerStore.getState().library.every((t) => t.unlocked)).toBe(true);
+  });
+
+  it('enforces real-life USB plug-in, transfer, metadata editing, and storage tracking', async () => {
+    const store = useMusicPlayerStore.getState();
+
+    // Unlock Track 2 by working
+    store.recordWorkCompleted(1);
+
+    // Transfer fails until USB is plugged in
+    const noUsb = await useMusicPlayerStore.getState().transferTrackToMp3('synth-hearth-groove', true);
+    expect(noUsb.ok).toBe(false);
+    expect(noUsb.message).toContain('USB');
+
+    // Plug in USB, edit artist/title metadata, and transfer
+    useMusicPlayerStore.getState().connectUsb();
+    expect(useMusicPlayerStore.getState().usbConnected).toBe(true);
+
+    useMusicPlayerStore.getState().editTrackMetadata('synth-hearth-groove', {
+      title: 'My Custom Groove',
+      artist: 'DJ Jacob',
+      album: 'Workshop Mixtape',
+    });
+    const edited = useMusicPlayerStore.getState().library.find((t) => t.id === 'synth-hearth-groove')!;
+    expect(edited.title).toBe('My Custom Groove');
+    expect(edited.artist).toBe('DJ Jacob');
+    expect(edited.album).toBe('Workshop Mixtape');
+
+    const okRes = await useMusicPlayerStore.getState().transferTrackToMp3('synth-hearth-groove', true);
+    expect(okRes.ok).toBe(true);
+    expect(useMusicPlayerStore.getState().syncedTrackIds).toContain('synth-hearth-groove');
+    expect(useMusicPlayerStore.getState().getUsedStorageMb()).toBeGreaterThan(3.4);
+    expect(useMusicPlayerStore.getState().getUsedStorageMb()).toBeLessThanOrEqual(MP3_CAPACITY_MB);
+
+    // Safe eject USB
+    useMusicPlayerStore.getState().ejectUsb();
+    expect(useMusicPlayerStore.getState().usbConnected).toBe(false);
+  });
+});

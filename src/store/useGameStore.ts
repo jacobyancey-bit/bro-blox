@@ -801,6 +801,9 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
           roleplayCoins: nextCoins,
         });
         get().showToast(`Job Complete! Earned +${def.rewardCoins} ⭐ Roleplay Stars!`);
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('hb:work-completed'));
+        }
       }
     },
     cancelJob: () => {

@@ -193,6 +193,9 @@ export const useEconomyStore = hmrSingleton('useEconomyStore', () => create<Econ
     if (!get().playerShiftIndustryId) return;
     set({ playerShiftIndustryId: null, shiftSecondsLeft: 0 });
     useGameStore.getState().showToast('👋 Clocked out of your industry shift.');
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('hb:work-completed'));
+    }
   },
 
   tick: () => {
