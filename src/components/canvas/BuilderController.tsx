@@ -12,6 +12,7 @@ import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collis
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
+import { terrainFoley } from '../../engine/terrainFoley';
 import { BuilderTool } from '../../types/architecture';
 import { CozyAvatar } from './CozyAvatar';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
@@ -277,6 +278,8 @@ export const BuilderController: React.FC = () => {
   const lastStudBeepRef = useRef(0);
   const lastHoverCheckRef = useRef(0);
   const lastTerrainHudRef = useRef(0);
+  const lastStepPhaseRef = useRef(0);
+  const wasGlidingRef = useRef(false);
 
   const startCameraBlend = () => {
     blendFromPos.current.copy(camera.position);
@@ -1068,10 +1071,21 @@ export const BuilderController: React.FC = () => {
     const grounded = feetYRef.current <= groundHere + 0.001 && velYRef.current <= 0;
     coyoteRef.current = grounded ? COYOTE_TIME : coyoteRef.current - dt;
     jumpBufferRef.current -= dt;
+    const insideHouseNow = isPointInsideHouse(
+      playerPosRef.current.x,
+      playerPosRef.current.z,
+      state.blueprint
+    );
+
     if (jumpBufferRef.current > 0 && coyoteRef.current > 0) {
       velYRef.current = JUMP_VELOCITY * terrainEval.jumpBoostMult;
       jumpBufferRef.current = 0;
       coyoteRef.current = 0;
+      terrainFoley.playJump(
+        terrainEval.terrainCategory,
+        insideHouseNow,
+        terrainEval.jumpBoostMult > 1.05
+      );
     }
 
     // ---------- Horizontal momentum ----------
@@ -1115,19 +1129,28 @@ export const BuilderController: React.FC = () => {
     speed = Math.hypot(vel.x, vel.z);
     isMoving = speed > 0.6;
 
-    // Face the direction you're actually moving
+    // Face the direction you're actually moving & fire stride-synced terrain footsteps!
     if (isMoving) {
       const targetAvatarYaw = Math.atan2(vel.x, vel.z);
       avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(12, dt);
       walkBobRef.current += dt * speed * 1.28;
+      const stepPhase = Math.floor(walkBobRef.current / Math.PI);
+      if (grounded && stepPhase !== lastStepPhaseRef.current) {
+        lastStepPhaseRef.current = stepPhase;
+        const cadence = isCrouching ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
+        terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow);
+      }
     }
 
     // ---------- Vertical: gravity, Wind-Glider slow-fall, landing ----------
     const g = velYRef.current < 0 ? GRAVITY * FALL_GRAVITY_MULT : GRAVITY;
     velYRef.current = Math.max(-MAX_FALL_SPEED, velYRef.current - g * dt);
-    if (terrainEval.gliderActive && keys['Space'] && velYRef.current < -3.5) {
+    const isGlidingNow = terrainEval.gliderActive && !!keys['Space'] && velYRef.current < -3.5;
+    if (isGlidingNow) {
       velYRef.current = -3.5;
+      if (!wasGlidingRef.current) terrainFoley.playGliderOpen();
     }
+    wasGlidingRef.current = isGlidingNow;
     feetYRef.current += velYRef.current * dt;
     // Land on the terrain, or stay glued to it walking downhill (engine/terrainWalk)
     const feet = feetStateRef.current;
@@ -1135,6 +1158,9 @@ export const BuilderController: React.FC = () => {
     feet.velY = velYRef.current;
     feet.grounded = wasGroundedRef.current;
     const impact = settleFeetOnGround(feet, getWalkHeight(playerPosRef.current.x, playerPosRef.current.z));
+    if (impact > 1.8) {
+      terrainFoley.playLanding(terrainEval.terrainCategory, impact, insideHouseNow);
+    }
     if (impact > 8) {
       landDipRef.current = Math.min(0.55, impact * 0.022); // little camera "oomph" on landing
     }
