@@ -1,8 +1,9 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Html } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { CuboidCollider, RigidBody } from '@react-three/rapier';
+import { loadNormalizedObjWithMtl } from '../../engine/assetLoader';
 import { useGameStore } from '../../store/useGameStore';
 import { useEconomyStore } from '../../store/useEconomyStore';
 import { useClockStore } from '../../store/useClockStore';
@@ -55,28 +56,51 @@ const NearHtml: React.FC<{
 const StreetLamp: React.FC<{ position: [number, number, number]; isNight: boolean }> = ({
   position,
   isNight,
-}) => (
-  <group position={position} userData={{ noGlow: true }}>
-    <mesh position={[0, 5.5, 0]}>
-      <cylinderGeometry args={[0.16, 0.22, 11, 8]} />
-      <meshStandardMaterial color="#3b4252" roughness={0.6} />
-    </mesh>
-    <mesh position={[0.7, 10.6, 0]} rotation={[0, 0, Math.PI / 2]}>
-      <cylinderGeometry args={[0.1, 0.1, 1.6, 8]} />
-      <meshStandardMaterial color="#3b4252" roughness={0.6} />
-    </mesh>
-    <mesh position={[1.4, 10.3, 0]}>
-      <sphereGeometry args={[0.42, 12, 12]} />
-      <meshStandardMaterial
-        color="#fff2c2"
-        emissive="#ffd166"
-        emissiveIntensity={isNight ? 1.8 : 0.2}
-      />
-    </mesh>
-    {/* Keep light permanently mounted & fade intensity to avoid Three.js shader rebuild hitches */}
-    <pointLight position={[1.4, 9.8, 0]} color="#ffd98a" intensity={isNight ? 18 : 0} distance={28} decay={2} />
-  </group>
-);
+}) => {
+  const [lampObj, setLampObj] = useState<THREE.Group | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadNormalizedObjWithMtl(
+      '/packs/street/Streetlight_Single.obj',
+      '/packs/street/Streetlight_Single.mtl',
+      11.2
+    ).then((loaded) => {
+      if (active && loaded) setLampObj(loaded.clone(true));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <group position={position} userData={{ noGlow: true }}>
+      {lampObj ? (
+        <primitive object={lampObj} />
+      ) : (
+        <>
+          <mesh position={[0, 5.5, 0]}>
+            <cylinderGeometry args={[0.16, 0.22, 11, 8]} />
+            <meshStandardMaterial color="#3b4252" roughness={0.6} />
+          </mesh>
+          <mesh position={[0.7, 10.6, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.1, 0.1, 1.6, 8]} />
+            <meshStandardMaterial color="#3b4252" roughness={0.6} />
+          </mesh>
+        </>
+      )}
+      <mesh position={[1.4, 10.3, 0]}>
+        <sphereGeometry args={[0.36, 10, 10]} />
+        <meshStandardMaterial
+          color="#fff2c2"
+          emissive="#ffd166"
+          emissiveIntensity={isNight ? 1.8 : 0.2}
+        />
+      </mesh>
+      {/* Keep light permanently mounted & fade intensity to avoid Three.js shader rebuild hitches */}
+      <pointLight position={[1.4, 9.8, 0]} color="#ffd98a" intensity={isNight ? 18 : 0} distance={28} decay={2} />
+    </group>
+  );
+};
 
 const JobWaypointBeacon: React.FC = () => {
   const activeJob = useGameStore((s) => s.activeJob);

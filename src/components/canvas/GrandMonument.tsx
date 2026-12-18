@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
+import { GlbModel } from './GlbModel';
 import { useEndGameStore } from '../../store/useEndGameStore';
 import { useGameStore } from '../../store/useGameStore';
 
@@ -162,6 +163,14 @@ export const GrandMonument: React.FC = () => {
       ))}
 
       <pointLight position={[0, 17, 0]} color="#ffd98a" intensity={isNight ? 28 : 0} distance={48} decay={2} />
+
+      {/* Festive CC0 Medieval Banners flanking the Grand Monument */}
+      <group position={[-6.5, 0.6, 5.2]}>
+        <GlbModel url="/packs/fantasy-props/Banner_1.gltf" targetHeightFt={8.5} />
+      </group>
+      <group position={[6.5, 0.6, 5.2]}>
+        <GlbModel url="/packs/fantasy-props/Banner_2.gltf" targetHeightFt={8.5} />
+      </group>
 
       {/* Commemorative Plaza Plaque */}
       <Html position={[0, 25.5, 0]} center distanceFactor={42} style={{ pointerEvents: 'none' }}>

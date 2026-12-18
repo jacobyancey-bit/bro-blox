@@ -51,68 +51,83 @@ const VEHICLE_TUNING: Record<VehicleId, {
   hatchback: { maxSpeed: 36, reverseSpeed: 12, engine: 24, brake: 46, wheelbase: 8, maxSteer: 0.66, minSteer: 0.22 },
 };
 
-/** Stylized Cozy Mint Cruiser Starter Bicycle with wicker basket & front headlamp */
-const StarterBicycleMesh: React.FC<{ isNight: boolean; riding: boolean }> = ({ isNight, riding }) => (
-  <group userData={{ noGlow: true }}>
-    {/* Rear & Front Wheels (along Z axis; front faces +Z) */}
-    {[-1.55, 1.55].map((z, i) => (
-      <group key={`bw-${i}`} position={[0, 1.05, z]}>
-        <mesh rotation={[0, Math.PI / 2, 0]} castShadow>
-          <torusGeometry args={[0.92, 0.13, 10, 22]} />
-          <meshStandardMaterial color="#2b2d30" roughness={0.85} />
-        </mesh>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <cylinderGeometry args={[0.16, 0.16, 0.22, 10]} />
-          <meshStandardMaterial color="#cbd5e1" metalness={0.65} roughness={0.3} />
-        </mesh>
-      </group>
-    ))}
-    {/* Mint cruiser frame tubes */}
-    <mesh position={[0, 1.6, -0.1]} rotation={[0.18, 0, 0]} castShadow>
-      <cylinderGeometry args={[0.09, 0.09, 2.7, 10]} />
-      <meshStandardMaterial color="#6bbf9a" roughness={0.42} metalness={0.2} />
-    </mesh>
-    <mesh position={[0, 1.95, 1.18]} rotation={[-0.28, 0, 0]} castShadow>
-      <cylinderGeometry args={[0.08, 0.08, 2.25, 10]} />
-      <meshStandardMaterial color="#6bbf9a" roughness={0.42} metalness={0.2} />
-    </mesh>
-    <mesh position={[0, 1.75, -0.7]} rotation={[0.35, 0, 0]} castShadow>
-      <cylinderGeometry args={[0.08, 0.08, 1.85, 10]} />
-      <meshStandardMaterial color="#6bbf9a" roughness={0.42} metalness={0.2} />
-    </mesh>
-    {/* Leather cruiser saddle */}
-    <mesh position={[0, 2.55, -0.65]} castShadow>
-      <boxGeometry args={[0.58, 0.2, 0.95]} />
-      <meshStandardMaterial color="#8a5a3c" roughness={0.78} />
-    </mesh>
-    {/* Swept chrome handlebars */}
-    <mesh position={[0, 2.95, 0.95]} rotation={[0, 0, Math.PI / 2]} castShadow>
-      <cylinderGeometry args={[0.06, 0.06, 1.9, 10]} />
-      <meshStandardMaterial color="#e2e8f0" metalness={0.75} roughness={0.25} />
-    </mesh>
-    {/* Cozy front wicker basket */}
-    <mesh position={[0, 2.55, 1.55]} castShadow>
-      <boxGeometry args={[0.92, 0.65, 0.72]} />
-      <meshStandardMaterial color="#d4a373" roughness={0.88} />
-    </mesh>
-    {/* Headlamp */}
-    <mesh position={[0, 2.5, 1.95]}>
-      <sphereGeometry args={[0.15, 10, 10]} />
-      <meshStandardMaterial
-        color="#fff6d6"
-        emissive="#ffd166"
-        emissiveIntensity={isNight ? 1.8 : 0.25}
-      />
-    </mesh>
-    <pointLight position={[0, 2.5, 2.4]} color="#fff1bf" intensity={isNight ? 10 : 0} distance={18} decay={2} />
-    {/* Show player avatar seated on the bike while riding */}
-    {riding && (
-      <group position={[0, 1.35, -0.55]}>
-        <PickupDriver />
-      </group>
-    )}
-  </group>
-);
+/** Quaternius CC0 Bicycle OBJ+MTL with code-built Mint Cruiser fallback, headlamp & seated rider */
+const StarterBicycleMesh: React.FC<{ isNight: boolean; riding: boolean }> = ({ isNight, riding }) => {
+  const [packBike, setPackBike] = useState<THREE.Group | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadNormalizedObjWithMtl('/packs/transport/Bicycle.obj', '/packs/transport/Bicycle.mtl', 3.4).then(
+      (loaded) => {
+        if (active && loaded) setPackBike(loaded.clone(true));
+      }
+    );
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  return (
+    <group userData={{ noGlow: true }}>
+      {packBike ? (
+        <primitive object={packBike} />
+      ) : (
+        <>
+          {/* Code-built Mint Cruiser fallback while OBJ loads */}
+          {[-1.55, 1.55].map((z, i) => (
+            <group key={`bw-${i}`} position={[0, 1.05, z]}>
+              <mesh rotation={[0, Math.PI / 2, 0]}>
+                <torusGeometry args={[0.92, 0.13, 10, 22]} />
+                <meshStandardMaterial color="#2b2d30" roughness={0.85} />
+              </mesh>
+              <mesh rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.16, 0.16, 0.22, 10]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.65} roughness={0.3} />
+              </mesh>
+            </group>
+          ))}
+          <mesh position={[0, 1.6, -0.1]} rotation={[0.18, 0, 0]}>
+            <cylinderGeometry args={[0.09, 0.09, 2.7, 10]} />
+            <meshStandardMaterial color="#6bbf9a" roughness={0.42} metalness={0.2} />
+          </mesh>
+          <mesh position={[0, 1.95, 1.18]} rotation={[-0.28, 0, 0]}>
+            <cylinderGeometry args={[0.08, 0.08, 2.25, 10]} />
+            <meshStandardMaterial color="#6bbf9a" roughness={0.42} metalness={0.2} />
+          </mesh>
+          <mesh position={[0, 1.75, -0.7]} rotation={[0.35, 0, 0]}>
+            <cylinderGeometry args={[0.08, 0.08, 1.85, 10]} />
+            <meshStandardMaterial color="#6bbf9a" roughness={0.42} metalness={0.2} />
+          </mesh>
+          <mesh position={[0, 2.55, -0.65]}>
+            <boxGeometry args={[0.58, 0.2, 0.95]} />
+            <meshStandardMaterial color="#8a5a3c" roughness={0.78} />
+          </mesh>
+          <mesh position={[0, 2.95, 0.95]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.06, 0.06, 1.9, 10]} />
+            <meshStandardMaterial color="#e2e8f0" metalness={0.75} roughness={0.25} />
+          </mesh>
+          <mesh position={[0, 2.55, 1.55]}>
+            <boxGeometry args={[0.92, 0.65, 0.72]} />
+            <meshStandardMaterial color="#d4a373" roughness={0.88} />
+          </mesh>
+        </>
+      )}
+      <mesh position={[0, 2.5, 1.95]}>
+        <sphereGeometry args={[0.15, 10, 10]} />
+        <meshStandardMaterial
+          color="#fff6d6"
+          emissive="#ffd166"
+          emissiveIntensity={isNight ? 1.8 : 0.25}
+        />
+      </mesh>
+      <pointLight position={[0, 2.5, 2.4]} color="#fff1bf" intensity={isNight ? 10 : 0} distance={18} decay={2} />
+      {riding && (
+        <group position={[0, 1.35, -0.55]}>
+          <PickupDriver />
+        </group>
+      )}
+    </group>
+  );
+};
 
 /** Real materials strapped to the roof rack, from what's loaded in the truck */
 const RoofCargo: React.FC<{ roofY: number }> = ({ roofY }) => {

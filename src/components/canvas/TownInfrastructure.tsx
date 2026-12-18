@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import {
@@ -8,7 +8,7 @@ import {
   InstancedFencePosts,
 } from './CozyDesignKit';
 import { useGameStore } from '../../store/useGameStore';
-import { getPbrSlot } from '../../engine/assetLoader';
+import { getPbrSlot, loadNormalizedObjWithMtl } from '../../engine/assetLoader';
 
 let cachedStopTexture: THREE.CanvasTexture | null = null;
 
@@ -57,23 +57,42 @@ export const StopSign: React.FC<{
   rotationY?: number;
 }> = ({ position, rotationY = 0 }) => {
   const tex = useMemo(() => getStopSignTexture(), []);
+  const [packSign, setPackSign] = useState<THREE.Group | null>(null);
+  useEffect(() => {
+    let active = true;
+    loadNormalizedObjWithMtl(
+      '/packs/street/Sign_Stop.obj',
+      '/packs/street/Sign_Stop.mtl',
+      8.4
+    ).then((loaded) => {
+      if (active && loaded) setPackSign(loaded.clone(true));
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <group position={position} rotation={[0, rotationY, 0]} userData={{ noGlow: true }}>
-      {/* Galvanized steel post */}
-      <mesh position={[0, 4.2, 0]} castShadow>
-        <cylinderGeometry args={[0.12, 0.14, 8.4, 8]} />
-        <meshStandardMaterial color="#94a3b8" roughness={0.45} metalness={0.5} />
-      </mesh>
-      {/* Octagonal sign backing */}
-      <mesh position={[0, 7.6, 0.06]} rotation={[Math.PI / 2, Math.PI / 8, 0]} castShadow>
-        <cylinderGeometry args={[1.35, 1.35, 0.1, 8]} />
-        <meshStandardMaterial color="#cbd5e1" roughness={0.5} metalness={0.4} />
-      </mesh>
-      {/* Crisp STOP face */}
-      <mesh position={[0, 7.6, 0.13]}>
-        <planeGeometry args={[2.55, 2.55]} />
-        <meshStandardMaterial map={tex} transparent alphaTest={0.2} roughness={0.4} />
-      </mesh>
+      {packSign ? (
+        <primitive object={packSign} />
+      ) : (
+        <>
+          {/* Fallback galvanized steel post & octagonal STOP sign */}
+          <mesh position={[0, 4.2, 0]}>
+            <cylinderGeometry args={[0.12, 0.14, 8.4, 8]} />
+            <meshStandardMaterial color="#94a3b8" roughness={0.45} metalness={0.5} />
+          </mesh>
+          <mesh position={[0, 7.6, 0.06]} rotation={[Math.PI / 2, Math.PI / 8, 0]}>
+            <cylinderGeometry args={[1.35, 1.35, 0.1, 8]} />
+            <meshStandardMaterial color="#cbd5e1" roughness={0.5} metalness={0.4} />
+          </mesh>
+          <mesh position={[0, 7.6, 0.13]}>
+            <planeGeometry args={[2.55, 2.55]} />
+            <meshStandardMaterial map={tex} transparent alphaTest={0.2} roughness={0.4} />
+          </mesh>
+        </>
+      )}
     </group>
   );
 };
