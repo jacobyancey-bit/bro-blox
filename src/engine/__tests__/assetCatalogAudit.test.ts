@@ -293,42 +293,55 @@ describe('Systemic Asset Catalog & Placement Invariants (All 10 Packs)', () => {
     }
   });
 
-  it('every OBJ pack model keeps its exact target height (no squashed tables/floating food!) and stays within maxFootprintFt', async () => {
-    const fsMod = 'node:fs';
-    const pathMod = 'node:path';
-    const fs = (await import(/* @vite-ignore */ fsMod)) as {
-      existsSync: (p: string) => boolean;
-      readFileSync: (p: string, enc: string) => string;
-    };
-    const path = (await import(/* @vite-ignore */ pathMod)) as {
-      resolve: (...parts: string[]) => string;
-      join: (...parts: string[]) => string;
-    };
-    const cwd = ((globalThis as unknown as { process?: { cwd: () => string } }).process?.cwd() ?? '.');
-    const publicDir = path.resolve(cwd, 'public');
+  it('every OBJ/GLB pack model keeps its exact target height (no squashed tables/floating food!) and stays within maxFootprintFt', async () => {
+    const { fs, path, root } = await loadNode();
+    const publicDir = path.resolve(root, 'public');
     let checkedCount = 0;
     for (const [typeKey, spec] of Object.entries(PACK_OBJ_MTL_MAP)) {
       if (!spec) continue;
+      const glbPath = path.join(publicDir, spec.basePath.replace(/^\//, ''), `${spec.file}.glb`);
       const objPath = path.join(publicDir, spec.basePath.replace(/^\//, ''), `${spec.file}.obj`);
-      if (!fs.existsSync(objPath)) continue;
+      expect(fs.existsSync(glbPath), `Missing compressed .glb for ${typeKey}: ${glbPath}`).toBe(true);
       checkedCount++;
 
-      const text = fs.readFileSync(objPath, 'utf8');
       let minX = Infinity, maxX = -Infinity;
       let minY = Infinity, maxY = -Infinity;
       let minZ = Infinity, maxZ = -Infinity;
-      for (const line of text.split(/\r?\n/)) {
-        if (!line.startsWith('v ')) continue;
-        const parts = line.trim().split(/\s+/);
-        const vx = Number(parts[1]);
-        const vy = Number(parts[2]);
-        const vz = Number(parts[3]);
-        if (vx < minX) minX = vx;
-        if (vx > maxX) maxX = vx;
-        if (vy < minY) minY = vy;
-        if (vy > maxY) maxY = vy;
-        if (vz < minZ) minZ = vz;
-        if (vz > maxZ) maxZ = vz;
+
+      if (fs.existsSync(glbPath)) {
+        const buf = fs.readFileSync(glbPath);
+        const view = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+        const jsonLen = view.getUint32(12, true);
+        const gltf = JSON.parse(new TextDecoder().decode(buf.subarray(20, 20 + jsonLen))) as {
+          meshes?: Array<{ primitives?: Array<{ attributes?: { POSITION?: number } }> }>;
+          accessors?: Array<{ min?: [number, number, number]; max?: [number, number, number] }>;
+        };
+        for (const m of gltf.meshes ?? []) {
+          for (const p of m.primitives ?? []) {
+            const posIdx = p.attributes?.POSITION;
+            if (posIdx === undefined) continue;
+            const acc = gltf.accessors?.[posIdx];
+            if (!acc?.min || !acc?.max) continue;
+            minX = Math.min(minX, acc.min[0]); maxX = Math.max(maxX, acc.max[0]);
+            minY = Math.min(minY, acc.min[1]); maxY = Math.max(maxY, acc.max[1]);
+            minZ = Math.min(minZ, acc.min[2]); maxZ = Math.max(maxZ, acc.max[2]);
+          }
+        }
+      } else if (fs.existsSync(objPath)) {
+        const text = fs.readFileSync(objPath, 'utf8');
+        for (const line of text.split(/\r?\n/)) {
+          if (!line.startsWith('v ')) continue;
+          const parts = line.trim().split(/\s+/);
+          const vx = Number(parts[1]);
+          const vy = Number(parts[2]);
+          const vz = Number(parts[3]);
+          if (vx < minX) minX = vx;
+          if (vx > maxX) maxX = vx;
+          if (vy < minY) minY = vy;
+          if (vy > maxY) maxY = vy;
+          if (vz < minZ) minZ = vz;
+          if (vz > maxZ) maxZ = vz;
+        }
       }
 
       const rawSize = { x: maxX - minX, y: maxY - minY, z: maxZ - minZ };
@@ -382,11 +395,9 @@ describe('Systemic Asset Catalog & Placement Invariants (All 10 Packs)', () => {
         resolved.push({ type: t, source: 'manifest', asset: overrides[t].url });
       } else if (PACK_OBJ_MTL_MAP[t]) {
         const spec = PACK_OBJ_MTL_MAP[t]!;
-        const objRel = `${spec.basePath.replace(/^\//, '')}/${spec.file}.obj`;
-        const mtlRel = `${spec.basePath.replace(/^\//, '')}/${spec.file}.mtl`;
-        expect(fs.existsSync(path.join(publicDir, objRel)), `Missing OBJ for ${t}: ${objRel}`).toBe(true);
-        expect(fs.existsSync(path.join(publicDir, mtlRel)), `Missing MTL for ${t}: ${mtlRel}`).toBe(true);
-        resolved.push({ type: t, source: 'obj', asset: `/${objRel}` });
+        const glbRel = `${spec.basePath.replace(/^\//, '')}/${spec.file}.glb`;
+        expect(fs.existsSync(path.join(publicDir, glbRel)), `Missing compressed GLB for ${t}: ${glbRel}`).toBe(true);
+        resolved.push({ type: t, source: 'obj', asset: `/${glbRel}` });
       } else if (NATURE_GLTF_MAP[t]) {
         const rel = NATURE_GLTF_MAP[t]!.url.replace(/^\//, '');
         expect(fs.existsSync(path.join(publicDir, rel)), `Missing GLTF for ${t}: ${rel}`).toBe(true);
