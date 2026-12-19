@@ -5,7 +5,8 @@ import { loadNormalizedGlb, loadNormalizedObj, loadNormalizedObjWithMtl } from '
 import { applyWarmBrownKayKitBark } from '../../engine/kaykitBarkFix';
 import { useGameStore } from '../../store/useGameStore';
 import { getWalkHeight } from '../../world/terrain';
-import { ACTIVE_WORLD_SQUARES } from '../../world/worldSquare';
+import { ACTIVE_WORLD_SQUARES, SQUARE_STREAM_ACTIVE } from '../../world/worldSquare';
+import { useSquareStreamStore } from '../../store/useSquareStreamStore';
 import { getWorldSquareData, type SquareProp, type WorldSquareData } from '../../world/squares';
 import { FurnitureGeometry } from './FurnitureGeometry';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
@@ -185,9 +186,14 @@ const SquarePropItem: React.FC<{ prop: SquareProp; isNight: boolean }> = ({ prop
 export const SquarePropsLayer: React.FC = () => {
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const isNight = timeOfDay === 'night' || timeOfDay === 'sunset';
+  // Stream mode: only the squares in the loaded 3 × 3 window (props stream in and out with it).
+  const loaded = useSquareStreamStore((s) => s.loaded);
   const squares = useMemo<WorldSquareData[]>(
-    () => ACTIVE_WORLD_SQUARES.map((c) => getWorldSquareData(c)).filter((s): s is WorldSquareData => s !== null),
-    []
+    () =>
+      (SQUARE_STREAM_ACTIVE ? loaded : ACTIVE_WORLD_SQUARES)
+        .map((c) => getWorldSquareData(c))
+        .filter((s): s is WorldSquareData => s !== null),
+    [loaded]
   );
 
   if (squares.length === 0) return null;

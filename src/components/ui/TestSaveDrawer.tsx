@@ -11,6 +11,8 @@ import {
 import { ACTIVE_WORLD_SQUARE, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE } from '../../world/worldSquare';
 import { exportWorldSquareData } from '../../world/squares';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { useSquareStreamStore } from '../../store/useSquareStreamStore';
+import { isAuthoredSquare, squareBadgeText } from '../../world/squareStream';
 
 /**
  * Unobtrusive QA / Dev Test Save Switcher.
@@ -20,6 +22,8 @@ import { useWorldTileStore } from '../../store/useWorldTileStore';
  */
 export const TestSaveDrawer: React.FC = () => {
   const [open, setOpen] = useState(false);
+  // Phase 7: the square the avatar is in (stream mode), for the HUD badge and Export square.
+  const streamCenter = useSquareStreamStore((s) => s.center);
   const [status, setStatus] = useState(() => getTestSaveStatus());
   const [feedback, setFeedback] = useState<string | null>(null);
   const [exportName, setExportName] = useState('custom-qa-save');
@@ -100,7 +104,7 @@ export const TestSaveDrawer: React.FC = () => {
   };
 
   const handleExportSquare = () => {
-    const coord = ACTIVE_WORLD_SQUARE ?? { sx: 0, sz: 0 };
+    const coord = SQUARE_STREAM_ACTIVE ? streamCenter : ACTIVE_WORLD_SQUARE ?? { sx: 0, sz: 0 };
     const data = exportWorldSquareData(coord, useWorldTileStore.getState().world);
     const filename = `sq_${coord.sx}_${coord.sz}.json`;
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -127,11 +131,22 @@ export const TestSaveDrawer: React.FC = () => {
           data-square-export-bar="true"
           className="fixed top-16 right-3 z-40 flex items-center gap-2 bg-[#fffaf2]/95 text-[#3c2f2f] border border-[#d6c2a8] rounded-xl px-2.5 py-1.5 shadow-md text-xs font-semibold backdrop-blur-sm"
         >
-          <span className="text-[11px] font-bold text-[#6b5344]">
-            {SQUARE_STREAM_ACTIVE
-              ? 'Stream (3×1 Maple St)'
-              : `Square (${ACTIVE_WORLD_SQUARE?.sx ?? 0},${ACTIVE_WORLD_SQUARE?.sz ?? 0})`}
-          </span>
+          {SQUARE_STREAM_ACTIVE ? (
+            <span
+              data-square-badge="true"
+              data-authored={isAuthoredSquare(streamCenter) ? 'true' : 'false'}
+              title="Stream 3×3 (radius 1): the square you are in"
+              className={`text-[11px] font-bold rounded-md px-1.5 py-0.5 ${
+                isAuthoredSquare(streamCenter) ? 'text-[#6b5344]' : 'bg-amber-100 text-amber-800 border border-amber-300'
+              }`}
+            >
+              {squareBadgeText(streamCenter)}
+            </span>
+          ) : (
+            <span className="text-[11px] font-bold text-[#6b5344]">
+              {`Square (${ACTIVE_WORLD_SQUARE?.sx ?? 0},${ACTIVE_WORLD_SQUARE?.sz ?? 0})`}
+            </span>
+          )}
           <button
             type="button"
             onClick={handleExportSquare}
@@ -139,6 +154,15 @@ export const TestSaveDrawer: React.FC = () => {
           >
             <Download className="w-3 h-3" />
             Export square
+          </button>
+          <button
+            type="button"
+            title="Clear saved square edits and reload cleanly from baseline"
+            onClick={() => useWorldTileStore.getState().resetToBaseline()}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#efe3d2] hover:bg-[#e3d2bc] text-[#4a3728] text-[11px] font-bold cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" />
+            Reset to baseline
           </button>
         </div>
       )}

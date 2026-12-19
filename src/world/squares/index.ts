@@ -1,5 +1,5 @@
 import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
-import { WorldTiles, type WorldTilesSave } from '../../engine/worldTiles/worldTiles';
+import { WorldTiles, type WorldTilesBounds, type WorldTilesSave } from '../../engine/worldTiles/worldTiles';
 import { squareTileBounds, squareWorldBounds, type WorldSquareCoord } from '../worldSquare';
 import { SQ_0_0 } from './sq_0_0';
 import { SQ_1_0 } from './sq_1_0';
@@ -115,7 +115,7 @@ export function exportWorldSquareData(
  * Merges multiple squares' baseline `WorldTilesSave` slices into a single unified `WorldTiles`
  * instance bounded to their combined bounds (used by `?square=stream`).
  */
-export function buildMergedSquaresWorld(coords: readonly WorldSquareCoord[]): WorldTiles {
+export function buildMergedSquaresWorld(coords: readonly WorldSquareCoord[], bounds?: WorldTilesBounds): WorldTiles {
   const registry = createDefaultTileRegistry();
   let minX = Infinity;
   let maxX = -Infinity;
@@ -128,7 +128,8 @@ export function buildMergedSquaresWorld(coords: readonly WorldSquareCoord[]): Wo
     if (b.minZ < minZ) minZ = b.minZ;
     if (b.maxZ > maxZ) maxZ = b.maxZ;
   }
-  const merged = new WorldTiles(registry, { bounds: { minX, maxX, minZ, maxZ } });
+  // Phase 7 stream mode passes the whole streamable area (chunks are sparse, so it costs nothing extra).
+  const merged = new WorldTiles(registry, { bounds: bounds ?? { minX, maxX, minZ, maxZ } });
 
   for (const c of coords) {
     const sqData = getWorldSquareData(c);

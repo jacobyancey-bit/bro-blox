@@ -14,7 +14,8 @@ import {
   SQUARE_STREAM_ACTIVE,
   combinedSquareTileBounds,
 } from '../world/worldSquare';
-import { buildMergedSquaresWorld, getWorldSquareData } from '../world/squares';
+import { buildMergedSquaresWorld, getWorldSquareData, listRegisteredSquares } from '../world/squares';
+import { streamTileBounds } from '../world/squareStream';
 import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
 import type { BrushSize } from '../engine/worldTiles/areaTools';
 
@@ -79,6 +80,8 @@ interface WorldTileState {
   loadSave: (save: WorldTilesSave | null) => void;
   /** Swaps in a ready-made world (the Tile Lab's bounded one) and clears undo. */
   setWorld: (world: WorldTiles) => void;
+  /** Clears the active square/stream localStorage key and reloads cleanly from the authored baseline. */
+  resetToBaseline: () => void;
   /** Avatar-mode targeting: 'ahead' (mouse-look, tile in front) or 'cursor' (free mouse, within reach). */
   aimSource: AimSource;
   setAimSource: (s: AimSource) => void;
@@ -111,8 +114,15 @@ interface WorldTileState {
 
 /** The Tile Lab works on an in-memory world: it never reads or writes the player's tile save. */
 const hasStorage = () => typeof localStorage !== 'undefined' && !TILE_LAB_ACTIVE;
+const TILE_EDIT_SESSION_KEY = 'hb_tile_edit_active_v1';
 
-function activeStorageKey(): string {
+/** True when `?fresh=1` or `?fresh=true` is present in the URL query string. */
+export function isFreshStartParam(search: string): boolean {
+  const raw = new URLSearchParams(search).get('fresh');
+  return raw === '1' || raw?.toLowerCase() === 'true';
+}
+
+export function activeTileStorageKey(): string {
   if (!TILE_LAB_ACTIVE && SQUARE_STREAM_ACTIVE) {
     return 'hearth_and_beam_world_tiles_stream_v2';
   }
@@ -122,20 +132,17 @@ function activeStorageKey(): string {
   return WORLD_TILES_STORAGE_KEY;
 }
 
-function loadWorld(): WorldTiles {
+/** Tile bounds: the whole streamable area in ?square=stream, the square in ?square=sx,sz, else the default. */
+function tileWorldBounds() {
+  if (TILE_LAB_ACTIVE || !IS_SQUARE_MODE) return undefined;
+  return SQUARE_STREAM_ACTIVE ? streamTileBounds() : combinedSquareTileBounds(ACTIVE_WORLD_SQUARES);
+}
+
+function buildBaselineWorld(): WorldTiles {
   const registry = createDefaultTileRegistry();
-  const bounds = !TILE_LAB_ACTIVE && IS_SQUARE_MODE ? combinedSquareTileBounds(ACTIVE_WORLD_SQUARES) : undefined;
-  if (hasStorage()) {
-    try {
-      for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
-      const raw = localStorage.getItem(activeStorageKey());
-      if (raw) return WorldTiles.deserialize(JSON.parse(raw) as WorldTilesSave, registry, { bounds }).world;
-    } catch (err) {
-      console.warn('[worldTiles] Could not read the saved tile world; starting from baseline.', err);
-    }
-  }
+  const bounds = tileWorldBounds();
   if (!TILE_LAB_ACTIVE && SQUARE_STREAM_ACTIVE) {
-    return buildMergedSquaresWorld(ACTIVE_WORLD_SQUARES);
+    return buildMergedSquaresWorld(listRegisteredSquares(), streamTileBounds());
   }
   if (!TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE) {
     const sqData = getWorldSquareData(ACTIVE_WORLD_SQUARE);
@@ -146,6 +153,48 @@ function loadWorld(): WorldTiles {
   return new WorldTiles(registry, { bounds });
 }
 
+function loadWorld(): WorldTiles {
+  const registry = createDefaultTileRegistry();
+  const bounds = tileWorldBounds();
+  const freshStart = typeof window !== 'undefined' && isFreshStartParam(window.location.search);
+  if (hasStorage()) {
+    try {
+      for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
+      if (freshStart) {
+        localStorage.removeItem(activeTileStorageKey());
+        // Strip `fresh` from the URL while keeping ?tile-lab / ?square=... intact so subsequent reloads keep new edits
+        const url = new URL(window.location.href);
+        url.searchParams.delete('fresh');
+        window.history.replaceState(null, '', url.pathname + (url.search || '') + url.hash);
+      } else {
+        const raw = localStorage.getItem(activeTileStorageKey());
+        if (raw) return WorldTiles.deserialize(JSON.parse(raw) as WorldTilesSave, registry, { bounds }).world;
+      }
+    } catch (err) {
+      console.warn('[worldTiles] Could not read the saved tile world; starting from baseline.', err);
+    }
+  }
+  return buildBaselineWorld();
+}
+
+function loadInitialTileEditActive(): boolean {
+  if (!IS_SQUARE_MODE || TILE_LAB_ACTIVE || typeof sessionStorage === 'undefined') return false;
+  try {
+    return sessionStorage.getItem(TILE_EDIT_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function saveTileEditActive(on: boolean): void {
+  if (!IS_SQUARE_MODE || TILE_LAB_ACTIVE || typeof sessionStorage === 'undefined') return;
+  try {
+    sessionStorage.setItem(TILE_EDIT_SESSION_KEY, on ? '1' : '0');
+  } catch {
+    // ignore storage errors
+  }
+}
+
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleSave(world: WorldTiles) {
   if (!hasStorage()) return;
@@ -153,7 +202,7 @@ function scheduleSave(world: WorldTiles) {
   saveTimer = setTimeout(() => {
     saveTimer = null;
     try {
-      localStorage.setItem(activeStorageKey(), JSON.stringify(world.serialize()));
+      localStorage.setItem(activeTileStorageKey(), JSON.stringify(world.serialize()));
     } catch (err) {
       console.warn('[worldTiles] Could not save the tile world.', err);
     }
@@ -262,14 +311,37 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
     return {
       world: loadWorld(),
       version: 0,
-      active: false,
+      active: loadInitialTileEditActive(),
       assetId: 'fence_wood',
       rotation: 0,
       history: [],
       lastPlaced: null,
 
-      setActive: (on) => set({ active: on }),
-      toggleActive: () => set({ active: !get().active }),
+      setActive: (on) => {
+        saveTileEditActive(on);
+        set({ active: on });
+      },
+      toggleActive: () => {
+        const next = !get().active;
+        saveTileEditActive(next);
+        set({ active: next });
+      },
+      resetToBaseline: () => {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+        }
+        if (hasStorage()) {
+          try {
+            localStorage.removeItem(activeTileStorageKey());
+          } catch {
+            // ignore storage errors
+          }
+        }
+        const fresh = buildBaselineWorld();
+        stroke = null;
+        set({ world: fresh, version: fresh.version + 1, history: [], lastPlaced: null });
+      },
       selectAsset: (id) => {
         if (get().world.registry.get(id)) set({ assetId: id });
       },

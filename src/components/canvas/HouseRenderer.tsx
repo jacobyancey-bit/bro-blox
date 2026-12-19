@@ -622,7 +622,7 @@ export const HouseRenderer: React.FC = () => {
   const seasonCfg = SEASON_CONFIGS[season];
 
   return (
-    <group>
+    <group name="house-renderer-root">
       {/* Interactive Grid & Ghost Previews for Wall Drawing & Furnishing */}
       <BuildPlacementOverlay />
 

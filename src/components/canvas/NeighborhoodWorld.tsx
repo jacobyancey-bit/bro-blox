@@ -13,15 +13,15 @@ import { TOWN_LAYOUT } from '../../data/townLayout';
 import { FLAT_PADS } from '../../world/terrain';
 import {
   ACTIVE_WORLD_SQUARE,
-  ACTIVE_WORLD_SQUARES,
   HOME_SQUARE_INCLUDED,
   IS_SQUARE_MODE,
   SQUARE_SIZE_FT,
   SQUARE_STREAM_ACTIVE,
-  combinedSquareBounds,
   squareWorldBounds,
 } from '../../world/worldSquare';
 import { getWorldSquareData } from '../../world/squares';
+import { useSquareStreamStore } from '../../store/useSquareStreamStore';
+import { StreamRoads } from './StreamRoads';
 import { PackModel } from './PackModel';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { FurnitureGeometry } from './FurnitureGeometry';
@@ -238,6 +238,8 @@ export const NeighborhoodWorld: React.FC = () => {
   const grabbedObject = useGameStore((s) => s.grabbedObject);
   const startGrabObject = useGameStore((s) => s.startGrabObject);
   const setHoveredPart = useGameStore((s) => s.setHoveredPart);
+  // Phase 7 stream mode: the home lot only mounts while square (0, 0) is in the loaded 3 × 3 window.
+  const homeLoaded = useSquareStreamStore((s) => s.loadedKeys.has('0,0'));
   const isNight = timeOfDay === 'night' || timeOfDay === 'sunset';
   const industries = useEconomyStore((s) => s.industries);
   const season = useClockStore((s) => s.season);
@@ -255,27 +257,26 @@ export const NeighborhoodWorld: React.FC = () => {
   const activeIndustryCount = Object.values(industries).filter((i) => i.unlocked).length;
   const hasTrafficLights = unlockedStreetCount >= 2 || activeIndustryCount >= 3;
 
-  // Main street stretches cleanly as you add West or East streets (or spans 384 ft in ?square=stream / 128 ft in ?square=0,0)
+  // Main street stretches cleanly as you add West or East streets (128 ft in ?square=0,0; in ?square=stream
+  // each loaded square draws its own segment, see StreamRoads)
   const anyExpansion = !IS_SQUARE_MODE && unlockedStreetCount > 0;
-  const streamBounds = SQUARE_STREAM_ACTIVE ? combinedSquareBounds(ACTIVE_WORLD_SQUARES) : null;
-  const mainStreetLen = streamBounds
-    ? streamBounds.sizeX
-    : IS_SQUARE_MODE
+  const mainStreetLen = IS_SQUARE_MODE
     ? SQUARE_SIZE_FT
     : anyExpansion
     ? TOWN_LAYOUT.MAPLE_ST.expandedLengthFt
     : TOWN_LAYOUT.MAPLE_ST.starterLengthFt;
-  const mainStreetCenterX = streamBounds
-    ? streamBounds.cx
-    : IS_SQUARE_MODE
+  const mainStreetCenterX = IS_SQUARE_MODE
     ? 0
     : anyExpansion
     ? TOWN_LAYOUT.MAPLE_ST.expandedCenterX
     : TOWN_LAYOUT.MAPLE_ST.starterCenterX;
   const crossStreetLenFt = TOWN_LAYOUT.CROSS_STREETS.southEndZ - TOWN_LAYOUT.CROSS_STREETS.northEndZ;
   const crossStreetCenterZ = (TOWN_LAYOUT.CROSS_STREETS.southEndZ + TOWN_LAYOUT.CROSS_STREETS.northEndZ) / 2;
-  const dashCount = streamBounds ? 36 : IS_SQUARE_MODE ? 12 : anyExpansion ? 22 : 9;
-  const dashStart = streamBounds ? streamBounds.minX + 14 : IS_SQUARE_MODE ? -55 : anyExpansion ? -102 : -40;
+  const dashCount = IS_SQUARE_MODE ? 12 : anyExpansion ? 22 : 9;
+  const dashStart = IS_SQUARE_MODE ? -55 : anyExpansion ? -102 : -40;
+
+  // Stream mode with the home square out of the window: just the streamed roads.
+  if (SQUARE_STREAM_ACTIVE && !homeLoaded) return <StreamRoads />;
 
   // Non-home single-square mode (e.g. ?square=1,0 or ?square=-1,0): render only the stitched Maple St road
   // and 5' sidewalk aligned to this square's exact edges, skipping (0,0)'s home lot fence & driveway.
@@ -351,6 +352,10 @@ export const NeighborhoodWorld: React.FC = () => {
       <LotWalkwaysAndFence />
 
       {/* === STARTER STREET: MAPLE STREET (24' wide at z=46) + 5' FRONT SIDEWALK (z=32) === */}
+      {SQUARE_STREAM_ACTIVE ? (
+        <StreamRoads />
+      ) : (
+        <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[mainStreetCenterX, -0.46, 46]} receiveShadow>
         <planeGeometry args={[mainStreetLen, 24]} />
         <meshStandardMaterial color="#585d66" roughness={0.92} />
@@ -366,6 +371,8 @@ export const NeighborhoodWorld: React.FC = () => {
         <boxGeometry args={[mainStreetLen, 0.14, 5.0]} />
         <meshStandardMaterial color="#d8d2c7" roughness={0.9} />
       </mesh>
+        </>
+      )}
       {/* Painted White Crosswalks framing the Starter Lot Block */}
       <CrosswalkStripes position={[-38, -0.42, 46]} />
       <CrosswalkStripes position={[38, -0.42, 46]} />

@@ -8,7 +8,6 @@ import {
   COVE_CENTER,
   COVE_WATER_Y,
   getGroundHeight,
-  getGroundNormal,
   TERRAIN_COLLIDER_SEGMENTS,
   TERRAIN_SIZE,
   WEST_HILL_LIGHTHOUSE_POS,
@@ -16,8 +15,10 @@ import {
 import {
   ACTIVE_WORLD_SQUARES,
   IS_SQUARE_MODE,
+  SQUARE_STREAM_ACTIVE,
   combinedSquareBounds,
 } from '../../world/worldSquare';
+import { StreamTerrain, buildSquarePatchGeometry } from './StreamTerrain';
 import { TerrainChunks } from './TerrainChunks';
 import { createTerrainSplatMaterial, setTerrainSeason } from '../../engine/terrainSplatMaterial';
 import { useClockStore } from '../../store/useClockStore';
@@ -350,55 +351,9 @@ export const WorldTerrain: React.FC = () => {
 
   // Dedicated square/strip terrain patch geometry when ?square= is active (1 draw call, 2 ft grid, zero internal seams!)
   const squareGeo = useMemo(() => {
-    if (!IS_SQUARE_MODE) return null;
+    if (!IS_SQUARE_MODE || SQUARE_STREAM_ACTIVE) return null; // stream mode: one patch per loaded square (StreamTerrain)
     const b = combinedSquareBounds(ACTIVE_WORLD_SQUARES);
-    const segsX = Math.max(64, Math.round(b.sizeX / 2));
-    const segsZ = Math.max(64, Math.round(b.sizeZ / 2));
-    const nx = segsX + 1;
-    const nz = segsZ + 1;
-    const stepX = b.sizeX / segsX;
-    const stepZ = b.sizeZ / segsZ;
-    const positions = new Float32Array(nx * nz * 3);
-    const normals = new Float32Array(nx * nz * 3);
-    const nrm = new THREE.Vector3();
-    for (let j = 0; j < nz; j++) {
-      const z = b.minZ + j * stepZ;
-      // Keep the Maple St asphalt & sidewalk corridor (z: 29..60) flush below the road plane (-0.46)
-      // so slight terrain heightmap rises outside the town pad never graze through the asphalt.
-      const inMapleStCorridor = z >= 29 && z <= 60;
-      for (let i = 0; i < nx; i++) {
-        const x = b.minX + i * stepX;
-        const v = j * nx + i;
-        let y = getGroundHeight(x, z);
-        if (inMapleStCorridor && y > BASE_GROUND_Y - 0.04) {
-          y = BASE_GROUND_Y - 0.04;
-        }
-        positions[v * 3] = x;
-        positions[v * 3 + 1] = y;
-        positions[v * 3 + 2] = z;
-        getGroundNormal(x, z, nrm);
-        normals[v * 3] = nrm.x;
-        normals[v * 3 + 1] = nrm.y;
-        normals[v * 3 + 2] = nrm.z;
-      }
-    }
-    const indices: number[] = [];
-    for (let j = 0; j < segsZ; j++) {
-      for (let i = 0; i < segsX; i++) {
-        const a = j * nx + i;
-        const bIdx = a + 1;
-        const c = a + nx;
-        const d = c + 1;
-        indices.push(a, c, bIdx, bIdx, c, d);
-      }
-    }
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    geo.setIndex(indices);
-    geo.computeBoundingSphere();
-    geo.computeBoundingBox();
-    return geo;
+    return buildSquarePatchGeometry(b.minX, b.minZ, b.sizeX, b.sizeZ);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editVersion]);
 
@@ -414,6 +369,10 @@ export const WorldTerrain: React.FC = () => {
       : brushMode === 'flatten'
       ? '#3b82f6'
       : '#92400e';
+
+  if (SQUARE_STREAM_ACTIVE) {
+    return <StreamTerrain terrainMaterial={terrainMaterial} grassColor={seasonCfg.grassColor} editVersion={editVersion} />;
+  }
 
   if (IS_SQUARE_MODE && squareGeo) {
     const b = combinedSquareBounds(ACTIVE_WORLD_SQUARES);

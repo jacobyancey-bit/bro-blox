@@ -8,7 +8,9 @@ import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
-import { HOME_SQUARE_INCLUDED, IS_SQUARE_MODE } from '../../world/worldSquare';
+import { HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE } from '../../world/worldSquare';
+import { useSquareStreamStore } from '../../store/useSquareStreamStore';
+import { SquareStreamDriver } from './SquareStreamDriver';
 import { SquarePropsLayer } from './SquarePropsLayer';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
@@ -615,6 +617,9 @@ export const Scene: React.FC = () => {
   const driveway = useGameStore((s) => s.driveway);
   const graphicsQuality = useGameStore((s) => s.graphicsQuality);
   const [shadersReady, setShadersReady] = useState(false);
+  // Phase 7 stream mode: the house and its interactions only mount while square (0, 0) is loaded.
+  const homeLoaded = useSquareStreamStore((s) => s.loadedKeys.has('0,0'));
+  const homeMounted = HOME_SQUARE_INCLUDED && (!SQUARE_STREAM_ACTIVE || homeLoaded);
 
   // Re-bakes ContactShadows cleanly (frames={1}) whenever walls, furniture, roof, or driveway change!
   const shadowBakeKey = `${blueprint.id}-${blueprint.walls.length}-${blueprint.furniture.length}-${showRoof}-${xrayLevel}-${driveway.x}-${driveway.z}`;
@@ -647,12 +652,13 @@ export const Scene: React.FC = () => {
       <GraphicsPipeline />
       <ArchitectCameraRig />
       <BuilderController />
+      {SQUARE_STREAM_ACTIVE && <SquareStreamDriver />}
       <Bvh firstHitOnly>
         <Suspense fallback={null}>
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
             <WorldTerrain />
             {!IS_SQUARE_MODE && <VegetationTreeColliders />}
-            {HOME_SQUARE_INCLUDED && <HouseRenderer />}
+            {homeMounted && <HouseRenderer />}
             <NeighborhoodWorld />
             {IS_SQUARE_MODE && <SquarePropsLayer />}
             {!IS_SQUARE_MODE && <DrivableVehicles />}
@@ -666,7 +672,7 @@ export const Scene: React.FC = () => {
         <WorldTilesLayer />
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck (home square & full world) */}
-        {HOME_SQUARE_INCLUDED && <InteractionController />}
+        {homeMounted && <InteractionController />}
         {/* Full-world systems (skipped in ?square= single-square / stream mode) */}
         {!IS_SQUARE_MODE && (
           <>

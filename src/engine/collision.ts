@@ -1,6 +1,7 @@
 import { WallSegment } from '../types/architecture';
 import { TOWN_LAYOUT } from '../data/townLayout';
-import { ACTIVE_WORLD_SQUARES, HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, clampToSquares } from '../world/worldSquare';
+import { ACTIVE_WORLD_SQUARES, HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE, clampToSquares } from '../world/worldSquare';
+import { STREAM_LIMIT_CORNERS } from '../world/squareStream';
 
 export interface CollisionResult {
   x: number;
@@ -108,7 +109,10 @@ export function resolvePlayerWallCollision(
 
   // Clamp to active ?square= bounds (single square or streamed strip), else full neighborhood perimeter
   if (IS_SQUARE_MODE) {
-    const clamped = clampToSquares(px, pz, ACTIVE_WORLD_SQUARES, radiusFt);
+    // Stream mode: the 3 × 3 window recentres on her as she walks (and after warps), so the only hard
+    // edge is the stream limit; single-square mode: that square.
+    const squares = SQUARE_STREAM_ACTIVE ? STREAM_LIMIT_CORNERS : ACTIVE_WORLD_SQUARES;
+    const clamped = clampToSquares(px, pz, squares, radiusFt);
     px = clamped.x;
     pz = clamped.z;
   } else {
