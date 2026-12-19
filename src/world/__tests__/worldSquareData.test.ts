@@ -6,13 +6,28 @@ import { isInSquareBounds, squareTileBounds, squareWorldBounds } from '../worldS
 import { SQ_0_0, exportWorldSquareData, getWorldSquareData } from '../squares';
 
 describe('Phase 2: sq_0_0.ts square data & export loop', () => {
-  it('registers (0, 0) baseline data with valid bounds, props, and street edge metadata', () => {
+  it('registers (0, 0) baseline data with valid bounds, migrated starter props, and street edge metadata', () => {
     const sq = getWorldSquareData({ sx: 0, sz: 0 });
     expect(sq).toBe(SQ_0_0);
     expect(sq?.bounds).toEqual(squareWorldBounds({ sx: 0, sz: 0 }));
-    expect(sq?.props.length).toBeGreaterThanOrEqual(4);
+    expect(sq?.props.length).toBe(14);
     for (const p of sq!.props) {
       expect(isInSquareBounds(p.position[0], p.position[2], { sx: 0, sz: 0 })).toBe(true);
+    }
+
+    // Verify starter inline props migrated from NeighborhoodWorld live in SQ_0_0.props
+    const ids = new Set(sq!.props.map((p) => p.id));
+    for (const expectedId of [
+      'sq00-park-bench',
+      'sq00-fire-hydrant',
+      'sq00-lamp-west',
+      'sq00-lamp-center',
+      'sq00-lamp-east',
+      'sq00-stop-west',
+      'sq00-stop-east',
+      'sq00-pet-pug',
+    ]) {
+      expect(ids.has(expectedId), `missing starter prop ${expectedId}`).toBe(true);
     }
 
     // Maple St crosses west & east edges; west/east cross-streets meet the south edge

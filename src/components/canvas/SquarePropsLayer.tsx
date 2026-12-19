@@ -1,13 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
-import { CylinderCollider, RigidBody } from '@react-three/rapier';
-import { loadNormalizedGlb } from '../../engine/assetLoader';
+import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier';
+import { loadNormalizedGlb, loadNormalizedObjWithMtl } from '../../engine/assetLoader';
 import { applyWarmBrownKayKitBark } from '../../engine/kaykitBarkFix';
+import { useGameStore } from '../../store/useGameStore';
 import { getWalkHeight } from '../../world/terrain';
 import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
 import { getWorldSquareData, type SquareProp } from '../../world/squares';
+import { FurnitureGeometry } from './FurnitureGeometry';
+import { AnimatedPackAvatar } from './AnimatedPackAvatar';
+import { StopSign } from './TownInfrastructure';
 
-const SquarePropItem: React.FC<{ prop: SquareProp }> = ({ prop }) => {
+function resolvePropWorldPos(prop: SquareProp): [number, number, number] {
+  if (prop.absoluteY) return prop.position;
+  const groundY = getWalkHeight(prop.position[0], prop.position[2]);
+  return [prop.position[0], groundY + prop.position[1], prop.position[2]];
+}
+
+const SquareGlbProp: React.FC<{ prop: SquareProp; worldPos: [number, number, number] }> = ({ prop, worldPos }) => {
   const [group, setGroup] = useState<THREE.Group | null>(null);
 
   useEffect(() => {
@@ -33,11 +43,6 @@ const SquarePropItem: React.FC<{ prop: SquareProp }> = ({ prop }) => {
       active = false;
     };
   }, [prop.modelId, prop.targetHeightFt]);
-
-  const worldPos = useMemo<[number, number, number]>(() => {
-    const groundY = getWalkHeight(prop.position[0], prop.position[2]);
-    return [prop.position[0], groundY + prop.position[1], prop.position[2]];
-  }, [prop.position]);
 
   if (!group) return null;
 
@@ -65,11 +70,104 @@ const SquarePropItem: React.FC<{ prop: SquareProp }> = ({ prop }) => {
   );
 };
 
+const SquareStreetLampProp: React.FC<{
+  prop: SquareProp;
+  worldPos: [number, number, number];
+  isNight: boolean;
+}> = ({ prop, worldPos, isNight }) => {
+  const [lampObj, setLampObj] = useState<THREE.Group | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const mtlUrl = prop.modelId.replace(/\.obj$/i, '.mtl');
+    loadNormalizedObjWithMtl(prop.modelId, mtlUrl, prop.targetHeightFt ?? 11.2).then((loaded) => {
+      if (active && loaded) setLampObj(loaded.clone(true));
+    });
+    return () => {
+      active = false;
+    };
+  }, [prop.modelId, prop.targetHeightFt]);
+
+  return (
+    <group name={`square-prop-${prop.id}`} position={worldPos} rotation={[0, prop.rotationY, 0]} userData={{ noGlow: true }}>
+      {lampObj ? (
+        <primitive object={lampObj} />
+      ) : (
+        <>
+          <mesh position={[0, 5.5, 0]}>
+            <cylinderGeometry args={[0.16, 0.22, 11, 8]} />
+            <meshStandardMaterial color="#3b4252" roughness={0.6} />
+          </mesh>
+          <mesh position={[0.7, 10.6, 0]} rotation={[0, 0, Math.PI / 2]}>
+            <cylinderGeometry args={[0.1, 0.1, 1.6, 8]} />
+            <meshStandardMaterial color="#3b4252" roughness={0.6} />
+          </mesh>
+        </>
+      )}
+      <mesh position={[1.4, 10.3, 0]}>
+        <sphereGeometry args={[0.36, 10, 10]} />
+        <meshStandardMaterial color="#fff2c2" emissive="#ffd166" emissiveIntensity={isNight ? 1.8 : 0.2} />
+      </mesh>
+      {/* Keep light permanently mounted & fade intensity to avoid Three.js shader rebuild hitches */}
+      <pointLight position={[1.4, 9.8, 0]} color="#ffd98a" intensity={isNight ? 18 : 0} distance={28} decay={2} />
+    </group>
+  );
+};
+
+const SquarePropItem: React.FC<{ prop: SquareProp; isNight: boolean }> = ({ prop, isNight }) => {
+  const worldPos = useMemo(() => resolvePropWorldPos(prop), [prop]);
+  const kind = prop.kind ?? 'glb';
+
+  if (kind === 'streetlamp') {
+    return <SquareStreetLampProp prop={prop} worldPos={worldPos} isNight={isNight} />;
+  }
+
+  if (kind === 'stopsign') {
+    return (
+      <group name={`square-prop-${prop.id}`}>
+        <StopSign position={worldPos} rotationY={prop.rotationY} />
+      </group>
+    );
+  }
+
+  if (kind === 'pet') {
+    return (
+      <group name={`square-prop-${prop.id}`} position={worldPos} rotation={[0, prop.rotationY, 0]} userData={{ noGlow: true }}>
+        <AnimatedPackAvatar modelId={prop.modelId} targetHeightFt={prop.targetHeightFt ?? 2.2} forcedClip="Idle" />
+      </group>
+    );
+  }
+
+  if (kind === 'furniture') {
+    const body = <FurnitureGeometry type={prop.modelId as never} color={prop.color ?? '#ffffff'} />;
+    if (prop.colliderHalfExtents) {
+      const [hx, hy, hz] = prop.colliderHalfExtents;
+      return (
+        <RigidBody type="fixed" colliders={false} position={worldPos} rotation={[0, prop.rotationY, 0]}>
+          <CuboidCollider args={[hx, hy, hz]} position={[0, hy, 0]} />
+          <group name={`square-prop-${prop.id}`} userData={{ noGlow: true }}>
+            {body}
+          </group>
+        </RigidBody>
+      );
+    }
+    return (
+      <group name={`square-prop-${prop.id}`} position={worldPos} rotation={[0, prop.rotationY, 0]} userData={{ noGlow: true }}>
+        {body}
+      </group>
+    );
+  }
+
+  return <SquareGlbProp prop={prop} worldPos={worldPos} />;
+};
+
 /**
  * Renders placed props authored in the active square's data file (`src/world/squares/sq_*.ts`).
  * Only mounted when `?square=sx,sz` is active; full-world mode stays untouched.
  */
 export const SquarePropsLayer: React.FC = () => {
+  const timeOfDay = useGameStore((s) => s.timeOfDay);
+  const isNight = timeOfDay === 'night' || timeOfDay === 'sunset';
   const squareData = useMemo(
     () => (ACTIVE_WORLD_SQUARE ? getWorldSquareData(ACTIVE_WORLD_SQUARE) : null),
     []
@@ -80,7 +178,7 @@ export const SquarePropsLayer: React.FC = () => {
   return (
     <group name={`square-props-${squareData.sx}-${squareData.sz}`} userData={{ noGlow: true }}>
       {squareData.props.map((prop) => (
-        <SquarePropItem key={prop.id} prop={prop} />
+        <SquarePropItem key={prop.id} prop={prop} isNight={isNight} />
       ))}
     </group>
   );

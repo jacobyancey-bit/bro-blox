@@ -317,18 +317,20 @@ export const NeighborhoodWorld: React.FC = () => {
       <CrosswalkStripes position={[-38, -0.42, 46]} />
       <CrosswalkStripes position={[38, -0.42, 46]} />
 
-      {/* Town Intersections: Stop Signs at start → Animated Traffic Lights once town infrastructure grows! */}
-      {hasTrafficLights ? (
-        <>
-          <AnimatedTrafficLight position={[-36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} phaseOffset={0} />
-          <AnimatedTrafficLight position={[36.5, -0.45, 33.5]} rotationY={Math.PI / 2} phaseOffset={7} />
-        </>
-      ) : (
-        <>
-          <StopSign position={[-36.5, -0.45, 33.5]} rotationY={Math.PI / 2} />
-          <StopSign position={[36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} />
-        </>
-      )}
+      {/* Town Intersections: Stop Signs at start → Animated Traffic Lights once town infrastructure grows!
+          (In ?square=0,0 mode, starter Stop Signs are data-driven via SQ_0_0.props / SquarePropsLayer.) */}
+      {!ACTIVE_WORLD_SQUARE &&
+        (hasTrafficLights ? (
+          <>
+            <AnimatedTrafficLight position={[-36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} phaseOffset={0} />
+            <AnimatedTrafficLight position={[36.5, -0.45, 33.5]} rotationY={Math.PI / 2} phaseOffset={7} />
+          </>
+        ) : (
+          <>
+            <StopSign position={[-36.5, -0.45, 33.5]} rotationY={Math.PI / 2} />
+            <StopSign position={[36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} />
+          </>
+        ))}
       {/* Draggable 14'-Wide Home Concrete Driveway (Click to grab & snap to Road or Sidewalk!) */}
       <group
         position={[driveway.x, -0.42, driveway.z]}
@@ -366,25 +368,30 @@ export const NeighborhoodWorld: React.FC = () => {
         </group>
       </group>
 
-      {/* Park Bench on the street edge of the sidewalk, facing the house + curbside Fire Hydrant */}
-      <RigidBody type="fixed" colliders={false} position={[-14, -0.45, 33.4]} rotation={[0, Math.PI, 0]}>
-        <CuboidCollider args={[2.5, 1.0, 0.8]} position={[0, 1.0, 0]} />
-        <FurnitureGeometry type="parkbench" color="#6b9e78" />
-      </RigidBody>
-      <RigidBody type="fixed" colliders={false} position={[33.5, -0.45, 33.5]}>
-        <CuboidCollider args={[0.45, 1.25, 0.45]} position={[0, 1.25, 0]} />
-        <FurnitureGeometry type="firehydrant" color="#d9534f" />
-      </RigidBody>
+      {/* Inline starter props below are migrated into SQ_0_0.props (SquarePropsLayer) when ?square=0,0 is active */}
+      {!ACTIVE_WORLD_SQUARE && (
+        <>
+          {/* Park Bench on the street edge of the sidewalk, facing the house + curbside Fire Hydrant */}
+          <RigidBody type="fixed" colliders={false} position={[-14, -0.45, 33.4]} rotation={[0, Math.PI, 0]}>
+            <CuboidCollider args={[2.5, 1.0, 0.8]} position={[0, 1.0, 0]} />
+            <FurnitureGeometry type="parkbench" color="#6b9e78" />
+          </RigidBody>
+          <RigidBody type="fixed" colliders={false} position={[33.5, -0.45, 33.5]}>
+            <CuboidCollider args={[0.45, 1.25, 0.45]} position={[0, 1.25, 0]} />
+            <FurnitureGeometry type="firehydrant" color="#d9534f" />
+          </RigidBody>
 
-      {/* Warm Cozy Streetlights framing your 3× Starter Home Lot */}
-      <StreetLamp position={[-28, -0.45, 33.0]} isNight={isNight} />
-      <StreetLamp position={[12, -0.45, 33.0]} isNight={isNight} />
-      <StreetLamp position={[34, -0.45, 33.0]} isNight={isNight} />
+          {/* Warm Cozy Streetlights framing your 3× Starter Home Lot */}
+          <StreetLamp position={[-28, -0.45, 33.0]} isNight={isNight} />
+          <StreetLamp position={[12, -0.45, 33.0]} isNight={isNight} />
+          <StreetLamp position={[34, -0.45, 33.0]} isNight={isNight} />
 
-      {/* Adorable Animated Pug Pet in your Front Yard */}
-      <group position={[-8.5, -0.45, 20.5]} rotation={[0, 0.6, 0]}>
-        <AnimatedPackAvatar modelId="Pug" targetHeightFt={2.2} forcedClip="Idle" />
-      </group>
+          {/* Adorable Animated Pug Pet in your Front Yard */}
+          <group position={[-8.5, -0.45, 20.5]} rotation={[0, 0.6, 0]}>
+            <AnimatedPackAvatar modelId="Pug" targetHeightFt={2.2} forcedClip="Idle" />
+          </group>
+        </>
+      )}
 
       {/* ======================================================================== */}
       {/* === EXPANSION 1: WEST STREET & MAPLE STREET BAKERY CAFE === */}

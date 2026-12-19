@@ -14,18 +14,28 @@ export interface SquareEdgeConnection {
   widthFt: number;
 }
 
+export type SquarePropKind = 'glb' | 'furniture' | 'streetlamp' | 'stopsign' | 'pet';
+
 export interface SquareProp {
   id: string;
-  /** Public model path or pack model ID (e.g. '/packs/kaykit-forest/Tree_1_A_Color1.gltf') */
+  /** Renderer kind (defaults to 'glb' for normalized GLTF/GLB pack models) */
+  kind?: SquarePropKind;
+  /** Public model path, furniture type, or pack character/pet ID */
   modelId: string;
-  /** World position [x, y, z] in feet */
+  /** World position [x, y, z] in feet (y is added to terrain walk height unless absoluteY is true) */
   position: [number, number, number];
+  /** When true, position[1] is used as an exact world Y (e.g. -0.45 on the flat town pad) */
+  absoluteY?: boolean;
   /** Y rotation in radians */
   rotationY: number;
-  /** Optional target height in feet for normalized pack models */
+  /** Optional tint color (used by furniture props like parkbench / firehydrant) */
+  color?: string;
+  /** Optional target height in feet for normalized pack models / pets */
   targetHeightFt?: number;
-  /** Optional solid collision radius in feet (omit or 0 for non-solid decorative props) */
+  /** Optional solid cylindrical collision radius in feet */
   colliderRadiusFt?: number;
+  /** Optional solid box collider half-extents [hx, hy, hz] in feet */
+  colliderHalfExtents?: [number, number, number];
 }
 
 export interface WorldSquareData {
