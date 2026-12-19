@@ -31,6 +31,27 @@ function verdict(bp: HouseBlueprint, id: string) {
   });
 }
 
+describe('builder-mode-furnished test save', () => {
+  it('every piece is valid exactly where it stands (no overlaps, no wall clipping)', () => {
+    const bp = furnishedSave();
+    const invalid: string[] = [];
+    for (const f of bp.furniture) {
+      const r = evaluateFurniturePlacement({
+        type: f.type,
+        rawX: f.position[0],
+        rawZ: f.position[2],
+        rotationY: f.rotationY,
+        blueprint: bp,
+        ignoreId: f.id,
+        fineSnap: true,
+        exactSpot: true,
+      });
+      if (!r.valid) invalid.push(`${f.id} (${f.type}): ${r.reason}`);
+    }
+    expect(invalid).toEqual([]);
+  });
+});
+
 const HOMES: [string, HouseBlueprint][] = [
   ['builder-mode-furnished', furnishedSave()],
   ...[...SHOWCASE_BLUEPRINTS, ...GENERATED_SHOWCASE_BLUEPRINTS].map((b) => [b.id, b] as [string, HouseBlueprint]),

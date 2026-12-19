@@ -91,6 +91,10 @@ try {
   await page.evaluate('window.__hbTest.restoreRealSave()');
 } catch (e) {
   pass = false; console.log('ERROR', e.message);
+  try {
+    await page.screenshot({ path: path.join(out, 'failure.png') });
+    console.log('STATE', JSON.stringify(await ev(`const s = ${store}.getState(); return { mode: s.mode, tool: s.activeTool, hover: ${gstore}.getState().hover ?? null };`)));
+  } catch {}
 } finally {
   process.exitCode = pass ? 0 : 1;
   console.log('ERRORS', JSON.stringify(errors.slice(0, 10)));

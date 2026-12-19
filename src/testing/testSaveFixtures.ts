@@ -168,18 +168,24 @@ function makeCharacterJson(overrides: Partial<typeof DEFAULT_CHARACTER> = {}) {
   });
 }
 
-/** Cleanly spaced, non-overlapping furniture layout for Builder Mode interaction tests */
+/**
+ * Cleanly spaced, non-overlapping furniture layout for Builder Mode interaction tests.
+ * These are added on top of the starter cottage, which already has its daybed `st-bed` at (-5.5, -4.8)
+ * in the back-west corner, so keep that corner clear. Wall-backed pieces use the spot and rotation the
+ * placement engine settles on (flush, facing into the room). gridSnapPlacement.test.ts checks every piece
+ * is valid where it stands.
+ */
 const CLEAN_FURNISHED_ITEMS: FurnitureItem[] = [
-  { id: 'qa-sofa', type: 'sofa', position: [-5.5, 0, -5.8], rotationY: 0, color: '#9db59b' },
+  { id: 'qa-sofa', type: 'sofa', position: [5.5, 0, 6.21], rotationY: Math.PI, color: '#9db59b' },
   { id: 'qa-table', type: 'table', position: [2.5, 0, -3.5], rotationY: 0, color: '#c49a6c' },
   { id: 'qa-cake', type: 'cake', position: [2.5, 2.65, -3.5], rotationY: 0, color: '#f4c2c2' },
   { id: 'qa-daybed', type: 'daybed', position: [-6.5, 0, 2.5], rotationY: Math.PI / 2, color: '#b79fd4' },
-  { id: 'qa-desk', type: 'desk', position: [6.8, 0, 2.5], rotationY: -Math.PI / 2, color: '#b88b58' },
+  { id: 'qa-desk', type: 'desk', position: [7.0, 0, 2.5], rotationY: -Math.PI / 2, color: '#b88b58' },
   { id: 'qa-chair', type: 'officechair', position: [5.0, 0, 2.5], rotationY: Math.PI / 2, color: '#5b7fa6' },
   { id: 'qa-bookshelf', type: 'bookshelf', position: [0, 0, -7.0], rotationY: 0, color: '#8d5b3c' },
-  { id: 'qa-stove', type: 'stove', position: [8.3, 0, -6.4], rotationY: 0, color: '#e2e8f0' },
+  { id: 'qa-stove', type: 'stove', position: [8.46, 0, -6.21], rotationY: -Math.PI / 2, color: '#e2e8f0' },
   { id: 'qa-fridge', type: 'fridge', position: [5.5, 0, -6.5], rotationY: 0, color: '#dbeafe' },
-  { id: 'qa-toilet', type: 'toilet', position: [-8.4, 0, -6.4], rotationY: 0, color: '#f8fafc' },
+  { id: 'qa-toilet', type: 'toilet', position: [-8.46, 0, -2.0], rotationY: Math.PI / 2, color: '#f8fafc' },
 ];
 
 /**
