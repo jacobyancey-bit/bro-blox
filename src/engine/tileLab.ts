@@ -41,7 +41,7 @@ export const toLabTile = (ix: number, iz: number) => ({ lx: ix - LAB_MIN_TILE.ix
 /** World tile for a lab-local tile. */
 export const fromLabTile = (lx: number, lz: number) => ({ ix: LAB_MIN_TILE.ix + lx, iz: LAB_MIN_TILE.iz + lz });
 
-export type LabStep = 1 | 2 | 3 | 4 | 5;
+export type LabStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 export interface LabStepInfo {
   title: string;
@@ -51,8 +51,9 @@ export interface LabStepInfo {
 
 export const LAB_STEPS: Readonly<Record<LabStep, LabStepInfo>> = {
   1: { title: 'Ground tile', layers: ['ground'] },
-  2: { title: 'Ground transitions', layers: ['ground'] },
-  3: { title: 'Walls & fences', layers: ['ground', 'wall'] },
-  4: { title: 'Props & footprints', layers: ['ground', 'object'] },
-  5: { title: 'Placement feel', layers: ['ground', 'wall', 'object'] },
+  2: { title: 'Pointer & hover', layers: ['ground', 'object'] },
+  3: { title: 'Ground transitions', layers: ['ground'] },
+  4: { title: 'Walls & fences', layers: ['ground', 'wall'] },
+  5: { title: 'Props & footprints', layers: ['ground', 'object'] },
+  6: { title: 'Placement feel', layers: ['ground', 'wall', 'object'] },
 };

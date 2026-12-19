@@ -40,7 +40,8 @@ describe('Tile Lab layout', () => {
 
   it('opens with ground only and adds a layer per step', () => {
     expect(LAB_STEPS[1].layers).toEqual(['ground']);
-    expect(LAB_STEPS[3].layers).toContain('wall');
-    expect(LAB_STEPS[4].layers).toContain('object');
+    expect(LAB_STEPS[2].title).toMatch(/pointer/i);
+    expect(LAB_STEPS[4].layers).toContain('wall');
+    expect(LAB_STEPS[5].layers).toContain('object');
   });
 });

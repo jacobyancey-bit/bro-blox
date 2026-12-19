@@ -8,16 +8,17 @@
  * - Juice (Step 4): new pieces pop in with spring squash-and-stretch, staggered as a wave by distance from
  *   the avatar, with dust at the base; removals puff dust; soft props sway. Animation only ever touches the
  *   instance matrices (visuals), never the colliders.
- * - GhostPreview: the selected asset's real mesh, translucent green / red, on the tile ahead of the avatar,
- *   with the wall arms it would grow toward matching neighbours.
+ * - GhostPreview: the selected asset's real mesh, translucent green / red, on the aimed tile (ahead of the
+ *   avatar, or under the cursor; see pointerAim.ts), with the wall arms it would grow toward neighbours.
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
-import { tileAim, removeAtAim, currentPlayerCircle } from '../../store/worldTileAim';
+import { tileAim, removeAtAim, currentPlayerCircle, placeAtAim, placeLineAtAim, type AimKind } from '../../store/worldTileAim';
+import { cursorAimAt, rayToGround } from '../../engine/worldTiles/pointerAim';
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { tileGroundHeight as getGroundHeight } from '../../engine/worldTiles/tileGround';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
@@ -289,6 +290,70 @@ const GHOST_GREEN = new THREE.Color('#4ade80');
 const GHOST_RED = new THREE.Color('#f87171');
 const PLATE = new THREE.BoxGeometry(1, 1, 1);
 
+/** Tile Build is live in this game mode: always in builder mode, in architect mode only when enabled. */
+export function tileBuildLive(): AimKind | null {
+  const game = useGameStore.getState();
+  const st = useWorldTileStore.getState();
+  if (!st.active || game.drivingVehicleId) return null;
+  if (game.mode === 'builder') return st.aimSource;
+  if (game.mode === 'architect' && st.architectTiles) return 'architect';
+  return null;
+}
+
+/** Mouse position over the canvas in normalized device coords, kept outside React. */
+export const pointerCursor = { x: 0, y: 0, over: false };
+
+const CursorTracker: React.FC = () => {
+  const { gl } = useThree();
+  useEffect(() => {
+    const dom = gl.domElement;
+    const onMove = (e: PointerEvent) => {
+      const r = dom.getBoundingClientRect();
+      pointerCursor.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      pointerCursor.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      pointerCursor.over = true;
+    };
+    const onLeave = () => {
+      pointerCursor.over = false;
+    };
+    dom.addEventListener('pointermove', onMove);
+    dom.addEventListener('pointerleave', onLeave);
+    return () => {
+      dom.removeEventListener('pointermove', onMove);
+      dom.removeEventListener('pointerleave', onLeave);
+    };
+  }, [gl]);
+  return null;
+};
+
+/** Left click places at the cursor in architect Tile Build (builder mode clicks go through BuilderController). */
+const ArchitectTileClicks: React.FC = () => {
+  const { gl } = useThree();
+  useEffect(() => {
+    const dom = gl.domElement;
+    const onDown = (e: MouseEvent) => {
+      if (e.button !== 0 || tileBuildLive() !== 'architect') return;
+      if ((e.target as HTMLElement | null)?.closest?.('[data-hud]')) return;
+      if (e.shiftKey) placeLineAtAim();
+      else placeAtAim();
+    };
+    dom.addEventListener('mousedown', onDown);
+    return () => dom.removeEventListener('mousedown', onDown);
+  }, [gl]);
+  return null;
+};
+
+const _ray = new THREE.Raycaster();
+const _ndc = new THREE.Vector2();
+
+function clearAim() {
+  tileAim.tile = null;
+  tileAim.kind = null;
+  tileAim.point = null;
+  tileAim.distance = null;
+  tileAim.blocked = null;
+}
+
 const GhostPreview: React.FC = () => {
   const assetId = useWorldTileStore((s) => s.assetId);
   const layer = useWorldTileStore((s) => s.world.registry.get(s.assetId)?.layer);
@@ -309,22 +374,53 @@ const GhostPreview: React.FC = () => {
   const bodyParts = useMemo(() => getTileParts(isWall ? wallPieceKey(assetId, 'post') : assetId), [assetId, isWall]);
   const armParts = useMemo(() => (isWall ? getTileParts(wallPieceKey(assetId, 'arm')) : []), [assetId, isWall]);
 
-  useFrame(() => {
+  useFrame(({ camera }) => {
     const g = group.current;
     if (!g) return;
-    const game = useGameStore.getState();
     const st = useWorldTileStore.getState();
-    const visible = st.active && game.mode === 'builder' && !game.drivingVehicleId;
-    g.visible = visible;
-    if (!visible) {
-      tileAim.tile = null;
+    const kind = tileBuildLive();
+    if (!kind) {
+      g.visible = false;
+      clearAim();
       return;
     }
     const w = st.world;
     const p = cameraHandoff.playerPos;
-    const target = targetTileAhead(w, p.x, p.z, cameraHandoff.avatarYaw);
+    let target: { ix: number; iz: number };
+    if (kind === 'ahead') {
+      target = targetTileAhead(w, p.x, p.z, cameraHandoff.avatarYaw);
+      tileAim.point = null;
+      tileAim.distance = null;
+      tileAim.blocked = null;
+    } else {
+      // Cursor aim: the tile under the mouse (hidden while the cursor is off the canvas or locked).
+      if (!pointerCursor.over || document.pointerLockElement) {
+        g.visible = false;
+        clearAim();
+        return;
+      }
+      _ndc.set(pointerCursor.x, pointerCursor.y);
+      _ray.setFromCamera(_ndc, camera);
+      const o = _ray.ray.origin;
+      const d = _ray.ray.direction;
+      // Hit the ground plane at the avatar's height, then once more at the height found there (slopes).
+      let hit = rayToGround(o, d, getGroundHeight(p.x, p.z));
+      if (hit) hit = rayToGround(o, d, getGroundHeight(hit.x, hit.z)) ?? hit;
+      if (!hit) {
+        g.visible = false;
+        clearAim();
+        return;
+      }
+      const aim = cursorAimAt(w, hit, kind === 'cursor' ? p : null, st.reachFt);
+      target = aim.tile;
+      tileAim.point = aim.point;
+      tileAim.distance = aim.distance;
+      tileAim.blocked = aim.inReach ? null : 'out_of_reach';
+    }
+    g.visible = true;
     tileAim.tile = target;
-    const ok = st.canPlace(target, currentPlayerCircle()).ok;
+    tileAim.kind = kind;
+    const ok = !tileAim.blocked && st.canPlace(target, currentPlayerCircle()).ok;
     const color = ok ? GHOST_GREEN : GHOST_RED;
     bodyMat.color.copy(color);
     plateMat.color.copy(color);
@@ -391,8 +487,9 @@ const TileBuildKeys: React.FC = () => {
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       const game = useGameStore.getState();
-      if (game.mode !== 'builder' || game.drivingVehicleId) return;
       const st = useWorldTileStore.getState();
+      const architectOk = game.mode === 'architect' && st.architectTiles;
+      if ((game.mode !== 'builder' && !architectOk) || game.drivingVehicleId) return;
       if (e.code === 'KeyT' && !e.repeat) {
         st.toggleActive();
         game.showToast(st.active ? 'Tile Build off' : 'Tile Build on — click to place, Shift+click for a line, X removes, R rotates, [ ] switch item', 2200);
@@ -418,8 +515,10 @@ export const WorldTilesLayer: React.FC = () => {
       <JuiceDriver />
       <TileInstancesLayer />
       <DustPuffs />
+      <CursorTracker />
       <GhostPreview />
       <TileBuildKeys />
+      <ArchitectTileClicks />
     </>
   );
 };

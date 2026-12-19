@@ -11,12 +11,17 @@ import { BLOCK_REASON_TEXT, currentPlayerCircle, tileAim } from '../../store/wor
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { LAB_STEPS, toLabTile, type LabStep } from '../../engine/tileLab';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
+import { CURSOR_REACH_OPTIONS_FT } from '../../engine/worldTiles/pointerAim';
+import { setLabAim, setLabView } from '../canvas/TileLabScene';
 
 interface Readout {
   tile: TileData | null;
   center: [number, number] | null;
   check: PlaceCheck | null;
   player: { x: number; y: number; z: number; ix: number; iz: number };
+  aimKind: string | null;
+  point: { x: number; z: number } | null;
+  distance: number | null;
 }
 
 const f2 = (n: number) => n.toFixed(2);
@@ -32,7 +37,15 @@ function maskText(mask: number): string {
 }
 
 function useReadout(): Readout {
-  const [r, setR] = useState<Readout>({ tile: null, center: null, check: null, player: { x: 0, y: 0, z: 0, ix: 0, iz: 0 } });
+  const [r, setR] = useState<Readout>({
+    tile: null,
+    center: null,
+    check: null,
+    player: { x: 0, y: 0, z: 0, ix: 0, iz: 0 },
+    aimKind: null,
+    point: null,
+    distance: null,
+  });
   useEffect(() => {
     const id = window.setInterval(() => {
       const st = useWorldTileStore.getState();
@@ -43,8 +56,11 @@ function useReadout(): Readout {
       setR({
         tile: aim ? w.getTile(aim.ix, aim.iz) : null,
         center: aim ? w.tileCenter(aim.ix, aim.iz) : null,
-        check: aim ? st.canPlace(aim, currentPlayerCircle()) : null,
+        check: !aim ? null : tileAim.blocked ? { ok: false, reason: tileAim.blocked } : st.canPlace(aim, currentPlayerCircle()),
         player: { x: p.x, y: p.y, z: p.z, ix: pt.ix, iz: pt.iz },
+        aimKind: tileAim.kind,
+        point: tileAim.point ? { ...tileAim.point } : null,
+        distance: tileAim.distance,
       });
     }, 100);
     return () => window.clearInterval(id);
@@ -59,7 +75,7 @@ const Row: React.FC<{ k: string; children: React.ReactNode }> = ({ k, children }
   </div>
 );
 
-const STEP_IDS: LabStep[] = [1, 2, 3, 4, 5];
+const STEP_IDS: LabStep[] = [1, 2, 3, 4, 5, 6];
 const CAMERAS: { id: LabCameraMode; label: string }[] = [
   { id: 'follow', label: 'Follow' },
   { id: 'top', label: 'Top-down' },
@@ -89,6 +105,10 @@ export const TileLabPanel: React.FC = () => {
   const rotation = useWorldTileStore((s) => s.rotation);
   const registry = useWorldTileStore((s) => s.world.registry);
   const toast = useGameStore((s) => s.toastMessage);
+  const gameMode = useGameStore((s) => s.mode);
+  const aimSource = useWorldTileStore((s) => s.aimSource);
+  const reachFt = useWorldTileStore((s) => s.reachFt);
+  const view = gameMode === 'architect' ? 'architect' : 'avatar';
 
   const name = (num: number) => (num ? `${registry.byNumber(num)?.id ?? '?'} (#${num})` : '—');
   const t = r.tile;
@@ -99,11 +119,67 @@ export const TileLabPanel: React.FC = () => {
     <>
       <div
         data-hud="true"
-        className="pointer-events-auto fixed right-3 top-3 z-50 w-[290px] rounded-xl bg-slate-900/85 p-3 font-mono text-[11px] leading-[1.45] text-slate-100 shadow-xl backdrop-blur"
+        className="pointer-events-auto fixed right-3 top-3 z-50 max-h-[calc(100vh-24px)] w-[290px] overflow-y-auto rounded-xl bg-slate-900/85 p-3 font-mono text-[11px] leading-[1.45] text-slate-100 shadow-xl backdrop-blur"
       >
         <div className="mb-2 flex items-baseline justify-between font-sans">
           <span className="text-[13px] font-extrabold">Tile Lab</span>
           <span className="text-[10px] text-slate-400">1 ft tiles · 32 × 32 ft chunk</span>
+        </div>
+
+        <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-violet-300">Pointer</div>
+        <div className="mb-1 flex gap-1 font-sans">
+          {(['avatar', 'architect'] as const).map((v) => (
+            <button
+              key={v}
+              onClick={() => setLabView(v)}
+              className={`flex-1 rounded-md px-1 py-1 text-[11px] ${v === view ? 'bg-violet-400 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+            >
+              {v === 'avatar' ? 'Avatar view' : 'Architect view'}
+            </button>
+          ))}
+        </div>
+        {view === 'avatar' ? (
+          <div className="mb-1 flex gap-1 font-sans">
+            {(['ahead', 'cursor'] as const).map((a) => (
+              <button
+                key={a}
+                onClick={() => setLabAim(a)}
+                className={`flex-1 rounded-md px-1 py-1 text-[11px] ${a === aimSource ? 'bg-violet-300 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+              >
+                {a === 'ahead' ? 'Aim: ahead 5.5 ft' : 'Aim: cursor'}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {view === 'avatar' && aimSource === 'cursor' ? (
+          <div className="mb-1 flex items-center gap-1 font-sans text-[11px] text-slate-300">
+            <span className="mr-1">Reach</span>
+            {CURSOR_REACH_OPTIONS_FT.map((ft) => (
+              <button
+                key={ft}
+                onClick={() => useWorldTileStore.getState().setReachFt(ft)}
+                className={`flex-1 rounded-md px-1 py-0.5 ${ft === reachFt ? 'bg-violet-300 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+              >
+                {ft} ft
+              </button>
+            ))}
+          </div>
+        ) : null}
+        <div className="mb-2 font-sans text-[10px] text-slate-400">
+          {view === 'architect'
+            ? 'Square under the mouse · left click place · right-drag orbit · middle-drag pan'
+            : aimSource === 'cursor'
+              ? `Square under the mouse within ${reachFt} ft · right-drag turns the camera`
+              : 'Square 5.5 ft in front of the avatar · mouse-look'}
+        </div>
+        <div className="mb-2">
+          <Row k="aim">{r.aimKind ?? '—'}</Row>
+          {r.point && <Row k="cursor ft">{`${f2(r.point.x)}, ${f2(r.point.z)}`}</Row>}
+          {r.distance !== null && (
+            <Row k="distance">
+              <span className={r.distance <= reachFt ? 'text-emerald-400' : 'text-rose-400'}>{`${f2(r.distance)} / ${reachFt} ft`}</span>
+            </Row>
+          )}
         </div>
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-amber-300">Targeted tile</div>
@@ -130,7 +206,7 @@ export const TileLabPanel: React.FC = () => {
             {r.check && !r.check.ok && <div className="text-right font-sans text-[10px] text-rose-300">{BLOCK_REASON_TEXT[r.check.reason]}</div>}
           </div>
         ) : (
-          <div className="mb-2 text-slate-400">Aim is outside the lab chunk</div>
+          <div className="mb-2 text-slate-400">No square targeted (off the lab, or the cursor is off the floor)</div>
         )}
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-sky-300">Player</div>

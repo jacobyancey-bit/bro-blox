@@ -655,7 +655,9 @@ export const BuilderController: React.FC = () => {
         if (useWorldTileStore.getState().active && !useGameStore.getState().drivingVehicleId) {
           if (e.shiftKey) placeLineAtAim(); // Shift+click: straight line from the last placement
           else placeAtAim();
-          if (!locked && dom.isConnected && typeof dom.requestPointerLock === 'function') {
+          // Cursor aim keeps the mouse free (right-drag turns the camera); ahead aim uses mouse-look.
+          const cursorAim = useWorldTileStore.getState().aimSource === 'cursor';
+          if (!cursorAim && !locked && dom.isConnected && typeof dom.requestPointerLock === 'function') {
             try {
               Promise.resolve(dom.requestPointerLock()).catch(() => {});
             } catch {

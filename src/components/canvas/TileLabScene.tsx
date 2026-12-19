@@ -7,6 +7,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
+import { OrbitControls } from '@react-three/drei';
 import { BuilderController } from './BuilderController';
 import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
 import { useGameStore } from '../../store/useGameStore';
@@ -18,6 +19,8 @@ import { setTileGroundHeight } from '../../engine/worldTiles/tileGround';
 import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles } from '../../engine/worldTiles/worldTiles';
 import type { Rotation } from '../../types/worldTiles';
+import { tileAim } from '../../store/worldTileAim';
+import type { AimSource } from '../../engine/worldTiles/pointerAim';
 import {
   LAB_CENTER_FT,
   LAB_GROUND_Y,
@@ -216,6 +219,62 @@ function applyLabCamera(
   camera.updateMatrixWorld();
 }
 
+// ── Architect view: orbit camera over the lab (the avatar controller is idle in this mode) ──
+const LabArchitectCamera: React.FC = () => {
+  const mode = useGameStore((s) => s.mode);
+  const labCam = useTileLabStore((s) => s.camera);
+  const camera = useThree((s) => s.camera);
+  const on = mode === 'architect' && labCam === 'follow';
+  // Same starting pose every time: south of the lab, ~50° down, the whole chunk in view.
+  useLayoutEffect(() => {
+    if (!on) return;
+    camera.position.set(LAB_CENTER_FT.x, LAB_GROUND_Y + 30, LAB_CENTER_FT.z + 25);
+    camera.lookAt(LAB_CENTER_FT.x, LAB_GROUND_Y, LAB_CENTER_FT.z);
+  }, [on, camera]);
+  if (!on) return null;
+  return (
+    <OrbitControls
+      makeDefault
+      target={[LAB_CENTER_FT.x, LAB_GROUND_Y, LAB_CENTER_FT.z]}
+      minDistance={6}
+      maxDistance={80}
+      maxPolarAngle={Math.PI * 0.46}
+      enablePan
+      // Left button is for placing tiles: orbit on right-drag, pan on middle-drag.
+      mouseButtons={{ LEFT: undefined as unknown as THREE.MOUSE, MIDDLE: THREE.MOUSE.PAN, RIGHT: THREE.MOUSE.ROTATE }}
+    />
+  );
+};
+
+/** Live camera for the QA hook (screen positions of lab tiles). */
+const labCamera: { cam: THREE.Camera | null; w: number; h: number } = { cam: null, w: 1, h: 1 };
+const LabCameraTap: React.FC = () => {
+  useFrame(({ camera, size }) => {
+    labCamera.cam = camera;
+    labCamera.w = size.width;
+    labCamera.h = size.height;
+  });
+  return null;
+};
+
+/** Switches between avatar and architect view for the lab, placing the architect camera over the lab. */
+export function setLabView(view: 'avatar' | 'architect') {
+  const game = useGameStore.getState();
+  if (view === 'architect') {
+    if (document.pointerLockElement) document.exitPointerLock();
+    game.setMode('architect');
+  } else {
+    game.setMode('builder');
+  }
+  game.clearToast(); // the lab's panel already says which view is on
+}
+
+/** Avatar-mode aim source; switching to cursor releases mouse-look so the cursor is visible. */
+export function setLabAim(src: AimSource) {
+  if (src === 'cursor' && document.pointerLockElement) document.exitPointerLock();
+  useWorldTileStore.getState().setAimSource(src);
+}
+
 // ── Boot, reset and the QA hook ────────────────────────────────────────────
 declare global {
   interface Window {
@@ -231,6 +290,15 @@ declare global {
       /** Height of the top-down camera in feet (44 shows the whole chunk). */
       setTopHeight: (ft: number) => void;
       playerTile: () => { lx: number; lz: number; x: number; y: number; z: number };
+      setView: (view: 'avatar' | 'architect') => void;
+      setAim: (src: AimSource) => void;
+      setReach: (ft: number) => void;
+      selectAsset: (id: string) => void;
+      /** CSS-pixel position of a lab tile's centre on screen (null when behind the camera). */
+      screenOf: (lx: number, lz: number) => { x: number; y: number } | null;
+      /** The live aim: lab tile, how it was picked, cursor distance and any aim block. */
+      aim: () => { lx: number; lz: number; kind: string | null; distance: number | null; blocked: string | null } | null;
+      tileAt: (lx: number, lz: number) => { ground: string | null; object: string | null; wall: string | null };
     };
   }
 }
@@ -244,6 +312,7 @@ const LabBoot: React.FC = () => {
     const tiles = useWorldTileStore.getState();
     tiles.setWorld(newLabWorld());
     tiles.setActive(true);
+    tiles.setArchitectTiles(true); // the lab reviews hover in both views
     useWorldTileStore.setState({ rotation: 0 });
     useGameStore.getState().setMode('builder');
     warpToLabTile(16, 18);
@@ -275,6 +344,33 @@ const LabBoot: React.FC = () => {
         const t = useWorldTileStore.getState().world.worldToTile(p.x, p.z);
         return { ...toLabTile(t.ix, t.iz), x: p.x, y: p.y, z: p.z };
       },
+      setView: setLabView,
+      setAim: setLabAim,
+      setReach: (ft) => useWorldTileStore.getState().setReachFt(ft),
+      selectAsset: (id) => useWorldTileStore.getState().selectAsset(id),
+      screenOf: (lx, lz) => {
+        const cam = labCamera.cam;
+        if (!cam) return null;
+        const t = fromLabTile(lx, lz);
+        const [x, z] = useWorldTileStore.getState().world.tileCenter(t.ix, t.iz);
+        const v = new THREE.Vector3(x, LAB_GROUND_Y + 0.05, z).project(cam);
+        if (v.z > 1) return null;
+        const r = document.querySelector('canvas')?.getBoundingClientRect();
+        const left = r?.left ?? 0;
+        const top = r?.top ?? 0;
+        return { x: left + ((v.x + 1) / 2) * labCamera.w, y: top + ((1 - v.y) / 2) * labCamera.h };
+      },
+      aim: () => {
+        if (!tileAim.tile) return null;
+        return { ...toLabTile(tileAim.tile.ix, tileAim.tile.iz), kind: tileAim.kind, distance: tileAim.distance, blocked: tileAim.blocked };
+      },
+      tileAt: (lx, lz) => {
+        const w = useWorldTileStore.getState().world;
+        const t = fromLabTile(lx, lz);
+        const d = w.getTile(t.ix, t.iz);
+        const id = (n: number | undefined) => (n ? w.registry.byNumber(n)?.id ?? null : null);
+        return { ground: id(d?.groundId), object: id(d?.objectId), wall: id(d?.wallId) };
+      },
     };
     return () => {
       delete window.__tileLab;
@@ -296,7 +392,9 @@ export const TileLabScene: React.FC = () => (
       <LabFloor />
       <LabBoot />
       <BuilderController />
+      <LabArchitectCamera />
       <LabCameraRig />
+      <LabCameraTap />
       <Physics gravity={[0, -28, 0]}>
         <TileColliders />
       </Physics>

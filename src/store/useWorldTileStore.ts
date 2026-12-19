@@ -7,6 +7,7 @@ import type { PlaceCheck, PlayerCircle, Rotation, TileCoord } from '../types/wor
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldTiles/registry';
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { TILE_LAB_ACTIVE } from '../engine/tileLab';
+import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
 import { hmrSingleton } from '../utils/hmrSingleton';
 
 /** v2 = 1 ft tiles at origin (0, 0). The old 2 ft save (…_v1) is dropped on load. */
@@ -64,6 +65,15 @@ interface WorldTileState {
   loadSave: (save: WorldTilesSave | null) => void;
   /** Swaps in a ready-made world (the Tile Lab's bounded one) and clears undo. */
   setWorld: (world: WorldTiles) => void;
+  /** Avatar-mode targeting: 'ahead' (mouse-look, tile in front) or 'cursor' (free mouse, within reach). */
+  aimSource: AimSource;
+  setAimSource: (s: AimSource) => void;
+  /** Cursor-aim reach in avatar mode, feet. */
+  reachFt: number;
+  setReachFt: (ft: number) => void;
+  /** Tile Build also works in architect mode (cursor aim, no reach limit). The Tile Lab turns it on. */
+  architectTiles: boolean;
+  setArchitectTiles: (on: boolean) => void;
   /** Asset ids [ and ] cycle through (the Tile Lab narrows it per step). */
   palette: readonly string[];
   /** Narrows the palette; keeps the selected asset if it is in it, else picks the first. */
@@ -181,6 +191,12 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         const n = palette.length;
         set({ assetId: palette[i < 0 ? 0 : (i + dir + n) % n] });
       },
+      aimSource: 'ahead',
+      setAimSource: (aimSource) => set({ aimSource }),
+      reachFt: DEFAULT_CURSOR_REACH_FT,
+      setReachFt: (ft) => set({ reachFt: Math.max(1, ft) }),
+      architectTiles: false,
+      setArchitectTiles: (architectTiles) => set({ architectTiles }),
       palette: TILE_PALETTE,
       setPalette: (ids) => {
         const palette = ids.filter((id) => get().world.registry.get(id));

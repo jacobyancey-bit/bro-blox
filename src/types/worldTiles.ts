@@ -47,7 +47,14 @@ export interface TileData {
   occupiedBy: TileCoord | null;
 }
 
-export type PlaceBlockReason = 'out_of_bounds' | 'occupied' | 'player_overlap' | 'unknown_asset' | 'wrong_layer';
+export type PlaceBlockReason =
+  | 'out_of_bounds'
+  | 'occupied'
+  | 'player_overlap'
+  | 'unknown_asset'
+  | 'wrong_layer'
+  /** Cursor aim in avatar mode: the tile is farther from the avatar than the reach radius. */
+  | 'out_of_reach';
 
 export type PlaceCheck = { ok: true } | { ok: false; reason: PlaceBlockReason; at?: TileCoord };
 
