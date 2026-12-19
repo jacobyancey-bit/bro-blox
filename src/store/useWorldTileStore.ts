@@ -7,6 +7,7 @@ import type { PlaceCheck, PlayerCircle, Rotation, TileCoord } from '../types/wor
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldTiles/registry';
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { TILE_LAB_ACTIVE } from '../engine/tileLab';
+import { ACTIVE_WORLD_SQUARE, squareTileBounds } from '../world/worldSquare';
 import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
 import type { BrushSize } from '../engine/worldTiles/areaTools';
 
@@ -104,16 +105,17 @@ const hasStorage = () => typeof localStorage !== 'undefined' && !TILE_LAB_ACTIVE
 
 function loadWorld(): WorldTiles {
   const registry = createDefaultTileRegistry();
+  const bounds = !TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE ? squareTileBounds(ACTIVE_WORLD_SQUARE) : undefined;
   if (hasStorage()) {
     try {
       for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
       const raw = localStorage.getItem(WORLD_TILES_STORAGE_KEY);
-      if (raw) return WorldTiles.deserialize(JSON.parse(raw) as WorldTilesSave, registry).world;
+      if (raw) return WorldTiles.deserialize(JSON.parse(raw) as WorldTilesSave, registry, { bounds }).world;
     } catch (err) {
       console.warn('[worldTiles] Could not read the saved tile world; starting empty.', err);
     }
   }
-  return new WorldTiles(registry);
+  return new WorldTiles(registry, { bounds });
 }
 
 let saveTimer: ReturnType<typeof setTimeout> | null = null;

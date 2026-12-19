@@ -1,16 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { HeightfieldCollider, RigidBody } from '@react-three/rapier';
+import { CuboidCollider, HeightfieldCollider, RigidBody } from '@react-three/rapier';
 import {
+  BASE_GROUND_Y,
   buildColliderHeights,
   COVE_CENTER,
   COVE_WATER_Y,
   getGroundHeight,
+  getGroundNormal,
   TERRAIN_COLLIDER_SEGMENTS,
   TERRAIN_SIZE,
   WEST_HILL_LIGHTHOUSE_POS,
 } from '../../world/terrain';
+import { ACTIVE_WORLD_SQUARE, squareWorldBounds, type WorldSquareCoord } from '../../world/worldSquare';
 import { TerrainChunks } from './TerrainChunks';
 import { createTerrainSplatMaterial, setTerrainSeason } from '../../engine/terrainSplatMaterial';
 import { useClockStore } from '../../store/useClockStore';
@@ -335,11 +338,57 @@ export const WorldTerrain: React.FC = () => {
     [terrainMaterial]
   );
 
-  // Rebuilds from the live edited heightmap whenever player stamps change
+  // Rebuilds from the live edited heightmap whenever player stamps change (skipped in single-square mode)
   const colliderHeights = useMemo(
-    () => buildColliderHeights(TERRAIN_COLLIDER_SEGMENTS),
+    () => (ACTIVE_WORLD_SQUARE ? null : buildColliderHeights(TERRAIN_COLLIDER_SEGMENTS)),
     [editVersion]
   );
+
+  // Dedicated 128×128 ft terrain patch geometry when ?square=sx,sz is active (1 draw call!)
+  const squareGeo = useMemo(() => {
+    if (!ACTIVE_WORLD_SQUARE) return null;
+    const b = squareWorldBounds(ACTIVE_WORLD_SQUARE);
+    const segs = 64;
+    const n = segs + 1;
+    const step = b.sizeFt / segs;
+    const positions = new Float32Array(n * n * 3);
+    const normals = new Float32Array(n * n * 3);
+    const nrm = new THREE.Vector3();
+    for (let j = 0; j < n; j++) {
+      const z = b.minZ + j * step;
+      for (let i = 0; i < n; i++) {
+        const x = b.minX + i * step;
+        const v = j * n + i;
+        positions[v * 3] = x;
+        positions[v * 3 + 1] = getGroundHeight(x, z);
+        positions[v * 3 + 2] = z;
+        getGroundNormal(x, z, nrm);
+        normals[v * 3] = nrm.x;
+        normals[v * 3 + 1] = nrm.y;
+        normals[v * 3 + 2] = nrm.z;
+      }
+    }
+    const indices: number[] = [];
+    for (let j = 0; j < segs; j++) {
+      for (let i = 0; i < segs; i++) {
+        const a = j * n + i;
+        const bIdx = a + 1;
+        const c = a + n;
+        const d = c + 1;
+        indices.push(a, c, bIdx, bIdx, c, d);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+    geo.setIndex(indices);
+    geo.computeBoundingSphere();
+    geo.computeBoundingBox();
+    return geo;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editVersion]);
+
+  useEffect(() => () => squareGeo?.dispose(), [squareGeo]);
 
   const farmPlots = useMemo(() => stamps.filter((s) => s.kind === 'farm_plot'), [stamps]);
 
@@ -351,6 +400,59 @@ export const WorldTerrain: React.FC = () => {
       : brushMode === 'flatten'
       ? '#3b82f6'
       : '#92400e';
+
+  if (ACTIVE_WORLD_SQUARE && squareGeo) {
+    const b = squareWorldBounds(ACTIVE_WORLD_SQUARE as WorldSquareCoord);
+    const borderY = BASE_GROUND_Y + 0.04;
+    const borderW = 0.35;
+    return (
+      <group name="single-square-terrain" userData={{ noGlow: true }}>
+        {/* 128 × 128 ft square terrain mesh (1 draw call) */}
+        <mesh geometry={squareGeo} material={terrainMaterial} receiveShadow name="square-terrain-patch" />
+
+        {/* Flat grass horizon skirt extending smoothly to the horizon (no void!) */}
+        <mesh
+          position={[b.cx, BASE_GROUND_Y - 0.12, b.cz]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          receiveShadow
+          name="square-horizon-skirt"
+        >
+          <planeGeometry args={[4000, 4000]} />
+          <meshStandardMaterial
+            color={seasonCfg.grassColor}
+            roughness={0.96}
+            polygonOffset
+            polygonOffsetFactor={2}
+          />
+        </mesh>
+
+        {/* Faint border right along the 128 × 128 ft square edge */}
+        <group name="square-edge-border">
+          <mesh position={[b.cx, borderY, b.minZ]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[b.sizeFt + borderW, borderW]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+          <mesh position={[b.cx, borderY, b.maxZ]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[b.sizeFt + borderW, borderW]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+          <mesh position={[b.minX, borderY, b.cz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[borderW, b.sizeFt]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+          <mesh position={[b.maxX, borderY, b.cz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[borderW, b.sizeFt]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+        </group>
+
+        {/* Lightweight physics floor collider for the active square */}
+        <RigidBody type="fixed" colliders={false}>
+          <CuboidCollider args={[b.sizeFt / 2, 0.5, b.sizeFt / 2]} position={[b.cx, BASE_GROUND_Y - 0.5, b.cz]} />
+        </RigidBody>
+      </group>
+    );
+  }
 
   return (
     <group name="sculpted-world-terrain" userData={{ noGlow: true }}>
@@ -404,16 +506,18 @@ export const WorldTerrain: React.FC = () => {
       })}
 
       {/* One Rapier HeightfieldCollider from the same heightmap (updates cleanly when sculpted!) */}
-      <RigidBody key={`terrain-col-${editVersion}`} type="fixed" colliders={false}>
-        <HeightfieldCollider
-          args={[
-            TERRAIN_COLLIDER_SEGMENTS,
-            TERRAIN_COLLIDER_SEGMENTS,
-            colliderHeights,
-            { x: TERRAIN_SIZE, y: 1, z: TERRAIN_SIZE },
-          ]}
-        />
-      </RigidBody>
+      {colliderHeights && (
+        <RigidBody key={`terrain-col-${editVersion}`} type="fixed" colliders={false}>
+          <HeightfieldCollider
+            args={[
+              TERRAIN_COLLIDER_SEGMENTS,
+              TERRAIN_COLLIDER_SEGMENTS,
+              colliderHeights,
+              { x: TERRAIN_SIZE, y: 1, z: TERRAIN_SIZE },
+            ]}
+          />
+        </RigidBody>
+      )}
 
       {/* Pirate Cove water plane at the spec's -1.5 (pad-relative) over the carved basin */}
       <mesh

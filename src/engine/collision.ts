@@ -1,5 +1,6 @@
 import { WallSegment } from '../types/architecture';
 import { TOWN_LAYOUT } from '../data/townLayout';
+import { ACTIVE_WORLD_SQUARE, clampToSquare } from '../world/worldSquare';
 
 export interface CollisionResult {
   x: number;
@@ -103,9 +104,15 @@ export function resolvePlayerWallCollision(
     }
   }
 
-  // Clamp to expanded cozy neighborhood perimeter (includes Farmstead Meadow!)
-  px = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minX, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxX, px));
-  pz = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minZ, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxZ, pz));
+  // Clamp to active ?square=sx,sz bounds when in single-square mode, else full neighborhood perimeter
+  if (ACTIVE_WORLD_SQUARE) {
+    const clamped = clampToSquare(px, pz, ACTIVE_WORLD_SQUARE, radiusFt);
+    px = clamped.x;
+    pz = clamped.z;
+  } else {
+    px = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minX, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxX, px));
+    pz = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minZ, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxZ, pz));
+  }
 
   return { x: px, z: pz };
 }

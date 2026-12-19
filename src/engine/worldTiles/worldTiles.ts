@@ -375,10 +375,18 @@ export class WorldTiles {
   }
 
   /** Rebuilds a world from a save. Wall masks and occupancy are recomputed, not trusted from the file. */
-  static deserialize(save: WorldTilesSave, registry: TileAssetRegistry): LoadResult {
+  static deserialize(
+    save: WorldTilesSave,
+    registry: TileAssetRegistry,
+    opts?: { bounds?: WorldTilesBounds }
+  ): LoadResult {
     if (save.version !== 2) throw new Error(`Unsupported world tiles save version ${String(save.version)}`);
     if (save.tileSizeFt !== TILE_SIZE_FT) throw new Error(`Save uses ${save.tileSizeFt} ft tiles; expected ${TILE_SIZE_FT}`);
-    const world = new WorldTiles(registry, { halfSizeFt: save.halfSizeFt, origin: save.origin });
+    const world = new WorldTiles(registry, {
+      halfSizeFt: save.halfSizeFt,
+      origin: save.origin,
+      bounds: opts?.bounds,
+    });
     const missing = new Set<string>();
     const idOf = (p: number): string | null => {
       const id = save.palette[p - 1];

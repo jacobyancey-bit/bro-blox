@@ -8,6 +8,7 @@ import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
+import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
 import { HouseRenderer } from './HouseRenderer';
@@ -649,10 +650,10 @@ export const Scene: React.FC = () => {
         <Suspense fallback={null}>
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
             <WorldTerrain />
-            <VegetationTreeColliders />
+            {!ACTIVE_WORLD_SQUARE && <VegetationTreeColliders />}
             <HouseRenderer />
             <NeighborhoodWorld />
-            <DrivableVehicles />
+            {!ACTIVE_WORLD_SQUARE && <DrivableVehicles />}
             <LifePhysicsColliders />
             {/* Merged box colliders for solid world tiles (vehicles bump into fences and walls) */}
             <TileColliders />
@@ -664,18 +665,23 @@ export const Scene: React.FC = () => {
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}
         <InteractionController />
-        {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
-        <RepairCrewService />
-        {/* End-Game: Golden Maple Creek Clocktower & Fountain Plaza */}
-        <GrandMonument />
-        {/* Zelda-Style Soft Landscape, Maple Creek Waterway & Emergent Biomes */}
-        <NaturalLandscape />
-        {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
-        <LivingWorldBiomes />
+        {/* Full-world systems (skipped in ?square=0,0 single-square mode) */}
+        {!ACTIVE_WORLD_SQUARE && (
+          <>
+            {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
+            <RepairCrewService />
+            {/* End-Game: Golden Maple Creek Clocktower & Fountain Plaza */}
+            <GrandMonument />
+            {/* Zelda-Style Soft Landscape, Maple Creek Waterway & Emergent Biomes */}
+            <NaturalLandscape />
+            {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
+            <LivingWorldBiomes />
+            {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
+            <VegetationScatter />
+          </>
+        )}
         {/* 3D Spatial Audio Bridge for Pocket Headphones & Car Stereo */}
         <SpatialMusicBridge />
-        {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
-        <VegetationScatter />
       </Bvh>
       <HoverGlowController />
       <PerfStatsProbe />

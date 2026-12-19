@@ -11,6 +11,7 @@ import { SEASON_CONFIGS } from '../../data/seasons';
 import { NEIGHBORHOOD_JOBS, NEIGHBORHOOD_LANDMARKS } from '../../data/jobs';
 import { TOWN_LAYOUT } from '../../data/townLayout';
 import { FLAT_PADS } from '../../world/terrain';
+import { ACTIVE_WORLD_SQUARE, SQUARE_SIZE_FT } from '../../world/worldSquare';
 import { PackModel } from './PackModel';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { FurnitureGeometry } from './FurnitureGeometry';
@@ -244,14 +245,22 @@ export const NeighborhoodWorld: React.FC = () => {
   const activeIndustryCount = Object.values(industries).filter((i) => i.unlocked).length;
   const hasTrafficLights = unlockedStreetCount >= 2 || activeIndustryCount >= 3;
 
-  // Main street stretches cleanly as you add West or East streets!
-  const anyExpansion = unlockedStreetCount > 0;
-  const mainStreetLen = anyExpansion ? TOWN_LAYOUT.MAPLE_ST.expandedLengthFt : TOWN_LAYOUT.MAPLE_ST.starterLengthFt;
-  const mainStreetCenterX = anyExpansion ? TOWN_LAYOUT.MAPLE_ST.expandedCenterX : TOWN_LAYOUT.MAPLE_ST.starterCenterX;
+  // Main street stretches cleanly as you add West or East streets (clipped to 128 ft in ?square=0,0 mode)
+  const anyExpansion = !ACTIVE_WORLD_SQUARE && unlockedStreetCount > 0;
+  const mainStreetLen = ACTIVE_WORLD_SQUARE
+    ? SQUARE_SIZE_FT
+    : anyExpansion
+    ? TOWN_LAYOUT.MAPLE_ST.expandedLengthFt
+    : TOWN_LAYOUT.MAPLE_ST.starterLengthFt;
+  const mainStreetCenterX = ACTIVE_WORLD_SQUARE
+    ? 0
+    : anyExpansion
+    ? TOWN_LAYOUT.MAPLE_ST.expandedCenterX
+    : TOWN_LAYOUT.MAPLE_ST.starterCenterX;
   const crossStreetLenFt = TOWN_LAYOUT.CROSS_STREETS.southEndZ - TOWN_LAYOUT.CROSS_STREETS.northEndZ;
   const crossStreetCenterZ = (TOWN_LAYOUT.CROSS_STREETS.southEndZ + TOWN_LAYOUT.CROSS_STREETS.northEndZ) / 2;
-  const dashCount = anyExpansion ? 22 : 9;
-  const dashStart = anyExpansion ? -102 : -40;
+  const dashCount = ACTIVE_WORLD_SQUARE ? 12 : anyExpansion ? 22 : 9;
+  const dashStart = ACTIVE_WORLD_SQUARE ? -55 : anyExpansion ? -102 : -40;
 
   return (
     <group userData={{ noGlow: true }}>
@@ -268,13 +277,13 @@ export const NeighborhoodWorld: React.FC = () => {
         <CuboidCollider args={[38, 2.5, 0.55]} position={[0, 2.0, -31]} />
         <CuboidCollider args={[0.55, 2.5, 31]} position={[-38, 2.0, 0]} />
         <CuboidCollider args={[0.55, 2.5, 31]} position={[38, 2.0, 0]} />
-        {unlockedStreets.east && (
+        {!ACTIVE_WORLD_SQUARE && unlockedStreets.east && (
           <CuboidCollider args={[7.5, 3, 4.5]} position={[lumberyard.x + 4, 2.5, lumberyard.z - 5]} />
         )}
-        {unlockedStreets.south && (
+        {!ACTIVE_WORLD_SQUARE && unlockedStreets.south && (
           <CuboidCollider args={[6.2, 4.2, 4.2]} position={[gardenShop.x + 2, 3.8, gardenShop.z - 3]} />
         )}
-        {unlockedStreets.farm && (
+        {!ACTIVE_WORLD_SQUARE && unlockedStreets.farm && (
           <CuboidCollider args={[8.5, 7.5, 7.5]} position={[104, 7.0, 80]} />
         )}
       </RigidBody>
@@ -380,7 +389,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 1: WEST STREET & MAPLE STREET BAKERY CAFE === */}
       {/* ======================================================================== */}
-      {unlockedStreets.west && (
+      {!ACTIVE_WORLD_SQUARE && unlockedStreets.west && (
         <group>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
@@ -465,7 +474,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 2: EAST STREET, LUMBERYARD & NEIGHBORHOOD CLINIC === */}
       {/* ======================================================================== */}
-      {unlockedStreets.east && (
+      {!ACTIVE_WORLD_SQUARE && unlockedStreets.east && (
         <group>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
@@ -584,7 +593,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 3: SOUTH BLOCK, NEIGHBORS & GARDEN SHOP === */}
       {/* ======================================================================== */}
-      {unlockedStreets.south && (
+      {!ACTIVE_WORLD_SQUARE && unlockedStreets.south && (
         <group>
           <mesh position={[mainStreetCenterX, -0.4, 49.5]} receiveShadow>
             <boxGeometry args={[mainStreetLen, 0.14, 5.0]} />
@@ -659,7 +668,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 4: SUNNY MEADOW FARMSTEAD === */}
       {/* ======================================================================== */}
-      {unlockedStreets.farm && (
+      {!ACTIVE_WORLD_SQUARE && unlockedStreets.farm && (
         <group position={[98, -0.45, 68]}>
           <group position={[6, 0, 12]} rotation={[0, -Math.PI * 0.85, 0]}>
             <FurnitureGeometry type="barn" color="#b84a39" />
