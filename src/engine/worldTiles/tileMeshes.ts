@@ -211,37 +211,54 @@ const groundSlab = (color: string, mat: MaterialKind) => () => {
   return assemble([{ geo: paint(geo, color), mat }]);
 };
 
+/**
+ * Edge-trim strip running the full tile width along X, with NO ±X end faces. Trim only exists on a
+ * patch's exposed perimeter (groundTransitions.ts edgeMask), and neighbouring trimmed tiles butt their
+ * strips end to end: closed ends there sat on the same plane and z-fought into a hairline every foot.
+ * Every run end is covered by an #outer or #inner corner cap (or the higher tile's own trim).
+ */
+function edgeStrip(h: number, d: number, base: number, z: number, color: string, mat: MaterialKind): Piece {
+  const geo = new THREE.BoxGeometry(1.0, h, d);
+  const index = geo.getIndex()!;
+  // BoxGeometry face order: +x, −x, +y, −y, +z, −z (6 indices each): drop the first two.
+  geo.setIndex(Array.from(index.array).slice(12, 36));
+  geo.clearGroups();
+  geo.translate(0, base + h / 2, z);
+  return { geo: paint(geo, color), mat };
+}
+
+// Every trim piece stays inside its own 1 × 1 ft tile: the outer face sits exactly on the tile edge.
+const TRIM_D = 0.14;
+const TRIM_Z = 0.5 - TRIM_D / 2;
+const CAP_D = 0.1;
+
 /** Chamfered / curbed border strip along +Z edge for hardscape (concrete, paving). */
 const curbEdge = (body: string, cap: string, mat: MaterialKind) => () =>
-  assemble([
-    slab(1.0, 0.058, 0.14, 0, 0, 0.43, body, mat),
-    slab(1.0, 0.014, 0.1, 0, 0.058, 0.43, cap, mat),
-  ]);
+  assemble([edgeStrip(0.058, TRIM_D, 0, TRIM_Z, body, mat), edgeStrip(0.014, CAP_D, 0.058, TRIM_Z, cap, mat)]);
 
-/** Outer & inner corner cap at (+X, +Z) matching curbEdge so corners miter cleanly. */
+/** Outer & inner corner cap at (+X, +Z): the same section as curbEdge, so corners meet flush. */
 const curbCorner = (body: string, cap: string, mat: MaterialKind) => () =>
   assemble([
-    slab(0.15, 0.06, 0.15, 0.43, 0, 0.43, body, mat),
-    slab(0.11, 0.015, 0.11, 0.43, 0.06, 0.43, cap, mat),
+    slab(TRIM_D, 0.058, TRIM_D, TRIM_Z, 0, TRIM_Z, body, mat),
+    slab(CAP_D, 0.014, CAP_D, TRIM_Z, 0.058, TRIM_Z, cap, mat),
   ]);
 
 /**
- * Soft tapered / feathered edge skirt along +Z for organic ground (dirt_path, grass).
- * Sits cleanly above the lower-priority tile's y = 0.05 top (via trimLiftFt) and tapers down
- * in two gentle steps onto the neighbouring tile without z-fighting.
+ * Soft feathered edge along +Z for organic ground (dirt_path, grass): two low steps that taper down to
+ * the tile edge, clipped at it (no skirt over the neighbour, so the tile reads exactly 1 × 1 ft).
+ * Both steps top out just above the slab (via trimLiftFt) so they never z-fight it.
  */
+const FEATHER_INNER_D = 0.08;
+const FEATHER_OUTER_D = TRIM_D - FEATHER_INNER_D;
 const featheredEdge = (inner: string, outer: string, mat: MaterialKind) => () =>
   assemble([
-    slab(1.0, 0.05, 0.14, 0, 0, 0.49, inner, mat),
-    slab(1.0, 0.0475, 0.11, 0, 0, 0.59, outer, mat),
+    edgeStrip(0.054, FEATHER_INNER_D, 0, 0.5 - TRIM_D + FEATHER_INNER_D / 2, inner, mat),
+    edgeStrip(0.051, FEATHER_OUTER_D, 0, 0.5 - FEATHER_OUTER_D / 2, outer, mat),
   ]);
 
-/** Matching feathered corner cap at (+X, +Z) sized to overlap both perpendicular skirts with zero notch. */
+/** Matching feathered corner cap at (+X, +Z), inside the tile, same steps as featheredEdge. */
 const featheredCorner = (inner: string, outer: string, mat: MaterialKind) => () =>
-  assemble([
-    slab(0.18, 0.05, 0.18, 0.49, 0, 0.49, inner, mat),
-    slab(0.18, 0.0475, 0.18, 0.56, 0, 0.56, outer, mat),
-  ]);
+  assemble([slab(TRIM_D, 0.051, TRIM_D, TRIM_Z, 0, TRIM_Z, outer, mat), slab(FEATHER_INNER_D, 0.054, FEATHER_INNER_D, 0.5 - TRIM_D + FEATHER_INNER_D / 2, 0, 0.5 - TRIM_D + FEATHER_INNER_D / 2, inner, mat)]);
 
 const BUILDERS: Record<string, () => TileVisualPart[]> = {
   grass: groundSlab('#79ab62', 'ground_grass'),

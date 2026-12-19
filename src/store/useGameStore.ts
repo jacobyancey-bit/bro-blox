@@ -43,7 +43,7 @@ import { DEFAULT_LOT_ID, LOTS, clearLotFromBlueprint, type LotId } from '../data
 
 const STORAGE_KEY = 'hearth_and_beam_saved_builds_v1';
 const ACTIVE_SESSION_KEY = 'hearth_and_beam_active_session_v1';
-const CHARACTER_STORAGE_KEY = 'hearth_and_beam_character_v1';
+export const CHARACTER_STORAGE_KEY = 'hearth_and_beam_character_v1';
 const COINS_STORAGE_KEY = 'hearth_and_beam_coins_v1';
 
 interface ActiveSessionSnapshot {

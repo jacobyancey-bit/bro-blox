@@ -27,7 +27,7 @@ export const TILE_SOUND_SPECS: Readonly<Record<string, TileSoundSpec>> = {
   // Walls
   fence_wood: { place: { bank: 'hammer', volume: 0.5, pitch: 1.0 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.85 } },
   garden_wall: { place: { bank: 'landStone', volume: 0.6, pitch: 0.9, lowpassHz: 2000 }, remove: { bank: 'landStone', volume: 0.45, pitch: 0.72, lowpassHz: 1800 } },
-  hedge: { place: { bank: 'grassBrush', volume: 0.6, pitch: 0.85 }, remove: { bank: 'brush', volume: 0.45, pitch: 0.8 } },
+  hedge: { place: { bank: 'grassBrush', volume: 0.6, pitch: 0.85 }, remove: { bank: 'brush', volume: 0.45, pitch: 0.7 } }, // remove ×0.70: clearly lower than place ×0.85
   // Objects
   lantern: { place: { bank: 'screw', volume: 0.5, pitch: 1.1 }, remove: { bank: 'pop', volume: 0.4, pitch: 0.75 } },
   planter: { place: { bank: 'landSoft', volume: 0.55, pitch: 1.0 }, remove: { bank: 'landSoft', volume: 0.4, pitch: 0.8 } },

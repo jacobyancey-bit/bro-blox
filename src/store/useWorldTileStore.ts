@@ -21,6 +21,8 @@ import type { BrushSize } from '../engine/worldTiles/areaTools';
 /** How ground (and wall outlines) are laid: a brush stroke, or a press-drag-release rectangle. */
 export type FillTool = 'brush' | 'rect';
 import { hmrSingleton } from '../utils/hmrSingleton';
+import { diagonalCornerJoins } from '../engine/worldTiles/wallPosts';
+import { wallMaskReader } from '../engine/worldTiles/tileInstances';
 
 /** v2 = 1 ft tiles at origin (0, 0). The old 2 ft save (…_v1) is dropped on load. */
 export const WORLD_TILES_STORAGE_KEY = 'hearth_and_beam_world_tiles_v2';
@@ -209,7 +211,25 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         const prev = before ? idOf(world, before.wallId) : null;
         const check = world.setWall(assetId, tile, { player });
         if (!check.ok || prev === assetId) return { check, tiles: [], entry: null };
-        return { check, tiles: [tile], entry: { kind: 'wall', ix: tile.ix, iz: tile.iz, prev, next: assetId } };
+        const entry: TileUndoEntry = { kind: 'wall', ix: tile.ix, iz: tile.iz, prev, next: assetId };
+        // Two runs that now meet only diagonally get their shared corner tile, so the L has ONE corner
+        // post instead of two end posts side by side. Same undo step as the tile that caused it.
+        const joins = diagonalCornerJoins(wallMaskReader(world, world.registry.numOf(assetId)!), [
+          tile,
+          { ix: tile.ix, iz: tile.iz - 1 },
+          { ix: tile.ix + 1, iz: tile.iz },
+          { ix: tile.ix, iz: tile.iz + 1 },
+          { ix: tile.ix - 1, iz: tile.iz },
+        ]);
+        const extra: TileUndoEntry[] = [];
+        const tiles: TileCoord[] = [tile];
+        for (const c of joins) {
+          if (world.getTile(c.ix, c.iz)?.wallId) continue; // never replace another wall
+          if (!world.setWall(assetId, c, { player }).ok) continue;
+          extra.push({ kind: 'wall', ix: c.ix, iz: c.iz, prev: null, next: assetId });
+          tiles.push(c);
+        }
+        return { check, tiles, entry: extra.length ? { kind: 'batch', entries: [entry, ...extra] } : entry };
       }
       const check = world.placeObject(assetId, tile, rotation, { player });
       if (!check.ok) return { check, tiles: [], entry: null };

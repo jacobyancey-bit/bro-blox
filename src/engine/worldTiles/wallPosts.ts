@@ -58,6 +58,43 @@ export function wallHasPost(ix: number, iz: number, maskAt: WallMaskAt, postEver
   return wallRole(n0) === 'straight' && wallRole(n1) === 'straight';
 }
 
+const ARM_DIRS: ReadonlyArray<readonly [number, number, number]> = [
+  [WALL_N, 0, -1],
+  [WALL_E, 1, 0],
+  [WALL_S, 0, 1],
+  [WALL_W, -1, 0],
+];
+
+/**
+ * Corner tiles that would join two runs of the same wall meeting only diagonally (an L whose corner tile
+ * was skipped). Without it each run ends in its own end post, so the "corner" shows two posts side by
+ * side. A corner qualifies only when it continues BOTH runs straight on: run A's end tile points its one
+ * arm away from it, and the run B end tile beside it (at 90°) points its one arm away from it too. Lone
+ * tiles (no arm) never join, so a deliberate diagonal row of single posts stays as it is.
+ *
+ * `near` is the tiles whose role may just have changed (a placed tile and its 4 neighbours). The caller
+ * checks the corner tile is empty and placeable.
+ */
+export function diagonalCornerJoins(maskAt: WallMaskAt, near: ReadonlyArray<{ ix: number; iz: number }>): { ix: number; iz: number }[] {
+  const out = new Map<string, { ix: number; iz: number }>();
+  for (const t of near) {
+    const m = maskAt(t.ix, t.iz);
+    if (m < 0 || wallRole(m) !== 'end') continue;
+    const arm = ARM_DIRS.find(([bit]) => (m & 15) === bit)!;
+    // The tile that would continue this run past its end.
+    const cx = t.ix - arm[1];
+    const cz = t.iz - arm[2];
+    if (maskAt(cx, cz) >= 0) continue;
+    for (const [bit, dx, dz] of ARM_DIRS) {
+      if (dx === arm[1] || dz === arm[2]) continue; // only the two directions at 90° to this run
+      const m2 = maskAt(cx + dx, cz + dz);
+      // The other run's end sits beside the corner and runs on away from it.
+      if (m2 >= 0 && (m2 & 15) === bit) out.set(`${cx},${cz}`, { ix: cx, iz: cz });
+    }
+  }
+  return [...out.values()];
+}
+
 /** Short label for HUDs: which neighbours, e.g. "N·E·–·–". */
 export function wallMaskLabel(mask: WallMask): string {
   return [

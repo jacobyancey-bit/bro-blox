@@ -377,6 +377,10 @@ export const BuilderController: React.FC = () => {
         bestZ = f0.z;
       }
     }
+    // Never land inside a solid world tile (fence, bench...): minimum push-out, kept inside the lab / square.
+    const tileSafe = resolveCircleVsSolidTiles(useWorldTileStore.getState().world, bestX, bestZ, PLAYER_RADIUS_FT);
+    bestX = tileSafe.x;
+    bestZ = tileSafe.z;
     playerPosRef.current.set(bestX, wy, bestZ);
     feetYRef.current = wy;
     velYRef.current = 0;
@@ -1139,6 +1143,7 @@ export const BuilderController: React.FC = () => {
     // Move in 2 sub-steps so running into thin walls never tunnels through
     const startX = playerPosRef.current.x;
     const startZ = playerPosRef.current.z;
+    const intendedSpeed = Math.hypot(vel.x, vel.z);
     for (let i = 0; i < 2; i++) {
       const resolved = resolvePlayerWallCollision(
         playerPosRef.current.x + vel.x * dt * 0.5,
@@ -1159,6 +1164,15 @@ export const BuilderController: React.FC = () => {
     if (dt > 0) {
       vel.x = (playerPosRef.current.x - startX) / dt;
       vel.z = (playerPosRef.current.z - startZ) / dt;
+      // Sliding may only slow her down. A push-out (overlap resolved this frame) is a position fix, not an
+      // impulse: without this cap a 1 ft push in a 16 ms frame became ~60 ft/s of momentum and threw
+      // her right off the Tile Lab.
+      const real = Math.hypot(vel.x, vel.z);
+      if (real > intendedSpeed + 1e-6) {
+        const k = intendedSpeed / real;
+        vel.x *= k;
+        vel.z *= k;
+      }
     }
     speed = Math.hypot(vel.x, vel.z);
     isMoving = speed > 0.6;

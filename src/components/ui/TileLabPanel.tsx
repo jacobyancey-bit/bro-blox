@@ -184,6 +184,10 @@ export const TileLabPanel: React.FC = () => {
     <>
       <div
         data-hud="true"
+        // Panel presses stay in the panel: nothing behind it (canvas, window listeners) starts a placement.
+        onPointerDown={(e) => e.stopPropagation()}
+        onMouseDown={(e) => e.stopPropagation()}
+        onClick={(e) => e.stopPropagation()}
         className="pointer-events-auto fixed right-3 top-3 z-50 max-h-[calc(100vh-24px)] w-[290px] overflow-y-auto rounded-xl bg-slate-900/85 p-3 font-mono text-[11px] leading-[1.45] text-slate-100 shadow-xl backdrop-blur"
       >
         <div className="mb-2 flex items-baseline justify-between font-sans">
@@ -238,29 +242,30 @@ export const TileLabPanel: React.FC = () => {
               : 'Square 5.5 ft in front of the avatar · mouse-look'}
         </div>
         <div className="mb-2">
+          {/* Always three rows (— when idle) so hovering never moves anything below. */}
           <Row k="aim">{r.aimKind ?? '—'}</Row>
-          {r.point && <Row k="cursor ft">{`${f2(r.point.x)}, ${f2(r.point.z)}`}</Row>}
-          {r.distance !== null && (
-            <Row k="distance">
+          <Row k="cursor ft">{r.point ? `${f2(r.point.x)}, ${f2(r.point.z)}` : '—'}</Row>
+          <Row k="distance">
+            {r.distance !== null ? (
               <span className={r.distance <= reachFt ? 'text-emerald-400' : 'text-rose-400'}>{`${f2(r.distance)} / ${reachFt} ft`}</span>
-            </Row>
-          )}
+            ) : (
+              '—'
+            )}
+          </Row>
         </div>
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-amber-300">Targeted tile</div>
+        {/* Fixed height whether a square is targeted or not, so the buttons below never shift under the
+            mouse mid-click. The 11 rows every square has come first; occasional rows follow and scroll. */}
+        <div data-testid="lab-targeted-tile" className="mb-2 h-[212px] overflow-y-auto overscroll-contain">
         {t && r.center ? (
-          <div className="mb-2">
+          <div>
             <Row k="lab tile">{`(${aimLab!.lx}, ${aimLab!.lz})`}</Row>
             <Row k="world tile">{`(${t.ix}, ${t.iz})`}</Row>
             <Row k="centre ft">{`${f2(r.center[0])}, ${f2(r.center[1])}`}</Row>
             <Row k="groundId">{name(t.groundId)}</Row>
             <Row k="wallId">{name(t.wallId)}</Row>
             <Row k="wallMask">{maskText(t.wallMask)}</Row>
-            {t.wallId > 0 && (
-              <Row k="wall role">
-                {`${wallRole(t.wallMask)} · ${wallTileHasPost(useWorldTileStore.getState().world, t.ix, t.iz) ? 'post' : 'rails only'}`}
-              </Row>
-            )}
             <Row k="objectId">{name(t.objectId)}</Row>
             <Row k="rotation">{t.objectId ? `${t.rotation} (${t.rotation * 90}°)` : '—'}</Row>
             <Row k="occupiedBy">
@@ -273,13 +278,6 @@ export const TileLabPanel: React.FC = () => {
                 <span className="text-rose-400">{r.check ? `no: ${r.check.reason}` : '—'}</span>
               )}
             </Row>
-            {r.check && !r.check.ok && <div className="text-right font-sans text-[10px] text-rose-300">{BLOCK_REASON_TEXT[r.check.reason]}</div>}
-            {r.check && !r.check.ok && r.check.at && (
-              <Row k="blocked at">{`(${toLabTile(r.check.at.ix, r.check.at.iz).lx}, ${toLabTile(r.check.at.ix, r.check.at.iz).lz})`}</Row>
-            )}
-            {r.object && (
-              <Row k="covers">{`${r.object.id} ${r.object.w}×${r.object.d} ft = ${r.object.tiles} tiles · ${r.object.rotation * 90}°`}</Row>
-            )}
             <Row k="ghost">
               {!r.ghost.visible ? (
                 '—'
@@ -290,10 +288,23 @@ export const TileLabPanel: React.FC = () => {
                 </span>
               )}
             </Row>
+            {t.wallId > 0 && (
+              <Row k="wall role">
+                {`${wallRole(t.wallMask)} · ${wallTileHasPost(useWorldTileStore.getState().world, t.ix, t.iz) ? 'post' : 'rails only'}`}
+              </Row>
+            )}
+            {r.check && !r.check.ok && <div className="text-right font-sans text-[10px] text-rose-300">{BLOCK_REASON_TEXT[r.check.reason]}</div>}
+            {r.check && !r.check.ok && r.check.at && (
+              <Row k="blocked at">{`(${toLabTile(r.check.at.ix, r.check.at.iz).lx}, ${toLabTile(r.check.at.ix, r.check.at.iz).lz})`}</Row>
+            )}
+            {r.object && (
+              <Row k="covers">{`${r.object.id} ${r.object.w}×${r.object.d} ft = ${r.object.tiles} tiles · ${r.object.rotation * 90}°`}</Row>
+            )}
           </div>
         ) : (
-          <div className="mb-2 text-slate-400">No square targeted (off the lab, or the cursor is off the floor)</div>
+          <div className="text-slate-400">No square targeted (off the lab, or the cursor is off the floor)</div>
         )}
+        </div>
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-sky-300">Player</div>
         <div className="mb-3">
@@ -455,18 +466,15 @@ export const TileLabPanel: React.FC = () => {
             Reset lab
           </button>
         </div>
-        {groundTr && (
-          <div className="mt-2 border-t border-slate-700/80 pt-1.5">
-            <Row k="priority">{groundTr.id} (P{groundTr.priority})</Row>
-            <Row k="exposed edges">{formatEdgeMask(groundTr.edgeMask)}</Row>
-            <Row k="corners">
-              out: {formatCornerMask(groundTr.outerMask)} · in: {formatCornerMask(groundTr.innerMask)}
-            </Row>
-            <Row k="tile / trim y">
-              {groundTr.tileLiftFt.toFixed(3)} / {groundTr.trimLiftFt.toFixed(3)} ft
-            </Row>
-          </div>
-        )}
+        {/* Ground transition of the targeted square: rows always present (— when none) so the panel never resizes. */}
+        <div className="mt-2 border-t border-slate-700/80 pt-1.5">
+          <Row k="priority">{groundTr ? `${groundTr.id} (P${groundTr.priority})` : '—'}</Row>
+          <Row k="exposed edges">{groundTr ? formatEdgeMask(groundTr.edgeMask) : '—'}</Row>
+          <Row k="corners">
+            {groundTr ? `out: ${formatCornerMask(groundTr.outerMask)} · in: ${formatCornerMask(groundTr.innerMask)}` : '—'}
+          </Row>
+          <Row k="tile / trim y">{groundTr ? `${groundTr.tileLiftFt.toFixed(3)} / ${groundTr.trimLiftFt.toFixed(3)} ft` : '—'}</Row>
+        </div>
         {wallOverlay && (
           <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 font-sans text-[10px] text-slate-300">
             {(

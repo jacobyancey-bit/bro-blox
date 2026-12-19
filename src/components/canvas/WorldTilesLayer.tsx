@@ -321,6 +321,8 @@ export const tileGhost: {
   reason: string | null;
   at: { ix: number; iz: number } | null;
   outlineVisible: boolean;
+  /** fill: translucent plate (+ body); outline: just the crisp outline, over an already-filled ground tile. */
+  style: 'fill' | 'outline';
 } = {
   visible: false,
   ok: true,
@@ -328,6 +330,7 @@ export const tileGhost: {
   reason: null,
   at: null,
   outlineVisible: false,
+  style: 'fill',
 };
 
 /** Tile Build is live in this game mode: always in builder mode, in architect mode only when enabled. */
@@ -510,12 +513,18 @@ const GhostPreview: React.FC = () => {
     outlineMat.color.copy(color);
 
     const asset = w.registry.get(st.assetId);
+    // Over a tile that already has ground, a filled green plate (and a translucent slab) would hide the
+    // texture underneath: show only the crisp outline there. Demolish and area drags keep their plate.
+    const groundUnder = !!w.getTile(target.ix, target.iz)?.groundId;
+    const outlineOnly = groundUnder && !st.demolish && !area;
+    tileGhost.style = outlineOnly ? 'outline' : 'fill';
     // The body ghost hides while demolishing or dragging an area; the plate shows what will change.
-    if (body.current) body.current.visible = !st.demolish && !(area && area.kind === 'rect');
+    if (body.current) body.current.visible = !st.demolish && !(area && area.kind === 'rect') && !(outlineOnly && asset?.layer === 'ground');
     // One plate over the whole footprint / rectangle / brush (a single tile for plain ground and walls).
     const fpRect = asset?.layer === 'object' && !st.demolish ? objectFootprint(w, st.assetId, target, st.rotation) : null;
     const m = plate.current;
     const ol = outline.current;
+    if (m) m.visible = !outlineOnly;
     if (m) {
       let minX = fpRect?.minX ?? target.ix;
       let maxX = fpRect?.maxX ?? target.ix;

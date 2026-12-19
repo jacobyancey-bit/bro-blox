@@ -16,7 +16,9 @@ import { LabWallOverlay } from './LabWallOverlay';
 import { GROUND_LIFT_FT, buildTileInstances, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
 import { computeGroundTransition, type GroundIdAt } from '../../engine/worldTiles/groundTransitions';
 import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
-import { useGameStore } from '../../store/useGameStore';
+import { CHARACTER_STORAGE_KEY, useGameStore } from '../../store/useGameStore';
+import { resolveModularLoadout } from '../../engine/avatarSockets';
+import type { CharacterAppearance, ModularLoadout, ModularSlotEquip, ModularSlotKey } from '../../types/character';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore';
 import { cameraHandoff } from '../../engine/cameraHandoff';
@@ -355,14 +357,27 @@ declare global {
       /** Placement check for an asset at a lab tile (as the ghost would run it, with the avatar circle). */
       canPlace: (lx: number, lz: number, assetId: string, rotation?: Rotation) => { ok: boolean; reason?: string; at?: { lx: number; lz: number } };
       /** The ghost right now: tint, why it is red, and whether the see-through outline is active. */
-      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean };
+      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean; style: 'fill' | 'outline' };
       /** Lab tiles of every wall post, per wall id: "lx,lz" sorted. */
       wallPosts: () => Record<string, string[]>;
       /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */
       sfx: (from?: number) => { from: number; next: number; records: unknown[] };
+      /**
+       * Outfit QA: equips modular slots (e.g. { top: { itemId: 'sweater', color: '#c0392b' } }) through the
+       * game's own setLoadoutSlot, in memory only (the player's saved character is left untouched).
+       * Returns the resolved loadout.
+       */
+      setLoadout: (slots: Partial<Record<ModularSlotKey, Partial<ModularSlotEquip>>>) => ModularLoadout;
+      /** The avatar's resolved modular loadout right now. */
+      loadout: () => ModularLoadout;
+      /** Puts back the character the lab started with (undoes every setLoadout). */
+      resetLoadout: () => void;
     };
   }
 }
+
+/** The character before the first __tileLab.setLoadout (for resetLoadout). */
+let labCharacterBefore: CharacterAppearance | null = null;
 
 const LabBoot: React.FC = () => {
   const resetSeq = useTileLabStore((s) => s.resetSeq);
@@ -528,6 +543,32 @@ const LabBoot: React.FC = () => {
         });
         for (const k in out) out[k].sort();
         return out;
+      },
+      setLoadout: (slots) => {
+        const game = useGameStore.getState();
+        labCharacterBefore ??= game.character;
+        // setLoadoutSlot persists the character; the lab must not, so put the saved copy back after.
+        let saved: string | null = null;
+        try {
+          saved = localStorage.getItem(CHARACTER_STORAGE_KEY);
+        } catch {
+          // no storage: nothing to restore
+        }
+        for (const [slot, equip] of Object.entries(slots) as [ModularSlotKey, Partial<ModularSlotEquip>][]) {
+          if (equip) useGameStore.getState().setLoadoutSlot(slot, equip);
+        }
+        try {
+          if (saved === null) localStorage.removeItem(CHARACTER_STORAGE_KEY);
+          else localStorage.setItem(CHARACTER_STORAGE_KEY, saved);
+        } catch {
+          // ignore storage errors
+        }
+        return resolveModularLoadout(useGameStore.getState().character);
+      },
+      loadout: () => resolveModularLoadout(useGameStore.getState().character),
+      resetLoadout: () => {
+        if (labCharacterBefore) useGameStore.setState({ character: labCharacterBefore });
+        labCharacterBefore = null;
       },
       tileAt: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
