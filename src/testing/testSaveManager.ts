@@ -289,6 +289,14 @@ export interface WindowHbTestApi {
   };
   /** Installed by the 3D scene: jump to a time-of-day preset (clock is a managed test-save key) */
   setTimeOfDay?: (tod: 'day' | 'sunset' | 'night') => { timeOfDay: string; hour: number };
+  /**
+   * Installed by TileColliders: casts a horizontal Rapier ray from (x0, y, z0) toward (x1, y, z1) and
+   * reports the first collider it hits, and whether that collider belongs to the world tile body.
+   */
+  tileColliderRay?: (
+    from: [number, number, number],
+    to: [number, number, number]
+  ) => { hit: boolean; tileCollider: boolean; distance: number | null; tileBoxes: number };
   /** Installed by the 3D scene: everything a straight-down ray hits at (x, z), top first */
   probeColumn?: (
     x: number,

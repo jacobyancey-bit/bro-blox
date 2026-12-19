@@ -1,182 +1,161 @@
 /**
- * World tile layer (Step 2): placeholder boxes for everything placed on the tile grid, and the
- * avatar-relative ghost preview (green = can place, red = blocked).
+ * World tile layer rendering (Step 3).
  *
- * All placed boxes share ONE InstancedMesh (one draw call). Step 3 replaces the boxes with cached
- * per-asset meshes; the data and ghost logic stay the same.
+ * - TileInstancesLayer: one InstancedMesh per cached mesh part (tileMeshes.ts), so draw calls grow with
+ *   the number of distinct assets on screen, never with the number of tiles.
+ * - TileColliders: one fixed Rapier body with merged box colliders for solid walls and objects (vehicles
+ *   bump into them). Ground tiles are visual only. The avatar uses the O(1) tile lookup instead.
+ * - GhostPreview: the selected asset's real mesh, translucent green / red, on the tile ahead of the avatar,
+ *   with the wall arms it would grow toward matching neighbours.
  */
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
+import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { tileAim, removeAtAim, currentPlayerCircle } from '../../store/worldTileAim';
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { getGroundHeight } from '../../world/terrain';
-import { TILE_SIZE_FT, type WorldTiles } from '../../engine/worldTiles/worldTiles';
+import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
 import { targetTileAhead } from '../../engine/worldTiles/placement';
-import { WALL_E, WALL_N, WALL_S, WALL_W, type Rotation, type TileCoord } from '../../types/worldTiles';
+import { getTileParts, wallPieceKey, type TileVisualPart } from '../../engine/worldTiles/tileMeshes';
+import {
+  GROUND_LIFT_FT,
+  WALL_ARM_ROT_Y,
+  buildTileColliders,
+  buildTileInstances,
+  objectFootprint,
+  predictedWallMask,
+  type TileInstance,
+} from '../../engine/worldTiles/tileInstances';
 
-/** Placeholder look per asset id (height in feet; `size` shrinks small 1×1 props inside their tile). */
-interface PlaceholderLook {
-  color: string;
-  height: number;
-  size?: number;
-}
-
-export const TILE_PLACEHOLDER_LOOK: Record<string, PlaceholderLook> = {
-  grass: { color: '#7fb069', height: 0.06 },
-  concrete: { color: '#cfc9bf', height: 0.06 },
-  paving: { color: '#b98a6a', height: 0.06 },
-  dirt_path: { color: '#a47b55', height: 0.06 },
-  fence_wood: { color: '#b07a4a', height: 3 },
-  garden_wall: { color: '#9c9488', height: 3.5 },
-  hedge: { color: '#3f7a3a', height: 3.5 },
-  lantern: { color: '#f2c14e', height: 3.2, size: 0.7 },
-  planter: { color: '#a0522d', height: 1.6, size: 1.4 },
-  flower_patch: { color: '#e27396', height: 0.6, size: 1.6 },
-  bench: { color: '#8b5a2b', height: 1.5 },
-  picnic_table: { color: '#c08040', height: 2.5 },
-};
-const FALLBACK_LOOK: PlaceholderLook = { color: '#ff00ff', height: 1 };
-const lookOf = (id: string | undefined): PlaceholderLook => (id && TILE_PLACEHOLDER_LOOK[id]) || FALLBACK_LOOK;
-
-const GROUND_LIFT = 0.02;
-const WALL_DIRS: [number, number, number][] = [
-  [WALL_N, 0, -1],
-  [WALL_E, 1, 0],
-  [WALL_S, 0, 1],
-  [WALL_W, -1, 0],
-];
-
-interface BoxInstance {
-  x: number;
-  y: number;
-  z: number;
-  sx: number;
-  sy: number;
-  sz: number;
-  color: string;
-}
-
-/** Footprint center (feet) of an object anchored at `anchor`. */
-function footprintCenter(world: WorldTiles, id: string, anchor: TileCoord, rotation: Rotation): [number, number, TileCoord[]] {
-  const tiles = world.footprintTiles(id, anchor, rotation);
-  let x = 0;
-  let z = 0;
-  for (const t of tiles) {
-    const [cx, cz] = world.tileCenter(t.ix, t.iz);
-    x += cx;
-    z += cz;
-  }
-  return [x / tiles.length, z / tiles.length, tiles];
-}
-
-/** Box list for the whole tile world (ground plates, wall posts + arms toward connected neighbours, object blocks). */
-export function buildTileBoxes(world: WorldTiles): BoxInstance[] {
-  const out: BoxInstance[] = [];
-  const reg = world.registry;
-  world.forEachFilledTile((t) => {
-    const [cx, cz] = world.tileCenter(t.ix, t.iz);
-    const base = getGroundHeight(cx, cz);
-    if (t.groundId) {
-      const look = lookOf(reg.byNumber(t.groundId)?.id);
-      out.push({ x: cx, y: base + GROUND_LIFT + look.height / 2, z: cz, sx: TILE_SIZE_FT, sy: look.height, sz: TILE_SIZE_FT, color: look.color });
-    }
-    if (t.wallId) {
-      const look = lookOf(reg.byNumber(t.wallId)?.id);
-      out.push({ x: cx, y: base + look.height / 2, z: cz, sx: 0.6, sy: look.height, sz: 0.6, color: look.color });
-      const armH = look.height * 0.8;
-      for (const [bit, dx, dz] of WALL_DIRS) {
-        if (!(t.wallMask & bit)) continue;
-        out.push({
-          x: cx + dx * 0.5,
-          y: base + armH / 2,
-          z: cz + dz * 0.5,
-          sx: dx ? 1 : 0.35,
-          sy: armH,
-          sz: dz ? 1 : 0.35,
-          color: look.color,
-        });
-      }
-    }
-    // Objects: one block per object, emitted from its anchor tile.
-    if (t.objectId && t.occupiedBy && t.occupiedBy.ix === t.ix && t.occupiedBy.iz === t.iz) {
-      const id = reg.byNumber(t.objectId)?.id ?? '';
-      const look = lookOf(id);
-      const [ox, oz, tiles] = footprintCenter(world, id, t.occupiedBy, t.rotation);
-      const xs = tiles.map((c) => c.ix);
-      const zs = tiles.map((c) => c.iz);
-      const w = (Math.max(...xs) - Math.min(...xs) + 1) * TILE_SIZE_FT;
-      const d = (Math.max(...zs) - Math.min(...zs) + 1) * TILE_SIZE_FT;
-      const inset = look.size ?? 0;
-      const sx = inset ? Math.min(inset, w) : w - 0.4;
-      const sz = inset ? Math.min(inset, d) : d - 0.4;
-      const oBase = getGroundHeight(ox, oz);
-      out.push({ x: ox, y: oBase + look.height / 2, z: oz, sx, sy: look.height, sz, color: look.color });
-    }
-  });
-  return out;
-}
-
-const UNIT_BOX = new THREE.BoxGeometry(1, 1, 1);
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
 const _p = new THREE.Vector3();
-const _s = new THREE.Vector3();
-const _c = new THREE.Color();
+const _one = new THREE.Vector3(1, 1, 1);
+const _up = new THREE.Vector3(0, 1, 0);
 
-const PlacedTiles: React.FC = () => {
-  const world = useWorldTileStore((s) => s.world);
-  const version = useWorldTileStore((s) => s.version);
-  const boxes = useMemo(() => buildTileBoxes(world), [world, version]);
-  // Grow capacity in powers of two so the InstancedMesh is only rebuilt occasionally.
-  const capacity = Math.max(64, 2 ** Math.ceil(Math.log2(Math.max(1, boxes.length))));
+/** Capacity in powers of two, so the InstancedMesh is only re-created when a batch outgrows it. */
+const capacityFor = (n: number) => Math.max(16, 2 ** Math.ceil(Math.log2(Math.max(1, n))));
+
+const InstancedPart: React.FC<{ part: TileVisualPart; instances: TileInstance[]; ground: boolean; name: string }> = ({
+  part,
+  instances,
+  ground,
+  name,
+}) => {
+  const capacity = capacityFor(instances.length);
   const ref = useRef<THREE.InstancedMesh>(null);
-  const material = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 }), []);
-
   useLayoutEffect(() => {
     const mesh = ref.current;
     if (!mesh) return;
-    boxes.forEach((b, i) => {
-      _m.compose(_p.set(b.x, b.y, b.z), _q.identity(), _s.set(b.sx, b.sy, b.sz));
+    instances.forEach((it, i) => {
+      _q.setFromAxisAngle(_up, it.rotY);
+      _m.compose(_p.set(it.x, it.y, it.z), _q, _one);
       mesh.setMatrixAt(i, _m);
-      mesh.setColorAt(i, _c.set(b.color));
     });
-    mesh.count = boxes.length;
+    mesh.count = instances.length;
     mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.computeBoundingSphere();
-  }, [boxes, capacity]);
-
+    mesh.computeBoundingSphere(); // r170 includes every instance, so frustum culling stays correct
+  }, [instances, capacity]);
   return (
     <instancedMesh
       key={capacity}
       ref={ref}
-      args={[UNIT_BOX, material, capacity]}
-      castShadow
+      args={[part.geometry, part.material, capacity]}
+      castShadow={!ground}
       receiveShadow
-      frustumCulled={false}
-      name="world-tiles-placeholder"
+      name={name}
     />
   );
 };
 
+const TileBatch: React.FC<{ batchKey: string; instances: TileInstance[]; ground: boolean }> = ({ batchKey, instances, ground }) => {
+  const parts = getTileParts(batchKey);
+  return (
+    <>
+      {parts.map((part, i) => (
+        <InstancedPart key={i} part={part} instances={instances} ground={ground} name={`world-tiles:${batchKey}:${i}`} />
+      ))}
+    </>
+  );
+};
+
+export const TileInstancesLayer: React.FC = () => {
+  const world = useWorldTileStore((s) => s.world);
+  const version = useWorldTileStore((s) => s.version);
+  const batches = useMemo(() => [...buildTileInstances(world, getGroundHeight)], [world, version]);
+  return (
+    <group name="world-tiles">
+      {batches.map(([key, instances]) => (
+        <TileBatch key={key} batchKey={key} instances={instances} ground={world.registry.get(key)?.layer === 'ground'} />
+      ))}
+    </group>
+  );
+};
+
+/** Mount inside <Physics>. Rebuilt only when the tile world changes. */
+export const TileColliders: React.FC = () => {
+  const world = useWorldTileStore((s) => s.world);
+  const version = useWorldTileStore((s) => s.version);
+  const boxes = useMemo(() => buildTileColliders(world, getGroundHeight), [world, version]);
+  const bodyRef = useRef<RapierRigidBody>(null);
+  const { world: physics, rapier } = useRapier();
+
+  // QA probe (only when the test API is installed): a real Rapier ray cast against the colliders.
+  useEffect(() => {
+    const api = window.__hbTest;
+    if (!api) return;
+    api.tileColliderRay = (from, to) => {
+      const dir = { x: to[0] - from[0], y: to[1] - from[1], z: to[2] - from[2] };
+      const len = Math.hypot(dir.x, dir.y, dir.z) || 1;
+      const ray = new rapier.Ray({ x: from[0], y: from[1], z: from[2] }, { x: dir.x / len, y: dir.y / len, z: dir.z / len });
+      const hit = physics.castRay(ray, len, true);
+      const body = hit?.collider.parent();
+      const tileCollider = !!(hit && body && bodyRef.current && body.handle === bodyRef.current.handle);
+      return { hit: !!hit, tileCollider, distance: hit ? hit.timeOfImpact : null, tileBoxes: boxes.length };
+    };
+    return () => {
+      delete api.tileColliderRay;
+    };
+  }, [physics, rapier, boxes]);
+
+  if (!boxes.length) return null;
+  return (
+    <RigidBody ref={bodyRef} key={`tiles-${version}`} type="fixed" colliders={false} name="world-tiles-colliders">
+      {boxes.map((b, i) => (
+        <CuboidCollider key={i} args={[b.hx, b.hy, b.hz]} position={[b.x, b.y, b.z]} />
+      ))}
+    </RigidBody>
+  );
+};
+
+// ── Ghost ───────────────────────────────────────────────────────────────────
 const GHOST_GREEN = new THREE.Color('#4ade80');
 const GHOST_RED = new THREE.Color('#f87171');
 const MAX_GHOST_TILES = 4;
+const PLATE = new THREE.BoxGeometry(1, 1, 1);
 
 const GhostPreview: React.FC = () => {
+  const assetId = useWorldTileStore((s) => s.assetId);
+  const layer = useWorldTileStore((s) => s.world.registry.get(s.assetId)?.layer);
   const group = useRef<THREE.Group>(null);
-  const tiles = useRef<(THREE.Mesh | null)[]>([]);
-  const material = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.45, depthWrite: false }),
+  const body = useRef<THREE.Group>(null);
+  const arms = useRef<(THREE.Group | null)[]>([]);
+  const plates = useRef<(THREE.Mesh | null)[]>([]);
+
+  const bodyMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.42, depthWrite: false }),
     []
   );
-  const outline = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, wireframe: true, transparent: true, opacity: 0.9 }),
+  const plateMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.3, depthWrite: false }),
     []
   );
+  const isWall = layer === 'wall';
+  const bodyParts = useMemo(() => getTileParts(isWall ? wallPieceKey(assetId, 'post') : assetId), [assetId, isWall]);
+  const armParts = useMemo(() => (isWall ? getTileParts(wallPieceKey(assetId, 'arm')) : []), [assetId, isWall]);
 
   useFrame(() => {
     const g = group.current;
@@ -189,35 +168,63 @@ const GhostPreview: React.FC = () => {
       tileAim.tile = null;
       return;
     }
+    const w = st.world;
     const p = cameraHandoff.playerPos;
-    const target = targetTileAhead(st.world, p.x, p.z, cameraHandoff.avatarYaw);
+    const target = targetTileAhead(w, p.x, p.z, cameraHandoff.avatarYaw);
     tileAim.tile = target;
-    const asset = st.world.registry.get(st.assetId);
-    const look = lookOf(st.assetId);
-    const covered = asset?.layer === 'object' ? st.world.footprintTiles(st.assetId, target, st.rotation) : [target];
     const ok = st.canPlace(target, currentPlayerCircle()).ok;
-    material.color.copy(ok ? GHOST_GREEN : GHOST_RED);
-    outline.color.copy(ok ? GHOST_GREEN : GHOST_RED);
-    const h = Math.max(0.15, look.height);
+    const color = ok ? GHOST_GREEN : GHOST_RED;
+    bodyMat.color.copy(color);
+    plateMat.color.copy(color);
+
+    const asset = w.registry.get(st.assetId);
+    const covered = asset?.layer === 'object' ? w.footprintTiles(st.assetId, target, st.rotation) : [target];
     for (let i = 0; i < MAX_GHOST_TILES; i++) {
-      const m = tiles.current[i];
+      const m = plates.current[i];
       if (!m) continue;
       const t = covered[i];
       m.visible = !!t;
       if (!t) continue;
-      const [cx, cz] = st.world.tileCenter(t.ix, t.iz);
-      m.position.set(cx, getGroundHeight(cx, cz) + GROUND_LIFT + h / 2, cz);
-      m.scale.set(TILE_SIZE_FT - 0.08, h, TILE_SIZE_FT - 0.08);
+      const [cx, cz] = w.tileCenter(t.ix, t.iz);
+      m.position.set(cx, getGroundHeight(cx, cz) + GROUND_LIFT_FT + 0.04, cz);
+      m.scale.set(TILE_SIZE_FT - 0.1, 0.08, TILE_SIZE_FT - 0.1);
     }
+
+    const b = body.current;
+    if (!b) return;
+    if (asset?.layer === 'object') {
+      const fp = objectFootprint(w, st.assetId, target, st.rotation);
+      b.position.set(fp.cx, getGroundHeight(fp.cx, fp.cz), fp.cz);
+      b.rotation.set(0, (st.rotation * Math.PI) / 2, 0);
+    } else {
+      const [cx, cz] = w.tileCenter(target.ix, target.iz);
+      b.position.set(cx, getGroundHeight(cx, cz) + (asset?.layer === 'ground' ? GROUND_LIFT_FT + 0.01 : 0), cz);
+      b.rotation.set(0, 0, 0);
+    }
+    const mask = asset?.layer === 'wall' ? predictedWallMask(w, st.assetId, target) : 0;
+    WALL_ARM_ROT_Y.forEach(([bit], i) => {
+      const a = arms.current[i];
+      if (a) a.visible = !!(mask & bit);
+    });
   });
 
   return (
     <group ref={group} visible={false} name="world-tiles-ghost">
       {Array.from({ length: MAX_GHOST_TILES }, (_, i) => (
-        <mesh key={i} ref={(m) => (tiles.current[i] = m)} geometry={UNIT_BOX} material={material} renderOrder={10}>
-          <mesh geometry={UNIT_BOX} material={outline} />
-        </mesh>
+        <mesh key={i} ref={(m) => (plates.current[i] = m)} geometry={PLATE} material={plateMat} renderOrder={10} />
       ))}
+      <group ref={body}>
+        {bodyParts.map((part, i) => (
+          <mesh key={`b${i}`} geometry={part.geometry} material={bodyMat} renderOrder={11} />
+        ))}
+        {WALL_ARM_ROT_Y.map(([, rotY], i) => (
+          <group key={`a${i}`} ref={(a) => (arms.current[i] = a)} rotation={[0, rotY, 0]} visible={false}>
+            {armParts.map((part, j) => (
+              <mesh key={j} geometry={part.geometry} material={bodyMat} renderOrder={11} />
+            ))}
+          </group>
+        ))}
+      </group>
     </group>
   );
 };
@@ -249,9 +256,10 @@ const TileBuildKeys: React.FC = () => {
   return null;
 };
 
+/** Visuals, ghost and keys (mount outside <Physics>; mount TileColliders inside it). */
 export const WorldTilesLayer: React.FC = () => (
   <>
-    <PlacedTiles />
+    <TileInstancesLayer />
     <GhostPreview />
     <TileBuildKeys />
   </>

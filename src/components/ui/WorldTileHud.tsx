@@ -1,7 +1,7 @@
 import React from 'react';
 import { useGameStore } from '../../store/useGameStore';
 import { TILE_PALETTE, useWorldTileStore } from '../../store/useWorldTileStore';
-import { TILE_PLACEHOLDER_LOOK } from '../canvas/WorldTilesLayer';
+import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
 
 const LABELS: Record<string, string> = {
   grass: 'Grass',
@@ -68,7 +68,7 @@ export const WorldTileHud: React.FC = () => {
             >
               <span
                 className="inline-block w-2.5 h-2.5 rounded-sm border border-black/10"
-                style={{ background: TILE_PLACEHOLDER_LOOK[id]?.color }}
+                style={{ background: visualSpecOf(id).swatch }}
               />
               {LABELS[id] ?? id}
             </button>

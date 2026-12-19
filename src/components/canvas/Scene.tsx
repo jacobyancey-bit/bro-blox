@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Stars, Html, Bvh, useProgress } from '@react-three/drei';
-import { WorldTilesLayer } from './WorldTilesLayer';
+import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
@@ -654,6 +654,8 @@ export const Scene: React.FC = () => {
             <NeighborhoodWorld />
             <DrivableVehicles />
             <LifePhysicsColliders />
+            {/* Merged box colliders for solid world tiles (vehicles bump into fences and walls) */}
+            <TileColliders />
           </Physics>
         </Suspense>
         <ParticleBurst />
