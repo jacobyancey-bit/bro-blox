@@ -179,6 +179,94 @@ async function runPointerStep() {
   return { step: 2, player: await ev(`return window.__tileLab.playerTile();`), log };
 }
 
+// ── Step 4: walls & fences ───────────────────────────────────────────────
+// Lab tile 0 is world tile 64, so the 4 ft post lattice is lab x / z ≡ 0 (mod 4), on the floor's 4 ft strips.
+const xs = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+function wallLayout() {
+  const L = [];
+  const add = (id, lx, lz) => L.push([id, lx, lz]);
+  for (const x of xs(4, 16)) add('fence_wood', x, 2); // straight run on the lattice: posts every 4 ft
+  for (const x of xs(20, 29)) add('fence_wood', x, 2); // L: corner (20,2), ends (29,2) and (20,9)
+  for (const z of xs(3, 9)) add('fence_wood', 20, z);
+  for (const x of xs(2, 14)) add('fence_wood', x, 12); // cross at (8,12)
+  for (const z of xs(6, 18)) if (z !== 12) add('fence_wood', 8, z);
+  for (const x of xs(20, 28)) add('fence_wood', x, 13); // T at (24,13)
+  for (const z of xs(14, 18)) add('fence_wood', 24, z);
+  add('fence_wood', 15, 25); // a lone post
+  for (const x of xs(2, 12)) { add('garden_wall', x, 21); add('garden_wall', x, 29); } // garden wall outline
+  for (const z of xs(22, 28)) { add('garden_wall', 2, z); add('garden_wall', 12, z); }
+  for (const x of xs(18, 29)) add('hedge', x, 29); // hedge L
+  for (const z of xs(22, 28)) add('hedge', 29, z);
+  return L;
+}
+const P = (...pts) => pts.map(([x, z]) => `${x},${z}`).sort();
+const EXPECTED_POSTS = {
+  fence_wood: P(
+    [4, 2], [8, 2], [12, 2], [16, 2], // straight run: every 4 ft, ends on the lattice
+    [20, 2], [24, 2], [29, 2], [20, 4], [20, 9], // L: 28 and (20,8) sit next to an end, so they drop
+    [2, 12], [4, 12], [8, 12], [12, 12], [14, 12], [8, 6], [8, 8], [8, 16], [8, 18], // cross
+    [20, 13], [24, 13], [28, 13], [24, 16], [24, 18], // T
+    [15, 25], // single
+  ),
+  garden_wall: P([2, 21], [12, 21], [2, 29], [12, 29], [4, 21], [8, 21], [4, 29], [8, 29], [2, 24], [12, 24]),
+};
+
+async function runWallStep() {
+  const layout = wallLayout();
+  await ev(`window.__tileLab.warp(16, 18, 0);`);
+  const placed = await ev(`return ${JSON.stringify(layout)}.map(([id, lx, lz]) => window.__tileLab.place(lx, lz, id));`);
+  check('every wall tile placed', placed.every(Boolean), `${placed.filter(Boolean).length}/${placed.length}`);
+  await settle();
+
+  const posts = await ev(`return window.__tileLab.wallPosts();`);
+  for (const id of Object.keys(EXPECTED_POSTS)) {
+    const got = posts[id] ?? [];
+    const want = EXPECTED_POSTS[id];
+    const missing = want.filter((k) => !got.includes(k));
+    const extra = got.filter((k) => !want.includes(k));
+    check(`${id} posts where the rule says`, !missing.length && !extra.length, `${got.length} posts${missing.length ? ' · missing ' + missing.join(' ') : ''}${extra.length ? ' · extra ' + extra.join(' ') : ''}`);
+  }
+  const hedge = (posts.hedge ?? []).join(' ');
+  check('hedge: blocks only at its ends and corner (one smooth hedge)', hedge === P([18, 29], [29, 29], [29, 22]).join(' '), hedge);
+
+  const roles = await ev(`const q = (x, z) => window.__tileLab.wallInfo(x, z);
+    return { end: q(4, 2), straightPost: q(8, 2), rails: q(10, 2), corner: q(20, 2), tee: q(24, 13), cross: q(8, 12), single: q(15, 25) };`);
+  const want = { end: 'end', straightPost: 'straight', rails: 'straight', corner: 'corner', tee: 'tee', cross: 'cross', single: 'single' };
+  for (const [k, role] of Object.entries(want)) check(`role ${k}`, roles[k]?.role === role, `${roles[k]?.label} → ${roles[k]?.role} · post ${roles[k]?.post}`);
+  check('straight off-lattice tile draws rails only', roles.rails?.post === false);
+
+  // Colliders are unchanged by the post rule: walls stay solid on every tile.
+  const solid = await ev(`const lab = ${LAB}; const w = ${T}.getState().world; const t = lab.fromLabTile(10, 2); return w.isSolidTile(t.ix, t.iz);`);
+  check('a rails-only tile is still solid', solid === true);
+
+  // Shots: top-down (overlay off / on), zoom on the cross, iso, and eye level.
+  await ev(`window.__tileLab.setCamera('top'); window.__tileLab.setTopHeight(44);`);
+  await shot('w1-top-down.png');
+  await ev(`window.__tileLab.setWallOverlay(true);`);
+  await shot('w2-top-down-wallmask.png');
+  await ev(`window.__tileLab.setShot([8, 16, 12.01], [8, 0, 12]);`);
+  await shot('w3-cross-wallmask-zoom.png');
+  await ev(`window.__tileLab.setWallOverlay(false);`);
+  await shot('w3b-cross-zoom.png');
+  await ev(`window.__tileLab.setCamera('iso');`);
+  await shot('w4-iso.png');
+  await ev(`window.__tileLab.warp(14, 6, 90);`); // stand beside the straight run for scale, out of the other shots
+  await frames(20);
+  await ev(`window.__tileLab.setShot([10, 4.2, 12.5], [10, 1.5, 2]);`);
+  await shot('w5-eye-straight-run.png');
+  await ev(`window.__tileLab.setShot([27.5, 5, 10.5], [21, 1.3, 3]);`);
+  await shot('w6-eye-corner.png');
+  await ev(`window.__tileLab.setShot([16.5, 5, 20.5], [24, 1.2, 14.5]);`);
+  await shot('w7-eye-tee.png');
+  await ev(`window.__tileLab.setShot([18, 6.5, 16.5], [7, 1, 25]);`);
+  await shot('w8-eye-garden-wall.png');
+  await ev(`window.__tileLab.setShot([21, 5.5, 19.5], [28, 1.4, 28]);`);
+  await shot('w9-eye-hedge.png');
+  await ev(`window.__tileLab.setShot([19.5, 3.4, 6.5], [15.5, 2.2, 2]);`);
+  await shot('w10-eye-end-post.png');
+  return { step: 4, posts, roles };
+}
+
 try {
   await page.goto(`${base}/?tile-lab`);
   await page.waitForFunction(() => typeof window.__tileLab?.place === 'function', null, { timeout: 180000 });
@@ -194,7 +282,7 @@ try {
   await frames(10);
   await ev(`window.__tileLab.setStep(${step});`);
 
-  const readout = step === 2 ? await runPointerStep() : await runGroundStep();
+  const readout = step === 2 ? await runPointerStep() : step === 4 ? await runWallStep() : await runGroundStep();
   fs.writeFileSync(path.join(out, 'readout.json'), JSON.stringify(readout, null, 2));
   const real = errors.filter((e) => !/favicon|DevTools|Download the React/.test(e));
   check('no page errors', real.length === 0, real.slice(0, 3).join(' | '));

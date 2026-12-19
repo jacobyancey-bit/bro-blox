@@ -17,6 +17,9 @@ import { BRUSH_SIZES } from '../../engine/worldTiles/areaTools';
 import { soundSpecOf } from '../../engine/worldTiles/tileSoundSpecs';
 import { playTileSound, tileSfxLog, type TileSfxRecord } from '../../engine/juice/tileSfx';
 import { areaPreview } from '../../store/worldTileAim';
+import { wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { wallRole } from '../../engine/worldTiles/wallPosts';
+import { WALL_ROLE_COLORS } from '../canvas/LabWallOverlay';
 
 interface Readout {
   tile: TileData | null;
@@ -115,6 +118,7 @@ export const TileLabPanel: React.FC = () => {
   }, []);
   const step = useTileLabStore((s) => s.step);
   const showGrid = useTileLabStore((s) => s.showGrid);
+  const wallOverlay = useTileLabStore((s) => s.wallOverlay);
   const camera = useTileLabStore((s) => s.camera);
   const palette = useWorldTileStore((s) => s.palette);
   const assetId = useWorldTileStore((s) => s.assetId);
@@ -210,6 +214,11 @@ export const TileLabPanel: React.FC = () => {
             <Row k="groundId">{name(t.groundId)}</Row>
             <Row k="wallId">{name(t.wallId)}</Row>
             <Row k="wallMask">{maskText(t.wallMask)}</Row>
+            {t.wallId > 0 && (
+              <Row k="wall role">
+                {`${wallRole(t.wallMask)} · ${wallTileHasPost(useWorldTileStore.getState().world, t.ix, t.iz) ? 'post' : 'rails only'}`}
+              </Row>
+            )}
             <Row k="objectId">{name(t.objectId)}</Row>
             <Row k="rotation">{t.objectId ? `${t.rotation} (${t.rotation * 90}°)` : '—'}</Row>
             <Row k="occupiedBy">
@@ -353,12 +362,39 @@ export const TileLabPanel: React.FC = () => {
             Grid: {showGrid ? 'on' : 'off'}
           </button>
           <button
+            onClick={() => useTileLabStore.getState().setWallOverlay(!wallOverlay)}
+            className={`flex-1 rounded-md px-2 py-1 text-[11px] ${wallOverlay ? 'bg-sky-400 font-bold text-slate-900' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+          >
+            Wall mask: {wallOverlay ? 'on' : 'off'}
+          </button>
+          <button
             onClick={() => useTileLabStore.getState().reset()}
             className="flex-1 rounded-md bg-rose-500/90 px-2 py-1 text-[11px] font-bold text-white hover:bg-rose-500"
           >
             Reset lab
           </button>
         </div>
+        {wallOverlay && (
+          <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 font-sans text-[10px] text-slate-300">
+            {(
+              [
+                ['end', 'end'],
+                ['corner', 'corner'],
+                ['tee', 'T'],
+                ['cross', 'cross'],
+                ['single', 'single'],
+                ['straight_post', 'straight · post'],
+                ['straight', 'straight · rails'],
+              ] as const
+            ).map(([k, label]) => (
+              <span key={k} className="flex items-center gap-1">
+                <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: WALL_ROLE_COLORS[k] }} />
+                {label}
+              </span>
+            ))}
+            <span className="text-slate-400">· dark bars = mask (neighbours)</span>
+          </div>
+        )}
         <div className="mt-2 font-sans text-[10px] text-slate-400">
           Rotation {rotation * 90}° · Click place · drag fill · Shift+click line · X remove · R rotate · [ ] switch · − = brush · F tool · ⌫ demolish · Ctrl+Z undo
         </div>

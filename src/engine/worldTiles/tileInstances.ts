@@ -7,6 +7,7 @@
  */
 import { WALL_E, WALL_N, WALL_S, WALL_W, type Rotation, type TileCoord, type WallMask } from '../../types/worldTiles';
 import { visualSpecOf } from './tileVisualSpecs';
+import { wallHasPost, wallRole, type WallMaskAt } from './wallPosts';
 import { TILE_SIZE_FT, type WorldTiles } from './worldTiles';
 
 export type HeightAt = (x: number, z: number) => number;
@@ -63,7 +64,49 @@ export function predictedWallMask(world: WorldTiles, id: string, tile: TileCoord
   return mask;
 }
 
-/** Instances grouped by batch key: `<groundId>`, `<wallId>#post`, `<wallId>#arm`, `<objectId>`. */
+/** Reads the mask of wall `num` around the world (-1 where another wall or none stands). */
+export function wallMaskReader(world: WorldTiles, num: number): WallMaskAt {
+  return (ix, iz) => {
+    const t = world.getTile(ix, iz);
+    return t && t.wallId === num ? t.wallMask : -1;
+  };
+}
+
+/** Whether the placed wall tile at (ix, iz) draws a post (see wallPosts.ts). */
+export function wallTileHasPost(world: WorldTiles, ix: number, iz: number): boolean {
+  const t = world.getTile(ix, iz);
+  if (!t?.wallId) return false;
+  const id = world.registry.byNumber(t.wallId)?.id;
+  return wallHasPost(ix, iz, wallMaskReader(world, t.wallId), visualSpecOf(id).postEvery ?? 1);
+}
+
+/**
+ * Whether a ghost of wall `id` at `tile` would show a post: the world as it would be after placing it
+ * (the tile gets the predicted mask and each neighbour gains the arm back toward it).
+ */
+export function predictedWallPost(world: WorldTiles, id: string, tile: TileCoord): boolean {
+  const num = world.registry.numOf(id);
+  if (!num) return true;
+  const base = wallMaskReader(world, num);
+  const mask = predictedWallMask(world, id, tile);
+  const at: WallMaskAt = (ix, iz) => {
+    if (ix === tile.ix && iz === tile.iz) return mask;
+    const m = base(ix, iz);
+    if (m < 0) return m;
+    if (ix === tile.ix && iz === tile.iz - 1) return m | WALL_S;
+    if (ix === tile.ix && iz === tile.iz + 1) return m | WALL_N;
+    if (iz === tile.iz && ix === tile.ix - 1) return m | WALL_E;
+    if (iz === tile.iz && ix === tile.ix + 1) return m | WALL_W;
+    return m;
+  };
+  return wallHasPost(tile.ix, tile.iz, at, visualSpecOf(id).postEvery ?? 1);
+}
+
+/**
+ * Instances grouped by batch key: `<groundId>`, `<wallId>#post`, `<wallId>#end`, `<wallId>#arm`, `<objectId>`.
+ * Wall arms go toward every same-wall neighbour; posts follow the post rule (wallPosts.ts). Ends and lone
+ * posts of walls with endCap draw the taller `#end` post instead.
+ */
 export function buildTileInstances(world: WorldTiles, heightAt: HeightAt): Map<string, TileInstance[]> {
   const out = new Map<string, TileInstance[]>();
   const push = (key: string, inst: TileInstance) => {
@@ -72,6 +115,7 @@ export function buildTileInstances(world: WorldTiles, heightAt: HeightAt): Map<s
     else out.set(key, [inst]);
   };
   const reg = world.registry;
+  const readers = new Map<number, WallMaskAt>();
   world.forEachFilledTile((t) => {
     const [cx, cz] = world.tileCenter(t.ix, t.iz);
     const base = heightAt(cx, cz);
@@ -82,7 +126,14 @@ export function buildTileInstances(world: WorldTiles, heightAt: HeightAt): Map<s
     if (t.wallId) {
       const id = reg.byNumber(t.wallId)?.id;
       if (id) {
-        push(`${id}#post`, { x: cx, y: base, z: cz, rotY: 0, ix: t.ix, iz: t.iz });
+        let read = readers.get(t.wallId);
+        if (!read) readers.set(t.wallId, (read = wallMaskReader(world, t.wallId)));
+        const spec = visualSpecOf(id);
+        if (wallHasPost(t.ix, t.iz, read, spec.postEvery ?? 1)) {
+          const role = wallRole(t.wallMask);
+          const piece = spec.endCap && (role === 'end' || role === 'single') ? 'end' : 'post';
+          push(`${id}#${piece}`, { x: cx, y: base, z: cz, rotY: 0, ix: t.ix, iz: t.iz });
+        }
         for (const [bit, rotY] of WALL_ARM_ROT_Y) {
           if (t.wallMask & bit) push(`${id}#arm`, { x: cx, y: base, z: cz, rotY, ix: t.ix, iz: t.iz });
         }

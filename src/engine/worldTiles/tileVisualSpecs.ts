@@ -13,6 +13,10 @@ export interface TileVisualSpec {
   juice: SpringPreset;
   /** Idle sway for soft props: tilt (radians), breath (fraction of height), speed (rad/s). */
   sway?: { tilt: number; breath: number; speed: number };
+  /** Walls: posts on a world-aligned lattice this many feet apart, plus at ends / corners (wallPosts.ts). */
+  postEvery?: number;
+  /** Walls: ends and lone posts use the taller `<id>#end` post so openings read at eye level. */
+  endCap?: boolean;
 }
 
 export const TILE_VISUAL_SPECS: Readonly<Record<string, TileVisualSpec>> = {
@@ -20,9 +24,9 @@ export const TILE_VISUAL_SPECS: Readonly<Record<string, TileVisualSpec>> = {
   concrete: { swatch: '#cfc9bf', heightFt: 0.065, juice: 'heavy' },
   paving: { swatch: '#b98a6a', heightFt: 0.065, juice: 'heavy' },
   dirt_path: { swatch: '#a47b55', heightFt: 0.065, juice: 'crisp' },
-  fence_wood: { swatch: '#b07a4a', heightFt: 3.1, juice: 'heavy' },
-  garden_wall: { swatch: '#a39b8e', heightFt: 3.2, juice: 'heavy' },
-  hedge: { swatch: '#3f7a3a', heightFt: 3.5, juice: 'bouncy', sway: { tilt: 0, breath: 0.012, speed: 1.1 } },
+  fence_wood: { swatch: '#b07a4a', heightFt: 3.45, juice: 'heavy', postEvery: 4, endCap: true },
+  garden_wall: { swatch: '#a39b8e', heightFt: 3.55, juice: 'heavy', postEvery: 4, endCap: true },
+  hedge: { swatch: '#3f7a3a', heightFt: 3.5, juice: 'bouncy', postEvery: 0, sway: { tilt: 0, breath: 0.012, speed: 1.1 } },
   lantern: { swatch: '#f2c14e', heightFt: 3.35, juice: 'bouncy' },
   planter: { swatch: '#b5653a', heightFt: 2.1, juice: 'crisp' },
   flower_patch: { swatch: '#e27396', heightFt: 0.9, juice: 'bouncy', sway: { tilt: 0.06, breath: 0.03, speed: 1.7 } },

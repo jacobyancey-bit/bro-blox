@@ -6,19 +6,29 @@ import { create } from 'zustand';
 import type { LabStep } from '../engine/tileLab';
 import { hmrSingleton } from '../utils/hmrSingleton';
 
-/** follow = the normal third-person camera; the others are fixed review shots. */
-export type LabCameraMode = 'follow' | 'top' | 'iso' | 'close';
+/** follow = the normal third-person camera; the others are fixed review shots (shot = shotPose). */
+export type LabCameraMode = 'follow' | 'top' | 'iso' | 'close' | 'shot';
+
+/** A review camera in lab-local feet (0…32 across the chunk; y above the floor). */
+export interface LabShotPose {
+  pos: [number, number, number];
+  look: [number, number, number];
+}
 
 interface TileLabState {
   step: LabStep;
   showGrid: boolean;
+  /** Floor overlay under every wall tile: colour = auto-tile role (and post / no post), bars = its mask. */
+  wallOverlay: boolean;
   camera: LabCameraMode;
   /** Top-down camera height in feet: 44 frames the whole chunk; lower zooms in on the centre. */
   topHeightFt: number;
+  shotPose: LabShotPose;
   /** Bumped by Reset lab; the scene rebuilds the world and re-spawns the avatar. */
   resetSeq: number;
   setStep: (step: LabStep) => void;
   setShowGrid: (on: boolean) => void;
+  setWallOverlay: (on: boolean) => void;
   setCamera: (mode: LabCameraMode) => void;
   reset: () => void;
 }
@@ -27,11 +37,14 @@ export const useTileLabStore = hmrSingleton('useTileLabStore', () =>
   create<TileLabState>((set) => ({
     step: 1,
     showGrid: true,
+    wallOverlay: false,
     camera: 'follow',
     topHeightFt: 44,
+    shotPose: { pos: [16, 5, 30], look: [16, 1, 16] },
     resetSeq: 0,
     setStep: (step) => set({ step }),
     setShowGrid: (showGrid) => set({ showGrid }),
+    setWallOverlay: (wallOverlay) => set({ wallOverlay }),
     setCamera: (camera) => set({ camera }),
     reset: () => set((s) => ({ resetSeq: s.resetSeq + 1 })),
   }))

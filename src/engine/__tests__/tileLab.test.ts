@@ -42,7 +42,8 @@ describe('Tile Lab layout', () => {
     expect(LAB_STEPS[1].layers).toEqual(['ground']);
     expect(LAB_STEPS[2].title).toMatch(/pointer/i);
     expect(LAB_STEPS[3].title).toMatch(/placement/i);
-    expect(LAB_STEPS[5].layers).toContain('wall');
+    expect(LAB_STEPS[4].title).toMatch(/walls/i);
+    expect(LAB_STEPS[4].layers).toContain('wall');
     expect(LAB_STEPS[6].layers).toContain('object');
   });
 });

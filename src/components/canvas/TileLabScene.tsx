@@ -10,6 +10,9 @@ import { Physics } from '@react-three/rapier';
 import { OrbitControls } from '@react-three/drei';
 import { BuilderController } from './BuilderController';
 import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
+import { LabWallOverlay } from './LabWallOverlay';
+import { wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
 import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore';
@@ -191,6 +194,14 @@ const LabCameraRig: React.FC = () => {
   useFrame(({ camera }) => {
     if (mode === 'follow') return;
     const p = cameraHandoff.playerPos;
+    if (mode === 'shot') {
+      const { pos, look: at } = useTileLabStore.getState().shotPose;
+      camera.position.set(LAB_MIN_FT.x + pos[0], LAB_GROUND_Y + pos[1], LAB_MIN_FT.z + pos[2]);
+      camera.up.set(0, 1, 0);
+      camera.lookAt(LAB_MIN_FT.x + at[0], LAB_GROUND_Y + at[1], LAB_MIN_FT.z + at[2]);
+      camera.updateMatrixWorld();
+      return;
+    }
     const c = { x: LAB_CENTER_FT.x, z: LAB_CENTER_FT.z };
     applyLabCamera(camera, mode, c, p, look, topHeight);
   });
@@ -199,7 +210,7 @@ const LabCameraRig: React.FC = () => {
 
 function applyLabCamera(
   camera: THREE.Camera,
-  mode: Exclude<LabCameraMode, 'follow'>,
+  mode: Exclude<LabCameraMode, 'follow' | 'shot'>,
   c: { x: number; z: number },
   p: { x: number; y: number; z: number },
   look: THREE.Vector3,
@@ -292,6 +303,8 @@ declare global {
       setCamera: (mode: LabCameraMode) => void;
       /** Height of the top-down camera in feet (44 shows the whole chunk). */
       setTopHeight: (ft: number) => void;
+      /** Camera 'shot' at an explicit pose, lab-local feet: pos and look as [x, y, z]. */
+      setShot: (pos: [number, number, number], look: [number, number, number]) => void;
       playerTile: () => { lx: number; lz: number; x: number; y: number; z: number };
       setView: (view: 'avatar' | 'architect') => void;
       setAim: (src: AimSource) => void;
@@ -307,6 +320,11 @@ declare global {
       setDemolish: (on: boolean) => void;
       /** Counts of everything in the lab: ground tiles per id, wall tiles per id, objects per id. */
       census: () => { ground: Record<string, number>; walls: Record<string, number>; objects: Record<string, number>; undoSteps: number };
+      setWallOverlay: (on: boolean) => void;
+      /** Wall auto-tiling at a lab tile: mask, role and whether the post rule gives it a post. */
+      wallInfo: (lx: number, lz: number) => { wall: string; mask: number; label: string; role: string; post: boolean } | null;
+      /** Lab tiles of every wall post, per wall id: "lx,lz" sorted. */
+      wallPosts: () => Record<string, string[]>;
       /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */
       sfx: (from?: number) => { from: number; next: number; records: unknown[] };
     };
@@ -355,6 +373,7 @@ const LabBoot: React.FC = () => {
       setGrid: (on) => useTileLabStore.getState().setShowGrid(on),
       setCamera: (m) => useTileLabStore.getState().setCamera(m),
       setTopHeight: (ft) => useTileLabStore.setState({ topHeightFt: ft }),
+      setShot: (pos, look) => useTileLabStore.setState({ shotPose: { pos, look }, camera: 'shot' }),
       playerTile: () => {
         const p = cameraHandoff.playerPos;
         const t = useWorldTileStore.getState().world.worldToTile(p.x, p.z);
@@ -399,6 +418,32 @@ const LabBoot: React.FC = () => {
         return out;
       },
       sfx: (from = 0) => ({ from, next: tileSfxLog.length, records: tileSfxLog.slice(from) }),
+      setWallOverlay: (on) => useTileLabStore.getState().setWallOverlay(on),
+      wallInfo: (lx, lz) => {
+        const w = useWorldTileStore.getState().world;
+        const t = fromLabTile(lx, lz);
+        const d = w.getTile(t.ix, t.iz);
+        if (!d?.wallId) return null;
+        return {
+          wall: w.registry.byNumber(d.wallId)?.id ?? '?',
+          mask: d.wallMask,
+          label: wallMaskLabel(d.wallMask),
+          role: wallRole(d.wallMask),
+          post: wallTileHasPost(w, t.ix, t.iz),
+        };
+      },
+      wallPosts: () => {
+        const w = useWorldTileStore.getState().world;
+        const out: Record<string, string[]> = {};
+        w.forEachFilledTile((t) => {
+          if (!t.wallId || !wallTileHasPost(w, t.ix, t.iz)) return;
+          const id = w.registry.byNumber(t.wallId)?.id ?? '?';
+          const l = toLabTile(t.ix, t.iz);
+          (out[id] ??= []).push(`${l.lx},${l.lz}`);
+        });
+        for (const k in out) out[k].sort();
+        return out;
+      },
       tileAt: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
         const t = fromLabTile(lx, lz);
@@ -434,6 +479,7 @@ export const TileLabScene: React.FC = () => (
         <TileColliders />
       </Physics>
       <WorldTilesLayer />
+      <LabWallOverlay />
     </Canvas>
   </div>
 );

@@ -15,7 +15,10 @@ import {
 
 const flat = () => 0;
 const newWorld = () => new WorldTiles(createDefaultTileRegistry());
-const batchKeysFor = (id: string, layer: string) => (layer === 'wall' ? [wallPieceKey(id, 'post'), wallPieceKey(id, 'arm')] : [id]);
+const batchKeysFor = (id: string, layer: string) =>
+  layer === 'wall'
+    ? [wallPieceKey(id, 'post'), wallPieceKey(id, 'arm'), ...(TILE_VISUAL_SPECS[id]?.endCap ? [wallPieceKey(id, 'end')] : [])]
+    : [id];
 
 describe('tile mesh cache (flyweight)', () => {
   it('has a hand-built mesh and a visual spec for every starter asset', () => {
@@ -84,13 +87,14 @@ describe('buildTileInstances', () => {
     expect(g.y).toBeCloseTo(cx * 0.1 + cz * 0.01 + GROUND_LIFT_FT);
   });
 
-  it('gives each wall a post plus one arm per connected neighbour, turned to face it', () => {
+  it('gives each wall a post (end posts at its ends) plus one arm per connected neighbour, turned to face it', () => {
     const w = newWorld();
     w.setWall('fence_wood', { ix: 0, iz: 0 });
     w.setWall('fence_wood', { ix: 1, iz: 0 });
     w.setWall('fence_wood', { ix: 0, iz: 1 });
     const inst = buildTileInstances(w, flat);
-    expect(byKey(inst, 'fence_wood#post')).toHaveLength(3);
+    expect(byKey(inst, 'fence_wood#post')).toHaveLength(1); // the corner
+    expect(byKey(inst, 'fence_wood#end')).toHaveLength(2); // the two ends
     const arms = byKey(inst, 'fence_wood#arm');
     expect(arms).toHaveLength(4); // (0,0)→E,S ; (1,0)→W ; (0,1)→N
     const armsAt = (ix: number, iz: number) => arms.filter((a) => a.ix === ix && a.iz === iz).map((a) => a.rotY).sort();

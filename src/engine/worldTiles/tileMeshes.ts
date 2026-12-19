@@ -20,7 +20,7 @@ export interface TileVisualPart {
   material: THREE.Material;
 }
 
-export type WallPiece = 'post' | 'arm';
+export type WallPiece = 'post' | 'end' | 'arm';
 
 export const wallPieceKey = (assetId: string, piece: WallPiece) => `${assetId}#${piece}`;
 
@@ -62,6 +62,28 @@ function slab(w: number, h: number, d: number, x: number, base: number, z: numbe
   return box(w, h, d, x, base + h / 2, z, color, mat);
 }
 
+/**
+ * Wall-arm slab with no ±Z end faces. An arm's ends are always buried (in the post, or against the next
+ * arm), and those buried faces z-fight with the run's surface into hairline seams every half foot.
+ */
+function armSlab(w: number, h: number, d: number, x: number, base: number, z: number, color: string, mat: MaterialKind = 'solid'): Piece {
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const index = geo.getIndex()!;
+  // BoxGeometry face order: +x, −x, +y, −y, +z, −z (6 indices each): keep the first four.
+  geo.setIndex(Array.from(index.array).slice(0, 24));
+  geo.clearGroups();
+  geo.translate(x, base + h / 2, z);
+  return { geo: paint(geo, color), mat };
+}
+
+/** Four-sided pyramid with a square base of half-width r, resting on y = base. */
+function pyramid(r: number, h: number, x: number, base: number, z: number, color: string, mat: MaterialKind = 'solid'): Piece {
+  const geo = new THREE.ConeGeometry(r * Math.SQRT2, h, 4, 1);
+  geo.rotateY(Math.PI / 4); // flat sides face the axes, like the post below
+  geo.translate(x, base + h / 2, z);
+  return { geo: paint(geo, color), mat };
+}
+
 function cyl(rTop: number, rBottom: number, h: number, x: number, base: number, z: number, color: string, segments = 8, mat: MaterialKind = 'solid'): Piece {
   const geo = new THREE.CylinderGeometry(rTop, rBottom, h, segments);
   geo.translate(x, base + h / 2, z);
@@ -89,6 +111,9 @@ function assemble(pieces: Piece[]): TileVisualPart[] {
 }
 
 // ── Builders ────────────────────────────────────────────────────────────────
+// Wall arms: centre to the +Z tile edge (open-ended, see armSlab).
+const ARM_LEN = 0.5;
+const ARM_Z = 0.25;
 const groundPlate = (color: string, edge: string) => () =>
   assemble([slab(1, 0.05, 1, 0, 0, 0, color, 'ground'), slab(0.93, 0.012, 0.93, 0, 0.05, 0, edge, 'ground')]);
 
@@ -98,24 +123,39 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
   paving: groundPlate('#a97a5c', '#bf8e6d'),
   dirt_path: groundPlate('#9c7350', '#a87e5a'),
 
-  // Provisional 1 ft pieces (post spacing and end caps are decided in Tile Lab Step 3).
+  // Walls: arms toward every same-wall neighbour; posts only where wallPosts.ts says (every 4 ft on the
+  // world lattice plus ends / corners / T / cross; hedges every tile).
   // Wood fence: square post with a cap; arm = two rails toward +Z.
   'fence_wood#post': () =>
     assemble([slab(0.3, 2.95, 0.3, 0, 0, 0, '#a8723f'), slab(0.4, 0.15, 0.4, 0, 2.95, 0, '#c08850')]),
+  // End / lone post: a little taller, with a chamfered (pyramid) cap, so openings read at eye level.
+  'fence_wood#end': () =>
+    assemble([
+      slab(0.32, 3.1, 0.32, 0, 0, 0, '#a8723f'),
+      slab(0.44, 0.13, 0.44, 0, 3.1, 0, '#c08850'),
+      pyramid(0.2, 0.22, 0, 3.23, 0, '#d09a5e'),
+    ]),
   'fence_wood#arm': () =>
-    assemble([slab(0.12, 0.24, 0.5, 0, 0.85, 0.25, '#b47c47'), slab(0.12, 0.24, 0.5, 0, 2.15, 0.25, '#b47c47')]),
+    assemble([armSlab(0.12, 0.24, ARM_LEN, 0, 0.85, ARM_Z, '#b47c47'), armSlab(0.12, 0.24, ARM_LEN, 0, 2.15, ARM_Z, '#b47c47')]),
 
   // Garden wall: stone pier with a lighter cap; arm = wall section with cap.
   'garden_wall#post': () =>
     assemble([slab(0.8, 2.95, 0.8, 0, 0, 0, '#9d9589'), slab(0.92, 0.25, 0.92, 0, 2.95, 0, '#c4bcae')]),
+  // End pier: taller, with a stepped cap.
+  'garden_wall#end': () =>
+    assemble([
+      slab(0.84, 3.1, 0.84, 0, 0, 0, '#9d9589'),
+      slab(0.96, 0.22, 0.96, 0, 3.1, 0, '#c4bcae'),
+      slab(0.62, 0.23, 0.62, 0, 3.32, 0, '#d2cabd'),
+    ]),
   'garden_wall#arm': () =>
-    assemble([slab(0.7, 2.8, 0.5, 0, 0, 0.25, '#a39b8e'), slab(0.82, 0.2, 0.5, 0, 2.8, 0.25, '#c4bcae')]),
+    assemble([armSlab(0.7, 2.8, ARM_LEN, 0, 0, ARM_Z, '#a39b8e'), armSlab(0.82, 0.2, ARM_LEN, 0, 2.8, ARM_Z, '#c4bcae')]),
 
   // Hedge: soft green block; arms fill toward neighbours so a run reads as one hedge.
   'hedge#post': () =>
     assemble([slab(0.95, 3.1, 0.95, 0, 0, 0, '#3d7a39', 'foliage'), slab(0.82, 0.4, 0.82, 0, 3.1, 0, '#4b8c45', 'foliage')]),
   'hedge#arm': () =>
-    assemble([slab(0.9, 3.0, 0.5, 0, 0, 0.25, '#3f7d3b', 'foliage'), slab(0.76, 0.35, 0.5, 0, 3.0, 0.25, '#4b8c45', 'foliage')]),
+    assemble([armSlab(0.9, 3.0, ARM_LEN, 0, 0, ARM_Z, '#3f7d3b', 'foliage'), armSlab(0.76, 0.35, ARM_LEN, 0, 3.0, ARM_Z, '#4b8c45', 'foliage')]),
 
   // Lantern (1 × 1 ft)
   lantern: () =>

@@ -47,6 +47,7 @@ import {
   buildTileInstances,
   objectFootprint,
   predictedWallMask,
+  predictedWallPost,
   type TileInstance,
 } from '../../engine/worldTiles/tileInstances';
 
@@ -384,6 +385,7 @@ const GhostPreview: React.FC = () => {
   const group = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const arms = useRef<(THREE.Group | null)[]>([]);
+  const post = useRef<THREE.Group>(null);
   const plate = useRef<THREE.Mesh>(null);
 
   const bodyMat = useMemo(
@@ -490,6 +492,8 @@ const GhostPreview: React.FC = () => {
       b.rotation.set(0, 0, 0);
     }
     const mask = asset?.layer === 'wall' ? predictedWallMask(w, st.assetId, target) : 0;
+    // Walls preview the post rule too: a straight tile between lattice posts shows rails only.
+    if (post.current) post.current.visible = asset?.layer !== 'wall' || predictedWallPost(w, st.assetId, target);
     WALL_ARM_ROT_Y.forEach(([bit], i) => {
       const a = arms.current[i];
       if (a) a.visible = !!(mask & bit);
@@ -500,9 +504,11 @@ const GhostPreview: React.FC = () => {
     <group ref={group} visible={false} name="world-tiles-ghost">
       <mesh ref={plate} geometry={PLATE} material={plateMat} renderOrder={10} />
       <group ref={body}>
-        {bodyParts.map((part, i) => (
-          <mesh key={`b${i}`} geometry={part.geometry} material={bodyMat} renderOrder={11} />
-        ))}
+        <group ref={post}>
+          {bodyParts.map((part, i) => (
+            <mesh key={`b${i}`} geometry={part.geometry} material={bodyMat} renderOrder={11} />
+          ))}
+        </group>
         {WALL_ARM_ROT_Y.map(([, rotY], i) => (
           <group key={`a${i}`} ref={(a) => (arms.current[i] = a)} rotation={[0, rotY, 0]} visible={false}>
             {armParts.map((part, j) => (
