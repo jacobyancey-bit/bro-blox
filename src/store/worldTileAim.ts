@@ -4,10 +4,11 @@
  */
 import type { PlaceBlockReason, TileCoord } from '../types/worldTiles';
 import { cameraHandoff } from '../engine/cameraHandoff';
-import { soundFX } from '../engine/soundEffects';
+import { gameEvents } from '../engine/gameEvents';
+import { PlacementStreak } from '../engine/juice/placementStreak';
 import { PLAYER_RADIUS_FT } from '../engine/worldTiles/worldTiles';
 import { targetTileAhead } from '../engine/worldTiles/placement';
-import { useWorldTileStore } from './useWorldTileStore';
+import { useWorldTileStore, type TilePlaceResult } from './useWorldTileStore';
 import { useGameStore } from './useGameStore';
 
 export const tileAim: { tile: TileCoord | null } = { tile: null };
@@ -32,18 +33,38 @@ export function currentPlayerCircle() {
   return { x: p.x, z: p.z, radius: PLAYER_RADIUS_FT };
 }
 
-export function placeAtAim(): boolean {
-  const res = useWorldTileStore.getState().place(currentAimTile(), currentPlayerCircle());
-  if (res.check.ok) {
-    if (res.tiles.length) soundFX.playPop();
-    return true;
+/** Consecutive placements within 1.5 s extend the streak (pitch-escalating SFX listen for it). */
+export const placementStreak = new PlacementStreak();
+
+function afterPlace(res: TilePlaceResult): boolean {
+  if (!res.check.ok) {
+    useGameStore.getState().showToast(BLOCK_REASON_TEXT[res.check.reason], 1600);
+    return false;
   }
-  useGameStore.getState().showToast(BLOCK_REASON_TEXT[res.check.reason], 1600);
-  return false;
+  if (!res.tiles.length) return true; // same thing was already there
+  const st = useWorldTileStore.getState();
+  const layer = st.world.registry.get(st.assetId)?.layer ?? 'object';
+  const streak = placementStreak.register(performance.now());
+  const [x, z] = st.world.tileCenter(res.tiles[0].ix, res.tiles[0].iz);
+  gameEvents.emit('tilePlaced', { assetId: st.assetId, layer, tiles: res.tiles.length, streak, x, z });
+  return true;
+}
+
+export function placeAtAim(): boolean {
+  return afterPlace(useWorldTileStore.getState().place(currentAimTile(), currentPlayerCircle()));
+}
+
+/** Shift+click: fill a straight line from the last placement to the aimed tile. */
+export function placeLineAtAim(): boolean {
+  return afterPlace(useWorldTileStore.getState().placeLine(currentAimTile(), currentPlayerCircle()));
 }
 
 export function removeAtAim(): boolean {
-  const removed = useWorldTileStore.getState().remove(currentAimTile());
-  if (removed) soundFX.playPop();
+  const tile = currentAimTile();
+  const removed = useWorldTileStore.getState().remove(tile);
+  if (removed) {
+    const [x, z] = useWorldTileStore.getState().world.tileCenter(tile.ix, tile.iz);
+    gameEvents.emit('tileRemoved', { assetId: removed, x, z });
+  }
   return !!removed;
 }

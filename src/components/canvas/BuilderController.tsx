@@ -11,7 +11,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
 import { resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
-import { placeAtAim } from '../../store/worldTileAim';
+import { placeAtAim, placeLineAtAim } from '../../store/worldTileAim';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
@@ -653,7 +653,8 @@ export const BuilderController: React.FC = () => {
         const locked = document.pointerLockElement === dom;
         // Tile Build (T): left click places on the tile in front of the avatar instead of using the tool.
         if (useWorldTileStore.getState().active && !useGameStore.getState().drivingVehicleId) {
-          placeAtAim();
+          if (e.shiftKey) placeLineAtAim(); // Shift+click: straight line from the last placement
+          else placeAtAim();
           if (!locked && dom.isConnected && typeof dom.requestPointerLock === 'function') {
             try {
               Promise.resolve(dom.requestPointerLock()).catch(() => {});

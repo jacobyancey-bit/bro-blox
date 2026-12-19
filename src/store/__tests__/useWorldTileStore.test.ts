@@ -78,4 +78,45 @@ describe('useWorldTileStore', () => {
     s().rotate(-1);
     expect(s().rotation).toBe(3);
   });
+
+  it('Shift+click line: fills a straight fence from the last placement as one undo step', () => {
+    s().place({ ix: 0, iz: 0 }); // fence at (0,0) becomes lastPlaced
+    const res = s().placeLine({ ix: 5, iz: 1 }); // longer along X → row iz 0
+    expect(res.check.ok).toBe(true);
+    expect(res.tiles.map((t) => t.ix)).toEqual([1, 2, 3, 4, 5]);
+    for (let ix = 0; ix <= 5; ix++) expect(s().world.getTile(ix, 0)!.wallId).toBeGreaterThan(0);
+    expect(s().world.getTile(5, 1)!.wallId).toBe(0);
+    expect(s().world.getTile(3, 0)!.wallMask).toBe(2 | 8); // E | W
+    expect(s().lastPlaced).toEqual({ ix: 5, iz: 0 });
+    expect(s().history).toHaveLength(2);
+    s().undo(); // the whole line goes at once
+    for (let ix = 1; ix <= 5; ix++) expect(s().world.getTile(ix, 0)!.wallId).toBe(0);
+    expect(s().world.getTile(0, 0)!.wallId).toBeGreaterThan(0);
+  });
+
+  it('lines skip blocked tiles, run along Z too, and cap their length', () => {
+    s().selectAsset('lantern');
+    s().place({ ix: 0, iz: 3 });
+    s().selectAsset('paving');
+    s().place({ ix: 0, iz: 0 });
+    const res = s().placeLine({ ix: 0, iz: 6 });
+    expect(res.tiles).toHaveLength(6); // paving goes under the lantern too (ground layer)
+    s().selectAsset('hedge');
+    s().place({ ix: 2, iz: 0 });
+    s().selectAsset('lantern');
+    s().place({ ix: 2, iz: 2 });
+    s().selectAsset('hedge');
+    useWorldTileStore.setState({ lastPlaced: { ix: 2, iz: 0 } });
+    const hedges = s().placeLine({ ix: 2, iz: 4 });
+    expect(hedges.tiles.map((t) => t.iz)).toEqual([1, 3, 4]); // (2,2) holds a lantern
+    useWorldTileStore.setState({ lastPlaced: { ix: 10, iz: 10 } });
+    expect(s().placeLine({ ix: 200, iz: 10 }).tiles).toHaveLength(40);
+  });
+
+  it('objects and a missing start fall back to a single placement', () => {
+    s().selectAsset('bench');
+    expect(s().placeLine({ ix: 3, iz: 3 }).tiles).toHaveLength(2);
+    expect(s().placeLine({ ix: 9, iz: 3 }).tiles).toHaveLength(2); // still one bench, not a row
+  });
 });
+

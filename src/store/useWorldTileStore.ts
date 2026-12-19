@@ -17,7 +17,12 @@ export const TILE_PALETTE: readonly string[] = DEFAULT_TILE_ASSETS.map((a) => a.
 export type TileUndoEntry =
   | { kind: 'ground'; ix: number; iz: number; prev: string | null; next: string | null }
   | { kind: 'wall'; ix: number; iz: number; prev: string | null; next: string | null }
-  | { kind: 'object'; op: 'place' | 'remove'; id: string; anchor: TileCoord; rotation: Rotation };
+  | { kind: 'object'; op: 'place' | 'remove'; id: string; anchor: TileCoord; rotation: Rotation }
+  /** Several edits undone together (a Shift+click line). */
+  | { kind: 'batch'; entries: TileUndoEntry[] };
+
+/** Longest Shift+click line, in tiles. */
+export const MAX_LINE_TILES = 40;
 
 export interface TilePlaceResult {
   check: PlaceCheck;
@@ -34,6 +39,8 @@ interface WorldTileState {
   assetId: string;
   rotation: Rotation;
   history: TileUndoEntry[];
+  /** Anchor of the last successful placement (start of the next Shift+click line). */
+  lastPlaced: TileCoord | null;
 
   setActive: (on: boolean) => void;
   toggleActive: () => void;
@@ -42,6 +49,11 @@ interface WorldTileState {
   rotate: (dir?: 1 | -1) => void;
   canPlace: (tile: TileCoord, player?: PlayerCircle) => PlaceCheck;
   place: (tile: TileCoord, player?: PlayerCircle) => TilePlaceResult;
+  /**
+   * Ground and walls: fills a straight line (along the longer axis) from lastPlaced to `tile`, skipping
+   * blocked tiles, as ONE undo step. Objects (or no lastPlaced) fall back to a single place().
+   */
+  placeLine: (tile: TileCoord, player?: PlayerCircle) => TilePlaceResult;
   /** Removes the object, else the wall, else the ground on a tile. Returns the removed asset id. */
   remove: (tile: TileCoord) => string | null;
   undo: () => boolean;
@@ -91,6 +103,52 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       scheduleSave(world);
     };
 
+    /** Applies one placement to the world; returns what changed and its undo entry (not yet committed). */
+    const placeOne = (tile: TileCoord, player?: PlayerCircle): TilePlaceResult & { entry: TileUndoEntry | null } => {
+      const { world, assetId, rotation } = get();
+      const asset = world.registry.get(assetId);
+      if (!asset) return { check: { ok: false, reason: 'unknown_asset' }, tiles: [], entry: null };
+      const before = world.getTile(tile.ix, tile.iz);
+      if (asset.layer === 'ground') {
+        const prev = before ? idOf(world, before.groundId) : null;
+        const check = world.setGround(tile.ix, tile.iz, assetId);
+        if (!check.ok || prev === assetId) return { check, tiles: [], entry: null };
+        return { check, tiles: [tile], entry: { kind: 'ground', ix: tile.ix, iz: tile.iz, prev, next: assetId } };
+      }
+      if (asset.layer === 'wall') {
+        const prev = before ? idOf(world, before.wallId) : null;
+        const check = world.setWall(assetId, tile, { player });
+        if (!check.ok || prev === assetId) return { check, tiles: [], entry: null };
+        return { check, tiles: [tile], entry: { kind: 'wall', ix: tile.ix, iz: tile.iz, prev, next: assetId } };
+      }
+      const check = world.placeObject(assetId, tile, rotation, { player });
+      if (!check.ok) return { check, tiles: [], entry: null };
+      return {
+        check,
+        tiles: world.footprintTiles(assetId, tile, rotation),
+        entry: { kind: 'object', op: 'place', id: assetId, anchor: tile, rotation },
+      };
+    };
+
+    const applyInverse = (world: WorldTiles, entry: TileUndoEntry): void => {
+      switch (entry.kind) {
+        case 'ground':
+          world.setGround(entry.ix, entry.iz, entry.prev);
+          break;
+        case 'wall':
+          if (entry.prev) world.setWall(entry.prev, { ix: entry.ix, iz: entry.iz });
+          else world.removeWall({ ix: entry.ix, iz: entry.iz });
+          break;
+        case 'object':
+          if (entry.op === 'place') world.removeObject(entry.anchor);
+          else world.placeObject(entry.id, entry.anchor, entry.rotation);
+          break;
+        case 'batch':
+          for (let i = entry.entries.length - 1; i >= 0; i--) applyInverse(world, entry.entries[i]);
+          break;
+      }
+    };
+
     return {
       world: loadWorld(),
       version: 0,
@@ -98,6 +156,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       assetId: 'fence_wood',
       rotation: 0,
       history: [],
+      lastPlaced: null,
 
       setActive: (on) => set({ active: on }),
       toggleActive: () => set({ active: !get().active }),
@@ -123,29 +182,37 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       },
 
       place: (tile, player) => {
-        const { world, assetId, rotation } = get();
-        const asset = world.registry.get(assetId);
-        if (!asset) return { check: { ok: false, reason: 'unknown_asset' }, tiles: [] };
-        const before = world.getTile(tile.ix, tile.iz);
+        const { check, tiles, entry } = placeOne(tile, player);
+        if (check.ok) set({ lastPlaced: tile });
+        if (entry) commit(entry);
+        return { check, tiles };
+      },
 
-        if (asset.layer === 'ground') {
-          const prev = before ? idOf(world, before.groundId) : null;
-          const check = world.setGround(tile.ix, tile.iz, assetId);
-          if (!check.ok || prev === assetId) return { check, tiles: [] };
-          commit({ kind: 'ground', ix: tile.ix, iz: tile.iz, prev, next: assetId });
-          return { check, tiles: [tile] };
+      placeLine: (tile, player) => {
+        const { world, assetId, lastPlaced } = get();
+        const layer = world.registry.get(assetId)?.layer;
+        if (!lastPlaced || layer === 'object' || layer === undefined) return get().place(tile, player);
+        const dx = tile.ix - lastPlaced.ix;
+        const dz = tile.iz - lastPlaced.iz;
+        const alongX = Math.abs(dx) >= Math.abs(dz);
+        const n = Math.min(MAX_LINE_TILES - 1, Math.abs(alongX ? dx : dz)); // the start tile counts too
+        const step = Math.sign(alongX ? dx : dz);
+        const entries: TileUndoEntry[] = [];
+        const changed: TileCoord[] = [];
+        let firstBlock: PlaceCheck | null = null;
+        for (let k = 0; k <= n; k++) {
+          const t = alongX ? { ix: lastPlaced.ix + step * k, iz: lastPlaced.iz } : { ix: lastPlaced.ix, iz: lastPlaced.iz + step * k };
+          const res = placeOne(t, player);
+          if (res.entry) entries.push(res.entry);
+          changed.push(...res.tiles);
+          if (!res.check.ok && !firstBlock && k > 0) firstBlock = res.check;
         }
-        if (asset.layer === 'wall') {
-          const prev = before ? idOf(world, before.wallId) : null;
-          const check = world.setWall(assetId, tile, { player });
-          if (!check.ok || prev === assetId) return { check, tiles: [] };
-          commit({ kind: 'wall', ix: tile.ix, iz: tile.iz, prev, next: assetId });
-          return { check, tiles: [tile] };
+        const end = alongX ? { ix: lastPlaced.ix + step * n, iz: lastPlaced.iz } : { ix: lastPlaced.ix, iz: lastPlaced.iz + step * n };
+        if (entries.length) {
+          commit(entries.length === 1 ? entries[0] : { kind: 'batch', entries });
+          set({ lastPlaced: end });
         }
-        const check = world.placeObject(assetId, tile, rotation, { player });
-        if (!check.ok) return { check, tiles: [] };
-        commit({ kind: 'object', op: 'place', id: assetId, anchor: tile, rotation });
-        return { check, tiles: world.footprintTiles(assetId, tile, rotation) };
+        return { check: entries.length || !firstBlock ? { ok: true } : firstBlock, tiles: changed };
       },
 
       remove: (tile) => {
@@ -174,19 +241,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         const { world, history } = get();
         const entry = history[history.length - 1];
         if (!entry) return false;
-        switch (entry.kind) {
-          case 'ground':
-            world.setGround(entry.ix, entry.iz, entry.prev);
-            break;
-          case 'wall':
-            if (entry.prev) world.setWall(entry.prev, { ix: entry.ix, iz: entry.iz });
-            else world.removeWall({ ix: entry.ix, iz: entry.iz });
-            break;
-          case 'object':
-            if (entry.op === 'place') world.removeObject(entry.anchor);
-            else world.placeObject(entry.id, entry.anchor, entry.rotation);
-            break;
-        }
+        applyInverse(world, entry);
         set({ history: history.slice(0, -1), version: world.version });
         scheduleSave(world);
         return true;
@@ -195,7 +250,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       loadSave: (save) => {
         const registry = createDefaultTileRegistry();
         const world = save ? WorldTiles.deserialize(save, registry).world : new WorldTiles(registry);
-        set({ world, version: world.version, history: [] });
+        set({ world, version: world.version, history: [], lastPlaced: null });
         scheduleSave(world);
       },
     };

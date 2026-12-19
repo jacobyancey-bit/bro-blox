@@ -1,10 +1,13 @@
 /**
- * World tile layer rendering (Step 3).
+ * World tile layer rendering (Steps 3–4).
  *
  * - TileInstancesLayer: one InstancedMesh per cached mesh part (tileMeshes.ts), so draw calls grow with
  *   the number of distinct assets on screen, never with the number of tiles.
  * - TileColliders: one fixed Rapier body with merged box colliders for solid walls and objects (vehicles
  *   bump into them). Ground tiles are visual only. The avatar uses the O(1) tile lookup instead.
+ * - Juice (Step 4): new pieces pop in with spring squash-and-stretch, staggered as a wave by distance from
+ *   the avatar, with dust at the base; removals puff dust; soft props sway. Animation only ever touches the
+ *   instance matrices (visuals), never the colliders.
  * - GhostPreview: the selected asset's real mesh, translucent green / red, on the tile ahead of the avatar,
  *   with the wall arms it would grow toward matching neighbours.
  */
@@ -20,6 +23,10 @@ import { getGroundHeight } from '../../world/terrain';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
 import { targetTileAhead } from '../../engine/worldTiles/placement';
 import { getTileParts, wallPieceKey, type TileVisualPart } from '../../engine/worldTiles/tileMeshes';
+import { visualSpecOf, type TileVisualSpec } from '../../engine/worldTiles/tileVisualSpecs';
+import { PopAnimator, staggerDelays } from '../../engine/juice/popAnimator';
+import { DustSystem } from '../../engine/juice/dustBurst';
+import { installTileSfx } from '../../engine/juice/tileSfx';
 import {
   GROUND_LIFT_FT,
   WALL_ARM_ROT_Y,
@@ -32,64 +39,209 @@ import {
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
+const _qt = new THREE.Quaternion();
+const _e = new THREE.Euler();
 const _p = new THREE.Vector3();
-const _one = new THREE.Vector3(1, 1, 1);
+const _s = new THREE.Vector3();
 const _up = new THREE.Vector3(0, 1, 0);
+const _scale: [number, number, number] = [1, 1, 1];
+
+// ── Juice state shared by the layer (one per app) ───────────────────────────
+export const tilePops = new PopAnimator();
+export const tileDust = new DustSystem(256);
+/** Where to puff dust when a pending pop begins (key → base centre + ring radius). */
+const pendingDust = new Map<string, { x: number; y: number; z: number; radius: number }>();
+/** Above this many changes at once (e.g. loading a save), pieces just appear. */
+const MAX_ANIMATED_CHANGES = 400;
+
+const assetOfKey = (batchKey: string) => batchKey.split('#')[0];
+const instanceKey = (batchKey: string, it: TileInstance) => `${batchKey}|${it.ix},${it.iz}|${it.rotY.toFixed(3)}`;
+const seedOf = (ix: number, iz: number) => {
+  const h = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453;
+  return (h - Math.floor(h)) * Math.PI * 2;
+};
+
+/** Writes one instance matrix: base transform × pop squash/stretch × idle sway. Pivot is the base. */
+function composeInstance(it: TileInstance, key: string, sway: TileVisualSpec['sway'], t: number, out: THREE.Matrix4) {
+  _scale[0] = _scale[1] = _scale[2] = 1;
+  tilePops.scaleOf(key, _scale);
+  _q.setFromAxisAngle(_up, it.rotY);
+  if (sway) {
+    const seed = seedOf(it.ix, it.iz);
+    _scale[1] *= 1 + sway.breath * Math.sin(t * sway.speed * 0.6 + seed);
+    if (sway.tilt) {
+      _e.set(sway.tilt * Math.sin(t * sway.speed + seed), 0, sway.tilt * 0.7 * Math.sin(t * sway.speed * 0.83 + seed * 1.7));
+      _q.multiply(_qt.setFromEuler(_e));
+    }
+  }
+  out.compose(_p.set(it.x, it.y, it.z), _q, _s.set(_scale[0], _scale[1], _scale[2]));
+}
 
 /** Capacity in powers of two, so the InstancedMesh is only re-created when a batch outgrows it. */
 const capacityFor = (n: number) => Math.max(16, 2 ** Math.ceil(Math.log2(Math.max(1, n))));
 
-const InstancedPart: React.FC<{ part: TileVisualPart; instances: TileInstance[]; ground: boolean; name: string }> = ({
-  part,
-  instances,
-  ground,
-  name,
-}) => {
-  const capacity = capacityFor(instances.length);
-  const ref = useRef<THREE.InstancedMesh>(null);
-  useLayoutEffect(() => {
-    const mesh = ref.current;
-    if (!mesh) return;
-    instances.forEach((it, i) => {
-      _q.setFromAxisAngle(_up, it.rotY);
-      _m.compose(_p.set(it.x, it.y, it.z), _q, _one);
-      mesh.setMatrixAt(i, _m);
-    });
-    mesh.count = instances.length;
-    mesh.instanceMatrix.needsUpdate = true;
-    mesh.computeBoundingSphere(); // r170 includes every instance, so frustum culling stays correct
-  }, [instances, capacity]);
-  return (
-    <instancedMesh
-      key={capacity}
-      ref={ref}
-      args={[part.geometry, part.material, capacity]}
-      castShadow={!ground}
-      receiveShadow
-      name={name}
-    />
-  );
-};
+interface BatchData {
+  batchKey: string;
+  instances: TileInstance[];
+  keys: string[];
+}
 
-const TileBatch: React.FC<{ batchKey: string; instances: TileInstance[]; ground: boolean }> = ({ batchKey, instances, ground }) => {
-  const parts = getTileParts(batchKey);
+const TileBatch: React.FC<{ data: BatchData; ground: boolean }> = ({ data, ground }) => {
+  const parts = getTileParts(data.batchKey);
+  const spec = visualSpecOf(assetOfKey(data.batchKey));
+  const capacity = capacityFor(data.instances.length);
+  const meshes = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const animating = useRef(true);
+
+  useLayoutEffect(() => {
+    const t = performance.now() / 1000;
+    for (const mesh of meshes.current) {
+      if (!mesh) continue;
+      mesh.count = data.instances.length;
+      // Culling sphere from the REST pose: pieces still at scale 0 (waiting to pop) must count at full size,
+      // or the mesh can be culled while they grow. r170's computeBoundingSphere covers every instance.
+      data.instances.forEach((it, i) => {
+        _q.setFromAxisAngle(_up, it.rotY);
+        _m.compose(_p.set(it.x, it.y, it.z), _q, _s.set(1, 1, 1));
+        mesh.setMatrixAt(i, _m);
+      });
+      mesh.computeBoundingSphere();
+      if (mesh.boundingSphere) mesh.boundingSphere.radius += 0.5; // sway / squash headroom
+      // Then the animated pose for this frame.
+      data.instances.forEach((it, i) => {
+        composeInstance(it, data.keys[i], spec.sway, t, _m);
+        mesh.setMatrixAt(i, _m);
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    animating.current = true;
+  }, [data, capacity, spec]);
+
+  useFrame((state) => {
+    // Only touch instances that are popping or swaying; settled batches cost nothing per frame.
+    if (!spec.sway && (!animating.current || tilePops.activeCount === 0)) {
+      animating.current = false;
+      return;
+    }
+    const t = state.clock.elapsedTime;
+    let any = false;
+    for (let i = 0; i < data.instances.length; i++) {
+      const key = data.keys[i];
+      const popping = tilePops.isAnimating(key);
+      if (!popping && !spec.sway) continue;
+      any = true;
+      composeInstance(data.instances[i], key, spec.sway, t, _m);
+      for (const mesh of meshes.current) mesh?.setMatrixAt(i, _m);
+    }
+    // One more pass after the last pop settles writes the exact rest pose, then the batch goes idle.
+    if (any || animating.current) for (const mesh of meshes.current) if (mesh) mesh.instanceMatrix.needsUpdate = true;
+    if (!any && !spec.sway) {
+      for (let i = 0; i < data.instances.length; i++) {
+        composeInstance(data.instances[i], data.keys[i], undefined, t, _m);
+        for (const mesh of meshes.current) mesh?.setMatrixAt(i, _m);
+      }
+      animating.current = false;
+    }
+  });
+
   return (
     <>
-      {parts.map((part, i) => (
-        <InstancedPart key={i} part={part} instances={instances} ground={ground} name={`world-tiles:${batchKey}:${i}`} />
+      {parts.map((part: TileVisualPart, i) => (
+        <instancedMesh
+          key={`${i}-${capacity}`}
+          ref={(m) => (meshes.current[i] = m)}
+          args={[part.geometry, part.material, capacity]}
+          castShadow={!ground}
+          receiveShadow
+          name={`world-tiles:${data.batchKey}:${i}`}
+        />
       ))}
     </>
   );
 };
 
+/** Steps the pop springs and dust once per frame, before the batches draw (negative priority runs first). */
+const JuiceDriver: React.FC = () => {
+  useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1);
+    for (const key of tilePops.step(dt)) {
+      const d = pendingDust.get(key);
+      if (d) {
+        tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: d.radius > 1.2 ? 12 : 8 });
+        pendingDust.delete(key);
+      }
+    }
+    tileDust.step(dt);
+  }, -1);
+  return null;
+};
+
+const DUST_GEO = new THREE.IcosahedronGeometry(0.5, 1);
+const DUST_MAT = new THREE.MeshStandardMaterial({ color: '#f1e9da', roughness: 1, transparent: true, opacity: 0.85, depthWrite: false });
+
+const DustPuffs: React.FC = () => {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const wasAlive = useRef(false);
+  useFrame(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const alive = tileDust.aliveCount > 0;
+    if (!alive && !wasAlive.current) return;
+    tileDust.particles.forEach((p, i) => {
+      const d = DustSystem.sizeOf(p);
+      _m.compose(_p.set(p.x, p.y, p.z), _q.identity(), _s.set(d, d, d));
+      mesh.setMatrixAt(i, _m);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    wasAlive.current = alive;
+  });
+  return <instancedMesh ref={ref} args={[DUST_GEO, DUST_MAT, tileDust.capacity]} frustumCulled={false} renderOrder={5} name="world-tiles-dust" />;
+};
+
 export const TileInstancesLayer: React.FC = () => {
   const world = useWorldTileStore((s) => s.world);
   const version = useWorldTileStore((s) => s.version);
-  const batches = useMemo(() => [...buildTileInstances(world, getGroundHeight)], [world, version]);
+  const prev = useRef<{ world: typeof world; info: Map<string, { x: number; y: number; z: number; batchKey: string; radius: number }> } | null>(null);
+
+  const batches = useMemo(() => {
+    const out: BatchData[] = [];
+    const info = new Map<string, { x: number; y: number; z: number; batchKey: string; radius: number }>();
+    for (const [batchKey, instances] of buildTileInstances(world, getGroundHeight)) {
+      const keys = instances.map((it) => instanceKey(batchKey, it));
+      out.push({ batchKey, instances, keys });
+      const asset = world.registry.get(assetOfKey(batchKey));
+      const fp = asset?.footprint === '2x2' ? 1.9 : asset?.footprint === '2x1' ? 1.5 : 0.95;
+      instances.forEach((it, i) => info.set(keys[i], { x: it.x, y: it.y, z: it.z, batchKey, radius: fp }));
+    }
+
+    // Diff against the previous build: new pieces pop in as a wave, removed pieces puff dust.
+    const before = prev.current;
+    if (before && before.world === world) {
+      const added = [...info.keys()].filter((k) => !before.info.has(k));
+      const removed = [...before.info.keys()].filter((k) => !info.has(k));
+      if (added.length + removed.length <= MAX_ANIMATED_CHANGES) {
+        const p = cameraHandoff.playerPos;
+        const pts = added.map((k) => info.get(k)!);
+        const delays = staggerDelays(pts, { x: p.x, z: p.z });
+        added.forEach((k, i) => {
+          const d = pts[i];
+          tilePops.start(k, visualSpecOf(assetOfKey(d.batchKey)).juice, delays[i]);
+          if (!d.batchKey.endsWith('#arm')) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius });
+        });
+        for (const k of removed) {
+          const d = before.info.get(k)!;
+          if (!d.batchKey.endsWith('#arm')) tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: 10, speed: 3 });
+        }
+      }
+    }
+    prev.current = { world, info };
+    return out;
+  }, [world, version]);
+
   return (
     <group name="world-tiles">
-      {batches.map(([key, instances]) => (
-        <TileBatch key={key} batchKey={key} instances={instances} ground={world.registry.get(key)?.layer === 'ground'} />
+      {batches.map((b) => (
+        <TileBatch key={b.batchKey} data={b} ground={world.registry.get(b.batchKey)?.layer === 'ground'} />
       ))}
     </group>
   );
@@ -241,7 +393,7 @@ const TileBuildKeys: React.FC = () => {
       const st = useWorldTileStore.getState();
       if (e.code === 'KeyT' && !e.repeat) {
         st.toggleActive();
-        game.showToast(st.active ? 'Tile Build off' : 'Tile Build on — click to place, X removes, R rotates, [ ] switch item', 2200);
+        game.showToast(st.active ? 'Tile Build off' : 'Tile Build on — click to place, Shift+click for a line, X removes, R rotates, [ ] switch item', 2200);
         return;
       }
       if (!st.active) return;
@@ -257,10 +409,15 @@ const TileBuildKeys: React.FC = () => {
 };
 
 /** Visuals, ghost and keys (mount outside <Physics>; mount TileColliders inside it). */
-export const WorldTilesLayer: React.FC = () => (
-  <>
-    <TileInstancesLayer />
-    <GhostPreview />
-    <TileBuildKeys />
-  </>
-);
+export const WorldTilesLayer: React.FC = () => {
+  useEffect(() => installTileSfx(), []);
+  return (
+    <>
+      <JuiceDriver />
+      <TileInstancesLayer />
+      <DustPuffs />
+      <GhostPreview />
+      <TileBuildKeys />
+    </>
+  );
+};

@@ -38,6 +38,10 @@ const TARGET = [-38, 0, 18];
 // lantern 2, planter 2, flowers 3). Each draws once, plus once more in the shadow pass if it casts shadows.
 const GARDEN_PARTS = 14;
 const measure = async (name) => {
+  // Step 4 pops new pieces in over a few frames: measure the settled scene.
+  await ev(`const { tilePops } = await import('/src/components/canvas/WorldTilesLayer.tsx'); const t0 = performance.now();
+    while (tilePops.activeCount > 0 && performance.now() - t0 < 30000) await new Promise((r) => requestAnimationFrame(r));
+    for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));`);
   const r = JSON.parse(await ev(`const m = window.__hbTest.measureView({ eye: ${JSON.stringify(EYE)}, target: ${JSON.stringify(TARGET)}, capture: true });
     return JSON.stringify({ drawCalls: m.drawCalls, triangles: m.triangles, image: m.image });`));
   fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(r.image.split(',')[1], 'base64'));

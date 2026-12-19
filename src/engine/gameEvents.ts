@@ -8,6 +8,12 @@ export type GameEventMap = {
   wallInstalled: { wallId: string; layer: string };
   charterClaimed: { architectName: string };
   playerFootstep: { surface: 'grass' | 'wood' | 'concrete'; running: boolean };
+  /**
+   * World tile placed by the player. `streak` counts placements within 1.5 s of each other (1 = fresh),
+   * for pitch-escalating SFX. `tiles` is how many tiles changed (a Shift+click line places several).
+   */
+  tilePlaced: { assetId: string; layer: 'ground' | 'wall' | 'object'; tiles: number; streak: number; x: number; z: number };
+  tileRemoved: { assetId: string; x: number; z: number };
 };
 
 type Listener<K extends keyof GameEventMap> = (payload: GameEventMap[K]) => void;

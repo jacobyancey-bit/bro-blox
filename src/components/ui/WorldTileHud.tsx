@@ -43,7 +43,7 @@ export const WorldTileHud: React.FC = () => {
       <div className="flex items-center justify-between gap-3 text-[11px] font-extrabold text-[#3c2f2f]">
         <span>🧱 Tile Build</span>
         <span className="text-[10px] font-semibold text-[#7a6352]">
-          Click place • X remove • R rotate • [ ] switch • Ctrl+Z undo • T exit
+          Click place • Shift+click line • X remove • R rotate • [ ] switch • Ctrl+Z undo • T exit
         </span>
         <button
           type="button"
