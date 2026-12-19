@@ -270,3 +270,133 @@ export function resolveCircleVsSolidTiles(
 
   return { x, z, how: 'ghost', ghost: ghostTilesFor(world, x, z, r, ignore) };
 }
+
+/** Walk paths: grid spacing and how far (feet) from the start the search may wander. */
+const WALK_GRID_FT = 0.5;
+export const WALK_PATH_MAX_FT = 14;
+
+/**
+ * A walkable route for the avatar's circle from (fromX, fromZ) to (toX, toZ) around solid tiles: A* on a
+ * 0.5 ft grid, then shortened so each leg is a straight line she can walk without touching a collider.
+ * Returns the waypoints after the start, ending at the target, or null when no route exists within
+ * WALK_PATH_MAX_FT. Tiles she already overlaps at the start (ghosted) are ignored.
+ */
+export function findWalkPath(
+  world: WorldTiles,
+  fromX: number,
+  fromZ: number,
+  toX: number,
+  toZ: number,
+  r: number,
+  maxFt = WALK_PATH_MAX_FT
+): [number, number][] | null {
+  const ignore = new Set(circleOverlapsSolidTiles(world, fromX, fromZ, r) ? ghostTilesFor(world, fromX, fromZ, r) : []);
+  const clear = (x: number, z: number) => !circleOverlapsSolidTiles(world, x, z, r, ignore);
+  const legClear = (ax: number, az: number, bx: number, bz: number) => {
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.2));
+    for (let k = 1; k <= n; k++) if (!clear(ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n)) return false;
+    return true;
+  };
+  if (!clear(toX, toZ)) return null;
+  if (legClear(fromX, fromZ, toX, toZ)) return [[toX, toZ]];
+
+  const S = WALK_GRID_FT;
+  const lim = Math.ceil(maxFt / S);
+  const pos = (i: number, j: number): [number, number] => [fromX + i * S, fromZ + j * S];
+  const key = (i: number, j: number) => (i + lim) * (2 * lim + 1) + (j + lim);
+  const h = (i: number, j: number) => {
+    const [x, z] = pos(i, j);
+    return Math.hypot(toX - x, toZ - z);
+  };
+  const g = new Map<number, number>([[key(0, 0), 0]]);
+  const parent = new Map<number, number>();
+  const ij = new Map<number, [number, number]>([[key(0, 0), [0, 0]]]);
+  const clearMemo = new Map<number, boolean>();
+  const nodeClear = (i: number, j: number) => {
+    const k = key(i, j);
+    let v = clearMemo.get(k);
+    if (v === undefined) {
+      const [x, z] = pos(i, j);
+      v = clear(x, z);
+      clearMemo.set(k, v);
+    }
+    return v;
+  };
+  // Binary heap of [f, key].
+  const heap: [number, number][] = [[h(0, 0), key(0, 0)]];
+  const push = (e: [number, number]) => {
+    heap.push(e);
+    let c = heap.length - 1;
+    while (c > 0) {
+      const p = (c - 1) >> 1;
+      if (heap[p][0] <= heap[c][0]) break;
+      [heap[p], heap[c]] = [heap[c], heap[p]];
+      c = p;
+    }
+  };
+  const pop = (): [number, number] => {
+    const top = heap[0];
+    const last = heap.pop()!;
+    if (heap.length) {
+      heap[0] = last;
+      let c = 0;
+      for (;;) {
+        const l = 2 * c + 1;
+        const rr = l + 1;
+        let m = c;
+        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;
+        if (rr < heap.length && heap[rr][0] < heap[m][0]) m = rr;
+        if (m === c) break;
+        [heap[m], heap[c]] = [heap[c], heap[m]];
+        c = m;
+      }
+    }
+    return top;
+  };
+  const closed = new Set<number>();
+  let goal: number | null = null;
+  while (heap.length) {
+    const [, k] = pop();
+    if (closed.has(k)) continue;
+    closed.add(k);
+    const [i, j] = ij.get(k)!;
+    const [x, z] = pos(i, j);
+    if (Math.hypot(toX - x, toZ - z) <= S * 1.5 && legClear(x, z, toX, toZ)) {
+      goal = k;
+      break;
+    }
+    for (let dj = -1; dj <= 1; dj++) {
+      for (let di = -1; di <= 1; di++) {
+        if (!di && !dj) continue;
+        const ni = i + di;
+        const nj = j + dj;
+        if (Math.abs(ni) > lim || Math.abs(nj) > lim) continue;
+        if (!nodeClear(ni, nj)) continue;
+        if (di && dj && (!nodeClear(i + di, j) || !nodeClear(i, j + dj))) continue; // no corner cutting
+        const nk = key(ni, nj);
+        if (closed.has(nk)) continue;
+        const ng = g.get(k)! + (di && dj ? Math.SQRT2 : 1) * S;
+        if (ng >= (g.get(nk) ?? Infinity)) continue;
+        g.set(nk, ng);
+        parent.set(nk, k);
+        ij.set(nk, [ni, nj]);
+        push([ng + h(ni, nj), nk]);
+      }
+    }
+  }
+  if (goal === null) return null;
+  const raw: [number, number][] = [[toX, toZ]];
+  for (let k: number | undefined = goal; k !== undefined && k !== key(0, 0); k = parent.get(k)) raw.push(pos(...ij.get(k)!));
+  raw.push([fromX, fromZ]);
+  raw.reverse();
+  // String-pull: from each point, jump to the farthest later point in straight sight.
+  const out: [number, number][] = [];
+  let a = 0;
+  while (a < raw.length - 1) {
+    let b = raw.length - 1;
+    while (b > a + 1 && !legClear(raw[a][0], raw[a][1], raw[b][0], raw[b][1])) b--;
+    out.push(raw[b]);
+    a = b;
+  }
+  return out;
+}

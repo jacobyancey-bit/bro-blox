@@ -44,6 +44,11 @@ export interface TileAssetDef {
   openingTiles?: number;
   /** Walking over it softens footsteps (rugs). */
   softFootsteps?: boolean;
+  /**
+   * Objects: a flat floor cover (rug) on its own layer under the furniture, so furniture can stand on it.
+   * Must be walk-through (tier none).
+   */
+  floorCover?: boolean;
 }
 
 /** A rectangle of an object's footprint (local feet at rotation 0, centred on the footprint) and its top height. */
@@ -70,6 +75,7 @@ export interface TileAsset {
   wallGroup?: string;
   openingTiles: number;
   softFootsteps: boolean;
+  floorCover: boolean;
 }
 
 export const UNIT_FOOTPRINT: Readonly<Footprint> = Object.freeze({ w: 1, d: 1 });
@@ -110,6 +116,9 @@ export class TileAssetRegistry {
     if ((def.stackable || def.wallMount) && (def.layer !== 'object' || fp.w !== 1 || fp.d !== 1)) {
       throw new Error(`Stackable / wall-mounted assets must be 1×1 objects ("${def.id}")`);
     }
+    if (def.floorCover && (def.layer !== 'object' || tier !== 'none' || def.stackable || def.wallMount || def.surfaceHeightFt !== undefined)) {
+      throw new Error(`Floor covers must be plain walk-through objects ("${def.id}")`);
+    }
     if (def.surfaceHeightFt !== undefined && def.layer !== 'object') {
       throw new Error(`Only objects can be surfaces ("${def.id}")`);
     }
@@ -126,6 +135,7 @@ export class TileAssetRegistry {
       wallGroup: def.wallGroup,
       openingTiles: Math.max(1, def.openingTiles ?? 1),
       softFootsteps: !!def.softFootsteps,
+      floorCover: !!def.floorCover,
       num: this.byNum.length,
     };
     this.byId.set(asset.id, asset);
@@ -200,7 +210,7 @@ export const DEFAULT_TILE_ASSETS: readonly TileAssetDef[] = [
   { id: 'vanity', layer: 'object', footprint: { w: 2, d: 1 }, collisionTier: 'solid', surfaceHeightFt: 2.75 },
   { id: 'tub', layer: 'object', footprint: { w: 2, d: 4 }, collisionTier: 'solid' },
   // Decor & tabletop
-  { id: 'rug', layer: 'object', footprint: { w: 4, d: 3 }, collisionTier: 'none', softFootsteps: true },
+  { id: 'rug', layer: 'object', footprint: { w: 4, d: 3 }, collisionTier: 'none', softFootsteps: true, floorCover: true },
   { id: 'table_lamp', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
   { id: 'vase', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
   { id: 'painting', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'none', wallMount: true },

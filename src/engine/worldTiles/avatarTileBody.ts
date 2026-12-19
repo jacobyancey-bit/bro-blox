@@ -87,5 +87,6 @@ export function easeStepLift(target: number, dt: number, rate = 14): number {
 /** True when she stands on something that softens footsteps (a rug). */
 export function softFootstepsAt(world: WorldTiles, x: number, z: number): boolean {
   const t = world.tileAt(x, z);
-  return !!(t?.objectId && world.registry.byNumber(t.objectId)?.softFootsteps);
+  if (!t) return false;
+  return !!((t.objectId && world.registry.byNumber(t.objectId)?.softFootsteps) || (t.coverId && world.registry.byNumber(t.coverId)?.softFootsteps));
 }

@@ -9,9 +9,12 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
-import { moveCircleVsTiles, resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
+import { findWalkPath, moveCircleVsTiles, resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
 import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions';
 import { GROUND_LIFT_FT } from '../../engine/worldTiles/tileInstances';
+import { clampCameraBoomToTileWalls } from '../../engine/worldTiles/tileColliders';
+import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
+import { tileGroundHeight } from '../../engine/worldTiles/tileGround';
 import {
   avatarTileBody,
   easeStepLift,
@@ -37,9 +40,12 @@ function tileStepTargetAt(wx: number, wz: number): number {
  */
 function sitOnTileSeat(): boolean {
   const p = cameraHandoff.playerPos;
-  const seat = findTileSeat(useWorldTileStore.getState().world, p.x, p.z, PLAYER_RADIUS_FT);
+  const world = useWorldTileStore.getState().world;
+  const seat = findTileSeat(world, p.x, p.z, PLAYER_RADIUS_FT);
   if (!seat) return false;
   const lie = seat.pose === 'lie';
+  // Walk around the furniture to the front approach point (never through the sofa / table).
+  const route = findWalkPath(world, p.x, p.z, seat.stand[0], seat.stand[1], PLAYER_RADIUS_FT);
   useLifeStore.getState().startActivity({
     actionId: `tile-${seat.pose}-${seat.assetId}`,
     label: lie ? 'Rest' : 'Sit',
@@ -50,6 +56,7 @@ function sitOnTileSeat(): boolean {
     yaw: seat.yaw,
     stand: seat.stand,
     path: seat.path,
+    approach: route && route.length > 1 ? route.slice(0, -1) : undefined,
   });
   return true;
 }
@@ -65,6 +72,15 @@ function toggleNearbyTileDoor(): boolean {
   kenneySamples.playBank(open ? 'doorOpen' : 'doorClose', { volume: 0.5, pitchMin: 0.97, pitchMax: 1.03 });
   return true;
 }
+
+/** Below this boom length (ft) inside tile walls, the camera tilts up over the walls instead of hiding her. */
+const INDOOR_VIEW_FT = 6;
+/** How steep (radians) the indoor tilt may go: ~83° down, past the 69° manual limit, for tight rooms. */
+const INDOOR_MAX_PITCH = -1.45;
+/** Visual height of a tile wall (camera boom clamp). */
+const tileWallHeightFt = (id: string) => visualSpecOf(id).heightFt;
+/** ...plus a margin, for the feet sightline (so the wall top does not graze her shoes). */
+const tileWallHeightPadded = (id: string) => visualSpecOf(id).heightFt + 0.5;
 
 /** Terrain under the feet plus the eased step_over lift of the ground tile she stands on. */
 function walkGroundAt(wx: number, wz: number): number {
@@ -282,6 +298,8 @@ export const BuilderController: React.FC = () => {
   const camDistRef = useRef(cameraHandoff.camDist);
   const camClampedDistRef = useRef(cameraHandoff.camDist);
   const liftRef = useRef(0);
+  /** Extra boom pitch (radians, negative = higher) eased in when tile walls box the camera in (roofless rooms). */
+  const indoorPitchRef = useRef(0);
   const focusRef = useRef(new THREE.Vector3());
   const focusInitRef = useRef(false);
   const camBlockersRef = useRef<THREE.Object3D[]>([]);
@@ -309,7 +327,7 @@ export const BuilderController: React.FC = () => {
     chair: 0,
   });
   const poseStateRef = useRef({ y: 0, lie: 0, pose: 'stand' as string });
-  const approachRef = useRef({ t: 0, best: Infinity, stuck: 0 });
+  const approachRef = useRef({ t: 0, best: Infinity, stuck: 0, wp: 0 });
   const handGroupRef = useRef<THREE.Group>(null);
   const avatarAnimRef = useRef({
     walkPhase: 0,
@@ -335,6 +353,7 @@ export const BuilderController: React.FC = () => {
   const desiredPos = useRef(new THREE.Vector3());
   const desiredQuat = useRef(new THREE.Quaternion());
   const camDirVec = useRef(new THREE.Vector3());
+  const camProbeVec = useRef(new THREE.Vector3());
   const lookTargetVec = useRef(new THREE.Vector3());
   const lookMatrix = useRef(new THREE.Matrix4());
   const lookEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
@@ -999,7 +1018,7 @@ export const BuilderController: React.FC = () => {
       if (act.key !== actKeyRef.current) {
         actKeyRef.current = act.key;
         phaseRef.current = 'approach';
-        approachRef.current = { t: 0, best: Infinity, stuck: 0 };
+        approachRef.current = { t: 0, best: Infinity, stuck: 0, wp: 0 };
         segIdxRef.current = 0;
         segTRef.current = 0;
       }
@@ -1030,25 +1049,35 @@ export const BuilderController: React.FC = () => {
         if (hasInput || act.exiting) {
           stopActivityNow();
         } else {
-          // Walk to the first keyframe, going around furniture (but into the piece being used)
-          const target = path[0];
+          // Walk to the first keyframe, going around furniture (but into the piece being used); tile
+          // furniture: through the approach waypoints first.
+          const ap = approachRef.current;
+          const wps = act.approach;
+          const onWaypoint = !!wps && ap.wp < wps.length;
+          const target = onWaypoint ? { x: wps![ap.wp][0], z: wps![ap.wp][1] } : path[0];
           const dx = target.x - playerPosRef.current.x;
           const dz = target.z - playerPosRef.current.z;
           const dist = Math.hypot(dx, dz);
-          const ap = approachRef.current;
           ap.t += dt;
-          if (dist < ap.best - 0.05) {
+          const reachedWaypoint = onWaypoint && dist < 0.3;
+          if (reachedWaypoint) {
+            ap.wp++;
+            ap.best = Infinity;
+            ap.stuck = 0;
+          } else if (dist < ap.best - 0.05) {
             ap.best = dist;
             ap.stuck = 0;
           } else {
             ap.stuck += dt;
           }
-          if (dist < 0.3) {
+          if (reachedWaypoint) {
+            // next frame heads for the next waypoint (or path[0])
+          } else if (dist < 0.3) {
             playerPosRef.current.x = target.x;
             playerPosRef.current.z = target.z;
             phaseRef.current = 'enter';
             beginSegments(1);
-          } else if (ap.stuck > 0.9 || ap.t > 7) {
+          } else if (ap.stuck > 0.9 || ap.t > (wps ? 12 : 7)) {
             // Blocked (e.g. tight corner): glide the last bit instead of getting stuck
             phaseRef.current = 'enter';
             beginSegments(0);
@@ -1060,6 +1089,12 @@ export const BuilderController: React.FC = () => {
             const f = resolveFurnitureCollision(w.x, w.z, PLAYER_RADIUS_FT, act.furnitureId ?? null);
             nx = f.x;
             nz = f.z;
+            if (wps) {
+              // Tile seats: the route already avoids tile furniture; slide along it if a corner is clipped.
+              const tiled = moveCircleVsTiles(useWorldTileStore.getState().world, playerPosRef.current.x, playerPosRef.current.z, nx, nz, PLAYER_RADIUS_FT, avatarTileBody.ghost);
+              nx = tiled.x;
+              nz = tiled.z;
+            }
             const movedX = nx - playerPosRef.current.x;
             const movedZ = nz - playerPosRef.current.z;
             playerPosRef.current.x = nx;
@@ -1385,12 +1420,48 @@ export const BuilderController: React.FC = () => {
       camDistRef.current += (camDistTargetRef.current - camDistRef.current) * damp(10, dt);
 
       // Direction from focus to camera
-      const pitch = THREE.MathUtils.clamp(camPitchRef.current, -1.2, 0.55);
-      const dir = camDirVec.current.set(
-        Math.sin(camYawRef.current) * Math.cos(pitch),
-        -Math.sin(pitch) + 1.0 / Math.max(camDistRef.current, 1),
-        Math.cos(camYawRef.current) * Math.cos(pitch)
-      ).normalize();
+      const basePitch = THREE.MathUtils.clamp(camPitchRef.current, -1.2, 0.55);
+      const tileWorld = useWorldTileStore.getState().world;
+      const tileGroundY = tileGroundHeight(focus.x, focus.z);
+      const boomDir = (p: number, out: THREE.Vector3) =>
+        out
+          .set(
+            Math.sin(camYawRef.current) * Math.cos(p),
+            -Math.sin(p) + 1.0 / Math.max(camDistRef.current, 1),
+            Math.cos(camYawRef.current) * Math.cos(p)
+          )
+          .normalize();
+      const tileBoom = (d: THREE.Vector3) =>
+        clampCameraBoomToTileWalls(tileWorld, focus.x, focus.y, focus.z, d.x, d.y, d.z, camDistRef.current, tileGroundY, tileWallHeightFt);
+      // Roofless rooms (tile house walls): when the walls would squeeze the boom so close that she is hidden,
+      // tilt it up over the wall tops instead, so the view looks down into the room at her.
+      const needFt = Math.min(camDistRef.current, INDOOR_VIEW_FT);
+      // A boom angle works when it is long enough and the sightline from her feet to the camera clears the
+      // walls too (so the near wall top does not cut her off at the waist).
+      const viewOk = (d: THREE.Vector3) => {
+        const len = Math.min(camDistRef.current, tileBoom(d));
+        if (len < needFt - 0.05) return false;
+        const fx = focus.x, fz = focus.z, fy = tileGroundY + 0.05;
+        const cx = focus.x + d.x * len - fx;
+        const cy = focus.y + d.y * len - fy;
+        const cz = focus.z + d.z * len - fz;
+        const l = Math.hypot(cx, cy, cz);
+        if (l < 1e-3) return true;
+        return clampCameraBoomToTileWalls(tileWorld, fx, fy, fz, cx / l, cy / l, cz / l, l, tileGroundY, tileWallHeightPadded, 0, 0) >= l - 1e-3;
+      };
+      let pitchLift = 0;
+      if (tileBoom(boomDir(basePitch, camProbeVec.current)) < needFt - 0.05) {
+        pitchLift = INDOOR_MAX_PITCH - basePitch;
+        for (let p = basePitch - 0.1; p > INDOOR_MAX_PITCH; p -= 0.1) {
+          if (viewOk(boomDir(p, camProbeVec.current))) {
+            pitchLift = p - basePitch;
+            break;
+          }
+        }
+      }
+      indoorPitchRef.current += (pitchLift - indoorPitchRef.current) * damp(pitchLift < indoorPitchRef.current ? 9 : 4, dt);
+      const pitch = Math.max(INDOOR_MAX_PITCH, basePitch + indoorPitchRef.current);
+      const dir = boomDir(pitch, camDirVec.current);
 
       // Camera collision: pull in when a wall is between you and the camera
       refreshCameraBlockers(now);
@@ -1415,6 +1486,11 @@ export const BuilderController: React.FC = () => {
           state.blueprint.walls,
           state.closedDoorIds
         )
+      );
+      // ...and tile walls (house shells, garden walls, fences, closed doors): stop just before the first face.
+      allowed = Math.min(
+        allowed,
+        tileBoom(dir)
       );
       // Hills: march the boom and stop short of the first point that dips under the terrain
       for (let d = 1.5; d < allowed; d += 1) {

@@ -24,6 +24,11 @@ export class TileChunk {
   readonly topRotation = new Uint8Array(CHUNK_AREA);
   /** Wall state bits (WALL_FLAG_OPEN). */
   readonly wallFlags = new Uint8Array(CHUNK_AREA);
+  /** Floor cover (rug) id and rotation, on the anchor tile only. */
+  readonly cover = new Uint16Array(CHUNK_AREA);
+  readonly coverRotation = new Uint8Array(CHUNK_AREA);
+  /** World-linear index of the covering rug's anchor tile, or NO_ANCHOR. */
+  readonly coverBy = new Int32Array(CHUNK_AREA).fill(NO_ANCHOR);
 
   constructor(
     readonly cx: number,
@@ -32,7 +37,7 @@ export class TileChunk {
 
   isEmpty(): boolean {
     for (let i = 0; i < CHUNK_AREA; i++) {
-      if (this.ground[i] || this.wall[i] || this.top[i] || this.occupiedBy[i] !== NO_ANCHOR) return false;
+      if (this.ground[i] || this.wall[i] || this.top[i] || this.occupiedBy[i] !== NO_ANCHOR || this.coverBy[i] !== NO_ANCHOR) return false;
     }
     return true;
   }

@@ -13,7 +13,7 @@ import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
 import { LabFootprintOverlay } from './LabFootprintOverlay';
 import { LabTransitionOverlay } from './LabTransitionOverlay';
 import { LabWallOverlay } from './LabWallOverlay';
-import { GROUND_LIFT_FT, WALL_DECOR_Y_FT, buildTileInstances, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { GROUND_LIFT_FT, WALL_DECOR_Y_FT, buildTileInstances, wallDecorFacing, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
 import { useLifeStore } from '../../store/useLifeStore';
 import { computeGroundTransition, type GroundIdAt } from '../../engine/worldTiles/groundTransitions';
 import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
@@ -42,7 +42,7 @@ import {
   scheduleLabSave,
   type TileLabBlueprint,
 } from '../../engine/tileLabSave';
-import { avatarTileBody } from '../../engine/worldTiles/avatarTileBody';
+import { avatarTileBody, softFootstepsAt } from '../../engine/worldTiles/avatarTileBody';
 import { tileTierAt } from '../../engine/worldTiles/tileColliders';
 import type { CollisionTier } from '../../engine/worldTiles/registry';
 import {
@@ -207,12 +207,18 @@ const LabLighting: React.FC = () => {
   );
 };
 
+/** Camera position (world feet) as of the last frame, for QA (__tileLab.cameraPos). */
+const labCameraPos = { x: 0, y: 0, z: 0 };
+
 // ── Review cameras (run after BuilderController's camera each frame) ──────
 const LabCameraRig: React.FC = () => {
   const mode = useTileLabStore((s) => s.camera);
   const topHeight = useTileLabStore((s) => s.topHeightFt);
   const look = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera }) => {
+    labCameraPos.x = camera.position.x;
+    labCameraPos.y = camera.position.y;
+    labCameraPos.z = camera.position.z;
     if (mode === 'follow') return;
     const p = cameraHandoff.playerPos;
     if (mode === 'shot') {
@@ -316,7 +322,12 @@ declare global {
     /** Tile Lab automation (QA scripts): lab-local tiles are 0…31. */
     __tileLab?: {
       reset: () => void;
+      /** Where the camera was last frame, in lab feet (x, z from the lab's corner; y above its floor). */
+      cameraPos: () => { x: number; y: number; z: number };
+      /** Places like a click: refused (false) whenever canPlace is not ok, including player_overlap. */
       place: (lx: number, lz: number, assetId: string, rotation?: Rotation) => boolean;
+      /** place() with the reason: { ok } or { ok: false, reason, at }. */
+      tryPlace: (lx: number, lz: number, assetId: string, rotation?: Rotation) => { ok: boolean; reason?: string; at?: { lx: number; lz: number } };
       remove: (lx: number, lz: number) => string | null;
       warp: (lx: number, lz: number, yawDeg?: number) => void;
       setStep: (step: LabStep) => void;
@@ -344,6 +355,10 @@ declare global {
         topRotation: number;
         topHeightFt: number | null;
         doorOpen: boolean;
+        /** Floor cover (rug) under any furniture. */
+        cover: string | null;
+        /** Wall decor: the compass side it faces (S = +Z), else null. */
+        topFacing: 'S' | 'E' | 'N' | 'W' | null;
       };
       /** Opens / closes the door run at a lab tile; returns the new state (null: no door there). */
       toggleDoor: (lx: number, lz: number) => boolean | null;
@@ -413,7 +428,7 @@ declare global {
       /** Runs `fn` (e.g. a loop of place() calls) as ONE undo step. */
       batch: (fn: () => void) => void;
       /** Collision state: tier under a lab tile (or the avatar), ghosted tiles, soft-push tile, step lift. */
-      collision: (lx?: number, lz?: number) => { tier: CollisionTier; ghost: string[]; softTile: string | null; stepLift: number };
+      collision: (lx?: number, lz?: number) => { tier: CollisionTier; ghost: string[]; softTile: string | null; stepLift: number; footsteps: 'soft' | 'normal' };
       /** localStorage key the lab persists to. */
       storageKey: string;
     };
@@ -478,13 +493,17 @@ const LabBoot: React.FC = () => {
   useEffect(() => {
     window.__tileLab = {
       reset: () => useTileLabStore.getState().reset(),
-      place: (lx, lz, assetId, rotation = 0) => {
+      cameraPos: () => ({ x: labCameraPos.x - LAB_MIN_FT.x, y: labCameraPos.y - LAB_GROUND_Y, z: labCameraPos.z - LAB_MIN_FT.z }),
+      place: (lx, lz, assetId, rotation = 0) => window.__tileLab!.tryPlace(lx, lz, assetId, rotation).ok,
+      tryPlace: (lx, lz, assetId, rotation = 0) => {
         const s = useWorldTileStore.getState();
         const prev = { assetId: s.assetId, rotation: s.rotation };
         useWorldTileStore.setState({ assetId, rotation });
-        const ok = s.place(fromLabTile(lx, lz)).check.ok;
+        // The avatar is always in the lab: pass her circle so player_overlap is enforced, as a click would.
+        const c = useWorldTileStore.getState().place(fromLabTile(lx, lz), currentPlayerCircle()).check;
         useWorldTileStore.setState(prev);
-        return ok;
+        if (c.ok) return { ok: true };
+        return { ok: false, reason: c.reason, at: c.at ? toLabTile(c.at.ix, c.at.iz) : undefined };
       },
       remove: (lx, lz) => useWorldTileStore.getState().remove(fromLabTile(lx, lz)),
       warp: (lx, lz, yawDeg = 0) => warpToLabTile(lx, lz, (yawDeg * Math.PI) / 180),
@@ -540,6 +559,7 @@ const LabBoot: React.FC = () => {
           if (t.wallId) bump(out.walls, t.wallId);
           if (t.objectId && t.occupiedBy && t.occupiedBy.ix === t.ix && t.occupiedBy.iz === t.iz) bump(out.objects, t.objectId);
           if (t.topId) bump(out.tops, t.topId);
+          if (t.coverId && t.coverAnchor && t.coverAnchor.ix === t.ix && t.coverAnchor.iz === t.iz) bump(out.objects, t.coverId);
         });
         return out;
       },
@@ -569,17 +589,20 @@ const LabBoot: React.FC = () => {
         const w = useWorldTileStore.getState().world;
         const t = fromLabTile(lx, lz);
         const d = w.getTile(t.ix, t.iz);
-        if (!d?.objectId || !d.occupiedBy) return null;
-        const asset = w.registry.byNumber(d.objectId);
+        // Furniture first; a tile holding only a rug reports the rug.
+        const isObj = !!(d?.objectId && d.occupiedBy);
+        const anchor = isObj ? d!.occupiedBy : d?.coverAnchor ?? null;
+        if (!d || !anchor) return null;
+        const asset = w.registry.byNumber(isObj ? d.objectId : d.coverId);
         if (!asset) return null;
-        const anchorTile = w.getTile(d.occupiedBy.ix, d.occupiedBy.iz);
-        const rotation = (anchorTile?.rotation ?? 0) as Rotation;
-        const covered = w.footprintTiles(asset.id, d.occupiedBy, rotation).map((c) => toLabTile(c.ix, c.iz));
+        const anchorTile = w.getTile(anchor.ix, anchor.iz);
+        const rotation = ((isObj ? anchorTile?.rotation : anchorTile?.coverRotation) ?? 0) as Rotation;
+        const covered = w.footprintTiles(asset.id, anchor, rotation).map((c) => toLabTile(c.ix, c.iz));
         const xs = covered.map((c) => c.lx);
         const zs = covered.map((c) => c.lz);
         return {
           id: asset.id,
-          anchor: toLabTile(d.occupiedBy.ix, d.occupiedBy.iz),
+          anchor: toLabTile(anchor.ix, anchor.iz),
           rotation,
           tiles: covered.map((c) => `${c.lx},${c.lz}`).sort(),
           w: Math.max(...xs) - Math.min(...xs) + 1,
@@ -693,6 +716,7 @@ const LabBoot: React.FC = () => {
           ghost: [...avatarTileBody.ghost].map(labKeyOf).sort(),
           softTile: avatarTileBody.softTile ? labKeyOf(avatarTileBody.softTile) : null,
           stepLift: avatarTileBody.stepLift,
+          footsteps: softFootstepsAt(w, cameraHandoff.playerPos.x, cameraHandoff.playerPos.z) ? 'soft' : 'normal',
         };
       },
       storageKey: TILE_LAB_STORAGE_KEY,
@@ -711,6 +735,8 @@ const LabBoot: React.FC = () => {
           topRotation: d?.topRotation ?? 0,
           topHeightFt: top ? (topAsset?.wallMount ? WALL_DECOR_Y_FT : w.surfaceHeightAt(t)) : null,
           doorOpen: w.isOpenAt(t.ix, t.iz),
+          cover: id(d?.coverId),
+          topFacing: topAsset?.wallMount ? wallDecorFacing(d?.topRotation ?? 0) : null,
         };
       },
       toggleDoor: (lx, lz) => useWorldTileStore.getState().toggleDoor(fromLabTile(lx, lz)),

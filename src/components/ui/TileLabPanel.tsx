@@ -18,7 +18,7 @@ import { soundSpecOf } from '../../engine/worldTiles/tileSoundSpecs';
 import { playTileSound, tileSfxLog, type TileSfxRecord } from '../../engine/juice/tileSfx';
 import { areaPreview } from '../../store/worldTileAim';
 import { tileGhost } from '../canvas/WorldTilesLayer';
-import { GROUND_LIFT_FT, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { GROUND_LIFT_FT, wallDecorFacing, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
 import {
   computeGroundTransition,
   formatCornerMask,
@@ -27,7 +27,7 @@ import {
 } from '../../engine/worldTiles/groundTransitions';
 import { wallRole } from '../../engine/worldTiles/wallPosts';
 import { tileTierAt } from '../../engine/worldTiles/tileColliders';
-import { avatarTileBody } from '../../engine/worldTiles/avatarTileBody';
+import { avatarTileBody, softFootstepsAt } from '../../engine/worldTiles/avatarTileBody';
 import { findTileSeat } from '../../engine/worldTiles/tileSeats';
 import { WALL_ROLE_COLORS } from '../canvas/LabWallOverlay';
 
@@ -47,6 +47,8 @@ interface Readout {
   object: { id: string; w: number; d: number; tiles: number; anchor: { ix: number; iz: number }; rotation: number } | null;
   /** What she is touching: tier under her, ghosted tiles, hedge brush, seat in reach (E). */
   contact: string;
+  /** Footstep tier under her: soft on a rug, else normal. */
+  footsteps: 'soft' | 'normal';
 }
 
 const f2 = (n: number) => n.toFixed(2);
@@ -76,6 +78,7 @@ function useReadout(): Readout {
     ghost: { visible: false, tint: 'green', reason: null, at: null },
     object: null,
     contact: '—',
+    footsteps: 'normal',
   });
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -104,6 +107,7 @@ function useReadout(): Readout {
           if (seat) parts.push(`E: ${seat.pose === 'lie' ? 'rest on' : 'sit on'} ${seat.assetId}`);
           return parts.join(' · ');
         })(),
+        footsteps: softFootstepsAt(w, p.x, p.z) ? 'soft' : 'normal',
         lastSound: tileSfxLog.length ? { ...tileSfxLog[tileSfxLog.length - 1] } : null,
         undoSteps: st.history.length,
         ghost: { visible: tileGhost.visible, tint: tileGhost.tint, reason: tileGhost.reason, at: tileGhost.at ? { ...tileGhost.at } : null },
@@ -202,8 +206,10 @@ export const TileLabPanel: React.FC = () => {
         onPointerDown={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
-        className="pointer-events-auto fixed right-3 top-3 z-50 max-h-[calc(100vh-24px)] w-[290px] overflow-y-auto rounded-xl bg-slate-900/85 p-3 font-mono text-[11px] leading-[1.45] text-slate-100 shadow-xl backdrop-blur"
+        className="pointer-events-auto fixed right-3 top-3 z-50 flex max-h-[calc(100vh-24px)] w-[290px] flex-col overflow-hidden rounded-xl bg-slate-900/85 p-3 font-mono text-[11px] leading-[1.45] text-slate-100 shadow-xl backdrop-blur"
       >
+        {/* Everything above the footer scrolls inside the panel, so the footer controls never leave the viewport. */}
+        <div data-testid="lab-panel-body" className="-mr-2 min-h-0 flex-1 overflow-y-auto overscroll-contain pr-2">
         <div className="mb-2 flex items-baseline justify-between font-sans">
           <span className="text-[13px] font-extrabold">Tile Lab</span>
           <span className="text-[10px] text-slate-400">1 ft tiles · 32 × 32 ft chunk</span>
@@ -322,10 +328,15 @@ export const TileLabPanel: React.FC = () => {
                 {(() => {
                   const w = useWorldTileStore.getState().world;
                   const top = w.registry.byNumber(t.topId);
-                  const h = top?.wallMount ? 'on the wall' : `${(w.surfaceHeightAt(t) ?? 0).toFixed(2)} ft up`;
+                  const h = top?.wallMount
+                    ? `on the wall · faces ${wallDecorFacing(t.topRotation)}`
+                    : `${(w.surfaceHeightAt(t) ?? 0).toFixed(2)} ft up`;
                   return `${top?.id ?? '?'} · ${h} · ${t.topRotation * 90}°`;
                 })()}
               </Row>
+            )}
+            {t.coverId > 0 && (
+              <Row k="rug">{useWorldTileStore.getState().world.registry.byNumber(t.coverId)?.id ?? '?'} (floor cover · furniture may stand on it)</Row>
             )}
             {t.wallId > 0 && useWorldTileStore.getState().world.registry.byNumber(t.wallId)!.openingTiles > 1 && (
               <Row k="door">{t.wallFlags & 1 ? 'open (walk-through) · E closes' : 'closed (blocks) · E opens'}</Row>
@@ -341,6 +352,9 @@ export const TileLabPanel: React.FC = () => {
           <Row k="position ft">{`${f2(r.player.x)}, ${f2(r.player.y)}, ${f2(r.player.z)}`}</Row>
           <Row k="lab tile">{`(${playerLab.lx}, ${playerLab.lz})`}</Row>
           <Row k="radius">0.85 ft</Row>
+          <Row k="footsteps">
+            <span data-testid="lab-footsteps">{r.footsteps === 'soft' ? 'soft (rug)' : 'normal'}</span>
+          </Row>
         </div>
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-orange-300">Build tools</div>
@@ -445,7 +459,7 @@ export const TileLabPanel: React.FC = () => {
           Step {step}: <b>{LAB_STEPS[step].title}</b>
         </div>
 
-        <div className="mb-3 flex flex-wrap gap-1 font-sans">
+        <div data-testid="lab-asset-list" className="mb-1 flex max-h-[24vh] flex-wrap gap-1 overflow-y-auto overscroll-contain font-sans">
           {palette.map((id) => (
             <button
               key={id}
@@ -461,6 +475,9 @@ export const TileLabPanel: React.FC = () => {
           ))}
         </div>
 
+        </div>
+
+        <div data-testid="lab-panel-footer" className="shrink-0 border-t border-slate-700/80 pt-2">
         <div className="mb-2 flex gap-1 font-sans">
           {CAMERAS.map((c) => (
             <button
@@ -536,6 +553,7 @@ export const TileLabPanel: React.FC = () => {
         )}
         <div className="mt-2 font-sans text-[10px] text-slate-400">
           Rotation {rotation * 90}° · Click place · drag fill · Shift+click line · X remove · R rotate · [ ] switch · − = brush · F tool · ⌫ demolish · Ctrl+Z undo
+        </div>
         </div>
       </div>
 

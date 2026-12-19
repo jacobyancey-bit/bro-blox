@@ -49,6 +49,13 @@ export const DOOR_SWING_SIDE = 1;
 /** Wall decor: base height on the wall and how far its back sits from the wall centre line. */
 export const WALL_DECOR_Y_FT = 4.1;
 export const WALL_DECOR_OFFSET_FT = 0.27;
+/**
+ * Compass side a piece of wall decor faces (rotation r hangs it toward (sin θ, cos θ)): 0 → S (+Z), 1 → E (+X),
+ * 2 → N (−Z), 3 → W (−X).
+ */
+export function wallDecorFacing(rotation: number): 'S' | 'E' | 'N' | 'W' {
+  return (['S', 'E', 'N', 'W'] as const)[rotation & 3];
+}
 
 /** Footprint centre and bounds (tile indices) of an object. */
 export function objectFootprint(world: WorldTiles, id: string, anchor: TileCoord, rotation: Rotation) {
@@ -205,6 +212,14 @@ export function buildTileInstances(world: WorldTiles, heightAt: HeightAt): Map<s
       if (id) {
         const fp = objectFootprint(world, id, t.occupiedBy, t.rotation);
         push(id, { x: fp.cx, y: heightAt(fp.cx, fp.cz), z: fp.cz, rotY: (t.rotation * Math.PI) / 2, ix: t.ix, iz: t.iz });
+      }
+    }
+    // Floor covers (rugs) render from their anchor like objects; furniture on top stands on them.
+    if (t.coverId && t.coverAnchor && t.coverAnchor.ix === t.ix && t.coverAnchor.iz === t.iz) {
+      const id = reg.byNumber(t.coverId)?.id;
+      if (id) {
+        const fp = objectFootprint(world, id, t.coverAnchor, t.coverRotation);
+        push(id, { x: fp.cx, y: heightAt(fp.cx, fp.cz), z: fp.cz, rotY: (t.coverRotation * Math.PI) / 2, ix: t.ix, iz: t.iz });
       }
     }
   });

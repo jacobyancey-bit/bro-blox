@@ -168,6 +168,9 @@ export class WorldTiles {
       topId: 0,
       topRotation: 0,
       wallFlags: 0,
+      coverId: 0,
+      coverRotation: 0,
+      coverAnchor: null,
     };
     if (!c) return out;
     const i = this.local(ix, iz);
@@ -185,6 +188,15 @@ export class WorldTiles {
       out.objectId = ac.object[ai];
       out.rotation = ac.rotation[ai] as Rotation;
       out.occupiedBy = a;
+    }
+    const coverLin = c.coverBy[i];
+    if (coverLin !== NO_ANCHOR) {
+      const a = this.fromLinear(coverLin);
+      const ac = a.ix === ix && a.iz === iz ? c : this.chunkAt(a.ix, a.iz, false)!;
+      const ai = this.local(a.ix, a.iz);
+      out.coverId = ac.cover[ai];
+      out.coverRotation = ac.coverRotation[ai] as Rotation;
+      out.coverAnchor = a;
     }
     return out;
   }
@@ -218,7 +230,7 @@ export class WorldTiles {
   forEachFilledTile(fn: (tile: TileData) => void): void {
     for (const c of this.chunks.values()) {
       for (let i = 0; i < CHUNK_AREA; i++) {
-        if (!c.ground[i] && !c.wall[i] && !c.top[i] && c.occupiedBy[i] === NO_ANCHOR) continue;
+        if (!c.ground[i] && !c.wall[i] && !c.top[i] && c.occupiedBy[i] === NO_ANCHOR && c.coverBy[i] === NO_ANCHOR) continue;
         const t = this.getTile(c.cx * CHUNK_TILES + (i % CHUNK_TILES), c.cz * CHUNK_TILES + Math.floor(i / CHUNK_TILES));
         if (t) fn(t);
       }
@@ -313,6 +325,7 @@ export class WorldTiles {
     const asset = this.registry.get(id);
     if (!asset) return { ok: false, reason: 'unknown_asset' };
     if (asset.layer !== 'object') return { ok: false, reason: 'wrong_layer' };
+    if (asset.floorCover) return this.checkCoverTiles(footprintOf(asset, tile, rotation));
     return this.checkTiles(footprintOf(asset, tile, rotation), asset.solid ? opts.player : undefined, false);
   }
 
@@ -321,6 +334,16 @@ export class WorldTiles {
     if (!check.ok) return check;
     const asset = this.registry.get(id)!;
     const anchorLin = this.linear(tile.ix, tile.iz);
+    if (asset.floorCover) {
+      // Rugs go on the floor-cover layer, under any furniture.
+      for (const t of footprintOf(asset, tile, rotation)) this.chunkAt(t.ix, t.iz, true)!.coverBy[this.local(t.ix, t.iz)] = anchorLin;
+      const cc = this.chunkAt(tile.ix, tile.iz, true)!;
+      const ci = this.local(tile.ix, tile.iz);
+      cc.cover[ci] = asset.num;
+      cc.coverRotation[ci] = rotation;
+      this.version++;
+      return { ok: true };
+    }
     for (const t of footprintOf(asset, tile, rotation)) {
       this.chunkAt(t.ix, t.iz, true)!.occupiedBy[this.local(t.ix, t.iz)] = anchorLin;
     }
@@ -356,6 +379,30 @@ export class WorldTiles {
     }
     ac.object[ai] = 0;
     ac.rotation[ai] = 0;
+    this.version++;
+    return { id: asset?.id ?? '', anchor, rotation, tiles };
+  }
+
+  /** Removes the floor cover (rug) covering `tile` (any of its tiles). Returns what was removed. */
+  removeCover(tile: TileCoord): RemovedObject | null {
+    if (!this.inBounds(tile.ix, tile.iz)) return null;
+    const c = this.chunkAt(tile.ix, tile.iz, false);
+    if (!c) return null;
+    const anchorLin = c.coverBy[this.local(tile.ix, tile.iz)];
+    if (anchorLin === NO_ANCHOR) return null;
+    const anchor = this.fromLinear(anchorLin);
+    const ac = this.chunkAt(anchor.ix, anchor.iz, false)!;
+    const ai = this.local(anchor.ix, anchor.iz);
+    const asset = this.registry.byNumber(ac.cover[ai]);
+    const rotation = ac.coverRotation[ai] as Rotation;
+    const tiles = asset ? footprintOf(asset, anchor, rotation) : [anchor];
+    for (const t of tiles) {
+      const tc = this.chunkAt(t.ix, t.iz, false);
+      const ti = this.local(t.ix, t.iz);
+      if (tc && tc.coverBy[ti] === anchorLin) tc.coverBy[ti] = NO_ANCHOR;
+    }
+    ac.cover[ai] = 0;
+    ac.coverRotation[ai] = 0;
     this.version++;
     return { id: asset?.id ?? '', anchor, rotation, tiles };
   }
@@ -550,6 +597,7 @@ export class WorldTiles {
         const ix = c.cx * CHUNK_TILES + (i % CHUNK_TILES);
         const iz = c.cz * CHUNK_TILES + Math.floor(i / CHUNK_TILES);
         if (c.wall[i]) save.walls.push(c.wallFlags[i] ? [pal(c.wall[i]), ix, iz, c.wallFlags[i]] : [pal(c.wall[i]), ix, iz]);
+        if (c.cover[i]) save.objects.push([pal(c.cover[i]), ix, iz, c.coverRotation[i]]);
         if (c.object[i]) save.objects.push([pal(c.object[i]), ix, iz, c.rotation[i]]);
         if (c.top[i]) tops.push([pal(c.top[i]), ix, iz, c.topRotation[i]]);
       }
@@ -651,13 +699,25 @@ export class WorldTiles {
       const c = this.chunkAt(t.ix, t.iz, false);
       if (!c) continue;
       const i = this.local(t.ix, t.iz);
-      if (c.occupiedBy[i] !== NO_ANCHOR || (!forWall && c.wall[i])) return { ok: false, reason: 'occupied', at: t };
+      if (c.occupiedBy[i] !== NO_ANCHOR || (!forWall && c.wall[i]) || (forWall && c.coverBy[i] !== NO_ANCHOR)) return { ok: false, reason: 'occupied', at: t };
     }
     if (player) {
       const r = player.radius ?? PLAYER_RADIUS_FT;
       for (const t of tiles) {
         if (this.circleHitsTile(player.x, player.z, r, t)) return { ok: false, reason: 'player_overlap', at: t };
       }
+    }
+    return { ok: true };
+  }
+
+  /** Floor covers: in bounds, no wall and no other cover on any tile. Furniture and the avatar are fine. */
+  private checkCoverTiles(tiles: TileCoord[]): PlaceCheck {
+    for (const t of tiles) if (!this.inBounds(t.ix, t.iz)) return { ok: false, reason: 'out_of_bounds', at: t };
+    for (const t of tiles) {
+      const c = this.chunkAt(t.ix, t.iz, false);
+      if (!c) continue;
+      const i = this.local(t.ix, t.iz);
+      if (c.wall[i] || c.coverBy[i] !== NO_ANCHOR) return { ok: false, reason: 'occupied', at: t };
     }
     return { ok: true };
   }

@@ -257,7 +257,7 @@ function checkOpening(world: WorldTiles, id: string, tiles: TileCoord[], player?
 
 /**
  * Removes the top layer first: the tabletop prop (or wall decor) on the tile, else a tabletop prop elsewhere
- * on the same furniture, then the object, else the wall, else the ground. Returns what went and its undo entry.
+ * on the same furniture, then the object, then a rug under it, else the wall, else the ground. Returns what went and its undo entry.
  */
 function removeOne(world: WorldTiles, tile: TileCoord): { id: string; entry: TileUndoEntry } | null {
   const topTile = world.getTile(tile.ix, tile.iz)?.topId ? tile : world.topsOnObjectAt(tile)[0];
@@ -267,6 +267,8 @@ function removeOne(world: WorldTiles, tile: TileCoord): { id: string; entry: Til
   }
   const obj = world.removeObject(tile);
   if (obj) return { id: obj.id, entry: { kind: 'object', op: 'remove', id: obj.id, anchor: obj.anchor, rotation: obj.rotation } };
+  const rug = world.removeCover(tile);
+  if (rug) return { id: rug.id, entry: { kind: 'object', op: 'remove', id: rug.id, anchor: rug.anchor, rotation: rug.rotation } };
   const wall = world.removeWall(tile);
   if (wall) return { id: wall, entry: { kind: 'wall', ix: tile.ix, iz: tile.iz, prev: wall, next: null } };
   const t = world.getTile(tile.ix, tile.iz);
@@ -375,7 +377,10 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
           else world.removeWall({ ix: entry.ix, iz: entry.iz });
           break;
         case 'object':
-          if (entry.op === 'place') world.removeObject(entry.anchor);
+          if (entry.op === 'place') {
+            if (world.registry.get(entry.id)?.floorCover) world.removeCover(entry.anchor);
+            else world.removeObject(entry.anchor);
+          }
           else world.placeObject(entry.id, entry.anchor, entry.rotation);
           break;
         case 'top':
@@ -460,6 +465,9 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       },
 
       place: (tile, player) => {
+        // The same verdict the ghost shows: anything canPlace refuses (player_overlap included) never lands.
+        const pre = get().canPlace(tile, player);
+        if (!pre.ok) return { check: pre, tiles: [] };
         const { check, tiles, entry } = placeOne(tile, player);
         if (check.ok) set({ lastPlaced: tile });
         if (entry) commit(entry);

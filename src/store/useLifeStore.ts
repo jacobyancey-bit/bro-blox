@@ -91,6 +91,8 @@ export interface Activity {
    * the last keyframe is the activity pose. Getting up plays it in reverse.
    */
   path?: Keyframe[];
+  /** Waypoints (world x, z) she walks through, in order, on the way to path[0] (a route around furniture). */
+  approach?: [number, number][];
   /** Furniture being used (she may walk into its footprint) */
   furnitureId?: string;
   /** True while she's getting up (BuilderController plays the path backwards) */

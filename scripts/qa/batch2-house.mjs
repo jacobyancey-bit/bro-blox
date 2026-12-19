@@ -129,13 +129,14 @@ async function housePack() {
     r.lamp = T.place(5, 11, 'table_lamp');
     r.vase = T.place(6, 11, 'vase');
     r.dining = T.place(9, 12, 'dining_table');
+    r.bedRug = T.place(14, 12, 'rug');
     r.bed = T.place(14, 12, 'bed');
     r.rug = T.place(9, 15, 'rug');
     r.sofa = T.place(5, 15, 'sofa');
     return JSON.stringify(r);`));
   await settle();
   readout.housePlaced = placed;
-  check('house pack places (12 walls, window, door, painting, counter, lamp, vase, dining table, bed, rug, sofa)',
+  check('house pack places (12 walls, window, door, painting, counter, lamp, vase, dining table, rug + bed on it, rug, sofa)',
     placed.walls === 12 && Object.entries(placed).every(([k, v]) => k === 'walls' || v === true), JSON.stringify(placed));
   const t = await ev(`const T = window.__tileLab; return { lamp: T.tileAt(5, 11), vase: T.tileAt(6, 11), painting: T.tileAt(6, 8), door: T.tileAt(10, 8), doorL: T.tileAt(9, 8), win: T.wallInfo(14, 8), wall: T.wallInfo(13, 8) };`);
   readout.houseTiles = t;
@@ -151,7 +152,7 @@ async function housePack() {
 
   // Door: closed blocks, E opens, walk through, E closes.
   const closedTier = await ev(`return window.__tileLab.collision(10, 8).tier;`);
-  await ev(`window.__tileLab.warp(10, 9, 180);`);
+  await ev(`window.__tileLab.warp(10, 10, 180);`);
   await frames(15);
   await page.keyboard.press('KeyE');
   await sleep(400);
@@ -160,13 +161,13 @@ async function housePack() {
   await ev(`window.__tileLab.setShot([10, 6, 15], [10, 2, 8]);`);
   await shot('p3-door-open.png');
   await page.keyboard.down('KeyS');
-  await sleep(1400);
+  await sleep(1800);
   await page.keyboard.up('KeyS');
   const through = await ev(`return window.__tileLab.playerTile();`);
   readout.door = { closedTier, opened, openTier, through };
   check('door: closed is a solid leaf, E opens it, open is passable', closedTier === 'interact_use' || closedTier === 'solid' ? opened === true && openTier === 'none' : false, `closed ${closedTier} · opened ${opened} · open ${openTier}`);
   check('door: the avatar walks through the open doorway', through.lz <= 7, `ended at lab z ${through.z.toFixed(2)}`);
-  await ev(`window.__tileLab.warp(10, 9, 180);`);
+  await ev(`window.__tileLab.warp(10, 10, 180);`);
   await frames(15);
   await page.keyboard.press('KeyE');
   await sleep(400);
@@ -209,12 +210,122 @@ async function housePack() {
   check('demolish top-first: lamp → vase (other tile via same object) → counter → floor', JSON.stringify(demo) === JSON.stringify(['table_lamp', 'vase', 'counter', 'concrete']) || (demo[0] === 'table_lamp' && demo.includes('counter') && demo.indexOf('counter') > demo.indexOf('vase')), JSON.stringify(demo));
 }
 
+async function qaFixes() {
+  await ev(`window.__tileLab.reset();`);
+  await frames(10);
+  await ev(`window.__tileLab.setStep(8); window.__tileLab.setView('avatar'); window.__tileLab.setCamera('follow');`);
+  await frames(10);
+
+  // 4. Step 8 panel: the footer row stays on screen; the asset list scrolls inside the panel.
+  const panel = JSON.parse(await ev(`const f = document.querySelector('[data-testid="lab-panel-footer"]').getBoundingClientRect();
+    const reset = [...document.querySelectorAll('button')].find((b) => b.textContent === 'Reset lab').getBoundingClientRect();
+    const list = document.querySelector('[data-testid="lab-asset-list"]');
+    return JSON.stringify({ footerBottom: f.bottom, resetBottom: reset.bottom, resetTop: reset.top, vh: innerHeight, listScroll: list.scrollHeight > list.clientHeight, listH: list.clientHeight });`));
+  readout.panelFooter = panel;
+  check('step 8: footer controls (Grid … Reset lab) fully inside the viewport', panel.resetBottom <= panel.vh && panel.footerBottom <= panel.vh && panel.resetTop > 0, JSON.stringify(panel));
+  await shot('f1-step8-panel.png');
+
+  // 2. place() refuses player_overlap.
+  await ev(`window.__tileLab.warp(16, 17, 0);`);
+  await frames(10);
+  const win = await ev(`return window.__tileLab.tryPlace(16, 17, 'house_window');`);
+  await ev(`window.__tileLab.warp(15, 15, 0);`);
+  await frames(10);
+  const bench = await ev(`return window.__tileLab.tryPlace(14, 15, 'bench');`);
+  const after = await ev(`return { w: window.__tileLab.tileAt(16, 17).wall, b: window.__tileLab.tileAt(14, 15).object };`);
+  readout.placeOverlap = { win, bench, after };
+  check('place(): house_window on the avatar is refused (player_overlap)', win.ok === false && win.reason === 'player_overlap' && after.w === null, JSON.stringify(win));
+  check('place(): bench overlapping the avatar is refused (player_overlap)', bench.ok === false && bench.reason === 'player_overlap' && after.b === null, JSON.stringify(bench));
+
+  // 1. Indoor follow camera: the 8 × 6 house (x 12..19, z 10..15), standing inside.
+  await ev(`window.__tileLab.warp(26, 26, 0);`);
+  await frames(5);
+  const built = await ev(`const T = window.__tileLab; let n = 0;
+    T.fill(12, 10, 19, 15, 'concrete');
+    for (let x = 12; x <= 19; x++) { n += T.place(x, 10, 'house_wall') ? 1 : 0; n += T.place(x, 15, 'house_wall') ? 1 : 0; }
+    for (let z = 11; z <= 14; z++) { n += T.place(12, z, 'house_wall') ? 1 : 0; n += T.place(19, z, 'house_wall') ? 1 : 0; }
+    return n;`);
+  await settle();
+  const cams = [];
+  for (const [lx, lz, yaw] of [[15, 13, 0], [17, 12, 90], [14, 12, 180], [16, 13, 270]]) {
+    await ev(`window.__tileLab.warp(${lx}, ${lz}, ${yaw});`);
+    // Let the warp blend finish: wait until the camera holds still (swiftshader frames are slow).
+    let c = await ev(`return window.__tileLab.cameraPos();`);
+    let settled = 0;
+    for (let k = 0; k < 40 && settled < 3; k++) {
+      await sleep(250);
+      const n = await ev(`return window.__tileLab.cameraPos();`);
+      settled = Math.hypot(n.x - c.x, n.y - c.y, n.z - c.z) < 0.02 ? settled + 1 : 0;
+      c = n;
+    }
+    // Never behind / inside a wall: either inside the shell, or up above the 8 ft wall tops looking in.
+    const inShell = c.x > 12.75 && c.x < 19.25 && c.z > 10.75 && c.z < 15.25;
+    const overWalls = c.y > 8.05;
+    const p = await ev(`return window.__tileLab.playerTile();`);
+    const headDist = Math.hypot(c.x - (p.x - 64), c.y - 3.8, c.z - (p.z - 64));
+    const inside = (inShell || overWalls) && headDist > 3.3; // she stays visible (controller hides her under 3.3 ft)
+    cams.push({ lx, lz, yaw, c: { x: +c.x.toFixed(2), y: +c.y.toFixed(2), z: +c.z.toFixed(2) }, inShell, overWalls, headDist: +headDist.toFixed(2), inside });
+    if (cams.length === 1) await shot('f2-indoor-camera.png');
+  }
+  readout.indoorCamera = { built, cams };
+  check('indoor follow camera never sits behind a wall and keeps her in view (4 spots / yaws)', built === 24 && cams.every((c) => c.inside), JSON.stringify(cams));
+  await shot('f3-indoor-camera-2.png');
+
+  // 7. Footstep telemetry on a rug, painting facing.
+  await ev(`const T = window.__tileLab; T.place(15, 13, 'rug'); T.warp(26, 26, 0);`);
+  await frames(5);
+  await ev(`window.__tileLab.warp(14, 12, 0);`);
+  await frames(5);
+  await ev(`window.__tileLab.place(15, 15, 'painting');`); // hung from inside: faces the room
+  await sleep(500);
+  const tele = await ev(`return { foot: window.__tileLab.collision().footsteps, panel: document.querySelector('[data-testid="lab-footsteps"]')?.textContent, painting: window.__tileLab.tileAt(15, 15) };`);
+  readout.telemetry = tele;
+  check('footstep tier telemetry: soft on a rug (hook + panel)', tele.foot === 'soft' && /soft/.test(tele.panel ?? ''), JSON.stringify({ foot: tele.foot, panel: tele.panel }));
+  check('painting facing telemetry: hung from inside the house it faces N (into the room)', tele.painting.top === 'painting' && tele.painting.topFacing === 'N', `top ${tele.painting.top} facing ${tele.painting.topFacing}`);
+
+  // 6. Furniture on a rug: coffee table + sofa on the rug.
+  const onRug = await ev(`const T = window.__tileLab; const a = T.place(16, 14, 'coffee_table'); return { a, t: T.tileAt(16, 14) };`);
+  check('coffee_table stands on the rug (both layers on the tile)', onRug.a === true && onRug.t.cover === 'rug' && onRug.t.object === 'coffee_table', JSON.stringify({ ok: onRug.a, cover: onRug.t.cover, obj: onRug.t.object }));
+  await ev(`window.__tileLab.setShot([15.5, 6.5, 14.8], [15.5, 0, 12.2]);`);
+  await shot('f4-rug-with-table.png');
+  await ev(`window.__tileLab.setCamera('follow');`);
+
+  // 5. Sofa approach from behind with a coffee table in front: the walk never cuts through the sofa.
+  await ev(`window.__tileLab.reset();`);
+  await frames(10);
+  await ev(`const T = window.__tileLab; T.setStep(8); T.setView('avatar'); T.setCamera('follow'); T.place(8, 22, 'sofa'); T.place(8, 26, 'coffee_table');`);
+  await settle();
+  await ev(`window.__tileLab.warp(8, 20, 0);`);
+  await frames(20);
+  await page.keyboard.press('KeyE');
+  const trail = [];
+  const t0 = Date.now();
+  let sat = null;
+  while (Date.now() - t0 < 9000) {
+    const r = await ev(`return { p: window.__tileLab.playerTile(), a: window.__tileLab.activity() };`);
+    trail.push([+(r.p.x - 64).toFixed(2), +(r.p.z - 64).toFixed(2)]);
+    if (r.a?.pose === 'sit' && !sat) sat = r.a;
+    await sleep(60);
+  }
+  // Until she first reaches the front (z > 24.6), she must stay clear of the sofa (lab x 7..10, z 22..24, collider 0.9 scale).
+  const frontAt = trail.findIndex(([, z]) => z > 24.6);
+  const pre = frontAt < 0 ? trail : trail.slice(0, frontAt);
+  const rect = { x0: 7.15, x1: 9.85, z0: 22.1, z1: 23.9 };
+  const d = ([x, z]) => Math.hypot(x - Math.min(Math.max(x, rect.x0), rect.x1), z - Math.min(Math.max(z, rect.z0), rect.z1));
+  const minD = Math.min(...pre.map(d));
+  readout.sofaApproach = { sat, frontAt, minD, trail: trail.filter((_, i) => i % 4 === 0) };
+  check('sofa: the walk-up goes around (stays ≥ 0.75 ft off the sofa until at the front) and ends seated', frontAt > 0 && minD >= 0.75 && !!sat, `front at sample ${frontAt} · min clearance ${minD.toFixed(2)} ft · sat ${!!sat}`);
+  await ev(`window.__tileLab.setShot([12, 6, 28], [8, 1, 23]);`);
+  await shot('f5-sofa-seated.png');
+  await stand();
+}
+
 try {
   await page.goto(`${base}/?tile-lab&fresh=1`);
   await page.waitForFunction(() => typeof window.__tileLab?.place === 'function', null, { timeout: 180000 });
   await page.waitForFunction(() => { const p = window.__tileLab.playerTile(); return p.lx === 16 && p.lz === 18; }, null, { timeout: 60000 });
   await frames(10);
-  for (const [name, fn] of [['bench', benchSit], ['hedge', hedgeRustle], ['chips', chipsAndAnchor], ['house', housePack]]) {
+  for (const [name, fn] of [['bench', benchSit], ['hedge', hedgeRustle], ['chips', chipsAndAnchor], ['house', housePack], ['qa-fixes', qaFixes]]) {
     try { await fn(); } catch (e) { pass = false; console.log(`FAIL ${name} exception — ${e?.stack ?? e}`); }
   }
   fs.writeFileSync(path.join(out, 'readout.json'), JSON.stringify(readout, null, 2));

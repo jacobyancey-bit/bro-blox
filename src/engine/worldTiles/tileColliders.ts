@@ -167,6 +167,11 @@ export const circleHitsRect = (r: ColliderRect, x: number, z: number, radius: nu
  * face or a seam between two wall tiles counts, so a wall made of several rectangles never leaks.)
  */
 export function segmentHitsRect(r: ColliderRect, ax: number, az: number, bx: number, bz: number): boolean {
+  return segmentEntryT(r, ax, az, bx, bz) !== null;
+}
+
+/** Where (0..1 along it) the segment (ax, az) → (bx, bz) first touches the rectangle, or null if it misses. */
+export function segmentEntryT(r: ColliderRect, ax: number, az: number, bx: number, bz: number): number | null {
   const dx = bx - ax;
   const dz = bz - az;
   let t0 = 0;
@@ -177,7 +182,7 @@ export function segmentHitsRect(r: ColliderRect, ax: number, az: number, bx: num
   ];
   for (const [d, a, lo, hi] of axes) {
     if (Math.abs(d) < 1e-12) {
-      if (a < lo || a > hi) return false;
+      if (a < lo || a > hi) return null;
       continue;
     }
     let ta = (lo - a) / d;
@@ -185,9 +190,68 @@ export function segmentHitsRect(r: ColliderRect, ax: number, az: number, bx: num
     if (ta > tb) [ta, tb] = [tb, ta];
     t0 = Math.max(t0, ta);
     t1 = Math.min(t1, tb);
-    if (t0 > t1) return false;
+    if (t0 > t1) return null;
   }
-  return true;
+  return t0;
+}
+
+/** The follow camera stops this far (feet) in front of the first wall face on its boom (no z-fighting). */
+export const CAMERA_WALL_BUFFER_FT = 0.35;
+/** ...but never closer to the focus than this (the controller then lifts it over her head). */
+export const CAMERA_MIN_BOOM_FT = 1.2;
+
+/**
+ * Follow-camera boom vs tile walls: the boom runs from the focus (her head / shoulder pivot) along the unit
+ * direction (dx, dy, dz) for `dist` feet. Returns how far the camera may go: just before the first blocking
+ * wall it would pass through (walls as their collider rects, below their visual height above `groundY`),
+ * else `dist`. Closed doors block; open doors, hedges (soft_push) and props do not.
+ */
+export function clampCameraBoomToTileWalls(
+  world: WorldTiles,
+  fx: number,
+  fy: number,
+  fz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  dist: number,
+  groundY: number,
+  wallHeightFt: (assetId: string) => number,
+  buffer = CAMERA_WALL_BUFFER_FT,
+  minDist = CAMERA_MIN_BOOM_FT
+): number {
+  if (!(dist > 0)) return dist;
+  const bx = fx + dx * dist;
+  const bz = fz + dz * dist;
+  // Tiles under the boom (sampled finer than a tile, plus neighbours: rects stay inside their own tile).
+  const tiles = new Set<string>();
+  const n = Math.max(1, Math.ceil(dist / 0.25));
+  for (let k = 0; k <= n; k++) {
+    const c = world.worldToTile(fx + (bx - fx) * (k / n), fz + (bz - fz) * (k / n));
+    for (let oz = -1; oz <= 1; oz++) for (let ox = -1; ox <= 1; ox++) tiles.add(tileKey(c.ix + ox, c.iz + oz));
+  }
+  let hit = Infinity;
+  const rects: ColliderRect[] = [];
+  for (const key of tiles) {
+    const [ix, iz] = key.split(',').map(Number);
+    const t = world.getTile(ix, iz);
+    if (!t?.wallId) continue;
+    const asset = world.registry.byNumber(t.wallId);
+    if (!asset) continue;
+    rects.length = 0;
+    tileColliderRects(world, ix, iz, rects);
+    const h = wallHeightFt(asset.id);
+    for (const r of rects) {
+      if (!r.wall) continue;
+      const te = segmentEntryT(r, fx, fz, bx, bz);
+      if (te === null) continue;
+      const s = te * dist;
+      if (fy + dy * s - groundY > h) continue; // the boom passes over this wall
+      if (s < hit) hit = s;
+    }
+  }
+  if (hit === Infinity) return dist;
+  return Math.min(dist, Math.max(minDist, hit - buffer));
 }
 
 /** True when the circle overlaps a soft_push tile (hedge): the avatar slows to SOFT_PUSH_SPEED_MULT. */

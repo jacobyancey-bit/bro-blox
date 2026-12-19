@@ -74,6 +74,9 @@ describe('world tiles: lookups and setGround', () => {
       topId: 0,
       topRotation: 0,
       wallFlags: 0,
+      coverId: 0,
+      coverRotation: 0,
+      coverAnchor: null,
     });
     expect(w.chunkCount).toBe(0);
     expect(w.getTile(1600, 0)).toBeNull();

@@ -54,6 +54,13 @@ export interface TileData {
   topRotation: Rotation;
   /** Wall state bits (WALL_FLAG_OPEN for an open door). */
   wallFlags: number;
+  /**
+   * Floor cover (a rug): a flat object under the furniture layer, so a bed or sofa can stand on it.
+   * Resolved like occupiedBy: set on every covered tile. 0 / null when uncovered.
+   */
+  coverId: number;
+  coverRotation: Rotation;
+  coverAnchor: TileCoord | null;
 }
 
 /** wallFlags bit: the door on this tile is open (walk-through). */
