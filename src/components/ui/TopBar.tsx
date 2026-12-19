@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BookOpen,
   Briefcase,
@@ -59,6 +59,20 @@ export const TopBar: React.FC = () => {
   const setFurnishCustomGlb = useGameStore((s) => s.setFurnishCustomGlb);
   const roleplayCoins = useGameStore((s) => s.roleplayCoins);
   const glbInputRef = useRef<HTMLInputElement>(null);
+
+  // Ctrl+Z / Cmd+Z undoes the last blueprint change (skipped while typing in a field).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        undo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [undo]);
 
   const handleGlbFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

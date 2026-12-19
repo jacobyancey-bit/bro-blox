@@ -195,7 +195,7 @@ export const Toolbelt: React.FC = () => {
   const showPaintPicker = activeTab === 'carpentry' && (activeTool === 'paintbrush' || activeTool === 'roller');
 
   return (
-    <div className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
+    <div data-toolbelt="true" className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
       {/* Play Mode Controls Hint */}
       {isPlaying && (
         <div className="pointer-events-auto bg-[#3c2f2f]/80 text-[#fff8ee] text-[11px] font-semibold px-3.5 py-1 rounded-full shadow-md backdrop-blur-sm">
