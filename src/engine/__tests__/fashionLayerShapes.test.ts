@@ -48,8 +48,8 @@ describe('Starlight Shawl drapes over the shoulders', () => {
     const top = SHAWL_PROFILE[SHAWL_PROFILE.length - 1];
     const bottom = SHAWL_PROFILE[0];
     expect(top[0]).toBeLessThan(0.4); // narrow at the neck
-    expect(top[1]).toBeGreaterThan(3.0);
-    expect(bottom[1]).toBeLessThan(2.4); // reaches down past the shoulders
+    expect(top[1]).toBeGreaterThan(AVATAR_RIG.shoulderR[1] + 0.15);
+    expect(bottom[1]).toBeLessThan(AVATAR_RIG.shoulderR[1] - 0.25); // reaches down past the shoulders
     // monotonic shoulder slope: widens as it falls
     for (let i = 1; i < SHAWL_PROFILE.length; i++) expect(SHAWL_PROFILE[i][0]).toBeLessThanOrEqual(SHAWL_PROFILE[i - 1][0]);
   });
@@ -90,7 +90,9 @@ describe('Shawl drape blends into the panels (no hard fold line)', () => {
         const panel = shawlPanelSurface(p.y, phi);
         expect(p.distanceTo(panel), `edge col ${col} y=${p.y.toFixed(2)}`).toBeLessThan(0.03);
         // sits on top of the panel, never sinking through it
-        expect(Math.hypot(p.x / 1.08, p.z / 0.78)).toBeGreaterThan(Math.hypot(panel.x / 1.08, panel.z / 0.78));
+        expect(Math.hypot(p.x / AVATAR_RIG.torso.scaleX, p.z / AVATAR_RIG.torso.scaleZ)).toBeGreaterThan(
+          Math.hypot(panel.x / AVATAR_RIG.torso.scaleX, panel.z / AVATAR_RIG.torso.scaleZ)
+        );
       }
     }
   });

@@ -17,8 +17,8 @@ export function shirtRadiusAt(y: number): number {
 
 /** Quilted vest: hugs the shirt just above the belly curve up to under the collar. */
 export const VEST_SHAPE = {
-  yBottom: 2.0,
-  yTop: 3.0,
+  yBottom: 1.33,
+  yTop: 2.02,
   /** Gap over the shirt surface */
   offset: 0.022,
   /** Open front (radians either side of +Z) so the shirt shows through */
@@ -40,15 +40,15 @@ export function vestProfile(steps = 14): THREE.Vector2[] {
  * lies over the shoulder caps and upper arms, open at the front. Mesh scale [1, 1, SHAWL_DEPTH].
  */
 export const SHAWL_PROFILE: [number, number][] = [
-  [0.9, 2.2],
-  [0.89, 2.45],
-  [0.86, 2.68],
-  [0.8, 2.86],
-  [0.68, 2.98],
-  [0.5, 3.05],
-  [0.35, 3.08],
+  [0.88, 1.54],
+  [0.86, 1.72],
+  [0.82, 1.9],
+  [0.77, 2.02],
+  [0.68, 2.09],
+  [0.54, 2.125],
+  [0.34, 2.14],
 ];
-export const SHAWL_DEPTH = 0.82;
+export const SHAWL_DEPTH = 0.88;
 /** Open front (radians either side of +Z) */
 export const SHAWL_FRONT_OPENING = 0.42;
 
@@ -72,8 +72,8 @@ export function shawlProfile(): THREE.Vector2[] {
  * edge tucks under the drape's front edge so the two read as one piece of fabric.
  */
 export const SHAWL_PANEL = {
-  yBottom: 1.98,
-  yTop: 3.02,
+  yBottom: 1.32,
+  yTop: 2.09,
   offset: 0.035,
   /** Angular span either side of +Z (radians) */
   phiInner: 0.16,
@@ -93,8 +93,8 @@ export function shawlPanelProfile(steps = 16): THREE.Vector2[] {
 export const SHAWL_EDGE_BLEND = 0.55;
 /** Gap left between the blended drape edge and the panel surface */
 const SHAWL_EDGE_GAP = 0.012;
-const PANEL_SCALE_X = 1.08;
-const PANEL_SCALE_Z = 0.78;
+const PANEL_SCALE_X = 1.1;
+const PANEL_SCALE_Z = 0.86;
 
 /** Panel surface point (world, avatar-local) at height y and lathe angle phi. */
 export function shawlPanelSurface(y: number, phi: number, extra = 0): THREE.Vector3 {

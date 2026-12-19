@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
+  AVATAR_HEAD_SCALE,
   AVATAR_RIG,
   HAIR_TOP_Y,
   HEAD_HALF_WIDTH,
@@ -47,9 +48,16 @@ function expectNoBodyClipping(label: string, j: AvatarJointTargets) {
 }
 
 describe('CozyAvatar v2 pose rig geometry', () => {
-  it('derives head/hair bounds from the face layout', () => {
-    expect(HAIR_TOP_Y).toBeCloseTo(3.74 + 0.14 + 0.55 * 0.99, 5);
-    expect(HEAD_HALF_WIDTH).toBeCloseTo(0.55 * 1.11, 5);
+  it('derives head/hair bounds from the face layout and keeps ~2.2-2.5 heads chibi proportions', () => {
+    expect(HAIR_TOP_Y).toBeCloseTo(
+      AVATAR_RIG.head.center[1] + (0.14 + 0.55 * 0.99) * AVATAR_HEAD_SCALE[1],
+      5
+    );
+    expect(HEAD_HALF_WIDTH).toBeCloseTo(0.55 * 1.11 * AVATAR_HEAD_SCALE[0], 5);
+    const headTopY = AVATAR_RIG.head.center[1] + AVATAR_RIG.head.radii[1];
+    const headsTall = headTopY / HEAD_HEIGHT;
+    expect(headsTall).toBeGreaterThanOrEqual(2.2);
+    expect(headsTall).toBeLessThanOrEqual(2.5);
   });
 
   it('keeps every arm attached at its shoulder pivot with a constant length', () => {
@@ -118,9 +126,9 @@ describe('Sit pose (chair)', () => {
       for (const leg of [legs.left, legs.right]) {
         const thigh = leg.knee.clone().sub(leg.hip);
         const shin = leg.ankle.clone().sub(leg.knee);
-        expect(thigh.z, 'thigh points forward').toBeGreaterThan(0.55);
+        expect(thigh.z, 'thigh points forward').toBeGreaterThan(AVATAR_RIG.thighLength * 0.88);
         expect(Math.abs(thigh.y), 'thigh roughly horizontal').toBeLessThan(0.1);
-        expect(shin.y, 'shin hangs down').toBeLessThan(-0.7);
+        expect(shin.y, 'shin hangs down').toBeLessThan(-AVATAR_RIG.shinLength * 0.88);
         expect(Math.abs(shin.z), 'shin roughly vertical').toBeLessThan(0.1);
         const kneeAngle = thigh.angleTo(shin);
         expect(kneeAngle).toBeGreaterThan(Math.PI / 2 - 0.2);
@@ -169,8 +177,8 @@ describe('Wave pose', () => {
 
   it('leaves the left arm relaxed at the side', () => {
     const { left } = localJoints(studioPoseTargets('wave', 0));
-    expect(left.hand.y).toBeLessThan(left.shoulder.y - 0.8);
-    expect(left.hand.x).toBeLessThan(-0.5);
+    expect(left.hand.y).toBeLessThan(left.shoulder.y - AVATAR_RIG.armLength * 0.8);
+    expect(left.hand.x).toBeLessThan(-0.45);
   });
 });
 

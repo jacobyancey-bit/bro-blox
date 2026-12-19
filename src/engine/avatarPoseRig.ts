@@ -33,40 +33,47 @@ export interface AvatarJointTargets {
   rKnee: number;
 }
 
+/** Chibi head scale applied to the headRef group (softly wider Nintendo / Animal Crossing proportions) */
+export const AVATAR_HEAD_SCALE = [1.32, 1.24, 1.28] as const;
+
 export const AVATAR_RIG = {
-  shoulderL: [-0.56, 2.76, 0] as const,
-  shoulderR: [0.56, 2.76, 0] as const,
-  shoulderRadius: 0.19,
+  shoulderL: [-0.5, 1.92, 0] as const,
+  shoulderR: [0.5, 1.92, 0] as const,
+  shoulderRadius: 0.195,
   /** Distance shoulder -> hand centre */
-  armLength: 1.0,
-  hipL: [-0.27, 1.55, 0] as const,
-  hipR: [0.27, 1.55, 0] as const,
-  /** Hip -> knee pivot */
-  thighLength: 0.62,
+  armLength: 0.85,
+  hipL: [-0.25, 0.98, 0] as const,
+  hipR: [0.25, 0.98, 0] as const,
+  /** Hip -> knee pivot (~35% shorter than old slender rig for ~2.4-head chibi proportions) */
+  thighLength: 0.4,
   /** Knee -> ankle (shoe centre) */
-  shinLength: 0.74,
+  shinLength: 0.44,
   /** No real elbow joint: the elbow is the middle of the straight arm */
   elbowFraction: 0.5,
-  handRadius: 0.16,
-  sleeveRadius: 0.17,
+  handRadius: 0.15,
+  sleeveRadius: 0.16,
   head: {
-    center: [0, 3.74, 0] as const,
-    radii: [COZY_AVATAR_HEAD.radius * 1.06, COZY_AVATAR_HEAD.radius * 0.98, COZY_AVATAR_HEAD.radius] as const,
+    center: [0, 2.58, 0] as const,
+    radii: [
+      COZY_AVATAR_HEAD.radius * 1.06 * AVATAR_HEAD_SCALE[0],
+      COZY_AVATAR_HEAD.radius * 0.98 * AVATAR_HEAD_SCALE[1],
+      COZY_AVATAR_HEAD.radius * AVATAR_HEAD_SCALE[2],
+    ] as const,
   },
   hair: {
     center: [
       0,
-      3.74 + COZY_HAIR_CROWN.position[1],
-      COZY_HAIR_CROWN.position[2],
+      2.58 + COZY_HAIR_CROWN.position[1] * AVATAR_HEAD_SCALE[1],
+      COZY_HAIR_CROWN.position[2] * AVATAR_HEAD_SCALE[2],
     ] as const,
     radii: [
-      COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[0],
-      COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[1],
-      COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[2],
+      COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[0] * AVATAR_HEAD_SCALE[0],
+      COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[1] * AVATAR_HEAD_SCALE[1],
+      COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[2] * AVATAR_HEAD_SCALE[2],
     ] as const,
   },
-  /** Torso core capsule: radius 0.5, axis y 2.0..2.68, scaled [1.08, 1, 0.78] */
-  torso: { radius: 0.5, yMin: 2.34 - 0.34, yMax: 2.34 + 0.34, scaleX: 1.08, scaleZ: 0.78 },
+  /** Compact pear/capsule torso core: radius 0.45, axis y 1.33..1.67, scaled [1.10, 1, 0.86] */
+  torso: { radius: 0.45, yMin: 1.5 - 0.17, yMax: 1.5 + 0.17, scaleX: 1.1, scaleZ: 0.86 },
 } as const;
 
 /**
@@ -75,13 +82,13 @@ export const AVATAR_RIG = {
  * where two end caps would otherwise meet). When bent, each end cap sits inside the other segment.
  */
 export const LEG_MESH = {
-  radius: 0.21,
+  radius: 0.235,
   /** Thigh cylinder, in hip-local Y */
-  thighCylTop: -0.1,
+  thighCylTop: -0.06,
   thighCylBottom: -AVATAR_RIG.thighLength,
   /** Shin cylinder, in knee-local Y */
   shinCylTop: 0,
-  shinCylBottom: -0.45,
+  shinCylBottom: -0.28,
 } as const;
 
 /** capsuleGeometry args + centre Y for a cylinder span (top > bottom) */
@@ -136,8 +143,8 @@ export function studioPoseTargets(pose: StudioPoseId, t: number): AvatarJointTar
         ...BASE,
         lArm: -0.12,
         lArmZ: -0.08,
-        rArm: -2.6,
-        rArmZ: 0.42 + Math.sin(t * 7) * 0.16,
+        rArm: -2.62,
+        rArmZ: 0.72 + Math.sin(t * 7) * 0.12,
         torsoY: Math.sin(t * 3) * 0.02,
       };
     case 'cheer':
@@ -147,11 +154,11 @@ export function studioPoseTargets(pose: StudioPoseId, t: number): AvatarJointTar
         ...BASE,
         lLeg: 0.05,
         rLeg: -0.05,
-        lArm: -3.0 + Math.sin(t * 6) * 0.06,
-        rArm: -3.0 - Math.sin(t * 6) * 0.06,
-        lArmZ: -0.48,
-        rArmZ: 0.48,
-        torsoY: Math.abs(Math.sin(t * 5)) * 0.09,
+        lArm: -3.02 + Math.sin(t * 6) * 0.04,
+        rArm: -3.02 - Math.sin(t * 6) * 0.04,
+        lArmZ: -0.66,
+        rArmZ: 0.66,
+        torsoY: Math.abs(Math.sin(t * 5)) * 0.08,
       };
     case 'runway':
       return {
@@ -203,13 +210,20 @@ export function gamePoseTargets(
         ...(seated ? CHAIR_SIT_LEGS : {}),
         lArm: -0.45,
         rArm: -2.05 + 0.35 * Math.sin(t * 6),
+        rArmZ: 0.3,
       };
     case 'lie':
       return { ...base, lArm: -0.05, rArm: -0.05 };
     case 'work':
       return { ...base, lArm: -1.05, rArm: -1.15 + 0.12 * Math.sin(t * 7), lean: 0.12 };
     case 'shower':
-      return { ...base, lArm: -2.7 + 0.18 * Math.sin(t * 8), rArm: -2.7 + 0.18 * Math.sin(t * 8 + Math.PI) };
+      return {
+        ...base,
+        lArm: -2.7 + 0.18 * Math.sin(t * 8),
+        rArm: -2.7 + 0.18 * Math.sin(t * 8 + Math.PI),
+        lArmZ: -0.5,
+        rArmZ: 0.5,
+      };
     case 'wash':
       return { ...base, lArm: -1.2 + 0.14 * Math.sin(t * 10), rArm: -1.2 + 0.14 * Math.sin(t * 10 + Math.PI), lean: 0.1 };
     case 'cook':
@@ -217,22 +231,22 @@ export function gamePoseTargets(
     case 'pet':
       return { ...base, torsoY: -0.45, lean: 0.35, lArm: -0.6, rArm: -1.3 + 0.22 * Math.sin(t * 6) };
     case 'hammer':
-      return { ...base, lArm: -1.05, rArm: -2.45 + 1.25 * Math.max(0, Math.sin(t * 9)), lean: 0.12 };
+      return { ...base, lArm: -1.05, rArm: -2.45 + 1.25 * Math.max(0, Math.sin(t * 9)), rArmZ: 0.36, lean: 0.12 };
     case 'roll':
       return { ...base, torsoY: -0.45, lean: 0.45, lArm: -1.4 + 0.25 * Math.sin(t * 4), rArm: -1.4 + 0.25 * Math.sin(t * 4) };
     case 'hang':
-      return { ...base, lArm: -2.75, rArm: -2.75 + 0.1 * Math.sin(t * 6) };
+      return { ...base, lArm: -2.75, rArm: -2.75 + 0.1 * Math.sin(t * 6), lArmZ: -0.5, rArmZ: 0.5 };
     case 'trowel':
       return { ...base, lArm: -1.1, rArm: -1.7 + 0.45 * Math.sin(t * 5) };
     case 'prime':
-      return { ...base, lArm: -0.6, rArm: -2.0 + 0.65 * Math.sin(t * 3) };
+      return { ...base, lArm: -0.6, rArm: -2.0 + 0.65 * Math.sin(t * 3), rArmZ: 0.38 };
     case 'fold':
       return { ...base, torsoY: -0.45, lean: 0.4, lArm: -1.3 + 0.3 * Math.sin(t * 5), rArm: -1.3 + 0.3 * Math.sin(t * 5 + 0.6) };
     case 'pull':
       // Gripping the chair back and leaning back to slide it out
       return { ...base, lArm: -1.35, rArm: -1.35, lean: -0.12 };
     case 'carry':
-      if (carryKind === 'lumber') return { ...base, lArm: -1.0, rArm: -2.85 };
+      if (carryKind === 'lumber') return { ...base, lArm: -1.0, rArm: -2.85, rArmZ: 0.52 };
       if (carryKind === 'drywall') return { ...base, lArm: -1.05, rArm: -0.25, rArmZ: 0.12 };
       if (carryKind === 'mud' || carryKind === 'primer') return { ...base, lArm: -0.1, rArm: 0, rArmZ: 0.18 };
       return { ...base, lArm: -1.25, rArm: -1.25 };
