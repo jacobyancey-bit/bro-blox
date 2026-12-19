@@ -79,8 +79,28 @@ async function action(name, run, expect) {
     const outputs = [...new Set(hits.map((h) => h.output))].join(',');
     check(`${name}: ${assetId} ${act} sound`, hits.length >= minHits, `${hits.length} hits · ${banks || '—'} · ${outputs || '—'}`);
   }
+  if (expect.stroke) checkStroke(name, sfx, expect.stroke);
   if (expect.shot) await shot(expect.shot);
   return after;
+}
+
+/**
+ * A brush stroke must sound calm: exactly one lead hit first, then only quiet ticks, never closer
+ * together than the tick gap, and far fewer sounds than dabs.
+ */
+function checkStroke(name, sfx, { assetId, action: act, maxSounds }) {
+  const s = sfx.filter((r) => r.assetId === assetId && r.action === act);
+  const leads = s.filter((r) => r.style === 'lead');
+  const ticks = s.filter((r) => r.style === 'tick');
+  const hits = s.filter((r) => r.style === 'hit');
+  check(`${name}: one lead hit, first`, leads.length === 1 && s[0]?.style === 'lead', `${leads.length} lead · first=${s[0]?.style}`);
+  check(`${name}: no full ripple hits`, hits.length === 0, `${hits.length} full hits`);
+  const gaps = ticks.map((r, i) => r.t - (i ? ticks[i - 1].t : leads[0]?.t ?? r.t));
+  const minGap = gaps.length ? Math.min(...gaps) : Infinity;
+  check(`${name}: ticks rate-limited (>= 65 ms)`, minGap >= 64, `${ticks.length} ticks · min gap ${Math.round(minGap)} ms`);
+  const tickVol = ticks.length ? Math.max(...ticks.map((r) => r.volume)) : 0;
+  check(`${name}: ticks much softer than the lead`, !ticks.length || tickVol <= leads[0].volume * 0.45, `lead ${leads[0]?.volume.toFixed(2)} · tick ${tickVol.toFixed(2)}`);
+  check(`${name}: calm (<= ${maxSounds} sounds)`, s.length <= maxSounds, `${s.length} sounds`);
 }
 
 const PAD = [[12, 13], [19, 6]]; // 8 × 8 concrete pad (lab tiles), in front of the avatar on (16, 18)
@@ -101,6 +121,7 @@ async function buildSquare(round) {
   await action(`${round === 1 ? 'build' : 'rebuild'} grass band (brush 3, one stroke)`, () => drag(...BAND, 20), {
     census: (c) => c.ground.grass === 24 && c.ground.concrete === 40,
     sounds: [['grass', 'place', 1]],
+    stroke: { assetId: 'grass', action: 'place', maxSounds: 12 },
     shot: `${r}2-grass-band.png`,
   });
   await ev(`window.__tileLab.setTool('rect'); window.__tileLab.selectAsset('fence_wood');`);
@@ -124,6 +145,20 @@ try {
   await shot('b0-start.png');
 
   await buildSquare(1);
+
+  // Brush demolish: erase the grass band with one stroke, then put it back (same stroke sound rules).
+  await ev(`window.__tileLab.setDemolish(true); window.__tileLab.setTool('brush'); window.__tileLab.setBrush(3);`);
+  await action('erase grass band (brush 3 demolish, one stroke)', () => drag(...BAND, 20), {
+    census: (c) => !c.ground.grass && c.ground.concrete === 40,
+    sounds: [['grass', 'remove', 1]],
+    stroke: { assetId: 'grass', action: 'remove', maxSounds: 12 },
+  });
+  await ev(`window.__tileLab.setDemolish(false); window.__tileLab.selectAsset('grass');`);
+  await action('repaint grass band', () => drag(...BAND, 20), {
+    census: built,
+    sounds: [['grass', 'place', 1]],
+    stroke: { assetId: 'grass', action: 'place', maxSounds: 12 },
+  });
 
   await ev(`window.__tileLab.setDemolish(true); window.__tileLab.setTool('rect');`);
   await action('demolish everything (one rectangle)', () => drag(...FENCE), {

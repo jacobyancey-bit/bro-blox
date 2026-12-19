@@ -5,7 +5,7 @@
 import type { PlaceBlockReason, TileCoord } from '../types/worldTiles';
 import type { AimSource } from '../engine/worldTiles/pointerAim';
 import { cameraHandoff } from '../engine/cameraHandoff';
-import { gameEvents } from '../engine/gameEvents';
+import { gameEvents, type StrokeSound } from '../engine/gameEvents';
 import { PlacementStreak } from '../engine/juice/placementStreak';
 import { PLAYER_RADIUS_FT } from '../engine/worldTiles/worldTiles';
 import { targetTileAhead } from '../engine/worldTiles/placement';
@@ -125,17 +125,27 @@ export function removeAtAim(): boolean {
  * What a press-drag is doing right now. rect: from `start` to the live aim; brush: a held stroke that
  * paints (or erases) each new tile the aim passes over.
  */
-export const tileDrag: { mode: 'rect' | 'brush' | null; start: TileCoord | null; last: TileCoord | null; lastSoundAt: number } = {
+export const tileDrag: {
+  mode: 'rect' | 'brush' | null;
+  start: TileCoord | null;
+  last: TileCoord | null;
+  /** The stroke has played its lead hit (it plays on the first dab that changes anything). */
+  led: boolean;
+  lastTickAt: number;
+} = {
   mode: null,
   start: null,
   last: null,
-  lastSoundAt: 0,
+  led: false,
+  lastTickAt: 0,
 };
 
-/** Brush dabs closer together than this share one sound (a quick sweep is not a machine gun). */
-const STROKE_SOUND_GAP_MS = 90;
+/**
+ * Brush ticks closer together than this are dropped: a fast 3-wide sweep gives an even, crisp rhythm
+ * (about 15 a second at most) instead of one sound per dab.
+ */
+export const STROKE_TICK_GAP_MS = 65;
 
-/** True when the selected asset is laid with the area tools (ground always, walls as rectangle outlines). */
 function areaToolFor(layer: string | undefined): 'brush' | 'rect' | null {
   const st = useWorldTileStore.getState();
   if (st.demolish) return st.fillTool;
@@ -178,25 +188,37 @@ function rectInReach(a: TileCoord, b: TileCoord): boolean {
   });
 }
 
+/** One dab of a held brush stroke: paints / erases the brush footprint, with the stroke's sound. */
 function applyBrush(center: TileCoord) {
   const st = useWorldTileStore.getState();
   const tiles = brushTiles(center, st.brushSize);
-  const t = performance.now();
-  const sound = t - tileDrag.lastSoundAt >= STROKE_SOUND_GAP_MS;
+  let assetId: string;
+  let changed: number;
   if (st.demolish) {
     const res = st.removeArea(tiles);
-    if (res.removed.length && sound) {
-      tileDrag.lastSoundAt = t;
-      emitRemoved(res.removed, center);
-    }
-    return;
+    if (!res.removed.length) return;
+    changed = res.removed.length;
+    assetId = res.removed[0];
+  } else {
+    const res = st.placeArea(tiles, currentPlayerCircle());
+    if (!res.tiles.length) return;
+    changed = res.tiles.length;
+    assetId = st.assetId;
   }
-  const res = st.placeArea(tiles, currentPlayerCircle());
-  if (!res.tiles.length) return;
-  if (sound) {
-    tileDrag.lastSoundAt = t;
-    afterPlace(res);
+  const t = performance.now();
+  let stroke: StrokeSound;
+  if (!tileDrag.led) stroke = 'lead';
+  else if (t - tileDrag.lastTickAt >= STROKE_TICK_GAP_MS) stroke = 'tick';
+  else return;
+  tileDrag.led = true;
+  tileDrag.lastTickAt = t;
+  const [x, z] = st.world.tileCenter(center.ix, center.iz);
+  if (st.demolish) gameEvents.emit('tileRemoved', { assetId, x, z, tiles: changed, stroke });
+  else {
+    const layer = st.world.registry.get(assetId)?.layer ?? 'ground';
+    gameEvents.emit('tilePlaced', { assetId, layer, tiles: changed, streak: 0, x, z, stroke });
   }
+  if (stroke === 'lead') buildGesture(x, z);
 }
 
 /** Left button down in Tile Build. Starts a rectangle or brush stroke, or places one piece. */
@@ -216,7 +238,8 @@ export function tilePointerDown(shift: boolean): void {
     tileDrag.mode = 'brush';
     tileDrag.start = tile;
     tileDrag.last = tile;
-    tileDrag.lastSoundAt = 0;
+    tileDrag.led = false;
+    tileDrag.lastTickAt = 0;
     st.beginStroke();
     applyBrush(tile);
     return;
