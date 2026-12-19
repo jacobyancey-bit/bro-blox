@@ -13,7 +13,8 @@ import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
 import { LabFootprintOverlay } from './LabFootprintOverlay';
 import { LabTransitionOverlay } from './LabTransitionOverlay';
 import { LabWallOverlay } from './LabWallOverlay';
-import { GROUND_LIFT_FT, buildTileInstances, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { GROUND_LIFT_FT, WALL_DECOR_Y_FT, buildTileInstances, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { useLifeStore } from '../../store/useLifeStore';
 import { computeGroundTransition, type GroundIdAt } from '../../engine/worldTiles/groundTransitions';
 import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
 import { CHARACTER_STORAGE_KEY, useGameStore } from '../../store/useGameStore';
@@ -55,6 +56,7 @@ import {
   fromLabTile,
   toLabTile,
   type LabStep,
+  HOUSE_PACK_IDS,
 } from '../../engine/tileLab';
 
 // The whole lab world is flat: the avatar walks at y = 0 (walk height = ground − BASE_GROUND_Y) and
@@ -68,12 +70,14 @@ export const newLabWorld = () => new WorldTiles(createDefaultTileRegistry(), { b
 
 /** Asset ids the palette offers in a step, in registry order. */
 export function labPaletteFor(step: LabStep): string[] {
-  const layers = LAB_STEPS[step].layers;
+  const info = LAB_STEPS[step];
+  if (info.assets) return [...info.assets];
   const reg = createDefaultTileRegistry();
+  const house = new Set(HOUSE_PACK_IDS);
   const ids: string[] = [];
   for (let n = 1; n <= reg.size; n++) {
     const a = reg.byNumber(n);
-    if (a && layers.includes(a.layer)) ids.push(a.id);
+    if (a && info.layers.includes(a.layer) && !house.has(a.id)) ids.push(a.id);
   }
   return ids;
 }
@@ -331,12 +335,25 @@ declare global {
       screenOf: (lx: number, lz: number) => { x: number; y: number } | null;
       /** The live aim: lab tile, how it was picked, cursor distance and any aim block. */
       aim: () => { lx: number; lz: number; kind: string | null; distance: number | null; blocked: string | null } | null;
-      tileAt: (lx: number, lz: number) => { ground: string | null; object: string | null; wall: string | null };
+      tileAt: (lx: number, lz: number) => {
+        ground: string | null;
+        object: string | null;
+        wall: string | null;
+        /** Top layer: tabletop prop or wall decor, its rotation and the height it is seated at. */
+        top: string | null;
+        topRotation: number;
+        topHeightFt: number | null;
+        doorOpen: boolean;
+      };
+      /** Opens / closes the door run at a lab tile; returns the new state (null: no door there). */
+      toggleDoor: (lx: number, lz: number) => boolean | null;
+      /** What the avatar is doing (E-to-sit / rest): action, pose and phase, or null. */
+      activity: () => { actionId: string; pose: string; label: string; exiting: boolean } | null;
       setTool: (t: 'brush' | 'rect') => void;
       setBrush: (n: 1 | 2 | 3 | 5) => void;
       setDemolish: (on: boolean) => void;
       /** Counts of everything in the lab: ground tiles per id, wall tiles per id, objects per id. */
-      census: () => { ground: Record<string, number>; walls: Record<string, number>; objects: Record<string, number>; undoSteps: number };
+      census: () => { ground: Record<string, number>; walls: Record<string, number>; objects: Record<string, number>; tops: Record<string, number>; undoSteps: number };
       setWallOverlay: (on: boolean) => void;
       /** Wall auto-tiling at a lab tile: mask, role and whether the post rule gives it a post. */
       wallInfo: (lx: number, lz: number) => { wall: string; mask: number; label: string; role: string; post: boolean } | null;
@@ -369,7 +386,7 @@ declare global {
       /** Placement check for an asset at a lab tile (as the ghost would run it, with the avatar circle). */
       canPlace: (lx: number, lz: number, assetId: string, rotation?: Rotation) => { ok: boolean; reason?: string; at?: { lx: number; lz: number } };
       /** The ghost right now: tint, why it is red, and whether the see-through outline is active. */
-      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean; style: 'fill' | 'outline'; anchor: { lx: number; lz: number } | null };
+      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean; style: 'fill' | 'outline'; anchor: { lx: number; lz: number } | null; top: string | null };
       /** Lab tiles of every wall post, per wall id: "lx,lz" sorted. */
       wallPosts: () => Record<string, string[]>;
       /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */
@@ -507,7 +524,13 @@ const LabBoot: React.FC = () => {
       census: () => {
         const st = useWorldTileStore.getState();
         const w = st.world;
-        const out = { ground: {} as Record<string, number>, walls: {} as Record<string, number>, objects: {} as Record<string, number>, undoSteps: st.history.length };
+        const out = {
+          ground: {} as Record<string, number>,
+          walls: {} as Record<string, number>,
+          objects: {} as Record<string, number>,
+          tops: {} as Record<string, number>,
+          undoSteps: st.history.length,
+        };
         const bump = (m: Record<string, number>, n: number) => {
           const id = w.registry.byNumber(n)?.id ?? '?';
           m[id] = (m[id] ?? 0) + 1;
@@ -516,6 +539,7 @@ const LabBoot: React.FC = () => {
           if (t.groundId) bump(out.ground, t.groundId);
           if (t.wallId) bump(out.walls, t.wallId);
           if (t.objectId && t.occupiedBy && t.occupiedBy.ix === t.ix && t.occupiedBy.iz === t.iz) bump(out.objects, t.objectId);
+          if (t.topId) bump(out.tops, t.topId);
         });
         return out;
       },
@@ -677,7 +701,22 @@ const LabBoot: React.FC = () => {
         const t = fromLabTile(lx, lz);
         const d = w.getTile(t.ix, t.iz);
         const id = (n: number | undefined) => (n ? w.registry.byNumber(n)?.id ?? null : null);
-        return { ground: id(d?.groundId), object: id(d?.objectId), wall: id(d?.wallId) };
+        const top = id(d?.topId);
+        const topAsset = d?.topId ? w.registry.byNumber(d.topId) : undefined;
+        return {
+          ground: id(d?.groundId),
+          object: id(d?.objectId),
+          wall: id(d?.wallId),
+          top,
+          topRotation: d?.topRotation ?? 0,
+          topHeightFt: top ? (topAsset?.wallMount ? WALL_DECOR_Y_FT : w.surfaceHeightAt(t)) : null,
+          doorOpen: w.isOpenAt(t.ix, t.iz),
+        };
+      },
+      toggleDoor: (lx, lz) => useWorldTileStore.getState().toggleDoor(fromLabTile(lx, lz)),
+      activity: () => {
+        const a = useLifeStore.getState().activity;
+        return a ? { actionId: a.actionId, pose: a.pose, label: a.label, exiting: !!a.exiting } : null;
       },
     };
     window.exportSquare = () => window.__tileLab?.export();

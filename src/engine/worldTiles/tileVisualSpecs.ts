@@ -32,6 +32,25 @@ export const TILE_VISUAL_SPECS: Readonly<Record<string, TileVisualSpec>> = {
   flower_patch: { swatch: '#e27396', heightFt: 0.9, juice: 'bouncy', sway: { tilt: 0.06, breath: 0.03, speed: 1.7 } },
   bench: { swatch: '#8b5a2b', heightFt: 2.45, juice: 'crisp' },
   picnic_table: { swatch: '#c08040', heightFt: 2.5, juice: 'crisp' },
+  // House interior pack: walls connect as one group; posts only at anchors (postEvery 0).
+  house_wall: { swatch: '#efe4d0', heightFt: 8, juice: 'heavy', postEvery: 0 },
+  house_window: { swatch: '#a9cde3', heightFt: 8, juice: 'heavy', postEvery: 0 },
+  house_door: { swatch: '#a8724a', heightFt: 8, juice: 'heavy', postEvery: 0 },
+  sofa: { swatch: '#6f8f80', heightFt: 2.25, juice: 'bouncy' },
+  coffee_table: { swatch: '#b07d52', heightFt: 1.35, juice: 'crisp' },
+  dining_table: { swatch: '#b98a5e', heightFt: 2.5, juice: 'crisp' },
+  counter: { swatch: '#e9dcc4', heightFt: 3.0, juice: 'heavy' },
+  stove: { swatch: '#f1eee6', heightFt: 3.55, juice: 'heavy' },
+  fridge: { swatch: '#e7edef', heightFt: 5.8, juice: 'heavy' },
+  bed: { swatch: '#c97a6b', heightFt: 3.0, juice: 'bouncy' },
+  dresser: { swatch: '#a77a52', heightFt: 2.8, juice: 'crisp' },
+  toilet: { swatch: '#f6f6f3', heightFt: 2.38, juice: 'crisp' },
+  vanity: { swatch: '#9fb8b2', heightFt: 5.4, juice: 'crisp' },
+  tub: { swatch: '#bfe2ee', heightFt: 2.35, juice: 'heavy' },
+  rug: { swatch: '#b8604a', heightFt: 0.14, juice: 'bouncy' },
+  table_lamp: { swatch: '#ffe2a8', heightFt: 1.12, juice: 'bouncy' },
+  vase: { swatch: '#5f8fb8', heightFt: 1.1, juice: 'bouncy', sway: { tilt: 0.03, breath: 0.01, speed: 1.4 } },
+  painting: { swatch: '#a9cde3', heightFt: 0.76, juice: 'crisp' },
 };
 
 export const FALLBACK_VISUAL_SPEC: TileVisualSpec = { swatch: '#ff00ff', heightFt: 1, juice: 'crisp' };

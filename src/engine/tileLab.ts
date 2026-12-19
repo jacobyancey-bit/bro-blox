@@ -41,13 +41,37 @@ export const toLabTile = (ix: number, iz: number) => ({ lx: ix - LAB_MIN_TILE.ix
 /** World tile for a lab-local tile. */
 export const fromLabTile = (lx: number, lz: number) => ({ ix: LAB_MIN_TILE.ix + lx, iz: LAB_MIN_TILE.iz + lz });
 
-export type LabStep = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type LabStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
 export interface LabStepInfo {
   title: string;
   /** Asset layers the palette offers during this step. */
   layers: readonly TileLayer[];
+  /** When set, only these asset ids (in this order); else every asset of `layers` outside the house pack. */
+  assets?: readonly string[];
 }
+
+/** The house interior pack (Batch 2): offered in Step 8 only, so Steps 1–7 keep their focused palettes. */
+export const HOUSE_PACK_IDS: readonly string[] = [
+  'house_wall',
+  'house_window',
+  'house_door',
+  'sofa',
+  'coffee_table',
+  'dining_table',
+  'counter',
+  'stove',
+  'fridge',
+  'bed',
+  'dresser',
+  'toilet',
+  'vanity',
+  'tub',
+  'rug',
+  'table_lamp',
+  'vase',
+  'painting',
+];
 
 export const LAB_STEPS: Readonly<Record<LabStep, LabStepInfo>> = {
   1: { title: 'Ground tile', layers: ['ground'] },
@@ -57,4 +81,5 @@ export const LAB_STEPS: Readonly<Record<LabStep, LabStepInfo>> = {
   5: { title: 'Props & footprints', layers: ['ground', 'object'] },
   6: { title: 'Ground transitions', layers: ['ground'] },
   7: { title: 'Placement feel', layers: ['ground', 'wall', 'object'] },
+  8: { title: 'House interior', layers: ['ground', 'wall', 'object'], assets: ['concrete', 'paving', ...HOUSE_PACK_IDS, 'lantern'] },
 };

@@ -17,7 +17,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
 import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
-import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { openingTilesFor, useWorldTileStore } from '../../store/useWorldTileStore';
 import {
   tileAim,
   tileDrag,
@@ -49,6 +49,8 @@ import {
   objectFootprint,
   predictedWallMask,
   predictedWallPost,
+  WALL_DECOR_OFFSET_FT,
+  WALL_DECOR_Y_FT,
   type TileInstance,
 } from '../../engine/worldTiles/tileInstances';
 import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions';
@@ -339,6 +341,8 @@ export const tileGhost: {
   style: 'fill' | 'outline';
   /** Multi-tile objects: the anchor (aimed) tile, marked on the ghost so even sizes read unambiguously. */
   anchor: { ix: number; iz: number } | null;
+  /** Top-layer preview: 'surface <h> ft' when seating on furniture, 'wall' for wall decor, else null. */
+  top: string | null;
 } = {
   visible: false,
   ok: true,
@@ -348,6 +352,7 @@ export const tileGhost: {
   outlineVisible: false,
   style: 'fill',
   anchor: null,
+  top: null,
 };
 /** Anchor-cell marker: a bright inset square drawn over everything. */
 const ANCHOR_MARK = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
@@ -549,7 +554,21 @@ const GhostPreview: React.FC = () => {
     // The body ghost hides while demolishing or dragging an area; the plate shows what will change.
     if (body.current) body.current.visible = !st.demolish && !(area && area.kind === 'rect') && !(outlineOnly && asset?.layer === 'ground');
     // One plate over the whole footprint / rectangle / brush (a single tile for plain ground and walls).
-    const fpRect = asset?.layer === 'object' && !st.demolish ? objectFootprint(w, st.assetId, target, st.rotation) : null;
+    // Stackable props over a surface preview seated on it; wall decor previews on the wall face.
+    const topPlace = asset?.layer === 'object' && !st.demolish ? w.topPlacementFor(st.assetId, target) : null;
+    tileGhost.top = topPlace ? (topPlace.kind === 'surface' ? `surface ${topPlace.heightFt.toFixed(2)} ft` : 'wall') : null;
+    const fpRect =
+      asset?.layer === 'object' && !st.demolish && !topPlace && !asset.wallMount
+        ? objectFootprint(w, st.assetId, target, st.rotation)
+        : asset?.layer === 'wall' && asset.openingTiles > 1 && !st.demolish
+          ? (() => {
+              // A door previews its whole opening.
+              const ts = openingTilesFor(w, st.assetId, target, st.rotation);
+              const xs = ts.map((t) => t.ix);
+              const zs = ts.map((t) => t.iz);
+              return { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs), cx: 0, cz: 0 };
+            })()
+          : null;
     const m = plate.current;
     const ol = outline.current;
     // Multi-tile objects mark their anchor (the aimed tile): an even side cannot centre on a tile, so this
@@ -580,7 +599,10 @@ const GhostPreview: React.FC = () => {
       const [x1, z1] = w.tileCenter(maxX, maxZ);
       const cx = (x0 + x1) / 2;
       const cz = (z0 + z1) / 2;
-      const topLift = Math.max(GROUND_LIFT_FT + 0.04, groundSurfaceOffsetAt(w, cx, cz, GROUND_LIFT_FT) + 0.025);
+      const topLift =
+        topPlace?.kind === 'surface'
+          ? topPlace.heightFt + 0.02
+          : Math.max(GROUND_LIFT_FT + 0.04, groundSurfaceOffsetAt(w, cx, cz, GROUND_LIFT_FT) + 0.025);
       const py = getGroundHeight(cx, cz) + topLift;
       const sw = (maxX - minX + 1) * TILE_SIZE_FT - 0.06;
       const sd = (maxZ - minZ + 1) * TILE_SIZE_FT - 0.06;
@@ -594,7 +616,21 @@ const GhostPreview: React.FC = () => {
 
     const b = body.current;
     if (!b) return;
-    if (asset?.layer === 'object') {
+    if (asset?.layer === 'object' && (topPlace || asset.wallMount)) {
+      const [cx, cz] = w.tileCenter(target.ix, target.iz);
+      if (topPlace?.kind === 'surface' || !topPlace) {
+        b.position.set(cx, getGroundHeight(cx, cz) + (topPlace?.kind === 'surface' ? topPlace.heightFt : 0), cz);
+        b.rotation.set(0, (st.rotation * Math.PI) / 2, 0);
+      } else {
+        // Wall decor faces the builder's side of the wall (same rule as placement).
+        const alongX = w.wallRunAt(target).alongX;
+        const p = cameraHandoff.playerPos;
+        const rot = alongX ? (p.z >= cz ? 0 : 2) : p.x >= cx ? 1 : 3;
+        const a = (rot * Math.PI) / 2;
+        b.position.set(cx + Math.sin(a) * WALL_DECOR_OFFSET_FT, getGroundHeight(cx, cz) + WALL_DECOR_Y_FT, cz + Math.cos(a) * WALL_DECOR_OFFSET_FT);
+        b.rotation.set(0, a, 0);
+      }
+    } else if (asset?.layer === 'object') {
       const fp = fpRect!;
       b.position.set(fp.cx, getGroundHeight(fp.cx, fp.cz), fp.cz);
       b.rotation.set(0, (st.rotation * Math.PI) / 2, 0);

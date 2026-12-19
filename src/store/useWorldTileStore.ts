@@ -3,7 +3,7 @@
  * undo, and saving to localStorage. Placement itself is decided by engine/worldTiles.
  */
 import { create } from 'zustand';
-import type { PlaceCheck, PlayerCircle, Rotation, TileCoord } from '../types/worldTiles';
+import { WALL_FLAG_OPEN, type PlaceCheck, type PlayerCircle, type Rotation, type TileCoord } from '../types/worldTiles';
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldTiles/registry';
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { TILE_LAB_ACTIVE } from '../engine/tileLab';
@@ -37,6 +37,8 @@ export type TileUndoEntry =
   | { kind: 'ground'; ix: number; iz: number; prev: string | null; next: string | null }
   | { kind: 'wall'; ix: number; iz: number; prev: string | null; next: string | null }
   | { kind: 'object'; op: 'place' | 'remove'; id: string; anchor: TileCoord; rotation: Rotation }
+  /** Top layer: a prop seated on a surface, or decor on a wall. */
+  | { kind: 'top'; op: 'place' | 'remove'; id: string; ix: number; iz: number; rotation: Rotation }
   /** Several edits undone together (a Shift+click line). */
   | { kind: 'batch'; entries: TileUndoEntry[] };
 
@@ -73,8 +75,10 @@ interface WorldTileState {
    * blocked tiles, as ONE undo step. Objects (or no lastPlaced) fall back to a single place().
    */
   placeLine: (tile: TileCoord, player?: PlayerCircle) => TilePlaceResult;
-  /** Removes the object, else the wall, else the ground on a tile. Returns the removed asset id. */
+  /** Removes the top layer first, then the object, else the wall, else the ground. Returns the removed asset id. */
   remove: (tile: TileCoord) => string | null;
+  /** Opens / closes the whole door run through `tile` (saved, not an undo step). Returns the new state, or null. */
+  toggleDoor: (tile: TileCoord) => boolean | null;
   undo: () => boolean;
   /** Replaces the world (tests and future save slots). */
   loadSave: (save: WorldTilesSave | null) => void;
@@ -211,8 +215,56 @@ function scheduleSave(world: WorldTiles) {
 
 const idOf = (world: WorldTiles, num: number): string | null => world.registry.byNumber(num)?.id ?? null;
 
-/** Removes the object, else the wall, else the ground on a tile; returns what went and its undo entry. */
+/**
+ * Wall decor faces the side of the wall the builder stands on (else follows R, snapped across the wall):
+ * an east–west wall shows it north or south, a north–south wall east or west.
+ */
+function wallDecorRotation(world: WorldTiles, tile: TileCoord, rotation: Rotation, player?: PlayerCircle): Rotation {
+  const alongX = world.wallRunAt(tile).alongX;
+  const [cx, cz] = world.tileCenter(tile.ix, tile.iz);
+  if (alongX) return (player ? (player.z >= cz ? 0 : 2) : rotation % 2 === 0 ? rotation : 0) as Rotation;
+  return (player ? (player.x >= cx ? 1 : 3) : rotation % 2 === 1 ? rotation : 1) as Rotation;
+}
+
+/**
+ * The tiles a wall opening (a 3 ft door) covers when aimed at `tile`: along the house wall it is set into
+ * (east–west neighbours → along X, north–south → along Z), else along R (0/2 → X, 1/3 → Z), centred.
+ */
+export function openingTilesFor(world: WorldTiles, id: string, tile: TileCoord, rotation: Rotation): TileCoord[] {
+  const asset = world.registry.get(id);
+  const n = asset?.openingTiles ?? 1;
+  if (!asset || n <= 1) return [tile];
+  const num = asset.num;
+  const joins = (ix: number, iz: number) => world.wallsConnect(world.getTile(ix, iz)?.wallId ?? 0, num);
+  const ew = joins(tile.ix - 1, tile.iz) || joins(tile.ix + 1, tile.iz);
+  const ns = joins(tile.ix, tile.iz - 1) || joins(tile.ix, tile.iz + 1);
+  const alongX = ew || (!ns && rotation % 2 === 0);
+  const k0 = -Math.floor((n - 1) / 2);
+  return Array.from({ length: n }, (_, k) => (alongX ? { ix: tile.ix + k0 + k, iz: tile.iz } : { ix: tile.ix, iz: tile.iz + k0 + k }));
+}
+
+/** Whether a whole opening fits: each tile empty or holding a wall of the same group, nothing standing there. */
+function checkOpening(world: WorldTiles, id: string, tiles: TileCoord[], player?: PlayerCircle): PlaceCheck {
+  const num = world.registry.numOf(id);
+  for (const t of tiles) {
+    const check = world.canPlaceWall(id, t, { player });
+    if (!check.ok) return check;
+    const w = world.getTile(t.ix, t.iz)?.wallId ?? 0;
+    if (w && !world.wallsConnect(w, num)) return { ok: false, reason: 'door_blocked', at: t };
+  }
+  return { ok: true };
+}
+
+/**
+ * Removes the top layer first: the tabletop prop (or wall decor) on the tile, else a tabletop prop elsewhere
+ * on the same furniture, then the object, else the wall, else the ground. Returns what went and its undo entry.
+ */
 function removeOne(world: WorldTiles, tile: TileCoord): { id: string; entry: TileUndoEntry } | null {
+  const topTile = world.getTile(tile.ix, tile.iz)?.topId ? tile : world.topsOnObjectAt(tile)[0];
+  if (topTile) {
+    const top = world.removeTop(topTile);
+    if (top) return { id: top.id, entry: { kind: 'top', op: 'remove', id: top.id, ix: topTile.ix, iz: topTile.iz, rotation: top.rotation } };
+  }
   const obj = world.removeObject(tile);
   if (obj) return { id: obj.id, entry: { kind: 'object', op: 'remove', id: obj.id, anchor: obj.anchor, rotation: obj.rotation } };
   const wall = world.removeWall(tile);
@@ -256,6 +308,21 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         if (!check.ok || prev === assetId) return { check, tiles: [], entry: null };
         return { check, tiles: [tile], entry: { kind: 'ground', ix: tile.ix, iz: tile.iz, prev, next: assetId } };
       }
+      if (asset.layer === 'wall' && asset.openingTiles > 1) {
+        // A door: the whole 3 ft opening goes in at once (one undo step), replacing house wall there.
+        const tiles = openingTilesFor(world, assetId, tile, rotation);
+        const check = checkOpening(world, assetId, tiles, player);
+        if (!check.ok) return { check, tiles: [], entry: null };
+        const entries: TileUndoEntry[] = [];
+        for (const t of tiles) {
+          const prev = idOf(world, world.getTile(t.ix, t.iz)?.wallId ?? 0);
+          if (prev === assetId) continue;
+          world.setWall(assetId, t);
+          entries.push({ kind: 'wall', ix: t.ix, iz: t.iz, prev, next: assetId });
+        }
+        if (!entries.length) return { check, tiles: [], entry: null };
+        return { check, tiles, entry: entries.length === 1 ? entries[0] : { kind: 'batch', entries } };
+      }
       if (asset.layer === 'wall') {
         const prev = before ? idOf(world, before.wallId) : null;
         const check = world.setWall(assetId, tile, { player });
@@ -280,6 +347,15 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         }
         return { check, tiles, entry: extra.length ? { kind: 'batch', entries: [entry, ...extra] } : entry };
       }
+      // Stackable props seat on a surface under them; wall decor hangs on a house wall. Else: the floor.
+      const top = world.topPlacementFor(assetId, tile);
+      if (top || asset.wallMount) {
+        const check = world.canPlaceTop(assetId, tile);
+        if (!check.ok) return { check, tiles: [], entry: null };
+        const rot = top?.kind === 'wall' ? wallDecorRotation(world, tile, rotation, player) : rotation;
+        world.placeTop(assetId, tile, rot);
+        return { check, tiles: [tile], entry: { kind: 'top', op: 'place', id: assetId, ix: tile.ix, iz: tile.iz, rotation: rot } };
+      }
       const check = world.placeObject(assetId, tile, rotation, { player });
       if (!check.ok) return { check, tiles: [], entry: null };
       return {
@@ -301,6 +377,10 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         case 'object':
           if (entry.op === 'place') world.removeObject(entry.anchor);
           else world.placeObject(entry.id, entry.anchor, entry.rotation);
+          break;
+        case 'top':
+          if (entry.op === 'place') world.removeTop({ ix: entry.ix, iz: entry.iz });
+          else world.placeTop(entry.id, { ix: entry.ix, iz: entry.iz }, entry.rotation);
           break;
         case 'batch':
           for (let i = entry.entries.length - 1; i >= 0; i--) applyInverse(world, entry.entries[i]);
@@ -373,7 +453,9 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         if (asset.layer === 'ground') {
           return world.inBounds(tile.ix, tile.iz) ? { ok: true } : { ok: false, reason: 'out_of_bounds', at: tile };
         }
+        if (asset.layer === 'wall' && asset.openingTiles > 1) return checkOpening(world, assetId, openingTilesFor(world, assetId, tile, rotation), player);
         if (asset.layer === 'wall') return world.canPlaceWall(assetId, tile, { player });
+        if (asset.wallMount || world.topPlacementFor(assetId, tile)) return world.canPlaceTop(assetId, tile);
         return world.canPlaceObject(assetId, tile, rotation, { player });
       },
 
@@ -409,6 +491,16 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
           set({ lastPlaced: end });
         }
         return { check: entries.length || !firstBlock ? { ok: true } : firstBlock, tiles: changed };
+      },
+
+      toggleDoor: (tile) => {
+        const world = get().world;
+        const asset = world.registry.byNumber(world.getTile(tile.ix, tile.iz)?.wallId ?? 0);
+        if (!asset || asset.openingTiles <= 1) return null;
+        const open = !world.isOpenAt(tile.ix, tile.iz);
+        for (const t of world.wallRunAt(tile).tiles) world.setWallFlags(t, open ? WALL_FLAG_OPEN : 0);
+        commit(null);
+        return open;
       },
 
       remove: (tile) => {

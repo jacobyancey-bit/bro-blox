@@ -19,6 +19,7 @@ import {
   type Rotation,
   type TileCoord,
   type TileData,
+  WALL_FLAG_OPEN,
 } from '../../types/worldTiles';
 import { CHUNK_AREA, CHUNK_TILES, NO_ANCHOR, TileChunk, chunkKey, chunkOf, localIndex } from './chunk';
 import { type TileAsset, type TileAssetRegistry } from './registry';
@@ -64,11 +65,22 @@ export interface WorldTilesSave {
   palette: string[];
   /** Per non-empty chunk: run-length pairs [paletteNumber, runLength, …] over its 1024 ground cells. */
   ground: { cx: number; cz: number; rle: number[] }[];
-  /** [paletteNumber, ix, iz] */
-  walls: [number, number, number][];
+  /** [paletteNumber, ix, iz] or [paletteNumber, ix, iz, wallFlags] (flags only when non-zero: an open door). */
+  walls: ([number, number, number] | [number, number, number, number])[];
   /** [paletteNumber, anchorIx, anchorIz, rotation] */
   objects: [number, number, number, number][];
+  /**
+   * Top layer (optional; older saves have none): [paletteNumber, ix, iz, rotation] for every stackable prop
+   * seated on a surface and every wall-mounted decor. Heights are not stored: they follow from the surface
+   * under the prop, so a load seats them exactly where they were.
+   */
+  tops?: [number, number, number, number][];
 }
+
+/** Where a top-layer prop goes on a tile, if it can go there at all. */
+export type TopPlacement =
+  | { kind: 'surface'; heightFt: number }
+  | { kind: 'wall' };
 
 export interface LoadResult {
   world: WorldTiles;
@@ -144,12 +156,27 @@ export class WorldTiles {
   getTile(ix: number, iz: number): TileData | null {
     if (!this.inBounds(ix, iz)) return null;
     const c = this.chunkAt(ix, iz, false);
-    const out: TileData = { ix, iz, groundId: 0, wallId: 0, wallMask: 0, objectId: 0, rotation: 0, occupiedBy: null };
+    const out: TileData = {
+      ix,
+      iz,
+      groundId: 0,
+      wallId: 0,
+      wallMask: 0,
+      objectId: 0,
+      rotation: 0,
+      occupiedBy: null,
+      topId: 0,
+      topRotation: 0,
+      wallFlags: 0,
+    };
     if (!c) return out;
     const i = this.local(ix, iz);
     out.groundId = c.ground[i];
     out.wallId = c.wall[i];
     out.wallMask = c.wallMask[i];
+    out.topId = c.top[i];
+    out.topRotation = c.topRotation[i] as Rotation;
+    out.wallFlags = c.wallFlags[i];
     const anchorLin = c.occupiedBy[i];
     if (anchorLin !== NO_ANCHOR) {
       const a = this.fromLinear(anchorLin);
@@ -191,7 +218,7 @@ export class WorldTiles {
   forEachFilledTile(fn: (tile: TileData) => void): void {
     for (const c of this.chunks.values()) {
       for (let i = 0; i < CHUNK_AREA; i++) {
-        if (!c.ground[i] && !c.wall[i] && c.occupiedBy[i] === NO_ANCHOR) continue;
+        if (!c.ground[i] && !c.wall[i] && !c.top[i] && c.occupiedBy[i] === NO_ANCHOR) continue;
         const t = this.getTile(c.cx * CHUNK_TILES + (i % CHUNK_TILES), c.cz * CHUNK_TILES + Math.floor(i / CHUNK_TILES));
         if (t) fn(t);
       }
@@ -241,6 +268,11 @@ export class WorldTiles {
     const i = this.local(tile.ix, tile.iz);
     if (c.wall[i] === num) return { ok: true };
     c.wall[i] = num;
+    c.wallFlags[i] = 0; // a new wall starts closed
+    if (c.top[i] && !this.canHangOn(this.registry.byNumber(num)!)) {
+      c.top[i] = 0; // a painting cannot stay on a door or window
+      c.topRotation[i] = 0;
+    }
     this.retileAround(tile.ix, tile.iz);
     this.version++;
     return { ok: true };
@@ -256,6 +288,9 @@ export class WorldTiles {
     if (!num) return null;
     c.wall[i] = 0;
     c.wallMask[i] = 0;
+    c.wallFlags[i] = 0;
+    c.top[i] = 0; // a painting never hangs on air
+    c.topRotation[i] = 0;
     this.retileAround(tile.ix, tile.iz);
     this.version++;
     return this.registry.byNumber(num)?.id ?? null;
@@ -313,12 +348,160 @@ export class WorldTiles {
     for (const t of tiles) {
       const tc = this.chunkAt(t.ix, t.iz, false);
       const ti = this.local(t.ix, t.iz);
-      if (tc && tc.occupiedBy[ti] === anchorLin) tc.occupiedBy[ti] = NO_ANCHOR;
+      if (tc && tc.occupiedBy[ti] === anchorLin) {
+        tc.occupiedBy[ti] = NO_ANCHOR;
+        tc.top[ti] = 0; // nothing floats where the table was (callers remove tops first; this is the safety net)
+        tc.topRotation[ti] = 0;
+      }
     }
     ac.object[ai] = 0;
     ac.rotation[ai] = 0;
     this.version++;
     return { id: asset?.id ?? '', anchor, rotation, tiles };
+  }
+
+  // ── Top layer (tabletop props, wall decor) and wall state ─────────────────
+
+  /**
+   * Surface height (feet above the ground) of the object on a tile, or null when the tile holds no
+   * surface there. surfaceRegions pick the part under the tile centre (a picnic table's top or a plank).
+   */
+  surfaceHeightAt(tile: TileCoord): number | null {
+    const t = this.getTile(tile.ix, tile.iz);
+    if (!t?.objectId || !t.occupiedBy) return null;
+    const asset = this.registry.byNumber(t.objectId);
+    if (!asset || asset.surfaceHeightFt === undefined) return null;
+    if (!asset.surfaceRegions?.length) return asset.surfaceHeightFt;
+    const rotation = (this.getTile(t.occupiedBy.ix, t.occupiedBy.iz)?.rotation ?? 0) as Rotation;
+    const tiles = footprintOf(asset, t.occupiedBy, rotation);
+    let sx = 0;
+    let sz = 0;
+    for (const c of tiles) {
+      sx += c.ix;
+      sz += c.iz;
+    }
+    // Tile centre relative to the footprint centre, turned back to the asset's rotation-0 frame.
+    const dx = (tile.ix - sx / tiles.length) * TILE_SIZE_FT;
+    const dz = (tile.iz - sz / tiles.length) * TILE_SIZE_FT;
+    const a = (rotation * Math.PI) / 2;
+    const lx = dx * Math.cos(a) - dz * Math.sin(a);
+    const lz = dx * Math.sin(a) + dz * Math.cos(a);
+    for (const r of asset.surfaceRegions) {
+      if (lx >= r.x0 - 1e-6 && lx <= r.x1 + 1e-6 && lz >= r.z0 - 1e-6 && lz <= r.z1 + 1e-6) return r.heightFt;
+    }
+    return null;
+  }
+
+  /**
+   * Where a stackable / wall-mounted asset would go on a tile: onto the surface there, onto the wall there,
+   * or null when it should be placed as a normal object (a lamp on the bare floor).
+   */
+  topPlacementFor(id: string, tile: TileCoord): TopPlacement | null {
+    const asset = this.registry.get(id);
+    if (!asset || asset.layer !== 'object') return null;
+    const t = this.getTile(tile.ix, tile.iz);
+    if (asset.wallMount) {
+      const wall = t?.wallId ? this.registry.byNumber(t.wallId) : undefined;
+      return wall && this.canHangOn(wall) ? { kind: 'wall' } : null;
+    }
+    if (!asset.stackable) return null;
+    const h = this.surfaceHeightAt(tile);
+    return h === null ? null : { kind: 'surface', heightFt: h };
+  }
+
+  /** Can a stackable / wall-mounted asset go on this tile's top layer? */
+  canPlaceTop(id: string, tile: TileCoord): PlaceCheck {
+    const asset = this.registry.get(id);
+    if (!asset) return { ok: false, reason: 'unknown_asset' };
+    if (asset.layer !== 'object' || (!asset.stackable && !asset.wallMount)) return { ok: false, reason: 'wrong_layer' };
+    if (!this.inBounds(tile.ix, tile.iz)) return { ok: false, reason: 'out_of_bounds', at: tile };
+    const where = this.topPlacementFor(id, tile);
+    if (!where) return { ok: false, reason: asset.wallMount ? 'needs_wall' : 'occupied', at: tile };
+    if (this.getTile(tile.ix, tile.iz)!.topId) return { ok: false, reason: 'top_occupied', at: tile };
+    return { ok: true };
+  }
+
+  /** Seats a stackable prop on a surface, or hangs wall decor (rotation = which wall face it shows on). */
+  placeTop(id: string, tile: TileCoord, rotation: Rotation): PlaceCheck {
+    const check = this.canPlaceTop(id, tile);
+    if (!check.ok) return check;
+    const c = this.chunkAt(tile.ix, tile.iz, true)!;
+    const i = this.local(tile.ix, tile.iz);
+    c.top[i] = this.registry.numOf(id);
+    c.topRotation[i] = rotation & 3;
+    this.version++;
+    return { ok: true };
+  }
+
+  /** Removes the top-layer prop on a tile. Returns its id and rotation, or null. */
+  removeTop(tile: TileCoord): { id: string; rotation: Rotation } | null {
+    if (!this.inBounds(tile.ix, tile.iz)) return null;
+    const c = this.chunkAt(tile.ix, tile.iz, false);
+    if (!c) return null;
+    const i = this.local(tile.ix, tile.iz);
+    const num = c.top[i];
+    if (!num) return null;
+    const rotation = c.topRotation[i] as Rotation;
+    c.top[i] = 0;
+    c.topRotation[i] = 0;
+    this.version++;
+    return { id: this.registry.byNumber(num)?.id ?? '', rotation };
+  }
+
+  /** Every top-layer tile on the object covering `tile` (a table's lamps), in footprint order. */
+  topsOnObjectAt(tile: TileCoord): TileCoord[] {
+    const t = this.getTile(tile.ix, tile.iz);
+    if (!t?.objectId || !t.occupiedBy) return [];
+    const asset = this.registry.byNumber(t.objectId);
+    if (!asset) return [];
+    const rotation = (this.getTile(t.occupiedBy.ix, t.occupiedBy.iz)?.rotation ?? 0) as Rotation;
+    return footprintOf(asset, t.occupiedBy, rotation).filter((c) => !!this.getTile(c.ix, c.iz)?.topId);
+  }
+
+  /** Sets a wall tile's state bits (an open door). No-op without a wall. */
+  setWallFlags(tile: TileCoord, flags: number): boolean {
+    if (!this.inBounds(tile.ix, tile.iz)) return false;
+    const c = this.chunkAt(tile.ix, tile.iz, false);
+    if (!c) return false;
+    const i = this.local(tile.ix, tile.iz);
+    if (!c.wall[i] || c.wallFlags[i] === (flags & 0xff)) return false;
+    c.wallFlags[i] = flags & 0xff;
+    this.version++;
+    return true;
+  }
+
+  /** True when walls a and b (registry numbers) connect: the same wall, or the same wall group. */
+  wallsConnect(a: number, b: number): boolean {
+    if (!a || !b) return false;
+    if (a === b) return true;
+    const ga = this.registry.byNumber(a)?.wallGroup;
+    return !!ga && ga === this.registry.byNumber(b)?.wallGroup;
+  }
+
+  /**
+   * The run of same-id wall tiles through `tile` along its axis (a door's 3 tiles), lowest first, with the
+   * axis: along X when the tile connects east/west (or connects nowhere), else along Z.
+   */
+  wallRunAt(tile: TileCoord): { tiles: TileCoord[]; alongX: boolean } {
+    const t = this.getTile(tile.ix, tile.iz);
+    if (!t?.wallId) return { tiles: [], alongX: true };
+    const alongX = !!(t.wallMask & (WALL_E | WALL_W)) || !(t.wallMask & (WALL_N | WALL_S));
+    const [dx, dz] = alongX ? [1, 0] : [0, 1];
+    const same = (ix: number, iz: number) => this.getTile(ix, iz)?.wallId === t.wallId;
+    let k0 = 0;
+    while (same(tile.ix - dx * (k0 + 1), tile.iz - dz * (k0 + 1))) k0++;
+    const tiles: TileCoord[] = [];
+    for (let k = -k0; same(tile.ix + dx * k, tile.iz + dz * k); k++) tiles.push({ ix: tile.ix + dx * k, iz: tile.iz + dz * k });
+    return { tiles, alongX };
+  }
+
+  /** True when the wall on a tile is an open door. */
+  isOpenAt(ix: number, iz: number): boolean {
+    return !!((this.getTile(ix, iz)?.wallFlags ?? 0) & WALL_FLAG_OPEN);
+  }
+
+  private canHangOn(wall: TileAsset): boolean {
+    return wall.wallGroup === 'house' && wall.openingTiles <= 1 && wall.id !== 'house_window';
   }
 
   // ── Save / load ──────────────────────────────────────────────────────────
@@ -347,6 +530,7 @@ export class WorldTiles {
       walls: [],
       objects: [],
     };
+    const tops: [number, number, number, number][] = [];
 
     const sorted = [...this.chunks.values()].sort((a, b) => a.cz - b.cz || a.cx - b.cx);
     for (const c of sorted) {
@@ -365,12 +549,14 @@ export class WorldTiles {
         }
         const ix = c.cx * CHUNK_TILES + (i % CHUNK_TILES);
         const iz = c.cz * CHUNK_TILES + Math.floor(i / CHUNK_TILES);
-        if (c.wall[i]) save.walls.push([pal(c.wall[i]), ix, iz]);
+        if (c.wall[i]) save.walls.push(c.wallFlags[i] ? [pal(c.wall[i]), ix, iz, c.wallFlags[i]] : [pal(c.wall[i]), ix, iz]);
         if (c.object[i]) save.objects.push([pal(c.object[i]), ix, iz, c.rotation[i]]);
+        if (c.top[i]) tops.push([pal(c.top[i]), ix, iz, c.topRotation[i]]);
       }
       rle.push(prev, run);
       if (hasGround) save.ground.push({ cx: c.cx, cz: c.cz, rle });
     }
+    if (tops.length) save.tops = tops;
     return save;
   }
 
@@ -412,15 +598,21 @@ export class WorldTiles {
         }
       }
     }
-    for (const [p, ix, iz] of save.walls) {
+    for (const [p, ix, iz, flags] of save.walls) {
       const id = idOf(p);
       if (!id) continue;
       if (!world.setWall(id, { ix, iz }).ok) skipped++;
+      else if (flags) world.setWallFlags({ ix, iz }, flags);
     }
     for (const [p, ix, iz, rot] of save.objects) {
       const id = idOf(p);
       if (!id) continue;
       if (!world.placeObject(id, { ix, iz }, (rot & 3) as Rotation).ok) skipped++;
+    }
+    for (const [p, ix, iz, rot] of save.tops ?? []) {
+      const id = idOf(p);
+      if (!id) continue;
+      if (!world.placeTop(id, { ix, iz }, (rot & 3) as Rotation).ok) skipped++;
     }
     world.version = 0;
     return { world, missingAssets: [...missing], skipped };
@@ -478,6 +670,7 @@ export class WorldTiles {
     return dx * dx + dz * dz < r * r;
   }
 
+  /** Wall number at a tile (0 when none or out of bounds). */
   private wallAt(ix: number, iz: number): number {
     if (!this.inBounds(ix, iz)) return 0;
     const c = this.chunkAt(ix, iz, false);
@@ -496,10 +689,10 @@ export class WorldTiles {
     const num = this.wallAt(ix, iz);
     if (!num) return;
     let mask = 0;
-    if (this.wallAt(ix, iz - 1) === num) mask |= WALL_N;
-    if (this.wallAt(ix + 1, iz) === num) mask |= WALL_E;
-    if (this.wallAt(ix, iz + 1) === num) mask |= WALL_S;
-    if (this.wallAt(ix - 1, iz) === num) mask |= WALL_W;
+    if (this.wallsConnect(this.wallAt(ix, iz - 1), num)) mask |= WALL_N;
+    if (this.wallsConnect(this.wallAt(ix + 1, iz), num)) mask |= WALL_E;
+    if (this.wallsConnect(this.wallAt(ix, iz + 1), num)) mask |= WALL_S;
+    if (this.wallsConnect(this.wallAt(ix - 1, iz), num)) mask |= WALL_W;
     this.chunkAt(ix, iz, false)!.wallMask[this.local(ix, iz)] = mask;
   }
 }

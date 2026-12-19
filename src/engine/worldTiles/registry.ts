@@ -27,13 +27,49 @@ export interface TileAssetDef {
   collisionTier?: CollisionTier;
   /** Legacy shorthand: true = 'solid'. When collisionTier is given this is derived from it. */
   solid?: boolean;
+  /**
+   * Objects: stackable props can be seated on it. Height of the usable top in feet above the ground
+   * (surfaceRegions refines it per part, e.g. a picnic table's top vs its bench planks).
+   */
+  surfaceHeightFt?: number;
+  /** Parts of the footprint with their own surface height (local feet, rotation 0, footprint centre = 0). */
+  surfaceRegions?: readonly SurfaceRegion[];
+  /** Objects (1 × 1 only): may sit on a surface instead of the floor (lamp, vase, lantern). */
+  stackable?: boolean;
+  /** Objects (1 × 1 only): hangs on a wall of `wallGroup` 'house' instead of standing on the floor (painting). */
+  wallMount?: boolean;
+  /** Walls: walls of the same group connect to each other (house wall, window, door). */
+  wallGroup?: string;
+  /** Walls: placing it lays a whole opening this many tiles wide along the wall (a 3 ft door). */
+  openingTiles?: number;
+  /** Walking over it softens footsteps (rugs). */
+  softFootsteps?: boolean;
 }
 
-export interface TileAsset extends Required<Omit<TileAssetDef, 'solid' | 'collisionTier'>> {
+/** A rectangle of an object's footprint (local feet at rotation 0, centred on the footprint) and its top height. */
+export interface SurfaceRegion {
+  x0: number;
+  x1: number;
+  z0: number;
+  z1: number;
+  heightFt: number;
+}
+
+export interface TileAsset {
+  id: string;
+  layer: TileLayer;
+  footprint: Readonly<Footprint>;
   num: number;
   collisionTier: CollisionTier;
   /** Blocks the avatar: collisionTier is solid or interact_use. */
   solid: boolean;
+  surfaceHeightFt?: number;
+  surfaceRegions?: readonly SurfaceRegion[];
+  stackable: boolean;
+  wallMount: boolean;
+  wallGroup?: string;
+  openingTiles: number;
+  softFootsteps: boolean;
 }
 
 export const UNIT_FOOTPRINT: Readonly<Footprint> = Object.freeze({ w: 1, d: 1 });
@@ -71,12 +107,25 @@ export class TileAssetRegistry {
     if (def.layer !== 'object' && (fp.w !== 1 || fp.d !== 1)) {
       throw new Error(`Only objects can have a ${fp.w}×${fp.d} footprint ("${def.id}")`);
     }
+    if ((def.stackable || def.wallMount) && (def.layer !== 'object' || fp.w !== 1 || fp.d !== 1)) {
+      throw new Error(`Stackable / wall-mounted assets must be 1×1 objects ("${def.id}")`);
+    }
+    if (def.surfaceHeightFt !== undefined && def.layer !== 'object') {
+      throw new Error(`Only objects can be surfaces ("${def.id}")`);
+    }
     const asset: TileAsset = {
       id: def.id,
       layer: def.layer,
       footprint: Object.freeze({ w: fp.w, d: fp.d }),
       collisionTier: tier,
       solid,
+      surfaceHeightFt: def.surfaceHeightFt,
+      surfaceRegions: def.surfaceRegions,
+      stackable: !!def.stackable,
+      wallMount: !!def.wallMount,
+      wallGroup: def.wallGroup,
+      openingTiles: Math.max(1, def.openingTiles ?? 1),
+      softFootsteps: !!def.softFootsteps,
       num: this.byNum.length,
     };
     this.byId.set(asset.id, asset);
@@ -113,11 +162,48 @@ export const DEFAULT_TILE_ASSETS: readonly TileAssetDef[] = [
   { id: 'garden_wall', layer: 'wall', collisionTier: 'solid' },
   { id: 'hedge', layer: 'wall', collisionTier: 'soft_push' },
   // Footprints are real sizes in feet (1 ft tiles).
-  { id: 'lantern', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid' },
+  { id: 'lantern', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
   { id: 'planter', layer: 'object', footprint: { w: 2, d: 2 }, collisionTier: 'solid' },
   { id: 'flower_patch', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'none' },
-  { id: 'bench', layer: 'object', footprint: { w: 4, d: 2 }, collisionTier: 'interact_use' },
-  { id: 'picnic_table', layer: 'object', footprint: { w: 6, d: 6 }, collisionTier: 'solid' },
+  { id: 'bench', layer: 'object', footprint: { w: 4, d: 2 }, collisionTier: 'interact_use', surfaceHeightFt: 1.43 },
+  {
+    id: 'picnic_table',
+    layer: 'object',
+    footprint: { w: 6, d: 6 },
+    collisionTier: 'solid',
+    surfaceHeightFt: 2.46,
+    // The table top (z ±1.3) and the two bench planks (z ±1.9…2.8) on either side.
+    surfaceRegions: [
+      { x0: -2.8, x1: 2.8, z0: -1.3, z1: 1.3, heightFt: 2.46 },
+      { x0: -2.8, x1: 2.8, z0: 1.9, z1: 2.8, heightFt: 1.54 },
+      { x0: -2.8, x1: 2.8, z0: -2.8, z1: -1.9, heightFt: 1.54 },
+    ],
+  },
+
+  // ── House interior pack (Batch 2) ─────────────────────────────────────────
+  // Structure: ~8 ft walls that connect as one 'house' group (wall, window, door).
+  { id: 'house_wall', layer: 'wall', collisionTier: 'solid', wallGroup: 'house' },
+  { id: 'house_window', layer: 'wall', collisionTier: 'solid', wallGroup: 'house' },
+  // Closed: blocks (interact_use: E toggles it). Open: walk-through (see tileColliders.ts).
+  { id: 'house_door', layer: 'wall', collisionTier: 'interact_use', wallGroup: 'house', openingTiles: 3 },
+  // Living & kitchen
+  { id: 'sofa', layer: 'object', footprint: { w: 3, d: 2 }, collisionTier: 'interact_use' },
+  { id: 'coffee_table', layer: 'object', footprint: { w: 2, d: 1 }, collisionTier: 'solid', surfaceHeightFt: 1.35 },
+  { id: 'dining_table', layer: 'object', footprint: { w: 4, d: 2 }, collisionTier: 'solid', surfaceHeightFt: 2.5 },
+  { id: 'counter', layer: 'object', footprint: { w: 2, d: 1 }, collisionTier: 'solid', surfaceHeightFt: 3.0 },
+  { id: 'stove', layer: 'object', footprint: { w: 2, d: 1 }, collisionTier: 'solid' },
+  { id: 'fridge', layer: 'object', footprint: { w: 2, d: 2 }, collisionTier: 'solid' },
+  // Bedroom & bath
+  { id: 'bed', layer: 'object', footprint: { w: 4, d: 5 }, collisionTier: 'interact_use' },
+  { id: 'dresser', layer: 'object', footprint: { w: 2, d: 1 }, collisionTier: 'solid', surfaceHeightFt: 2.8 },
+  { id: 'toilet', layer: 'object', footprint: { w: 1, d: 2 }, collisionTier: 'solid' },
+  { id: 'vanity', layer: 'object', footprint: { w: 2, d: 1 }, collisionTier: 'solid', surfaceHeightFt: 2.75 },
+  { id: 'tub', layer: 'object', footprint: { w: 2, d: 4 }, collisionTier: 'solid' },
+  // Decor & tabletop
+  { id: 'rug', layer: 'object', footprint: { w: 4, d: 3 }, collisionTier: 'none', softFootsteps: true },
+  { id: 'table_lamp', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
+  { id: 'vase', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
+  { id: 'painting', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'none', wallMount: true },
 ];
 
 export function createDefaultTileRegistry(): TileAssetRegistry {

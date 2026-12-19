@@ -18,6 +18,12 @@ export class TileChunk {
   readonly rotation = new Uint8Array(CHUNK_AREA);
   /** World-linear index of the covering object's anchor tile, or NO_ANCHOR. The anchor points to itself. */
   readonly occupiedBy = new Int32Array(CHUNK_AREA).fill(NO_ANCHOR);
+  /** Top layer: stackable prop on a surface, or decor on a wall (asset id, 0 = none). */
+  readonly top = new Uint16Array(CHUNK_AREA);
+  /** Top layer rotation (0–3). */
+  readonly topRotation = new Uint8Array(CHUNK_AREA);
+  /** Wall state bits (WALL_FLAG_OPEN). */
+  readonly wallFlags = new Uint8Array(CHUNK_AREA);
 
   constructor(
     readonly cx: number,
@@ -26,7 +32,7 @@ export class TileChunk {
 
   isEmpty(): boolean {
     for (let i = 0; i < CHUNK_AREA; i++) {
-      if (this.ground[i] || this.wall[i] || this.occupiedBy[i] !== NO_ANCHOR) return false;
+      if (this.ground[i] || this.wall[i] || this.top[i] || this.occupiedBy[i] !== NO_ANCHOR) return false;
     }
     return true;
   }

@@ -18,10 +18,12 @@ import {
   ghostTilesUnderAvatar,
   releaseGhostTiles,
   resetAvatarTileBody,
+  softFootstepsAt,
   softPushSpeed,
 } from '../../engine/worldTiles/avatarTileBody';
 import { playTileSound } from '../../engine/juice/tileSfx';
-import { findTileSeat, tileSeatPath } from '../../engine/worldTiles/tileSeats';
+import { findTileDoor, findTileSeat } from '../../engine/worldTiles/tileSeats';
+import { kenneySamples } from '../../engine/kenneySamplePlayer';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 
 /** Surface lift of the ground tile under (x, z): step_over slabs, paving and thresholds (eased per frame). */
@@ -37,17 +39,30 @@ function sitOnTileSeat(): boolean {
   const p = cameraHandoff.playerPos;
   const seat = findTileSeat(useWorldTileStore.getState().world, p.x, p.z, PLAYER_RADIUS_FT);
   if (!seat) return false;
+  const lie = seat.pose === 'lie';
   useLifeStore.getState().startActivity({
-    actionId: `tile-sit-${seat.assetId}`,
-    label: 'Sit',
-    status: `Resting on the ${seat.assetId.replace(/_/g, ' ')}`,
-    icon: '🪑',
-    pose: 'sit',
+    actionId: `tile-${seat.pose}-${seat.assetId}`,
+    label: lie ? 'Rest' : 'Sit',
+    status: lie ? `Resting on the ${seat.assetId}` : `Sitting on the ${seat.assetId.replace(/_/g, ' ')}`,
+    icon: lie ? '🛏️' : '🪑',
+    pose: seat.pose,
     anchor: [seat.seat[0], seat.rootY, seat.seat[1]],
     yaw: seat.yaw,
     stand: seat.stand,
-    path: tileSeatPath(seat),
+    path: seat.path,
   });
+  return true;
+}
+
+/** E next to a house door: open or close its whole run (and play the door sound). */
+function toggleNearbyTileDoor(): boolean {
+  const p = cameraHandoff.playerPos;
+  const st = useWorldTileStore.getState();
+  const door = findTileDoor(st.world, p.x, p.z);
+  if (!door) return false;
+  const open = st.toggleDoor(door.tile);
+  if (open === null) return false;
+  kenneySamples.playBank(open ? 'doorOpen' : 'doorClose', { volume: 0.5, pitchMin: 0.97, pitchMax: 1.03 });
   return true;
 }
 
@@ -630,7 +645,7 @@ export const BuilderController: React.FC = () => {
           const state = useGameStore.getState();
           if (state.nearbyDoorId) {
             state.toggleDoor(state.nearbyDoorId);
-          } else if (!sitOnTileSeat()) {
+          } else if (!toggleNearbyTileDoor() && !sitOnTileSeat()) {
             handleInteractKey('fallback');
           }
         }
@@ -1261,7 +1276,9 @@ export const BuilderController: React.FC = () => {
       const stepPhase = Math.floor(walkBobRef.current / (Math.PI * 1.38));
       if (grounded && stepPhase !== lastStepPhaseRef.current) {
         lastStepPhaseRef.current = stepPhase;
-        const cadence = isCrouching ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
+        // A rug softens footsteps to the quiet (crouch) level.
+        const onRug = softFootstepsAt(useWorldTileStore.getState().world, playerPosRef.current.x, playerPosRef.current.z);
+        const cadence = isCrouching || onRug ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
         terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow);
       }
     }

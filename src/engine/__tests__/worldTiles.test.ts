@@ -62,7 +62,19 @@ describe('world tiles: grid, bounds and alignment', () => {
 describe('world tiles: lookups and setGround', () => {
   it('returns empty data for untouched tiles without creating chunks, and null outside the world', () => {
     const w = newWorld();
-    expect(w.getTile(10, -4)).toEqual({ ix: 10, iz: -4, groundId: 0, wallId: 0, wallMask: 0, objectId: 0, rotation: 0, occupiedBy: null });
+    expect(w.getTile(10, -4)).toEqual({
+      ix: 10,
+      iz: -4,
+      groundId: 0,
+      wallId: 0,
+      wallMask: 0,
+      objectId: 0,
+      rotation: 0,
+      occupiedBy: null,
+      topId: 0,
+      topRotation: 0,
+      wallFlags: 0,
+    });
     expect(w.chunkCount).toBe(0);
     expect(w.getTile(1600, 0)).toBeNull();
     expect(w.getTile(0, -1601)).toBeNull();

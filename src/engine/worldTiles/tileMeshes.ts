@@ -111,6 +111,8 @@ const MATERIALS = {
   ground_dirt: makeWorldSpaceGroundMaterial(3, 0.96),
   foliage: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true }),
   glow: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, emissive: new THREE.Color('#ffc861'), emissiveIntensity: 1.1 }),
+  // Window panes: see-through, a hint of sky tint, never writing depth (so walls behind still draw).
+  glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.08, metalness: 0.1, transparent: true, opacity: 0.38, depthWrite: false }),
 };
 type MaterialKind = keyof typeof MATERIALS;
 
@@ -369,7 +371,203 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
         slab(0.2, 0.14, 5.6, x, 1.26, 0, '#7c5330'),
       ]),
     ]),
+
+  // ── House interior pack (Batch 2) ─────────────────────────────────────────
+  // Structure: 8 ft walls, 0.5 ft thick (WALL_COLLIDER_FT), cream plaster over a warm baseboard.
+  'house_wall#post': () => houseColumn(),
+  'house_wall#end': () => houseColumn(),
+  'house_wall#arm': () =>
+    assemble([
+      armSlab(HOUSE_T, HOUSE_H, ARM_LEN, 0, 0, ARM_Z, HOUSE_PLASTER),
+      armSlab(HOUSE_T + 0.06, 0.38, ARM_LEN, 0, 0, ARM_Z, HOUSE_TRIM),
+      armSlab(HOUSE_T + 0.05, 0.16, ARM_LEN, 0, HOUSE_H - 0.16, ARM_Z, HOUSE_TRIM),
+    ]),
+  // Window: wall to a 3 ft sill, a recessed pane up to the 6.7 ft head, wall above.
+  'house_window#post': () => houseColumn(),
+  'house_window#arm': () =>
+    assemble([
+      armSlab(HOUSE_T, 3.0, ARM_LEN, 0, 0, ARM_Z, HOUSE_PLASTER),
+      armSlab(HOUSE_T + 0.06, 0.38, ARM_LEN, 0, 0, ARM_Z, HOUSE_TRIM),
+      armSlab(HOUSE_T + 0.14, 0.12, ARM_LEN, 0, 3.0, ARM_Z, '#f6efe2'), // sill, proud of both faces
+      armSlab(0.08, 3.58, ARM_LEN, 0, 3.12, ARM_Z, '#cfe6f2', 'glass'),
+      armSlab(HOUSE_T, 0.1, ARM_LEN, 0, 6.6, ARM_Z, '#f6efe2'), // head trim
+      armSlab(HOUSE_T, HOUSE_H - 6.7, ARM_LEN, 0, 6.7, ARM_Z, HOUSE_PLASTER),
+      armSlab(HOUSE_T + 0.05, 0.16, ARM_LEN, 0, HOUSE_H - 0.16, ARM_Z, HOUSE_TRIM),
+    ]),
+  // Door: a header over the opening (arms) and a 1 ft leaf slice per tile (instanced closed or swung).
+  // A lone door tile (no wall either side): two jambs and the header.
+  'house_door#post': () =>
+    assemble([
+      slab(0.12, 7, HOUSE_T, -0.44, 0, 0, '#f6efe2'),
+      slab(0.12, 7, HOUSE_T, 0.44, 0, 0, '#f6efe2'),
+      slab(1.0, HOUSE_H - 7, HOUSE_T, 0, 7, 0, HOUSE_PLASTER),
+    ]),
+  'house_door#arm': () =>
+    assemble([
+      armSlab(HOUSE_T, HOUSE_H - 7, ARM_LEN, 0, 7, ARM_Z, HOUSE_PLASTER),
+      armSlab(HOUSE_T + 0.08, 0.12, ARM_LEN, 0, 6.9, ARM_Z, '#f6efe2'),
+      armSlab(HOUSE_T + 0.05, 0.16, ARM_LEN, 0, HOUSE_H - 0.16, ARM_Z, HOUSE_TRIM),
+    ]),
+  'house_door#leaf': () =>
+    assemble([
+      slab(1.0, 6.9, 0.14, 0, 0, 0, '#a8724a'),
+      slab(0.7, 2.6, 0.17, 0, 0.6, 0, '#b8825a'), // raised lower panel
+      slab(0.7, 2.6, 0.17, 0, 3.7, 0, '#b8825a'), // raised upper panel
+    ]),
+
+  // Living & kitchen (rotation 0: w along X, front toward +Z)
+  sofa: () =>
+    assemble([
+      slab(2.9, 0.85, 1.8, 0, 0.15, 0, '#6f8f80'),
+      ...[-1.3, 1.3].map((x) => slab(0.2, 0.15, 1.6, x, 0, 0, '#4b3a2c')),
+      slab(1.24, 0.32, 1.25, -0.63, 1.0, 0.22, '#8fb0a0'),
+      slab(1.24, 0.32, 1.25, 0.63, 1.0, 0.22, '#8fb0a0'),
+      slab(2.9, 1.25, 0.42, 0, 1.0, -0.69, '#6f8f80'),
+      ...[-1.32, 1.32].map((x) => slab(0.26, 0.6, 1.8, x, 1.0, 0, '#6a8a7b')),
+    ]),
+  coffee_table: () =>
+    assemble([
+      slab(1.84, 0.12, 0.84, 0, 1.23, 0, '#b07d52'),
+      slab(1.6, 0.06, 0.62, 0, 0.45, 0, '#9a6a44'), // shelf
+      ...corners(0.8, 0.32).map(([x, z]) => slab(0.1, 1.23, 0.1, x, 0, z, '#7a5333')),
+    ]),
+  dining_table: () =>
+    assemble([
+      slab(3.84, 0.14, 1.84, 0, 2.36, 0, '#b98a5e'),
+      slab(3.5, 0.18, 1.5, 0, 2.18, 0, '#9d7049'), // apron
+      ...corners(1.72, 0.72).map(([x, z]) => slab(0.18, 2.18, 0.18, x, 0, z, '#8a5f3c')),
+    ]),
+  counter: () =>
+    assemble([
+      slab(1.96, 0.3, 0.86, 0, 0, -0.04, '#5b4a3c'), // toe kick
+      slab(1.96, 2.5, 0.92, 0, 0.3, 0, '#e9dcc4'),
+      slab(0.86, 2.2, 0.03, -0.48, 0.45, 0.47, '#f2e8d4'),
+      slab(0.86, 2.2, 0.03, 0.48, 0.45, 0.47, '#f2e8d4'),
+      ...[-0.1, 0.1].map((x) => slab(0.05, 0.42, 0.05, x, 1.7, 0.47, '#8d8378')),
+      slab(2.0, 0.2, 1.0, 0, 2.8, 0, '#a9a49b'), // stone top
+    ]),
+  stove: () =>
+    assemble([
+      slab(1.96, 3.0, 0.94, 0, 0, 0, '#f1eee6'),
+      slab(1.6, 1.7, 0.03, 0, 0.45, 0.47, '#3d3b39'), // oven door glass
+      slab(1.3, 0.06, 0.06, 0, 2.3, 0.46, '#c9c5bd'), // handle
+      slab(1.96, 0.05, 0.94, 0, 3.0, 0, '#2f2d2b'),
+      ...corners(0.48, 0.22).map(([x, z]) => cyl(0.17, 0.17, 0.04, x, 3.05, z, '#4a4643', 12)),
+      slab(1.96, 0.55, 0.1, 0, 3.0, -0.42, '#e6e2d9'), // backsplash with knobs
+      ...[-0.6, -0.2, 0.2, 0.6].map((x) => cyl(0.05, 0.05, 0.05, x, 3.25, -0.36, '#8d8378', 8)),
+    ]),
+  fridge: () =>
+    assemble([
+      slab(1.9, 5.8, 1.86, 0, 0, -0.02, '#e7edef'),
+      slab(1.92, 0.04, 0.04, 0, 3.95, 0.92, '#c3ccd0'), // freezer split
+      slab(0.07, 1.4, 0.08, 0.72, 4.15, 0.95, '#a9b3b8'),
+      slab(0.07, 2.0, 0.08, 0.72, 1.7, 0.95, '#a9b3b8'),
+    ]),
+
+  // Bedroom & bath
+  bed: () =>
+    assemble([
+      slab(3.9, 0.85, 4.86, 0, 0, 0.02, '#a1714a'),
+      slab(3.7, 0.6, 4.55, 0, 0.85, 0.12, '#f7f2ea'),
+      slab(3.76, 0.14, 3.0, 0, 1.4, 0.9, '#c97a6b'), // blanket
+      slab(3.76, 0.5, 0.06, 0, 0.95, 2.4, '#c97a6b'), // blanket fold over the foot
+      slab(1.5, 0.3, 0.75, -0.9, 1.45, -1.65, '#ffffff'),
+      slab(1.5, 0.3, 0.75, 0.9, 1.45, -1.65, '#ffffff'),
+      slab(3.9, 3.0, 0.24, 0, 0, -2.31, '#8e603c'), // headboard
+    ]),
+  dresser: () =>
+    assemble([
+      slab(1.9, 2.7, 0.88, 0, 0, 0, '#a77a52'),
+      ...[0.35, 1.15, 1.95].flatMap((y) => [
+        slab(1.74, 0.66, 0.03, 0, y, 0.45, '#b88a60'),
+        cyl(0.05, 0.05, 0.06, 0, y + 0.3, 0.44, '#e2c47e', 8),
+      ]),
+      slab(1.98, 0.1, 0.94, 0, 2.7, 0, '#8e6440'),
+    ]),
+  toilet: () =>
+    assemble([
+      cyl(0.26, 0.3, 1.1, 0, 0, 0.18, '#f6f6f3', 12),
+      slab(0.74, 0.14, 0.95, 0, 1.1, 0.22, '#ffffff'), // seat
+      slab(0.86, 1.25, 0.36, 0, 1.05, -0.7, '#f6f6f3'), // tank
+      slab(0.92, 0.08, 0.42, 0, 2.3, -0.7, '#ffffff'),
+      slab(0.14, 0.04, 0.04, -0.3, 2.15, -0.5, '#b9c1c4'), // flush lever
+    ]),
+  vanity: () =>
+    assemble([
+      slab(1.9, 2.6, 0.86, 0, 0, 0, '#9fb8b2'),
+      slab(0.84, 2.0, 0.03, -0.46, 0.3, 0.44, '#b3cac4'),
+      slab(0.84, 2.0, 0.03, 0.46, 0.3, 0.44, '#b3cac4'),
+      slab(2.0, 0.15, 0.96, 0, 2.6, 0, '#f4f2ed'),
+      cyl(0.32, 0.26, 0.03, 0, 2.75, 0.05, '#dfe7ea', 16), // basin
+      cyl(0.04, 0.04, 0.32, 0, 2.75, -0.32, '#c3ccd0', 8), // faucet
+      slab(1.4, 1.9, 0.06, 0, 3.4, -0.45, '#d8e4ea'), // mirror
+      slab(1.52, 2.02, 0.04, 0, 3.34, -0.48, '#9fb8b2'),
+    ]),
+  tub: () =>
+    assemble([
+      slab(1.94, 1.75, 3.9, 0, 0, 0, '#f6f6f3'),
+      slab(1.5, 0.05, 3.4, 0, 1.55, 0.05, '#bfe2ee'), // water
+      slab(2.0, 0.1, 3.96, 0, 1.75, 0, '#ffffff'), // rim
+      cyl(0.05, 0.05, 0.6, 0, 1.75, -1.75, '#c3ccd0', 8),
+    ]),
+
+  // Decor & tabletop. A rug is a mat from the floor up to 0.125 ft, so it stays proud of floor tiles (~0.09).
+  rug: () =>
+    assemble([
+      slab(3.9, 0.125, 2.9, 0, 0, 0, '#b8604a', 'ground'),
+      slab(3.4, 0.127, 2.4, 0, 0, 0, '#e8c9a0', 'ground'),
+      slab(2.6, 0.129, 1.6, 0, 0, 0, '#c9785c', 'ground'),
+    ]),
+  table_lamp: () =>
+    assemble([
+      cyl(0.16, 0.19, 0.08, 0, 0, 0, '#6b5a4a', 12),
+      cyl(0.035, 0.035, 0.62, 0, 0.08, 0, '#8a7560', 8),
+      cyl(0.17, 0.29, 0.42, 0, 0.7, 0, '#ffe2a8', 12, 'glow'),
+    ]),
+  vase: () =>
+    assemble([
+      cyl(0.12, 0.17, 0.5, 0, 0, 0, '#5f8fb8', 12),
+      cyl(0.08, 0.12, 0.14, 0, 0.5, 0, '#6f9fc6', 12),
+      ...[
+        [-0.06, 0.02, '#f28cb1'],
+        [0.06, -0.03, '#ffe08a'],
+        [0.0, 0.07, '#f7f3ea'],
+      ].flatMap(([x, z, c]) => [slab(0.025, 0.42, 0.025, x as number, 0.6, z as number, '#4c7f3a'), slab(0.12, 0.1, 0.12, x as number, 1.0, z as number, c as string, 'foliage')]),
+    ]),
+  // Painting: hangs on a wall face (pivot = bottom centre of the back, facing +Z).
+  painting: () =>
+    assemble([
+      slab(0.9, 0.76, 0.06, 0, 0, 0.03, '#7a5230'),
+      slab(0.76, 0.62, 0.02, 0, 0.07, 0.07, '#a9cde3'),
+      slab(0.76, 0.22, 0.022, 0, 0.07, 0.072, '#7fae6a'), // hills
+      slab(0.14, 0.14, 0.024, 0.2, 0.48, 0.073, '#ffd56b'), // sun
+    ]),
 };
+
+// House structure numbers (feet).
+const HOUSE_T = 0.5;
+const HOUSE_H = 8;
+const HOUSE_PLASTER = '#efe4d0';
+const HOUSE_TRIM = '#cdb592';
+
+/** House wall column for anchors (ends, corners, T, cross): the wall's own section, full height. */
+function houseColumn(): TileVisualPart[] {
+  return assemble([
+    slab(HOUSE_T, HOUSE_H, HOUSE_T, 0, 0, 0, HOUSE_PLASTER),
+    slab(HOUSE_T + 0.06, 0.38, HOUSE_T + 0.06, 0, 0, 0, HOUSE_TRIM),
+    slab(HOUSE_T + 0.05, 0.16, HOUSE_T + 0.05, 0, HOUSE_H - 0.16, 0, HOUSE_TRIM),
+  ]);
+}
+
+/** The four (±x, ±z) leg positions of a rectangle. */
+function corners(x: number, z: number): [number, number][] {
+  return [
+    [-x, -z],
+    [x, -z],
+    [-x, z],
+    [x, z],
+  ];
+}
 
 /** Fallback: a box of the asset's spec height, so a new asset id never renders as nothing. */
 function fallbackParts(key: string): TileVisualPart[] {

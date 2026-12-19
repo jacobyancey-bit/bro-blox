@@ -34,6 +34,25 @@ export const TILE_SOUND_SPECS: Readonly<Record<string, TileSoundSpec>> = {
   flower_patch: { place: { bank: 'grassBrush', volume: 0.5, pitch: 1.25 }, remove: { bank: 'stepGrass', volume: 0.4, pitch: 1.0 } },
   bench: { place: { bank: 'landWood', volume: 0.55, pitch: 1.0 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.8 } },
   picnic_table: { place: { bank: 'landWood', volume: 0.6, pitch: 0.85 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.7 } },
+  // House interior pack. Pitch follows size: big pieces low, tabletop props high; remove sits below place.
+  house_wall: { place: { bank: 'hammer', volume: 0.5, pitch: 0.82, lowpassHz: 2400 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.7 } },
+  house_window: { place: { bank: 'screw', volume: 0.45, pitch: 0.95 }, remove: { bank: 'landStone', volume: 0.4, pitch: 0.85, lowpassHz: 2600 } },
+  house_door: { place: { bank: 'doorClose', volume: 0.5, pitch: 1.0 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.75 } },
+  sofa: { place: { bank: 'landSoft', volume: 0.6, pitch: 0.8 }, remove: { bank: 'landSoft', volume: 0.45, pitch: 0.68 } },
+  coffee_table: { place: { bank: 'landWood', volume: 0.5, pitch: 1.1 }, remove: { bank: 'landWood', volume: 0.4, pitch: 0.9 } },
+  dining_table: { place: { bank: 'landWood', volume: 0.6, pitch: 0.9 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.75 } },
+  counter: { place: { bank: 'landStone', volume: 0.55, pitch: 0.95, lowpassHz: 2600 }, remove: { bank: 'landWood', volume: 0.45, pitch: 0.78 } },
+  stove: { place: { bank: 'landRoad', volume: 0.55, pitch: 0.85 }, remove: { bank: 'landRoad', volume: 0.45, pitch: 0.7 } },
+  fridge: { place: { bank: 'landRoad', volume: 0.6, pitch: 0.75, lowpassHz: 2200 }, remove: { bank: 'landRoad', volume: 0.45, pitch: 0.62, lowpassHz: 2000 } },
+  bed: { place: { bank: 'landSoft', volume: 0.6, pitch: 0.75 }, remove: { bank: 'landSoft', volume: 0.45, pitch: 0.62 } },
+  dresser: { place: { bank: 'landWood', volume: 0.55, pitch: 0.95 }, remove: { bank: 'landWood', volume: 0.42, pitch: 0.8 } },
+  toilet: { place: { bank: 'landStone', volume: 0.5, pitch: 1.15 }, remove: { bank: 'landStone', volume: 0.4, pitch: 0.95 } },
+  vanity: { place: { bank: 'landStone', volume: 0.5, pitch: 1.05 }, remove: { bank: 'landWood', volume: 0.4, pitch: 0.88 } },
+  tub: { place: { bank: 'landStone', volume: 0.6, pitch: 0.8, lowpassHz: 2200 }, remove: { bank: 'landStone', volume: 0.45, pitch: 0.66, lowpassHz: 2000 } },
+  rug: { place: { bank: 'clothMove', volume: 0.6, pitch: 1.0 }, remove: { bank: 'clothMove', volume: 0.45, pitch: 0.82 } },
+  table_lamp: { place: { bank: 'screw', volume: 0.45, pitch: 1.3 }, remove: { bank: 'pop', volume: 0.4, pitch: 1.0 } },
+  vase: { place: { bank: 'pop', volume: 0.45, pitch: 1.35 }, remove: { bank: 'pop', volume: 0.38, pitch: 1.1 } },
+  painting: { place: { bank: 'hammer', volume: 0.4, pitch: 1.3 }, remove: { bank: 'landWood', volume: 0.38, pitch: 1.05 } },
 };
 
 export const FALLBACK_SOUND_SPEC: TileSoundSpec = {

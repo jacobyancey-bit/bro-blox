@@ -45,7 +45,19 @@ export interface TileData {
   rotation: Rotation;
   /** Anchor tile of the covering object, or null when no object covers this tile. */
   occupiedBy: TileCoord | null;
+  /**
+   * Top layer: a small stackable prop seated on a surface (a lamp on a counter) or decor mounted on a wall
+   * (a painting). 0 when empty. Always a single 1 × 1 tile.
+   */
+  topId: number;
+  /** Rotation of the top prop (for wall decor: which face of the wall it hangs on). */
+  topRotation: Rotation;
+  /** Wall state bits (WALL_FLAG_OPEN for an open door). */
+  wallFlags: number;
 }
+
+/** wallFlags bit: the door on this tile is open (walk-through). */
+export const WALL_FLAG_OPEN = 1;
 
 export type PlaceBlockReason =
   | 'out_of_bounds'
@@ -54,7 +66,13 @@ export type PlaceBlockReason =
   | 'unknown_asset'
   | 'wrong_layer'
   /** Cursor aim in avatar mode: the tile is farther from the avatar than the reach radius. */
-  | 'out_of_reach';
+  | 'out_of_reach'
+  /** A stackable prop aimed at a surface tile that already holds one. */
+  | 'top_occupied'
+  /** Wall decor aimed at a tile with no wall it can hang on. */
+  | 'needs_wall'
+  /** A door aimed where its whole opening cannot go (another kind of wall, or an object, in the way). */
+  | 'door_blocked';
 
 export type PlaceCheck = { ok: true } | { ok: false; reason: PlaceBlockReason; at?: TileCoord };
 

@@ -101,7 +101,7 @@ function useReadout(): Readout {
           if (avatarTileBody.ghost.size) parts.push(`ghost ${avatarTileBody.ghost.size}`);
           if (avatarTileBody.softTile) parts.push('brushing hedge ×0.75');
           const seat = findTileSeat(w, p.x, p.z);
-          if (seat) parts.push(`E: sit on ${seat.assetId}`);
+          if (seat) parts.push(`E: ${seat.pose === 'lie' ? 'rest on' : 'sit on'} ${seat.assetId}`);
           return parts.join(' · ');
         })(),
         lastSound: tileSfxLog.length ? { ...tileSfxLog[tileSfxLog.length - 1] } : null,
@@ -139,7 +139,7 @@ const Row: React.FC<{ k: string; children: React.ReactNode }> = ({ k, children }
   </div>
 );
 
-const STEP_IDS: LabStep[] = [1, 2, 3, 4, 5, 6, 7];
+const STEP_IDS: LabStep[] = [1, 2, 3, 4, 5, 6, 7, 8];
 const CAMERAS: { id: LabCameraMode; label: string }[] = [
   { id: 'follow', label: 'Follow' },
   { id: 'top', label: 'Top-down' },
@@ -316,6 +316,19 @@ export const TileLabPanel: React.FC = () => {
             )}
             {r.object && (
               <Row k="covers">{`${r.object.id} ${r.object.w}×${r.object.d} ft = ${r.object.tiles} tiles · ${r.object.rotation * 90}°`}</Row>
+            )}
+            {t.topId > 0 && (
+              <Row k="top">
+                {(() => {
+                  const w = useWorldTileStore.getState().world;
+                  const top = w.registry.byNumber(t.topId);
+                  const h = top?.wallMount ? 'on the wall' : `${(w.surfaceHeightAt(t) ?? 0).toFixed(2)} ft up`;
+                  return `${top?.id ?? '?'} · ${h} · ${t.topRotation * 90}°`;
+                })()}
+              </Row>
+            )}
+            {t.wallId > 0 && useWorldTileStore.getState().world.registry.byNumber(t.wallId)!.openingTiles > 1 && (
+              <Row k="door">{t.wallFlags & 1 ? 'open (walk-through) · E closes' : 'closed (blocks) · E opens'}</Row>
             )}
           </div>
         ) : (

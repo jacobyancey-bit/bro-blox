@@ -37,6 +37,9 @@ export const BLOCK_REASON_TEXT: Record<PlaceBlockReason, string> = {
   unknown_asset: 'Unknown item',
   wrong_layer: "That item can't go there",
   out_of_reach: 'Too far away — walk closer',
+  top_occupied: 'Something is already sitting there',
+  needs_wall: 'Hang it on a house wall',
+  door_blocked: "The doorway doesn't fit there",
 };
 
 /**

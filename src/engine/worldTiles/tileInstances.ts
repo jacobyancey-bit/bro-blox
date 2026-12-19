@@ -5,7 +5,7 @@
  * - buildTileColliders: box colliders for solid walls and objects. Ground is visual only. Runs of wall
  *   tiles merge into a few long boxes. These never scale with animations (Step 4 animates visuals only).
  */
-import { WALL_E, WALL_N, WALL_S, WALL_W, type Rotation, type TileCoord, type WallMask } from '../../types/worldTiles';
+import { WALL_E, WALL_FLAG_OPEN, WALL_N, WALL_S, WALL_W, type Rotation, type TileCoord, type WallMask } from '../../types/worldTiles';
 import {
   GROUND_CORNER_ROT_Y,
   GROUND_EDGE_ROT_Y,
@@ -40,6 +40,16 @@ export const WALL_ARM_ROT_Y: ReadonlyArray<readonly [number, number]> = [
 
 export const GROUND_LIFT_FT = 0.02;
 
+/** Door leaf batch key and its geometry numbers (tileMeshes.ts builds the leaf to match). */
+export const DOOR_LEAF_KEY = 'house_door#leaf';
+export const DOOR_LEAF_THICK_FT = 0.14;
+export const DOOR_LEAF_HEIGHT_FT = 6.9;
+/** An open door swings toward +Z (X runs) or +X (Z runs). */
+export const DOOR_SWING_SIDE = 1;
+/** Wall decor: base height on the wall and how far its back sits from the wall centre line. */
+export const WALL_DECOR_Y_FT = 4.1;
+export const WALL_DECOR_OFFSET_FT = 0.27;
+
 /** Footprint centre and bounds (tile indices) of an object. */
 export function objectFootprint(world: WorldTiles, id: string, anchor: TileCoord, rotation: Rotation) {
   const tiles = world.footprintTiles(id, anchor, rotation);
@@ -62,7 +72,7 @@ export function objectFootprint(world: WorldTiles, id: string, anchor: TileCoord
 export function predictedWallMask(world: WorldTiles, id: string, tile: TileCoord): WallMask {
   const num = world.registry.numOf(id);
   if (!num) return 0;
-  const same = (ix: number, iz: number) => world.getTile(ix, iz)?.wallId === num;
+  const same = (ix: number, iz: number) => world.wallsConnect(world.getTile(ix, iz)?.wallId ?? 0, num);
   let mask = 0;
   if (same(tile.ix, tile.iz - 1)) mask |= WALL_N;
   if (same(tile.ix + 1, tile.iz)) mask |= WALL_E;
@@ -75,7 +85,7 @@ export function predictedWallMask(world: WorldTiles, id: string, tile: TileCoord
 export function wallMaskReader(world: WorldTiles, num: number): WallMaskAt {
   return (ix, iz) => {
     const t = world.getTile(ix, iz);
-    return t && t.wallId === num ? t.wallMask : -1;
+    return t && world.wallsConnect(t.wallId, num) ? t.wallMask : -1;
   };
 }
 
@@ -157,6 +167,37 @@ export function buildTileInstances(world: WorldTiles, heightAt: HeightAt): Map<s
         for (const [bit, rotY] of WALL_ARM_ROT_Y) {
           if (t.wallMask & bit) push(`${id}#arm`, { x: cx, y: base, z: cz, rotY, ix: t.ix, iz: t.iz });
         }
+        // Doors: a 1 ft leaf slice per tile, in the frame when closed, swung 90° about the run's first edge
+        // when open (slice i stands i + ½ ft out from the hinge, so the slices form one leaf).
+        if (reg.byNumber(t.wallId)?.openingTiles && reg.byNumber(t.wallId)!.openingTiles > 1) {
+          const run = world.wallRunAt(t);
+          const i = run.tiles.findIndex((c) => c.ix === t.ix && c.iz === t.iz);
+          const open = !!(t.wallFlags & WALL_FLAG_OPEN);
+          const [ox, oz] = world.origin;
+          if (!open) push(DOOR_LEAF_KEY, { x: cx, y: base, z: cz, rotY: run.alongX ? 0 : Math.PI / 2, ix: t.ix, iz: t.iz });
+          else if (run.alongX) {
+            const hx = ox + run.tiles[0].ix * TILE_SIZE_FT + DOOR_LEAF_THICK_FT / 2;
+            push(DOOR_LEAF_KEY, { x: hx, y: base, z: cz + DOOR_SWING_SIDE * (i + 0.5 + DOOR_LEAF_THICK_FT / 2), rotY: Math.PI / 2, ix: t.ix, iz: t.iz });
+          } else {
+            const hz = oz + run.tiles[0].iz * TILE_SIZE_FT + DOOR_LEAF_THICK_FT / 2;
+            push(DOOR_LEAF_KEY, { x: cx + DOOR_SWING_SIDE * (i + 0.5 + DOOR_LEAF_THICK_FT / 2), y: base, z: hz, rotY: 0, ix: t.ix, iz: t.iz });
+          }
+        }
+      }
+    }
+    // Top layer: a stackable prop seated on the surface under it, or decor hung on a wall face.
+    if (t.topId) {
+      const id = reg.byNumber(t.topId)?.id;
+      const asset = reg.byNumber(t.topId);
+      if (id && asset) {
+        const rotY = (t.topRotation * Math.PI) / 2;
+        if (asset.wallMount) {
+          const off = WALL_DECOR_OFFSET_FT;
+          push(id, { x: cx + Math.sin(rotY) * off, y: base + WALL_DECOR_Y_FT, z: cz + Math.cos(rotY) * off, rotY, ix: t.ix, iz: t.iz });
+        } else {
+          const h = world.surfaceHeightAt(t) ?? 0;
+          push(id, { x: cx, y: base + h, z: cz, rotY, ix: t.ix, iz: t.iz });
+        }
       }
     }
     if (t.objectId && t.occupiedBy && t.occupiedBy.ix === t.ix && t.occupiedBy.iz === t.iz) {
@@ -194,7 +235,7 @@ export function buildTileColliders(world: WorldTiles, heightAt: HeightAt): TileC
   // 1. Solid wall tiles by row: iz → sorted [ix, height]
   const rows = new Map<number, { ix: number; h: number }[]>();
   world.forEachFilledTile((t) => {
-    if (!t.wallId) return;
+    if (!t.wallId || t.wallFlags & WALL_FLAG_OPEN) return; // an open door is walk-through
     const asset = reg.byNumber(t.wallId);
     if (!asset?.solid) return;
     const list = rows.get(t.iz) ?? [];

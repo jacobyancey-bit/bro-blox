@@ -14,7 +14,8 @@
  */
 import { WALL_E, WALL_N, WALL_S, WALL_W, type Rotation, type TileCoord } from '../../types/worldTiles';
 import type { CollisionTier } from './registry';
-import { wallTileHasPost } from './tileInstances';
+import { DOOR_LEAF_THICK_FT, wallTileHasPost } from './tileInstances';
+import { WALL_FLAG_OPEN } from '../../types/worldTiles';
 import { TILE_SIZE_FT, type WorldTiles } from './worldTiles';
 
 /** Solid objects block with their footprint scaled by this about its centre (the forgiving collider). */
@@ -33,6 +34,11 @@ export const WALL_COLLIDER_FT: Readonly<Record<string, { arm: number; post: numb
   garden_wall: { arm: 0.7, post: 0.8 },
   fence_wood: { arm: 0.3, post: 0.3 },
   hedge: { arm: 0.9, post: 0.95 },
+  // House structure (tileMeshes.ts): 0.5 ft walls; window sections are as thick as the wall around them.
+  house_wall: { arm: 0.5, post: 0.5 },
+  house_window: { arm: 0.5, post: 0.5 },
+  // A closed door blocks as its leaf (DOOR_LEAF_THICK_FT); open, it has no collider at all.
+  house_door: { arm: DOOR_LEAF_THICK_FT, post: DOOR_LEAF_THICK_FT },
 };
 const DEFAULT_WALL_COLLIDER = { arm: 0.7, post: 0.8 };
 
@@ -57,7 +63,8 @@ export function tileTierAt(world: WorldTiles, ix: number, iz: number): Collision
   const reg = world.registry;
   const tiers: CollisionTier[] = [];
   if (t.objectId) tiers.push(reg.byNumber(t.objectId)?.collisionTier ?? 'none');
-  if (t.wallId) tiers.push(reg.byNumber(t.wallId)?.collisionTier ?? 'none');
+  // An open door is walk-through whatever its tier says.
+  if (t.wallId && !(t.wallFlags & WALL_FLAG_OPEN)) tiers.push(reg.byNumber(t.wallId)?.collisionTier ?? 'none');
   if (t.groundId) tiers.push(reg.byNumber(t.groundId)?.collisionTier ?? 'none');
   for (const k of ['solid', 'interact_use', 'soft_push', 'step_over'] as const) if (tiers.includes(k)) return k;
   return 'none';
@@ -85,9 +92,15 @@ export function tileColliderRects(world: WorldTiles, ix: number, iz: number, out
   const cz = z0 + TILE_SIZE_FT / 2;
   const reg = world.registry;
 
-  if (t.wallId) {
+  if (t.wallId && !(t.wallFlags & WALL_FLAG_OPEN)) {
     const asset = reg.byNumber(t.wallId);
-    if (asset && blocks(asset.collisionTier)) {
+    if (asset && asset.openingTiles > 1 && blocks(asset.collisionTier)) {
+      // Closed door: the leaf, edge to edge along its run.
+      const a = DOOR_LEAF_THICK_FT / 2;
+      const run = world.wallRunAt({ ix, iz });
+      if (run.alongX) out.push({ x0, z0: cz - a, x1: x0 + TILE_SIZE_FT, z1: cz + a, ix, iz, wall: true });
+      else out.push({ x0: cx - a, z0, x1: cx + a, z1: z0 + TILE_SIZE_FT, ix, iz, wall: true });
+    } else if (asset && blocks(asset.collisionTier)) {
       const size = WALL_COLLIDER_FT[asset.id] ?? DEFAULT_WALL_COLLIDER;
       const core = (wallTileHasPost(world, ix, iz) ? Math.max(size.post, size.arm) : size.arm) / 2;
       const a = size.arm / 2;

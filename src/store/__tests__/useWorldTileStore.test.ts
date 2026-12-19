@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useWorldTileStore } from '../useWorldTileStore';
+import { TILE_PALETTE } from '../useWorldTileStore';
 import { brushTiles, rectOutline, rectTiles } from '../../engine/worldTiles/areaTools';
 
 const s = () => useWorldTileStore.getState();
@@ -74,7 +75,7 @@ describe('useWorldTileStore', () => {
   it('cycles assets and rotation with wrap-around', () => {
     s().selectAsset('grass');
     s().cycleAsset(-1);
-    expect(s().assetId).toBe('picnic_table');
+    expect(s().assetId).toBe(TILE_PALETTE[TILE_PALETTE.length - 1]); // wraps to the last asset
     s().cycleAsset(1);
     expect(s().assetId).toBe('grass');
     s().rotate(-1);
