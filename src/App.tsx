@@ -4,6 +4,8 @@ import { TILE_LAB_ACTIVE } from './engine/tileLab';
 import { TileLabScene } from './components/canvas/TileLabScene';
 import { TileLabPanel } from './components/ui/TileLabPanel';
 import { TopBar } from './components/ui/TopBar';
+import { AvatarCreatorDrawer } from './components/ui/AvatarCreatorDrawer';
+import { useAvatarCreatorStore } from './store/useAvatarCreatorStore';
 import { InspectorCard } from './components/ui/InspectorCard';
 import { CameraNavBar } from './components/ui/CameraNavBar';
 import { Toolbelt } from './components/ui/Toolbelt';
@@ -174,7 +176,7 @@ export const App: React.FC = () => {
       if (isModeKey) {
         e.preventDefault();
         // Don't yank the player out of a car or the avatar creator
-        if (drivingVehicleId || characterCreatorOpen) return;
+        if (drivingVehicleId || characterCreatorOpen || useAvatarCreatorStore.getState().open) return;
         setMode(mode === 'architect' ? 'builder' : 'architect');
       } else if (e.key === 'Escape') {
         setDrawWallStart(null);
@@ -263,6 +265,7 @@ export const App: React.FC = () => {
           {terrainReady ? <TileLabScene /> : <div className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-[#5c7c66]">Opening the Tile Lab…</div>}
         </SceneErrorBoundary>
         <TileLabPanel />
+        <AvatarCreatorDrawer />
       </div>
     );
   }
@@ -300,6 +303,7 @@ export const App: React.FC = () => {
           <WeatherWidget />
           <ControlsHintBar />
           <WaypointCompass />
+          <AvatarCreatorDrawer showToggle={false} />
 
           {/* Shared Top-Center Stack: Tutorial Banner + Floating Toast (no transform so fixed modals stay viewport-anchored!) */}
           <div

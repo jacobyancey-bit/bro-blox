@@ -1,4 +1,5 @@
 import React from 'react';
+import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
 import { useGameStore } from '../../store/useGameStore';
 import { useDealershipStore } from '../../store/useDealershipStore';
 import { useLifeStore } from '../../store/useLifeStore';
@@ -24,6 +25,8 @@ export const BuilderCrosshair: React.FC = () => {
   const cancelJob = useGameStore((s) => s.cancelJob);
 
   const activeJobDef = activeJob ? NEIGHBORHOOD_JOBS.find((j) => j.id === activeJob.id) : null;
+  // The Character Creator frames her face: no crosshair or play prompts on top of it.
+  const creatorOpen = useAvatarCreatorStore((s) => s.open);
 
   const hoveredWall = hoveredPart?.wallId
     ? blueprint.walls.find((w) => w.id === hoveredPart.wallId)
@@ -49,6 +52,8 @@ export const BuilderCrosshair: React.FC = () => {
                   : activeTool === 'remove'
                     ? 'Left-Click to Peel Layer / Remove'
                     : 'Aim at Any Part to Inspect';
+
+  if (creatorOpen) return null;
 
   return (
     <>

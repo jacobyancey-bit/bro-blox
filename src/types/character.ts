@@ -1,4 +1,5 @@
 import type { BrowStyleId, EyeStyleId, MouthStyleId } from './appearanceV2';
+import type { AvatarAppearance } from '../engine/avatarAppearance';
 
 export type HairStyleId =
   | 'bob'
@@ -148,6 +149,11 @@ export interface CharacterAppearance {
   modularLoadout?: Partial<ModularLoadout>;
   /** Set once the save has been moved onto Cozy Stylized (CozyAvatar v2) as the default look */
   cozyDefaultMigrated?: boolean;
+  /**
+   * The modular, expressive look (engine/avatarAppearance.ts). When set, CozyAvatar draws the live
+   * expression face and modular hair from it; the legacy fields above are kept in step with it.
+   */
+  avatar?: AvatarAppearance;
 }
 
 /** Optional Classic Blocky Costumes (rigged pack models). "Cozy" names only the stylized look. */

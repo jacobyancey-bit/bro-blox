@@ -69,6 +69,7 @@ function toggleNearbyTileDoor(): boolean {
   if (!door) return false;
   const open = st.toggleDoor(door.tile);
   if (open === null) return false;
+  if (open) pulseExpression('happy');
   kenneySamples.playBank(open ? 'doorOpen' : 'doorClose', { volume: 0.5, pitchMin: 0.97, pitchMax: 1.03 });
   return true;
 }
@@ -115,6 +116,9 @@ import {
 import { CarriedMaterial, Stud, DrywallSheet, InsulationRoll, Bucket } from './MaterialModels';
 import { FurnitureGeometry } from './FurnitureGeometry';
 import type { HeldOverride } from './CozyAvatar';
+import { BumpDetector, pulseExpression } from '../../engine/avatarExpression';
+import { gameEvents } from '../../engine/gameEvents';
+import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
 
 // ---------- Body ----------
 const STAND_EYE_HEIGHT = 5.3;
@@ -290,6 +294,10 @@ export const BuilderController: React.FC = () => {
   const walkBobRef = useRef(0);
   const swingRef = useRef(0);
   const lastBuildSeqRef = useRef(cameraHandoff.buildGesture.seq);
+  const bumpRef = useRef(new BumpDetector());
+
+  // Placing a tile makes her happy for a moment (the live face reads the pulse).
+  useEffect(() => gameEvents.on('tilePlaced', () => pulseExpression('happy')), []);
   const buildFaceYawRef = useRef(0);
   const buildFaceUntilRef = useRef(0);
 
@@ -411,6 +419,7 @@ export const BuilderController: React.FC = () => {
   // One-click Room Warp requests (also glide)
   useEffect(() => {
     if (mode !== 'builder' || !builderWarpRequest) return;
+    pulseExpression('surprised');
     const [wx, wy, wz] = builderWarpRequest.position;
     // Never land inside a wall or a piece of furniture, and stay on the same side of the house (never jump outside!)
     const game0 = useGameStore.getState();
@@ -515,6 +524,8 @@ export const BuilderController: React.FC = () => {
     }
 
     if (data.doorOpeningId && isInitialClick && state.activeTool === 'inspect') {
+      // closedDoorIds[id] true = closed, so a door that was closed is opening now
+      if (state.closedDoorIds[data.doorOpeningId]) pulseExpression('happy');
       state.toggleDoor(data.doorOpeningId);
       return;
     }
@@ -627,6 +638,11 @@ export const BuilderController: React.FC = () => {
       // Ignore hotkeys while typing (e.g. character name)
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      // She stands still for the Character Creator (Escape closes it).
+      if (useAvatarCreatorStore.getState().open) {
+        if (e.code === 'Escape') useAvatarCreatorStore.getState().setOpen(false);
+        return;
+      }
 
       keysRef.current[e.code] = true;
       // Latch short taps so quick key presses always produce at least a small step (~0.11s)
@@ -707,6 +723,7 @@ export const BuilderController: React.FC = () => {
 
     // Scroll = Roblox-style zoom. All the way in = first person, scroll out to come back.
     const onWheel = (e: WheelEvent) => {
+      if (useAvatarCreatorStore.getState().open) return; // the creator zooms its own camera
       const state = useGameStore.getState();
       const zoomingIn = e.deltaY < 0;
       if (state.cameraPerspective === 'first') {
@@ -732,6 +749,7 @@ export const BuilderController: React.FC = () => {
 
     const onMouseDown = (e: MouseEvent) => {
       if (useGameStore.getState().characterCreatorOpen) return;
+      if (useAvatarCreatorStore.getState().open) return; // the creator drags to orbit instead
       if ((e.target as HTMLElement | null)?.closest?.('[data-hud]')) return;
       if (e.button === 2) {
         isRightDragRef.current = true;
@@ -1276,6 +1294,9 @@ export const BuilderController: React.FC = () => {
       // impulse: without this cap a 1 ft push in a 16 ms frame became ~60 ft/s of momentum and threw
       // her right off the Tile Lab.
       const real = Math.hypot(vel.x, vel.z);
+      // Expressions: a push-out (moved far faster than she walked) or walking smack into something.
+      if (real > intendedSpeed + 3) pulseExpression('surprised', now);
+      else if (bumpRef.current.update(intendedSpeed, real, now)) pulseExpression('surprised', now);
       if (real > intendedSpeed + 1e-6) {
         const k = intendedSpeed / real;
         vel.x *= k;

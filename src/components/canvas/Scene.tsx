@@ -18,6 +18,7 @@ import { HouseRenderer } from './HouseRenderer';
 import { NeighborhoodWorld } from './NeighborhoodWorld';
 import { DrivableVehicles } from './DrivableVehicles';
 import { BuilderController } from './BuilderController';
+import { AvatarCreatorCamera } from './AvatarCreatorCamera';
 import { ParticleBurst } from './ParticleBurst';
 import { HoverGlowController } from './HoverGlowController';
 import { GraphicsPipeline } from './GraphicsPipeline';
@@ -652,6 +653,7 @@ export const Scene: React.FC = () => {
       <GraphicsPipeline />
       <ArchitectCameraRig />
       <BuilderController />
+      <AvatarCreatorCamera />
       {SQUARE_STREAM_ACTIVE && <SquareStreamDriver />}
       <Bvh firstHitOnly>
         <Suspense fallback={null}>

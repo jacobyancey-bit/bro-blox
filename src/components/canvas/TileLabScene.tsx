@@ -9,6 +9,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { OrbitControls } from '@react-three/drei';
 import { BuilderController } from './BuilderController';
+import { AvatarCreatorCamera } from './AvatarCreatorCamera';
 import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
 import { LabFootprintOverlay } from './LabFootprintOverlay';
 import { LabTransitionOverlay } from './LabTransitionOverlay';
@@ -19,6 +20,7 @@ import { computeGroundTransition, type GroundIdAt } from '../../engine/worldTile
 import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
 import { CHARACTER_STORAGE_KEY, useGameStore } from '../../store/useGameStore';
 import { resolveModularLoadout } from '../../engine/avatarSockets';
+import { AVATAR_STORAGE_KEY } from '../../engine/avatarAppearance';
 import type { CharacterAppearance, ModularLoadout, ModularSlotEquip, ModularSlotKey } from '../../types/character';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore';
@@ -652,10 +654,11 @@ const LabBoot: React.FC = () => {
       setLoadout: (slots) => {
         const game = useGameStore.getState();
         labCharacterBefore ??= game.character;
-        // setLoadoutSlot persists the character; the lab must not, so put the saved copy back after.
-        let saved: string | null = null;
+        // setLoadoutSlot persists the character (and its avatar); the lab must not, so put the saved copies back after.
+        const keys = [CHARACTER_STORAGE_KEY, AVATAR_STORAGE_KEY];
+        const saved: (string | null)[] = keys.map(() => null);
         try {
-          saved = localStorage.getItem(CHARACTER_STORAGE_KEY);
+          keys.forEach((k, i) => (saved[i] = localStorage.getItem(k)));
         } catch {
           // no storage: nothing to restore
         }
@@ -663,8 +666,11 @@ const LabBoot: React.FC = () => {
           if (equip) useGameStore.getState().setLoadoutSlot(slot, equip);
         }
         try {
-          if (saved === null) localStorage.removeItem(CHARACTER_STORAGE_KEY);
-          else localStorage.setItem(CHARACTER_STORAGE_KEY, saved);
+          keys.forEach((k, i) => {
+            const v = saved[i];
+            if (v === null) localStorage.removeItem(k);
+            else localStorage.setItem(k, v);
+          });
         } catch {
           // ignore storage errors
         }
@@ -771,6 +777,7 @@ export const TileLabScene: React.FC = () => (
       <BuilderController />
       <LabArchitectCamera />
       <LabCameraRig />
+      <AvatarCreatorCamera />
       <LabCameraTap />
       <Physics gravity={[0, -28, 0]}>
         <TileColliders />

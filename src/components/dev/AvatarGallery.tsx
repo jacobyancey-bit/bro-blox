@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { CozyAvatar } from '../canvas/CozyAvatar';
-import { GALLERY_TILES, type GalleryTile } from './avatarGalleryTiles';
+import { ALL_GALLERY_TILES, type GalleryTile } from './avatarGalleryTiles';
 
 declare global {
   interface Window {
@@ -13,6 +13,8 @@ declare global {
 /** World units per cell: tallest pose (Cheer hands) reaches ~4.6, feet sit at ~-0.12 */
 const CELL_WORLD_H = 5.7;
 const FEET_MARGIN = 0.45;
+/** Head close-up framing: 1.9 world units tall, head centre (4.24 above the feet) in the middle. */
+const FACE_FRAME = { worldH: 1.9, feetMargin: 1.9 / 2 - 4.3 } as const;
 
 const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
   const animStateRef = useRef({
@@ -25,13 +27,14 @@ const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
     seated: tile.gamePose?.seated ?? false,
   });
   return (
-    <group rotation={[0, tile.view === 'side' ? Math.PI / 2 : 0, 0]}>
+    <group rotation={[0, tile.view === 'side' ? Math.PI / 2 : tile.view === 'back' ? Math.PI : 0, 0]}>
       <CozyAvatar
         appearance={tile.appearance}
         heldOverride={tile.held ?? 'none'}
         studioPose={tile.studioPose ?? 'idle'}
         animStateRef={tile.gamePose ? animStateRef : undefined}
         frozenTime={tile.t}
+        forcedExpression={tile.expression}
       />
       {tile.prop === 'chair' && <GalleryChair />}
     </group>
@@ -80,9 +83,13 @@ const AvatarSheet: React.FC<{
   cellW: number;
   cellH: number;
   testId: string;
-}> = ({ title, tiles, cols, cellW, cellH, testId }) => {
+  /** World height one cell shows (default: the whole body). */
+  worldH?: number;
+  /** Feet height above the cell bottom (negative pushes the feet below to frame the head). */
+  feetMargin?: number;
+}> = ({ title, tiles, cols, cellW, cellH, testId, worldH = CELL_WORLD_H, feetMargin = FEET_MARGIN }) => {
   const rows = Math.ceil(tiles.length / cols);
-  const zoom = cellH / CELL_WORLD_H;
+  const zoom = cellH / worldH;
   const cellWorldW = cellW / zoom;
   const width = cols * cellW;
   const height = rows * cellH;
@@ -93,10 +100,10 @@ const AvatarSheet: React.FC<{
         const c = i % cols;
         const r = Math.floor(i / cols);
         const x = (c - (cols - 1) / 2) * cellWorldW;
-        const cellBottom = ((rows - 1) / 2 - r) * CELL_WORLD_H - CELL_WORLD_H / 2;
-        return { tile, x, y: cellBottom + FEET_MARGIN };
+        const cellBottom = ((rows - 1) / 2 - r) * worldH - worldH / 2;
+        return { tile, x, y: cellBottom + feetMargin };
       }),
-    [tiles, cols, rows, cellWorldW]
+    [tiles, cols, rows, cellWorldW, worldH, feetMargin]
   );
 
   return (
@@ -153,15 +160,23 @@ export const AvatarGallery: React.FC = () => {
   const sheet = params.get('sheet');
 
   useEffect(() => {
-    window.__avatarGalleryTiles = GALLERY_TILES.map((t) => t.id);
+    window.__avatarGalleryTiles = ALL_GALLERY_TILES.map((t) => t.id);
   }, []);
 
   if (tileId) {
-    const tile = GALLERY_TILES.find((t) => t.id === tileId);
+    const tile = ALL_GALLERY_TILES.find((t) => t.id === tileId);
+    const face = tile?.group === 'faces';
     return (
       <div className="min-h-screen bg-[#f6efe5] p-4 font-sans text-[#3c2f2f]">
         {tile ? (
-          <AvatarSheet tiles={[tile]} cols={1} cellW={420} cellH={620} testId="avatar-sheet" />
+          <AvatarSheet
+            tiles={[tile]}
+            cols={1}
+            cellW={420}
+            cellH={face ? 420 : 620}
+            testId="avatar-sheet"
+            {...(face ? FACE_FRAME : {})}
+          />
         ) : (
           <p>Unknown tile “{tileId}”.</p>
         )}
@@ -169,8 +184,11 @@ export const AvatarGallery: React.FC = () => {
     );
   }
 
-  const poses = GALLERY_TILES.filter((t) => t.group === 'poses');
-  const outfits = GALLERY_TILES.filter((t) => t.group === 'outfits');
+  const poses = ALL_GALLERY_TILES.filter((t) => t.group === 'poses');
+  const outfits = ALL_GALLERY_TILES.filter((t) => t.group === 'outfits');
+  const faces = ALL_GALLERY_TILES.filter((t) => t.group === 'faces');
+  const modularTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'modular');
+  const show = (id: string) => !sheet || sheet === id;
 
   return (
     <div className="min-h-screen bg-[#f6efe5] p-6 font-sans text-[#3c2f2f]">
@@ -180,11 +198,17 @@ export const AvatarGallery: React.FC = () => {
           Dev-only (`?avatarGallery=1`). Frozen animation time, orthographic camera. Snapshot with `npm run avatar:snap`.
         </p>
       </div>
-      {sheet !== 'outfits' && (
+      {show('poses') && (
         <AvatarSheet title="Poses (front + side)" tiles={poses} cols={4} cellW={230} cellH={330} testId="avatar-sheet-poses" />
       )}
-      {sheet !== 'poses' && (
+      {show('outfits') && (
         <AvatarSheet title="Outfits + fashion layers (front)" tiles={outfits} cols={5} cellW={200} cellH={300} testId="avatar-sheet-outfits" />
+      )}
+      {show('faces') && (
+        <AvatarSheet title="Live expressions + face styles (head)" tiles={faces} cols={5} cellW={220} cellH={220} testId="avatar-sheet-faces" {...FACE_FRAME} />
+      )}
+      {show('modular') && (
+        <AvatarSheet title="Modular hair + accessories" tiles={modularTiles} cols={6} cellW={190} cellH={280} testId="avatar-sheet-modular" />
       )}
     </div>
   );

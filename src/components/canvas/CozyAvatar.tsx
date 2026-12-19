@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { CharacterAppearance, type StudioPoseId } from '../../types/character';
@@ -35,6 +35,27 @@ import {
   shawlPanelProfile,
   vestProfile,
 } from '../../engine/fashionLayerShapes';
+import {
+  BlinkClock,
+  avatarExpressionSignals,
+  expressionBlinks,
+  quantizeBlink,
+  restKindOf,
+  selectExpression,
+  type AvatarExpression,
+} from '../../engine/avatarExpression';
+import { faceStateKey, renderExpressiveFace } from '../../engine/avatarFaceV1';
+import {
+  HAIR_BACK_ANCHORS,
+  HAIR_BACK_PIECES,
+  HAIR_BASE_BANGS,
+  visibleBaseVolumes,
+  type HairPiece,
+} from '../../engine/avatarModularHair';
+import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
+import { useLifeStore } from '../../store/useLifeStore';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { tileDrag } from '../../store/worldTileAim';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
 export type HeldOverride = BuilderTool | 'trowel' | 'book' | 'snack' | 'none';
@@ -65,9 +86,39 @@ interface CozyAvatarProps {
   studioPose?: StudioPoseId;
   /** Dev gallery / snapshots: freeze the animation clock at this time and snap joints to their targets */
   frozenTime?: number;
+  /** Shows this expression instead of the live one (snapshots / galleries; needs `appearance.avatar`). */
+  forcedExpression?: AvatarExpression;
+}
+
+const FACE_CANVAS_PX = 512;
+
+/** One hair piece (modular hair); `mirror` flips it to the other side (right twin tail). */
+function HairPieceMesh({ p, color, tieColor, mirror = false }: { p: HairPiece; color: string; tieColor: string; mirror?: boolean }) {
+  const m = mirror ? -1 : 1;
+  const pos: [number, number, number] = [p.position[0] * m, p.position[1], p.position[2]];
+  const rot: [number, number, number] | undefined = p.rotation && [p.rotation[0], p.rotation[1] * m, p.rotation[2] * m];
+  const g = p.geo;
+  return (
+    <mesh position={pos} rotation={rot} scale={p.scale} castShadow>
+      {g.kind === 'sphere' && <sphereGeometry args={[g.radius, 16, 14]} />}
+      {g.kind === 'capsule' && <capsuleGeometry args={[g.radius, g.length, 10, 14]} />}
+      {g.kind === 'cone' && <coneGeometry args={[g.radius, g.height, 10]} />}
+      {g.kind === 'torus' && <torusGeometry args={[g.radius, g.tube, 10, 18]} />}
+      <meshStandardMaterial color={p.tie ? tieColor : color} roughness={p.tie ? 0.85 : 0.84} />
+    </mesh>
+  );
 }
 
 const SEATED: Pose[] = ['sit', 'floorsit', 'read'];
+/** Baseball cap (head-local): crown rim height and radius. */
+const CAP_RIM_Y = 0.2;
+const CAP_CROWN_R = 0.6;
+/** Shoulder sphere offset inside each arm group: in towards the torso and a touch down (was ±0.02, −0.06). */
+export const SHOULDER_TUCK = {
+  l: [0.045, -0.075, -0.005] as [number, number, number],
+  r: [-0.045, -0.075, -0.005] as [number, number, number],
+  scale: [1.02, 1.1, 1.0] as [number, number, number],
+};
 const thighSpan = capsuleSpan(LEG_MESH.thighCylTop, LEG_MESH.thighCylBottom);
 const shinSpan = capsuleSpan(LEG_MESH.shinCylTop, LEG_MESH.shinCylBottom);
 
@@ -80,6 +131,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   previewSpin = false,
   studioPose = 'idle',
   frozenTime,
+  forcedExpression,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
@@ -92,6 +144,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const bowRef = useRef<THREE.Group>(null);
   const leftShinRef = useRef<THREE.Group>(null);
   const rightShinRef = useRef<THREE.Group>(null);
+  const twinLRef = useRef<THREE.Group>(null);
+  const twinRRef = useRef<THREE.Group>(null);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -223,6 +277,17 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       ponytailRef.current.rotation.x += (targetPonyX - ponytailRef.current.rotation.x) * k(12);
       ponytailRef.current.rotation.z += (targetPonyZ - ponytailRef.current.rotation.z) * k(12);
     }
+    // Twin tails swing like the ponytail, outward-mirrored, a touch springier
+    ([
+      [twinLRef.current, -1],
+      [twinRRef.current, 1],
+    ] as const).forEach(([g, side]) => {
+      if (!g) return;
+      const tx = jumping ? -0.22 + Math.sin(t * 9) * 0.05 : moving ? -Math.abs(Math.sin(phase - 0.4)) * (running ? 0.24 : 0.15) : Math.sin(t * 1.9 + side) * 0.02;
+      const tz = side * (jumping ? 0.18 : moving ? 0.06 + Math.abs(Math.sin(phase - 0.3)) * (running ? 0.14 : 0.08) : 0.02 + Math.sin(t * 1.3) * 0.015);
+      g.rotation.x += (tx - g.rotation.x) * k(12);
+      g.rotation.z += (tz - g.rotation.z) * k(12);
+    });
     if (bowRef.current) {
       const targetBowX =
         0.18 +
@@ -298,10 +363,16 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   );
   const activeTopMap = patternMap ?? fabricMap ?? undefined;
 
+  const av = appearance.avatar;
+  const hasAvatar = !!av;
+
   // Layered 2D face texture composited onto a seamless transparent curved spherical face patch
+  // (legacy characters; the modular avatar paints its own live expression canvas below).
   const faceTexture = useMemo(
     () =>
-      getCompositedFaceTexture(
+      hasAvatar
+        ? null
+        : getCompositedFaceTexture(
         {
           eyeStyle,
           eyeColor,
@@ -318,6 +389,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         { size: 512, flipY: true, transparentBg: true }
       ),
     [
+      hasAvatar,
       eyeStyle,
       eyeColor,
       browStyle,
@@ -331,6 +403,53 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       hairColor,
     ]
   );
+
+  // Live expression face: one canvas per avatar, repainted only when the expression, blink step or
+  // face styles change (a few times per blink, not every frame).
+  const expressiveFace = useMemo(() => {
+    if (!hasAvatar || typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas');
+    canvas.width = FACE_CANVAS_PX;
+    canvas.height = FACE_CANVAS_PX;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = true;
+    tex.anisotropy = 4;
+    return { ctx, tex, key: '' };
+  }, [hasAvatar]);
+  useEffect(() => () => expressiveFace?.tex.dispose(), [expressiveFace]);
+  const blinkRef = useRef<BlinkClock | null>(null);
+  const isPlayer = !!animStateRef;
+
+  useFrame(() => {
+    if (!expressiveFace || !av) return;
+    const now = performance.now();
+    const frozen = frozenTime !== undefined;
+    const live = isPlayer && !frozen;
+    const wt = live ? useWorldTileStore.getState() : null;
+    const expr =
+      forcedExpression ??
+      selectExpression({
+        now,
+        preview: isPlayer ? useAvatarCreatorStore.getState().preview : null,
+        happyUntil: live ? avatarExpressionSignals.happyUntil : 0,
+        surprisedUntil: live ? avatarExpressionSignals.surprisedUntil : 0,
+        resting: live ? restKindOf(useLifeStore.getState().activity) : null,
+        dragging: live && tileDrag.mode !== null,
+        demolishing: !!wt && wt.active && wt.demolish,
+        swing: live ? animStateRef?.current.swing ?? 0 : 0,
+      });
+    blinkRef.current ??= new BlinkClock(now);
+    const blink = !frozen && expressionBlinks(expr) ? quantizeBlink(blinkRef.current.update(now)) : 0;
+    const key = faceStateKey(av, expr, blink);
+    if (key === expressiveFace.key) return;
+    expressiveFace.key = key;
+    renderExpressiveFace(expressiveFace.ctx, FACE_CANVAS_PX, av, expr, blink);
+    expressiveFace.tex.needsUpdate = true;
+  });
+  const faceMap = expressiveFace?.tex ?? faceTexture;
 
   return (
     <group ref={rootRef} userData={{ noGlow: true }}>
@@ -887,7 +1006,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {/* === LEFT ARM (seamless puffed short sleeve + tapered lower sleeve + soft rounded mitten) === */}
         <group ref={leftArmRef} position={AVATAR_RIG.shoulderL}>
-          <mesh position={[0.02, -0.06, 0]} scale={[1.05, 1.14, 1.05]} castShadow>
+          {/* Shoulder cap tucked into the torso so the sleeve reads as one smooth line from front and side */}
+          <mesh position={SHOULDER_TUCK.l} scale={SHOULDER_TUCK.scale} castShadow>
             <sphereGeometry args={[AVATAR_RIG.shoulderRadius, 16, 14]} />
             <meshStandardMaterial
               color={sleeveColor}
@@ -925,7 +1045,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {/* === RIGHT ARM + HELD TOOL / ITEM === */}
         <group ref={rightArmRef} position={AVATAR_RIG.shoulderR}>
-          <mesh position={[-0.02, -0.06, 0]} scale={[1.05, 1.14, 1.05]} castShadow>
+          <mesh position={SHOULDER_TUCK.r} scale={SHOULDER_TUCK.scale} castShadow>
             <sphereGeometry args={[AVATAR_RIG.shoulderRadius, 16, 14]} />
             <meshStandardMaterial
               color={sleeveColor}
@@ -1073,7 +1193,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           </mesh>
 
           {/* Seamless Curved 2D Layered Face Patch (+Z, zero floating 3D eyes/blush/freckles) */}
-          {faceTexture && (
+          {faceMap && (
             <mesh scale={[1.06, COZY_AVATAR_HEAD.scaleY, 1.0]}>
               <sphereGeometry
                 args={[
@@ -1087,7 +1207,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 ]}
               />
               <meshStandardMaterial
-                map={faceTexture}
+                map={faceMap}
                 transparent
                 alphaTest={0.02}
                 depthWrite={false}
@@ -1107,8 +1227,45 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             <sphereGeometry args={[0.562, 28, 22, Math.PI, Math.PI, 0, Math.PI * 0.86]} />
             <meshStandardMaterial color={hairColor} roughness={0.86} />
           </mesh>
+          {/* === MODULAR HAIR (avatar): base fringe + volumes, then an independent back piece === */}
+          {av && (
+            <group>
+              {HAIR_BASE_BANGS[av.hairBase].map((bang, idx) => (
+                <mesh key={`mbang-${av.hairBase}-${idx}`} position={bang.position} rotation={bang.rotation} scale={bang.scale} castShadow>
+                  <sphereGeometry args={[bang.radius, 12, 10]} />
+                  <meshStandardMaterial color={hairColor} roughness={0.86} />
+                </mesh>
+              ))}
+              {visibleBaseVolumes(av.hairBase, headTopItem).map((p, idx) => (
+                <HairPieceMesh key={`mvol-${av.hairBase}-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} />
+              ))}
+              {av.hairBack === 'ponytail' && (
+                <group ref={ponytailRef} position={HAIR_BACK_ANCHORS.ponytail[0]}>
+                  {HAIR_BACK_PIECES.ponytail.map((p, idx) => (
+                    <HairPieceMesh key={`mpony-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} />
+                  ))}
+                </group>
+              )}
+              {av.hairBack === 'bun' && (
+                <group position={HAIR_BACK_ANCHORS.bun[0]}>
+                  {HAIR_BACK_PIECES.bun.map((p, idx) => (
+                    <HairPieceMesh key={`mbun-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} />
+                  ))}
+                </group>
+              )}
+              {av.hairBack === 'twin_tails' &&
+                HAIR_BACK_ANCHORS.twin_tails.map((anchor, side) => (
+                  <group key={`mtwin-${side}`} ref={side === 0 ? twinLRef : twinRRef} position={anchor}>
+                    {HAIR_BACK_PIECES.twin_tails.map((p, idx) => (
+                      <HairPieceMesh key={`mtwin-${side}-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} mirror={side === 1} />
+                    ))}
+                  </group>
+                ))}
+            </group>
+          )}
+
           {/* Per-Hairstyle Unique Front Bangs / Fringe Silhouette (verified above browTopY) */}
-          {(COZY_HAIRSTYLE_BANGS[hairStyle] ?? COZY_HAIRSTYLE_BANGS.ponytail).map((bang, idx) => (
+          {!av && (COZY_HAIRSTYLE_BANGS[hairStyle] ?? COZY_HAIRSTYLE_BANGS.ponytail).map((bang, idx) => (
             <mesh
               key={`bang-${hairStyle}-${idx}`}
               position={bang.position}
@@ -1122,7 +1279,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           ))}
 
           {/* Hairstyle-Specific Smooth Sculpted Volumes */}
-          {hairStyle === 'short' && (
+          {!av && hairStyle === 'short' && (
             <group>
               {/* Playful sporty quiff & spiky crown tufts visible head-on */}
               <mesh position={[-0.18, 0.62, 0.14]} rotation={[0.25, 0, 0.32]} castShadow>
@@ -1140,7 +1297,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'ponytail' && (
+          {!av && hairStyle === 'ponytail' && (
             <group ref={ponytailRef} position={[0, 0.18, -0.58]}>
               {/* Rounded pink scrunchie ring right at the root where the ponytail exits the back hair dome */}
               <mesh position={[0, -0.01, -0.05]} rotation={[0.42, 0, 0]} castShadow>
@@ -1159,7 +1316,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'bun' && (
+          {!av && hairStyle === 'bun' && (
             <group position={[0, 0.72, -0.12]}>
               <mesh castShadow>
                 <sphereGeometry args={[0.33, 16, 14]} />
@@ -1172,7 +1329,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'bob' && (
+          {!av && hairStyle === 'bob' && (
             <group>
               {[-0.52, 0.52].map((sx, i) => (
                 <mesh key={`bob-${i}`} position={[sx, -0.1, 0.0]} rotation={[0, 0, sx < 0 ? 0.08 : -0.08]} castShadow>
@@ -1187,7 +1344,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'long' && (
+          {!av && hairStyle === 'long' && (
             <group>
               <mesh position={[0, -0.48, -0.44]} scale={[1.15, 1.0, 0.55]} castShadow>
                 <capsuleGeometry args={[0.45, 0.65, 10, 16]} />
@@ -1202,7 +1359,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'spacebuns' && (
+          {!av && hairStyle === 'spacebuns' && (
             <group>
               <mesh position={[-0.46, 0.64, -0.05]} castShadow>
                 <sphereGeometry args={[0.29, 16, 14]} />
@@ -1215,7 +1372,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'braids' && (
+          {!av && hairStyle === 'braids' && (
             <group>
               {[-0.55, 0.55].map((bx, i) => (
                 <group key={`br-${i}`} position={[bx, -0.12, -0.18]}>
@@ -1234,7 +1391,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {hairStyle === 'curly' && (
+          {!av && hairStyle === 'curly' && (
             <group>
               {[
                 [0, 0.62, -0.06, 0.4],
@@ -1279,6 +1436,25 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               <mesh position={[0, 0.64, -0.04]} castShadow>
                 <sphereGeometry args={[0.16, 14, 12]} />
                 <meshStandardMaterial color="#f7f3eb" roughness={0.95} />
+              </mesh>
+            </group>
+          )}
+
+          {headTopItem === 'cap' && (
+            // Rim just above the brows (browTopY ≈ 0.18), crown roomy enough that every fringe sits inside it.
+            <group position={[0, CAP_RIM_Y, -0.02]}>
+              <mesh scale={[1.12, 1.0, 1.1]} castShadow>
+                <sphereGeometry args={[CAP_CROWN_R, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+                <meshStandardMaterial color={headTopColor} roughness={0.8} side={THREE.DoubleSide} />
+              </mesh>
+              <mesh position={[0, CAP_CROWN_R, 0]}>
+                <sphereGeometry args={[0.055, 10, 8]} />
+                <meshStandardMaterial color={headTopColor} roughness={0.8} />
+              </mesh>
+              {/* Front brim (half disc facing +Z), tipped down */}
+              <mesh position={[0, 0.01, 0.52]} rotation={[0.26, 0, 0]} scale={[1, 1, 0.85]} castShadow>
+                <cylinderGeometry args={[0.44, 0.44, 0.07, 24, 1, false, -Math.PI / 2, Math.PI]} />
+                <meshStandardMaterial color={headTopColor} roughness={0.8} />
               </mesh>
             </group>
           )}

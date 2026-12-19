@@ -38,6 +38,15 @@ import {
 } from '../utils/idbStorage';
 import { hmrSingleton } from '../utils/hmrSingleton';
 import { migrateToCozyDefault } from '../engine/cozyDefaultMigration';
+import {
+  applyAvatarToCharacter,
+  browserStorage,
+  characterToAvatar,
+  loadAvatarAppearance,
+  saveAvatarAppearance,
+  syncAvatarWithLegacyPatch,
+  validateAvatarAppearance,
+} from '../engine/avatarAppearance';
 import { finalizeGridEdit } from '../engine/flooringAutoRules';
 import { DEFAULT_LOT_ID, LOTS, clearLotFromBlueprint, type LotId } from '../data/lots';
 
@@ -89,7 +98,7 @@ function loadCoinsFromStorage(): number {
   }
 }
 
-function loadCharacterFromStorage(): CharacterAppearance {
+function loadSavedCharacter(): CharacterAppearance {
   try {
     const raw = localStorage.getItem(CHARACTER_STORAGE_KEY);
     if (!raw) return DEFAULT_CHARACTER;
@@ -100,6 +109,19 @@ function loadCharacterFromStorage(): CharacterAppearance {
   } catch {
     return DEFAULT_CHARACTER;
   }
+}
+
+/**
+ * The saved character with its modular avatar attached: hearth_and_beam_avatar_v1 when saved, else the
+ * avatar stored on the character, else one derived from the character (first run on this schema).
+ */
+export function attachAvatar(c: CharacterAppearance, saved = loadAvatarAppearance(browserStorage())): CharacterAppearance {
+  const av = saved ?? (c.avatar ? validateAvatarAppearance(c.avatar, characterToAvatar(c)).value : characterToAvatar(c));
+  return applyAvatarToCharacter(c, av);
+}
+
+function loadCharacterFromStorage(): CharacterAppearance {
+  return attachAvatar(loadSavedCharacter());
 }
 
 function cloneBlueprint(bp: HouseBlueprint): HouseBlueprint {
@@ -736,7 +758,13 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
       }
     },
     updateCharacter: (patch) => {
-      const next = { ...get().character, ...patch };
+      const prev = get().character;
+      const next = { ...prev, ...patch };
+      // Keep the modular avatar in step with legacy edits (the older Character Studio) and save it.
+      if (prev.avatar || patch.avatar) {
+        next.avatar = patch.avatar ?? syncAvatarWithLegacyPatch(prev.avatar!, patch);
+        saveAvatarAppearance(browserStorage(), next.avatar);
+      }
       try {
         localStorage.setItem(CHARACTER_STORAGE_KEY, JSON.stringify(next));
       } catch {
