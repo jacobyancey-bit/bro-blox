@@ -34,8 +34,8 @@ describe('Tile Lab layout', () => {
     const outside = fromLabTile(32, 0);
     expect(w.setGround(inside.ix, inside.iz, 'grass').ok).toBe(true);
     expect(w.setGround(outside.ix, outside.iz, 'grass')).toMatchObject({ ok: false, reason: 'out_of_bounds' });
-    expect(w.canPlaceObject('bench', fromLabTile(29, 0), 0)).toMatchObject({ ok: false, reason: 'out_of_bounds' });
-    expect(w.canPlaceObject('bench', fromLabTile(28, 0), 0).ok).toBe(true);
+    expect(w.canPlaceObject('bench', fromLabTile(30, 0), 0)).toMatchObject({ ok: false, reason: 'out_of_bounds' });
+    expect(w.canPlaceObject('bench', fromLabTile(29, 0), 0).ok).toBe(true); // covers lx 28..31
   });
 
   it('opens with ground only and adds a layer per step', () => {
@@ -44,6 +44,7 @@ describe('Tile Lab layout', () => {
     expect(LAB_STEPS[3].title).toMatch(/placement/i);
     expect(LAB_STEPS[4].title).toMatch(/walls/i);
     expect(LAB_STEPS[4].layers).toContain('wall');
-    expect(LAB_STEPS[6].layers).toContain('object');
+    expect(LAB_STEPS[5].title).toMatch(/props/i);
+    expect(LAB_STEPS[5].layers).toContain('object');
   });
 });

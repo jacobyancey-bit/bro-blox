@@ -3,7 +3,7 @@
  * (approval step, asset, grid, camera, reset). Polls at 10 Hz; it never drives the scene per frame.
  */
 import React, { useEffect, useState } from 'react';
-import { WALL_E, WALL_N, WALL_S, WALL_W, type PlaceCheck, type TileData } from '../../types/worldTiles';
+import { WALL_E, WALL_N, WALL_S, WALL_W, type PlaceCheck, type Rotation, type TileData } from '../../types/worldTiles';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore';
 import { useGameStore } from '../../store/useGameStore';
@@ -17,6 +17,7 @@ import { BRUSH_SIZES } from '../../engine/worldTiles/areaTools';
 import { soundSpecOf } from '../../engine/worldTiles/tileSoundSpecs';
 import { playTileSound, tileSfxLog, type TileSfxRecord } from '../../engine/juice/tileSfx';
 import { areaPreview } from '../../store/worldTileAim';
+import { tileGhost } from '../canvas/WorldTilesLayer';
 import { wallTileHasPost } from '../../engine/worldTiles/tileInstances';
 import { wallRole } from '../../engine/worldTiles/wallPosts';
 import { WALL_ROLE_COLORS } from '../canvas/LabWallOverlay';
@@ -32,6 +33,9 @@ interface Readout {
   area: { w: number; d: number; n: number; inReach: boolean; kind: string } | null;
   lastSound: TileSfxRecord | null;
   undoSteps: number;
+  ghost: { visible: boolean; tint: string; reason: string | null; at: { ix: number; iz: number } | null };
+  /** The object under the aim: covered extent and anchor. */
+  object: { id: string; w: number; d: number; tiles: number; anchor: { ix: number; iz: number }; rotation: number } | null;
 }
 
 const f2 = (n: number) => n.toFixed(2);
@@ -58,6 +62,8 @@ function useReadout(): Readout {
     area: null,
     lastSound: null,
     undoSteps: 0,
+    ghost: { visible: false, tint: 'green', reason: null, at: null },
+    object: null,
   });
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -80,6 +86,25 @@ function useReadout(): Readout {
         })(),
         lastSound: tileSfxLog.length ? { ...tileSfxLog[tileSfxLog.length - 1] } : null,
         undoSteps: st.history.length,
+        ghost: { visible: tileGhost.visible, tint: tileGhost.tint, reason: tileGhost.reason, at: tileGhost.at ? { ...tileGhost.at } : null },
+        object: (() => {
+          const d = aim ? w.getTile(aim.ix, aim.iz) : null;
+          if (!d?.objectId || !d.occupiedBy) return null;
+          const id = w.registry.byNumber(d.objectId)?.id;
+          if (!id) return null;
+          const rot = (w.getTile(d.occupiedBy.ix, d.occupiedBy.iz)?.rotation ?? 0) as Rotation;
+          const tiles = w.footprintTiles(id, d.occupiedBy, rot);
+          const xs = tiles.map((c) => c.ix);
+          const zs = tiles.map((c) => c.iz);
+          return {
+            id,
+            w: Math.max(...xs) - Math.min(...xs) + 1,
+            d: Math.max(...zs) - Math.min(...zs) + 1,
+            tiles: tiles.length,
+            anchor: { ...d.occupiedBy },
+            rotation: rot,
+          };
+        })(),
       });
     }, 100);
     return () => window.clearInterval(id);
@@ -119,6 +144,7 @@ export const TileLabPanel: React.FC = () => {
   const step = useTileLabStore((s) => s.step);
   const showGrid = useTileLabStore((s) => s.showGrid);
   const wallOverlay = useTileLabStore((s) => s.wallOverlay);
+  const footprintOverlay = useTileLabStore((s) => s.footprintOverlay);
   const camera = useTileLabStore((s) => s.camera);
   const palette = useWorldTileStore((s) => s.palette);
   const assetId = useWorldTileStore((s) => s.assetId);
@@ -232,6 +258,22 @@ export const TileLabPanel: React.FC = () => {
               )}
             </Row>
             {r.check && !r.check.ok && <div className="text-right font-sans text-[10px] text-rose-300">{BLOCK_REASON_TEXT[r.check.reason]}</div>}
+            {r.check && !r.check.ok && r.check.at && (
+              <Row k="blocked at">{`(${toLabTile(r.check.at.ix, r.check.at.iz).lx}, ${toLabTile(r.check.at.ix, r.check.at.iz).lz})`}</Row>
+            )}
+            {r.object && (
+              <Row k="covers">{`${r.object.id} ${r.object.w}×${r.object.d} ft = ${r.object.tiles} tiles · ${r.object.rotation * 90}°`}</Row>
+            )}
+            <Row k="ghost">
+              {!r.ghost.visible ? (
+                '—'
+              ) : (
+                <span className={r.ghost.tint === 'red' ? 'text-rose-400' : r.ghost.tint === 'green' ? 'text-emerald-400' : 'text-orange-300'}>
+                  {r.ghost.tint}
+                  {r.ghost.reason ? `: ${r.ghost.reason}` : ''}
+                </span>
+              )}
+            </Row>
           </div>
         ) : (
           <div className="mb-2 text-slate-400">No square targeted (off the lab, or the cursor is off the floor)</div>
@@ -245,6 +287,17 @@ export const TileLabPanel: React.FC = () => {
         </div>
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-orange-300">Build tools</div>
+        {registry.get(assetId)?.layer === 'object' && (
+          <div className="mb-1">
+            <Row k="footprint">
+              {(() => {
+                const fp = registry.get(assetId)!.footprint;
+                const turned = rotation % 2 === 1;
+                return `${assetId} ${fp.w}×${fp.d} ft${turned ? ` → ${fp.d}×${fp.w} at ${rotation * 90}°` : ` at ${rotation * 90}°`} · ${registry.get(assetId)!.solid ? 'solid' : 'walk-through'}`;
+              })()}
+            </Row>
+          </div>
+        )}
         <div className="mb-1 flex gap-1 font-sans">
           {(['brush', 'rect'] as const).map((t) => (
             <button
@@ -366,6 +419,12 @@ export const TileLabPanel: React.FC = () => {
             className={`flex-1 rounded-md px-2 py-1 text-[11px] ${wallOverlay ? 'bg-sky-400 font-bold text-slate-900' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
           >
             Wall mask: {wallOverlay ? 'on' : 'off'}
+          </button>
+          <button
+            onClick={() => useTileLabStore.getState().setFootprintOverlay(!footprintOverlay)}
+            className={`flex-1 rounded-md px-2 py-1 text-[11px] ${footprintOverlay ? 'bg-sky-400 font-bold text-slate-900' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+          >
+            Footprints: {footprintOverlay ? 'on' : 'off'}
           </button>
           <button
             onClick={() => useTileLabStore.getState().reset()}

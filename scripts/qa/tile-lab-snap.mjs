@@ -267,6 +267,175 @@ async function runWallStep() {
   return { step: 4, posts, roles };
 }
 
+// ── Step 5: props & footprints ────────────────────────────────────────────
+// [id, lx, lz, rotation]. The bench row puts the same bench at all four turns.
+const PROPS = [
+  ['lantern', 3, 3, 0], ['planter', 6, 3, 0], ['flower_patch', 10, 3, 0], ['bench', 14, 3, 0], ['picnic_table', 23, 4, 0],
+  ['bench', 4, 11, 0], ['bench', 10, 11, 1], ['bench', 15, 11, 2], ['bench', 21, 11, 3],
+  ['flower_patch', 15, 15, 0], // in the avatar's walking line: walk-through
+];
+const SIZES = { lantern: [1, 1], planter: [2, 2], flower_patch: [1, 1], bench: [4, 2], picnic_table: [6, 6] };
+
+async function runPropStep() {
+  const placed = await ev(`return ${JSON.stringify(PROPS)}.map(([id, lx, lz, r]) => window.__tileLab.place(lx, lz, id, r));`);
+  check('every prop placed', placed.every(Boolean), JSON.stringify(placed));
+  await settle();
+  const log = {};
+
+  // 1) Footprints: w × d tiles, turned props swap, every covered tile points at the anchor.
+  const infos = await ev(`return ${JSON.stringify(PROPS)}.map(([id, lx, lz]) => window.__tileLab.objectInfo(lx, lz));`);
+  log.footprints = infos;
+  PROPS.forEach(([id, lx, lz, r], i) => {
+    const inf = infos[i];
+    const [w, d] = SIZES[id];
+    const want = r % 2 ? [d, w] : [w, d];
+    check(`${id} at ${r * 90}°: ${want[0]}×${want[1]} ft, ${w * d} tiles, anchor (${lx},${lz})`,
+      inf && inf.w === want[0] && inf.d === want[1] && inf.tiles.length === w * d && inf.anchor.lx === lx && inf.anchor.lz === lz,
+      inf ? `${inf.w}×${inf.d} · ${inf.tiles.length} tiles · anchor ${inf.anchor.lx},${inf.anchor.lz}` : 'missing');
+  });
+  const pointBack = await ev(`const out = []; for (const [lx, lz] of [[23,4],[14,3],[10,11]]) {
+      const inf = window.__tileLab.objectInfo(lx, lz);
+      out.push(inf.tiles.every((k) => { const [x, z] = k.split(',').map(Number); const o = window.__tileLab.objectInfo(x, z); return o && o.anchor.lx === lx && o.anchor.lz === lz; })); }
+    return out;`);
+  check('every covered tile of picnic / bench / turned bench resolves to its anchor (occupiedBy)', pointBack.every(Boolean), JSON.stringify(pointBack));
+
+  // 2) Bottom pivot: each prop instance sits at its footprint centre on the floor, mesh bottom at y 0.
+  const pivots = await ev(`const { buildTileInstances } = await import('/src/engine/worldTiles/tileInstances.ts');
+    const { getTileParts } = await import('/src/engine/worldTiles/tileMeshes.ts');
+    const w = ${T}.getState().world; const lab = ${LAB};
+    const inst = buildTileInstances(w, () => 0);
+    return ${JSON.stringify(PROPS)}.map(([id, lx, lz]) => {
+      const info = window.__tileLab.objectInfo(lx, lz);
+      const xs = info.tiles.map((k) => +k.split(',')[0]); const zs = info.tiles.map((k) => +k.split(',')[1]);
+      const cx = lab.LAB_MIN_FT.x + (Math.min(...xs) + Math.max(...xs) + 1) / 2;
+      const cz = lab.LAB_MIN_FT.z + (Math.min(...zs) + Math.max(...zs) + 1) / 2;
+      const a = lab.fromLabTile(lx, lz);
+      const it = inst.get(id).find((p) => p.ix === a.ix && p.iz === a.iz);
+      let minY = Infinity; for (const part of getTileParts(id)) minY = Math.min(minY, part.geometry.boundingBox.min.y);
+      return { id, dx: it.x - cx, dz: it.z - cz, y: it.y, minY };
+    });`);
+  log.pivots = pivots;
+  check('every prop is centred on its footprint and sits on the floor (bottom pivot)',
+    pivots.every((p) => Math.abs(p.dx) < 1e-6 && Math.abs(p.dz) < 1e-6 && p.y === 0 && Math.abs(p.minY) < 1e-6),
+    pivots.map((p) => `${p.id} ${p.dx.toFixed(2)},${p.dz.toFixed(2)} y${p.y} min${p.minY.toFixed(2)}`).join(' · '));
+
+  // 3) occupiedBy blocks: a lantern on any covered tile of the picnic table is refused, naming that tile.
+  const blocks = await ev(`const inf = window.__tileLab.objectInfo(23, 4);
+    return inf.tiles.map((k) => { const [x, z] = k.split(',').map(Number); const c = window.__tileLab.canPlace(x, z, 'lantern'); return c.ok ? 'ok' : c.reason + '@' + c.at.lx + ',' + c.at.lz === 'occupied@' + k ? 'occupied' : c.reason + '@' + c.at.lx + ',' + c.at.lz; });`);
+  check('all 36 picnic table tiles refuse a lantern: occupied, at that tile', blocks.length === 36 && blocks.every((b) => b === 'occupied'), [...new Set(blocks)].join(','));
+  const overlap = await ev(`return window.__tileLab.canPlace(5, 3, 'bench');`);
+  check('a bench overlapping the planter is refused at the first covered tile', overlap.ok === false && overlap.reason === 'occupied' && overlap.at.lx === 6 && overlap.at.lz === 3, JSON.stringify(overlap));
+
+  // Shots of the layout.
+  await ev(`window.__tileLab.setCamera('top'); window.__tileLab.setTopHeight(44);`);
+  await shot('p1-top-down.png');
+  await ev(`window.__tileLab.setFootprintOverlay(true);`);
+  await shot('p1b-top-down-footprints.png');
+  await ev(`window.__tileLab.setShot([15.5, 21, 11.51], [15.5, 0, 11.5]);`);
+  await shot('p2-rotations-footprints.png');
+  await ev(`window.__tileLab.setFootprintOverlay(false);`);
+  await shot('p2b-rotations.png');
+  await ev(`window.__tileLab.setCamera('iso');`);
+  await shot('p3-iso.png');
+
+  // 4) Avatar collision: walk north over the flower patch into the 180° bench (front edge z = 13).
+  await ev(`window.__tileLab.setCamera('follow'); window.__tileLab.warp(15, 19, 0);`);
+  await frames(25);
+  const start = await ev(`return window.__tileLab.playerTile();`);
+  await page.keyboard.down('KeyW');
+  let passedFlower = false;
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(100);
+    const p = await ev(`return window.__tileLab.playerTile();`);
+    if (p.z - 64 < 15) passedFlower = true;
+  }
+  await page.keyboard.up('KeyW');
+  await frames(5);
+  const end = await ev(`return window.__tileLab.playerTile();`);
+  log.walk = { start, end };
+  const gap = end.z - 64 - 13; // centre to the bench's front edge
+  check('avatar walked over the flower patch (walk-through)', passedFlower, `from z ${(start.z - 64).toFixed(2)}`);
+  check('avatar stops 0.85 ft from the solid bench', Math.abs(gap - 0.85) < 0.06, `centre ${gap.toFixed(3)} ft from the bench edge`);
+  await ev(`window.__tileLab.setShot([21.5, 4.2, 19.5], [15, 1.6, 13])`);
+  await shot('p4-avatar-stopped-at-bench.png');
+  await ev(`window.__tileLab.setShot([20, 5.5, 12.5], [11, 1.2, 4])`);
+  await shot('p4b-eye-props.png');
+
+  // 5) Ghost validity tint with the exact reason (architect view, cursor over chosen tiles).
+  await ev(`window.__tileLab.setCamera('follow'); window.__tileLab.warp(16, 18, 0);`);
+  await page.waitForFunction(() => { const p = window.__tileLab.playerTile(); return p.lx === 16 && p.lz === 18; }, null, { timeout: 20000 });
+  await ev(`window.__tileLab.setView('architect'); window.__tileLab.selectAsset('bench'); window.__tileLab.setRotation(0);`);
+  await frames(15);
+  const hover = async (lx, lz) => {
+    const s = await ev(`return window.__tileLab.screenOf(${lx}, ${lz});`);
+    if (!s) throw new Error(`tile ${lx},${lz} is off screen`);
+    await page.mouse.move(s.x, s.y);
+    await frames(8);
+  };
+  const cases = [
+    ['green', 8, 24, null, 'p5-ghost-green.png'],
+    ['red', 6, 3, 'occupied', 'p6-ghost-red-occupied.png'],
+    ['red', 0, 24, 'out_of_bounds', 'p8-ghost-red-edge.png'],
+    // From avatar view (cursor aim) so the avatar it overlaps is in the shot.
+    ['red', 14, 18, 'player_overlap', 'p7-ghost-red-avatar.png', 'avatar'],
+  ];
+  for (const [tint, lx, lz, reason, name, view] of cases) {
+    if (view === 'avatar') {
+      await ev(`window.__tileLab.setView('avatar'); window.__tileLab.setAim('cursor'); window.__tileLab.setReach(16);`);
+      await frames(15);
+    }
+    await hover(lx, lz);
+    const g = await ev(`return window.__tileLab.ghost();`);
+    const panel = await page.evaluate(() => document.body.innerText);
+    const shown = reason ? panel.includes(`red: ${reason}`) : /ghost\s*green/.test(panel);
+    check(`ghost at (${lx},${lz}) is ${tint}${reason ? ' — ' + reason : ''}, and the panel says so`, g.visible && g.tint === tint && g.reason === reason && shown, JSON.stringify(g));
+    await shot(name);
+  }
+  await page.mouse.move(700, 880);
+  await ev(`window.__tileLab.setView('avatar'); window.__tileLab.setAim('ahead');`); // ghost back in front of the avatar, out of the pop shots
+
+  // 6) Pop-in squash and stretch: sample the picnic table's scale as it pops in.
+  const pop = await ev(`const { tilePops } = ${L}; const lab = ${LAB};
+    window.__tileLab.place(7, 24, 'picnic_table', 0);
+    const a = lab.fromLabTile(7, 24); const key = 'picnic_table|' + a.ix + ',' + a.iz + '|0.000';
+    const out = []; const v = [0, 0, 0]; const t0 = performance.now();
+    for (let i = 0; i < 400 && performance.now() - t0 < 8000; i++) {
+      await new Promise((r) => requestAnimationFrame(r));
+      if (!tilePops.scaleOf(key, v)) { out.push({ t: performance.now() - t0, done: true }); break; }
+      out.push({ t: Math.round(performance.now() - t0), x: +v[0].toFixed(3), y: +v[1].toFixed(3) });
+    }
+    return out;`);
+  log.pop = pop;
+  const live = pop.filter((p) => !p.done && p.y > 0);
+  const stretched = live.some((p) => p.y > p.x * 1.03);
+  const squashed = live.some((p) => p.x > p.y * 1.01);
+  const settled = pop[pop.length - 1]?.done === true;
+  check('pop-in: grows from 0, stretches tall, squashes on landing, settles to 1', live.length > 2 && stretched && squashed && settled,
+    `${live.length} frames · stretch ${stretched} · squash ${squashed} · settled ${settled} · max y ${Math.max(...live.map((p) => p.y)).toFixed(2)}`);
+  // Visual frames of a pop (remove, re-place, shoot as it grows).
+  await ev(`window.__tileLab.remove(7, 24);`);
+  await settle();
+  await ev(`window.__tileLab.setShot([12.5, 4.5, 31], [8, 1.2, 24.5]);`);
+  await frames(4);
+  await ev(`window.__tileLab.place(7, 24, 'picnic_table', 0);`);
+  for (const n of ['p9a-pop.png', 'p9b-pop.png', 'p9c-pop.png']) await page.screenshot({ path: path.join(out, n) });
+  await settle();
+  await shot('p9d-pop-settled.png');
+
+  // 7) Removal from any covered tile: the picnic table's far corner takes the whole table; undo restores it.
+  const removed = await ev(`const r = window.__tileLab.remove(26, 7); return { r, anchor: window.__tileLab.objectInfo(23, 4), census: window.__tileLab.census().objects };`);
+  check('removing the far corner tile (26,7) removes the whole picnic table', removed.r === 'picnic_table' && removed.anchor === null && removed.census.picnic_table === 1,
+    JSON.stringify(removed));
+  await settle();
+  await ev(`window.__tileLab.setCamera('top'); window.__tileLab.setFootprintOverlay(true);`);
+  await shot('p10-removed-from-corner.png');
+  await ev(`${T}.getState().undo();`);
+  await settle();
+  const back = await ev(`return window.__tileLab.objectInfo(26, 7);`);
+  check('undo puts it back with the same anchor', back?.id === 'picnic_table' && back.anchor.lx === 23 && back.anchor.lz === 4, JSON.stringify(back?.anchor));
+  return { step: 5, ...log };
+}
+
 try {
   await page.goto(`${base}/?tile-lab`);
   await page.waitForFunction(() => typeof window.__tileLab?.place === 'function', null, { timeout: 180000 });
@@ -282,7 +451,8 @@ try {
   await frames(10);
   await ev(`window.__tileLab.setStep(${step});`);
 
-  const readout = step === 2 ? await runPointerStep() : step === 4 ? await runWallStep() : await runGroundStep();
+  const readout =
+    step === 2 ? await runPointerStep() : step === 4 ? await runWallStep() : step === 5 ? await runPropStep() : await runGroundStep();
   fs.writeFileSync(path.join(out, 'readout.json'), JSON.stringify(readout, null, 2));
   const real = errors.filter((e) => !/favicon|DevTools|Download the React/.test(e));
   check('no page errors', real.length === 0, real.slice(0, 3).join(' | '));

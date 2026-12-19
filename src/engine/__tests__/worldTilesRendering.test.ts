@@ -108,13 +108,13 @@ describe('buildTileInstances', () => {
 
   it('emits one object instance at the footprint centre with the rotation applied', () => {
     const w = newWorld();
-    w.placeObject('bench', { ix: 4, iz: 4 }, 1); // 4 × 2 turned: x 4..5, z 1..4 tiles → feet x 4..6, z 1..5
-    w.placeObject('picnic_table', { ix: 10, iz: 10 }, 0);
+    w.placeObject('bench', { ix: 4, iz: 4 }, 1); // 4 × 2 turned: x 4..5, z 3..6 tiles → feet x 4..6, z 3..7
+    w.placeObject('picnic_table', { ix: 10, iz: 10 }, 0); // x/z 8..13 tiles → feet 8..14
     const inst = buildTileInstances(w, flat);
     const bench = byKey(inst, 'bench');
     expect(bench).toHaveLength(1);
-    expect(bench[0]).toMatchObject({ x: 5, z: 3, rotY: Math.PI / 2, ix: 4, iz: 4 });
-    expect(byKey(inst, 'picnic_table')[0]).toMatchObject({ x: 13, z: 13 }); // feet 10..16
+    expect(bench[0]).toMatchObject({ x: 5, z: 5, rotY: Math.PI / 2, ix: 4, iz: 4 });
+    expect(byKey(inst, 'picnic_table')[0]).toMatchObject({ x: 11, z: 11 }); // feet 8..14
     expect(byKey(inst, 'picnic_table')).toHaveLength(1);
   });
 

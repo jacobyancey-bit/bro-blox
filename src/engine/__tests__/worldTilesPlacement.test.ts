@@ -72,7 +72,7 @@ describe('resolveCircleVsSolidTiles', () => {
 
   it('blocks on every tile of a multi-tile object, and ignores ground and soft objects', () => {
     const w = newWorld();
-    w.placeObject('picnic_table', { ix: 0, iz: 0 }, 0); // x 0..6, z 0..6
+    w.placeObject('picnic_table', { ix: 2, iz: 2 }, 0); // x 0..6, z 0..6
     expect(resolveCircleVsSolidTiles(w, 3, 6.5, R).z).toBeCloseTo(6 + R);
     w.setGround(8, 0, 'concrete');
     w.placeObject('flower_patch', { ix: 10, iz: 0 }, 0);

@@ -20,6 +20,8 @@ interface TileLabState {
   showGrid: boolean;
   /** Floor overlay under every wall tile: colour = auto-tile role (and post / no post), bars = its mask. */
   wallOverlay: boolean;
+  /** Floor overlay under every object: each covered 1 ft tile tinted, the anchor tile marked. */
+  footprintOverlay: boolean;
   camera: LabCameraMode;
   /** Top-down camera height in feet: 44 frames the whole chunk; lower zooms in on the centre. */
   topHeightFt: number;
@@ -29,6 +31,7 @@ interface TileLabState {
   setStep: (step: LabStep) => void;
   setShowGrid: (on: boolean) => void;
   setWallOverlay: (on: boolean) => void;
+  setFootprintOverlay: (on: boolean) => void;
   setCamera: (mode: LabCameraMode) => void;
   reset: () => void;
 }
@@ -38,6 +41,7 @@ export const useTileLabStore = hmrSingleton('useTileLabStore', () =>
     step: 1,
     showGrid: true,
     wallOverlay: false,
+    footprintOverlay: false,
     camera: 'follow',
     topHeightFt: 44,
     shotPose: { pos: [16, 5, 30], look: [16, 1, 16] },
@@ -45,6 +49,7 @@ export const useTileLabStore = hmrSingleton('useTileLabStore', () =>
     setStep: (step) => set({ step }),
     setShowGrid: (showGrid) => set({ showGrid }),
     setWallOverlay: (wallOverlay) => set({ wallOverlay }),
+    setFootprintOverlay: (footprintOverlay) => set({ footprintOverlay }),
     setCamera: (camera) => set({ camera }),
     reset: () => set((s) => ({ resetSeq: s.resetSeq + 1 })),
   }))

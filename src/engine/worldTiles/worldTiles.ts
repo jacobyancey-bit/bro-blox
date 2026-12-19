@@ -264,8 +264,9 @@ export class WorldTiles {
   // ── Objects ──────────────────────────────────────────────────────────────
 
   /**
-   * Tiles an object covers when its anchor is `anchor`. Footprint w × d extends +X then +Z at rotation 0,
-   * and turns about the anchor tile with the same handedness as three.js rotation.y.
+   * Tiles an object covers when its anchor is `anchor`. Footprint w × d is centred on the anchor
+   * tile (x0 = anchor.ix − floor((rw − 1)/2), z0 = anchor.iz − floor((rd − 1)/2)) so pressing R
+   * rotates a prop in place under the cursor instead of swinging it around one corner.
    */
   footprintTiles(id: string, anchor: TileCoord, rotation: Rotation): TileCoord[] {
     const asset = this.registry.get(id);
@@ -495,22 +496,17 @@ export class WorldTiles {
   }
 }
 
-/** Footprint tiles for an asset at an anchor and rotation (see WorldTiles.footprintTiles). */
+/** Footprint tiles for an asset centred on `anchor` at `rotation` (see WorldTiles.footprintTiles). */
 function footprintOf(asset: TileAsset, anchor: TileCoord, rotation: Rotation): TileCoord[] {
   const { w, d } = asset.footprint;
+  const rw = rotation % 2 ? d : w;
+  const rd = rotation % 2 ? w : d;
+  const x0 = anchor.ix - Math.floor((rw - 1) / 2);
+  const z0 = anchor.iz - Math.floor((rd - 1) / 2);
   const out: TileCoord[] = [];
-  for (let dz = 0; dz < d; dz++) {
-    for (let dx = 0; dx < w; dx++) {
-      // three.js rotation.y by θ maps (x, z) → (x cosθ + z sinθ, −x sinθ + z cosθ).
-      let rx: number;
-      let rz: number;
-      switch (rotation) {
-        case 0: rx = dx; rz = dz; break;
-        case 1: rx = dz; rz = -dx; break;
-        case 2: rx = -dx; rz = -dz; break;
-        default: rx = -dz; rz = dx; break;
-      }
-      out.push({ ix: anchor.ix + rx, iz: anchor.iz + rz });
+  for (let dz = 0; dz < rd; dz++) {
+    for (let dx = 0; dx < rw; dx++) {
+      out.push({ ix: x0 + dx, iz: z0 + dz });
     }
   }
   return out;

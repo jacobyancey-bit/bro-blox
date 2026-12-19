@@ -54,7 +54,7 @@ export const LAB_STEPS: Readonly<Record<LabStep, LabStepInfo>> = {
   2: { title: 'Pointer & hover', layers: ['ground', 'object'] },
   3: { title: 'Placement rules & sounds', layers: ['ground', 'wall', 'object'] },
   4: { title: 'Walls & fences', layers: ['ground', 'wall'] },
-  5: { title: 'Ground transitions', layers: ['ground'] },
-  6: { title: 'Props & footprints', layers: ['ground', 'object'] },
+  5: { title: 'Props & footprints', layers: ['ground', 'object'] },
+  6: { title: 'Ground transitions', layers: ['ground'] },
   7: { title: 'Placement feel', layers: ['ground', 'wall', 'object'] },
 };

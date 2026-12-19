@@ -309,6 +309,15 @@ const GHOST_RED = new THREE.Color('#f87171');
 const GHOST_DEMOLISH = new THREE.Color('#fb923c');
 const PLATE = new THREE.BoxGeometry(1, 1, 1);
 
+/** What the ghost shows right now (for the Tile Lab readout and QA): its tint and why it is red. */
+export const tileGhost: { visible: boolean; ok: boolean; tint: 'green' | 'red' | 'demolish'; reason: string | null; at: { ix: number; iz: number } | null } = {
+  visible: false,
+  ok: true,
+  tint: 'green',
+  reason: null,
+  at: null,
+};
+
 /** Tile Build is live in this game mode: always in builder mode, in architect mode only when enabled. */
 export function tileBuildLive(): AimKind | null {
   const game = useGameStore.getState();
@@ -407,6 +416,7 @@ const GhostPreview: React.FC = () => {
     const kind = tileBuildLive();
     if (!kind) {
       g.visible = false;
+      tileGhost.visible = false;
       clearAim();
       if (tileDrag.mode) tilePointerCancel();
       return;
@@ -423,6 +433,7 @@ const GhostPreview: React.FC = () => {
       // Cursor aim: the tile under the mouse (hidden while the cursor is off the canvas or locked).
       if (!pointerCursor.over || document.pointerLockElement) {
         g.visible = false;
+        tileGhost.visible = false;
         clearAim();
         return;
       }
@@ -435,6 +446,7 @@ const GhostPreview: React.FC = () => {
       if (hit) hit = rayToGround(o, d, getGroundHeight(hit.x, hit.z)) ?? hit;
       if (!hit) {
         g.visible = false;
+        tileGhost.visible = false;
         clearAim();
         return;
       }
@@ -450,8 +462,14 @@ const GhostPreview: React.FC = () => {
     tilePointerFrame(); // extend a held brush stroke to the new aim
 
     const area = areaPreview();
-    const ok = area ? area.inReach : !tileAim.blocked && (st.demolish || st.canPlace(target, currentPlayerCircle()).ok);
+    const check = area || st.demolish || tileAim.blocked ? null : st.canPlace(target, currentPlayerCircle());
+    const ok = area ? area.inReach : !tileAim.blocked && (st.demolish || !!check?.ok);
     const color = !ok ? GHOST_RED : st.demolish ? GHOST_DEMOLISH : GHOST_GREEN;
+    tileGhost.visible = true;
+    tileGhost.ok = ok;
+    tileGhost.tint = !ok ? 'red' : st.demolish ? 'demolish' : 'green';
+    tileGhost.reason = ok ? null : tileAim.blocked ?? (check && !check.ok ? check.reason : area ? 'out_of_reach' : null);
+    tileGhost.at = check && !check.ok ? check.at ?? null : null;
     bodyMat.color.copy(color);
     plateMat.color.copy(color);
 

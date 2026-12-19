@@ -18,8 +18,8 @@ describe('useWorldTileStore', () => {
     s().rotate();
     const res = s().place({ ix: 5, iz: 5 });
     expect(res.check.ok).toBe(true);
-    expect(res.tiles).toHaveLength(8); // 4 × 2 ft bench, turned: x 5..6, z 2..5
-    expect(res.tiles).toContainEqual({ ix: 6, iz: 2 });
+    expect(res.tiles).toHaveLength(8); // 4 × 2 ft bench, turned: x 5..6, z 4..7
+    expect(res.tiles).toContainEqual({ ix: 6, iz: 7 });
     s().selectAsset('paving');
     s().place({ ix: 9, iz: 9 });
     expect(s().history).toHaveLength(4);
@@ -27,7 +27,7 @@ describe('useWorldTileStore', () => {
     expect(s().undo()).toBe(true); // ground
     expect(s().world.getTile(9, 9)!.groundId).toBe(0);
     expect(s().undo()).toBe(true); // bench
-    expect(s().world.getTile(6, 2)!.objectId).toBe(0);
+    expect(s().world.getTile(6, 7)!.objectId).toBe(0);
     expect(s().undo()).toBe(true); // second fence
     expect(s().world.getTile(0, 0)!.wallMask).toBe(0);
     expect(s().undo()).toBe(true);

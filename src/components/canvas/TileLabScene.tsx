@@ -9,7 +9,8 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { OrbitControls } from '@react-three/drei';
 import { BuilderController } from './BuilderController';
-import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
+import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
+import { LabFootprintOverlay } from './LabFootprintOverlay';
 import { LabWallOverlay } from './LabWallOverlay';
 import { wallTileHasPost } from '../../engine/worldTiles/tileInstances';
 import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
@@ -22,7 +23,7 @@ import { setTileGroundHeight } from '../../engine/worldTiles/tileGround';
 import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles } from '../../engine/worldTiles/worldTiles';
 import type { Rotation } from '../../types/worldTiles';
-import { tileAim } from '../../store/worldTileAim';
+import { currentPlayerCircle, tileAim } from '../../store/worldTileAim';
 import { tileSfxLog } from '../../engine/juice/tileSfx';
 import { kenneySamples } from '../../engine/kenneySamplePlayer';
 import { TILE_SOUND_SPECS } from '../../engine/worldTiles/tileSoundSpecs';
@@ -323,6 +324,22 @@ declare global {
       setWallOverlay: (on: boolean) => void;
       /** Wall auto-tiling at a lab tile: mask, role and whether the post rule gives it a post. */
       wallInfo: (lx: number, lz: number) => { wall: string; mask: number; label: string; role: string; post: boolean } | null;
+      setFootprintOverlay: (on: boolean) => void;
+      setRotation: (r: Rotation) => void;
+      /** The object covering a lab tile: id, its anchor (occupiedBy), rotation and every covered lab tile. */
+      objectInfo: (lx: number, lz: number) => {
+        id: string;
+        anchor: { lx: number; lz: number };
+        rotation: number;
+        tiles: string[];
+        w: number;
+        d: number;
+        solid: boolean;
+      } | null;
+      /** Placement check for an asset at a lab tile (as the ghost would run it, with the avatar circle). */
+      canPlace: (lx: number, lz: number, assetId: string, rotation?: Rotation) => { ok: boolean; reason?: string; at?: { lx: number; lz: number } };
+      /** The ghost right now: tint and why it is red. */
+      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null };
       /** Lab tiles of every wall post, per wall id: "lx,lz" sorted. */
       wallPosts: () => Record<string, string[]>;
       /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */
@@ -419,6 +436,40 @@ const LabBoot: React.FC = () => {
       },
       sfx: (from = 0) => ({ from, next: tileSfxLog.length, records: tileSfxLog.slice(from) }),
       setWallOverlay: (on) => useTileLabStore.getState().setWallOverlay(on),
+      setFootprintOverlay: (on) => useTileLabStore.getState().setFootprintOverlay(on),
+      setRotation: (r) => useWorldTileStore.setState({ rotation: r }),
+      objectInfo: (lx, lz) => {
+        const w = useWorldTileStore.getState().world;
+        const t = fromLabTile(lx, lz);
+        const d = w.getTile(t.ix, t.iz);
+        if (!d?.objectId || !d.occupiedBy) return null;
+        const asset = w.registry.byNumber(d.objectId);
+        if (!asset) return null;
+        const anchorTile = w.getTile(d.occupiedBy.ix, d.occupiedBy.iz);
+        const rotation = (anchorTile?.rotation ?? 0) as Rotation;
+        const covered = w.footprintTiles(asset.id, d.occupiedBy, rotation).map((c) => toLabTile(c.ix, c.iz));
+        const xs = covered.map((c) => c.lx);
+        const zs = covered.map((c) => c.lz);
+        return {
+          id: asset.id,
+          anchor: toLabTile(d.occupiedBy.ix, d.occupiedBy.iz),
+          rotation,
+          tiles: covered.map((c) => `${c.lx},${c.lz}`).sort(),
+          w: Math.max(...xs) - Math.min(...xs) + 1,
+          d: Math.max(...zs) - Math.min(...zs) + 1,
+          solid: !!asset.solid,
+        };
+      },
+      canPlace: (lx, lz, assetId, rotation = 0) => {
+        const s = useWorldTileStore.getState();
+        const prev = { assetId: s.assetId, rotation: s.rotation };
+        useWorldTileStore.setState({ assetId, rotation });
+        const c = useWorldTileStore.getState().canPlace(fromLabTile(lx, lz), currentPlayerCircle());
+        useWorldTileStore.setState(prev);
+        if (c.ok) return { ok: true };
+        return { ok: false, reason: c.reason, at: c.at ? toLabTile(c.at.ix, c.at.iz) : undefined };
+      },
+      ghost: () => ({ ...tileGhost, at: tileGhost.at ? toLabTile(tileGhost.at.ix, tileGhost.at.iz) : null }),
       wallInfo: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
         const t = fromLabTile(lx, lz);
@@ -480,6 +531,7 @@ export const TileLabScene: React.FC = () => (
       </Physics>
       <WorldTilesLayer />
       <LabWallOverlay />
+      <LabFootprintOverlay />
     </Canvas>
   </div>
 );

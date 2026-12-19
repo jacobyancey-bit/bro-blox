@@ -150,37 +150,38 @@ function rectOf(tiles: { ix: number; iz: number }[]) {
 }
 
 describe('world tiles: objects and footprints', () => {
-  it('places a 4 × 2 ft bench at all four rotations, turning about the anchor tile and swapping width/depth', () => {
+  it('places a 4 × 2 ft bench at all four rotations, centred on the anchor tile and swapping width/depth', () => {
     const w = newWorld();
     const anchor = { ix: 10, iz: 10 };
-    expect(w.footprintTiles('bench', anchor, 0)[0]).toEqual(anchor);
-    expect(rectOf(w.footprintTiles('bench', anchor, 0))).toEqual({ minX: 10, maxX: 13, minZ: 10, maxZ: 11, n: 8 });
-    expect(rectOf(w.footprintTiles('bench', anchor, 1))).toEqual({ minX: 10, maxX: 11, minZ: 7, maxZ: 10, n: 8 });
-    expect(rectOf(w.footprintTiles('bench', anchor, 2))).toEqual({ minX: 7, maxX: 10, minZ: 9, maxZ: 10, n: 8 });
-    expect(rectOf(w.footprintTiles('bench', anchor, 3))).toEqual({ minX: 9, maxX: 10, minZ: 10, maxZ: 13, n: 8 });
-    expect(rectOf(w.footprintTiles('picnic_table', anchor, 0))).toEqual({ minX: 10, maxX: 15, minZ: 10, maxZ: 15, n: 36 });
+    expect(w.footprintTiles('bench', anchor, 0)).toContainEqual(anchor);
+    expect(rectOf(w.footprintTiles('bench', anchor, 0))).toEqual({ minX: 9, maxX: 12, minZ: 10, maxZ: 11, n: 8 });
+    expect(rectOf(w.footprintTiles('bench', anchor, 1))).toEqual({ minX: 10, maxX: 11, minZ: 9, maxZ: 12, n: 8 });
+    expect(rectOf(w.footprintTiles('bench', anchor, 2))).toEqual({ minX: 9, maxX: 12, minZ: 10, maxZ: 11, n: 8 });
+    expect(rectOf(w.footprintTiles('bench', anchor, 3))).toEqual({ minX: 10, maxX: 11, minZ: 9, maxZ: 12, n: 8 });
+    expect(rectOf(w.footprintTiles('picnic_table', anchor, 0))).toEqual({ minX: 8, maxX: 13, minZ: 8, maxZ: 13, n: 36 });
+    expect(rectOf(w.footprintTiles('picnic_table', anchor, 1))).toEqual({ minX: 8, maxX: 13, minZ: 8, maxZ: 13, n: 36 });
     expect(w.footprintTiles('lantern', anchor, 1)).toEqual([anchor]);
   });
 
   it('marks every covered tile of a rotated bench with the object, rotation and anchor', () => {
     const w = newWorld();
     const bench = w.registry.numOf('bench');
-    expect(w.placeObject('bench', { ix: 4, iz: 0 }, 3)).toEqual({ ok: true }); // x 3..4, z 0..3
-    for (let ix = 3; ix <= 4; ix++) {
+    expect(w.placeObject('bench', { ix: 4, iz: 1 }, 3)).toEqual({ ok: true }); // x 4..5, z 0..3
+    for (let ix = 4; ix <= 5; ix++) {
       for (let iz = 0; iz <= 3; iz++) {
         const t = w.getTile(ix, iz)!;
         expect(t.objectId, `${ix},${iz}`).toBe(bench);
         expect(t.rotation).toBe(3);
-        expect(t.occupiedBy).toEqual({ ix: 4, iz: 0 });
+        expect(t.occupiedBy).toEqual({ ix: 4, iz: 1 });
       }
     }
-    expect(w.getTile(5, 0)!.objectId).toBe(0);
-    expect(w.getTile(2, 0)!.objectId).toBe(0);
+    expect(w.getTile(6, 1)!.objectId).toBe(0);
+    expect(w.getTile(3, 1)!.objectId).toBe(0);
     expect(w.getTile(4, -1)!.objectId).toBe(0);
     expect(w.getTile(4, 4)!.objectId).toBe(0);
     // Overlapping placements are refused, with the first blocking tile.
-    expect(w.canPlaceObject('bench', { ix: 0, iz: 1 }, 0)).toEqual({ ok: false, reason: 'occupied', at: { ix: 3, iz: 1 } });
-    expect(w.canPlaceObject('bench', { ix: 2, iz: 1 }, 2).ok).toBe(true); // x −1..2
+    expect(w.canPlaceObject('bench', { ix: 2, iz: 1 }, 0)).toEqual({ ok: false, reason: 'occupied', at: { ix: 4, iz: 1 } });
+    expect(w.canPlaceObject('bench', { ix: 1, iz: 1 }, 2).ok).toBe(true); // x 0..3
   });
 
   it('keeps a footprint that straddles a chunk corner consistent', () => {
@@ -192,9 +193,9 @@ describe('world tiles: objects and footprints', () => {
 
   it('removing from a non-anchor tile clears the whole object and all its pointers', () => {
     const w = newWorld();
-    w.placeObject('picnic_table', { ix: 29, iz: 29 }, 0); // x/z 29..34: spans chunks (0,0),(1,0),(0,1),(1,1)
+    w.placeObject('picnic_table', { ix: 31, iz: 31 }, 0); // x/z 29..34: spans chunks (0,0),(1,0),(0,1),(1,1)
     const removed = w.removeObject({ ix: 33, iz: 34 });
-    expect(removed).toMatchObject({ id: 'picnic_table', anchor: { ix: 29, iz: 29 }, rotation: 0 });
+    expect(removed).toMatchObject({ id: 'picnic_table', anchor: { ix: 31, iz: 31 }, rotation: 0 });
     expect(removed!.tiles).toHaveLength(36);
     for (const t of removed!.tiles) {
       const d = w.getTile(t.ix, t.iz)!;
@@ -203,7 +204,7 @@ describe('world tiles: objects and footprints', () => {
     }
     expect(w.isSolidAt(...w.tileCenter(31, 31))).toBe(false);
     expect(w.removeObject({ ix: 33, iz: 34 })).toBeNull();
-    expect(w.placeObject('picnic_table', { ix: 29, iz: 29 }, 0).ok).toBe(true);
+    expect(w.placeObject('picnic_table', { ix: 31, iz: 31 }, 0).ok).toBe(true);
   });
 
   it('does not let objects and walls share a tile', () => {
@@ -217,9 +218,9 @@ describe('world tiles: objects and footprints', () => {
   it('rejects out-of-bounds footprints, unknown assets and the wrong layer', () => {
     const w = newWorld();
     const { maxX } = w.bounds;
-    expect(w.canPlaceObject('bench', { ix: maxX, iz: 0 }, 0)).toEqual({ ok: false, reason: 'out_of_bounds', at: { ix: maxX + 1, iz: 0 } });
-    expect(w.canPlaceObject('bench', { ix: maxX, iz: 0 }, 2).ok).toBe(true);
-    expect(w.canPlaceObject('bench', { ix: maxX - 3, iz: 0 }, 0).ok).toBe(true);
+    expect(w.canPlaceObject('bench', { ix: maxX - 1, iz: 0 }, 0)).toEqual({ ok: false, reason: 'out_of_bounds', at: { ix: maxX + 1, iz: 0 } });
+    expect(w.canPlaceObject('bench', { ix: maxX - 1, iz: 0 }, 1).ok).toBe(true); // turned 2×4 fits x maxX-1..maxX
+    expect(w.canPlaceObject('bench', { ix: maxX - 2, iz: 0 }, 0).ok).toBe(true); // 4×2 covers maxX-3..maxX
     expect(w.canPlaceObject('rocket', { ix: 0, iz: 0 }, 0)).toEqual({ ok: false, reason: 'unknown_asset' });
     expect(w.canPlaceObject('grass', { ix: 0, iz: 0 }, 0)).toEqual({ ok: false, reason: 'wrong_layer' });
     expect(w.canPlaceWall('bench', { ix: 0, iz: 0 })).toEqual({ ok: false, reason: 'wrong_layer' });
@@ -240,8 +241,8 @@ describe('world tiles: avatar overlap and solidity', () => {
     // Corner: distance to (0,0) is sqrt(0.5² + 0.5²) ≈ 0.707 < 0.85, but sqrt(0.62² + 0.62²) ≈ 0.877 clears it.
     expect(w.canPlaceObject('lantern', { ix: 0, iz: 0 }, 0, { player: { x: -0.5, z: -0.5 } }).ok).toBe(false);
     expect(w.canPlaceObject('lantern', { ix: 0, iz: 0 }, 0, { player: { x: -0.62, z: -0.62 } }).ok).toBe(true);
-    // Any tile of a multi-tile footprint counts.
-    expect(w.canPlaceObject('bench', { ix: -3, iz: 0 }, 0, { player: inside })).toMatchObject({ reason: 'player_overlap', at: { ix: -1, iz: 0 } });
+    // Any tile of a multi-tile footprint counts (bench at -2,0 covers x -3..0).
+    expect(w.canPlaceObject('bench', { ix: -2, iz: 0 }, 0, { player: inside })).toMatchObject({ reason: 'player_overlap', at: { ix: -1, iz: 0 } });
     expect(w.canPlaceWall('fence_wood', { ix: 0, iz: 0 }, { player: inside })).toMatchObject({ reason: 'player_overlap' });
     // Non-solid objects (a flower patch) can go under the avatar.
     expect(w.canPlaceObject('flower_patch', { ix: 0, iz: 0 }, 0, { player: inside }).ok).toBe(true);
@@ -254,7 +255,7 @@ describe('world tiles: avatar overlap and solidity', () => {
     const w = newWorld();
     w.setGround(0, 0, 'concrete');
     w.setWall('hedge', { ix: 1, iz: 0 });
-    w.placeObject('bench', { ix: 3, iz: 0 }, 0);
+    w.placeObject('bench', { ix: 4, iz: 0 }, 0); // x 3..6, z 0..1
     w.placeObject('flower_patch', { ix: 8, iz: 0 }, 0);
     expect(w.isSolidAt(...w.tileCenter(0, 0))).toBe(false);
     expect(w.isSolidAt(...w.tileCenter(1, 0))).toBe(true);
@@ -274,7 +275,7 @@ describe('world tiles: save and load', () => {
     w.setWall('hedge', { ix: 0, iz: -1 });
     w.setWall('hedge', { ix: 0, iz: 0 });
     w.placeObject('bench', { ix: 10, iz: 10 }, 1);
-    w.placeObject('picnic_table', { ix: -1, iz: -1 }, 2);
+    w.placeObject('picnic_table', { ix: -5, iz: -5 }, 2);
     w.placeObject('lantern', { ix: 1599, iz: 1599 }, 3);
   }
 
@@ -324,7 +325,7 @@ describe('world tiles: save and load', () => {
     const { world: b, missingAssets } = WorldTiles.deserialize(a.serialize(), reg);
     expect(missingAssets).toEqual(['bench']);
     expect(b.getTile(10, 10)!.objectId).toBe(0);
-    expect(b.getTile(-1, -1)!.objectId).toBe(reg.numOf('picnic_table'));
+    expect(b.getTile(-5, -5)!.objectId).toBe(reg.numOf('picnic_table'));
   });
 
   it('keeps an empty world tiny', () => {
