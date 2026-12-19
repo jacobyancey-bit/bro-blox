@@ -4,6 +4,9 @@ import {
   MANAGED_TEST_SAVE_KEYS,
   TestSaveSnapshot,
 } from './testSaveFixtures';
+import { useWorldTileStore } from '../store/useWorldTileStore';
+import { ACTIVE_WORLD_SQUARE, type WorldSquareCoord } from '../world/worldSquare';
+import { exportWorldSquareData, type WorldSquareData } from '../world/squares';
 
 export const REAL_SAVE_BACKUP_KEY = 'hearth_and_beam_real_save_backup_v1';
 export const ACTIVE_TEST_SAVE_KEY = 'hearth_and_beam_active_test_save_v1';
@@ -302,6 +305,8 @@ export interface WindowHbTestApi {
     x: number,
     z: number
   ) => Array<{ y: number; type: string; names: string; color?: string; visible: boolean }>;
+  /** Exports the active (or specified) 128x128 ft square's tiles, props, and edge metadata as committable JSON */
+  exportSquare?: (coord?: WorldSquareCoord) => WorldSquareData;
 }
 
 declare global {
@@ -354,6 +359,11 @@ export function installWindowTestApi(): void {
       return res;
     },
     exportSave: (id, label, description) => exportCurrentSaveSnapshot(id, label, description),
+    exportSquare: (coord) => {
+      const target = coord ?? ACTIVE_WORLD_SQUARE ?? { sx: 0, sz: 0 };
+      const world = useWorldTileStore.getState().world;
+      return exportWorldSquareData(target, world);
+    },
     restoreRealSave: (reload = true) => {
       const res = restoreRealSave();
       if (res.ok && reload) window.location.reload();

@@ -9,6 +9,7 @@ import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
 import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
+import { SquarePropsLayer } from './SquarePropsLayer';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
 import { HouseRenderer } from './HouseRenderer';
@@ -653,6 +654,7 @@ export const Scene: React.FC = () => {
             {!ACTIVE_WORLD_SQUARE && <VegetationTreeColliders />}
             <HouseRenderer />
             <NeighborhoodWorld />
+            {ACTIVE_WORLD_SQUARE && <SquarePropsLayer />}
             {!ACTIVE_WORLD_SQUARE && <DrivableVehicles />}
             <LifePhysicsColliders />
             {/* Merged box colliders for solid world tiles (vehicles bump into fences and walls) */}

@@ -8,6 +8,7 @@ import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldT
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { TILE_LAB_ACTIVE } from '../engine/tileLab';
 import { ACTIVE_WORLD_SQUARE, squareTileBounds } from '../world/worldSquare';
+import { getWorldSquareData } from '../world/squares';
 import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
 import type { BrushSize } from '../engine/worldTiles/areaTools';
 
@@ -103,16 +104,29 @@ interface WorldTileState {
 /** The Tile Lab works on an in-memory world: it never reads or writes the player's tile save. */
 const hasStorage = () => typeof localStorage !== 'undefined' && !TILE_LAB_ACTIVE;
 
+function activeStorageKey(): string {
+  if (!TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE) {
+    return `hearth_and_beam_world_tiles_sq_${ACTIVE_WORLD_SQUARE.sx}_${ACTIVE_WORLD_SQUARE.sz}_v2`;
+  }
+  return WORLD_TILES_STORAGE_KEY;
+}
+
 function loadWorld(): WorldTiles {
   const registry = createDefaultTileRegistry();
   const bounds = !TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE ? squareTileBounds(ACTIVE_WORLD_SQUARE) : undefined;
   if (hasStorage()) {
     try {
       for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
-      const raw = localStorage.getItem(WORLD_TILES_STORAGE_KEY);
+      const raw = localStorage.getItem(activeStorageKey());
       if (raw) return WorldTiles.deserialize(JSON.parse(raw) as WorldTilesSave, registry, { bounds }).world;
     } catch (err) {
-      console.warn('[worldTiles] Could not read the saved tile world; starting empty.', err);
+      console.warn('[worldTiles] Could not read the saved tile world; starting from baseline.', err);
+    }
+  }
+  if (!TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE) {
+    const sqData = getWorldSquareData(ACTIVE_WORLD_SQUARE);
+    if (sqData?.tiles) {
+      return WorldTiles.deserialize(sqData.tiles, registry, { bounds }).world;
     }
   }
   return new WorldTiles(registry, { bounds });
@@ -125,7 +139,7 @@ function scheduleSave(world: WorldTiles) {
   saveTimer = setTimeout(() => {
     saveTimer = null;
     try {
-      localStorage.setItem(WORLD_TILES_STORAGE_KEY, JSON.stringify(world.serialize()));
+      localStorage.setItem(activeStorageKey(), JSON.stringify(world.serialize()));
     } catch (err) {
       console.warn('[worldTiles] Could not save the tile world.', err);
     }

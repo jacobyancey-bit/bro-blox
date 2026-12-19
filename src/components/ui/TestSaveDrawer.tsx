@@ -8,6 +8,9 @@ import {
   parseTestSaveJson,
   restoreRealSave,
 } from '../../testing/testSaveManager';
+import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
+import { exportWorldSquareData } from '../../world/squares';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
 
 /**
  * Unobtrusive QA / Dev Test Save Switcher.
@@ -96,11 +99,47 @@ export const TestSaveDrawer: React.FC = () => {
     }
   };
 
-  // Hidden completely during normal play unless opened via Ctrl+Shift+T or a test save is active
-  if (!open && !status.activeTestSave) return null;
+  const handleExportSquare = () => {
+    const coord = ACTIVE_WORLD_SQUARE ?? { sx: 0, sz: 0 };
+    const data = exportWorldSquareData(coord, useWorldTileStore.getState().world);
+    const filename = `sq_${coord.sx}_${coord.sz}.json`;
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+    setFeedback(
+      `Exported ${filename} (${data.tiles.ground.length} ground chunk(s), ${data.tiles.objects.length} tile objects, ${data.props.length} props, ${data.edges.length} edges)`
+    );
+  };
+
+  // Hidden completely during normal play unless opened via Ctrl+Shift+T, a test save is active, or ?square= is active
+  if (!open && !status.activeTestSave && !ACTIVE_WORLD_SQUARE) return null;
 
   return (
     <>
+      {/* Clean single-square Export action pill when ?square=sx,sz is active */}
+      {ACTIVE_WORLD_SQUARE && !open && (
+        <div
+          data-hud="true"
+          data-square-export-bar="true"
+          className="fixed top-16 right-3 z-40 flex items-center gap-2 bg-[#fffaf2]/95 text-[#3c2f2f] border border-[#d6c2a8] rounded-xl px-2.5 py-1.5 shadow-md text-xs font-semibold backdrop-blur-sm"
+        >
+          <span className="text-[11px] font-bold text-[#6b5344]">
+            Square ({ACTIVE_WORLD_SQUARE.sx},{ACTIVE_WORLD_SQUARE.sz})
+          </span>
+          <button
+            type="button"
+            onClick={handleExportSquare}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#5c7c66] hover:bg-[#4c6955] text-white text-[11px] font-bold cursor-pointer"
+          >
+            <Download className="w-3 h-3" />
+            Export square
+          </button>
+        </div>
+      )}
       {/* Active Test Save Banner Pill (always visible while in a test fixture so real save is never forgotten) */}
       {status.activeTestSave && !open && (
         <div

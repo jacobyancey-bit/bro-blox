@@ -1,0 +1,67 @@
+import { describe, expect, it } from 'vitest';
+import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
+import { WorldTiles } from '../../engine/worldTiles/worldTiles';
+import { buildTileColliders, buildTileInstances } from '../../engine/worldTiles/tileInstances';
+import { isInSquareBounds, squareTileBounds, squareWorldBounds } from '../worldSquare';
+import { SQ_0_0, exportWorldSquareData, getWorldSquareData } from '../squares';
+
+describe('Phase 2: sq_0_0.ts square data & export loop', () => {
+  it('registers (0, 0) baseline data with valid bounds, props, and street edge metadata', () => {
+    const sq = getWorldSquareData({ sx: 0, sz: 0 });
+    expect(sq).toBe(SQ_0_0);
+    expect(sq?.bounds).toEqual(squareWorldBounds({ sx: 0, sz: 0 }));
+    expect(sq?.props.length).toBeGreaterThanOrEqual(4);
+    for (const p of sq!.props) {
+      expect(isInSquareBounds(p.position[0], p.position[2], { sx: 0, sz: 0 })).toBe(true);
+    }
+
+    // Maple St crosses west & east edges; west/east cross-streets meet the south edge
+    const westRoad = sq!.edges.find((e) => e.side === 'west' && e.id === 'maple_st');
+    const eastRoad = sq!.edges.find((e) => e.side === 'east' && e.id === 'maple_st');
+    const southRoads = sq!.edges.filter((e) => e.side === 'south' && e.kind === 'road');
+    expect(westRoad).toEqual({ side: 'west', id: 'maple_st', kind: 'road', centerFt: 46, widthFt: 24 });
+    expect(eastRoad).toEqual({ side: 'east', id: 'maple_st', kind: 'road', centerFt: 46, widthFt: 24 });
+    expect(southRoads.map((e) => e.centerFt).sort((a, b) => a - b)).toEqual([-49, 49]);
+  });
+
+  it('deserializes SQ_0_0 tiles into instanced batches and Rapier colliders cleanly', () => {
+    const reg = createDefaultTileRegistry();
+    const bounds = squareTileBounds({ sx: 0, sz: 0 });
+    const { world } = WorldTiles.deserialize(SQ_0_0.tiles, reg, { bounds });
+
+    const batches = buildTileInstances(world, () => 0);
+    expect(batches.size).toBeGreaterThan(0);
+
+    // Solid lanterns in the baseline slice produce merged box colliders
+    const colliders = buildTileColliders(world, () => 0);
+    expect(colliders.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it('exports a clean, clipped, round-trippable square JSON via exportWorldSquareData', () => {
+    const reg = createDefaultTileRegistry();
+    const world = new WorldTiles(reg);
+    // Inside (0, 0)
+    world.setGround(0, 20, 'concrete');
+    world.placeObject('bench', { ix: 2, iz: 22 }, 0);
+    // Outside (0, 0) — must be excluded from the (0, 0) export slice
+    world.setGround(90, 90, 'paving');
+
+    const exported = exportWorldSquareData({ sx: 0, sz: 0 }, world);
+    const json = JSON.stringify(exported);
+    const parsed = JSON.parse(json) as typeof exported;
+
+    expect(parsed.version).toBe(1);
+    expect(parsed.sx).toBe(0);
+    expect(parsed.sz).toBe(0);
+    expect(parsed.props.length).toBe(SQ_0_0.props.length);
+    expect(parsed.edges.length).toBe(SQ_0_0.edges.length);
+
+    const { world: reloaded } = WorldTiles.deserialize(parsed.tiles, reg, {
+      bounds: squareTileBounds({ sx: 0, sz: 0 }),
+    });
+    expect(reloaded.getTile(0, 20)?.groundId).toBeGreaterThan(0);
+    expect(reloaded.getTile(2, 22)?.objectId).toBeGreaterThan(0);
+    // Out-of-square tile was clipped out
+    expect(reloaded.getTile(90, 90)).toBeNull();
+  });
+});
