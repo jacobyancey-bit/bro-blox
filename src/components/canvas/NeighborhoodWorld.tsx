@@ -11,7 +11,8 @@ import { SEASON_CONFIGS } from '../../data/seasons';
 import { NEIGHBORHOOD_JOBS, NEIGHBORHOOD_LANDMARKS } from '../../data/jobs';
 import { TOWN_LAYOUT } from '../../data/townLayout';
 import { FLAT_PADS } from '../../world/terrain';
-import { ACTIVE_WORLD_SQUARE, SQUARE_SIZE_FT } from '../../world/worldSquare';
+import { ACTIVE_WORLD_SQUARE, SQUARE_SIZE_FT, squareWorldBounds } from '../../world/worldSquare';
+import { getWorldSquareData } from '../../world/squares';
 import { PackModel } from './PackModel';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { FurnitureGeometry } from './FurnitureGeometry';
@@ -261,6 +262,44 @@ export const NeighborhoodWorld: React.FC = () => {
   const crossStreetCenterZ = (TOWN_LAYOUT.CROSS_STREETS.southEndZ + TOWN_LAYOUT.CROSS_STREETS.northEndZ) / 2;
   const dashCount = ACTIVE_WORLD_SQUARE ? 12 : anyExpansion ? 22 : 9;
   const dashStart = ACTIVE_WORLD_SQUARE ? -55 : anyExpansion ? -102 : -40;
+
+  // Non-home square mode (e.g. ?square=1,0 or ?square=-1,0): render only the stitched Maple St road
+  // and 5' sidewalk aligned to this square's exact edges, skipping (0,0)'s home lot fence & driveway.
+  if (ACTIVE_WORLD_SQUARE && (ACTIVE_WORLD_SQUARE.sx !== 0 || ACTIVE_WORLD_SQUARE.sz !== 0)) {
+    const sqBounds = squareWorldBounds(ACTIVE_WORLD_SQUARE);
+    const sqData = getWorldSquareData(ACTIVE_WORLD_SQUARE);
+    const hasMapleSt = sqData?.edges.some((e) => e.id === 'maple_st') ?? false;
+    const hasSidewalk = sqData?.edges.some((e) => e.id === 'maple_st_sidewalk') ?? false;
+    const sqDashStart = sqBounds.minX + 9;
+    return (
+      <group userData={{ noGlow: true }}>
+        {hasMapleSt && (
+          <>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[sqBounds.cx, -0.46, TOWN_LAYOUT.MAPLE_ST.centerZ]} receiveShadow>
+              <planeGeometry args={[SQUARE_SIZE_FT, TOWN_LAYOUT.MAPLE_ST.widthFt]} />
+              <meshStandardMaterial color="#585d66" roughness={0.92} />
+            </mesh>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <mesh
+                key={`sq-dash-${i}`}
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[sqDashStart + i * 10, -0.43, TOWN_LAYOUT.MAPLE_ST.centerZ]}
+              >
+                <planeGeometry args={[5.2, 0.45]} />
+                <meshStandardMaterial color="#f4d35e" roughness={0.8} />
+              </mesh>
+            ))}
+          </>
+        )}
+        {hasSidewalk && (
+          <mesh position={[sqBounds.cx, -0.4, TOWN_LAYOUT.SIDEWALK.centerZ]} receiveShadow>
+            <boxGeometry args={[SQUARE_SIZE_FT, 0.14, TOWN_LAYOUT.SIDEWALK.widthFt]} />
+            <meshStandardMaterial color="#d8d2c7" roughness={0.9} />
+          </mesh>
+        )}
+      </group>
+    );
+  }
 
   return (
     <group userData={{ noGlow: true }}>

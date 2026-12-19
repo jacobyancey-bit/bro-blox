@@ -2,12 +2,69 @@ import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles, type WorldTilesSave } from '../../engine/worldTiles/worldTiles';
 import { squareTileBounds, squareWorldBounds, type WorldSquareCoord } from '../worldSquare';
 import { SQ_0_0 } from './sq_0_0';
-import type { WorldSquareData } from './squareTypes';
+import { SQ_1_0 } from './sq_1_0';
+import { SQ_NEG1_0 } from './sq_-1_0';
+import type { SquareEdgeSide, WorldSquareData } from './squareTypes';
 
 export type { SquareEdgeConnection, SquareEdgeSide, SquareProp, WorldSquareData } from './squareTypes';
 export { SQ_0_0 } from './sq_0_0';
+export { SQ_1_0 } from './sq_1_0';
+export { SQ_NEG1_0 } from './sq_-1_0';
 
-const SQUARE_REGISTRY = new Map<string, WorldSquareData>([['0,0', SQ_0_0]]);
+const SQUARE_REGISTRY = new Map<string, WorldSquareData>([
+  ['0,0', SQ_0_0],
+  ['1,0', SQ_1_0],
+  ['-1,0', SQ_NEG1_0],
+]);
+
+export function listRegisteredSquares(): WorldSquareData[] {
+  return [...SQUARE_REGISTRY.values()];
+}
+
+const OPPOSITE_SIDE: Record<SquareEdgeSide, SquareEdgeSide> = {
+  north: 'south',
+  south: 'north',
+  east: 'west',
+  west: 'east',
+};
+
+/**
+ * Verifies that every shared edge connector between two adjacent squares matches
+ * in id, kind, centerFt, and widthFt. Returns an array of mismatch descriptions (empty = clean stitch).
+ */
+export function verifySquareEdgeStitch(a: WorldSquareData, b: WorldSquareData): string[] {
+  const dx = b.sx - a.sx;
+  const dz = b.sz - a.sz;
+  let sideOnA: SquareEdgeSide | null = null;
+  if (dx === 1 && dz === 0) sideOnA = 'east';
+  else if (dx === -1 && dz === 0) sideOnA = 'west';
+  else if (dx === 0 && dz === 1) sideOnA = 'south';
+  else if (dx === 0 && dz === -1) sideOnA = 'north';
+  if (!sideOnA) return [`Squares (${a.sx},${a.sz}) and (${b.sx},${b.sz}) are not cardinal neighbors`];
+
+  const sideOnB = OPPOSITE_SIDE[sideOnA];
+  const edgesA = a.edges.filter((e) => e.side === sideOnA);
+  const edgesB = b.edges.filter((e) => e.side === sideOnB);
+  const issues: string[] = [];
+
+  for (const ea of edgesA) {
+    const eb = edgesB.find((e) => e.id === ea.id);
+    if (!eb) {
+      issues.push(`(${a.sx},${a.sz}) ${sideOnA}:${ea.id} has no matching ${sideOnB} edge on (${b.sx},${b.sz})`);
+    } else if (eb.kind !== ea.kind || eb.centerFt !== ea.centerFt || eb.widthFt !== ea.widthFt) {
+      issues.push(
+        `Edge mismatch for ${ea.id} between (${a.sx},${a.sz}) and (${b.sx},${b.sz}): ` +
+          `${ea.kind}@${ea.centerFt}/${ea.widthFt} vs ${eb.kind}@${eb.centerFt}/${eb.widthFt}`
+      );
+    }
+  }
+  for (const eb of edgesB) {
+    if (!edgesA.some((e) => e.id === eb.id)) {
+      issues.push(`(${b.sx},${b.sz}) ${sideOnB}:${eb.id} has no matching ${sideOnA} edge on (${a.sx},${a.sz})`);
+    }
+  }
+  return issues;
+}
 
 export function squareKey(coord: WorldSquareCoord): string {
   return `${coord.sx},${coord.sz}`;

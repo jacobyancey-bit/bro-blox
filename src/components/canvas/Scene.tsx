@@ -652,7 +652,9 @@ export const Scene: React.FC = () => {
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
             <WorldTerrain />
             {!ACTIVE_WORLD_SQUARE && <VegetationTreeColliders />}
-            <HouseRenderer />
+            {(!ACTIVE_WORLD_SQUARE || (ACTIVE_WORLD_SQUARE.sx === 0 && ACTIVE_WORLD_SQUARE.sz === 0)) && (
+              <HouseRenderer />
+            )}
             <NeighborhoodWorld />
             {ACTIVE_WORLD_SQUARE && <SquarePropsLayer />}
             {!ACTIVE_WORLD_SQUARE && <DrivableVehicles />}
@@ -665,8 +667,10 @@ export const Scene: React.FC = () => {
         {/* Outdoor 1 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
         <WorldTilesLayer />
         <ObjectGrabController />
-        {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}
-        <InteractionController />
+        {/* Life & supply: action bubbles, needs, supply pallet, delivery truck (home square & full world) */}
+        {(!ACTIVE_WORLD_SQUARE || (ACTIVE_WORLD_SQUARE.sx === 0 && ACTIVE_WORLD_SQUARE.sz === 0)) && (
+          <InteractionController />
+        )}
         {/* Full-world systems (skipped in ?square=0,0 single-square mode) */}
         {!ACTIVE_WORLD_SQUARE && (
           <>

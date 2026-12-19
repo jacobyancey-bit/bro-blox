@@ -22,6 +22,8 @@ export interface SquareProp {
   kind?: SquarePropKind;
   /** Public model path, furniture type, or pack character/pet ID */
   modelId: string;
+  /** Optional separate palette texture URL for building pack models */
+  textureUrl?: string;
   /** World position [x, y, z] in feet (y is added to terrain walk height unless absoluteY is true) */
   position: [number, number, number];
   /** When true, position[1] is used as an exact world Y (e.g. -0.45 on the flat town pad) */

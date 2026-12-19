@@ -3,7 +3,14 @@ import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles } from '../../engine/worldTiles/worldTiles';
 import { buildTileColliders, buildTileInstances } from '../../engine/worldTiles/tileInstances';
 import { isInSquareBounds, squareTileBounds, squareWorldBounds } from '../worldSquare';
-import { SQ_0_0, exportWorldSquareData, getWorldSquareData } from '../squares';
+import {
+  SQ_0_0,
+  SQ_1_0,
+  SQ_NEG1_0,
+  exportWorldSquareData,
+  getWorldSquareData,
+  verifySquareEdgeStitch,
+} from '../squares';
 
 describe('Phase 2: sq_0_0.ts square data & export loop', () => {
   it('registers (0, 0) baseline data with valid bounds, migrated starter props, and street edge metadata', () => {
@@ -78,5 +85,31 @@ describe('Phase 2: sq_0_0.ts square data & export loop', () => {
     expect(reloaded.getTile(2, 22)?.objectId).toBeGreaterThan(0);
     // Out-of-square tile was clipped out
     expect(reloaded.getTile(90, 90)).toBeNull();
+  });
+
+  it('registers neighboring squares (1, 0) and (-1, 0) with valid bounds, props, colliders, and seamless Maple St edge stitching', () => {
+    const reg = createDefaultTileRegistry();
+    for (const [coord, expected] of [
+      [{ sx: 1, sz: 0 }, SQ_1_0],
+      [{ sx: -1, sz: 0 }, SQ_NEG1_0],
+    ] as const) {
+      const sq = getWorldSquareData(coord);
+      expect(sq).toBe(expected);
+      expect(sq!.bounds).toEqual(squareWorldBounds(coord));
+      expect(sq!.props.length).toBeGreaterThanOrEqual(10);
+      for (const p of sq!.props) {
+        expect(isInSquareBounds(p.position[0], p.position[2], coord), `${p.id} inside (${coord.sx},${coord.sz})`).toBe(
+          true
+        );
+      }
+
+      const { world } = WorldTiles.deserialize(sq!.tiles, reg, { bounds: squareTileBounds(coord) });
+      expect(buildTileInstances(world, () => 0).size).toBeGreaterThan(0);
+      expect(buildTileColliders(world, () => 0).length).toBeGreaterThanOrEqual(2);
+    }
+
+    // Verify seamless edge stitching across (-1, 0) <-> (0, 0) <-> (1, 0)
+    expect(verifySquareEdgeStitch(SQ_NEG1_0, SQ_0_0)).toEqual([]);
+    expect(verifySquareEdgeStitch(SQ_0_0, SQ_1_0)).toEqual([]);
   });
 });

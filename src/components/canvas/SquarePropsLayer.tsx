@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import * as THREE from 'three';
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier';
-import { loadNormalizedGlb, loadNormalizedObjWithMtl } from '../../engine/assetLoader';
+import { loadNormalizedGlb, loadNormalizedObj, loadNormalizedObjWithMtl } from '../../engine/assetLoader';
 import { applyWarmBrownKayKitBark } from '../../engine/kaykitBarkFix';
 import { useGameStore } from '../../store/useGameStore';
 import { getWalkHeight } from '../../world/terrain';
@@ -22,16 +22,21 @@ const SquareGlbProp: React.FC<{ prop: SquareProp; worldPos: [number, number, num
 
   useEffect(() => {
     let active = true;
-    loadNormalizedGlb(prop.modelId, prop.targetHeightFt ?? 10).then((loaded) => {
+    const loader = prop.textureUrl
+      ? loadNormalizedObj(prop.modelId, prop.textureUrl, prop.targetHeightFt ?? 10)
+      : loadNormalizedGlb(prop.modelId, prop.targetHeightFt ?? 10);
+    loader.then((loaded) => {
       if (!active || !loaded) return;
       const clone = loaded.clone(true);
       clone.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
           const m = child as THREE.Mesh;
-          if (Array.isArray(m.material)) {
-            m.material = m.material.map((mat) => applyWarmBrownKayKitBark(mat, prop.modelId));
-          } else if (m.material) {
-            m.material = applyWarmBrownKayKitBark(m.material, prop.modelId);
+          if (!prop.textureUrl) {
+            if (Array.isArray(m.material)) {
+              m.material = m.material.map((mat) => applyWarmBrownKayKitBark(mat, prop.modelId));
+            } else if (m.material) {
+              m.material = applyWarmBrownKayKitBark(m.material, prop.modelId);
+            }
           }
           m.castShadow = true;
           m.receiveShadow = true;
@@ -42,9 +47,21 @@ const SquareGlbProp: React.FC<{ prop: SquareProp; worldPos: [number, number, num
     return () => {
       active = false;
     };
-  }, [prop.modelId, prop.targetHeightFt]);
+  }, [prop.modelId, prop.textureUrl, prop.targetHeightFt]);
 
   if (!group) return null;
+
+  if (prop.colliderHalfExtents) {
+    const [hx, hy, hz] = prop.colliderHalfExtents;
+    return (
+      <RigidBody type="fixed" colliders={false} position={worldPos} rotation={[0, prop.rotationY, 0]}>
+        <CuboidCollider args={[hx, hy, hz]} position={[0, hy, 0]} />
+        <group name={`square-prop-${prop.id}`} userData={{ noGlow: true }}>
+          <primitive object={group} />
+        </group>
+      </RigidBody>
+    );
+  }
 
   if (prop.colliderRadiusFt && prop.colliderRadiusFt > 0) {
     const halfH = Math.max(2, (prop.targetHeightFt ?? 10) * 0.4);

@@ -214,9 +214,9 @@ try {
   // ── 3. Z-fighting check (stacked surfaces at key points) ─────────────────
   const zFightResult = await page.evaluate((bounds) => {
     const probes = [
-      { label: 'front-walkway', x: 0, z: 23 },
-      { label: 'sidewalk', x: 0, z: 32 },
-      { label: 'maple-st', x: 0, z: 46 },
+      { label: 'front-walkway', x: bounds.cx, z: 23 },
+      { label: 'sidewalk', x: bounds.cx, z: 32 },
+      { label: 'maple-st', x: bounds.cx, z: 46 },
       { label: 'yard-nw', x: bounds.minX + 20, z: bounds.minZ + 20 },
     ];
     const issues = [];
@@ -278,11 +278,16 @@ try {
     const world = useWorldTileStore.getState().world;
     const oob = world.canPlaceObject('lantern', { ix: bounds.minX - 2, iz: bounds.cz }, 0);
 
-    // Rapier raycast against a solid baseline tile object (lantern at (-3, 27) in sq_0_0)
+    // Rapier raycast against the first merged solid tile collider box in this square
     let tileRayHit = null;
-    if (tileObjects.length > 0 && window.__hbTest.tileColliderRay) {
-      // Tile (-3, 27) center is (-2.5, 27.5); cast a horizontal ray across it at y = 1.0
-      tileRayHit = window.__hbTest.tileColliderRay([-6, 1.0, 27.5], [0, 1.0, 27.5]);
+    if (window.__hbTest.tileColliderRay) {
+      const { buildTileColliders } = await import('/src/engine/worldTiles/tileInstances.ts');
+      const { tileGroundHeight } = await import('/src/engine/worldTiles/tileGround.ts');
+      const boxes = buildTileColliders(world, tileGroundHeight);
+      if (boxes.length > 0) {
+        const box = boxes[0];
+        tileRayHit = window.__hbTest.tileColliderRay([box.x - box.hx - 3, box.y, box.z], [box.x + box.hx + 2, box.y, box.z]);
+      }
     }
 
     return {
