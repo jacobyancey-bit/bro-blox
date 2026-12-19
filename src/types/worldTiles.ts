@@ -1,0 +1,53 @@
+// Outdoor world tile layer (Animal Crossing–style grid) that sits beside the house system.
+// Lightweight data only: every layer stores small integer asset ids, never meshes.
+
+/** Quarter turns. The visual rotation is `rotation.y = rotation * Math.PI / 2` (three.js, CCW seen from above). */
+export type Rotation = 0 | 1 | 2 | 3;
+
+/**
+ * 4-bit wall auto-tiling mask: which of the 4 neighbours hold the same wall.
+ * North is −Z (toward the lot's back fence), East is +X, South is +Z (toward the street), West is −X.
+ */
+export const WALL_N = 1;
+export const WALL_E = 2;
+export const WALL_S = 4;
+export const WALL_W = 8;
+export type WallMask = number; // 0..15
+
+export type FootprintId = '1x1' | '2x1' | '2x2';
+
+/** Which array an asset lives in. */
+export type TileLayer = 'ground' | 'wall' | 'object';
+
+/** Integer tile coordinates. Tile (ix, iz) covers one 2 ft × 2 ft square; see worldTiles.ts for the origin. */
+export interface TileCoord {
+  ix: number;
+  iz: number;
+}
+
+/** What one tile holds, as returned by getTile. Ids are registry numbers; 0 means empty. */
+export interface TileData {
+  ix: number;
+  iz: number;
+  groundId: number;
+  wallId: number;
+  wallMask: WallMask;
+  /** Object covering this tile (resolved through occupiedBy, so it is set on every covered tile). */
+  objectId: number;
+  /** Rotation of that object; 0 when there is none. */
+  rotation: Rotation;
+  /** Anchor tile of the covering object, or null when no object covers this tile. */
+  occupiedBy: TileCoord | null;
+}
+
+export type PlaceBlockReason = 'out_of_bounds' | 'occupied' | 'player_overlap' | 'unknown_asset' | 'wrong_layer';
+
+export type PlaceCheck = { ok: true } | { ok: false; reason: PlaceBlockReason; at?: TileCoord };
+
+/** The avatar as a circle on the ground plane (feet). */
+export interface PlayerCircle {
+  x: number;
+  z: number;
+  /** Defaults to PLAYER_RADIUS_FT (0.85). */
+  radius?: number;
+}
