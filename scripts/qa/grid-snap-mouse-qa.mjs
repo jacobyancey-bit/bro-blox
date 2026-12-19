@@ -10,7 +10,9 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, '');
+// realpath gives the true casing (C:\ not c:\). A lowercase drive letter makes Vite serve src files via /@fs/,
+// so this script's import('/src/store/...') would get a second, disconnected copy of each store.
+const root = fs.realpathSync.native(fileURLToPath(new URL('../..', import.meta.url))).replace(/\\/g, '/').replace(/\/$/, '');
 const require = createRequire(root + '/package.json');
 const { chromium } = require('playwright');
 const out = process.argv[2];

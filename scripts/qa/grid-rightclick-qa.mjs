@@ -1,14 +1,18 @@
-// Grid Squares right-click cancel QA (Playwright, headless Chrome with SwiftShader).
+// Grid Squares cancel QA: right-click and Esc (Playwright, headless Chrome with SwiftShader).
 // Usage: node scripts/qa/grid-rightclick-qa.mjs <outDir>
 // Starts Vite on port 5198, loads ?testSave=builder-mode-furnished, and with the Floor tool checks that a
-// click sets the start corner without painting, a right-click clears it and leaves the grid unchanged, and
-// the next click starts a fresh rectangle. Prints PASS/FAIL per check and RESULT PASS|FAIL. About 1.5 min.
+// click sets the start corner without painting, that a right-click and then Esc each clear it and leave the
+// grid unchanged (Esc also keeps Architect mode and the Floor tool), and that the next click starts a fresh
+// rectangle. Prints PASS/FAIL per check and RESULT PASS|FAIL, exit 1 on fail. About 1.5 min.
+// The mouse seek is occasionally flaky (no square ever hovered): rerun once before debugging.
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('../..', import.meta.url)).replace(/[\\/]$/, '');
+// realpath gives the true casing (C:\ not c:\). A lowercase drive letter makes Vite serve src files via /@fs/,
+// so this script's import('/src/store/...') would get a second, disconnected copy of each store.
+const root = fs.realpathSync.native(fileURLToPath(new URL('../..', import.meta.url))).replace(/\\/g, '/').replace(/\/$/, '');
 const require = createRequire(root + '/package.json');
 const { chromium } = require('playwright');
 const out = process.argv[2];
@@ -87,13 +91,39 @@ try {
   check('next click does not paint', (await gridJson()) === grid0);
   await page.mouse.click(...pB, { button: 'right' }); await page.waitForTimeout(300);
   check('second cancel clears anchor', (await anchor()) === null);
+  check('grid still unchanged after right-click checks', (await gridJson()) === grid0);
+
+  // ---- Esc cancel ----
+  const toolMode = () => ev(`const s = ${store}.getState(); return [s.mode, s.activeTool];`);
+  await page.mouse.click(...pA); await page.waitForTimeout(300);
+  const e1 = await anchor();
+  check('Esc: click sets anchor at start square', e1 && e1[0] === A[0] && e1[1] === A[1], JSON.stringify(e1));
+  const hB2 = await hoverAt(...pB);
+  check('Esc: pointer on end square (preview showing)', hB2 && hB2[0] === B[0] && hB2[1] === B[1], JSON.stringify(hB2));
+  await page.screenshot({ path: path.join(out, 'esc-preview.png') });
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  check('Esc clears anchor', (await anchor()) === null, JSON.stringify(await anchor()));
+  check('Esc leaves grid unchanged', (await gridJson()) === grid0);
+  const tm = await toolMode();
+  check('Esc keeps Architect mode and the Floor tool', tm[0] === 'architect' && tm[1] === 'floor', JSON.stringify(tm));
+  await page.screenshot({ path: path.join(out, 'esc-after.png') });
+  await page.mouse.click(...pB); await page.waitForTimeout(300);
+  const e2 = await anchor();
+  check('Esc: next click starts a new anchor (old one gone)', e2 && e2[0] === B[0] && e2[1] === B[1], JSON.stringify(e2));
+  check('Esc: next click does not paint', (await gridJson()) === grid0);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('Esc: second cancel clears anchor', (await anchor()) === null);
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  check('Esc with no anchor is harmless (no anchor, grid unchanged, Floor tool kept)',
+    (await anchor()) === null && (await gridJson()) === grid0 && (await toolMode())[1] === 'floor');
   check('grid still unchanged at end', (await gridJson()) === grid0);
   await page.evaluate('window.__hbTest.restoreRealSave()');
 } catch (e) {
   pass = false; console.log('ERROR', e.message);
   try {
     await page.screenshot({ path: path.join(out, 'failure.png') });
-    console.log('STATE', JSON.stringify(await ev(`const s = ${store}.getState(); return { mode: s.mode, tool: s.activeTool, hover: ${gstore}.getState().hover ?? null };`)));
+    console.log('STATE', JSON.stringify(await ev(`const s = ${store}.getState(); return { mode: s.mode, tool: s.activeTool, hover: ${gstore}.getState().hover ?? null, floorPaint: ${gstore}.getState().floorPaint };`)));
+    console.log('STORE URLS', JSON.stringify(await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /use(Grid|Game)Store/i.test(n)))));
   } catch {}
 } finally {
   process.exitCode = pass ? 0 : 1;
