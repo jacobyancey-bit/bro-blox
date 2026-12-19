@@ -124,6 +124,22 @@ export const TERRAIN_ASSET_CATALOG: CatalogAsset[] = [
 
 /** Complete catalog covering all remaining packs, audio, textures & project data under public/ */
 export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
+  // --- mint.gg free 3D model library (CC0 1.0 — https://mint.gg/free-3d-models) ---
+  {
+    id: 'model-hair-mint',
+    name: 'mint.gg Free 3D Models: Hairstyles',
+    kind: 'model',
+    path: 'models/hair',
+    author: 'mint.gg',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://mint.gg/free-3d-models',
+    usedInStep: 1,
+    notes:
+      'Avatar 3D hairstyles (src/engine/hairModels.ts). Converted from the library FBX downloads by scripts/convert-mint-hair.mjs ' +
+      '(mannequin removed, simplified to ~7k tris, positions + normals only): mint_bob ← bob-haircut, mint_short_shag ← low-poly-short-hairstyle, ' +
+      'mint_spiky ← anime-boy-spiky-hairstyle, mint_long_layered ← long-female-hairstyle, mint_long_anime ← anime-girl-long-hairstyle, ' +
+      'mint_twin_tails ← anime-girl-twin-tails-hairstyle.',
+  },
   // --- Quaternius 3D Asset Packs (CC0 1.0 Public Domain — https://quaternius.com/) ---
   {
     id: 'pack-animals',

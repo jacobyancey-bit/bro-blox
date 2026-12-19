@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { CozyAvatar } from '../canvas/CozyAvatar';
 import { ALL_GALLERY_TILES, type GalleryTile } from './avatarGalleryTiles';
+import { hairModelCache } from '../canvas/HairModelMesh';
 
 declare global {
   interface Window {
@@ -15,6 +16,8 @@ const CELL_WORLD_H = 5.7;
 const FEET_MARGIN = 0.45;
 /** Head close-up framing: 1.9 world units tall, head centre (4.24 above the feet) in the middle. */
 const FACE_FRAME = { worldH: 1.9, feetMargin: 1.9 / 2 - 4.3 } as const;
+/** Head-to-hips framing for the 3D hairstyles (long styles reach past the shoulders). */
+const HAIR_FRAME = { worldH: 3.4, feetMargin: 3.4 / 2 - 3.55 } as const;
 
 const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
   const animStateRef = useRef({
@@ -69,9 +72,14 @@ const GalleryChair: React.FC = () => {
 /** Flags the page as ready once a few frames have rendered with every texture in place. */
 const ReadyFlag: React.FC = () => {
   const frames = useRef(0);
+  const settled = useRef(0);
   useFrame(() => {
     frames.current += 1;
-    if (frames.current === 20) window.__avatarGalleryReady = true;
+    // Wait for any 3D hairstyle GLBs too (they swap in over the procedural hair once loaded).
+    if (frames.current >= 20 && hairModelCache.pendingCount() === 0 && !window.__avatarGalleryReady) {
+      if (settled.current === 0) settled.current = frames.current;
+      if (frames.current - settled.current >= 10) window.__avatarGalleryReady = true;
+    }
   });
   return null;
 };
@@ -166,6 +174,7 @@ export const AvatarGallery: React.FC = () => {
   if (tileId) {
     const tile = ALL_GALLERY_TILES.find((t) => t.id === tileId);
     const face = tile?.group === 'faces';
+    const hair = tile?.group === 'hairmodels';
     return (
       <div className="min-h-screen bg-[#f6efe5] p-4 font-sans text-[#3c2f2f]">
         {tile ? (
@@ -173,9 +182,9 @@ export const AvatarGallery: React.FC = () => {
             tiles={[tile]}
             cols={1}
             cellW={420}
-            cellH={face ? 420 : 620}
+            cellH={face || hair ? 420 : 620}
             testId="avatar-sheet"
-            {...(face ? FACE_FRAME : {})}
+            {...(face ? FACE_FRAME : hair ? HAIR_FRAME : {})}
           />
         ) : (
           <p>Unknown tile “{tileId}”.</p>
@@ -188,6 +197,7 @@ export const AvatarGallery: React.FC = () => {
   const outfits = ALL_GALLERY_TILES.filter((t) => t.group === 'outfits');
   const faces = ALL_GALLERY_TILES.filter((t) => t.group === 'faces');
   const modularTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'modular');
+  const hairModelTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'hairmodels');
   const show = (id: string) => !sheet || sheet === id;
 
   return (
@@ -209,6 +219,9 @@ export const AvatarGallery: React.FC = () => {
       )}
       {show('modular') && (
         <AvatarSheet title="Modular hair + accessories" tiles={modularTiles} cols={6} cellW={190} cellH={280} testId="avatar-sheet-modular" />
+      )}
+      {show('hairmodels') && (
+        <AvatarSheet title="3D hairstyles (mint.gg CC0)" tiles={hairModelTiles} cols={6} cellW={200} cellH={200} testId="avatar-sheet-hairmodels" {...HAIR_FRAME} />
       )}
     </div>
   );

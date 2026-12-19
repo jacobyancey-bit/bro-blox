@@ -15,6 +15,7 @@ import {
   applyAvatarToCharacter,
   type AvatarAppearance,
 } from '../../engine/avatarAppearance';
+import { HAIR_MODELS, HAIR_MODEL_IDS } from '../../engine/hairModels';
 
 export type GalleryView = 'front' | 'side' | 'back';
 
@@ -22,7 +23,7 @@ export interface GalleryTile {
   /** Stable id, also the PNG file name written by `npm run avatar:snap` */
   id: string;
   label: string;
-  group: 'poses' | 'outfits' | 'faces' | 'modular';
+  group: 'poses' | 'outfits' | 'faces' | 'modular' | 'hairmodels';
   /** Forced live expression (modular avatar tiles) */
   expression?: AvatarExpression;
   view: GalleryView;
@@ -177,4 +178,17 @@ export const MODULAR_TILES: GalleryTile[] = [
   ),
 ];
 
-export const ALL_GALLERY_TILES: GalleryTile[] = [...GALLERY_TILES, ...FACE_TILES, ...MODULAR_TILES];
+/** 3D (GLB) hairstyles: front, side and back of each, on the default look. */
+export const HAIR_MODEL_TILES: GalleryTile[] = HAIR_MODEL_IDS.filter((m) => m !== 'none').flatMap((m) =>
+  (['front', 'side', 'back'] as const).map<GalleryTile>((view) => ({
+    id: `hair-model-${m}-${view}`,
+    label: `${HAIR_MODELS[m].label} · ${view}`,
+    group: 'hairmodels',
+    view,
+    appearance: modular({ hairModel: m, accessory: 'none' }),
+    held: 'none',
+    t: 0,
+  }))
+);
+
+export const ALL_GALLERY_TILES: GalleryTile[] = [...GALLERY_TILES, ...FACE_TILES, ...MODULAR_TILES, ...HAIR_MODEL_TILES];

@@ -14,6 +14,7 @@ import type {
 } from '../types/character';
 import type { BrowStyleId, EyeStyleId, MouthStyleId } from '../types/appearanceV2';
 import { resolveModularLoadout } from './avatarSockets';
+import { HAIR_MODEL_IDS, isHairModelId, type HairModelId } from './hairModels';
 
 export const AVATAR_STORAGE_KEY = 'hearth_and_beam_avatar_v1';
 export const AVATAR_EXPORT_FORMAT = 'hearth_and_beam_avatar';
@@ -51,6 +52,8 @@ export interface AvatarAppearance {
   mouthStyle: AvatarMouthStyle;
   blushStyle: AvatarBlushStyle;
   beltVisible: boolean;
+  /** Optional 3D hairstyle (GLB) that replaces the procedural hair once loaded; 'none' = procedural. */
+  hairModel: HairModelId;
 }
 
 export const AVATAR_COLOR_KEYS = [
@@ -90,6 +93,7 @@ export const DEFAULT_AVATAR_APPEARANCE: AvatarAppearance = {
   mouthStyle: 'smile',
   blushStyle: 'soft',
   beltVisible: true,
+  hairModel: 'none',
 };
 
 // ── Validation ─────────────────────────────────────────────────────────────
@@ -136,6 +140,10 @@ export function validateAvatarAppearance(
   }
   if (typeof r.beltVisible === 'boolean') value.beltVisible = r.beltVisible;
   else errors.push(`beltVisible: expected true or false, got ${JSON.stringify(r.beltVisible)}`);
+  // Added after v1 shipped: a save without it is still valid and means "procedural hair".
+  if (r.hairModel === undefined) value.hairModel = 'none';
+  else if (isHairModelId(r.hairModel)) value.hairModel = r.hairModel;
+  else errors.push(`hairModel: expected one of ${HAIR_MODEL_IDS.join(' | ')}, got ${JSON.stringify(r.hairModel)}`);
   return { ok: errors.length === 0, value, errors };
 }
 
@@ -197,8 +205,9 @@ export function importAvatarAppearance(
     body = obj.appearance;
   }
   const v = validateAvatarAppearance(body, fallback);
-  const known = Object.keys(DEFAULT_AVATAR_APPEARANCE).length;
-  if (v.errors.length >= known) return { ok: false, error: 'No avatar fields found.' };
+  const hasKnownField =
+    !!body && typeof body === 'object' && Object.keys(DEFAULT_AVATAR_APPEARANCE).some((k) => k in (body as object));
+  if (!hasKnownField) return { ok: false, error: 'No avatar fields found.' };
   return { ok: true, value: v.value, warnings: v.errors };
 }
 
@@ -246,7 +255,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       skinTone: '#e0ac82', hairColor: '#c4633e', eyeColor: '#3e7b58', topColor: '#f6e7b4',
       bottomColor: '#6f8f5b', shoeColor: '#8a5630', accessoryColor: '#7eb59e',
       hairBase: 'bob', hairBack: 'twin_tails', accessory: 'none', eyeStyle: 'sparkle',
-      browStyle: 'soft', mouthStyle: 'grin', blushStyle: 'freckles', beltVisible: true,
+      browStyle: 'soft', mouthStyle: 'grin', blushStyle: 'freckles', beltVisible: true, hairModel: 'none',
     },
   },
   {
@@ -256,7 +265,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       skinTone: '#8d5524', hairColor: '#2e1f18', eyeColor: '#6c5296', topColor: '#4b4e7a',
       bottomColor: '#2f3550', shoeColor: '#3f352e', accessoryColor: '#a991c7',
       hairBase: 'curly', hairBack: 'none', accessory: 'beanie', eyeStyle: 'glasses',
-      browStyle: 'determined', mouthStyle: 'neutral', blushStyle: 'none', beltVisible: false,
+      browStyle: 'determined', mouthStyle: 'neutral', blushStyle: 'none', beltVisible: false, hairModel: 'none',
     },
   },
   {
@@ -266,7 +275,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       skinTone: '#fde0c8', hairColor: '#d4a359', eyeColor: '#3b6ea5', topColor: '#ffd36e',
       bottomColor: '#7ba7cc', shoeColor: '#f5f0e6', accessoryColor: '#e6735c',
       hairBase: 'short', hairBack: 'none', accessory: 'cap', eyeStyle: 'round',
-      browStyle: 'arched', mouthStyle: 'cat', blushStyle: 'soft', beltVisible: false,
+      browStyle: 'arched', mouthStyle: 'cat', blushStyle: 'soft', beltVisible: false, hairModel: 'none',
     },
   },
   {
@@ -276,7 +285,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       skinTone: '#c68652', hairColor: '#a991c7', eyeColor: '#7a5c32', topColor: '#e8d5c4',
       bottomColor: '#8c5a6e', shoeColor: '#5c3818', accessoryColor: '#e295a8',
       hairBase: 'parted', hairBack: 'bun', accessory: 'bow', eyeStyle: 'sleepy',
-      browStyle: 'soft', mouthStyle: 'smile', blushStyle: 'soft', beltVisible: false,
+      browStyle: 'soft', mouthStyle: 'smile', blushStyle: 'soft', beltVisible: false, hairModel: 'none',
     },
   },
 ];
@@ -308,6 +317,8 @@ export function randomAvatarAppearance(rand: () => number = Math.random): Avatar
     mouthStyle: pick(AVATAR_MOUTH_STYLES),
     blushStyle: pick(AVATAR_BLUSH_STYLES),
     beltVisible: rand() < 0.5,
+    // A 3D hairstyle about a third of the time; otherwise the procedural base + back combo.
+    hairModel: rand() < 0.35 ? pick(HAIR_MODEL_IDS.slice(1)) : 'none',
   };
 }
 
@@ -400,6 +411,7 @@ export function characterToAvatar(c: CharacterAppearance): AvatarAppearance {
     mouthStyle: MOUTH_FROM_LEGACY[c.mouthStyle ?? 'warm_smile'] ?? 'smile',
     blushStyle: blushFromLegacy(c.hasBlush, c.hasFreckles),
     beltVisible: loadout.belt.itemId !== 'none',
+    hairModel: 'none',
   };
   return validateAvatarAppearance(draft).value;
 }
@@ -473,6 +485,7 @@ export function syncAvatarWithLegacyPatch(
   // only a real change of the legacy id moves the avatar, so re-sending the same id loses nothing.
   if (patch.hairStyle !== undefined && patch.hairStyle !== legacyHairStyleFor(a.hairBase, a.hairBack)) {
     Object.assign(next, HAIR_FROM_LEGACY[patch.hairStyle] ?? {});
+    next.hairModel = 'none'; // picking a hairstyle in the older studio means that hairstyle, not the 3D one
   }
   if (patch.eyeStyle !== undefined && patch.eyeStyle !== EYE_TO_LEGACY[a.eyeStyle]) next.eyeStyle = EYE_FROM_LEGACY[patch.eyeStyle];
   if (patch.browStyle !== undefined && patch.browStyle !== BROW_TO_LEGACY[a.browStyle]) next.browStyle = BROW_FROM_LEGACY[patch.browStyle];

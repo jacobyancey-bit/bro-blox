@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { CharacterAppearance, type StudioPoseId } from '../../types/character';
@@ -53,6 +53,7 @@ import {
   type HairPiece,
 } from '../../engine/avatarModularHair';
 import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
+import { HairModelMesh } from './HairModelMesh';
 import { useLifeStore } from '../../store/useLifeStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { tileDrag } from '../../store/worldTileAim';
@@ -141,6 +142,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
   const ponytailRef = useRef<THREE.Group>(null);
+  /** The 3D hairstyle currently on screen (procedural hair hides only once it has actually loaded). */
+  const [shownHairModel, setShownHairModel] = useState<string | null>(null);
   const bowRef = useRef<THREE.Group>(null);
   const leftShinRef = useRef<THREE.Group>(null);
   const rightShinRef = useRef<THREE.Group>(null);
@@ -364,6 +367,12 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const activeTopMap = patternMap ?? fabricMap ?? undefined;
 
   const av = appearance.avatar;
+  const hairModelId = av && av.hairModel && av.hairModel !== 'none' ? av.hairModel : null;
+  const hairModelShown = !!hairModelId && shownHairModel === hairModelId;
+  const onHairModelReady = useCallback(
+    (shown: boolean) => setShownHairModel(shown ? hairModelId : null),
+    [hairModelId]
+  );
   const hasAvatar = !!av;
 
   // Layered 2D face texture composited onto a seamless transparent curved spherical face patch
@@ -1228,7 +1237,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             <meshStandardMaterial color={hairColor} roughness={0.86} />
           </mesh>
           {/* === MODULAR HAIR (avatar): base fringe + volumes, then an independent back piece === */}
-          {av && (
+          {hairModelId && <HairModelMesh key={hairModelId} id={hairModelId} color={hairColor} onReady={onHairModelReady} />}
+          {av && !hairModelShown && (
             <group>
               {HAIR_BASE_BANGS[av.hairBase].map((bang, idx) => (
                 <mesh key={`mbang-${av.hairBase}-${idx}`} position={bang.position} rotation={bang.rotation} scale={bang.scale} castShadow>

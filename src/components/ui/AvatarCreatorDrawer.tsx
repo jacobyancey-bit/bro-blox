@@ -32,6 +32,16 @@ import {
   type AvatarAppearance,
 } from '../../engine/avatarAppearance';
 import { AVATAR_EXPRESSIONS, type AvatarExpression } from '../../engine/avatarExpression';
+import {
+  HAIR_FIT_RANGES,
+  HAIR_MODELS,
+  HAIR_MODEL_IDS,
+  formatHairFit,
+  resolveHairFit,
+  type HairModelFit,
+  type LoadedHairModelId,
+} from '../../engine/hairModels';
+import { useHairTuneStore } from '../../store/useHairTuneStore';
 
 const LABELS: Record<string, string> = {
   parted: 'Side Part', bob: 'Bob', short: 'Short Crop', curly: 'Curly',
@@ -41,6 +51,7 @@ const LABELS: Record<string, string> = {
   soft: 'Soft', arched: 'Arched', determined: 'Determined',
   smile: 'Smile', grin: 'Grin', cat: 'Cat', neutral: 'Calm',
   freckles: 'Freckles',
+  ...Object.fromEntries(Object.values(HAIR_MODELS).map((m) => [m.id, m.label])),
 };
 const EXPRESSION_LABEL: Record<AvatarExpression, string> = {
   idle: 'Idle', happy: 'Happy', sleepy: 'Sleepy', focused: 'Focused', surprised: 'Surprised',
@@ -98,6 +109,54 @@ const Swatches: React.FC<{ colors: readonly string[]; value: string; onPick: (c:
     </label>
   </div>
 );
+
+const FIT_LABELS: Record<keyof HairModelFit, string> = { scale: 'Scale', stretchY: 'Squash / stretch', offsetY: 'Height', offsetZ: 'Forward / back', rotY: 'Turn' };
+
+/** Temporary sliders to seat a 3D hairstyle on the head; "Copy fit" gives the line for HAIR_MODELS. */
+const HairFitTuner: React.FC<{ id: LoadedHairModelId }> = ({ id }) => {
+  const tune = useHairTuneStore((s) => s.overrides[id]);
+  const setFit = useHairTuneStore((s) => s.setFit);
+  const resetFit = useHairTuneStore((s) => s.resetFit);
+  const fit = resolveHairFit(HAIR_MODELS[id], tune);
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    const line = formatHairFit(id, fit);
+    void navigator.clipboard?.writeText(line).then(() => setCopied(true), () => setCopied(false));
+    console.info('[hair fit]', line);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+  return (
+    <details className="mb-3 rounded-lg bg-[#f8f1e8] px-2 py-1.5" data-testid="hair-fit-tuner">
+      <summary className="cursor-pointer text-[10px] font-extrabold uppercase tracking-wide text-[#9a7b62]">Fine-tune fit (temporary)</summary>
+      <div className="mt-1.5 space-y-1">
+        {(Object.keys(HAIR_FIT_RANGES) as (keyof HairModelFit)[]).map((k) => (
+          <label key={k} className="flex items-center gap-2 text-[11px] font-bold text-[#5c4636]">
+            <span className="w-24 shrink-0">{FIT_LABELS[k]}</span>
+            <input
+              type="range"
+              min={HAIR_FIT_RANGES[k].min}
+              max={HAIR_FIT_RANGES[k].max}
+              step={HAIR_FIT_RANGES[k].step}
+              value={fit[k]}
+              onChange={(e) => setFit(id, k, Number(e.target.value))}
+              className="min-w-0 flex-1 accent-[#c8714e]"
+              data-testid={`hair-fit-${k}`}
+            />
+            <span className="w-11 text-right tabular-nums">{fit[k].toFixed(2)}</span>
+          </label>
+        ))}
+        <div className="flex gap-1.5 pt-1">
+          <button type="button" onClick={copy} className="rounded-lg bg-[#c8714e] px-2.5 py-1 text-[11px] font-bold text-white" data-testid="hair-fit-copy">
+            {copied ? 'Copied!' : 'Copy fit'}
+          </button>
+          <button type="button" onClick={() => resetFit(id)} className="rounded-lg bg-[#f3e9dc] px-2.5 py-1 text-[11px] font-bold text-[#5c4636]">
+            Reset
+          </button>
+        </div>
+      </div>
+    </details>
+  );
+};
 
 export const AvatarCreatorDrawer: React.FC<{ showToggle?: boolean }> = ({ showToggle = true }) => {
   const open = useAvatarCreatorStore((s) => s.open);
@@ -245,6 +304,13 @@ export const AvatarCreatorDrawer: React.FC<{ showToggle?: boolean }> = ({ showTo
             )}
             {tab === 'hair' && (
               <>
+                <Section title="3D hairstyles"><Chips options={HAIR_MODEL_IDS} value={a.hairModel} onPick={(v) => set({ hairModel: v })} testId="hair-models" /></Section>
+                {a.hairModel !== 'none' && (
+                  <>
+                    <p className="-mt-1.5 mb-2 text-[10px] font-semibold text-[#9a7b62]">Replaces the front &amp; back pieces below (they come back if you pick None).</p>
+                    <HairFitTuner id={a.hairModel} />
+                  </>
+                )}
                 <Section title="Hair (front & top)"><Chips options={HAIR_BASES} value={a.hairBase} onPick={(v) => set({ hairBase: v })} testId="hair-bases" /></Section>
                 <Section title="Hair (back)"><Chips options={HAIR_BACKS} value={a.hairBack} onPick={(v) => set({ hairBack: v })} testId="hair-backs" /></Section>
                 <Section title="Hair colour"><Swatches label="Hair colour" colors={AVATAR_HAIR_COLORS} value={a.hairColor} onPick={(c) => set({ hairColor: c })} /></Section>

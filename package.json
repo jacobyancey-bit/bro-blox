@@ -17,7 +17,8 @@
     "test:watch": "vitest",
     "desktop:run": "electron .",
     "build:exe": "npm run build && electron-builder --win portable --x64",
-    "avatar:snap": "node scripts/avatar-snap.mjs"
+    "avatar:snap": "node scripts/avatar-snap.mjs",
+    "hair:convert": "node scripts/convert-mint-hair.mjs"
   },
   "build": {
     "appId": "com.hearthandbeam.app",
