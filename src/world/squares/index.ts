@@ -110,3 +110,52 @@ export function exportWorldSquareData(
     edges: base ? base.edges.map((e) => ({ ...e })) : [],
   };
 }
+
+/**
+ * Merges multiple squares' baseline `WorldTilesSave` slices into a single unified `WorldTiles`
+ * instance bounded to their combined bounds (used by `?square=stream`).
+ */
+export function buildMergedSquaresWorld(coords: readonly WorldSquareCoord[]): WorldTiles {
+  const registry = createDefaultTileRegistry();
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const c of coords) {
+    const b = squareTileBounds(c);
+    if (b.minX < minX) minX = b.minX;
+    if (b.maxX > maxX) maxX = b.maxX;
+    if (b.minZ < minZ) minZ = b.minZ;
+    if (b.maxZ > maxZ) maxZ = b.maxZ;
+  }
+  const merged = new WorldTiles(registry, { bounds: { minX, maxX, minZ, maxZ } });
+
+  for (const c of coords) {
+    const sqData = getWorldSquareData(c);
+    if (!sqData?.tiles) continue;
+    const { world: sqWorld } = WorldTiles.deserialize(sqData.tiles, registry, { bounds: squareTileBounds(c) });
+    const b = squareTileBounds(c);
+    // Copy ground & walls
+    for (let iz = b.minZ; iz <= b.maxZ; iz++) {
+      for (let ix = b.minX; ix <= b.maxX; ix++) {
+        const t = sqWorld.getTile(ix, iz);
+        if (!t) continue;
+        if (t.groundId) {
+          const g = registry.byNumber(t.groundId);
+          if (g) merged.setGround(ix, iz, g.id);
+        }
+        if (t.wallId) {
+          const w = registry.byNumber(t.wallId);
+          if (w) merged.setWall(w.id, { ix, iz });
+        }
+      }
+    }
+    // Copy objects (anchor tiles only)
+    for (const [pNum, ix, iz, rot] of sqData.tiles.objects) {
+      const id = sqData.tiles.palette[pNum - 1];
+      if (id) merged.placeObject(id, { ix, iz }, (rot & 3) as 0 | 1 | 2 | 3);
+    }
+  }
+  merged.version = 0;
+  return merged;
+}

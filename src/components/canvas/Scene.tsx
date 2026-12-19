@@ -8,7 +8,7 @@ import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
-import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
+import { HOME_SQUARE_INCLUDED, IS_SQUARE_MODE } from '../../world/worldSquare';
 import { SquarePropsLayer } from './SquarePropsLayer';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
@@ -651,13 +651,11 @@ export const Scene: React.FC = () => {
         <Suspense fallback={null}>
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
             <WorldTerrain />
-            {!ACTIVE_WORLD_SQUARE && <VegetationTreeColliders />}
-            {(!ACTIVE_WORLD_SQUARE || (ACTIVE_WORLD_SQUARE.sx === 0 && ACTIVE_WORLD_SQUARE.sz === 0)) && (
-              <HouseRenderer />
-            )}
+            {!IS_SQUARE_MODE && <VegetationTreeColliders />}
+            {HOME_SQUARE_INCLUDED && <HouseRenderer />}
             <NeighborhoodWorld />
-            {ACTIVE_WORLD_SQUARE && <SquarePropsLayer />}
-            {!ACTIVE_WORLD_SQUARE && <DrivableVehicles />}
+            {IS_SQUARE_MODE && <SquarePropsLayer />}
+            {!IS_SQUARE_MODE && <DrivableVehicles />}
             <LifePhysicsColliders />
             {/* Merged box colliders for solid world tiles (vehicles bump into fences and walls) */}
             <TileColliders />
@@ -668,11 +666,9 @@ export const Scene: React.FC = () => {
         <WorldTilesLayer />
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck (home square & full world) */}
-        {(!ACTIVE_WORLD_SQUARE || (ACTIVE_WORLD_SQUARE.sx === 0 && ACTIVE_WORLD_SQUARE.sz === 0)) && (
-          <InteractionController />
-        )}
-        {/* Full-world systems (skipped in ?square=0,0 single-square mode) */}
-        {!ACTIVE_WORLD_SQUARE && (
+        {HOME_SQUARE_INCLUDED && <InteractionController />}
+        {/* Full-world systems (skipped in ?square= single-square / stream mode) */}
+        {!IS_SQUARE_MODE && (
           <>
             {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
             <RepairCrewService />

@@ -5,8 +5,8 @@ import { loadNormalizedGlb, loadNormalizedObj, loadNormalizedObjWithMtl } from '
 import { applyWarmBrownKayKitBark } from '../../engine/kaykitBarkFix';
 import { useGameStore } from '../../store/useGameStore';
 import { getWalkHeight } from '../../world/terrain';
-import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
-import { getWorldSquareData, type SquareProp } from '../../world/squares';
+import { ACTIVE_WORLD_SQUARES } from '../../world/worldSquare';
+import { getWorldSquareData, type SquareProp, type WorldSquareData } from '../../world/squares';
 import { FurnitureGeometry } from './FurnitureGeometry';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { StopSign } from './TownInfrastructure';
@@ -179,23 +179,27 @@ const SquarePropItem: React.FC<{ prop: SquareProp; isNight: boolean }> = ({ prop
 };
 
 /**
- * Renders placed props authored in the active square's data file (`src/world/squares/sq_*.ts`).
- * Only mounted when `?square=sx,sz` is active; full-world mode stays untouched.
+ * Renders placed props authored in all active square data files (`src/world/squares/sq_*.ts`).
+ * Supports both single-square (`?square=0,0`) and streamed strip (`?square=stream`) modes.
  */
 export const SquarePropsLayer: React.FC = () => {
   const timeOfDay = useGameStore((s) => s.timeOfDay);
   const isNight = timeOfDay === 'night' || timeOfDay === 'sunset';
-  const squareData = useMemo(
-    () => (ACTIVE_WORLD_SQUARE ? getWorldSquareData(ACTIVE_WORLD_SQUARE) : null),
+  const squares = useMemo<WorldSquareData[]>(
+    () => ACTIVE_WORLD_SQUARES.map((c) => getWorldSquareData(c)).filter((s): s is WorldSquareData => s !== null),
     []
   );
 
-  if (!squareData || squareData.props.length === 0) return null;
+  if (squares.length === 0) return null;
 
   return (
-    <group name={`square-props-${squareData.sx}-${squareData.sz}`} userData={{ noGlow: true }}>
-      {squareData.props.map((prop) => (
-        <SquarePropItem key={prop.id} prop={prop} isNight={isNight} />
+    <group name="square-props-layer" userData={{ noGlow: true }}>
+      {squares.map((sq) => (
+        <group key={`${sq.sx},${sq.sz}`} name={`square-props-${sq.sx}-${sq.sz}`}>
+          {sq.props.map((prop) => (
+            <SquarePropItem key={prop.id} prop={prop} isNight={isNight} />
+          ))}
+        </group>
       ))}
     </group>
   );

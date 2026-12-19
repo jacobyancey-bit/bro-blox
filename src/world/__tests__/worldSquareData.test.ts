@@ -2,11 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles } from '../../engine/worldTiles/worldTiles';
 import { buildTileColliders, buildTileInstances } from '../../engine/worldTiles/tileInstances';
-import { isInSquareBounds, squareTileBounds, squareWorldBounds } from '../worldSquare';
+import {
+  MAPLE_ST_STREAM_SQUARES,
+  clampToSquares,
+  combinedSquareBounds,
+  isInSquareBounds,
+  isSquareStreamParam,
+  squareTileBounds,
+  squareWorldBounds,
+} from '../worldSquare';
 import {
   SQ_0_0,
   SQ_1_0,
   SQ_NEG1_0,
+  buildMergedSquaresWorld,
   exportWorldSquareData,
   getWorldSquareData,
   verifySquareEdgeStitch,
@@ -111,5 +120,36 @@ describe('Phase 2: sq_0_0.ts square data & export loop', () => {
     // Verify seamless edge stitching across (-1, 0) <-> (0, 0) <-> (1, 0)
     expect(verifySquareEdgeStitch(SQ_NEG1_0, SQ_0_0)).toEqual([]);
     expect(verifySquareEdgeStitch(SQ_0_0, SQ_1_0)).toEqual([]);
+  });
+
+  it('merges the 3x1 Maple St stream strip (?square=stream) with continuous bounds, tiles, and colliders', () => {
+    expect(isSquareStreamParam('?square=stream')).toBe(true);
+    expect(isSquareStreamParam('?square=0,0')).toBe(false);
+
+    const b = combinedSquareBounds(MAPLE_ST_STREAM_SQUARES);
+    expect(b).toEqual({
+      minX: -192,
+      maxX: 192,
+      minZ: -63,
+      maxZ: 65,
+      cx: 0,
+      cz: 1,
+      sizeX: 384,
+      sizeZ: 128,
+    });
+
+    // Continuous walk across x = -64 and x = +64 without clamping; clamps only at outer ±192 edges
+    expect(clampToSquares(-64, 32, MAPLE_ST_STREAM_SQUARES, 0.85)).toEqual({ x: -64, z: 32 });
+    expect(clampToSquares(64, 32, MAPLE_ST_STREAM_SQUARES, 0.85)).toEqual({ x: 64, z: 32 });
+    expect(clampToSquares(300, 32, MAPLE_ST_STREAM_SQUARES, 0.85).x).toBeCloseTo(191.15, 2);
+    expect(clampToSquares(-300, 32, MAPLE_ST_STREAM_SQUARES, 0.85).x).toBeCloseTo(-191.15, 2);
+
+    const merged = buildMergedSquaresWorld(MAPLE_ST_STREAM_SQUARES);
+    expect(merged.bounds).toEqual({ minX: -192, maxX: 191, minZ: -63, maxZ: 64 });
+    // Tiles from all 3 squares are present simultaneously
+    expect(merged.getTile(-128, 16)?.groundId).toBeGreaterThan(0); // (-1,0) cafe patio
+    expect(merged.getTile(0, 24)?.groundId).toBeGreaterThan(0); // (0,0) home walk
+    expect(merged.getTile(126, 16)?.groundId).toBeGreaterThan(0); // (1,0) lumberyard apron
+    expect(buildTileColliders(merged, () => 0).length).toBeGreaterThanOrEqual(10);
   });
 });

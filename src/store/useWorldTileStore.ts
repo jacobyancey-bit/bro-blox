@@ -7,8 +7,14 @@ import type { PlaceCheck, PlayerCircle, Rotation, TileCoord } from '../types/wor
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldTiles/registry';
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { TILE_LAB_ACTIVE } from '../engine/tileLab';
-import { ACTIVE_WORLD_SQUARE, squareTileBounds } from '../world/worldSquare';
-import { getWorldSquareData } from '../world/squares';
+import {
+  ACTIVE_WORLD_SQUARE,
+  ACTIVE_WORLD_SQUARES,
+  IS_SQUARE_MODE,
+  SQUARE_STREAM_ACTIVE,
+  combinedSquareTileBounds,
+} from '../world/worldSquare';
+import { buildMergedSquaresWorld, getWorldSquareData } from '../world/squares';
 import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
 import type { BrushSize } from '../engine/worldTiles/areaTools';
 
@@ -105,6 +111,9 @@ interface WorldTileState {
 const hasStorage = () => typeof localStorage !== 'undefined' && !TILE_LAB_ACTIVE;
 
 function activeStorageKey(): string {
+  if (!TILE_LAB_ACTIVE && SQUARE_STREAM_ACTIVE) {
+    return 'hearth_and_beam_world_tiles_stream_v2';
+  }
   if (!TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE) {
     return `hearth_and_beam_world_tiles_sq_${ACTIVE_WORLD_SQUARE.sx}_${ACTIVE_WORLD_SQUARE.sz}_v2`;
   }
@@ -113,7 +122,7 @@ function activeStorageKey(): string {
 
 function loadWorld(): WorldTiles {
   const registry = createDefaultTileRegistry();
-  const bounds = !TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE ? squareTileBounds(ACTIVE_WORLD_SQUARE) : undefined;
+  const bounds = !TILE_LAB_ACTIVE && IS_SQUARE_MODE ? combinedSquareTileBounds(ACTIVE_WORLD_SQUARES) : undefined;
   if (hasStorage()) {
     try {
       for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
@@ -122,6 +131,9 @@ function loadWorld(): WorldTiles {
     } catch (err) {
       console.warn('[worldTiles] Could not read the saved tile world; starting from baseline.', err);
     }
+  }
+  if (!TILE_LAB_ACTIVE && SQUARE_STREAM_ACTIVE) {
+    return buildMergedSquaresWorld(ACTIVE_WORLD_SQUARES);
   }
   if (!TILE_LAB_ACTIVE && ACTIVE_WORLD_SQUARE) {
     const sqData = getWorldSquareData(ACTIVE_WORLD_SQUARE);

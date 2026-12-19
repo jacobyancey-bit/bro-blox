@@ -30,6 +30,30 @@ export interface WorldSquareBounds {
   sizeFt: number;
 }
 
+export interface CombinedSquareBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  cx: number;
+  cz: number;
+  sizeX: number;
+  sizeZ: number;
+}
+
+/** True when `?square=stream` is present in a query string. */
+export function isSquareStreamParam(search: string): boolean {
+  const raw = new URLSearchParams(search).get('square');
+  return raw?.trim().toLowerCase() === 'stream';
+}
+
+/** Default 3x1 Maple St streamed strip: West Bakery (-1,0) <-> Home Lot (0,0) <-> East Lumberyard (1,0). */
+export const MAPLE_ST_STREAM_SQUARES: readonly WorldSquareCoord[] = [
+  { sx: -1, sz: 0 },
+  { sx: 0, sz: 0 },
+  { sx: 1, sz: 0 },
+];
+
 /** Parses `?square=<sx>,<sz>` from a query string (returns null when absent or invalid). */
 export function parseSquareParam(search: string): WorldSquareCoord | null {
   const raw = new URLSearchParams(search).get('square');
@@ -92,6 +116,75 @@ export function clampToSquare(
   };
 }
 
-/** Active single-square override when `?square=sx,sz` is present in the URL, else null (full world). */
+/** Union world-foot bounds covering one or more squares. */
+export function combinedSquareBounds(squares: readonly WorldSquareCoord[]): CombinedSquareBounds {
+  let minX = Infinity;
+  let maxX = -Infinity;
+  let minZ = Infinity;
+  let maxZ = -Infinity;
+  for (const sq of squares) {
+    const b = squareWorldBounds(sq);
+    if (b.minX < minX) minX = b.minX;
+    if (b.maxX > maxX) maxX = b.maxX;
+    if (b.minZ < minZ) minZ = b.minZ;
+    if (b.maxZ > maxZ) maxZ = b.maxZ;
+  }
+  return {
+    minX,
+    maxX,
+    minZ,
+    maxZ,
+    cx: (minX + maxX) / 2,
+    cz: (minZ + maxZ) / 2,
+    sizeX: maxX - minX,
+    sizeZ: maxZ - minZ,
+  };
+}
+
+/** Union 1'x1' tile bounds covering one or more squares. */
+export function combinedSquareTileBounds(squares: readonly WorldSquareCoord[]): WorldTilesBounds {
+  const b = combinedSquareBounds(squares);
+  return {
+    minX: b.minX,
+    maxX: b.maxX - 1,
+    minZ: b.minZ,
+    maxZ: b.maxZ - 1,
+  };
+}
+
+/** Clamps a point (e.g. avatar centre) inside the union bounds of one or more squares with radius margin. */
+export function clampToSquares(
+  x: number,
+  z: number,
+  squares: readonly WorldSquareCoord[],
+  marginFt = 0
+): { x: number; z: number } {
+  const b = combinedSquareBounds(squares);
+  const m = Math.max(0, Math.min(marginFt, Math.min(b.sizeX, b.sizeZ) / 2 - 1));
+  return {
+    x: Math.max(b.minX + m, Math.min(b.maxX - m, x)),
+    z: Math.max(b.minZ + m, Math.min(b.maxZ - m, z)),
+  };
+}
+
+/** Active single-square override when `?square=sx,sz` is present in the URL, else null. */
 export const ACTIVE_WORLD_SQUARE: WorldSquareCoord | null =
   typeof window !== 'undefined' ? parseSquareParam(window.location.search) : null;
+
+/** True when `?square=stream` is active (3x1 Maple St strip). */
+export const SQUARE_STREAM_ACTIVE: boolean =
+  typeof window !== 'undefined' ? isSquareStreamParam(window.location.search) : false;
+
+/** All active squares in square mode (3 for `?square=stream`, 1 for `?square=sx,sz`, [] for full world). */
+export const ACTIVE_WORLD_SQUARES: readonly WorldSquareCoord[] = SQUARE_STREAM_ACTIVE
+  ? MAPLE_ST_STREAM_SQUARES
+  : ACTIVE_WORLD_SQUARE
+  ? [ACTIVE_WORLD_SQUARE]
+  : [];
+
+/** True when either single-square or streamed strip mode is active. */
+export const IS_SQUARE_MODE: boolean = ACTIVE_WORLD_SQUARES.length > 0;
+
+/** True when square (0, 0) is part of the active view (full-world, `?square=0,0`, or `?square=stream`). */
+export const HOME_SQUARE_INCLUDED: boolean =
+  !IS_SQUARE_MODE || ACTIVE_WORLD_SQUARES.some((s) => s.sx === 0 && s.sz === 0);

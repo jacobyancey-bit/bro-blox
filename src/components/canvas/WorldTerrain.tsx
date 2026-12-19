@@ -13,7 +13,11 @@ import {
   TERRAIN_SIZE,
   WEST_HILL_LIGHTHOUSE_POS,
 } from '../../world/terrain';
-import { ACTIVE_WORLD_SQUARE, squareWorldBounds, type WorldSquareCoord } from '../../world/worldSquare';
+import {
+  ACTIVE_WORLD_SQUARES,
+  IS_SQUARE_MODE,
+  combinedSquareBounds,
+} from '../../world/worldSquare';
 import { TerrainChunks } from './TerrainChunks';
 import { createTerrainSplatMaterial, setTerrainSeason } from '../../engine/terrainSplatMaterial';
 import { useClockStore } from '../../store/useClockStore';
@@ -338,29 +342,39 @@ export const WorldTerrain: React.FC = () => {
     [terrainMaterial]
   );
 
-  // Rebuilds from the live edited heightmap whenever player stamps change (skipped in single-square mode)
+  // Rebuilds from the live edited heightmap whenever player stamps change (skipped in square/stream mode)
   const colliderHeights = useMemo(
-    () => (ACTIVE_WORLD_SQUARE ? null : buildColliderHeights(TERRAIN_COLLIDER_SEGMENTS)),
+    () => (IS_SQUARE_MODE ? null : buildColliderHeights(TERRAIN_COLLIDER_SEGMENTS)),
     [editVersion]
   );
 
-  // Dedicated 128×128 ft terrain patch geometry when ?square=sx,sz is active (1 draw call!)
+  // Dedicated square/strip terrain patch geometry when ?square= is active (1 draw call, 2 ft grid, zero internal seams!)
   const squareGeo = useMemo(() => {
-    if (!ACTIVE_WORLD_SQUARE) return null;
-    const b = squareWorldBounds(ACTIVE_WORLD_SQUARE);
-    const segs = 64;
-    const n = segs + 1;
-    const step = b.sizeFt / segs;
-    const positions = new Float32Array(n * n * 3);
-    const normals = new Float32Array(n * n * 3);
+    if (!IS_SQUARE_MODE) return null;
+    const b = combinedSquareBounds(ACTIVE_WORLD_SQUARES);
+    const segsX = Math.max(64, Math.round(b.sizeX / 2));
+    const segsZ = Math.max(64, Math.round(b.sizeZ / 2));
+    const nx = segsX + 1;
+    const nz = segsZ + 1;
+    const stepX = b.sizeX / segsX;
+    const stepZ = b.sizeZ / segsZ;
+    const positions = new Float32Array(nx * nz * 3);
+    const normals = new Float32Array(nx * nz * 3);
     const nrm = new THREE.Vector3();
-    for (let j = 0; j < n; j++) {
-      const z = b.minZ + j * step;
-      for (let i = 0; i < n; i++) {
-        const x = b.minX + i * step;
-        const v = j * n + i;
+    for (let j = 0; j < nz; j++) {
+      const z = b.minZ + j * stepZ;
+      // Keep the Maple St asphalt & sidewalk corridor (z: 29..60) flush below the road plane (-0.46)
+      // so slight terrain heightmap rises outside the town pad never graze through the asphalt.
+      const inMapleStCorridor = z >= 29 && z <= 60;
+      for (let i = 0; i < nx; i++) {
+        const x = b.minX + i * stepX;
+        const v = j * nx + i;
+        let y = getGroundHeight(x, z);
+        if (inMapleStCorridor && y > BASE_GROUND_Y - 0.04) {
+          y = BASE_GROUND_Y - 0.04;
+        }
         positions[v * 3] = x;
-        positions[v * 3 + 1] = getGroundHeight(x, z);
+        positions[v * 3 + 1] = y;
         positions[v * 3 + 2] = z;
         getGroundNormal(x, z, nrm);
         normals[v * 3] = nrm.x;
@@ -369,11 +383,11 @@ export const WorldTerrain: React.FC = () => {
       }
     }
     const indices: number[] = [];
-    for (let j = 0; j < segs; j++) {
-      for (let i = 0; i < segs; i++) {
-        const a = j * n + i;
+    for (let j = 0; j < segsZ; j++) {
+      for (let i = 0; i < segsX; i++) {
+        const a = j * nx + i;
         const bIdx = a + 1;
-        const c = a + n;
+        const c = a + nx;
         const d = c + 1;
         indices.push(a, c, bIdx, bIdx, c, d);
       }
@@ -401,13 +415,13 @@ export const WorldTerrain: React.FC = () => {
       ? '#3b82f6'
       : '#92400e';
 
-  if (ACTIVE_WORLD_SQUARE && squareGeo) {
-    const b = squareWorldBounds(ACTIVE_WORLD_SQUARE as WorldSquareCoord);
+  if (IS_SQUARE_MODE && squareGeo) {
+    const b = combinedSquareBounds(ACTIVE_WORLD_SQUARES);
     const borderY = BASE_GROUND_Y + 0.04;
     const borderW = 0.35;
     return (
       <group name="single-square-terrain" userData={{ noGlow: true }}>
-        {/* 128 × 128 ft square terrain mesh (1 draw call) */}
+        {/* Square / streamed-strip terrain mesh (1 draw call, continuous across borders) */}
         <mesh geometry={squareGeo} material={terrainMaterial} receiveShadow name="square-terrain-patch" />
 
         {/* Flat grass horizon skirt extending smoothly to the horizon (no void!) */}
@@ -426,29 +440,29 @@ export const WorldTerrain: React.FC = () => {
           />
         </mesh>
 
-        {/* Faint border right along the 128 × 128 ft square edge */}
+        {/* Faint border right along the active square / strip outer edge */}
         <group name="square-edge-border">
           <mesh position={[b.cx, borderY, b.minZ]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[b.sizeFt + borderW, borderW]} />
+            <planeGeometry args={[b.sizeX + borderW, borderW]} />
             <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
           </mesh>
           <mesh position={[b.cx, borderY, b.maxZ]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[b.sizeFt + borderW, borderW]} />
+            <planeGeometry args={[b.sizeX + borderW, borderW]} />
             <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
           </mesh>
           <mesh position={[b.minX, borderY, b.cz]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[borderW, b.sizeFt]} />
+            <planeGeometry args={[borderW, b.sizeZ]} />
             <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
           </mesh>
           <mesh position={[b.maxX, borderY, b.cz]} rotation={[-Math.PI / 2, 0, 0]}>
-            <planeGeometry args={[borderW, b.sizeFt]} />
+            <planeGeometry args={[borderW, b.sizeZ]} />
             <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
           </mesh>
         </group>
 
-        {/* Lightweight physics floor collider for the active square */}
+        {/* Lightweight physics floor collider for the active square / streamed strip */}
         <RigidBody type="fixed" colliders={false}>
-          <CuboidCollider args={[b.sizeFt / 2, 0.5, b.sizeFt / 2]} position={[b.cx, BASE_GROUND_Y - 0.5, b.cz]} />
+          <CuboidCollider args={[b.sizeX / 2, 0.5, b.sizeZ / 2]} position={[b.cx, BASE_GROUND_Y - 0.5, b.cz]} />
         </RigidBody>
       </group>
     );
