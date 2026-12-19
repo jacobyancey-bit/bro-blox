@@ -251,10 +251,12 @@ describe('world tiles: avatar overlap and solidity', () => {
     expect(w.canPlaceObject('lantern', { ix: 0, iz: 0 }, 0, { player: inside })).toMatchObject({ reason: 'occupied' });
   });
 
-  it('isSolidAt reports solid walls and objects on every covered tile, never ground or soft objects', () => {
+  it('isSolidAt reports solid walls and objects on every covered tile, never ground, soft objects or hedges', () => {
     const w = newWorld();
     w.setGround(0, 0, 'concrete');
-    w.setWall('hedge', { ix: 1, iz: 0 });
+    w.setWall('garden_wall', { ix: 1, iz: 0 });
+    w.setWall('hedge', { ix: 1, iz: 2 }); // soft_push: walked through at 0.75×
+    expect(w.isSolidAt(...w.tileCenter(1, 2))).toBe(false);
     w.placeObject('bench', { ix: 4, iz: 0 }, 0); // x 3..6, z 0..1
     w.placeObject('flower_patch', { ix: 8, iz: 0 }, 0);
     expect(w.isSolidAt(...w.tileCenter(0, 0))).toBe(false);

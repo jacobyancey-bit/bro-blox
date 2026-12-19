@@ -11,6 +11,7 @@
  * - GhostPreview: the selected asset's real mesh, translucent green / red, on the aimed tile (ahead of the
  *   avatar, or under the cursor; see pointerAim.ts), with the wall arms it would grow toward neighbours.
  */
+import { RUSTLE_MS, tileRustle } from '../../engine/worldTiles/avatarTileBody';
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier';
@@ -90,6 +91,19 @@ function composeInstance(it: TileInstance, key: string, sway: TileVisualSpec['sw
     if (sway.tilt) {
       _e.set(sway.tilt * Math.sin(t * sway.speed + seed), 0, sway.tilt * 0.7 * Math.sin(t * sway.speed * 0.83 + seed * 1.7));
       _q.multiply(_qt.setFromEuler(_e));
+    }
+    // Soft-push rustle: a hedge the avatar walks through wobbles for a moment (avatarTileBody.ts).
+    if (tileRustle.size) {
+      const rk = `${it.ix},${it.iz}`;
+      const t0 = tileRustle.get(rk);
+      if (t0 !== undefined) {
+        const age = (performance.now() - t0) / RUSTLE_MS;
+        if (age >= 1) tileRustle.delete(rk);
+        else {
+          const a = 0.075 * (1 - age) * Math.sin(age * Math.PI * 7);
+          _q.multiply(_qt.setFromEuler(_e.set(a, 0, a * 0.6)));
+        }
+      }
     }
   }
   out.compose(_p.set(it.x, it.y, it.z), _q, _s.set(_scale[0], _scale[1], _scale[2]));
@@ -323,6 +337,8 @@ export const tileGhost: {
   outlineVisible: boolean;
   /** fill: translucent plate (+ body); outline: just the crisp outline, over an already-filled ground tile. */
   style: 'fill' | 'outline';
+  /** Multi-tile objects: the anchor (aimed) tile, marked on the ghost so even sizes read unambiguously. */
+  anchor: { ix: number; iz: number } | null;
 } = {
   visible: false,
   ok: true,
@@ -331,7 +347,10 @@ export const tileGhost: {
   at: null,
   outlineVisible: false,
   style: 'fill',
+  anchor: null,
 };
+/** Anchor-cell marker: a bright inset square drawn over everything. */
+const ANCHOR_MARK = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 
 /** Tile Build is live in this game mode: always in builder mode, in architect mode only when enabled. */
 export function tileBuildLive(): AimKind | null {
@@ -412,6 +431,15 @@ const GhostPreview: React.FC = () => {
   const post = useRef<THREE.Group>(null);
   const plate = useRef<THREE.Mesh>(null);
   const outline = useRef<THREE.LineSegments>(null);
+  const anchorMark = useRef<THREE.Group>(null);
+  const anchorMat = useMemo(
+    () => new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, depthTest: false, depthWrite: false }),
+    []
+  );
+  const anchorLineMat = useMemo(
+    () => new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 1, depthTest: false, depthWrite: false }),
+    []
+  );
 
   const bodyMat = useMemo(
     () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.44, depthWrite: false }),
@@ -524,6 +552,18 @@ const GhostPreview: React.FC = () => {
     const fpRect = asset?.layer === 'object' && !st.demolish ? objectFootprint(w, st.assetId, target, st.rotation) : null;
     const m = plate.current;
     const ol = outline.current;
+    // Multi-tile objects mark their anchor (the aimed tile): an even side cannot centre on a tile, so this
+    // shows which tile the footprint hangs from.
+    const multi = !!fpRect && (fpRect.maxX > fpRect.minX || fpRect.maxZ > fpRect.minZ);
+    tileGhost.anchor = multi ? { ix: target.ix, iz: target.iz } : null;
+    const am = anchorMark.current;
+    if (am) {
+      am.visible = multi && !area;
+      if (multi) {
+        const [ax, az] = w.tileCenter(target.ix, target.iz);
+        am.position.set(ax, getGroundHeight(ax, az) + Math.max(GROUND_LIFT_FT + 0.06, groundSurfaceOffsetAt(w, ax, az, GROUND_LIFT_FT) + 0.05), az);
+      }
+    }
     if (m) m.visible = !outlineOnly;
     if (m) {
       let minX = fpRect?.minX ?? target.ix;
@@ -576,6 +616,10 @@ const GhostPreview: React.FC = () => {
     <group ref={group} visible={false} name="world-tiles-ghost">
       <mesh ref={plate} geometry={PLATE} material={plateMat} renderOrder={10} />
       <lineSegments ref={outline} geometry={PLATE_OUTLINE} material={outlineMat} renderOrder={16} />
+      <group ref={anchorMark} visible={false} name="ghost-anchor">
+        <mesh geometry={PLATE} material={anchorMat} scale={[0.34, 0.02, 0.34]} rotation={[0, Math.PI / 4, 0]} renderOrder={18} />
+        <lineSegments geometry={ANCHOR_MARK} material={anchorLineMat} scale={[0.86, 0.02, 0.86]} renderOrder={18} />
+      </group>
       <group ref={body}>
         <group ref={post}>
           {bodyParts.map((part, i) => (

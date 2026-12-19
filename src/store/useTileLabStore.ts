@@ -1,8 +1,9 @@
 /**
  * Tile Lab UI state (`?tile-lab`): which approval step is under review, the grid overlay and the camera.
- * The lab's tiles live in useWorldTileStore (in memory only while the lab is open).
+ * The lab's tiles live in useWorldTileStore, persisted to their own save (engine/tileLabSave.ts).
  */
 import { create } from 'zustand';
+import { clearLabSave } from '../engine/tileLabSave';
 import type { LabStep } from '../engine/tileLab';
 import { hmrSingleton } from '../utils/hmrSingleton';
 
@@ -56,6 +57,10 @@ export const useTileLabStore = hmrSingleton('useTileLabStore', () =>
     setFootprintOverlay: (footprintOverlay) => set({ footprintOverlay }),
     setTransitionOverlay: (transitionOverlay) => set({ transitionOverlay }),
     setCamera: (camera) => set({ camera }),
-    reset: () => set((s) => ({ resetSeq: s.resetSeq + 1 })),
+    /** Reset lab: forgets the saved lab, then reboots it empty. */
+    reset: () => {
+      clearLabSave();
+      set((s) => ({ resetSeq: s.resetSeq + 1 }));
+    },
   }))
 );

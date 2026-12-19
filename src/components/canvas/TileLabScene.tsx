@@ -33,6 +33,18 @@ import { kenneySamples } from '../../engine/kenneySamplePlayer';
 import { TILE_SOUND_SPECS } from '../../engine/worldTiles/tileSoundSpecs';
 import type { AimSource } from '../../engine/worldTiles/pointerAim';
 import {
+  TILE_LAB_STORAGE_KEY,
+  flushLabSave,
+  labBlueprintOf,
+  labWorldFromBlueprint,
+  loadLabWorld,
+  scheduleLabSave,
+  type TileLabBlueprint,
+} from '../../engine/tileLabSave';
+import { avatarTileBody } from '../../engine/worldTiles/avatarTileBody';
+import { tileTierAt } from '../../engine/worldTiles/tileColliders';
+import type { CollisionTier } from '../../engine/worldTiles/registry';
+import {
   LAB_CENTER_FT,
   LAB_GROUND_Y,
   LAB_MIN_FT,
@@ -357,7 +369,7 @@ declare global {
       /** Placement check for an asset at a lab tile (as the ghost would run it, with the avatar circle). */
       canPlace: (lx: number, lz: number, assetId: string, rotation?: Rotation) => { ok: boolean; reason?: string; at?: { lx: number; lz: number } };
       /** The ghost right now: tint, why it is red, and whether the see-through outline is active. */
-      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean; style: 'fill' | 'outline' };
+      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean; style: 'fill' | 'outline'; anchor: { lx: number; lz: number } | null };
       /** Lab tiles of every wall post, per wall id: "lx,lz" sorted. */
       wallPosts: () => Record<string, string[]>;
       /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */
@@ -372,9 +384,35 @@ declare global {
       loadout: () => ModularLoadout;
       /** Puts back the character the lab started with (undoes every setLoadout). */
       resetLoadout: () => void;
+      /** The whole lab as a blueprint (ground, walls, objects with rotation), JSON-safe. */
+      export: () => TileLabBlueprint;
+      /**
+       * Replaces the lab with a blueprint (object or JSON string; a bare tiles save works too). Clears undo.
+       * Returns what was restored; skipped counts walls/objects that did not fit the lab chunk.
+       */
+      import: (blueprint: unknown) => { ok: boolean; skipped: number; missing: string[]; error?: string };
+      /** Places one asset over a lab rectangle (inclusive) as ONE undo step; returns tiles changed. */
+      fill: (lx0: number, lz0: number, lx1: number, lz1: number, assetId: string, rotation?: Rotation) => number;
+      /** Runs `fn` (e.g. a loop of place() calls) as ONE undo step. */
+      batch: (fn: () => void) => void;
+      /** Collision state: tier under a lab tile (or the avatar), ghosted tiles, soft-push tile, step lift. */
+      collision: (lx?: number, lz?: number) => { tier: CollisionTier; ghost: string[]; softTile: string | null; stepLift: number };
+      /** localStorage key the lab persists to. */
+      storageKey: string;
     };
+    /** In the Tile Lab: alias of __tileLab.export(). */
+    exportSquare?: () => unknown;
+    /** In the Tile Lab: alias of __tileLab.import(json). */
+    importSquare?: (blueprint: unknown) => unknown;
   }
 }
+
+/** World tile key → lab tile key ("ix,iz" → "lx,lz") for QA readouts. */
+const labKeyOf = (key: string) => {
+  const [ix, iz] = key.split(',').map(Number);
+  const l = toLabTile(ix, iz);
+  return `${l.lx},${l.lz}`;
+};
 
 /** The character before the first __tileLab.setLoadout (for resetLoadout). */
 let labCharacterBefore: CharacterAppearance | null = null;
@@ -383,10 +421,11 @@ const LabBoot: React.FC = () => {
   const resetSeq = useTileLabStore((s) => s.resetSeq);
   const step = useTileLabStore((s) => s.step);
 
-  // (Re)build the empty lab world and spawn the avatar at the chunk centre.
+  // Boot / reload / hot update: hydrate the saved lab (Reset lab and ?fresh=1 clear it first), then spawn
+  // the avatar at the chunk centre.
   useEffect(() => {
     const tiles = useWorldTileStore.getState();
-    tiles.setWorld(newLabWorld());
+    tiles.setWorld(loadLabWorld());
     tiles.setActive(true);
     tiles.setArchitectTiles(true); // the lab reviews hover in both views
     useWorldTileStore.setState({ rotation: 0 });
@@ -397,6 +436,21 @@ const LabBoot: React.FC = () => {
   useEffect(() => {
     useWorldTileStore.getState().setPalette(labPaletteFor(step));
   }, [step]);
+
+  // Persist every mutation (debounced; flushed on unload and before a hot update swaps this module).
+  useEffect(() => {
+    const unsub = useWorldTileStore.subscribe((s, prev) => {
+      if (s.version !== prev.version || s.world !== prev.world) scheduleLabSave(s.world);
+    });
+    window.addEventListener('pagehide', flushLabSave);
+    window.addEventListener('beforeunload', flushLabSave);
+    return () => {
+      flushLabSave();
+      unsub();
+      window.removeEventListener('pagehide', flushLabSave);
+      window.removeEventListener('beforeunload', flushLabSave);
+    };
+  }, []);
 
   // Load every tile sound up front so the first build already plays the real recordings.
   useEffect(() => {
@@ -518,7 +572,11 @@ const LabBoot: React.FC = () => {
         if (c.ok) return { ok: true };
         return { ok: false, reason: c.reason, at: c.at ? toLabTile(c.at.ix, c.at.iz) : undefined };
       },
-      ghost: () => ({ ...tileGhost, at: tileGhost.at ? toLabTile(tileGhost.at.ix, tileGhost.at.iz) : null }),
+      ghost: () => ({
+        ...tileGhost,
+        at: tileGhost.at ? toLabTile(tileGhost.at.ix, tileGhost.at.iz) : null,
+        anchor: tileGhost.anchor ? toLabTile(tileGhost.anchor.ix, tileGhost.anchor.iz) : null,
+      }),
       wallInfo: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
         const t = fromLabTile(lx, lz);
@@ -570,6 +628,50 @@ const LabBoot: React.FC = () => {
         if (labCharacterBefore) useGameStore.setState({ character: labCharacterBefore });
         labCharacterBefore = null;
       },
+      export: () => labBlueprintOf(useWorldTileStore.getState().world),
+      import: (blueprint) => {
+        try {
+          const res = labWorldFromBlueprint(blueprint);
+          useWorldTileStore.getState().setWorld(res.world);
+          scheduleLabSave(res.world);
+          flushLabSave();
+          return { ok: true, skipped: res.skipped, missing: res.missingAssets };
+        } catch (err) {
+          return { ok: false, skipped: 0, missing: [], error: err instanceof Error ? err.message : String(err) };
+        }
+      },
+      fill: (lx0, lz0, lx1, lz1, assetId, rotation = 0) => {
+        const s = useWorldTileStore.getState();
+        const prev = { assetId: s.assetId, rotation: s.rotation };
+        useWorldTileStore.setState({ assetId, rotation });
+        const tiles = [];
+        for (let lz = Math.min(lz0, lz1); lz <= Math.max(lz0, lz1); lz++) {
+          for (let lx = Math.min(lx0, lx1); lx <= Math.max(lx0, lx1); lx++) tiles.push(fromLabTile(lx, lz));
+        }
+        const res = useWorldTileStore.getState().placeArea(tiles, currentPlayerCircle());
+        useWorldTileStore.setState(prev);
+        return res.tiles.length;
+      },
+      batch: (fn) => {
+        const s = useWorldTileStore.getState();
+        s.beginStroke();
+        try {
+          fn();
+        } finally {
+          useWorldTileStore.getState().endStroke();
+        }
+      },
+      collision: (lx, lz) => {
+        const w = useWorldTileStore.getState().world;
+        const t = lx === undefined || lz === undefined ? w.worldToTile(cameraHandoff.playerPos.x, cameraHandoff.playerPos.z) : fromLabTile(lx, lz);
+        return {
+          tier: tileTierAt(w, t.ix, t.iz),
+          ghost: [...avatarTileBody.ghost].map(labKeyOf).sort(),
+          softTile: avatarTileBody.softTile ? labKeyOf(avatarTileBody.softTile) : null,
+          stepLift: avatarTileBody.stepLift,
+        };
+      },
+      storageKey: TILE_LAB_STORAGE_KEY,
       tileAt: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
         const t = fromLabTile(lx, lz);
@@ -578,8 +680,12 @@ const LabBoot: React.FC = () => {
         return { ground: id(d?.groundId), object: id(d?.objectId), wall: id(d?.wallId) };
       },
     };
+    window.exportSquare = () => window.__tileLab?.export();
+    window.importSquare = (bp) => window.__tileLab?.import(bp);
     return () => {
       delete window.__tileLab;
+      delete window.exportSquare;
+      delete window.importSquare;
     };
   }, []);
   return null;

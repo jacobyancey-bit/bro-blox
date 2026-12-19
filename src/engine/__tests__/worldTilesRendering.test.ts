@@ -167,7 +167,8 @@ describe('buildTileColliders', () => {
   it('does not merge walls of different heights, and boxes each solid object over its footprint', () => {
     const w = newWorld();
     w.setWall('fence_wood', { ix: 0, iz: 0 });
-    w.setWall('hedge', { ix: 1, iz: 0 });
+    w.setWall('garden_wall', { ix: 1, iz: 0 });
+    w.setWall('hedge', { ix: 2, iz: 0 }); // soft_push: no physics box
     w.placeObject('picnic_table', { ix: 5, iz: 5 }, 0);
     const boxes = buildTileColliders(w, flat);
     expect(boxes).toHaveLength(3);
@@ -177,7 +178,7 @@ describe('buildTileColliders', () => {
 
   it('sits each box on the lowest ground under it', () => {
     const w = newWorld();
-    w.setWall('hedge', { ix: 0, iz: 0 });
+    w.setWall('garden_wall', { ix: 0, iz: 0 });
     const slope = (x: number) => x * 0.5; // tile spans x 0..1 → lowest 0
     const [b] = buildTileColliders(w, slope);
     expect(b.y - b.hy).toBeCloseTo(0);

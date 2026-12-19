@@ -4,7 +4,8 @@ import type { Rotation, TileCoord } from '../../types/worldTiles';
 import { createDefaultTileRegistry } from '../worldTiles/registry';
 import { buildTileColliders, buildTileInstances } from '../worldTiles/tileInstances';
 import { getTileParts } from '../worldTiles/tileMeshes';
-import { resolveCircleVsSolidTiles } from '../worldTiles/placement';
+import { moveCircleVsTiles } from '../worldTiles/placement';
+import { SOLID_COLLIDER_SCALE } from '../worldTiles/tileColliders';
 import { PLAYER_RADIUS_FT, WorldTiles } from '../worldTiles/worldTiles';
 
 /** Lab Step 5 checklist: foot-based footprints on the 1 ft grid. */
@@ -105,8 +106,10 @@ describe('prop footprints (feet on the 1 ft grid)', () => {
       // Walk from below the prop straight up into it, in small steps like the controller does.
       const cx = (e.minX + e.maxX + 1) / 2;
       let pos = { x: cx, z: e.maxZ + 4 };
-      for (let i = 0; i < 200; i++) pos = resolveCircleVsSolidTiles(w, pos.x, pos.z - 0.05, PLAYER_RADIUS_FT);
-      const front = e.maxZ + 1; // the prop's +Z edge in feet
+      for (let i = 0; i < 200; i++) pos = moveCircleVsTiles(w, pos.x, pos.z, pos.x, pos.z - 0.05, PLAYER_RADIUS_FT);
+      // The prop's +Z edge in feet, pulled in by the forgiving 0.9 collider scale.
+      const depth = e.maxZ - e.minZ + 1;
+      const front = e.maxZ + 1 - (depth * (1 - SOLID_COLLIDER_SCALE)) / 2;
       if (p.solid) expect(pos.z, p.id).toBeCloseTo(front + PLAYER_RADIUS_FT, 2);
       else expect(pos.z, p.id).toBeLessThan(e.minZ); // walked straight through
     }

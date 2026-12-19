@@ -40,16 +40,18 @@ describe('collision push-out (minimum penetration, never an impulse)', () => {
       }
     }
     expect(deep).toBeGreaterThan(0); // the sweep really covered centres deep inside the bench
-    expect(worst).toBeLessThanOrEqual(2 * 0.5 + R + 1e-9); // half the bench depth + the radius
+    expect(worst).toBeLessThanOrEqual(0.9 + R + 1e-9); // half the 0.9-scaled bench depth + the radius
   });
 
   it('a warp onto the bench tile (the audit repro) lands just beside it, by overlap + radius only', () => {
-    for (const [lx, lz] of [[15, 14], [13, 14], [14, 15]]) {
+    // The collider is the footprint at 0.9 scale (x 12.2..15.8, z 14.1..15.9), so the nearest face from a
+    // tile centre is 0.3 (east end) or 0.4 (long sides) ft away.
+    for (const [lx, lz, face] of [[15, 14, 0.3], [13, 14, 0.4], [14, 15, 0.4]]) {
       const t = fromLabTile(lx, lz);
       const [x, z] = w.tileCenter(t.ix, t.iz);
       const out = resolveCircleVsSolidTiles(w, x, z, R);
-      // Half a tile to the nearest face + the 0.85 ft radius (the audit saw ~19 ft and x = -220).
-      expect(Math.hypot(out.x - x, out.z - z)).toBeCloseTo(0.5 + R, 6);
+      // Nearest face + the 0.85 ft radius (the audit saw ~19 ft and x = -220).
+      expect(Math.hypot(out.x - x, out.z - z)).toBeCloseTo(face + R, 6);
       // Mid-bench tiles leave across the short (2 ft) axis, never along the 4 ft length.
       if (lx === 13 || lx === 14) expect(out.x).toBeCloseTo(x, 6);
     }
@@ -59,8 +61,8 @@ describe('collision push-out (minimum penetration, never an impulse)', () => {
     const t = fromLabTile(15, 14);
     const [x, z] = w.tileCenter(t.ix, t.iz);
     const once = resolveCircleVsSolidTiles(w, x, z, R);
-    expect(resolveCircleVsSolidTiles(w, once.x, once.z, R)).toEqual(once);
-    expect(resolveCircleVsSolidTiles(w, LAB_MIN_FT.x + 4, LAB_MIN_FT.z + 4, R)).toEqual({ x: LAB_MIN_FT.x + 4, z: LAB_MIN_FT.z + 4 });
+    expect(resolveCircleVsSolidTiles(w, once.x, once.z, R)).toMatchObject({ x: once.x, z: once.z, how: 'clear' });
+    expect(resolveCircleVsSolidTiles(w, LAB_MIN_FT.x + 4, LAB_MIN_FT.z + 4, R)).toMatchObject({ x: LAB_MIN_FT.x + 4, z: LAB_MIN_FT.z + 4, how: 'clear' });
   });
 
   it('never pushes the avatar out of the lab, even from a bench against the lab edge', () => {

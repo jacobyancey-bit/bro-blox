@@ -48,10 +48,10 @@ describe('fence posts: every 4 ft on the world lattice, plus ends and corners', 
     expect(xsOnRow(w, 'fence_wood')).toEqual([0, 4, 8, 12]);
   });
 
-  it('posts a 0..9 run at 0, 4, 9 (8 would double the end post)', () => {
+  it('posts a 0..9 run at 0, 4, 8, 9 (a lattice post 1 ft from an end cap stays)', () => {
     const w = world();
     run(w, 'fence_wood', 0, 9);
-    expect(xsOnRow(w, 'fence_wood')).toEqual([0, 4, 9]);
+    expect(xsOnRow(w, 'fence_wood')).toEqual([0, 4, 8, 9]);
   });
 
   it('keeps the lattice for negative coordinates', () => {

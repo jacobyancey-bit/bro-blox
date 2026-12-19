@@ -9,16 +9,51 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
-import { resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
+import { moveCircleVsTiles, resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
 import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions';
 import { GROUND_LIFT_FT } from '../../engine/worldTiles/tileInstances';
+import {
+  avatarTileBody,
+  easeStepLift,
+  ghostTilesUnderAvatar,
+  releaseGhostTiles,
+  resetAvatarTileBody,
+  softPushSpeed,
+} from '../../engine/worldTiles/avatarTileBody';
+import { playTileSound } from '../../engine/juice/tileSfx';
+import { findTileSeat, tileSeatPath } from '../../engine/worldTiles/tileSeats';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 
+/** Surface lift of the ground tile under (x, z): step_over slabs, paving and thresholds (eased per frame). */
+function tileStepTargetAt(wx: number, wz: number): number {
+  return groundSurfaceOffsetAt(useWorldTileStore.getState().world, wx, wz, GROUND_LIFT_FT);
+}
+
+/**
+ * E next to an interact_use tile (a bench): walk up, turn and sit (getting up plays it back). Returns
+ * false when no seat is in reach.
+ */
+function sitOnTileSeat(): boolean {
+  const p = cameraHandoff.playerPos;
+  const seat = findTileSeat(useWorldTileStore.getState().world, p.x, p.z, PLAYER_RADIUS_FT);
+  if (!seat) return false;
+  useLifeStore.getState().startActivity({
+    actionId: `tile-sit-${seat.assetId}`,
+    label: 'Sit',
+    status: `Resting on the ${seat.assetId.replace(/_/g, ' ')}`,
+    icon: '🪑',
+    pose: 'sit',
+    anchor: [seat.seat[0], seat.rootY, seat.seat[1]],
+    yaw: seat.yaw,
+    stand: seat.stand,
+    path: tileSeatPath(seat),
+  });
+  return true;
+}
+
+/** Terrain under the feet plus the eased step_over lift of the ground tile she stands on. */
 function walkGroundAt(wx: number, wz: number): number {
-  return (
-    getWalkHeight(wx, wz) +
-    groundSurfaceOffsetAt(useWorldTileStore.getState().world, wx, wz, GROUND_LIFT_FT)
-  );
+  return getWalkHeight(wx, wz) + avatarTileBody.stepLift;
 }
 import { tilePointerDown, tilePointerUp } from '../../store/worldTileAim';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
@@ -377,10 +412,13 @@ export const BuilderController: React.FC = () => {
         bestZ = f0.z;
       }
     }
-    // Never land inside a solid world tile (fence, bench...): minimum push-out, kept inside the lab / square.
+    // Never land inside a solid world tile (fence, bench...): the nearest exit she could walk to without
+    // crossing a wall, kept inside the lab / square; with none in reach she stays and walks out (ghosted).
     const tileSafe = resolveCircleVsSolidTiles(useWorldTileStore.getState().world, bestX, bestZ, PLAYER_RADIUS_FT);
     bestX = tileSafe.x;
     bestZ = tileSafe.z;
+    resetAvatarTileBody(tileSafe.ghost);
+    avatarTileBody.stepLift = tileStepTargetAt(bestX, bestZ);
     playerPosRef.current.set(bestX, wy, bestZ);
     feetYRef.current = wy;
     velYRef.current = 0;
@@ -592,7 +630,7 @@ export const BuilderController: React.FC = () => {
           const state = useGameStore.getState();
           if (state.nearbyDoorId) {
             state.toggleDoor(state.nearbyDoorId);
-          } else {
+          } else if (!sitOnTileSeat()) {
             handleInteractKey('fallback');
           }
         }
@@ -917,11 +955,24 @@ export const BuilderController: React.FC = () => {
     const isCrouching = !!(keys['KeyC'] || keys['ControlLeft']);
     const wantsRun = !!(keys['ShiftLeft'] || keys['ShiftRight']);
     const heavyLoad = carry?.kind === 'material' && MATERIALS[carry.material].heavy;
+    const hasInput = move.lengthSq() > 0.001;
+    // Brushing a hedge (soft_push): 0.75× speed, a rustle and a sway.
+    const softMult = act
+      ? 1
+      : softPushSpeed(
+          useWorldTileStore.getState().world,
+          playerPosRef.current.x,
+          playerPosRef.current.z,
+          PLAYER_RADIUS_FT,
+          hasInput,
+          now,
+          (id) => playTileSound(id, 'place', 1.12, 0, 1, 'tick')
+        );
     const maxSpeed =
       (isCrouching ? CROUCH_SPEED : wantsRun && !heavyLoad ? RUN_SPEED : WALK_SPEED) *
       (heavyLoad ? 0.8 : 1) *
+      softMult *
       terrainEval.walkSpeedMult;
-    const hasInput = move.lengthSq() > 0.001;
     if (hasInput) move.normalize();
 
     let speed = 0;
@@ -1102,7 +1153,8 @@ export const BuilderController: React.FC = () => {
     } else {
 
     // ---------- Grounded / coyote / jump buffer ----------
-    // Ground = terrain under the feet + any placed ground tile surface offset
+    // Ground = terrain under the feet + the placed ground tile's surface (step_over: eased, never snapped)
+    easeStepLift(tileStepTargetAt(playerPosRef.current.x, playerPosRef.current.z), dt);
     const groundHere = walkGroundAt(playerPosRef.current.x, playerPosRef.current.z);
     const grounded = feetYRef.current <= groundHere + 0.001 && velYRef.current <= 0;
     coyoteRef.current = grounded ? COYOTE_TIME : coyoteRef.current - dt;
@@ -1144,7 +1196,12 @@ export const BuilderController: React.FC = () => {
     const startX = playerPosRef.current.x;
     const startZ = playerPosRef.current.z;
     const intendedSpeed = Math.hypot(vel.x, vel.z);
+    const tileWorld = useWorldTileStore.getState().world;
+    // A blocking tile she already overlaps appeared under her (built, undone, imported): walk out of it.
+    ghostTilesUnderAvatar(tileWorld, startX, startZ, PLAYER_RADIUS_FT);
     for (let i = 0; i < 2; i++) {
+      const fromX = playerPosRef.current.x;
+      const fromZ = playerPosRef.current.z;
       const resolved = resolvePlayerWallCollision(
         playerPosRef.current.x + vel.x * dt * 0.5,
         playerPosRef.current.z + vel.z * dt * 0.5,
@@ -1155,11 +1212,12 @@ export const BuilderController: React.FC = () => {
       // ...and around furniture (measured from the real models)
       const solid = resolveFurnitureCollision(resolved.x, resolved.z, PLAYER_RADIUS_FT);
       const again = resolvePlayerWallCollision(solid.x, solid.z, PLAYER_RADIUS_FT, state.blueprint.walls, state.closedDoorIds);
-      // ...and around solid world tiles (fences, garden walls, benches)
-      const tiled = resolveCircleVsSolidTiles(useWorldTileStore.getState().world, again.x, again.z, PLAYER_RADIUS_FT);
+      // ...and around solid world tiles (fences, garden walls, benches): slides, keeping the tangential part
+      const tiled = moveCircleVsTiles(tileWorld, fromX, fromZ, again.x, again.z, PLAYER_RADIUS_FT, avatarTileBody.ghost);
       playerPosRef.current.x = tiled.x;
       playerPosRef.current.z = tiled.z;
     }
+    releaseGhostTiles(tileWorld, playerPosRef.current.x, playerPosRef.current.z, PLAYER_RADIUS_FT);
     // Real velocity after wall sliding (so you don't keep "pushing" into a wall)
     if (dt > 0) {
       vel.x = (playerPosRef.current.x - startX) / dt;

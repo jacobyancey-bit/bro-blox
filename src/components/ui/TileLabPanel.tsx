@@ -26,6 +26,9 @@ import {
   type GroundIdAt,
 } from '../../engine/worldTiles/groundTransitions';
 import { wallRole } from '../../engine/worldTiles/wallPosts';
+import { tileTierAt } from '../../engine/worldTiles/tileColliders';
+import { avatarTileBody } from '../../engine/worldTiles/avatarTileBody';
+import { findTileSeat } from '../../engine/worldTiles/tileSeats';
 import { WALL_ROLE_COLORS } from '../canvas/LabWallOverlay';
 
 interface Readout {
@@ -42,6 +45,8 @@ interface Readout {
   ghost: { visible: boolean; tint: string; reason: string | null; at: { ix: number; iz: number } | null };
   /** The object under the aim: covered extent and anchor. */
   object: { id: string; w: number; d: number; tiles: number; anchor: { ix: number; iz: number }; rotation: number } | null;
+  /** What she is touching: tier under her, ghosted tiles, hedge brush, seat in reach (E). */
+  contact: string;
 }
 
 const f2 = (n: number) => n.toFixed(2);
@@ -70,6 +75,7 @@ function useReadout(): Readout {
     undoSteps: 0,
     ghost: { visible: false, tint: 'green', reason: null, at: null },
     object: null,
+    contact: '—',
   });
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -89,6 +95,14 @@ function useReadout(): Readout {
         area: (() => {
           const a = areaPreview();
           return a ? { w: a.w, d: a.d, n: a.tiles.length, inReach: a.inReach, kind: a.kind } : null;
+        })(),
+        contact: (() => {
+          const parts: string[] = [tileTierAt(w, pt.ix, pt.iz)];
+          if (avatarTileBody.ghost.size) parts.push(`ghost ${avatarTileBody.ghost.size}`);
+          if (avatarTileBody.softTile) parts.push('brushing hedge ×0.75');
+          const seat = findTileSeat(w, p.x, p.z);
+          if (seat) parts.push(`E: sit on ${seat.assetId}`);
+          return parts.join(' · ');
         })(),
         lastSound: tileSfxLog.length ? { ...tileSfxLog[tileSfxLog.length - 1] } : null,
         undoSteps: st.history.length,
@@ -242,7 +256,10 @@ export const TileLabPanel: React.FC = () => {
               : 'Square 5.5 ft in front of the avatar · mouse-look'}
         </div>
         <div className="mb-2">
-          {/* Always three rows (— when idle) so hovering never moves anything below. */}
+          {/* Always four rows (— when idle) so hovering never moves anything below. */}
+          <Row k="contact">
+            <span data-testid="lab-contact">{r.contact}</span>
+          </Row>
           <Row k="aim">{r.aimKind ?? '—'}</Row>
           <Row k="cursor ft">{r.point ? `${f2(r.point.x)}, ${f2(r.point.z)}` : '—'}</Row>
           <Row k="distance">
@@ -320,7 +337,12 @@ export const TileLabPanel: React.FC = () => {
               {(() => {
                 const fp = registry.get(assetId)!.footprint;
                 const turned = rotation % 2 === 1;
-                return `${assetId} ${fp.w}×${fp.d} ft${turned ? ` → ${fp.d}×${fp.w} at ${rotation * 90}°` : ` at ${rotation * 90}°`} · ${registry.get(assetId)!.solid ? 'solid' : 'walk-through'}`;
+                const rw = turned ? fp.d : fp.w;
+                const rd = turned ? fp.w : fp.d;
+                // Even sides cannot centre on a tile: the aimed tile is the anchor (◆ on the ghost) and the
+                // extra row/column goes toward +x / +z (worldTiles footprintOf).
+                const even = rw % 2 === 0 || rd % 2 === 0;
+                return `${assetId} ${fp.w}×${fp.d} ft${turned ? ` → ${fp.d}×${fp.w} at ${rotation * 90}°` : ` at ${rotation * 90}°`} · ${registry.get(assetId)!.collisionTier}${even ? ` · anchor ◆ = aimed tile, spans −${Math.floor((rw - 1) / 2)}…+${Math.ceil((rw - 1) / 2)} x, −${Math.floor((rd - 1) / 2)}…+${Math.ceil((rd - 1) / 2)} z` : ''}`;
               })()}
             </Row>
           </div>
@@ -419,6 +441,9 @@ export const TileLabPanel: React.FC = () => {
             >
               <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: visualSpecOf(id).swatch }} />
               {id}
+              <span data-testid={`chip-size-${id}`} className={`font-mono text-[10px] ${id === assetId ? 'text-slate-700' : 'text-slate-400'}`}>
+                {registry.get(id)?.footprint.w ?? 1}×{registry.get(id)?.footprint.d ?? 1}
+              </span>
             </button>
           ))}
         </div>

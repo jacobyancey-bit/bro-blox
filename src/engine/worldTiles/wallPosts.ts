@@ -7,7 +7,8 @@
  * - Anchors always get a post: a single tile, a run's end, a corner, a T and a cross.
  * - A straight tile gets a post on the world-aligned lattice (its along-run coordinate is a multiple of
  *   `postEvery`), so parallel fences line up with each other and with the 4 ft floor strips.
- * - ...unless the tile right next to it along the run is an anchor (that would make a doubled post).
+ * - ...unless the tile right next to it along the run is a corner, T or cross (a doubled post). An end cap
+ *   1 ft away does not suppress it: the run keeps its regular lattice rhythm right up to the opening.
  * - postEvery 0: anchors only (a hedge reads as one smooth block); postEvery 1: every tile.
  *
  * The rule only looks at a tile and its two along-run neighbours, so extending a fence never moves the
@@ -54,8 +55,13 @@ export function wallHasPost(ix: number, iz: number, maskAt: WallMaskAt, postEver
   const [n0, n1] = alongX
     ? [maskAt(ix - 1, iz), maskAt(ix + 1, iz)]
     : [maskAt(ix, iz - 1), maskAt(ix, iz + 1)];
-  // Both neighbours exist (the mask says so); an anchor next door already stands here.
-  return wallRole(n0) === 'straight' && wallRole(n1) === 'straight';
+  // Both neighbours exist (the mask says so). A corner / T / cross next door already stands here; an end
+  // cap does not, so the lattice post stays and the run's rhythm holds up to the opening.
+  const joins = (m: number) => {
+    const r = wallRole(m);
+    return r === 'corner' || r === 'tee' || r === 'cross';
+  };
+  return !joins(n0) && !joins(n1);
 }
 
 const ARM_DIRS: ReadonlyArray<readonly [number, number, number]> = [
