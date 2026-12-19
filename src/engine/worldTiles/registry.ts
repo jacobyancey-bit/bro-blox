@@ -3,13 +3,13 @@
  * One shared number space across ground, wall and object assets, so a number alone says what it is.
  * Saves store string ids (see worldTiles.ts), so reordering or adding assets never breaks old saves.
  */
-import type { FootprintId, TileLayer } from '../../types/worldTiles';
+import type { Footprint, TileLayer } from '../../types/worldTiles';
 
 export interface TileAssetDef {
   id: string;
   layer: TileLayer;
-  /** Objects only; defaults to '1x1'. */
-  footprint?: FootprintId;
+  /** Objects only: size in tiles (= feet). Defaults to 1 × 1. */
+  footprint?: Footprint;
   /** Blocks the avatar (walls and objects). Ground is never solid. */
   solid: boolean;
 }
@@ -18,11 +18,9 @@ export interface TileAsset extends Required<TileAssetDef> {
   num: number;
 }
 
-export const FOOTPRINT_SIZE: Record<FootprintId, { w: number; d: number }> = {
-  '1x1': { w: 1, d: 1 },
-  '2x1': { w: 2, d: 1 },
-  '2x2': { w: 2, d: 2 },
-};
+export const UNIT_FOOTPRINT: Readonly<Footprint> = Object.freeze({ w: 1, d: 1 });
+/** Largest footprint side, in tiles. */
+export const MAX_FOOTPRINT_TILES = 16;
 
 const MAX_ASSETS = 0xffff; // Uint16, with 0 reserved for empty
 
@@ -39,10 +37,22 @@ export class TileAssetRegistry {
     if (this.byId.has(def.id)) throw new Error(`Tile asset "${def.id}" is already registered`);
     if (this.byNum.length > MAX_ASSETS) throw new Error('Tile asset registry is full');
     if (def.layer === 'ground' && def.solid) throw new Error(`Ground asset "${def.id}" cannot be solid`);
-    if (def.layer !== 'object' && def.footprint && def.footprint !== '1x1') {
-      throw new Error(`Only objects can have a ${def.footprint} footprint ("${def.id}")`);
+    const fp = def.footprint ?? UNIT_FOOTPRINT;
+    for (const side of [fp.w, fp.d]) {
+      if (!Number.isInteger(side) || side < 1 || side > MAX_FOOTPRINT_TILES) {
+        throw new Error(`Footprint sides must be whole tiles from 1 to ${MAX_FOOTPRINT_TILES} ("${def.id}": ${fp.w}×${fp.d})`);
+      }
     }
-    const asset: TileAsset = { id: def.id, layer: def.layer, footprint: def.footprint ?? '1x1', solid: def.solid, num: this.byNum.length };
+    if (def.layer !== 'object' && (fp.w !== 1 || fp.d !== 1)) {
+      throw new Error(`Only objects can have a ${fp.w}×${fp.d} footprint ("${def.id}")`);
+    }
+    const asset: TileAsset = {
+      id: def.id,
+      layer: def.layer,
+      footprint: Object.freeze({ w: fp.w, d: fp.d }),
+      solid: def.solid,
+      num: this.byNum.length,
+    };
     this.byId.set(asset.id, asset);
     this.byNum.push(asset);
     return asset;
@@ -76,11 +86,12 @@ export const DEFAULT_TILE_ASSETS: readonly TileAssetDef[] = [
   { id: 'fence_wood', layer: 'wall', solid: true },
   { id: 'garden_wall', layer: 'wall', solid: true },
   { id: 'hedge', layer: 'wall', solid: true },
-  { id: 'lantern', layer: 'object', footprint: '1x1', solid: true },
-  { id: 'planter', layer: 'object', footprint: '1x1', solid: true },
-  { id: 'flower_patch', layer: 'object', footprint: '1x1', solid: false },
-  { id: 'bench', layer: 'object', footprint: '2x1', solid: true },
-  { id: 'picnic_table', layer: 'object', footprint: '2x2', solid: true },
+  // Footprints are real sizes in feet (1 ft tiles).
+  { id: 'lantern', layer: 'object', footprint: { w: 1, d: 1 }, solid: true },
+  { id: 'planter', layer: 'object', footprint: { w: 2, d: 2 }, solid: true },
+  { id: 'flower_patch', layer: 'object', footprint: { w: 1, d: 1 }, solid: false },
+  { id: 'bench', layer: 'object', footprint: { w: 4, d: 2 }, solid: true },
+  { id: 'picnic_table', layer: 'object', footprint: { w: 6, d: 6 }, solid: true },
 ];
 
 export function createDefaultTileRegistry(): TileAssetRegistry {

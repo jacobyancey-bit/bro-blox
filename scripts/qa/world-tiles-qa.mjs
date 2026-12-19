@@ -79,7 +79,7 @@ try {
     const px = h.playerPos.x, pz = h.playerPos.z;
     const t = alongX ? w.worldToTile(px + sign * 7, pz) : w.worldToTile(px, pz + sign * 7);
     for (let k = -5; k <= 5; k++) s.place(alongX ? { ix: t.ix, iz: t.iz + k } : { ix: t.ix + k, iz: t.iz });
-    const near = alongX ? w.origin[0] + (sign > 0 ? t.ix : t.ix + 1) * 2 : w.origin[1] + (sign > 0 ? t.iz : t.iz + 1) * 2;
+    const near = alongX ? w.origin[0] + (sign > 0 ? t.ix : t.ix + 1) * 1 : w.origin[1] + (sign > 0 ? t.iz : t.iz + 1) * 1; // 1 ft tiles
     return JSON.stringify({ alongX, sign, near, p0: alongX ? px : pz, cam: h.camYaw });`));
   await page.waitForTimeout(1500);
   await page.keyboard.down('w');

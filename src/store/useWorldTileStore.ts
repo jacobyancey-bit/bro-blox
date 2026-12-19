@@ -8,7 +8,9 @@ import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldT
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { hmrSingleton } from '../utils/hmrSingleton';
 
-export const WORLD_TILES_STORAGE_KEY = 'hearth_and_beam_world_tiles_v1';
+/** v2 = 1 ft tiles at origin (0, 0). The old 2 ft save (…_v1) is dropped on load. */
+export const WORLD_TILES_STORAGE_KEY = 'hearth_and_beam_world_tiles_v2';
+const LEGACY_STORAGE_KEYS = ['hearth_and_beam_world_tiles_v1'];
 const MAX_UNDO = 100;
 
 /** Asset ids in palette order (the HUD and [ / ] cycle through these). */
@@ -67,6 +69,7 @@ function loadWorld(): WorldTiles {
   const registry = createDefaultTileRegistry();
   if (hasStorage()) {
     try {
+      for (const k of LEGACY_STORAGE_KEYS) localStorage.removeItem(k);
       const raw = localStorage.getItem(WORLD_TILES_STORAGE_KEY);
       if (raw) return WorldTiles.deserialize(JSON.parse(raw) as WorldTilesSave, registry).world;
     } catch (err) {

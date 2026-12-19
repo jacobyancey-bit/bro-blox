@@ -17,7 +17,8 @@ describe('useWorldTileStore', () => {
     s().rotate();
     const res = s().place({ ix: 5, iz: 5 });
     expect(res.check.ok).toBe(true);
-    expect(res.tiles).toEqual([{ ix: 5, iz: 5 }, { ix: 5, iz: 4 }]);
+    expect(res.tiles).toHaveLength(8); // 4 × 2 ft bench, turned: x 5..6, z 2..5
+    expect(res.tiles).toContainEqual({ ix: 6, iz: 2 });
     s().selectAsset('paving');
     s().place({ ix: 9, iz: 9 });
     expect(s().history).toHaveLength(4);
@@ -25,7 +26,7 @@ describe('useWorldTileStore', () => {
     expect(s().undo()).toBe(true); // ground
     expect(s().world.getTile(9, 9)!.groundId).toBe(0);
     expect(s().undo()).toBe(true); // bench
-    expect(s().world.getTile(5, 4)!.objectId).toBe(0);
+    expect(s().world.getTile(6, 2)!.objectId).toBe(0);
     expect(s().undo()).toBe(true); // second fence
     expect(s().world.getTile(0, 0)!.wallMask).toBe(0);
     expect(s().undo()).toBe(true);
@@ -50,8 +51,8 @@ describe('useWorldTileStore', () => {
 
   it('reports why a placement is blocked and records nothing', () => {
     s().selectAsset('lantern');
-    expect(s().canPlace({ ix: 0, iz: 0 }, { x: 1, z: 2 })).toMatchObject({ ok: false, reason: 'player_overlap' });
-    expect(s().place({ ix: 0, iz: 0 }, { x: 1, z: 2 }).check).toMatchObject({ ok: false, reason: 'player_overlap' });
+    expect(s().canPlace({ ix: 0, iz: 0 }, { x: 0.5, z: 0.5 })).toMatchObject({ ok: false, reason: 'player_overlap' });
+    expect(s().place({ ix: 0, iz: 0 }, { x: 0.5, z: 0.5 }).check).toMatchObject({ ok: false, reason: 'player_overlap' });
     expect(s().place({ ix: 5000, iz: 0 }).check).toMatchObject({ ok: false, reason: 'out_of_bounds' });
     expect(s().history).toHaveLength(0);
     // Same wall twice adds no extra undo step.
@@ -115,8 +116,8 @@ describe('useWorldTileStore', () => {
 
   it('objects and a missing start fall back to a single placement', () => {
     s().selectAsset('bench');
-    expect(s().placeLine({ ix: 3, iz: 3 }).tiles).toHaveLength(2);
-    expect(s().placeLine({ ix: 9, iz: 3 }).tiles).toHaveLength(2); // still one bench, not a row
+    expect(s().placeLine({ ix: 3, iz: 3 }).tiles).toHaveLength(8);
+    expect(s().placeLine({ ix: 12, iz: 3 }).tiles).toHaveLength(8); // still one bench, not a row
   });
 });
 

@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { WALL_E, WALL_N, WALL_S } from '../../types/worldTiles';
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../worldTiles/registry';
 import { TILE_SIZE_FT, WorldTiles } from '../worldTiles/worldTiles';
-import { FOOTPRINT_SIZE } from '../worldTiles/registry';
 import { getTileParts, hasCustomMesh, tileMeshCacheSize, wallPieceKey } from '../worldTiles/tileMeshes';
 import { TILE_VISUAL_SPECS } from '../worldTiles/tileVisualSpecs';
 import {
@@ -39,7 +38,7 @@ describe('tile mesh cache (flyweight)', () => {
 
   it('pivots every mesh at the bottom centre and keeps it inside its footprint', () => {
     for (const a of DEFAULT_TILE_ASSETS) {
-      const fp = FOOTPRINT_SIZE[a.footprint ?? '1x1'];
+      const fp = a.footprint ?? { w: 1, d: 1 };
       for (const key of batchKeysFor(a.id, a.layer)) {
         const bb = new THREE.Box3();
         for (const p of getTileParts(key)) bb.union(p.geometry.boundingBox!);
@@ -54,7 +53,7 @@ describe('tile mesh cache (flyweight)', () => {
         if (key.endsWith('#arm')) {
           // Arms run from the centre to the +Z edge.
           expect(bb.min.z, key).toBeCloseTo(0, 5);
-          expect(bb.max.z, key).toBeCloseTo(1, 5);
+          expect(bb.max.z, key).toBeCloseTo(TILE_SIZE_FT / 2, 5);
         } else {
           expect((bb.min.x + bb.max.x) / 2, key).toBeCloseTo(0, 5);
         }
@@ -105,14 +104,13 @@ describe('buildTileInstances', () => {
 
   it('emits one object instance at the footprint centre with the rotation applied', () => {
     const w = newWorld();
-    w.placeObject('bench', { ix: 4, iz: 4 }, 1); // covers (4,4) and (4,3)
+    w.placeObject('bench', { ix: 4, iz: 4 }, 1); // 4 × 2 turned: x 4..5, z 1..4 tiles → feet x 4..6, z 1..5
     w.placeObject('picnic_table', { ix: 10, iz: 10 }, 0);
     const inst = buildTileInstances(w, flat);
     const bench = byKey(inst, 'bench');
     expect(bench).toHaveLength(1);
-    const [ax, az] = w.tileCenter(4, 4);
-    const [bx, bz] = w.tileCenter(4, 3);
-    expect(bench[0]).toMatchObject({ x: (ax + bx) / 2, z: (az + bz) / 2, rotY: Math.PI / 2, ix: 4, iz: 4 });
+    expect(bench[0]).toMatchObject({ x: 5, z: 3, rotY: Math.PI / 2, ix: 4, iz: 4 });
+    expect(byKey(inst, 'picnic_table')[0]).toMatchObject({ x: 13, z: 13 }); // feet 10..16
     expect(byKey(inst, 'picnic_table')).toHaveLength(1);
   });
 
@@ -142,10 +140,10 @@ describe('buildTileColliders', () => {
     const boxes = buildTileColliders(w, flat);
     expect(boxes).toHaveLength(1);
     const b = boxes[0];
-    expect(b.hx).toBeCloseTo(10); // 10 tiles × 2 ft / 2
-    expect(b.hz).toBeCloseTo(1);
-    expect(b.x).toBeCloseTo(10); // x 0..20
-    expect(b.z).toBeCloseTo(2); // z 1..3
+    expect(b.hx).toBeCloseTo(5); // 10 tiles × 1 ft / 2
+    expect(b.hz).toBeCloseTo(0.5);
+    expect(b.x).toBeCloseTo(5); // x 0..10
+    expect(b.z).toBeCloseTo(0.5); // z 0..1
     expect(b.hy * 2).toBeCloseTo(TILE_VISUAL_SPECS.fence_wood.heightFt);
     expect(b.y - b.hy).toBeCloseTo(0);
   });
@@ -169,14 +167,14 @@ describe('buildTileColliders', () => {
     w.placeObject('picnic_table', { ix: 5, iz: 5 }, 0);
     const boxes = buildTileColliders(w, flat);
     expect(boxes).toHaveLength(3);
-    const table = boxes.find((b) => b.hx === 2 && b.hz === 2);
+    const table = boxes.find((b) => b.hx === 3 && b.hz === 3); // 6 × 6 ft
     expect(table).toBeDefined();
   });
 
   it('sits each box on the lowest ground under it', () => {
     const w = newWorld();
     w.setWall('hedge', { ix: 0, iz: 0 });
-    const slope = (x: number) => x * 0.5; // tile spans x 0..2 → lowest 0
+    const slope = (x: number) => x * 0.5; // tile spans x 0..1 → lowest 0
     const [b] = buildTileColliders(w, slope);
     expect(b.y - b.hy).toBeCloseTo(0);
   });

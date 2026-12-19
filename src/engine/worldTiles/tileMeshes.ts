@@ -5,8 +5,8 @@
  *
  * Conventions every part follows (Step 4's squash-and-stretch relies on them):
  * - Pivot at the bottom centre: y starts at 0, x/z centred on the tile or footprint centre.
- * - Rotation 0 faces +Z; 2×1 objects run along +X; wall arms run from the tile centre toward +Z (south).
- * - Units are feet.
+ * - Rotation 0 faces +Z; a footprint's w runs along +X; wall arms run from the tile centre toward +Z (south).
+ * - Units are feet; one tile is 1 ft × 1 ft, so a wall arm is 0.5 ft (centre to edge).
  *
  * Meshes are built in code (low-poly, vertex-coloured). A GLB-based asset can replace any entry later
  * by returning the same part list, without touching the renderer.
@@ -90,7 +90,7 @@ function assemble(pieces: Piece[]): TileVisualPart[] {
 
 // ── Builders ────────────────────────────────────────────────────────────────
 const groundPlate = (color: string, edge: string) => () =>
-  assemble([slab(2, 0.05, 2, 0, 0, 0, color, 'ground'), slab(1.86, 0.012, 1.86, 0, 0.05, 0, edge, 'ground')]);
+  assemble([slab(1, 0.05, 1, 0, 0, 0, color, 'ground'), slab(0.93, 0.012, 0.93, 0, 0.05, 0, edge, 'ground')]);
 
 const BUILDERS: Record<string, () => TileVisualPart[]> = {
   grass: groundPlate('#79ab62', '#86b86d'),
@@ -98,24 +98,26 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
   paving: groundPlate('#a97a5c', '#bf8e6d'),
   dirt_path: groundPlate('#9c7350', '#a87e5a'),
 
+  // Provisional 1 ft pieces (post spacing and end caps are decided in Tile Lab Step 3).
   // Wood fence: square post with a cap; arm = two rails toward +Z.
   'fence_wood#post': () =>
-    assemble([slab(0.36, 2.95, 0.36, 0, 0, 0, '#a8723f'), slab(0.48, 0.15, 0.48, 0, 2.95, 0, '#c08850')]),
+    assemble([slab(0.3, 2.95, 0.3, 0, 0, 0, '#a8723f'), slab(0.4, 0.15, 0.4, 0, 2.95, 0, '#c08850')]),
   'fence_wood#arm': () =>
-    assemble([slab(0.14, 0.24, 1.0, 0, 0.85, 0.5, '#b47c47'), slab(0.14, 0.24, 1.0, 0, 2.15, 0.5, '#b47c47')]),
+    assemble([slab(0.12, 0.24, 0.5, 0, 0.85, 0.25, '#b47c47'), slab(0.12, 0.24, 0.5, 0, 2.15, 0.25, '#b47c47')]),
 
-  // Garden wall: chunky stone pier with a lighter cap; arm = wall section with cap.
+  // Garden wall: stone pier with a lighter cap; arm = wall section with cap.
   'garden_wall#post': () =>
-    assemble([slab(0.95, 2.95, 0.95, 0, 0, 0, '#9d9589'), slab(1.08, 0.25, 1.08, 0, 2.95, 0, '#c4bcae')]),
+    assemble([slab(0.8, 2.95, 0.8, 0, 0, 0, '#9d9589'), slab(0.92, 0.25, 0.92, 0, 2.95, 0, '#c4bcae')]),
   'garden_wall#arm': () =>
-    assemble([slab(0.78, 2.8, 1.0, 0, 0, 0.5, '#a39b8e'), slab(0.9, 0.2, 1.0, 0, 2.8, 0.5, '#c4bcae')]),
+    assemble([slab(0.7, 2.8, 0.5, 0, 0, 0.25, '#a39b8e'), slab(0.82, 0.2, 0.5, 0, 2.8, 0.25, '#c4bcae')]),
 
   // Hedge: soft green block; arms fill toward neighbours so a run reads as one hedge.
   'hedge#post': () =>
-    assemble([slab(1.5, 3.1, 1.5, 0, 0, 0, '#3d7a39', 'foliage'), slab(1.3, 0.4, 1.3, 0, 3.1, 0, '#4b8c45', 'foliage')]),
+    assemble([slab(0.95, 3.1, 0.95, 0, 0, 0, '#3d7a39', 'foliage'), slab(0.82, 0.4, 0.82, 0, 3.1, 0, '#4b8c45', 'foliage')]),
   'hedge#arm': () =>
-    assemble([slab(1.36, 3.0, 1.0, 0, 0, 0.5, '#3f7d3b', 'foliage'), slab(1.18, 0.35, 1.0, 0, 3.0, 0.5, '#4b8c45', 'foliage')]),
+    assemble([slab(0.9, 3.0, 0.5, 0, 0, 0.25, '#3f7d3b', 'foliage'), slab(0.76, 0.35, 0.5, 0, 3.0, 0.25, '#4b8c45', 'foliage')]),
 
+  // Lantern (1 × 1 ft)
   lantern: () =>
     assemble([
       slab(0.55, 0.22, 0.55, 0, 0, 0, '#4a4440'),
@@ -124,6 +126,7 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
       slab(0.62, 0.1, 0.62, 0, 3.22, 0, '#3b3632'),
     ]),
 
+  // Planter (2 × 2 ft)
   planter: () =>
     assemble([
       slab(1.4, 1.0, 1.4, 0, 0, 0, '#b5653a'),
@@ -131,20 +134,21 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
       slab(1.1, 0.9, 1.1, 0, 1.12, 0, '#4f8f47', 'foliage'),
     ]),
 
+  // Flower patch (1 × 1 ft)
   flower_patch: () => {
-    const pieces: Piece[] = [slab(1.7, 0.08, 1.7, 0, 0, 0, '#6b9b4f', 'ground')];
+    const pieces: Piece[] = [slab(0.88, 0.08, 0.88, 0, 0, 0, '#6b9b4f', 'ground')];
     const blooms: [number, number, string][] = [
-      [-0.5, -0.45, '#f28cb1'], [0.35, -0.5, '#ffe08a'], [0.55, 0.3, '#f7f3ea'],
-      [-0.35, 0.45, '#ffe08a'], [0.0, 0.0, '#f28cb1'], [-0.6, 0.05, '#c9a7f2'],
+      [-0.25, -0.22, '#f28cb1'], [0.2, -0.25, '#ffe08a'], [0.27, 0.16, '#f7f3ea'],
+      [-0.18, 0.24, '#ffe08a'], [0.0, 0.0, '#f28cb1'],
     ];
     for (const [x, z, c] of blooms) {
-      pieces.push(slab(0.06, 0.6, 0.06, x, 0.08, z, '#4c7f3a'));
-      pieces.push(slab(0.26, 0.18, 0.26, x, 0.68, z, c, 'foliage'));
+      pieces.push(slab(0.05, 0.6, 0.05, x, 0.08, z, '#4c7f3a'));
+      pieces.push(slab(0.18, 0.16, 0.18, x, 0.68, z, c, 'foliage'));
     }
     return assemble(pieces);
   },
 
-  // Bench (2×1 → 4 ft along X): seat, back toward −Z, four legs.
+  // Bench (4 × 2 ft, long side along X): seat, back toward −Z, four legs.
   bench: () =>
     assemble([
       slab(3.5, 0.18, 1.15, 0, 1.25, 0.05, '#9a6533'),
@@ -155,16 +159,16 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
       ]),
     ]),
 
-  // Picnic table (2×2 → 4 × 4 ft): top, two bench planks, legs.
+  // Picnic table (6 × 6 ft including the bench seats): top, two bench planks, legs.
   picnic_table: () =>
     assemble([
-      slab(3.6, 0.16, 2.1, 0, 2.3, 0, '#c48a4e'),
-      slab(3.6, 0.14, 0.7, 0, 1.4, 1.45, '#b97d44'),
-      slab(3.6, 0.14, 0.7, 0, 1.4, -1.45, '#b97d44'),
-      ...[-1.4, 1.4].flatMap((x) => [
-        slab(0.18, 2.3, 0.18, x, 0, 0.55, '#7c5330'),
-        slab(0.18, 2.3, 0.18, x, 0, -0.55, '#7c5330'),
-        slab(0.18, 0.14, 3.6, x, 1.26, 0, '#7c5330'),
+      slab(5.6, 0.16, 2.6, 0, 2.3, 0, '#c48a4e'),
+      slab(5.6, 0.14, 0.9, 0, 1.4, 2.35, '#b97d44'),
+      slab(5.6, 0.14, 0.9, 0, 1.4, -2.35, '#b97d44'),
+      ...[-2.2, 2.2].flatMap((x) => [
+        slab(0.2, 2.3, 0.2, x, 0, 0.7, '#7c5330'),
+        slab(0.2, 2.3, 0.2, x, 0, -0.7, '#7c5330'),
+        slab(0.2, 0.14, 5.6, x, 1.26, 0, '#7c5330'),
       ]),
     ]),
 };
@@ -173,7 +177,7 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
 function fallbackParts(key: string): TileVisualPart[] {
   const id = key.split('#')[0];
   const spec = visualSpecOf(id);
-  return assemble([slab(1.6, spec.heightFt, 1.6, 0, 0, 0, spec.swatch)]);
+  return assemble([slab(0.8, spec.heightFt, 0.8, 0, 0, 0, spec.swatch)]);
 }
 
 const cache = new Map<string, TileVisualPart[]>();

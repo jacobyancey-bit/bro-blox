@@ -14,12 +14,19 @@ export const WALL_S = 4;
 export const WALL_W = 8;
 export type WallMask = number; // 0..15
 
-export type FootprintId = '1x1' | '2x1' | '2x2';
+/**
+ * Object footprint in tiles. Tiles are 1 ft, so this is also the size in feet: { w: 4, d: 2 } is a 4 ft × 2 ft
+ * bench. w runs along +X and d along +Z at rotation 0; a quarter turn swaps them.
+ */
+export interface Footprint {
+  w: number;
+  d: number;
+}
 
 /** Which array an asset lives in. */
 export type TileLayer = 'ground' | 'wall' | 'object';
 
-/** Integer tile coordinates. Tile (ix, iz) covers one 2 ft × 2 ft square; see worldTiles.ts for the origin. */
+/** Integer tile coordinates. Tile (ix, iz) covers one 1 ft × 1 ft square; see worldTiles.ts for the origin. */
 export interface TileCoord {
   ix: number;
   iz: number;

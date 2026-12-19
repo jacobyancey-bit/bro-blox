@@ -22,7 +22,7 @@ export function targetTileAhead(world: WorldTiles, x: number, z: number, yaw: nu
 
 /**
  * Moves a circle (x, z, radius r) out of every solid tile it overlaps, sliding along faces like the
- * wall collision does. r must be below one tile (2 ft), so only the 3 × 3 tiles around the center matter.
+ * wall collision does. r must be below one tile (1 ft; the avatar is 0.85), so only the 3 × 3 tiles around the center matter.
  */
 export function resolveCircleVsSolidTiles(world: WorldTiles, x: number, z: number, r: number, iterations = 4): { x: number; z: number } {
   const [ox, oz] = world.origin;

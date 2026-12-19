@@ -1,9 +1,10 @@
 /**
- * Outdoor world tile layer: ground, auto-connecting walls/fences and multi-tile objects on a 2 ft grid.
+ * Outdoor world tile layer: ground, auto-connecting walls/fences and multi-tile objects on a 1 ft grid.
  * Sits beside the house system (houseGrid.ts and the free-angle walls are untouched).
  *
- * Coordinates: tile (ix, iz) covers x ∈ [ox + 2·ix, ox + 2·ix + 2) and z ∈ [oz + 2·iz, oz + 2·iz + 2), in feet.
- * The grid origin is (0, 1) so the 76′ × 62′ Home Lot (edges at x = ±38, z = ±31) sits exactly on tile lines.
+ * Coordinates: tile (ix, iz) covers x ∈ [ox + ix, ox + ix + 1) and z ∈ [oz + iz, oz + iz + 1), in feet.
+ * The grid origin is (0, 0), the same lines as houseGrid.ts at 1 ft (worldToCell = floor(x / 1)), and the
+ * 76′ × 62′ Home Lot (edges at x = ±38, z = ±31) sits exactly on tile lines.
  * Bounds default to every tile fully inside the 3,200 × 3,200 ft terrain (−1600…+1600 on both axes).
  *
  * Every lookup is O(1): chunk map lookup + typed-array read (objects add one hop through occupiedBy).
@@ -20,11 +21,11 @@ import {
   type TileData,
 } from '../../types/worldTiles';
 import { CHUNK_AREA, CHUNK_TILES, NO_ANCHOR, TileChunk, chunkKey, chunkOf, localIndex } from './chunk';
-import { FOOTPRINT_SIZE, type TileAsset, type TileAssetRegistry } from './registry';
+import { type TileAsset, type TileAssetRegistry } from './registry';
 
-export const TILE_SIZE_FT = 2;
-/** World position (feet) of the corner of tile (0, 0). Z is shifted 1 ft to line up with the Home Lot edges. */
-export const GRID_ORIGIN_FT: readonly [number, number] = [0, 1];
+export const TILE_SIZE_FT = 1;
+/** World position (feet) of the corner of tile (0, 0). Matches houseGrid.ts. */
+export const GRID_ORIGIN_FT: readonly [number, number] = [0, 0];
 /** Half of the terrain size (TERRAIN_HALF in world/terrain.ts; a test keeps the two equal). */
 export const WORLD_HALF_FT = 1600;
 /** Same as the avatar's radius in BuilderController.tsx. */
@@ -54,7 +55,7 @@ export interface RemovedObject {
 
 /** Save format. Palette entry i is save-local number i + 1 (0 = empty), so registry order can change freely. */
 export interface WorldTilesSave {
-  version: 1;
+  version: 2;
   tileSizeFt: number;
   origin: [number, number];
   halfSizeFt: number;
@@ -324,7 +325,7 @@ export class WorldTiles {
     };
 
     const save: WorldTilesSave = {
-      version: 1,
+      version: 2,
       tileSizeFt: TILE_SIZE_FT,
       origin: [this.origin[0], this.origin[1]],
       halfSizeFt: this.halfSizeFt,
@@ -362,7 +363,7 @@ export class WorldTiles {
 
   /** Rebuilds a world from a save. Wall masks and occupancy are recomputed, not trusted from the file. */
   static deserialize(save: WorldTilesSave, registry: TileAssetRegistry): LoadResult {
-    if (save.version !== 1) throw new Error(`Unsupported world tiles save version ${String(save.version)}`);
+    if (save.version !== 2) throw new Error(`Unsupported world tiles save version ${String(save.version)}`);
     if (save.tileSizeFt !== TILE_SIZE_FT) throw new Error(`Save uses ${save.tileSizeFt} ft tiles; expected ${TILE_SIZE_FT}`);
     const world = new WorldTiles(registry, { halfSizeFt: save.halfSizeFt, origin: save.origin });
     const missing = new Set<string>();
@@ -484,7 +485,7 @@ export class WorldTiles {
 
 /** Footprint tiles for an asset at an anchor and rotation (see WorldTiles.footprintTiles). */
 function footprintOf(asset: TileAsset, anchor: TileCoord, rotation: Rotation): TileCoord[] {
-  const { w, d } = FOOTPRINT_SIZE[asset.footprint];
+  const { w, d } = asset.footprint;
   const out: TileCoord[] = [];
   for (let dz = 0; dz < d; dz++) {
     for (let dx = 0; dx < w; dx++) {

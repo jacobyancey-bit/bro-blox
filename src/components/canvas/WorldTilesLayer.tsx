@@ -210,7 +210,8 @@ export const TileInstancesLayer: React.FC = () => {
       const keys = instances.map((it) => instanceKey(batchKey, it));
       out.push({ batchKey, instances, keys });
       const asset = world.registry.get(assetOfKey(batchKey));
-      const fp = asset?.footprint === '2x2' ? 1.9 : asset?.footprint === '2x1' ? 1.5 : 0.95;
+      // Dust ring radius: about half the footprint's longer side (feet).
+      const fp = asset ? (Math.max(asset.footprint.w, asset.footprint.d) * TILE_SIZE_FT) / 2 : 0.5;
       instances.forEach((it, i) => info.set(keys[i], { x: it.x, y: it.y, z: it.z, batchKey, radius: fp }));
     }
 
@@ -286,7 +287,6 @@ export const TileColliders: React.FC = () => {
 // ── Ghost ───────────────────────────────────────────────────────────────────
 const GHOST_GREEN = new THREE.Color('#4ade80');
 const GHOST_RED = new THREE.Color('#f87171');
-const MAX_GHOST_TILES = 4;
 const PLATE = new THREE.BoxGeometry(1, 1, 1);
 
 const GhostPreview: React.FC = () => {
@@ -295,7 +295,7 @@ const GhostPreview: React.FC = () => {
   const group = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const arms = useRef<(THREE.Group | null)[]>([]);
-  const plates = useRef<(THREE.Mesh | null)[]>([]);
+  const plate = useRef<THREE.Mesh>(null);
 
   const bodyMat = useMemo(
     () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.42, depthWrite: false }),
@@ -330,22 +330,26 @@ const GhostPreview: React.FC = () => {
     plateMat.color.copy(color);
 
     const asset = w.registry.get(st.assetId);
-    const covered = asset?.layer === 'object' ? w.footprintTiles(st.assetId, target, st.rotation) : [target];
-    for (let i = 0; i < MAX_GHOST_TILES; i++) {
-      const m = plates.current[i];
-      if (!m) continue;
-      const t = covered[i];
-      m.visible = !!t;
-      if (!t) continue;
-      const [cx, cz] = w.tileCenter(t.ix, t.iz);
+    // One plate over the whole footprint rectangle (a single tile for ground and walls).
+    const fpRect = asset?.layer === 'object' ? objectFootprint(w, st.assetId, target, st.rotation) : null;
+    const m = plate.current;
+    if (m) {
+      const minX = fpRect?.minX ?? target.ix;
+      const maxX = fpRect?.maxX ?? target.ix;
+      const minZ = fpRect?.minZ ?? target.iz;
+      const maxZ = fpRect?.maxZ ?? target.iz;
+      const [x0, z0] = w.tileCenter(minX, minZ);
+      const [x1, z1] = w.tileCenter(maxX, maxZ);
+      const cx = (x0 + x1) / 2;
+      const cz = (z0 + z1) / 2;
       m.position.set(cx, getGroundHeight(cx, cz) + GROUND_LIFT_FT + 0.04, cz);
-      m.scale.set(TILE_SIZE_FT - 0.1, 0.08, TILE_SIZE_FT - 0.1);
+      m.scale.set((maxX - minX + 1) * TILE_SIZE_FT - 0.06, 0.06, (maxZ - minZ + 1) * TILE_SIZE_FT - 0.06);
     }
 
     const b = body.current;
     if (!b) return;
     if (asset?.layer === 'object') {
-      const fp = objectFootprint(w, st.assetId, target, st.rotation);
+      const fp = fpRect!;
       b.position.set(fp.cx, getGroundHeight(fp.cx, fp.cz), fp.cz);
       b.rotation.set(0, (st.rotation * Math.PI) / 2, 0);
     } else {
@@ -362,9 +366,7 @@ const GhostPreview: React.FC = () => {
 
   return (
     <group ref={group} visible={false} name="world-tiles-ghost">
-      {Array.from({ length: MAX_GHOST_TILES }, (_, i) => (
-        <mesh key={i} ref={(m) => (plates.current[i] = m)} geometry={PLATE} material={plateMat} renderOrder={10} />
-      ))}
+      <mesh ref={plate} geometry={PLATE} material={plateMat} renderOrder={10} />
       <group ref={body}>
         {bodyParts.map((part, i) => (
           <mesh key={`b${i}`} geometry={part.geometry} material={bodyMat} renderOrder={11} />
