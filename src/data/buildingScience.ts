@@ -1,6 +1,26 @@
 import { BuildingScienceSpec } from '../types/architecture';
 
 export const BUILDING_SCIENCE_DB: Record<string, BuildingScienceSpec> = {
+  floor_finish: {
+    id: 'floor_finish',
+    name: 'Finished Flooring',
+    role: 'aesthetic',
+    loadBearing: false,
+    dimensionsImperial: "Laid in 1' or ½' squares over the slab",
+    whyNeeded: 'Gives a warm, cleanable walking surface and protects the concrete from wear.',
+    whatIfRemoved: 'You would walk on bare concrete: cold, hard, and it stains easily.',
+    funFact: 'Wet rooms get tile or vinyl because wood swells when water soaks in!',
+  },
+  porch_deck: {
+    id: 'porch_deck',
+    name: 'Porch Slab',
+    role: 'structural',
+    loadBearing: true,
+    dimensionsImperial: 'Set ~1" lower than the house slab so rain runs away from the door',
+    whyNeeded: 'Carries the porch columns and gives a dry step up into the house.',
+    whatIfRemoved: 'Columns would sink and rain would pool against the front wall.',
+    funFact: 'Porches slope about 1/8" per foot away from the house to shed water.',
+  },
   foundation_slab: {
     id: 'foundation_slab',
     name: 'Concrete Foundation Slab',

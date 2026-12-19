@@ -1,6 +1,7 @@
 import { FurnitureItem, FurnitureType, HouseBlueprint, WallSegment } from '../types/architecture';
 import { getFurnitureRule } from '../data/furnitureRules';
 import { isPointInsideHouse } from './houseFootprint';
+import { gridFootprint } from './gridCompliance';
 
 const TWO_PI = Math.PI * 2;
 const WALL_HALF_THICK_FT = 0.25;
@@ -184,11 +185,17 @@ export function evaluateFurniturePlacement(params: {
   driveway?: { x: number; z: number; widthFt: number; lengthFt: number };
   fineSnap?: boolean;
   ignoreId?: string;
+  /**
+   * Floor/rug items only: judge the item exactly at (rawX, rawZ) with its given rotation. Skips grid
+   * snapping, the pull toward a nearby wall and corner clamping; only the validity checks run.
+   * Used by Snap-to-grid to check a candidate spot without the engine moving it.
+   */
+  exactSpot?: boolean;
 }): PlacementResult {
-  const { type, rawX, rawZ, blueprint, fineSnap = false, ignoreId } = params;
+  const { type, rawX, rawZ, blueprint, fineSnap = false, ignoreId, exactSpot = false } = params;
   const driveway = params.driveway ?? { x: 24, z: 24, widthFt: 14, lengthFt: 14 };
   const rule = getFurnitureRule(type);
-  const [fw, fd, fh] = rule.footprint;
+  const [fw, fd, fh] = gridFootprint(rule.footprint, rule.mount);
   // Compact items (<= 2'×2') and wall/surface accents automatically get 0.5' fine placement!
   const isCompact = fw <= 2.0 && fd <= 2.0;
   const step = fineSnap || isCompact || rule.mount === 'wall' || rule.mount === 'surface' ? 0.5 : 1.0;
@@ -380,7 +387,7 @@ export function evaluateFurniturePlacement(params: {
   const insideRaw = isPointInsideHouse(rawX, rawZ, blueprint);
 
   // Fence-to-fence & walkway-to-walkway magnetic end-to-end snapping outdoors
-  if (!insideRaw && (type === 'fence' || type === 'picketfence' || type === 'walkway')) {
+  if (!exactSpot && !insideRaw && (type === 'fence' || type === 'picketfence' || type === 'walkway')) {
     const snapSpan = type === 'walkway' ? 4.0 : 6.0;
     let bestSnap: { x: number; z: number; rot: number; dist: number; label: string } | null = null;
     for (const other of blueprint.furniture) {
@@ -425,7 +432,7 @@ export function evaluateFurniturePlacement(params: {
 
   // Check if a wall-backed indoor item is within WALL_SNAP_DIST_FT of any wall
   let snappedWallGeom: WallGeom | null = null;
-  if (rule.wallBacked && insideRaw) {
+  if (!exactSpot && rule.wallBacked && insideRaw) {
     let bestDist = WALL_SNAP_DIST_FT;
     for (const g of wallGeoms) {
       const p = projectOnWall(g, rawX, rawZ);
@@ -448,7 +455,7 @@ export function evaluateFurniturePlacement(params: {
   }
 
   const [hx, hz] = getRotatedHalfExtents(fw, fd, rot);
-  if (!snappedWallLabel) {
+  if (!snappedWallLabel && !exactSpot) {
     [x, z] = snapEdgesToGrid(rawX, rawZ, hx, hz, step);
   }
 
@@ -456,7 +463,9 @@ export function evaluateFurniturePlacement(params: {
   if (snappedWallGeom) {
     const g = snappedWallGeom;
     const p = projectOnWall(g, x, z);
-    const halfDepthAlongNormal = Math.abs(g.inNx) * hx + Math.abs(g.inNz) * hz;
+    // Flush uses the model's REAL depth (not the 1/2'-rounded grid box) so its back touches the wall
+    const [rhx, rhz] = getRotatedHalfExtents(rule.footprint[0], rule.footprint[1], rot);
+    const halfDepthAlongNormal = Math.abs(g.inNx) * rhx + Math.abs(g.inNz) * rhz;
     const desiredDist = WALL_HALF_THICK_FT + halfDepthAlongNormal + 0.04;
     const push = desiredDist - p.signedDist;
     x = Number((x + g.inNx * push).toFixed(3));
@@ -464,7 +473,7 @@ export function evaluateFurniturePlacement(params: {
   }
 
   // Corner clamping on ALL walls when inside the house so nothing pokes through either wall in corners!
-  if (insideRaw) {
+  if (insideRaw && !exactSpot) {
     for (let pass = 0; pass < 2; pass++) {
       for (const g of wallGeoms) {
         if (!g.wall.isExterior) continue;

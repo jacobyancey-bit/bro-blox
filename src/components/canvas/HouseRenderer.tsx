@@ -15,6 +15,9 @@ import { getModelOverride, getPbrSlot, subscribeAssets } from '../../engine/asse
 import { FurnitureItem, PorchColumn, RoofSpec } from '../../types/architecture';
 import { getFurnitureRule } from '../../data/furnitureRules';
 import { FLAT_PADS } from '../../world/terrain';
+import { HouseGridLayer } from './HouseGridLayer';
+import { resolveRenderGrid } from '../../engine/flooringAutoRules';
+import { FLOOR_LIFT_FT, PORCH_TOP_Y, cellKey, worldToCell } from '../../engine/houseGrid';
 
 const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayLevel }) => {
   const setHoveredPart = useGameStore((s) => s.setHoveredPart);
@@ -349,7 +352,25 @@ const CozyRoof: React.FC<{ roof: RoofSpec; xrayLevel: number }> = ({ roof, xrayL
   );
 };
 
+/**
+ * Porch squares sit 0.1' below the house slab (plus their decking). Columns that stand on a porch
+ * square stretch down to the decking so they never hover; their tops stay where they were.
+ */
 const PorchColumnMesh: React.FC<{ col: PorchColumn }> = ({ col }) => {
+  const blueprint = useGameStore((s) => s.blueprint);
+  const grid = useMemo(() => resolveRenderGrid(blueprint), [blueprint]);
+  const [ix, iz] = worldToCell(col.position[0], col.position[1], grid.resolutionFt);
+  const onPorch = grid.slab[cellKey(ix, iz)] === 'porch';
+  const base = onPorch ? PORCH_TOP_Y + (grid.floor[cellKey(ix, iz)] ? FLOOR_LIFT_FT : 0) : 0;
+  if (base === 0) return <PorchColumnBody col={col} />;
+  return (
+    <group position={[0, base, 0]} scale={[1, (col.heightFt - base) / col.heightFt, 1]}>
+      <PorchColumnBody col={col} />
+    </group>
+  );
+};
+
+const PorchColumnBody: React.FC<{ col: PorchColumn }> = ({ col }) => {
   const activeTool = useGameStore((s) => s.activeTool);
   const setHoveredPart = useGameStore((s) => s.setHoveredPart);
   const togglePorchColumn = useGameStore((s) => s.togglePorchColumn);
@@ -652,63 +673,13 @@ export const HouseRenderer: React.FC = () => {
         </CameraAwareTree>
       ))}
 
-      {/* Concrete Foundation Slab */}
-      <mesh
-        position={[foundation.center[0], -0.26, foundation.center[1]]}
-        receiveShadow
-        castShadow
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          setHoveredPart({
-            specId: 'foundation_slab',
-            detailNote: `${foundation.widthFt}' × ${foundation.depthFt}' poured concrete foundation slab`,
-          });
-        }}
-      >
-        <boxGeometry args={[foundation.widthFt + 0.8, 0.52, foundation.depthFt + 0.8]} />
-        <meshStandardMaterial
-          map={pbrStoneFoundation?.map ?? pbrConcrete?.map ?? concreteTex}
-          normalMap={pbrStoneFoundation?.normalMap ?? pbrConcrete?.normalMap}
-          roughnessMap={pbrConcrete?.roughnessMap}
-          roughness={0.92}
-        />
-      </mesh>
-
-      {/* Warm Hardwood Interior Floor Deck */}
-      <mesh position={[foundation.center[0], 0.01, foundation.center[1]]} receiveShadow>
-        <boxGeometry args={[foundation.widthFt - 0.3, 0.04, foundation.depthFt - 0.3]} />
-        <meshStandardMaterial
-          map={pbrHardwood?.map ?? hardwoodTex}
-          normalMap={pbrHardwood?.normalMap}
-          bumpMap={pbrHardwood?.normalMap ? undefined : hardwoodBump}
-          bumpScale={0.035}
-          roughnessMap={pbrHardwood?.roughnessMap}
-          roughness={0.64}
-        />
-      </mesh>
-
-      {/* Front Porch Decking */}
-      {porchDepth > 0 && (
-        <mesh
-          position={[
-            foundation.center[0],
-            -0.18,
-            foundation.center[1] + foundation.depthFt / 2 + porchDepth / 2,
-          ]}
-          receiveShadow
-          castShadow
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHoveredPart({
-              specId: 'foundation_slab',
-              detailNote: `Front porch deck (${foundation.widthFt}' × ${porchDepth}')`,
-            });
-          }}
-        >
-          <boxGeometry args={[foundation.widthFt + 0.4, 0.36, porchDepth]} />
-          <meshStandardMaterial color="#c69c72" roughness={0.8} />
-        </mesh>
-      )}
+      {/* Concrete squares + flooring overlays (each square editable) */}
+      <HouseGridLayer
+        concreteMap={pbrStoneFoundation?.map ?? pbrConcrete?.map ?? concreteTex}
+        concreteNormalMap={pbrStoneFoundation?.normalMap ?? pbrConcrete?.normalMap}
+        hardwoodMap={pbrHardwood?.map ?? hardwoodTex}
+        hardwoodNormalMap={pbrHardwood?.normalMap}
+      />
 
       {/* Multi-Layer Walls */}
       {blueprint.walls.map((wall) => (

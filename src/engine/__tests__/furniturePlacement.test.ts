@@ -1,3 +1,4 @@
+import { gridFootprint } from '../gridCompliance';
 import { describe, it, expect, beforeEach } from 'vitest';
 import { SHOWCASE_BLUEPRINTS } from '../../data/blueprints';
 import { getFurnitureRule } from '../../data/furnitureRules';
@@ -41,7 +42,7 @@ describe('Furniture Placement Rules — Full Acceptance Suite', () => {
     }));
   });
 
-  it('1. R four times wraps back to exact 0° and snaps footprint edges to 1 ft grid lines', () => {
+  it('1. R four times wraps back to exact 0° and snaps both grid-box edges to the 1/2 ft grid', () => {
     for (let i = 0; i < 4; i++) {
       useGameStore.getState().rotateFurnish(Math.PI / 2);
     }
@@ -57,12 +58,13 @@ describe('Furniture Placement Rules — Full Acceptance Suite', () => {
       blueprint: bp,
     });
     expect(res.valid).toBe(true);
+    // Placement snaps the grid box (footprint rounded up to 1/2'), so BOTH edges land on the grid.
     const rule = getFurnitureRule('sofa');
-    const [hx, hz] = getRotatedHalfExtents(rule.footprint[0], rule.footprint[1], res.rotationY);
-    const minX = res.position[0] - hx;
-    const minZ = res.position[2] - hz;
-    expect(Math.abs(minX - Math.round(minX))).toBeLessThan(1e-3);
-    expect(Math.abs(minZ - Math.round(minZ))).toBeLessThan(1e-3);
+    const [gw, gd] = gridFootprint(rule.footprint, rule.mount);
+    const [hx, hz] = getRotatedHalfExtents(gw, gd, res.rotationY);
+    for (const edge of [res.position[0] - hx, res.position[0] + hx, res.position[2] - hz, res.position[2] + hz]) {
+      expect(Math.abs(edge * 2 - Math.round(edge * 2))).toBeLessThan(1e-3);
+    }
   });
 
   it('2. Placing a second sofa onto the first is refused as an overlap', () => {

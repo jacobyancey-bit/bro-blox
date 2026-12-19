@@ -14,6 +14,8 @@ import {
   RotateCw,
   Sparkles,
   Wind,
+  LayoutGrid,
+  Trash2,
 } from 'lucide-react';
 import { BuilderTool, PaintSheen } from '../../types/architecture';
 import { COZY_PAINT_PALETTE, useGameStore } from '../../store/useGameStore';
@@ -45,6 +47,9 @@ const BUILD_TOOLS: {
   { id: 'inspect', label: 'Inspect & Edit', hint: 'Hover / Click wall', icon: MousePointerClick },
   { id: 'drawwall', label: 'Draw Wall', hint: 'Snap grid + tape', icon: PencilRuler },
   { id: 'remove', label: 'Peel / Demo', hint: 'Remove layer/item', icon: Eraser },
+  { id: 'slab', label: 'Concrete Squares', hint: "1' or ½' slab grid", icon: LayoutGrid },
+  { id: 'floor', label: 'Flooring', hint: 'Paint over slab', icon: PaintBucket },
+  { id: 'griderase', label: 'Erase Squares', hint: 'Floor or slab', icon: Trash2 },
 ];
 
 const CARPENTRY_TOOLS: {

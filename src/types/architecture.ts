@@ -1,3 +1,4 @@
+import type { HouseGrid } from './houseGrid';
 export type ComponentRole = 'structural' | 'envelope' | 'thermal' | 'aesthetic' | 'hybrid';
 
 export interface BuildingScienceSpec {
@@ -29,7 +30,10 @@ export type BuilderTool =
   | 'roller'      // Broad roller painting on drywall
   | 'studfinder'  // Detect hidden 16" O.C. studs behind drywall
   | 'tapemeasure' // Measure feet & inches between points
-  | 'remove';     // Remove a layer or component (triggers friendly warning if structural)
+  | 'remove'      // Remove a layer or component (triggers friendly warning if structural)
+  | 'slab'        // Pour / remove 1' or 1/2' concrete squares
+  | 'floor'       // Paint flooring over concrete squares
+  | 'griderase';  // Erase flooring or concrete squares
 
 export type PaintSheen = 'matte' | 'eggshell' | 'satin' | 'semigloss';
 
@@ -296,6 +300,8 @@ export interface HouseBlueprint {
   roof?: RoofSpec;
   columns: PorchColumn[];
   furniture: FurnitureItem[];
+  /** Per-square slab + flooring. Missing on old saves; derived from `foundation` on first edit. */
+  grid?: HouseGrid;
 }
 
 export interface HoveredPartInfo {

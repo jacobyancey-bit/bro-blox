@@ -4,6 +4,7 @@ import { TopBar } from './components/ui/TopBar';
 import { InspectorCard } from './components/ui/InspectorCard';
 import { CameraNavBar } from './components/ui/CameraNavBar';
 import { Toolbelt } from './components/ui/Toolbelt';
+import { GridEditPanel } from './components/ui/GridEditPanel';
 import { BuilderCrosshair } from './components/ui/BuilderCrosshair';
 import { PhotoModeBar } from './components/ui/PhotoModeBar';
 import { LifeHud } from './components/ui/LifeHud';
@@ -278,6 +279,7 @@ export const App: React.FC = () => {
           <InspectorCard />
           <BuilderCrosshair />
           <Toolbelt />
+          <GridEditPanel />
           <LifeHud />
           <StarterJourneyCard />
           <WeatherWidget />

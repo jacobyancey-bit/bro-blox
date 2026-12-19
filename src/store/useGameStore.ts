@@ -35,6 +35,7 @@ import {
 } from '../utils/idbStorage';
 import { hmrSingleton } from '../utils/hmrSingleton';
 import { migrateToCozyDefault } from '../engine/cozyDefaultMigration';
+import { finalizeGridEdit } from '../engine/flooringAutoRules';
 
 const STORAGE_KEY = 'hearth_and_beam_saved_builds_v1';
 const ACTIVE_SESSION_KEY = 'hearth_and_beam_active_session_v1';
@@ -382,6 +383,8 @@ interface GameState {
   // Building & Carpentry operations
   addCustomWall: (start: [number, number], end: [number, number], framedOnly: boolean) => void;
   removeWall: (wallId: string) => void;
+  /** Generic edit: mutate a cloned blueprint, then commit (undo + save + auto floors). Return false to cancel. */
+  applyBlueprintEdit: (mutate: (draft: HouseBlueprint) => void | false, toast?: string) => void;
   addOpeningToWall: (wallId: string, type: 'window' | 'door') => void;
   interactWithWallTool: (wallId: string, panelIndex?: number) => void;
   removeHeader: (wallId: string, openingId: string) => void;
@@ -428,6 +431,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
     };
 
     const commitBlueprint = (next: HouseBlueprint, recordHistory = true) => {
+      next = finalizeGridEdit(next);
       const warnings = computeStructuralWarnings(next);
       set({
         blueprint: next,
@@ -1209,6 +1213,13 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
       soundFX.playHammer();
       commitBlueprint(bp);
       get().showToast(`Added ${Math.round(len)}' wall with 16" O.C. studs!`);
+    },
+
+    applyBlueprintEdit: (mutate, toast) => {
+      const bp = cloneBlueprint(get().blueprint);
+      if (mutate(bp) === false) return;
+      commitBlueprint(bp);
+      if (toast) get().showToast(toast);
     },
 
     removeWall: (wallId) => {
