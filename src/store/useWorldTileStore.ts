@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import type { PlaceCheck, PlayerCircle, Rotation, TileCoord } from '../types/worldTiles';
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldTiles/registry';
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
+import { TILE_LAB_ACTIVE } from '../engine/tileLab';
 import { hmrSingleton } from '../utils/hmrSingleton';
 
 /** v2 = 1 ft tiles at origin (0, 0). The old 2 ft save (…_v1) is dropped on load. */
@@ -61,9 +62,16 @@ interface WorldTileState {
   undo: () => boolean;
   /** Replaces the world (tests and future save slots). */
   loadSave: (save: WorldTilesSave | null) => void;
+  /** Swaps in a ready-made world (the Tile Lab's bounded one) and clears undo. */
+  setWorld: (world: WorldTiles) => void;
+  /** Asset ids [ and ] cycle through (the Tile Lab narrows it per step). */
+  palette: readonly string[];
+  /** Narrows the palette; keeps the selected asset if it is in it, else picks the first. */
+  setPalette: (ids: readonly string[]) => void;
 }
 
-const hasStorage = () => typeof localStorage !== 'undefined';
+/** The Tile Lab works on an in-memory world: it never reads or writes the player's tile save. */
+const hasStorage = () => typeof localStorage !== 'undefined' && !TILE_LAB_ACTIVE;
 
 function loadWorld(): WorldTiles {
   const registry = createDefaultTileRegistry();
@@ -167,9 +175,17 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         if (get().world.registry.get(id)) set({ assetId: id });
       },
       cycleAsset: (dir) => {
-        const i = TILE_PALETTE.indexOf(get().assetId);
-        const n = TILE_PALETTE.length;
-        set({ assetId: TILE_PALETTE[(i + dir + n) % n] });
+        const { palette } = get();
+        if (!palette.length) return;
+        const i = palette.indexOf(get().assetId);
+        const n = palette.length;
+        set({ assetId: palette[i < 0 ? 0 : (i + dir + n) % n] });
+      },
+      palette: TILE_PALETTE,
+      setPalette: (ids) => {
+        const palette = ids.filter((id) => get().world.registry.get(id));
+        if (!palette.length) return;
+        set({ palette, assetId: palette.includes(get().assetId) ? get().assetId : palette[0] });
       },
       rotate: (dir = 1) => set({ rotation: (((get().rotation + dir) % 4) + 4) % 4 as Rotation }),
 
@@ -256,6 +272,8 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         set({ world, version: world.version, history: [], lastPlaced: null });
         scheduleSave(world);
       },
+
+      setWorld: (world) => set({ world, version: world.version, history: [], lastPlaced: null }),
     };
   })
 );

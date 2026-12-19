@@ -694,12 +694,24 @@ export function getBaseGroundHeight(x: number, z: number): number {
   return sampler().getGroundHeight(x, z);
 }
 
+let flatGroundOverrideY: number | null = null;
+
+/**
+ * Test scenes only (Tile Lab): makes the whole world a flat plane at `y` (null restores the terrain).
+ * Applies to getGroundHeight, getWalkHeight and getGroundNormal.
+ */
+export function setFlatGroundOverride(y: number | null): void {
+  flatGroundOverrideY = y;
+}
+
 export function getGroundHeight(x: number, z: number): number {
+  if (flatGroundOverrideY !== null) return flatGroundOverrideY;
   const base = sampler().getGroundHeight(x, z);
   return activeEditModifier ? activeEditModifier(x, z, base) : base;
 }
 
 export function getGroundNormal(x: number, z: number, out = new THREE.Vector3()): THREE.Vector3 {
+  if (flatGroundOverrideY !== null) return out.set(0, 1, 0);
   if (!activeEditModifier) return sampler().getGroundNormal(x, z, out);
   const eps = 1.2;
   const hL = getGroundHeight(x - eps, z);

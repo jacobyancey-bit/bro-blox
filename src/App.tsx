@@ -1,5 +1,8 @@
 import React, { Component, Suspense, lazy, useEffect } from 'react';
 import { Scene } from './components/canvas/Scene';
+import { TILE_LAB_ACTIVE } from './engine/tileLab';
+import { TileLabScene } from './components/canvas/TileLabScene';
+import { TileLabPanel } from './components/ui/TileLabPanel';
 import { TopBar } from './components/ui/TopBar';
 import { InspectorCard } from './components/ui/InspectorCard';
 import { CameraNavBar } from './components/ui/CameraNavBar';
@@ -251,6 +254,18 @@ export const App: React.FC = () => {
     drivingVehicleId,
     characterCreatorOpen,
   ]);
+
+  // ?tile-lab: the bare tile-approval scene instead of the world (no HUD, modals or world content).
+  if (TILE_LAB_ACTIVE) {
+    return (
+      <div className="relative w-screen h-screen overflow-hidden bg-[#cfe4f2]">
+        <SceneErrorBoundary>
+          {terrainReady ? <TileLabScene /> : <div className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-[#5c7c66]">Opening the Tile Lab…</div>}
+        </SceneErrorBoundary>
+        <TileLabPanel />
+      </div>
+    );
+  }
 
   return (
     <div

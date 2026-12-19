@@ -1,0 +1,58 @@
+/**
+ * Tile Lab (`?tile-lab`): a bare test scene for approving tile rules one step at a time.
+ * One 32 × 32 ft chunk on a flat y = 0 plane, the real avatar and controller, and an in-memory tile
+ * world that never touches the player's save.
+ *
+ * The lab sits in tile chunk (2, 2), x/z 64…96 ft: clear of the house and the lot fence (|x| ≤ 37.5) so
+ * their collision and indoor checks never interfere, and inside the town bounds the avatar controller
+ * clamps to (TOWN_LAYOUT.WORLD_BOUNDS, x ≤ 138, z ≤ 112).
+ */
+import type { TileLayer } from '../types/worldTiles';
+import { CHUNK_TILES } from './worldTiles/chunk';
+import { TILE_SIZE_FT, type WorldTilesBounds } from './worldTiles/worldTiles';
+
+function readFlag(): boolean {
+  if (typeof window === 'undefined' || !window.location) return false;
+  return new URLSearchParams(window.location.search).has('tile-lab');
+}
+
+/** True when the page was opened with ?tile-lab. Read once at startup. */
+export const TILE_LAB_ACTIVE = readFlag();
+
+/** The lab's chunk; its first tile is (LAB_CHUNK * 32). */
+export const LAB_CHUNK = { cx: 2, cz: 2 } as const;
+export const LAB_SIZE_TILES = CHUNK_TILES;
+export const LAB_MIN_TILE = { ix: LAB_CHUNK.cx * CHUNK_TILES, iz: LAB_CHUNK.cz * CHUNK_TILES } as const;
+export const LAB_TILE_BOUNDS: WorldTilesBounds = {
+  minX: LAB_MIN_TILE.ix,
+  maxX: LAB_MIN_TILE.ix + LAB_SIZE_TILES - 1,
+  minZ: LAB_MIN_TILE.iz,
+  maxZ: LAB_MIN_TILE.iz + LAB_SIZE_TILES - 1,
+};
+export const LAB_SIZE_FT = LAB_SIZE_TILES * TILE_SIZE_FT;
+/** World feet of the lab's corners and centre (grid origin is (0, 0)). */
+export const LAB_MIN_FT = { x: LAB_MIN_TILE.ix * TILE_SIZE_FT, z: LAB_MIN_TILE.iz * TILE_SIZE_FT } as const;
+export const LAB_CENTER_FT = { x: LAB_MIN_FT.x + LAB_SIZE_FT / 2, z: LAB_MIN_FT.z + LAB_SIZE_FT / 2 } as const;
+/** The lab floor and the avatar's feet. */
+export const LAB_GROUND_Y = 0;
+
+/** Lab-local tile (0…31) for a world tile. */
+export const toLabTile = (ix: number, iz: number) => ({ lx: ix - LAB_MIN_TILE.ix, lz: iz - LAB_MIN_TILE.iz });
+/** World tile for a lab-local tile. */
+export const fromLabTile = (lx: number, lz: number) => ({ ix: LAB_MIN_TILE.ix + lx, iz: LAB_MIN_TILE.iz + lz });
+
+export type LabStep = 1 | 2 | 3 | 4 | 5;
+
+export interface LabStepInfo {
+  title: string;
+  /** Asset layers the palette offers during this step. */
+  layers: readonly TileLayer[];
+}
+
+export const LAB_STEPS: Readonly<Record<LabStep, LabStepInfo>> = {
+  1: { title: 'Ground tile', layers: ['ground'] },
+  2: { title: 'Ground transitions', layers: ['ground'] },
+  3: { title: 'Walls & fences', layers: ['ground', 'wall'] },
+  4: { title: 'Props & footprints', layers: ['ground', 'object'] },
+  5: { title: 'Placement feel', layers: ['ground', 'wall', 'object'] },
+};

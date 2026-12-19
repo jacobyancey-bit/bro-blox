@@ -37,6 +37,8 @@ export interface WorldTilesOptions {
   /** Half the square world size in feet. Default WORLD_HALF_FT. */
   halfSizeFt?: number;
   origin?: readonly [number, number];
+  /** Tile-index bounds (inclusive) inside that world, e.g. the Tile Lab's single chunk. Default: every tile within halfSizeFt. */
+  bounds?: WorldTilesBounds;
 }
 
 export interface WorldTilesBounds {
@@ -95,12 +97,22 @@ export class WorldTiles {
     const [ox, oz] = this.origin;
     const h = this.halfSizeFt;
     // Only tiles that lie fully inside [-h, h] on both axes.
-    this.bounds = {
+    const full: WorldTilesBounds = {
       minX: Math.ceil((-h - ox) / TILE_SIZE_FT - EPS),
       maxX: Math.floor((h - ox) / TILE_SIZE_FT + EPS) - 1,
       minZ: Math.ceil((-h - oz) / TILE_SIZE_FT - EPS),
       maxZ: Math.floor((h - oz) / TILE_SIZE_FT + EPS) - 1,
     };
+    const b = opts.bounds;
+    this.bounds = b
+      ? {
+          minX: Math.max(full.minX, b.minX),
+          maxX: Math.min(full.maxX, b.maxX),
+          minZ: Math.max(full.minZ, b.minZ),
+          maxZ: Math.min(full.maxZ, b.maxZ),
+        }
+      : full;
+    if (this.bounds.minX > this.bounds.maxX || this.bounds.minZ > this.bounds.maxZ) throw new Error('World tile bounds are empty');
     this.widthTiles = this.bounds.maxX - this.bounds.minX + 1;
   }
 

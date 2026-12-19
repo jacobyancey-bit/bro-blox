@@ -659,7 +659,7 @@ export const Scene: React.FC = () => {
           </Physics>
         </Suspense>
         <ParticleBurst />
-        {/* Outdoor 2 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
+        {/* Outdoor 1 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
         <WorldTilesLayer />
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}

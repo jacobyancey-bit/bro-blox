@@ -103,7 +103,7 @@ try {
   check('avatar ends right at the hedge (tile collision did it)', Math.abs(stopAt - p1) <= 0.3, `gap ${Math.abs(stopAt - p1).toFixed(3)}`);
   await page.screenshot({ path: `${out}/3-hedge.png`, timeout: 90000, animations: 'disabled' });
 
-  const saved = await ev(`await new Promise((r) => setTimeout(r, 400)); const raw = localStorage.getItem('hearth_and_beam_world_tiles_v1'); return raw ? JSON.parse(raw).walls.length : -1;`);
+  const saved = await ev(`await new Promise((r) => setTimeout(r, 400)); const raw = localStorage.getItem('hearth_and_beam_world_tiles_v2'); return raw ? JSON.parse(raw).walls.length : -1;`);
   check('tile world saved to localStorage', saved === 11, `walls in save: ${saved}`);
   await page.keyboard.press('t');
   await page.waitForTimeout(600);

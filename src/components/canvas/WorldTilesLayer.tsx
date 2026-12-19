@@ -19,7 +19,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { tileAim, removeAtAim, currentPlayerCircle } from '../../store/worldTileAim';
 import { cameraHandoff } from '../../engine/cameraHandoff';
-import { getGroundHeight } from '../../world/terrain';
+import { tileGroundHeight as getGroundHeight } from '../../engine/worldTiles/tileGround';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
 import { targetTileAhead } from '../../engine/worldTiles/placement';
 import { getTileParts, wallPieceKey, type TileVisualPart } from '../../engine/worldTiles/tileMeshes';
