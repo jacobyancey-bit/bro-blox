@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useWorldTileStore } from '../useWorldTileStore';
+import { brushTiles, rectOutline, rectTiles } from '../../engine/worldTiles/areaTools';
 
 const s = () => useWorldTileStore.getState();
 
@@ -121,3 +122,56 @@ describe('useWorldTileStore', () => {
   });
 });
 
+
+describe('useWorldTileStore area tools', () => {
+  beforeEach(() => {
+    s().loadSave(null);
+    useWorldTileStore.setState({ assetId: 'concrete', rotation: 0, demolish: false });
+  });
+
+  it('fills an area as one undo step and undoes it in one go', () => {
+    const tiles = rectTiles({ ix: 0, iz: 0 }, { ix: 7, iz: 7 });
+    const res = s().placeArea(tiles);
+    expect(res.check.ok).toBe(true);
+    expect(res.tiles).toHaveLength(64);
+    expect(s().history).toHaveLength(1);
+    expect(s().world.getTile(7, 7)!.groundId).toBe(s().world.registry.numOf('concrete'));
+    expect(s().undo()).toBe(true);
+    expect(s().world.getTile(0, 0)!.groundId).toBe(0);
+    expect(s().world.getTile(7, 7)!.groundId).toBe(0);
+  });
+
+  it('skips blocked tiles in an area (walls around the avatar) and still places the rest', () => {
+    s().selectAsset('fence_wood');
+    const outline = rectOutline({ ix: 0, iz: 0 }, { ix: 4, iz: 4 });
+    const res = s().placeArea(outline, { x: 0.5, z: 0.5 }); // the avatar stands on the corner tile
+    expect(res.tiles).toHaveLength(outline.length - 3); // its tile and both neighbours it overlaps
+    expect(s().world.getTile(4, 4)!.wallId).toBeGreaterThan(0);
+  });
+
+  it('removes the top layer of an area as one undo step', () => {
+    s().placeArea(rectTiles({ ix: 0, iz: 0 }, { ix: 3, iz: 3 }));
+    s().selectAsset('lantern');
+    s().place({ ix: 1, iz: 1 });
+    const res = s().removeArea(rectTiles({ ix: 0, iz: 0 }, { ix: 3, iz: 3 }));
+    expect(res.removed.filter((id) => id === 'lantern')).toHaveLength(1);
+    expect(res.removed.filter((id) => id === 'concrete')).toHaveLength(15); // the lantern's tile keeps its ground
+    expect(s().world.getTile(1, 1)!.groundId).toBeGreaterThan(0);
+    const before = s().history.length;
+    expect(s().undo()).toBe(true);
+    expect(s().history.length).toBe(before - 1);
+    expect(s().world.getTile(1, 1)!.objectId).toBeGreaterThan(0);
+    expect(s().world.getTile(3, 3)!.groundId).toBeGreaterThan(0);
+  });
+
+  it('groups a whole brush stroke into one undo step', () => {
+    s().beginStroke();
+    for (let ix = 0; ix < 6; ix++) s().placeArea(brushTiles({ ix, iz: 0 }, 3));
+    s().endStroke();
+    expect(s().history).toHaveLength(1);
+    expect(s().world.getTile(6, 1)!.groundId).toBeGreaterThan(0);
+    s().undo();
+    expect(s().world.getTile(3, 0)!.groundId).toBe(0);
+    expect(s().world.chunkCount).toBeGreaterThan(0);
+  });
+});

@@ -17,8 +17,20 @@ import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@rea
 import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
-import { tileAim, removeAtAim, currentPlayerCircle, placeAtAim, placeLineAtAim, type AimKind } from '../../store/worldTileAim';
+import {
+  tileAim,
+  tileDrag,
+  removeAtAim,
+  currentPlayerCircle,
+  areaPreview,
+  tilePointerCancel,
+  tilePointerDown,
+  tilePointerFrame,
+  tilePointerUp,
+  type AimKind,
+} from '../../store/worldTileAim';
 import { cursorAimAt, rayToGround } from '../../engine/worldTiles/pointerAim';
+import { BRUSH_SIZES } from '../../engine/worldTiles/areaTools';
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { tileGroundHeight as getGroundHeight } from '../../engine/worldTiles/tileGround';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
@@ -53,7 +65,10 @@ export const tileDust = new DustSystem(256);
 /** Where to puff dust when a pending pop begins (key → base centre + ring radius). */
 const pendingDust = new Map<string, { x: number; y: number; z: number; radius: number }>();
 /** Above this many changes at once (e.g. loading a save), pieces just appear. */
-const MAX_ANIMATED_CHANGES = 400;
+/** Larger edits (beyond one full 32 × 32 rectangle) appear without the pop wave. */
+const MAX_ANIMATED_CHANGES = 1100;
+/** Dust puffs per edit at most; a big fill puffs on an even sample of its pieces. */
+const MAX_DUST_PER_EDIT = 48;
 
 const assetOfKey = (batchKey: string) => batchKey.split('#')[0];
 const instanceKey = (batchKey: string, it: TileInstance) => `${batchKey}|${it.ix},${it.iz}|${it.rotY.toFixed(3)}`;
@@ -225,15 +240,17 @@ export const TileInstancesLayer: React.FC = () => {
         const p = cameraHandoff.playerPos;
         const pts = added.map((k) => info.get(k)!);
         const delays = staggerDelays(pts, { x: p.x, z: p.z });
+        const addEvery = Math.max(1, Math.ceil(added.length / MAX_DUST_PER_EDIT));
         added.forEach((k, i) => {
           const d = pts[i];
           tilePops.start(k, visualSpecOf(assetOfKey(d.batchKey)).juice, delays[i]);
-          if (!d.batchKey.endsWith('#arm')) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius });
+          if (!d.batchKey.endsWith('#arm') && i % addEvery === 0) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius });
         });
-        for (const k of removed) {
+        const removeEvery = Math.max(1, Math.ceil(removed.length / MAX_DUST_PER_EDIT));
+        removed.forEach((k, i) => {
           const d = before.info.get(k)!;
-          if (!d.batchKey.endsWith('#arm')) tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: 10, speed: 3 });
-        }
+          if (!d.batchKey.endsWith('#arm') && i % removeEvery === 0) tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: 10, speed: 3 });
+        });
       }
     }
     prev.current = { world, info };
@@ -288,6 +305,7 @@ export const TileColliders: React.FC = () => {
 // ── Ghost ───────────────────────────────────────────────────────────────────
 const GHOST_GREEN = new THREE.Color('#4ade80');
 const GHOST_RED = new THREE.Color('#f87171');
+const GHOST_DEMOLISH = new THREE.Color('#fb923c');
 const PLATE = new THREE.BoxGeometry(1, 1, 1);
 
 /** Tile Build is live in this game mode: always in builder mode, in architect mode only when enabled. */
@@ -334,11 +352,17 @@ const ArchitectTileClicks: React.FC = () => {
     const onDown = (e: MouseEvent) => {
       if (e.button !== 0 || tileBuildLive() !== 'architect') return;
       if ((e.target as HTMLElement | null)?.closest?.('[data-hud]')) return;
-      if (e.shiftKey) placeLineAtAim();
-      else placeAtAim();
+      tilePointerDown(e.shiftKey);
+    };
+    const onUp = (e: MouseEvent) => {
+      if (e.button === 0 && tileBuildLive() === 'architect') tilePointerUp();
     };
     dom.addEventListener('mousedown', onDown);
-    return () => dom.removeEventListener('mousedown', onDown);
+    window.addEventListener('mouseup', onUp);
+    return () => {
+      dom.removeEventListener('mousedown', onDown);
+      window.removeEventListener('mouseup', onUp);
+    };
   }, [gl]);
   return null;
 };
@@ -382,6 +406,7 @@ const GhostPreview: React.FC = () => {
     if (!kind) {
       g.visible = false;
       clearAim();
+      if (tileDrag.mode) tilePointerCancel();
       return;
     }
     const w = st.world;
@@ -420,20 +445,31 @@ const GhostPreview: React.FC = () => {
     g.visible = true;
     tileAim.tile = target;
     tileAim.kind = kind;
-    const ok = !tileAim.blocked && st.canPlace(target, currentPlayerCircle()).ok;
-    const color = ok ? GHOST_GREEN : GHOST_RED;
+    tilePointerFrame(); // extend a held brush stroke to the new aim
+
+    const area = areaPreview();
+    const ok = area ? area.inReach : !tileAim.blocked && (st.demolish || st.canPlace(target, currentPlayerCircle()).ok);
+    const color = !ok ? GHOST_RED : st.demolish ? GHOST_DEMOLISH : GHOST_GREEN;
     bodyMat.color.copy(color);
     plateMat.color.copy(color);
 
     const asset = w.registry.get(st.assetId);
-    // One plate over the whole footprint rectangle (a single tile for ground and walls).
-    const fpRect = asset?.layer === 'object' ? objectFootprint(w, st.assetId, target, st.rotation) : null;
+    // The body ghost hides while demolishing or dragging an area; the plate shows what will change.
+    if (body.current) body.current.visible = !st.demolish && !(area && area.kind === 'rect');
+    // One plate over the whole footprint / rectangle / brush (a single tile for plain ground and walls).
+    const fpRect = asset?.layer === 'object' && !st.demolish ? objectFootprint(w, st.assetId, target, st.rotation) : null;
     const m = plate.current;
     if (m) {
-      const minX = fpRect?.minX ?? target.ix;
-      const maxX = fpRect?.maxX ?? target.ix;
-      const minZ = fpRect?.minZ ?? target.iz;
-      const maxZ = fpRect?.maxZ ?? target.iz;
+      let minX = fpRect?.minX ?? target.ix;
+      let maxX = fpRect?.maxX ?? target.ix;
+      let minZ = fpRect?.minZ ?? target.iz;
+      let maxZ = fpRect?.maxZ ?? target.iz;
+      if (area) {
+        minX = Math.min(...area.tiles.map((t) => t.ix));
+        maxX = Math.max(...area.tiles.map((t) => t.ix));
+        minZ = Math.min(...area.tiles.map((t) => t.iz));
+        maxZ = Math.max(...area.tiles.map((t) => t.iz));
+      }
       const [x0, z0] = w.tileCenter(minX, minZ);
       const [x1, z1] = w.tileCenter(maxX, maxZ);
       const cx = (x0 + x1) / 2;
@@ -500,6 +536,20 @@ const TileBuildKeys: React.FC = () => {
       else if (e.code === 'KeyX' && !e.repeat) removeAtAim();
       else if (e.code === 'BracketRight') st.cycleAsset(1);
       else if (e.code === 'BracketLeft') st.cycleAsset(-1);
+      else if (e.code === 'KeyF' && !e.repeat) {
+        const next = st.fillTool === 'brush' ? 'rect' : 'brush';
+        st.setFillTool(next);
+        game.showToast(next === 'rect' ? 'Rectangle: press, drag, release to fill' : `Brush ${st.brushSize}×${st.brushSize}: hold and sweep to paint`, 1600);
+      } else if (e.code === 'Minus' || e.code === 'Equal') {
+        const i = BRUSH_SIZES.indexOf(st.brushSize);
+        const n = BRUSH_SIZES[Math.min(BRUSH_SIZES.length - 1, Math.max(0, i + (e.code === 'Equal' ? 1 : -1)))];
+        st.setBrushSize(n);
+        game.showToast(`Brush ${n}×${n}`, 1000);
+      } else if (e.code === 'Backspace' && !e.repeat) {
+        e.preventDefault();
+        st.setDemolish(!st.demolish);
+        game.showToast(st.demolish ? 'Build mode' : 'Demolish: clicks, strokes and rectangles remove', 1600);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);

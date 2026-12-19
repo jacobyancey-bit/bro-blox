@@ -17,6 +17,11 @@ export const cameraHandoff = {
   camPitch: -0.18,
   /** Third-person zoom distance the player last chose with the scroll wheel */
   camDist: 10,
+  /**
+   * Tile Build: bumped (seq) each time the player builds or demolishes, so the avatar swings its tool and,
+   * with cursor aim (face), turns toward the spot it built on.
+   */
+  buildGesture: { x: 0, z: 0, seq: 0, face: false },
 };
 
 /** Smooth start + smooth stop. t in [0, 1]. */

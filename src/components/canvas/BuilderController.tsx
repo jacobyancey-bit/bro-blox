@@ -11,7 +11,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
 import { resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
-import { placeAtAim, placeLineAtAim } from '../../store/worldTileAim';
+import { tilePointerDown, tilePointerUp } from '../../store/worldTileAim';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
@@ -214,6 +214,9 @@ export const BuilderController: React.FC = () => {
 
   const walkBobRef = useRef(0);
   const swingRef = useRef(0);
+  const lastBuildSeqRef = useRef(cameraHandoff.buildGesture.seq);
+  const buildFaceYawRef = useRef(0);
+  const buildFaceUntilRef = useRef(0);
 
   // Camera smoothing, zoom & collision
   const camDistTargetRef = useRef(cameraHandoff.camDist);
@@ -653,8 +656,8 @@ export const BuilderController: React.FC = () => {
         const locked = document.pointerLockElement === dom;
         // Tile Build (T): left click places on the tile in front of the avatar instead of using the tool.
         if (useWorldTileStore.getState().active && !useGameStore.getState().drivingVehicleId) {
-          if (e.shiftKey) placeLineAtAim(); // Shift+click: straight line from the last placement
-          else placeAtAim();
+          // Click places; press-drag-release fills a rectangle or paints a brush stroke (worldTileAim.ts).
+          tilePointerDown(e.shiftKey);
           // Cursor aim keeps the mouse free (right-drag turns the camera); ahead aim uses mouse-look.
           const cursorAim = useWorldTileStore.getState().aimSource === 'cursor';
           if (!cursorAim && !locked && dom.isConnected && typeof dom.requestPointerLock === 'function') {
@@ -691,6 +694,7 @@ export const BuilderController: React.FC = () => {
       } else if (e.button === 0) {
         isActionRef.current = false;
         prevPaintUVRef.current = null;
+        tilePointerUp();
       }
     };
 
@@ -1150,7 +1154,25 @@ export const BuilderController: React.FC = () => {
     speed = Math.hypot(vel.x, vel.z);
     isMoving = speed > 0.6;
 
+    // Tile Build gesture: swing the tool, and (cursor aim) turn toward the spot just built on.
+    const gesture = cameraHandoff.buildGesture;
+    if (gesture.seq !== lastBuildSeqRef.current) {
+      lastBuildSeqRef.current = gesture.seq;
+      swingRef.current = 1;
+      if (gesture.face) {
+        const dx = gesture.x - playerPosRef.current.x;
+        const dz = gesture.z - playerPosRef.current.z;
+        if (Math.hypot(dx, dz) > 0.3) {
+          buildFaceYawRef.current = Math.atan2(dx, dz);
+          buildFaceUntilRef.current = now + 650;
+        }
+      }
+    }
+
     // Face the direction you're actually moving & fire stride-synced terrain footsteps!
+    if (!isMoving && buildFaceUntilRef.current > now) {
+      avatarYawRef.current += angleDelta(avatarYawRef.current, buildFaceYawRef.current) * damp(14, dt);
+    }
     if (isMoving) {
       const targetAvatarYaw = Math.atan2(vel.x, vel.z);
       avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(12, dt);

@@ -8,6 +8,10 @@ import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldT
 import { WorldTiles, type WorldTilesSave } from '../engine/worldTiles/worldTiles';
 import { TILE_LAB_ACTIVE } from '../engine/tileLab';
 import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
+import type { BrushSize } from '../engine/worldTiles/areaTools';
+
+/** How ground (and wall outlines) are laid: a brush stroke, or a press-drag-release rectangle. */
+export type FillTool = 'brush' | 'rect';
 import { hmrSingleton } from '../utils/hmrSingleton';
 
 /** v2 = 1 ft tiles at origin (0, 0). The old 2 ft save (…_v1) is dropped on load. */
@@ -74,6 +78,21 @@ interface WorldTileState {
   /** Tile Build also works in architect mode (cursor aim, no reach limit). The Tile Lab turns it on. */
   architectTiles: boolean;
   setArchitectTiles: (on: boolean) => void;
+  /** Ground brush width in tiles (1, 2, 3 or 5). */
+  brushSize: BrushSize;
+  setBrushSize: (n: BrushSize) => void;
+  fillTool: FillTool;
+  setFillTool: (t: FillTool) => void;
+  /** Demolish mode: clicks, strokes and rectangles remove instead of placing. */
+  demolish: boolean;
+  setDemolish: (on: boolean) => void;
+  /** Places the selected asset on many tiles as ONE undo step (blocked tiles are skipped). */
+  placeArea: (tiles: readonly TileCoord[], player?: PlayerCircle) => TilePlaceResult;
+  /** Removes the top layer of many tiles as ONE undo step; returns the removed asset ids (one per removal). */
+  removeArea: (tiles: readonly TileCoord[]) => { removed: string[]; tiles: TileCoord[] };
+  /** Groups every edit until endStroke() into one undo step (a held-down brush stroke). */
+  beginStroke: () => void;
+  endStroke: () => void;
   /** Asset ids [ and ] cycle through (the Tile Lab narrows it per step). */
   palette: readonly string[];
   /** Narrows the palette; keeps the selected asset if it is in it, else picks the first. */
@@ -113,10 +132,32 @@ function scheduleSave(world: WorldTiles) {
 
 const idOf = (world: WorldTiles, num: number): string | null => world.registry.byNumber(num)?.id ?? null;
 
+/** Removes the object, else the wall, else the ground on a tile; returns what went and its undo entry. */
+function removeOne(world: WorldTiles, tile: TileCoord): { id: string; entry: TileUndoEntry } | null {
+  const obj = world.removeObject(tile);
+  if (obj) return { id: obj.id, entry: { kind: 'object', op: 'remove', id: obj.id, anchor: obj.anchor, rotation: obj.rotation } };
+  const wall = world.removeWall(tile);
+  if (wall) return { id: wall, entry: { kind: 'wall', ix: tile.ix, iz: tile.iz, prev: wall, next: null } };
+  const t = world.getTile(tile.ix, tile.iz);
+  const ground = t ? idOf(world, t.groundId) : null;
+  if (!ground) return null;
+  world.setGround(tile.ix, tile.iz, null);
+  return { id: ground, entry: { kind: 'ground', ix: tile.ix, iz: tile.iz, prev: ground, next: null } };
+}
+
 export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
   create<WorldTileState>((set, get) => {
+    // While a stroke is open, edits collect here and land as one batch undo entry at endStroke().
+    let stroke: TileUndoEntry[] | null = null;
+
     const commit = (entry: TileUndoEntry | null) => {
       const { world, history } = get();
+      if (stroke) {
+        if (entry) stroke.push(entry);
+        set({ version: world.version });
+        scheduleSave(world);
+        return;
+      }
       set({
         version: world.version,
         history: entry ? [...history.slice(-(MAX_UNDO - 1)), entry] : history,
@@ -251,25 +292,61 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       },
 
       remove: (tile) => {
-        const { world } = get();
-        const obj = world.removeObject(tile);
-        if (obj) {
-          commit({ kind: 'object', op: 'remove', id: obj.id, anchor: obj.anchor, rotation: obj.rotation });
-          return obj.id;
+        const res = removeOne(get().world, tile);
+        if (res) commit(res.entry);
+        return res?.id ?? null;
+      },
+
+      brushSize: 1,
+      setBrushSize: (brushSize) => set({ brushSize }),
+      fillTool: 'brush',
+      setFillTool: (fillTool) => set({ fillTool }),
+      demolish: false,
+      setDemolish: (demolish) => set({ demolish }),
+
+      placeArea: (tiles, player) => {
+        const entries: TileUndoEntry[] = [];
+        const changed: TileCoord[] = [];
+        let firstBlock: PlaceCheck | null = null;
+        let last: TileCoord | null = null;
+        for (const t of tiles) {
+          const res = placeOne(t, player);
+          if (res.entry) entries.push(res.entry);
+          changed.push(...res.tiles);
+          if (res.check.ok) last = t;
+          else if (!firstBlock) firstBlock = res.check;
         }
-        const wall = world.removeWall(tile);
-        if (wall) {
-          commit({ kind: 'wall', ix: tile.ix, iz: tile.iz, prev: wall, next: null });
-          return wall;
+        if (entries.length) commit(entries.length === 1 ? entries[0] : { kind: 'batch', entries });
+        if (last) set({ lastPlaced: last });
+        return { check: last || !firstBlock ? { ok: true } : firstBlock, tiles: changed };
+      },
+
+      removeArea: (tiles) => {
+        const world = get().world;
+        const entries: TileUndoEntry[] = [];
+        const removed: string[] = [];
+        const changed: TileCoord[] = [];
+        for (const t of tiles) {
+          const res = removeOne(world, t);
+          if (!res) continue;
+          entries.push(res.entry);
+          removed.push(res.id);
+          changed.push(t);
         }
-        const t = world.getTile(tile.ix, tile.iz);
-        const ground = t ? idOf(world, t.groundId) : null;
-        if (ground) {
-          world.setGround(tile.ix, tile.iz, null);
-          commit({ kind: 'ground', ix: tile.ix, iz: tile.iz, prev: ground, next: null });
-          return ground;
+        if (entries.length) commit(entries.length === 1 ? entries[0] : { kind: 'batch', entries });
+        return { removed, tiles: changed };
+      },
+
+      beginStroke: () => {
+        if (!stroke) stroke = [];
+      },
+      endStroke: () => {
+        const entries = stroke;
+        stroke = null;
+        if (entries?.length) {
+          const flat = entries.flatMap((e) => (e.kind === 'batch' ? e.entries : [e]));
+          commit(flat.length === 1 ? flat[0] : { kind: 'batch', entries: flat });
         }
-        return null;
       },
 
       undo: () => {

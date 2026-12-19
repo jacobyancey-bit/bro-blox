@@ -20,6 +20,9 @@ import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles } from '../../engine/worldTiles/worldTiles';
 import type { Rotation } from '../../types/worldTiles';
 import { tileAim } from '../../store/worldTileAim';
+import { tileSfxLog } from '../../engine/juice/tileSfx';
+import { kenneySamples } from '../../engine/kenneySamplePlayer';
+import { TILE_SOUND_SPECS } from '../../engine/worldTiles/tileSoundSpecs';
 import type { AimSource } from '../../engine/worldTiles/pointerAim';
 import {
   LAB_CENTER_FT,
@@ -299,6 +302,13 @@ declare global {
       /** The live aim: lab tile, how it was picked, cursor distance and any aim block. */
       aim: () => { lx: number; lz: number; kind: string | null; distance: number | null; blocked: string | null } | null;
       tileAt: (lx: number, lz: number) => { ground: string | null; object: string | null; wall: string | null };
+      setTool: (t: 'brush' | 'rect') => void;
+      setBrush: (n: 1 | 2 | 3 | 5) => void;
+      setDemolish: (on: boolean) => void;
+      /** Counts of everything in the lab: ground tiles per id, wall tiles per id, objects per id. */
+      census: () => { ground: Record<string, number>; walls: Record<string, number>; objects: Record<string, number>; undoSteps: number };
+      /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */
+      sfx: (from?: number) => { from: number; next: number; records: unknown[] };
     };
   }
 }
@@ -321,6 +331,12 @@ const LabBoot: React.FC = () => {
   useEffect(() => {
     useWorldTileStore.getState().setPalette(labPaletteFor(step));
   }, [step]);
+
+  // Load every tile sound up front so the first build already plays the real recordings.
+  useEffect(() => {
+    const banks = new Set(Object.values(TILE_SOUND_SPECS).flatMap((s) => [s.place.bank, s.remove.bank]));
+    for (const b of banks) kenneySamples.preloadBank(b);
+  }, []);
 
   useEffect(() => {
     window.__tileLab = {
@@ -364,6 +380,25 @@ const LabBoot: React.FC = () => {
         if (!tileAim.tile) return null;
         return { ...toLabTile(tileAim.tile.ix, tileAim.tile.iz), kind: tileAim.kind, distance: tileAim.distance, blocked: tileAim.blocked };
       },
+      setTool: (t) => useWorldTileStore.getState().setFillTool(t),
+      setBrush: (n) => useWorldTileStore.getState().setBrushSize(n),
+      setDemolish: (on) => useWorldTileStore.getState().setDemolish(on),
+      census: () => {
+        const st = useWorldTileStore.getState();
+        const w = st.world;
+        const out = { ground: {} as Record<string, number>, walls: {} as Record<string, number>, objects: {} as Record<string, number>, undoSteps: st.history.length };
+        const bump = (m: Record<string, number>, n: number) => {
+          const id = w.registry.byNumber(n)?.id ?? '?';
+          m[id] = (m[id] ?? 0) + 1;
+        };
+        w.forEachFilledTile((t) => {
+          if (t.groundId) bump(out.ground, t.groundId);
+          if (t.wallId) bump(out.walls, t.wallId);
+          if (t.objectId && t.occupiedBy && t.occupiedBy.ix === t.ix && t.occupiedBy.iz === t.iz) bump(out.objects, t.objectId);
+        });
+        return out;
+      },
+      sfx: (from = 0) => ({ from, next: tileSfxLog.length, records: tileSfxLog.slice(from) }),
       tileAt: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
         const t = fromLabTile(lx, lz);

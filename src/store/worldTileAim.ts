@@ -9,6 +9,7 @@ import { gameEvents } from '../engine/gameEvents';
 import { PlacementStreak } from '../engine/juice/placementStreak';
 import { PLAYER_RADIUS_FT } from '../engine/worldTiles/worldTiles';
 import { targetTileAhead } from '../engine/worldTiles/placement';
+import { brushTiles, rectBounds, rectCorners, rectOutline, rectTiles } from '../engine/worldTiles/areaTools';
 import { useWorldTileStore, type TilePlaceResult } from './useWorldTileStore';
 import { useGameStore } from './useGameStore';
 
@@ -75,8 +76,26 @@ function afterPlace(res: TilePlaceResult): boolean {
   const layer = st.world.registry.get(st.assetId)?.layer ?? 'object';
   const streak = placementStreak.register(performance.now());
   const [x, z] = st.world.tileCenter(res.tiles[0].ix, res.tiles[0].iz);
-  gameEvents.emit('tilePlaced', { assetId: st.assetId, layer, tiles: res.tiles.length, streak, x, z });
+  // tiles = pieces placed: an object counts once however many tiles its footprint covers.
+  const pieces = layer === 'object' ? 1 : res.tiles.length;
+  gameEvents.emit('tilePlaced', { assetId: st.assetId, layer, tiles: pieces, streak, x, z });
+  buildGesture(x, z);
   return true;
+}
+
+/** Tells the avatar it just built at (x, z): a tool swing, and a turn toward it for cursor aim. */
+function buildGesture(x: number, z: number) {
+  cameraHandoff.buildGesture = { x, z, seq: cameraHandoff.buildGesture.seq + 1, face: tileAim.kind === 'cursor' };
+}
+
+/** One tileRemoved event per asset id (with its count) after removing one or many tiles. */
+function emitRemoved(ids: readonly string[], at: TileCoord) {
+  if (!ids.length) return;
+  const counts = new Map<string, number>();
+  for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+  const [x, z] = useWorldTileStore.getState().world.tileCenter(at.ix, at.iz);
+  for (const [assetId, tiles] of counts) gameEvents.emit('tileRemoved', { assetId, x, z, tiles });
+  buildGesture(x, z);
 }
 
 export function placeAtAim(): boolean {
@@ -96,9 +115,162 @@ export function removeAtAim(): boolean {
   const tile = currentAimTile();
   if (!tile || aimBlocked()) return false;
   const removed = useWorldTileStore.getState().remove(tile);
-  if (removed) {
-    const [x, z] = useWorldTileStore.getState().world.tileCenter(tile.ix, tile.iz);
-    gameEvents.emit('tileRemoved', { assetId: removed, x, z });
-  }
+  if (removed) emitRemoved([removed], tile);
   return !!removed;
+}
+
+// ── Press / drag / release: brush strokes and rectangles ───────────────────
+
+/**
+ * What a press-drag is doing right now. rect: from `start` to the live aim; brush: a held stroke that
+ * paints (or erases) each new tile the aim passes over.
+ */
+export const tileDrag: { mode: 'rect' | 'brush' | null; start: TileCoord | null; last: TileCoord | null; lastSoundAt: number } = {
+  mode: null,
+  start: null,
+  last: null,
+  lastSoundAt: 0,
+};
+
+/** Brush dabs closer together than this share one sound (a quick sweep is not a machine gun). */
+const STROKE_SOUND_GAP_MS = 90;
+
+/** True when the selected asset is laid with the area tools (ground always, walls as rectangle outlines). */
+function areaToolFor(layer: string | undefined): 'brush' | 'rect' | null {
+  const st = useWorldTileStore.getState();
+  if (st.demolish) return st.fillTool;
+  if (layer === 'ground') return st.fillTool;
+  if (layer === 'wall' && st.fillTool === 'rect') return 'rect';
+  return null;
+}
+
+/** Tiles a rectangle from `start` to `end` covers for the selected asset (walls: just the outline). */
+export function rectArea(start: TileCoord, end: TileCoord): TileCoord[] {
+  const st = useWorldTileStore.getState();
+  const layer = st.world.registry.get(st.assetId)?.layer;
+  return !st.demolish && layer === 'wall' ? rectOutline(start, end) : rectTiles(start, end);
+}
+
+/** Live preview of the current drag (or of the brush under the aim when idle), for the ghost and HUD. */
+export function areaPreview(): { tiles: TileCoord[]; w: number; d: number; inReach: boolean; kind: 'rect' | 'brush' } | null {
+  const st = useWorldTileStore.getState();
+  const aim = tileAim.tile;
+  if (!aim) return null;
+  const layer = st.world.registry.get(st.assetId)?.layer;
+  if (tileDrag.mode === 'rect' && tileDrag.start) {
+    const b = rectBounds(tileDrag.start, aim);
+    return { tiles: rectArea(tileDrag.start, aim), w: b.w, d: b.d, inReach: rectInReach(tileDrag.start, aim), kind: 'rect' };
+  }
+  if (areaToolFor(layer) === 'brush' && st.brushSize > 1) {
+    return { tiles: brushTiles(aim, st.brushSize), w: st.brushSize, d: st.brushSize, inReach: !tileAim.blocked, kind: 'brush' };
+  }
+  return null;
+}
+
+/** Cursor aim only: every corner of the rectangle must be within the avatar's reach. */
+function rectInReach(a: TileCoord, b: TileCoord): boolean {
+  if (tileAim.kind !== 'cursor') return true;
+  const st = useWorldTileStore.getState();
+  const p = cameraHandoff.playerPos;
+  return rectCorners(a, b).every((c) => {
+    const [cx, cz] = st.world.tileCenter(c.ix, c.iz);
+    return Math.hypot(cx - p.x, cz - p.z) <= st.reachFt + 1e-9;
+  });
+}
+
+function applyBrush(center: TileCoord) {
+  const st = useWorldTileStore.getState();
+  const tiles = brushTiles(center, st.brushSize);
+  const t = performance.now();
+  const sound = t - tileDrag.lastSoundAt >= STROKE_SOUND_GAP_MS;
+  if (st.demolish) {
+    const res = st.removeArea(tiles);
+    if (res.removed.length && sound) {
+      tileDrag.lastSoundAt = t;
+      emitRemoved(res.removed, center);
+    }
+    return;
+  }
+  const res = st.placeArea(tiles, currentPlayerCircle());
+  if (!res.tiles.length) return;
+  if (sound) {
+    tileDrag.lastSoundAt = t;
+    afterPlace(res);
+  }
+}
+
+/** Left button down in Tile Build. Starts a rectangle or brush stroke, or places one piece. */
+export function tilePointerDown(shift: boolean): void {
+  const st = useWorldTileStore.getState();
+  const tile = currentAimTile();
+  if (!tile) return;
+  if (aimBlocked()) return;
+  const tool = areaToolFor(st.world.registry.get(st.assetId)?.layer);
+  if (tool === 'rect') {
+    tileDrag.mode = 'rect';
+    tileDrag.start = tile;
+    tileDrag.last = tile;
+    return;
+  }
+  if (tool === 'brush') {
+    tileDrag.mode = 'brush';
+    tileDrag.start = tile;
+    tileDrag.last = tile;
+    tileDrag.lastSoundAt = 0;
+    st.beginStroke();
+    applyBrush(tile);
+    return;
+  }
+  if (st.demolish) removeAtAim();
+  else if (shift) placeLineAtAim();
+  else placeAtAim();
+}
+
+/** Every frame while Tile Build is live (after the aim updates): extends a held brush stroke. */
+export function tilePointerFrame(): void {
+  if (tileDrag.mode !== 'brush') return;
+  const aim = tileAim.tile;
+  const last = tileDrag.last;
+  if (!aim || tileAim.blocked || !last || (aim.ix === last.ix && aim.iz === last.iz)) return;
+  // Step tile by tile from the last dab so a fast sweep leaves no gaps.
+  const n = Math.max(Math.abs(aim.ix - last.ix), Math.abs(aim.iz - last.iz));
+  for (let k = 1; k <= n; k++) {
+    applyBrush({ ix: Math.round(last.ix + ((aim.ix - last.ix) * k) / n), iz: Math.round(last.iz + ((aim.iz - last.iz) * k) / n) });
+  }
+  tileDrag.last = aim;
+}
+
+/** Left button up: finishes the rectangle (fill / outline / demolish) or closes the brush stroke. */
+export function tilePointerUp(): void {
+  const st = useWorldTileStore.getState();
+  const mode = tileDrag.mode;
+  const start = tileDrag.start;
+  const end = tileAim.tile ?? tileDrag.last;
+  tileDrag.mode = null;
+  tileDrag.start = null;
+  tileDrag.last = null;
+  if (mode === 'brush') {
+    st.endStroke();
+    return;
+  }
+  if (mode !== 'rect' || !start || !end) return;
+  if (!rectInReach(start, end)) {
+    useGameStore.getState().showToast(BLOCK_REASON_TEXT.out_of_reach, 1600);
+    return;
+  }
+  const tiles = rectArea(start, end);
+  if (st.demolish) {
+    const res = st.removeArea(tiles);
+    emitRemoved(res.removed, start);
+    return;
+  }
+  afterPlace(st.placeArea(tiles, currentPlayerCircle()));
+}
+
+/** Cancels a drag without applying it (Tile Build turned off, view switched). */
+export function tilePointerCancel(): void {
+  if (tileDrag.mode === 'brush') useWorldTileStore.getState().endStroke();
+  tileDrag.mode = null;
+  tileDrag.start = null;
+  tileDrag.last = null;
 }

@@ -13,7 +13,8 @@ export type GameEventMap = {
    * for pitch-escalating SFX. `tiles` is how many tiles changed (a Shift+click line places several).
    */
   tilePlaced: { assetId: string; layer: 'ground' | 'wall' | 'object'; tiles: number; streak: number; x: number; z: number };
-  tileRemoved: { assetId: string; x: number; z: number };
+  /** tiles: how many of this asset went in one action (an area demolish); 1 when omitted. */
+  tileRemoved: { assetId: string; x: number; z: number; tiles?: number };
 };
 
 type Listener<K extends keyof GameEventMap> = (payload: GameEventMap[K]) => void;

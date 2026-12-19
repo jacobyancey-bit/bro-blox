@@ -13,6 +13,10 @@ import { LAB_STEPS, toLabTile, type LabStep } from '../../engine/tileLab';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
 import { CURSOR_REACH_OPTIONS_FT } from '../../engine/worldTiles/pointerAim';
 import { setLabAim, setLabView } from '../canvas/TileLabScene';
+import { BRUSH_SIZES } from '../../engine/worldTiles/areaTools';
+import { soundSpecOf } from '../../engine/worldTiles/tileSoundSpecs';
+import { playTileSound, tileSfxLog, type TileSfxRecord } from '../../engine/juice/tileSfx';
+import { areaPreview } from '../../store/worldTileAim';
 
 interface Readout {
   tile: TileData | null;
@@ -22,6 +26,9 @@ interface Readout {
   aimKind: string | null;
   point: { x: number; z: number } | null;
   distance: number | null;
+  area: { w: number; d: number; n: number; inReach: boolean; kind: string } | null;
+  lastSound: TileSfxRecord | null;
+  undoSteps: number;
 }
 
 const f2 = (n: number) => n.toFixed(2);
@@ -45,6 +52,9 @@ function useReadout(): Readout {
     aimKind: null,
     point: null,
     distance: null,
+    area: null,
+    lastSound: null,
+    undoSteps: 0,
   });
   useEffect(() => {
     const id = window.setInterval(() => {
@@ -61,6 +71,12 @@ function useReadout(): Readout {
         aimKind: tileAim.kind,
         point: tileAim.point ? { ...tileAim.point } : null,
         distance: tileAim.distance,
+        area: (() => {
+          const a = areaPreview();
+          return a ? { w: a.w, d: a.d, n: a.tiles.length, inReach: a.inReach, kind: a.kind } : null;
+        })(),
+        lastSound: tileSfxLog.length ? { ...tileSfxLog[tileSfxLog.length - 1] } : null,
+        undoSteps: st.history.length,
       });
     }, 100);
     return () => window.clearInterval(id);
@@ -75,7 +91,7 @@ const Row: React.FC<{ k: string; children: React.ReactNode }> = ({ k, children }
   </div>
 );
 
-const STEP_IDS: LabStep[] = [1, 2, 3, 4, 5, 6];
+const STEP_IDS: LabStep[] = [1, 2, 3, 4, 5, 6, 7];
 const CAMERAS: { id: LabCameraMode; label: string }[] = [
   { id: 'follow', label: 'Follow' },
   { id: 'top', label: 'Top-down' },
@@ -109,6 +125,9 @@ export const TileLabPanel: React.FC = () => {
   const aimSource = useWorldTileStore((s) => s.aimSource);
   const reachFt = useWorldTileStore((s) => s.reachFt);
   const view = gameMode === 'architect' ? 'architect' : 'avatar';
+  const fillTool = useWorldTileStore((s) => s.fillTool);
+  const brushSize = useWorldTileStore((s) => s.brushSize);
+  const demolish = useWorldTileStore((s) => s.demolish);
 
   const name = (num: number) => (num ? `${registry.byNumber(num)?.id ?? '?'} (#${num})` : '—');
   const t = r.tile;
@@ -216,6 +235,75 @@ export const TileLabPanel: React.FC = () => {
           <Row k="radius">0.85 ft</Row>
         </div>
 
+        <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-orange-300">Build tools</div>
+        <div className="mb-1 flex gap-1 font-sans">
+          {(['brush', 'rect'] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => useWorldTileStore.getState().setFillTool(t)}
+              className={`flex-1 rounded-md px-1 py-1 text-[11px] ${t === fillTool ? 'bg-orange-300 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+            >
+              {t === 'brush' ? 'Brush (F)' : 'Rectangle (F)'}
+            </button>
+          ))}
+        </div>
+        <div className="mb-1 flex items-center gap-1 font-sans text-[11px] text-slate-300">
+          <span className="mr-1">Brush</span>
+          {BRUSH_SIZES.map((n) => (
+            <button
+              key={n}
+              onClick={() => useWorldTileStore.getState().setBrushSize(n)}
+              className={`flex-1 rounded-md px-1 py-0.5 ${n === brushSize ? 'bg-orange-300 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+            >
+              {n}×{n}
+            </button>
+          ))}
+        </div>
+        <div className="mb-1 flex gap-1 font-sans">
+          {[false, true].map((d) => (
+            <button
+              key={String(d)}
+              onClick={() => useWorldTileStore.getState().setDemolish(d)}
+              className={`flex-1 rounded-md px-1 py-1 text-[11px] ${d === demolish ? (d ? 'bg-orange-500 text-white font-bold' : 'bg-emerald-400 text-slate-900 font-bold') : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+            >
+              {d ? 'Demolish (⌫)' : 'Build'}
+            </button>
+          ))}
+        </div>
+        <div className="mb-2">
+          <Row k="area">
+            {r.area ? (
+              <span className={r.area.inReach ? 'text-emerald-400' : 'text-rose-400'}>{`${r.area.kind} ${r.area.w} × ${r.area.d} = ${r.area.n}`}</span>
+            ) : (
+              'single'
+            )}
+          </Row>
+          <Row k="undo steps">{r.undoSteps}</Row>
+        </div>
+
+        <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-pink-300">Sounds · {assetId}</div>
+        <div className="mb-2">
+          {(['place', 'remove'] as const).map((action) => {
+            const snd = soundSpecOf(assetId)[action];
+            return (
+              <div key={action} className="flex items-center justify-between gap-2">
+                <span className="text-slate-400">{action}</span>
+                <span className="flex-1 text-right text-slate-100">{`${snd.bank} ×${snd.pitch.toFixed(2)} vol ${snd.volume}`}</span>
+                <button
+                  onClick={() => playTileSound(assetId, action)}
+                  className="rounded bg-slate-700 px-1.5 font-sans text-[10px] text-slate-100 hover:bg-slate-600"
+                  title="Audition"
+                >
+                  ▶
+                </button>
+              </div>
+            );
+          })}
+          <Row k="last played">
+            {r.lastSound ? `${r.lastSound.assetId} ${r.lastSound.action} · ${r.lastSound.bank} (${r.lastSound.output})` : '—'}
+          </Row>
+        </div>
+
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-emerald-300">Approval step</div>
         <div className="mb-2 flex gap-1 font-sans">
           {STEP_IDS.map((s) => (
@@ -272,7 +360,7 @@ export const TileLabPanel: React.FC = () => {
           </button>
         </div>
         <div className="mt-2 font-sans text-[10px] text-slate-400">
-          Rotation {rotation * 90}° · Click place · Shift+click line · X remove · R rotate · [ ] switch · Ctrl+Z undo
+          Rotation {rotation * 90}° · Click place · drag fill · Shift+click line · X remove · R rotate · [ ] switch · − = brush · F tool · ⌫ demolish · Ctrl+Z undo
         </div>
       </div>
 
