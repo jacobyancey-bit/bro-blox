@@ -36,6 +36,7 @@ import {
 import { hmrSingleton } from '../utils/hmrSingleton';
 import { migrateToCozyDefault } from '../engine/cozyDefaultMigration';
 import { finalizeGridEdit } from '../engine/flooringAutoRules';
+import { DEFAULT_LOT_ID, LOTS, clearLotFromBlueprint, type LotId } from '../data/lots';
 
 const STORAGE_KEY = 'hearth_and_beam_saved_builds_v1';
 const ACTIVE_SESSION_KEY = 'hearth_and_beam_active_session_v1';
@@ -383,6 +384,8 @@ interface GameState {
   // Building & Carpentry operations
   addCustomWall: (start: [number, number], end: [number, number], framedOnly: boolean) => void;
   removeWall: (wallId: string) => void;
+  /** Removes everything built on a lot (walls, columns, furniture, slab, floors, roof). Undoable. */
+  clearLot: (lotId?: LotId) => void;
   /** Generic edit: mutate a cloned blueprint, then commit (undo + save + auto floors). Return false to cancel. */
   applyBlueprintEdit: (mutate: (draft: HouseBlueprint) => void | false, toast?: string) => void;
   addOpeningToWall: (wallId: string, type: 'window' | 'door') => void;
@@ -1230,6 +1233,20 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
       commitBlueprint(bp);
       set({ selectedWallId: null });
       get().showToast('Removed wall segment.');
+    },
+
+    clearLot: (lotId = DEFAULT_LOT_ID) => {
+      const lot = LOTS[lotId];
+      const { blueprint, removed } = clearLotFromBlueprint(cloneBlueprint(get().blueprint), lot);
+      if (removed === 0) {
+        get().showToast(`${lot.name} is already empty.`);
+        return;
+      }
+      // Paint canvases are kept on purpose so Undo brings the walls back still painted.
+      soundFX.playPop();
+      commitBlueprint(blueprint);
+      set({ selectedWallId: null, selectedFurnitureId: null, grabbedObject: null });
+      get().showToast(`Cleared ${lot.name}: removed ${removed} piece${removed === 1 ? '' : 's'}. Undo brings it back.`);
     },
 
     addOpeningToWall: (wallId, type) => {
