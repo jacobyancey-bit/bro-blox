@@ -354,8 +354,8 @@ declare global {
       } | null;
       /** Placement check for an asset at a lab tile (as the ghost would run it, with the avatar circle). */
       canPlace: (lx: number, lz: number, assetId: string, rotation?: Rotation) => { ok: boolean; reason?: string; at?: { lx: number; lz: number } };
-      /** The ghost right now: tint and why it is red. */
-      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null };
+      /** The ghost right now: tint, why it is red, and whether the see-through outline is active. */
+      ghost: () => { visible: boolean; ok: boolean; tint: string; reason: string | null; at: { lx: number; lz: number } | null; outlineVisible: boolean };
       /** Lab tiles of every wall post, per wall id: "lx,lz" sorted. */
       wallPosts: () => Record<string, string[]>;
       /** Sound records from index `from` on (see engine/juice/tileSfx.ts). */

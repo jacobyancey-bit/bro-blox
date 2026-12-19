@@ -541,6 +541,78 @@ async function runTransitionStep() {
   return { step: 6, checks };
 }
 
+// ── Step 7: placement feel ────────────────────────────────────────────────
+async function runPlacementFeelStep() {
+  // 1) Default aim mode check: fresh store defaults to cursor aim (12 ft reach) in Avatar view, architect in Architect view.
+  const defAim = await ev(`const st = ${T}.getState(); return { aimSource: st.aimSource, reachFt: st.reachFt };`);
+  check('default Builder Mode aim is cursor (12 ft reach)', defAim.aimSource === 'cursor' && defAim.reachFt === 12, JSON.stringify(defAim));
+
+  // Build a test pad: bare floor | grass | concrete plaza + a bench & picnic_table to test hover plate over occupied tiles.
+  await ev(`
+    for (let z = 10; z <= 18; z++) {
+      for (let x = 10; x <= 14; x++) window.__tileLab.place(x, z, 'grass', 0);
+      for (let x = 15; x <= 20; x++) window.__tileLab.place(x, z, 'concrete', 0);
+    }
+    window.__tileLab.place(12, 12, 'bench', 0);
+    window.__tileLab.place(17, 13, 'picnic_table', 0);
+  `);
+  await settle();
+
+  // 2) Avatar feet height on bare floor vs grass vs concrete
+  await ev(`window.__tileLab.setCamera('follow'); window.__tileLab.warp(16, 21, 0);`);
+  await frames(20);
+  const yBare = await ev(`return window.__tileLab.playerTile().y;`);
+  await ev(`window.__tileLab.warp(12, 17, 0);`);
+  await frames(20);
+  const yGrass = await ev(`return window.__tileLab.playerTile().y;`);
+  await ev(`window.__tileLab.warp(17, 18, 0);`);
+  await frames(20);
+  const yConcrete = await ev(`return window.__tileLab.playerTile().y;`);
+
+  check('avatar feet sit at y = 0 on bare floor', Math.abs(yBare) < 0.005, `yBare=${yBare.toFixed(4)}`);
+  check('avatar feet rise cleanly to top of grass tile (~0.070 ft)', Math.abs(yGrass - 0.07) < 0.006, `yGrass=${yGrass.toFixed(4)}`);
+  check('avatar feet rise cleanly to top of concrete tile (~0.082 ft)', Math.abs(yConcrete - 0.082) < 0.006, `yConcrete=${yConcrete.toFixed(4)}`);
+
+  // Close-up shot of avatar boots standing flush on top of concrete tile (zero sinking)
+  await ev(`window.__tileLab.setCamera('close');`);
+  await shot('f1-feet-on-concrete.png');
+
+  // 3) Hover plate + see-through outline visible over an already-occupied picnic table & bench
+  await ev(`window.__tileLab.setCamera('follow'); window.__tileLab.setView('architect'); window.__tileLab.selectAsset('bench'); window.__tileLab.setRotation(0);`);
+  await frames(15);
+  const ptScreen = await ev(`return window.__tileLab.screenOf(17, 13);`);
+  await page.mouse.move(ptScreen.x, ptScreen.y);
+  await frames(10);
+  const gOccupied = await ev(`return window.__tileLab.ghost();`);
+  check('hover plate + see-through outline stay visible over occupied picnic table',
+    gOccupied.visible && gOccupied.tint === 'red' && gOccupied.reason === 'occupied' && gOccupied.outlineVisible === true,
+    JSON.stringify(gOccupied));
+  await shot('f2-hover-over-occupied.png');
+
+  // 4) Ahead-aim ghost clearly visible even when framed behind the avatar
+  await ev(`window.__tileLab.setView('avatar'); window.__tileLab.setAim('ahead'); window.__tileLab.selectAsset('lantern'); window.__tileLab.warp(15, 22, 0);`);
+  await frames(20);
+  const gAhead = await ev(`return window.__tileLab.ghost();`);
+  check('ahead-aim ghost is visible with see-through outline in front of avatar',
+    gAhead.visible && gAhead.tint === 'green' && gAhead.outlineVisible === true,
+    JSON.stringify(gAhead));
+  await shot('f3-ahead-ghost-visible.png');
+
+  // 5) Default cursor aim in Avatar view with reach ring / green hover
+  await ev(`window.__tileLab.setAim('cursor'); window.__tileLab.selectAsset('planter');`);
+  await frames(10);
+  const cScreen = await ev(`return window.__tileLab.screenOf(15, 19);`);
+  await page.mouse.move(cScreen.x, cScreen.y);
+  await frames(10);
+  const gCursor = await ev(`return window.__tileLab.ghost();`);
+  check('default cursor aim in Avatar view shows green ghost within 12 ft reach',
+    gCursor.visible && gCursor.tint === 'green' && gCursor.outlineVisible === true,
+    JSON.stringify(gCursor));
+  await shot('f4-cursor-aim-default.png');
+
+  return { step: 7, defAim, yBare, yGrass, yConcrete, gOccupied, gAhead, gCursor };
+}
+
 try {
   await page.goto(`${base}/?tile-lab`);
   await page.waitForFunction(() => typeof window.__tileLab?.place === 'function', null, { timeout: 180000 });
@@ -565,6 +637,8 @@ try {
       ? await runPropStep()
       : step === 6
       ? await runTransitionStep()
+      : step === 7
+      ? await runPlacementFeelStep()
       : await runGroundStep();
   fs.writeFileSync(path.join(out, 'readout.json'), JSON.stringify(readout, null, 2));
   const real = errors.filter((e) => !/favicon|DevTools|Download the React/.test(e));

@@ -10,7 +10,16 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
 import { resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
+import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions';
+import { GROUND_LIFT_FT } from '../../engine/worldTiles/tileInstances';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
+
+function walkGroundAt(wx: number, wz: number): number {
+  return (
+    getWalkHeight(wx, wz) +
+    groundSurfaceOffsetAt(useWorldTileStore.getState().world, wx, wz, GROUND_LIFT_FT)
+  );
+}
 import { tilePointerDown, tilePointerUp } from '../../store/worldTileAim';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
@@ -1089,8 +1098,8 @@ export const BuilderController: React.FC = () => {
     } else {
 
     // ---------- Grounded / coyote / jump buffer ----------
-    // Ground = terrain under the feet (0 on every flat pad, so building and furniture are unchanged)
-    const groundHere = getWalkHeight(playerPosRef.current.x, playerPosRef.current.z);
+    // Ground = terrain under the feet + any placed ground tile surface offset
+    const groundHere = walkGroundAt(playerPosRef.current.x, playerPosRef.current.z);
     const grounded = feetYRef.current <= groundHere + 0.001 && velYRef.current <= 0;
     coyoteRef.current = grounded ? COYOTE_TIME : coyoteRef.current - dt;
     jumpBufferRef.current -= dt;
@@ -1200,7 +1209,7 @@ export const BuilderController: React.FC = () => {
     feet.feetY = feetYRef.current;
     feet.velY = velYRef.current;
     feet.grounded = wasGroundedRef.current;
-    const impact = settleFeetOnGround(feet, getWalkHeight(playerPosRef.current.x, playerPosRef.current.z));
+    const impact = settleFeetOnGround(feet, walkGroundAt(playerPosRef.current.x, playerPosRef.current.z));
     if (impact > 1.8) {
       terrainFoley.playLanding(terrainEval.terrainCategory, impact, insideHouseNow);
     }
@@ -1244,7 +1253,7 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.isMoving = isMoving;
     avatarAnimRef.current.isRunning = speed > (WALK_SPEED + RUN_SPEED) / 2;
     avatarAnimRef.current.isJumping =
-      feetYRef.current - getWalkHeight(playerPosRef.current.x, playerPosRef.current.z) > 0.15;
+      feetYRef.current - walkGroundAt(playerPosRef.current.x, playerPosRef.current.z) > 0.15;
     avatarAnimRef.current.isCrouching = isCrouching;
     avatarAnimRef.current.swing = swingRef.current;
 

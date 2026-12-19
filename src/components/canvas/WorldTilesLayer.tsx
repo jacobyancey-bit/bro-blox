@@ -50,6 +50,7 @@ import {
   predictedWallPost,
   type TileInstance,
 } from '../../engine/worldTiles/tileInstances';
+import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions';
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -310,14 +311,23 @@ const GHOST_GREEN = new THREE.Color('#4ade80');
 const GHOST_RED = new THREE.Color('#f87171');
 const GHOST_DEMOLISH = new THREE.Color('#fb923c');
 const PLATE = new THREE.BoxGeometry(1, 1, 1);
+const PLATE_OUTLINE = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 
 /** What the ghost shows right now (for the Tile Lab readout and QA): its tint and why it is red. */
-export const tileGhost: { visible: boolean; ok: boolean; tint: 'green' | 'red' | 'demolish'; reason: string | null; at: { ix: number; iz: number } | null } = {
+export const tileGhost: {
+  visible: boolean;
+  ok: boolean;
+  tint: 'green' | 'red' | 'demolish';
+  reason: string | null;
+  at: { ix: number; iz: number } | null;
+  outlineVisible: boolean;
+} = {
   visible: false,
   ok: true,
   tint: 'green',
   reason: null,
   at: null,
+  outlineVisible: false,
 };
 
 /** Tile Build is live in this game mode: always in builder mode, in architect mode only when enabled. */
@@ -398,13 +408,20 @@ const GhostPreview: React.FC = () => {
   const arms = useRef<(THREE.Group | null)[]>([]);
   const post = useRef<THREE.Group>(null);
   const plate = useRef<THREE.Mesh>(null);
+  const outline = useRef<THREE.LineSegments>(null);
 
   const bodyMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.42, depthWrite: false }),
+    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.44, depthWrite: false }),
     []
   );
   const plateMat = useMemo(
-    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.3, depthWrite: false }),
+    () => new THREE.MeshBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.34, depthWrite: false }),
+    []
+  );
+  // Crisp see-through outline drawn with depthTest=false so hover footprints stay readable over
+  // already-occupied benches/tables/walls AND when ahead-aim sits behind the avatar.
+  const outlineMat = useMemo(
+    () => new THREE.LineBasicMaterial({ color: GHOST_GREEN, transparent: true, opacity: 0.95, depthTest: false, depthWrite: false }),
     []
   );
   const isWall = layer === 'wall';
@@ -419,6 +436,7 @@ const GhostPreview: React.FC = () => {
     if (!kind) {
       g.visible = false;
       tileGhost.visible = false;
+      tileGhost.outlineVisible = false;
       clearAim();
       if (tileDrag.mode) tilePointerCancel();
       return;
@@ -436,6 +454,7 @@ const GhostPreview: React.FC = () => {
       if (!pointerCursor.over || document.pointerLockElement) {
         g.visible = false;
         tileGhost.visible = false;
+        tileGhost.outlineVisible = false;
         clearAim();
         return;
       }
@@ -449,6 +468,7 @@ const GhostPreview: React.FC = () => {
       if (!hit) {
         g.visible = false;
         tileGhost.visible = false;
+        tileGhost.outlineVisible = false;
         clearAim();
         return;
       }
@@ -457,6 +477,15 @@ const GhostPreview: React.FC = () => {
       tileAim.point = aim.point;
       tileAim.distance = aim.distance;
       tileAim.blocked = aim.inReach ? null : 'out_of_reach';
+    }
+    if (!w.inBounds(target.ix, target.iz)) {
+      // Hide stray floating ghost when the targeted tile itself is past the world/lab edge
+      // (multi-tile props anchored inside bounds that overhang the edge still show red: out_of_bounds).
+      g.visible = false;
+      tileGhost.visible = false;
+      tileGhost.outlineVisible = false;
+      clearAim();
+      return;
     }
     g.visible = true;
     tileAim.tile = target;
@@ -472,8 +501,13 @@ const GhostPreview: React.FC = () => {
     tileGhost.tint = !ok ? 'red' : st.demolish ? 'demolish' : 'green';
     tileGhost.reason = ok ? null : tileAim.blocked ?? (check && !check.ok ? check.reason : area ? 'out_of_reach' : null);
     tileGhost.at = check && !check.ok ? check.at ?? null : null;
+    tileGhost.outlineVisible = true;
     bodyMat.color.copy(color);
+    // In ahead-aim, disable depthTest on the ghost body so it reads clearly even when behind the avatar.
+    bodyMat.depthTest = kind !== 'ahead';
+    bodyMat.opacity = kind === 'ahead' ? 0.5 : 0.44;
     plateMat.color.copy(color);
+    outlineMat.color.copy(color);
 
     const asset = w.registry.get(st.assetId);
     // The body ghost hides while demolishing or dragging an area; the plate shows what will change.
@@ -481,6 +515,7 @@ const GhostPreview: React.FC = () => {
     // One plate over the whole footprint / rectangle / brush (a single tile for plain ground and walls).
     const fpRect = asset?.layer === 'object' && !st.demolish ? objectFootprint(w, st.assetId, target, st.rotation) : null;
     const m = plate.current;
+    const ol = outline.current;
     if (m) {
       let minX = fpRect?.minX ?? target.ix;
       let maxX = fpRect?.maxX ?? target.ix;
@@ -496,8 +531,16 @@ const GhostPreview: React.FC = () => {
       const [x1, z1] = w.tileCenter(maxX, maxZ);
       const cx = (x0 + x1) / 2;
       const cz = (z0 + z1) / 2;
-      m.position.set(cx, getGroundHeight(cx, cz) + GROUND_LIFT_FT + 0.04, cz);
-      m.scale.set((maxX - minX + 1) * TILE_SIZE_FT - 0.06, 0.06, (maxZ - minZ + 1) * TILE_SIZE_FT - 0.06);
+      const topLift = Math.max(GROUND_LIFT_FT + 0.04, groundSurfaceOffsetAt(w, cx, cz, GROUND_LIFT_FT) + 0.025);
+      const py = getGroundHeight(cx, cz) + topLift;
+      const sw = (maxX - minX + 1) * TILE_SIZE_FT - 0.06;
+      const sd = (maxZ - minZ + 1) * TILE_SIZE_FT - 0.06;
+      m.position.set(cx, py, cz);
+      m.scale.set(sw, 0.045, sd);
+      if (ol) {
+        ol.position.set(cx, py + 0.015, cz);
+        ol.scale.set(sw + 0.02, 0.055, sd + 0.02);
+      }
     }
 
     const b = body.current;
@@ -523,6 +566,7 @@ const GhostPreview: React.FC = () => {
   return (
     <group ref={group} visible={false} name="world-tiles-ghost">
       <mesh ref={plate} geometry={PLATE} material={plateMat} renderOrder={10} />
+      <lineSegments ref={outline} geometry={PLATE_OUTLINE} material={outlineMat} renderOrder={16} />
       <group ref={body}>
         <group ref={post}>
           {bodyParts.map((part, i) => (

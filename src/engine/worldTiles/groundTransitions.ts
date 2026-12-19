@@ -31,6 +31,8 @@ export const GROUND_PRIORITY: Readonly<Record<string, number>> = {
   grass: 1,
 };
 
+/** Thickness of the 1×1 ft ground slab mesh (feet, matches groundSlab in tileMeshes.ts). */
+export const GROUND_SLAB_THICKNESS_FT = 0.05;
 /** Vertical separation (feet) between consecutive ground priority tiers (prevents coplanar z-fighting). */
 export const GROUND_PRIORITY_STEP_FT = 0.004;
 /** Extra micro-lift (feet) for border strips / corner caps above their own tile's base. */
@@ -45,6 +47,24 @@ export function groundPriorityOf(id: string | null | undefined): number {
 export function groundPriorityLiftFt(id: string | null | undefined): number {
   const p = groundPriorityOf(id);
   return p > 0 ? (p - 1) * GROUND_PRIORITY_STEP_FT : 0;
+}
+
+/**
+ * Exact top surface offset (feet) of any placed ground tile at world (x, z), or 0 on bare ground.
+ * Used by BuilderController so avatar boots rest flush on top of grass/dirt/paving/concrete tiles
+ * instead of sinking ~1 inch into them.
+ */
+export function groundSurfaceOffsetAt(
+  world: { tileAt: (x: number, z: number) => { groundId: number } | null; registry: { byNumber: (n: number) => { id: string } | undefined } },
+  x: number,
+  z: number,
+  baseLiftFt = 0.02
+): number {
+  const t = world.tileAt(x, z);
+  if (!t?.groundId) return 0;
+  const id = world.registry.byNumber(t.groundId)?.id;
+  if (!id || groundPriorityOf(id) === 0) return 0;
+  return baseLiftFt + groundPriorityLiftFt(id) + GROUND_SLAB_THICKNESS_FT;
 }
 
 /**

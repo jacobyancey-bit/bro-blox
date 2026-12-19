@@ -232,7 +232,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         const n = palette.length;
         set({ assetId: palette[i < 0 ? 0 : (i + dir + n) % n] });
       },
-      aimSource: 'ahead',
+      aimSource: 'cursor',
       setAimSource: (aimSource) => set({ aimSource }),
       reachFt: DEFAULT_CURSOR_REACH_FT,
       setReachFt: (ft) => set({ reachFt: Math.max(1, ft) }),

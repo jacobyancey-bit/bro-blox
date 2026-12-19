@@ -236,11 +236,11 @@ const featheredEdge = (inner: string, outer: string, mat: MaterialKind) => () =>
     slab(1.0, 0.0475, 0.11, 0, 0, 0.59, outer, mat),
   ]);
 
-/** Matching feathered corner cap at (+X, +Z) for outer & inner organic corners. */
+/** Matching feathered corner cap at (+X, +Z) sized to overlap both perpendicular skirts with zero notch. */
 const featheredCorner = (inner: string, outer: string, mat: MaterialKind) => () =>
   assemble([
-    slab(0.14, 0.05, 0.14, 0.49, 0, 0.49, inner, mat),
-    slab(0.12, 0.0475, 0.12, 0.58, 0, 0.58, outer, mat),
+    slab(0.18, 0.05, 0.18, 0.49, 0, 0.49, inner, mat),
+    slab(0.18, 0.0475, 0.18, 0.56, 0, 0.56, outer, mat),
   ]);
 
 const BUILDERS: Record<string, () => TileVisualPart[]> = {
