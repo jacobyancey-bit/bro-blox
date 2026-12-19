@@ -626,12 +626,15 @@ export const HouseRenderer: React.FC = () => {
       <BuildPlacementOverlay />
 
       {/* Solid Rapier3D Perimeter Collider around House Footprint (stops cars from driving into house) */}
-      <RigidBody type="fixed" colliders={false}>
-        <CuboidCollider
-          args={[foundation.widthFt / 2 + 0.5, 4.5, foundation.depthFt / 2 + 0.5]}
-          position={[foundation.center[0], 4.2, foundation.center[1]]}
-        />
-      </RigidBody>
+      {/* Skipped on a cleared lot (0 × 0 foundation), or the +0.5 padding would leave an invisible post. */}
+      {foundation.widthFt > 0 && foundation.depthFt > 0 && (
+        <RigidBody type="fixed" colliders={false}>
+          <CuboidCollider
+            args={[foundation.widthFt / 2 + 0.5, 4.5, foundation.depthFt / 2 + 0.5]}
+            position={[foundation.center[0], 4.2, foundation.center[1]]}
+          />
+        </RigidBody>
+      )}
 
       {/* Cozy Sunny Lawn under the flat town pad only. It used to be a 155 ft disc, which covered
           (and hid) the carved Maple Creek channel and the Pirate Cove water basin. */}

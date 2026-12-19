@@ -25,6 +25,7 @@ import { useLifeStore } from '../../store/useLifeStore';
 import { useTerrainEditStore, TerrainBrushMode } from '../../store/useTerrainEditStore';
 import { furniturePrice, MaterialId } from '../../data/interactions';
 import { FurnitureThumbnail } from './FurnitureThumbnail';
+import { DEFAULT_LOT_ID, LOTS } from '../../data/lots';
 
 const TOOL_MATERIAL_MAP: Partial<Record<BuilderTool, MaterialId>> = {
   sheathing: 'sheathing',
@@ -79,6 +80,44 @@ const SHEENS: { id: PaintSheen; label: string }[] = [
   { id: 'satin', label: 'Satin' },
   { id: 'semigloss', label: 'Semi-Gloss' },
 ];
+
+/** Two-tap Clear Lot: the first tap arms it (turns red), a second tap within 3 s clears. */
+function ClearLotButton() {
+  const clearLot = useGameStore((s) => s.clearLot);
+  const [armed, setArmed] = useState(false);
+  const lot = LOTS[DEFAULT_LOT_ID];
+  useEffect(() => {
+    if (!armed) return;
+    const t = setTimeout(() => setArmed(false), 3000);
+    return () => clearTimeout(t);
+  }, [armed]);
+  const handleClick = () => {
+    if (!armed) {
+      setArmed(true);
+      return;
+    }
+    setArmed(false);
+    clearLot(DEFAULT_LOT_ID);
+  };
+  return (
+    <button
+      type="button"
+      onClick={handleClick}
+      title="Remove everything built on this lot (Undo brings it back)"
+      className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl transition cursor-pointer ${
+        armed ? 'bg-rose-600 text-white shadow-md' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
+      }`}
+    >
+      <span aria-hidden>🧹</span>
+      <div className="text-left leading-tight">
+        <div className="text-xs font-extrabold">{armed ? 'Tap again to clear' : 'Clear Lot'}</div>
+        <div className="text-[10px] opacity-80">
+          Whole {lot.widthFt}′ × {lot.depthFt}′ lot
+        </div>
+      </div>
+    </button>
+  );
+}
 
 export const Toolbelt: React.FC = () => {
   const mode = useGameStore((s) => s.mode);
@@ -401,6 +440,7 @@ export const Toolbelt: React.FC = () => {
                 </button>
               );
             })}
+            <ClearLotButton />
           </div>
         )}
 

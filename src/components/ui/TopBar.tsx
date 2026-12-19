@@ -8,7 +8,6 @@ import {
   Home,
   Layers,
   Moon,
-  Eraser,
   Save,
   Sparkles,
   Star,
@@ -24,7 +23,6 @@ import {
 import { useGameStore } from '../../store/useGameStore';
 import { useClockStore } from '../../store/useClockStore';
 import { registerRuntimeGlb } from '../../engine/assetLoader';
-import { DEFAULT_LOT_ID, LOTS } from '../../data/lots';
 
 const XRAY_LABELS = ['Bare Framing', '+Insulation', '+Drywall', 'Full Finish'];
 
@@ -52,7 +50,6 @@ export const TopBar: React.FC = () => {
   const toggleRealismAssist = useGameStore((s) => s.toggleRealismAssist);
   const toggleMute = useGameStore((s) => s.toggleMute);
   const undo = useGameStore((s) => s.undo);
-  const clearLot = useGameStore((s) => s.clearLot);
   const saveCurrentBuild = useGameStore((s) => s.saveCurrentBuild);
   const setPhotoMode = useGameStore((s) => s.setPhotoMode);
   const setHomesDrawerOpen = useGameStore((s) => s.setHomesDrawerOpen);
@@ -70,14 +67,6 @@ export const TopBar: React.FC = () => {
     const spec = registerRuntimeGlb(file.name, blobUrl, 3.6);
     setFurnishCustomGlb({ url: spec.url, name: spec.name, heightFt: spec.targetHeightFt });
     e.target.value = '';
-  };
-
-  const handleClearLot = () => {
-    const lot = LOTS[DEFAULT_LOT_ID];
-    const ok = window.confirm(
-      `Clear the ${lot.name}? This removes every wall, column, piece of furniture, slab square, floor and the roof. You can Undo right after.`
-    );
-    if (ok) clearLot(DEFAULT_LOT_ID);
   };
 
   return (
@@ -102,15 +91,6 @@ export const TopBar: React.FC = () => {
         >
           <Sparkles className="w-3.5 h-3.5 text-[#c8714e]" />
           <span>Free Homes</span>
-        </button>
-
-        <button
-          onClick={handleClearLot}
-          title="Remove everything built on the lot so you can start from bare ground"
-          className="flex items-center gap-1.5 bg-[#f6e4df] hover:bg-[#efd2ca] text-[#7a3b2b] font-bold text-xs px-3 py-1.5 rounded-xl transition cursor-pointer"
-        >
-          <Eraser className="w-3.5 h-3.5" />
-          <span>Clear Lot</span>
         </button>
 
         <button
