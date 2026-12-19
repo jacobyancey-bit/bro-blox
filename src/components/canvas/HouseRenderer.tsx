@@ -15,6 +15,7 @@ import { getModelOverride, getPbrSlot, subscribeAssets } from '../../engine/asse
 import { FurnitureItem, PorchColumn, RoofSpec } from '../../types/architecture';
 import { getFurnitureRule } from '../../data/furnitureRules';
 import { FLAT_PADS } from '../../world/terrain';
+import { ACTIVE_WORLD_SQUARE } from '../../world/worldSquare';
 import { HouseGridLayer } from './HouseGridLayer';
 import { resolveRenderGrid } from '../../engine/flooringAutoRules';
 import { FLOOR_LIFT_FT, PORCH_TOP_Y, cellKey, worldToCell } from '../../engine/houseGrid';
@@ -636,22 +637,23 @@ export const HouseRenderer: React.FC = () => {
         </RigidBody>
       )}
 
-      {/* Cozy Sunny Lawn under the flat town pad only. It used to be a 155 ft disc, which covered
-          (and hid) the carved Maple Creek channel and the Pirate Cove water basin. */}
-      <mesh
-        rotation={[-Math.PI / 2, 0, 0]}
-        position={[(FLAT_PADS.town.minX + FLAT_PADS.town.maxX) / 2, -0.52, (FLAT_PADS.town.minZ + FLAT_PADS.town.maxZ) / 2]}
-        receiveShadow
-        userData={{ noGlow: true }}
-      >
-        <planeGeometry args={[FLAT_PADS.town.maxX - FLAT_PADS.town.minX, FLAT_PADS.town.maxZ - FLAT_PADS.town.minZ]} />
-        <meshStandardMaterial
-          map={pbrLawn?.map ?? lawnTex}
-          normalMap={pbrLawn?.normalMap}
-          roughnessMap={pbrLawn?.roughnessMap}
-          roughness={0.95}
-        />
-      </mesh>
+      {/* Cozy Sunny Lawn under the flat town pad only (skipped in ?square= mode where WorldTerrain renders the exact 128x128 ft seasonal patch). */}
+      {!ACTIVE_WORLD_SQUARE && (
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[(FLAT_PADS.town.minX + FLAT_PADS.town.maxX) / 2, -0.52, (FLAT_PADS.town.minZ + FLAT_PADS.town.maxZ) / 2]}
+          receiveShadow
+          userData={{ noGlow: true }}
+        >
+          <planeGeometry args={[FLAT_PADS.town.maxX - FLAT_PADS.town.minX, FLAT_PADS.town.maxZ - FLAT_PADS.town.minZ]} />
+          <meshStandardMaterial
+            map={pbrLawn?.map ?? lawnTex}
+            normalMap={pbrLawn?.normalMap}
+            roughnessMap={pbrLawn?.roughnessMap}
+            roughness={0.95}
+          />
+        </mesh>
+      )}
 
       {/* Clean Back-Corner Lot Trees — season-aware (snow-dusted conifers in Winter!) */}
       {[
