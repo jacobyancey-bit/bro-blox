@@ -242,15 +242,17 @@ export const TileInstancesLayer: React.FC = () => {
         const pts = added.map((k) => info.get(k)!);
         const delays = staggerDelays(pts, { x: p.x, z: p.z });
         const addEvery = Math.max(1, Math.ceil(added.length / MAX_DUST_PER_EDIT));
+        const isTrimPiece = (k: string) =>
+          k.endsWith('#arm') || k.endsWith('#edge') || k.endsWith('#outer') || k.endsWith('#inner');
         added.forEach((k, i) => {
           const d = pts[i];
           tilePops.start(k, visualSpecOf(assetOfKey(d.batchKey)).juice, delays[i]);
-          if (!d.batchKey.endsWith('#arm') && i % addEvery === 0) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius });
+          if (!isTrimPiece(d.batchKey) && i % addEvery === 0) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius });
         });
         const removeEvery = Math.max(1, Math.ceil(removed.length / MAX_DUST_PER_EDIT));
         removed.forEach((k, i) => {
           const d = before.info.get(k)!;
-          if (!d.batchKey.endsWith('#arm') && i % removeEvery === 0) tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: 10, speed: 3 });
+          if (!isTrimPiece(d.batchKey) && i % removeEvery === 0) tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: 10, speed: 3 });
         });
       }
     }
@@ -261,7 +263,7 @@ export const TileInstancesLayer: React.FC = () => {
   return (
     <group name="world-tiles">
       {batches.map((b) => (
-        <TileBatch key={b.batchKey} data={b} ground={world.registry.get(b.batchKey)?.layer === 'ground'} />
+        <TileBatch key={b.batchKey} data={b} ground={world.registry.get(assetOfKey(b.batchKey))?.layer === 'ground'} />
       ))}
     </group>
   );

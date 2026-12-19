@@ -24,10 +24,91 @@ export type WallPiece = 'post' | 'end' | 'arm';
 
 export const wallPieceKey = (assetId: string, piece: WallPiece) => `${assetId}#${piece}`;
 
+/**
+ * Creates a MeshStandardMaterial for ground tiles that samples subtle continuous procedural
+ * variation in world (x, z) feet (across InstancedMesh matrices) so adjacent 1 ft tiles of the
+ * same material have zero 1 ft checkerboard seams.
+ */
+function makeWorldSpaceGroundMaterial(patternKind: 0 | 1 | 2 | 3, roughness = 0.94): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness, metalness: 0 });
+  mat.customProgramCacheKey = () => `world-ground-${patternKind}`;
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vGroundWorldXZ;')
+      .replace(
+        '#include <project_vertex>',
+        `vec4 gWorldPos = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          gWorldPos = instanceMatrix * gWorldPos;
+        #endif
+        gWorldPos = modelMatrix * gWorldPos;
+        vGroundWorldXZ = gWorldPos.xz;
+        #include <project_vertex>`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec2 vGroundWorldXZ;
+        float gHash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float gNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(gHash(i), gHash(i + vec2(1.0, 0.0)), f.x),
+            mix(gHash(i + vec2(0.0, 1.0)), gHash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }`
+      )
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          vec2 wp = vGroundWorldXZ;
+          float nLarge = gNoise(wp * 0.22);
+          float nMed = gNoise(wp * 0.78);
+          float shade = 1.0;
+          ${
+            patternKind === 0
+              ? // grass: soft continuous meadow drift across 4-6 ft patches
+                `shade = 0.94 + 0.12 * nLarge + 0.04 * (nMed - 0.5);`
+              : patternKind === 1
+              ? // concrete: continuous subtle aggregate + 4 ft expansion-joint grid (never 1 ft!)
+                `vec2 cj = abs(fract(wp * 0.25 + 0.5) - 0.5);
+                 float seam = 1.0 - smoothstep(0.475, 0.495, max(cj.x, cj.y));
+                 shade = (0.96 + 0.07 * nLarge + 0.03 * (nMed - 0.5)) * mix(0.91, 1.0, seam);`
+              : patternKind === 2
+              ? // paving: continuous running-bond cobblestone / brick-paver courses in world feet
+                `float row = floor(wp.y * 1.35);
+                 float ox = mod(row, 2.0) * 0.5;
+                 vec2 cell = vec2(wp.x * 0.85 + ox, wp.y * 1.35);
+                 vec2 cf = abs(fract(cell) - 0.5);
+                 float mortar = 1.0 - smoothstep(0.43, 0.48, max(cf.x, cf.y));
+                 float stoneVar = (gHash(floor(cell)) - 0.5) * 0.11;
+                 shade = (0.97 + stoneVar + 0.05 * (nLarge - 0.5)) * mix(0.84, 1.0, mortar);`
+              : // dirt_path: warm continuous organic soil & pebble mottling
+                `float speck = gNoise(wp * 2.1);
+                 shade = 0.93 + 0.12 * nLarge + 0.06 * (speck - 0.5);`
+          }
+          diffuseColor.rgb *= shade;
+        }`
+      );
+  };
+  return mat;
+}
+
 // ── Shared materials (one per surface kind for the whole layer) ─────────────
 const MATERIALS = {
   solid: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, metalness: 0 }),
   ground: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }),
+  ground_grass: makeWorldSpaceGroundMaterial(0, 0.95),
+  ground_concrete: makeWorldSpaceGroundMaterial(1, 0.9),
+  ground_paving: makeWorldSpaceGroundMaterial(2, 0.92),
+  ground_dirt: makeWorldSpaceGroundMaterial(3, 0.96),
   foliage: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0, flatShading: true }),
   glow: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, emissive: new THREE.Color('#ffc861'), emissiveIntensity: 1.1 }),
 };
@@ -114,14 +195,74 @@ function assemble(pieces: Piece[]): TileVisualPart[] {
 // Wall arms: centre to the +Z tile edge (open-ended, see armSlab).
 const ARM_LEN = 0.5;
 const ARM_Z = 0.25;
-const groundPlate = (color: string, edge: string) => () =>
-  assemble([slab(1, 0.05, 1, 0, 0, 0, color, 'ground'), slab(0.93, 0.012, 0.93, 0, 0.05, 0, edge, 'ground')]);
+
+/**
+ * Seamless 1×1 ft ground slab (y 0..0.05) with buried ±X/±Z side faces stripped so adjacent tiles
+ * never show 1 px hairline seams; exposed perimeter edges are finished by #edge/#outer/#inner.
+ */
+const groundSlab = (color: string, mat: MaterialKind) => () => {
+  const geo = new THREE.BoxGeometry(1, 0.05, 1);
+  const index = geo.getIndex()!;
+  // BoxGeometry face order: +x (0..6), -x (6..12), +y (12..18), -y (18..24), +z (24..30), -z (30..36).
+  // Keep only +y and -y so bb.min.y === 0, bb.max.y === 0.05, with zero vertical tile-edge seams.
+  geo.setIndex(Array.from(index.array).slice(12, 24));
+  geo.clearGroups();
+  geo.translate(0, 0.025, 0);
+  return assemble([{ geo: paint(geo, color), mat }]);
+};
+
+/** Chamfered / curbed border strip along +Z edge for hardscape (concrete, paving). */
+const curbEdge = (body: string, cap: string, mat: MaterialKind) => () =>
+  assemble([
+    slab(1.0, 0.058, 0.14, 0, 0, 0.43, body, mat),
+    slab(1.0, 0.014, 0.1, 0, 0.058, 0.43, cap, mat),
+  ]);
+
+/** Outer & inner corner cap at (+X, +Z) matching curbEdge so corners miter cleanly. */
+const curbCorner = (body: string, cap: string, mat: MaterialKind) => () =>
+  assemble([
+    slab(0.15, 0.06, 0.15, 0.43, 0, 0.43, body, mat),
+    slab(0.11, 0.015, 0.11, 0.43, 0.06, 0.43, cap, mat),
+  ]);
+
+/**
+ * Soft tapered / feathered edge skirt along +Z for organic ground (dirt_path, grass).
+ * Sits cleanly above the lower-priority tile's y = 0.05 top (via trimLiftFt) and tapers down
+ * in two gentle steps onto the neighbouring tile without z-fighting.
+ */
+const featheredEdge = (inner: string, outer: string, mat: MaterialKind) => () =>
+  assemble([
+    slab(1.0, 0.05, 0.14, 0, 0, 0.49, inner, mat),
+    slab(1.0, 0.0475, 0.11, 0, 0, 0.59, outer, mat),
+  ]);
+
+/** Matching feathered corner cap at (+X, +Z) for outer & inner organic corners. */
+const featheredCorner = (inner: string, outer: string, mat: MaterialKind) => () =>
+  assemble([
+    slab(0.14, 0.05, 0.14, 0.49, 0, 0.49, inner, mat),
+    slab(0.12, 0.0475, 0.12, 0.58, 0, 0.58, outer, mat),
+  ]);
 
 const BUILDERS: Record<string, () => TileVisualPart[]> = {
-  grass: groundPlate('#79ab62', '#86b86d'),
-  concrete: groundPlate('#c9c3b8', '#d6d0c6'),
-  paving: groundPlate('#a97a5c', '#bf8e6d'),
-  dirt_path: groundPlate('#9c7350', '#a87e5a'),
+  grass: groundSlab('#79ab62', 'ground_grass'),
+  'grass#edge': featheredEdge('#73a35c', '#6a9655', 'ground_grass'),
+  'grass#outer': featheredCorner('#73a35c', '#6a9655', 'ground_grass'),
+  'grass#inner': featheredCorner('#73a35c', '#6a9655', 'ground_grass'),
+
+  concrete: groundSlab('#c9c3b8', 'ground_concrete'),
+  'concrete#edge': curbEdge('#b9b2a6', '#dfd9cf', 'ground_concrete'),
+  'concrete#outer': curbCorner('#b9b2a6', '#dfd9cf', 'ground_concrete'),
+  'concrete#inner': curbCorner('#b9b2a6', '#dfd9cf', 'ground_concrete'),
+
+  paving: groundSlab('#b08062', 'ground_paving'),
+  'paving#edge': curbEdge('#96684c', '#cfa182', 'ground_paving'),
+  'paving#outer': curbCorner('#96684c', '#cfa182', 'ground_paving'),
+  'paving#inner': curbCorner('#96684c', '#cfa182', 'ground_paving'),
+
+  dirt_path: groundSlab('#9e7552', 'ground_dirt'),
+  'dirt_path#edge': featheredEdge('#926a48', '#835e3f', 'ground_dirt'),
+  'dirt_path#outer': featheredCorner('#926a48', '#835e3f', 'ground_dirt'),
+  'dirt_path#inner': featheredCorner('#926a48', '#835e3f', 'ground_dirt'),
 
   // Walls: arms toward every same-wall neighbour; posts only where wallPosts.ts says (every 4 ft on the
   // world lattice plus ends / corners / T / cross; hedges every tile).

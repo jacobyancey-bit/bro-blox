@@ -11,8 +11,10 @@ import { OrbitControls } from '@react-three/drei';
 import { BuilderController } from './BuilderController';
 import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
 import { LabFootprintOverlay } from './LabFootprintOverlay';
+import { LabTransitionOverlay } from './LabTransitionOverlay';
 import { LabWallOverlay } from './LabWallOverlay';
-import { wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { GROUND_LIFT_FT, buildTileInstances, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { computeGroundTransition, type GroundIdAt } from '../../engine/worldTiles/groundTransitions';
 import { wallMaskLabel, wallRole } from '../../engine/worldTiles/wallPosts';
 import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
@@ -325,6 +327,20 @@ declare global {
       /** Wall auto-tiling at a lab tile: mask, role and whether the post rule gives it a post. */
       wallInfo: (lx: number, lz: number) => { wall: string; mask: number; label: string; role: string; post: boolean } | null;
       setFootprintOverlay: (on: boolean) => void;
+      setTransitionOverlay: (on: boolean) => void;
+      setShowGrid: (on: boolean) => void;
+      /** Ground transition info at a lab tile: priority, exposed edgeMask, outerMask, innerMask, and y lifts. */
+      groundInfo: (lx: number, lz: number) => {
+        id: string;
+        priority: number;
+        edgeMask: number;
+        outerMask: number;
+        innerMask: number;
+        tileLiftFt: number;
+        trimLiftFt: number;
+      } | null;
+      /** Instanced batch counts across the lab world (verifies draw calls stay flat). */
+      batchStats: () => { batchCount: number; batches: Record<string, number> };
       setRotation: (r: Rotation) => void;
       /** The object covering a lab tile: id, its anchor (occupiedBy), rotation and every covered lab tile. */
       objectInfo: (lx: number, lz: number) => {
@@ -437,6 +453,24 @@ const LabBoot: React.FC = () => {
       sfx: (from = 0) => ({ from, next: tileSfxLog.length, records: tileSfxLog.slice(from) }),
       setWallOverlay: (on) => useTileLabStore.getState().setWallOverlay(on),
       setFootprintOverlay: (on) => useTileLabStore.getState().setFootprintOverlay(on),
+      setTransitionOverlay: (on) => useTileLabStore.getState().setTransitionOverlay(on),
+      setShowGrid: (on) => useTileLabStore.getState().setShowGrid(on),
+      groundInfo: (lx, lz) => {
+        const w = useWorldTileStore.getState().world;
+        const t = fromLabTile(lx, lz);
+        const groundAt: GroundIdAt = (ix, iz) => {
+          const g = w.getTile(ix, iz)?.groundId;
+          return g ? (w.registry.byNumber(g)?.id ?? null) : null;
+        };
+        return computeGroundTransition(t.ix, t.iz, groundAt, GROUND_LIFT_FT);
+      },
+      batchStats: () => {
+        const w = useWorldTileStore.getState().world;
+        const map = buildTileInstances(w, () => LAB_GROUND_Y);
+        const batches: Record<string, number> = {};
+        for (const [k, list] of map) batches[k] = list.length;
+        return { batchCount: map.size, batches };
+      },
       setRotation: (r) => useWorldTileStore.setState({ rotation: r }),
       objectInfo: (lx, lz) => {
         const w = useWorldTileStore.getState().world;
@@ -532,6 +566,7 @@ export const TileLabScene: React.FC = () => (
       <WorldTilesLayer />
       <LabWallOverlay />
       <LabFootprintOverlay />
+      <LabTransitionOverlay />
     </Canvas>
   </div>
 );

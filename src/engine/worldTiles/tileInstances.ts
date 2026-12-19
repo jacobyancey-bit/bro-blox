@@ -6,6 +6,13 @@
  *   tiles merge into a few long boxes. These never scale with animations (Step 4 animates visuals only).
  */
 import { WALL_E, WALL_N, WALL_S, WALL_W, type Rotation, type TileCoord, type WallMask } from '../../types/worldTiles';
+import {
+  GROUND_CORNER_ROT_Y,
+  GROUND_EDGE_ROT_Y,
+  computeGroundTransition,
+  groundPieceKey,
+  type GroundIdAt,
+} from './groundTransitions';
 import { visualSpecOf } from './tileVisualSpecs';
 import { wallHasPost, wallRole, type WallMaskAt } from './wallPosts';
 import { TILE_SIZE_FT, type WorldTiles } from './worldTiles';
@@ -116,12 +123,25 @@ export function buildTileInstances(world: WorldTiles, heightAt: HeightAt): Map<s
   };
   const reg = world.registry;
   const readers = new Map<number, WallMaskAt>();
+  const groundAt: GroundIdAt = (ix, iz) => {
+    const g = world.getTile(ix, iz)?.groundId;
+    return g ? (reg.byNumber(g)?.id ?? null) : null;
+  };
   world.forEachFilledTile((t) => {
     const [cx, cz] = world.tileCenter(t.ix, t.iz);
     const base = heightAt(cx, cz);
     if (t.groundId) {
-      const id = reg.byNumber(t.groundId)?.id;
-      if (id) push(id, { x: cx, y: base + GROUND_LIFT_FT, z: cz, rotY: 0, ix: t.ix, iz: t.iz });
+      const tr = computeGroundTransition(t.ix, t.iz, groundAt, GROUND_LIFT_FT);
+      if (tr) {
+        push(tr.id, { x: cx, y: base + tr.tileLiftFt, z: cz, rotY: 0, ix: t.ix, iz: t.iz });
+        for (const [bit, rotY] of GROUND_EDGE_ROT_Y) {
+          if (tr.edgeMask & bit) push(groundPieceKey(tr.id, 'edge'), { x: cx, y: base + tr.trimLiftFt, z: cz, rotY, ix: t.ix, iz: t.iz });
+        }
+        for (const [bit, rotY] of GROUND_CORNER_ROT_Y) {
+          if (tr.outerMask & bit) push(groundPieceKey(tr.id, 'outer'), { x: cx, y: base + tr.trimLiftFt, z: cz, rotY, ix: t.ix, iz: t.iz });
+          if (tr.innerMask & bit) push(groundPieceKey(tr.id, 'inner'), { x: cx, y: base + tr.trimLiftFt, z: cz, rotY, ix: t.ix, iz: t.iz });
+        }
+      }
     }
     if (t.wallId) {
       const id = reg.byNumber(t.wallId)?.id;

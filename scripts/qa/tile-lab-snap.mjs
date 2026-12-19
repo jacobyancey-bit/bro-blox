@@ -436,6 +436,111 @@ async function runPropStep() {
   return { step: 5, ...log };
 }
 
+// ── Step 6: ground transitions ────────────────────────────────────────────
+async function runTransitionStep() {
+  // Build a showcase covering:
+  // 1) Grass meadow base (lx 2..29, lz 2..28) with bare floor margin around it
+  // 2) Concrete plaza (lx 4..11, lz 4..10) with an L-shaped cutout (inner corner!) at lx 9..11, lz 8..10
+  // 3) Paving patio (lx 12..19, lz 4..10) meeting concrete (concrete > paving) AND grass (paving > grass)
+  // 4) Curved/stepped dirt_path winding from paving (lx 15..16, lz 11..14) → diagonal bend → (lx 8..14, lz 15..17) → (lx 5..8, lz 18..24)
+  // 5) Pairwise border strip at bottom-right (lx 17..28, lz 18..25): concrete | paving | dirt_path | grass | bare
+  await ev(`
+    const placeRect = (x0, z0, x1, z1, id) => {
+      for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) window.__tileLab.place(x, z, id, 0);
+    };
+    // 1. Grass meadow
+    placeRect(2, 2, 29, 27, 'grass');
+    // 2. Concrete L-plaza (cutout at 9..11, 8..10 stays grass so inner corner at (8,7) is tested)
+    placeRect(4, 4, 11, 10, 'concrete');
+    placeRect(9, 8, 11, 10, 'grass');
+    // 3. Paving courtyard adjoining concrete on the west (lx=12 meets lx=11 concrete)
+    placeRect(12, 4, 19, 10, 'paving');
+    // 4. Stepped curved dirt_path from paving south into the meadow
+    placeRect(15, 11, 16, 14, 'dirt_path');
+    placeRect(13, 13, 15, 15, 'dirt_path');
+    placeRect(10, 15, 13, 17, 'dirt_path');
+    placeRect(7, 17, 10, 19, 'dirt_path');
+    placeRect(6, 20, 8, 24, 'dirt_path');
+    // 5. All pairwise borders row (concrete | paving | dirt_path | grass) + concrete|dirt_path + concrete|grass
+    placeRect(17, 18, 19, 21, 'concrete');
+    placeRect(20, 18, 22, 21, 'paving');
+    placeRect(23, 18, 25, 21, 'dirt_path');
+    placeRect(26, 18, 28, 21, 'grass');
+    // concrete directly next to dirt_path below
+    placeRect(17, 22, 19, 24, 'dirt_path');
+  `);
+  await settle();
+  // Move avatar off to the far north-east corner so it never intrudes into transition close-ups
+  await ev(`window.__tileLab.warp(28, 3, 0);`);
+  await frames(10);
+
+  // 1) Precedence & exposed edge checks on pairwise borders
+  const checks = await ev(`return {
+    concreteCenter: window.__tileLab.groundInfo(6, 6),
+    concreteEastVsPaving: window.__tileLab.groundInfo(11, 5),
+    pavingWestVsConcrete: window.__tileLab.groundInfo(12, 5),
+    concreteOuterNW: window.__tileLab.groundInfo(4, 4),
+    concreteInnerSE: window.__tileLab.groundInfo(8, 7),
+    pavingSouthVsDirt: window.__tileLab.groundInfo(15, 10),
+    dirtNorthVsPaving: window.__tileLab.groundInfo(15, 11),
+    dirtEastVsGrass: window.__tileLab.groundInfo(16, 12),
+    grassWestVsDirt: window.__tileLab.groundInfo(17, 12),
+    grassOuterNW: window.__tileLab.groundInfo(2, 2),
+    concreteVsDirt: window.__tileLab.groundInfo(18, 21),
+    dirtBelowConcrete: window.__tileLab.groundInfo(18, 22),
+    batches: window.__tileLab.batchStats(),
+  };`);
+
+  check('concrete interior tile has 0 exposed edges', checks.concreteCenter?.edgeMask === 0, JSON.stringify(checks.concreteCenter));
+  check('concrete (P4) wins east border over paving (P3), paving has 0 west edge',
+    (checks.concreteEastVsPaving.edgeMask & 2) === 2 && (checks.pavingWestVsConcrete.edgeMask & 8) === 0,
+    `c:${checks.concreteEastVsPaving.edgeMask} p:${checks.pavingWestVsConcrete.edgeMask}`);
+  check('concrete outer NW corner (4,4) has N+W edges & NW outer corner',
+    checks.concreteOuterNW.edgeMask === 9 && checks.concreteOuterNW.outerMask === 8,
+    JSON.stringify(checks.concreteOuterNW));
+  check('concrete L-bend inner corner (8,7) detects SE inner corner',
+    (checks.concreteInnerSE.innerMask & 2) === 2,
+    JSON.stringify(checks.concreteInnerSE));
+  check('paving (P3) wins south border over dirt_path (P2)',
+    (checks.pavingSouthVsDirt.edgeMask & 4) === 4 && (checks.dirtNorthVsPaving.edgeMask & 1) === 0,
+    `p:${checks.pavingSouthVsDirt.edgeMask} d:${checks.dirtNorthVsPaving.edgeMask}`);
+  check('dirt_path (P2) wins east border over grass (P1)',
+    (checks.dirtEastVsGrass.edgeMask & 2) === 2 && (checks.grassWestVsDirt.edgeMask & 8) === 0,
+    `d:${checks.dirtEastVsGrass.edgeMask} g:${checks.grassWestVsDirt.edgeMask}`);
+  check('grass (P1) exposes N+W edges & NW outer corner against bare floor',
+    checks.grassOuterNW.edgeMask === 9 && checks.grassOuterNW.outerMask === 8,
+    JSON.stringify(checks.grassOuterNW));
+  check('strict micro-height offsets prevent z-fighting across all 4 tiers & y=0',
+    checks.grassOuterNW.tileLiftFt > 0 &&
+    checks.dirtEastVsGrass.tileLiftFt > checks.grassOuterNW.tileLiftFt &&
+    checks.pavingWestVsConcrete.tileLiftFt > checks.dirtEastVsGrass.tileLiftFt &&
+    checks.concreteCenter.tileLiftFt > checks.pavingWestVsConcrete.tileLiftFt &&
+    checks.concreteCenter.trimLiftFt > checks.concreteCenter.tileLiftFt,
+    `y: g=${checks.grassOuterNW.tileLiftFt} d=${checks.dirtEastVsGrass.tileLiftFt} p=${checks.pavingWestVsConcrete.tileLiftFt} c=${checks.concreteCenter.tileLiftFt} trim=${checks.concreteCenter.trimLiftFt}`);
+  check('instanced batch count stays flat (<= 16 batches for all 4 ground materials + edges/corners)',
+    checks.batches.batchCount <= 16,
+    `${checks.batches.batchCount} batches: ${Object.keys(checks.batches.batches).join(', ')}`);
+
+  // Shots: top-down (clean + with transition overlay), iso, and eye-level close-ups of plaza, curve & pairwise borders
+  await ev(`window.__tileLab.setShowGrid(false); window.__tileLab.setCamera('top'); window.__tileLab.setTopHeight(44);`);
+  await shot('t1-top-down-clean.png');
+  await ev(`window.__tileLab.setTransitionOverlay(true);`);
+  await shot('t1b-top-down-overlay.png');
+  await ev(`window.__tileLab.setTransitionOverlay(false); window.__tileLab.setCamera('iso');`);
+  await shot('t2-iso.png');
+  // Eye-level close-up of concrete L-bend & paving plaza border
+  await ev(`window.__tileLab.setShot([13.5, 2.2, 14.5], [10, 0.1, 7]);`);
+  await shot('t3-eye-plaza-lbend.png');
+  // Eye-level close-up of curved dirt path meeting grass & paving
+  await ev(`window.__tileLab.setShot([14.5, 2.0, 22.5], [10.5, 0.08, 16]);`);
+  await shot('t4-eye-dirt-curve.png');
+  // Eye-level close-up of all 4 pairwise borders (concrete | paving | dirt_path | grass)
+  await ev(`window.__tileLab.setShot([22.5, 2.4, 27.5], [22.5, 0.08, 20.5]);`);
+  await shot('t5-eye-pairwise-borders.png');
+
+  return { step: 6, checks };
+}
+
 try {
   await page.goto(`${base}/?tile-lab`);
   await page.waitForFunction(() => typeof window.__tileLab?.place === 'function', null, { timeout: 180000 });
@@ -452,7 +557,15 @@ try {
   await ev(`window.__tileLab.setStep(${step});`);
 
   const readout =
-    step === 2 ? await runPointerStep() : step === 4 ? await runWallStep() : step === 5 ? await runPropStep() : await runGroundStep();
+    step === 2
+      ? await runPointerStep()
+      : step === 4
+      ? await runWallStep()
+      : step === 5
+      ? await runPropStep()
+      : step === 6
+      ? await runTransitionStep()
+      : await runGroundStep();
   fs.writeFileSync(path.join(out, 'readout.json'), JSON.stringify(readout, null, 2));
   const real = errors.filter((e) => !/favicon|DevTools|Download the React/.test(e));
   check('no page errors', real.length === 0, real.slice(0, 3).join(' | '));

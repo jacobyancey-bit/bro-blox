@@ -18,7 +18,13 @@ import { soundSpecOf } from '../../engine/worldTiles/tileSoundSpecs';
 import { playTileSound, tileSfxLog, type TileSfxRecord } from '../../engine/juice/tileSfx';
 import { areaPreview } from '../../store/worldTileAim';
 import { tileGhost } from '../canvas/WorldTilesLayer';
-import { wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import { GROUND_LIFT_FT, wallTileHasPost } from '../../engine/worldTiles/tileInstances';
+import {
+  computeGroundTransition,
+  formatCornerMask,
+  formatEdgeMask,
+  type GroundIdAt,
+} from '../../engine/worldTiles/groundTransitions';
 import { wallRole } from '../../engine/worldTiles/wallPosts';
 import { WALL_ROLE_COLORS } from '../canvas/LabWallOverlay';
 
@@ -145,6 +151,7 @@ export const TileLabPanel: React.FC = () => {
   const showGrid = useTileLabStore((s) => s.showGrid);
   const wallOverlay = useTileLabStore((s) => s.wallOverlay);
   const footprintOverlay = useTileLabStore((s) => s.footprintOverlay);
+  const transitionOverlay = useTileLabStore((s) => s.transitionOverlay);
   const camera = useTileLabStore((s) => s.camera);
   const palette = useWorldTileStore((s) => s.palette);
   const assetId = useWorldTileStore((s) => s.assetId);
@@ -163,6 +170,15 @@ export const TileLabPanel: React.FC = () => {
   const t = r.tile;
   const aimLab = t ? toLabTile(t.ix, t.iz) : null;
   const playerLab = toLabTile(r.player.ix, r.player.iz);
+  const groundTr = (() => {
+    if (!t?.groundId) return null;
+    const w = useWorldTileStore.getState().world;
+    const groundAt: GroundIdAt = (ix, iz) => {
+      const g = w.getTile(ix, iz)?.groundId;
+      return g ? (w.registry.byNumber(g)?.id ?? null) : null;
+    };
+    return computeGroundTransition(t.ix, t.iz, groundAt, GROUND_LIFT_FT);
+  })();
 
   return (
     <>
@@ -427,12 +443,30 @@ export const TileLabPanel: React.FC = () => {
             Footprints: {footprintOverlay ? 'on' : 'off'}
           </button>
           <button
+            onClick={() => useTileLabStore.getState().setTransitionOverlay(!transitionOverlay)}
+            className={`flex-1 rounded-md px-2 py-1 text-[11px] ${transitionOverlay ? 'bg-amber-400 font-bold text-slate-900' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+          >
+            Edges: {transitionOverlay ? 'on' : 'off'}
+          </button>
+          <button
             onClick={() => useTileLabStore.getState().reset()}
             className="flex-1 rounded-md bg-rose-500/90 px-2 py-1 text-[11px] font-bold text-white hover:bg-rose-500"
           >
             Reset lab
           </button>
         </div>
+        {groundTr && (
+          <div className="mt-2 border-t border-slate-700/80 pt-1.5">
+            <Row k="priority">{groundTr.id} (P{groundTr.priority})</Row>
+            <Row k="exposed edges">{formatEdgeMask(groundTr.edgeMask)}</Row>
+            <Row k="corners">
+              out: {formatCornerMask(groundTr.outerMask)} · in: {formatCornerMask(groundTr.innerMask)}
+            </Row>
+            <Row k="tile / trim y">
+              {groundTr.tileLiftFt.toFixed(3)} / {groundTr.trimLiftFt.toFixed(3)} ft
+            </Row>
+          </div>
+        )}
         {wallOverlay && (
           <div className="mt-2 flex flex-wrap gap-x-2 gap-y-0.5 font-sans text-[10px] text-slate-300">
             {(
