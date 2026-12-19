@@ -17,7 +17,10 @@ import {
   CameraPerspective,
   CharacterAppearance,
   DEFAULT_CHARACTER,
+  type ModularSlotEquip,
+  type ModularSlotKey,
 } from '../types/character';
+import { resolveModularLoadout } from '../engine/avatarSockets';
 import { JobId, NEIGHBORHOOD_JOBS } from '../data/jobs';
 import { DECOR_PACKS } from '../data/decorPacks';
 import { evaluateFurniturePlacement, wrapAngle } from '../engine/furniturePlacement';
@@ -315,6 +318,7 @@ interface GameState {
   setMode: (mode: GameMode) => void;
   setActiveTool: (tool: BuilderTool) => void;
   updateCharacter: (patch: Partial<CharacterAppearance>) => void;
+  setLoadoutSlot: (slot: ModularSlotKey, equip: Partial<ModularSlotEquip>) => void;
   setCameraPerspective: (p: CameraPerspective) => void;
   toggleCameraPerspective: () => void;
   setCharacterCreatorOpen: (open: boolean) => void;
@@ -739,6 +743,31 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
         // ignore storage errors
       }
       set({ character: next });
+    },
+    setLoadoutSlot: (slot, equip) => {
+      const cur = get().character;
+      const baseLoadout = resolveModularLoadout(cur);
+      const nextSlot = { ...baseLoadout[slot], ...equip };
+      const nextLoadout = { ...baseLoadout, [slot]: nextSlot };
+      const patch: Partial<CharacterAppearance> = {
+        animatedModelId: 'custom',
+        modularLoadout: nextLoadout,
+      };
+      if (slot === 'hair') {
+        patch.hairStyle = nextSlot.itemId as CharacterAppearance['hairStyle'];
+        if (nextSlot.color) patch.hairColor = nextSlot.color;
+      } else if (slot === 'top' && nextSlot.color) {
+        patch.topColor = nextSlot.color;
+      } else if (slot === 'bottom' && nextSlot.color) {
+        patch.bottomColor = nextSlot.color;
+      } else if (slot === 'shoes' && nextSlot.color) {
+        patch.shoeColor = nextSlot.color;
+      } else if (slot === 'back') {
+        patch.backItem = nextSlot.itemId as CharacterAppearance['backItem'];
+      } else if (slot === 'belt') {
+        patch.hasToolbelt = nextSlot.itemId !== 'none';
+      }
+      get().updateCharacter(patch);
     },
     setCameraPerspective: (cameraPerspective) => {
       soundFX.playPop();

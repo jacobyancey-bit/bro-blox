@@ -33,27 +33,58 @@ export interface AvatarJointTargets {
   rKnee: number;
 }
 
-/** Chibi head scale applied to the headRef group (softly wider Nintendo / Animal Crossing proportions) */
-export const AVATAR_HEAD_SCALE = [1.32, 1.24, 1.28] as const;
+/** Stylized preteen head scale (~4.35 heads tall relative to 2 ft benches & 7 ft doors) */
+export const AVATAR_HEAD_SCALE = [1.06, 1.04, 1.04] as const;
+
+/**
+ * Single source of truth for stylized preteen avatar proportions (~4.79 ft tall, ~4.35 heads tall).
+ * All garment sockets, pose rig joints, and fashion layers derive from these dimensions so rescaling
+ * the body moves every garment and accessory with it automatically.
+ */
+export const AVATAR_RIG_DIMENSIONS = {
+  /** Hip pivot height above ground (feet bottom sits at exact y = 0.000) */
+  hipY: 2.12,
+  hipHalfSpreadX: 0.24,
+  thighLength: 0.92,
+  shinLength: 1.02,
+  legRadius: 0.215,
+  /** Compact tapered torso spanning y ~ 2.05..3.67 */
+  torsoCenterY: 2.86,
+  torsoRadius: 0.44,
+  torsoCylLength: 0.74,
+  torsoScaleX: 1.06,
+  torsoScaleZ: 0.8,
+  waistY: 2.38,
+  collarY: 3.56,
+  neckY: 3.68,
+  shoulderY: 3.38,
+  shoulderHalfSpreadX: 0.54,
+  shoulderRadius: 0.185,
+  armLength: 1.24,
+  sleeveRadius: 0.145,
+  handRadius: 0.145,
+  headCenterY: 4.24,
+  headScale: AVATAR_HEAD_SCALE,
+} as const;
 
 export const AVATAR_RIG = {
-  shoulderL: [-0.5, 1.92, 0] as const,
-  shoulderR: [0.5, 1.92, 0] as const,
-  shoulderRadius: 0.195,
+  shoulderL: [-AVATAR_RIG_DIMENSIONS.shoulderHalfSpreadX, AVATAR_RIG_DIMENSIONS.shoulderY, 0] as const,
+  shoulderR: [AVATAR_RIG_DIMENSIONS.shoulderHalfSpreadX, AVATAR_RIG_DIMENSIONS.shoulderY, 0] as const,
+  shoulderRadius: AVATAR_RIG_DIMENSIONS.shoulderRadius,
   /** Distance shoulder -> hand centre */
-  armLength: 0.85,
-  hipL: [-0.25, 0.98, 0] as const,
-  hipR: [0.25, 0.98, 0] as const,
-  /** Hip -> knee pivot (~35% shorter than old slender rig for ~2.4-head chibi proportions) */
-  thighLength: 0.4,
+  armLength: AVATAR_RIG_DIMENSIONS.armLength,
+  hipL: [-AVATAR_RIG_DIMENSIONS.hipHalfSpreadX, AVATAR_RIG_DIMENSIONS.hipY, 0] as const,
+  hipR: [AVATAR_RIG_DIMENSIONS.hipHalfSpreadX, AVATAR_RIG_DIMENSIONS.hipY, 0] as const,
+  /** Hip -> knee pivot */
+  thighLength: AVATAR_RIG_DIMENSIONS.thighLength,
   /** Knee -> ankle (shoe centre) */
-  shinLength: 0.44,
+  shinLength: AVATAR_RIG_DIMENSIONS.shinLength,
   /** No real elbow joint: the elbow is the middle of the straight arm */
   elbowFraction: 0.5,
-  handRadius: 0.15,
-  sleeveRadius: 0.16,
+  handRadius: AVATAR_RIG_DIMENSIONS.handRadius,
+  sleeveRadius: AVATAR_RIG_DIMENSIONS.sleeveRadius,
   head: {
-    center: [0, 2.58, 0] as const,
+    center: [0, AVATAR_RIG_DIMENSIONS.headCenterY, 0] as const,
     radii: [
       COZY_AVATAR_HEAD.radius * 1.06 * AVATAR_HEAD_SCALE[0],
       COZY_AVATAR_HEAD.radius * 0.98 * AVATAR_HEAD_SCALE[1],
@@ -63,7 +94,7 @@ export const AVATAR_RIG = {
   hair: {
     center: [
       0,
-      2.58 + COZY_HAIR_CROWN.position[1] * AVATAR_HEAD_SCALE[1],
+      AVATAR_RIG_DIMENSIONS.headCenterY + COZY_HAIR_CROWN.position[1] * AVATAR_HEAD_SCALE[1],
       COZY_HAIR_CROWN.position[2] * AVATAR_HEAD_SCALE[2],
     ] as const,
     radii: [
@@ -72,8 +103,14 @@ export const AVATAR_RIG = {
       COZY_HAIR_CROWN.radius * COZY_HAIR_CROWN.scale[2] * AVATAR_HEAD_SCALE[2],
     ] as const,
   },
-  /** Compact pear/capsule torso core: radius 0.45, axis y 1.33..1.67, scaled [1.10, 1, 0.86] */
-  torso: { radius: 0.45, yMin: 1.5 - 0.17, yMax: 1.5 + 0.17, scaleX: 1.1, scaleZ: 0.86 },
+  /** Torso core capsule */
+  torso: {
+    radius: AVATAR_RIG_DIMENSIONS.torsoRadius,
+    yMin: AVATAR_RIG_DIMENSIONS.torsoCenterY - AVATAR_RIG_DIMENSIONS.torsoCylLength / 2,
+    yMax: AVATAR_RIG_DIMENSIONS.torsoCenterY + AVATAR_RIG_DIMENSIONS.torsoCylLength / 2,
+    scaleX: AVATAR_RIG_DIMENSIONS.torsoScaleX,
+    scaleZ: AVATAR_RIG_DIMENSIONS.torsoScaleZ,
+  },
 } as const;
 
 /**
@@ -82,13 +119,13 @@ export const AVATAR_RIG = {
  * where two end caps would otherwise meet). When bent, each end cap sits inside the other segment.
  */
 export const LEG_MESH = {
-  radius: 0.235,
+  radius: AVATAR_RIG_DIMENSIONS.legRadius,
   /** Thigh cylinder, in hip-local Y */
-  thighCylTop: -0.06,
+  thighCylTop: -0.08,
   thighCylBottom: -AVATAR_RIG.thighLength,
   /** Shin cylinder, in knee-local Y */
   shinCylTop: 0,
-  shinCylBottom: -0.28,
+  shinCylBottom: -0.78,
 } as const;
 
 /** capsuleGeometry args + centre Y for a cylinder span (top > bottom) */

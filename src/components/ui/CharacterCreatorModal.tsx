@@ -25,12 +25,22 @@ import {
   HAIR_STYLES,
   LAYER_ITEMS,
   LIP_COLORS,
+  MODULAR_BELTS,
+  MODULAR_BOTTOMS,
+  MODULAR_FACE_ITEMS,
+  MODULAR_HEAD_TOPS,
+  MODULAR_NECK_ITEMS,
+  MODULAR_OUTERWEAR,
+  MODULAR_SHOES,
+  MODULAR_TOPS,
   OUTFIT_COLORS,
   OUTFIT_STYLES,
   SKIN_TONES,
   STUDIO_POSES,
+  type ModularSlotKey,
   type StudioPoseId,
 } from '../../types/character';
+import { resolveModularLoadout } from '../../engine/avatarSockets';
 import { WARDROBE_BY_ID, WardrobeCategory, wardrobeKey } from '../../data/wardrobeCatalog';
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
@@ -40,7 +50,17 @@ import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
 import { isModularRigModelId } from '../../engine/appearanceMigration';
 import { BROW_STYLES, EYE_STYLES, MOUTH_STYLES } from '../../types/appearanceV2';
 
-type StudioTab = 'face' | 'hair' | 'outfits' | 'accessories' | 'colors' | 'saved';
+type StudioTab =
+  | 'face'
+  | 'hair'
+  | 'tops'
+  | 'outerwear'
+  | 'bottoms'
+  | 'shoes'
+  | 'accessories'
+  | 'outfits'
+  | 'colors'
+  | 'saved';
 
 interface TryOnItem {
   category: WardrobeCategory;
@@ -58,9 +78,9 @@ const PreviewCameraZoom: React.FC<{
   const { camera, gl, setSize } = useThree();
   useEffect(() => {
     if (closeUp) {
-      camera.position.set(0, 3.7, 3.1);
+      camera.position.set(0, 4.2, 2.9);
     } else {
-      camera.position.set(0, 3.1, 6.8);
+      camera.position.set(0, 2.6, 7.6);
     }
   }, [closeUp, camera]);
 
@@ -108,6 +128,7 @@ export const CharacterCreatorModal: React.FC = () => {
 
   const setOpen = useGameStore((s) => s.setCharacterCreatorOpen);
   const updateCharacter = useGameStore((s) => s.updateCharacter);
+  const setLoadoutSlot = useGameStore((s) => s.setLoadoutSlot);
   const setMode = useGameStore((s) => s.setMode);
   const setCameraPerspective = useGameStore((s) => s.setCameraPerspective);
 
@@ -131,7 +152,7 @@ export const CharacterCreatorModal: React.FC = () => {
     setTab(next);
     if (next === 'face' || next === 'hair') {
       setCloseUp(true);
-    } else if (next === 'outfits' || next === 'colors') {
+    } else {
       setCloseUp(false);
     }
   };
@@ -296,12 +317,68 @@ export const CharacterCreatorModal: React.FC = () => {
     );
   };
 
+  const activeLoadout = resolveModularLoadout(character);
+
+  const renderSlotPicker = (
+    title: string,
+    slot: ModularSlotKey,
+    items: { id: string; label: string }[],
+    showColors = true
+  ) => {
+    const equipped = activeLoadout[slot];
+    return (
+      <div className="space-y-2">
+        <div className="text-xs font-extrabold text-[#5c4838] uppercase tracking-wide">{title}</div>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+          {items.map((item) => {
+            const active = equipped.itemId === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setLoadoutSlot(slot, { itemId: item.id })}
+                className={`px-2.5 py-2 rounded-xl text-xs font-bold border text-left transition cursor-pointer ${
+                  active
+                    ? 'bg-[#8a5a83] border-[#6f4469] text-white shadow-xs'
+                    : 'bg-white border-[#e5d5c0] text-[#4a3728] hover:border-[#b99c7a]'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+        {showColors && equipped.itemId !== 'none' && (
+          <div className="pt-1">
+            <div className="text-[11px] font-bold text-[#7a6352] mb-1">Color Tint</div>
+            <div className="flex flex-wrap gap-1.5">
+              {OUTFIT_COLORS.map((hex) => (
+                <button
+                  key={hex}
+                  type="button"
+                  title={hex}
+                  onClick={() => setLoadoutSlot(slot, { color: hex })}
+                  className={`w-6 h-6 rounded-full border-2 cursor-pointer transition ${
+                    equipped.color === hex ? 'border-[#3c2f2f] scale-110' : 'border-white shadow-xs'
+                  }`}
+                  style={{ backgroundColor: hex }}
+                />
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
   const tabs: { id: StudioTab; label: string }[] = [
-    { id: 'face', label: '😊 Face' },
     { id: 'hair', label: '💇 Hair' },
-    { id: 'outfits', label: '👗 Outfit' },
+    { id: 'tops', label: '👕 Tops' },
+    { id: 'outerwear', label: '🧥 Outerwear' },
+    { id: 'bottoms', label: '👖 Bottoms' },
+    { id: 'shoes', label: '👟 Shoes' },
     { id: 'accessories', label: '👑 Accessories' },
-    { id: 'colors', label: '🎨 Colors' },
+    { id: 'face', label: '😊 Face' },
     { id: 'saved', label: `💾 Looks (${savedPresets.length})` },
   ];
 
@@ -488,6 +565,25 @@ export const CharacterCreatorModal: React.FC = () => {
             </div>
 
             <div className="p-5 overflow-y-auto flex-1 space-y-4">
+              {/* MODULAR SOCKET TABS: TOPS, OUTERWEAR, BOTTOMS, SHOES */}
+              {tab === 'tops' && renderSlotPicker('Inner Top (TORSO_INNER)', 'top', MODULAR_TOPS, true)}
+              {tab === 'outerwear' && (
+                <div className="space-y-4">
+                  {renderSlotPicker('Outerwear Layer (TORSO_OUTER)', 'outer', MODULAR_OUTERWEAR, true)}
+                  {renderSlotPicker('Hip Belt & Pouches (HIP_BELT)', 'belt', MODULAR_BELTS, true)}
+                </div>
+              )}
+              {tab === 'bottoms' && renderSlotPicker('Bottoms (BOTTOM)', 'bottom', MODULAR_BOTTOMS, true)}
+              {tab === 'shoes' && renderSlotPicker('Footwear (SHOES)', 'shoes', MODULAR_SHOES, true)}
+              {tab === 'accessories' && (
+                <div className="space-y-4">
+                  {renderSlotPicker('Head Top (HEAD_TOP)', 'headTop', MODULAR_HEAD_TOPS, true)}
+                  {renderSlotPicker('Face (FACE)', 'face', MODULAR_FACE_ITEMS, true)}
+                  {renderSlotPicker('Neck (NECK)', 'neck', MODULAR_NECK_ITEMS, true)}
+                  {renderSlotPicker('Back (BACK)', 'back', BACK_ITEMS.map((b) => ({ id: b.id, label: b.label })), true)}
+                </div>
+              )}
+
               {/* TAB 1: FACE */}
               {tab === 'face' && (
                 <>

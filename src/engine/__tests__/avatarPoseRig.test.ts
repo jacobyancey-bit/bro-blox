@@ -48,7 +48,7 @@ function expectNoBodyClipping(label: string, j: AvatarJointTargets) {
 }
 
 describe('CozyAvatar v2 pose rig geometry', () => {
-  it('derives head/hair bounds from the face layout and keeps ~2.2-2.5 heads chibi proportions', () => {
+  it('derives head/hair bounds from the face layout and keeps ~4.2-4.5 heads stylized preteen proportions', () => {
     expect(HAIR_TOP_Y).toBeCloseTo(
       AVATAR_RIG.head.center[1] + (0.14 + 0.55 * 0.99) * AVATAR_HEAD_SCALE[1],
       5
@@ -56,8 +56,8 @@ describe('CozyAvatar v2 pose rig geometry', () => {
     expect(HEAD_HALF_WIDTH).toBeCloseTo(0.55 * 1.11 * AVATAR_HEAD_SCALE[0], 5);
     const headTopY = AVATAR_RIG.head.center[1] + AVATAR_RIG.head.radii[1];
     const headsTall = headTopY / HEAD_HEIGHT;
-    expect(headsTall).toBeGreaterThanOrEqual(2.2);
-    expect(headsTall).toBeLessThanOrEqual(2.5);
+    expect(headsTall).toBeGreaterThanOrEqual(4.2);
+    expect(headsTall).toBeLessThanOrEqual(4.5);
   });
 
   it('keeps every arm attached at its shoulder pivot with a constant length', () => {
