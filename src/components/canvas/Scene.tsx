@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Stars, Html, Bvh, useProgress } from '@react-three/drei';
+import { WorldTilesLayer } from './WorldTilesLayer';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
@@ -656,6 +657,8 @@ export const Scene: React.FC = () => {
           </Physics>
         </Suspense>
         <ParticleBurst />
+        {/* Outdoor 2 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
+        <WorldTilesLayer />
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}
         <InteractionController />

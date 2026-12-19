@@ -26,6 +26,7 @@ import { useTerrainEditStore, TerrainBrushMode } from '../../store/useTerrainEdi
 import { furniturePrice, MaterialId } from '../../data/interactions';
 import { FurnitureThumbnail } from './FurnitureThumbnail';
 import { DEFAULT_LOT_ID, LOTS } from '../../data/lots';
+import { WorldTileHud } from './WorldTileHud';
 
 const TOOL_MATERIAL_MAP: Partial<Record<BuilderTool, MaterialId>> = {
   sheathing: 'sheathing',
@@ -196,12 +197,15 @@ export const Toolbelt: React.FC = () => {
 
   return (
     <div data-toolbelt="true" className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
+      {/* Tile Build item picker (Builder mode, T) */}
+      <WorldTileHud />
+
       {/* Play Mode Controls Hint */}
       {isPlaying && (
         <div className="pointer-events-auto bg-[#3c2f2f]/80 text-[#fff8ee] text-[11px] font-semibold px-3.5 py-1 rounded-full shadow-md backdrop-blur-sm">
           <strong>WASD</strong> Walk • <strong>Shift</strong> Run • <strong>Space</strong> Jump •{' '}
           <strong>Scroll</strong> Zoom • <strong>1-9</strong> Tools • <strong>E</strong> Door •{' '}
-          <strong>B</strong> Build Mode
+          <strong>T</strong> Tiles • <strong>B</strong> Build Mode
         </div>
       )}
 

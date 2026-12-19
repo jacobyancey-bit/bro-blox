@@ -157,6 +157,11 @@ export class WorldTiles {
   /** True when a solid wall or a solid object stands on the tile under (x, z). Outside the world: false. */
   isSolidAt(x: number, z: number): boolean {
     const { ix, iz } = this.worldToTile(x, z);
+    return this.isSolidTile(ix, iz);
+  }
+
+  /** Tile version of isSolidAt. */
+  isSolidTile(ix: number, iz: number): boolean {
     if (!this.inBounds(ix, iz)) return false;
     const c = this.chunkAt(ix, iz, false);
     if (!c) return false;
@@ -167,6 +172,17 @@ export class WorldTiles {
     const a = this.fromLinear(anchorLin);
     const ac = this.chunkAt(a.ix, a.iz, false)!;
     return !!this.registry.byNumber(ac.object[this.local(a.ix, a.iz)])?.solid;
+  }
+
+  /** Calls fn for every tile that holds ground, a wall or an object (renderers use this; cost grows with chunks, not world size). */
+  forEachFilledTile(fn: (tile: TileData) => void): void {
+    for (const c of this.chunks.values()) {
+      for (let i = 0; i < CHUNK_AREA; i++) {
+        if (!c.ground[i] && !c.wall[i] && c.occupiedBy[i] === NO_ANCHOR) continue;
+        const t = this.getTile(c.cx * CHUNK_TILES + (i % CHUNK_TILES), c.cz * CHUNK_TILES + Math.floor(i / CHUNK_TILES));
+        if (t) fn(t);
+      }
+    }
   }
 
   // ── Ground ───────────────────────────────────────────────────────────────

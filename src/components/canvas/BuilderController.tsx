@@ -9,6 +9,9 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
+import { resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { placeAtAim } from '../../store/worldTileAim';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
@@ -648,6 +651,18 @@ export const BuilderController: React.FC = () => {
       }
       if (e.button === 0) {
         const locked = document.pointerLockElement === dom;
+        // Tile Build (T): left click places on the tile in front of the avatar instead of using the tool.
+        if (useWorldTileStore.getState().active && !useGameStore.getState().drivingVehicleId) {
+          placeAtAim();
+          if (!locked && dom.isConnected && typeof dom.requestPointerLock === 'function') {
+            try {
+              Promise.resolve(dom.requestPointerLock()).catch(() => {});
+            } catch {
+              // ignore pointer lock rejections when focus changes
+            }
+          }
+          return;
+        }
         // Clicked furniture, the supply pallet, a dropped item, or a wall while carrying?
         if (handleWorldClick(locked, e.clientX, e.clientY)) return;
         if (!locked) {
@@ -1119,8 +1134,10 @@ export const BuilderController: React.FC = () => {
       // ...and around furniture (measured from the real models)
       const solid = resolveFurnitureCollision(resolved.x, resolved.z, PLAYER_RADIUS_FT);
       const again = resolvePlayerWallCollision(solid.x, solid.z, PLAYER_RADIUS_FT, state.blueprint.walls, state.closedDoorIds);
-      playerPosRef.current.x = again.x;
-      playerPosRef.current.z = again.z;
+      // ...and around solid world tiles (fences, garden walls, benches)
+      const tiled = resolveCircleVsSolidTiles(useWorldTileStore.getState().world, again.x, again.z, PLAYER_RADIUS_FT);
+      playerPosRef.current.x = tiled.x;
+      playerPosRef.current.z = tiled.z;
     }
     // Real velocity after wall sliding (so you don't keep "pushing" into a wall)
     if (dt > 0) {

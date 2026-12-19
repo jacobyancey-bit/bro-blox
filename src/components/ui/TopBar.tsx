@@ -23,6 +23,7 @@ import {
 import { useGameStore } from '../../store/useGameStore';
 import { useClockStore } from '../../store/useClockStore';
 import { registerRuntimeGlb } from '../../engine/assetLoader';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
 
 const XRAY_LABELS = ['Bare Framing', '+Insulation', '+Drywall', 'Full Finish'];
 
@@ -67,7 +68,9 @@ export const TopBar: React.FC = () => {
       if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
       if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
         e.preventDefault();
-        undo();
+        const tiles = useWorldTileStore.getState();
+        if (tiles.active && useGameStore.getState().mode === 'builder') tiles.undo();
+        else undo();
       }
     };
     window.addEventListener('keydown', onKey);
