@@ -17,7 +17,7 @@ import {
 import { buildMergedSquaresWorld, getWorldSquareData, listRegisteredSquares } from '../world/squares';
 import { streamTileBounds } from '../world/squareStream';
 import { DEFAULT_CURSOR_REACH_FT, type AimSource } from '../engine/worldTiles/pointerAim';
-import type { BrushSize } from '../engine/worldTiles/areaTools';
+import { stepBrushSize as nextBrushSize, type BrushSize } from '../engine/worldTiles/areaTools';
 
 /** How ground (and wall outlines) are laid: a brush stroke, or a press-drag-release rectangle. */
 export type FillTool = 'brush' | 'rect';
@@ -60,6 +60,7 @@ interface WorldTileState {
   assetId: string;
   rotation: Rotation;
   history: TileUndoEntry[];
+  redoStack: TileUndoEntry[];
   /** Anchor of the last successful placement (start of the next Shift+click line). */
   lastPlaced: TileCoord | null;
 
@@ -80,6 +81,7 @@ interface WorldTileState {
   /** Opens / closes the whole door run through `tile` (saved, not an undo step). Returns the new state, or null. */
   toggleDoor: (tile: TileCoord) => boolean | null;
   undo: () => boolean;
+  redo: () => boolean;
   /** Replaces the world (tests and future save slots). */
   loadSave: (save: WorldTilesSave | null) => void;
   /** Swaps in a ready-made world (the Tile Lab's bounded one) and clears undo. */
@@ -98,6 +100,7 @@ interface WorldTileState {
   /** Ground brush width in tiles (1, 2, 3 or 5). */
   brushSize: BrushSize;
   setBrushSize: (n: BrushSize) => void;
+  stepBrushSize: (delta: 1 | -1) => void;
   fillTool: FillTool;
   setFillTool: (t: FillTool) => void;
   /** Demolish mode: clicks, strokes and rectangles remove instead of placing. */
@@ -294,6 +297,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       set({
         version: world.version,
         history: entry ? [...history.slice(-(MAX_UNDO - 1)), entry] : history,
+        redoStack: entry ? [] : get().redoStack,
       });
       scheduleSave(world);
     };
@@ -393,6 +397,30 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       }
     };
 
+    const applyForward = (world: WorldTiles, entry: TileUndoEntry): void => {
+      switch (entry.kind) {
+        case 'ground':
+          world.setGround(entry.ix, entry.iz, entry.next);
+          break;
+        case 'wall':
+          if (entry.next) world.setWall(entry.next, { ix: entry.ix, iz: entry.iz });
+          else world.removeWall({ ix: entry.ix, iz: entry.iz });
+          break;
+        case 'object':
+          if (entry.op === 'place') world.placeObject(entry.id, entry.anchor, entry.rotation);
+          else if (world.registry.get(entry.id)?.floorCover) world.removeCover(entry.anchor);
+          else world.removeObject(entry.anchor);
+          break;
+        case 'top':
+          if (entry.op === 'place') world.placeTop(entry.id, { ix: entry.ix, iz: entry.iz }, entry.rotation);
+          else world.removeTop({ ix: entry.ix, iz: entry.iz });
+          break;
+        case 'batch':
+          for (let i = 0; i < entry.entries.length; i++) applyForward(world, entry.entries[i]);
+          break;
+      }
+    };
+
     return {
       world: loadWorld(),
       version: 0,
@@ -400,6 +428,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       assetId: 'fence_wood',
       rotation: 0,
       history: [],
+      redoStack: [],
       lastPlaced: null,
 
       setActive: (on) => {
@@ -519,6 +548,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
 
       brushSize: 1,
       setBrushSize: (brushSize) => set({ brushSize }),
+      stepBrushSize: (delta) => set((s) => ({ brushSize: nextBrushSize(s.brushSize, delta) })),
       fillTool: 'brush',
       setFillTool: (fillTool) => set({ fillTool }),
       demolish: false,
@@ -570,11 +600,29 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       },
 
       undo: () => {
-        const { world, history } = get();
+        const { world, history, redoStack } = get();
         const entry = history[history.length - 1];
         if (!entry) return false;
         applyInverse(world, entry);
-        set({ history: history.slice(0, -1), version: world.version });
+        set({
+          history: history.slice(0, -1),
+          redoStack: [...redoStack.slice(-(MAX_UNDO - 1)), entry],
+          version: world.version,
+        });
+        scheduleSave(world);
+        return true;
+      },
+
+      redo: () => {
+        const { world, history, redoStack } = get();
+        const entry = redoStack[redoStack.length - 1];
+        if (!entry) return false;
+        applyForward(world, entry);
+        set({
+          history: [...history.slice(-(MAX_UNDO - 1)), entry],
+          redoStack: redoStack.slice(0, -1),
+          version: world.version,
+        });
         scheduleSave(world);
         return true;
       },
@@ -582,11 +630,11 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       loadSave: (save) => {
         const registry = createDefaultTileRegistry();
         const world = save ? WorldTiles.deserialize(save, registry).world : new WorldTiles(registry);
-        set({ world, version: world.version, history: [], lastPlaced: null });
+        set({ world, version: world.version, history: [], redoStack: [], lastPlaced: null });
         scheduleSave(world);
       },
 
-      setWorld: (world) => set({ world, version: world.version, history: [], lastPlaced: null }),
+      setWorld: (world) => set({ world, version: world.version, history: [], redoStack: [], lastPlaced: null }),
     };
   })
 );

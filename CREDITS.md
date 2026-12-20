@@ -56,6 +56,7 @@ Hearth & Beam uses these third-party assets. Most are CC0 1.0 (public domain) an
 | Interface Sounds | Kenney | [kenney.nl](https://kenney.nl/assets/interface-sounds) | CC0-1.0 | Verified CC0 1.0 at [kenney.nl/assets](https://kenney.nl/assets) |
 | Music Jingles | Kenney | [kenney.nl](https://kenney.nl/assets/music-jingles) | CC0-1.0 | Verified CC0 1.0 at [kenney.nl/assets](https://kenney.nl/assets) |
 | RPG Audio | Kenney | [kenney.nl](https://kenney.nl/assets/rpg-audio) | CC0-1.0 | Verified CC0 1.0 at [kenney.nl/assets](https://kenney.nl/assets) |
+| Versilian Studios VSCO-2-CE & VCSL Acoustic Instrument Samples | Versilian Studios (Sam Gossner & Contributors) | [VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) · [VCSL](https://github.com/sgossner/VCSL) | CC0-1.0 | Verified CC0 1.0 Universal Public Domain Dedication in repo `LICENSE` |
 | GDC Game Audio Bundles (Curated Ambience & Foley) | Sonniss & Contributing Sound Designers | [sonniss.com/gameaudiogdc](https://sonniss.com/gameaudiogdc) | Royalty-Free-Sonniss | Verified at [sonniss.com/gameaudiogdc](https://sonniss.com/gameaudiogdc) (lifetime royalty-free commercial EULA; no AI/ML training or raw resale) |
 
 ## Project-Original Generated Textures & Data

@@ -36,7 +36,7 @@ import { BRUSH_SIZES } from '../../engine/worldTiles/areaTools';
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { tileGroundHeight as getGroundHeight } from '../../engine/worldTiles/tileGround';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
-import { targetTileAhead } from '../../engine/worldTiles/placement';
+import { AHEAD_AIM_LEFT_FT, PLACE_REACH_FT, targetTileAhead } from '../../engine/worldTiles/placement';
 import { getTileParts, wallPieceKey, type TileVisualPart } from '../../engine/worldTiles/tileMeshes';
 import { visualSpecOf, type TileVisualSpec } from '../../engine/worldTiles/tileVisualSpecs';
 import { PopAnimator, staggerDelays } from '../../engine/juice/popAnimator';
@@ -258,19 +258,19 @@ export const TileInstancesLayer: React.FC = () => {
       if (added.length + removed.length <= MAX_ANIMATED_CHANGES) {
         const p = cameraHandoff.playerPos;
         const pts = added.map((k) => info.get(k)!);
-        const delays = staggerDelays(pts, { x: p.x, z: p.z });
+        const delays = staggerDelays(pts, { x: p.x, z: p.z }, 24, 2, 420);
         const addEvery = Math.max(1, Math.ceil(added.length / MAX_DUST_PER_EDIT));
         const isTrimPiece = (k: string) =>
           k.endsWith('#arm') || k.endsWith('#edge') || k.endsWith('#outer') || k.endsWith('#inner');
         added.forEach((k, i) => {
           const d = pts[i];
-          tilePops.start(k, visualSpecOf(assetOfKey(d.batchKey)).juice, delays[i]);
-          if (!isTrimPiece(d.batchKey) && i % addEvery === 0) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius });
+          tilePops.start(k, 'crisp', delays[i]);
+          if (!isTrimPiece(d.batchKey) && i % addEvery === 0) pendingDust.set(k, { x: d.x, y: d.y, z: d.z, radius: d.radius * 0.65 });
         });
         const removeEvery = Math.max(1, Math.ceil(removed.length / MAX_DUST_PER_EDIT));
         removed.forEach((k, i) => {
           const d = before.info.get(k)!;
-          if (!isTrimPiece(d.batchKey) && i % removeEvery === 0) tileDust.burst(d.x, d.y, d.z, { radius: d.radius, count: 10, speed: 3 });
+          if (!isTrimPiece(d.batchKey) && i % removeEvery === 0) tileDust.burst(d.x, d.y, d.z, { radius: d.radius * 0.7, count: 6, speed: 2.0 });
         });
       }
     }
@@ -484,7 +484,7 @@ const GhostPreview: React.FC = () => {
     const p = cameraHandoff.playerPos;
     let target: { ix: number; iz: number };
     if (kind === 'ahead') {
-      target = targetTileAhead(w, p.x, p.z, cameraHandoff.avatarYaw);
+      target = targetTileAhead(w, p.x, p.z, cameraHandoff.avatarYaw, PLACE_REACH_FT, AHEAD_AIM_LEFT_FT);
       tileAim.point = null;
       tileAim.distance = null;
       tileAim.blocked = null;
@@ -688,9 +688,19 @@ const TileBuildKeys: React.FC = () => {
       const st = useWorldTileStore.getState();
       const architectOk = game.mode === 'architect' && st.architectTiles;
       if ((game.mode !== 'builder' && !architectOk) || game.drivingVehicleId) return;
-      if (e.code === 'KeyT' && !e.repeat) {
+      if ((e.code === 'KeyT' || e.code === 'KeyB') && !e.repeat) {
         st.toggleActive();
-        game.showToast(st.active ? 'Tile Build off' : 'Tile Build on — click to place, Shift+click for a line, X removes, R rotates, [ ] switch item', 2200);
+        game.showToast(
+          st.active
+            ? 'Interact Mode — click or press E on doors, faucets, cabinets & props (B for Build)'
+            : 'Build Mode — click/drag to place tiles & flooring (B or Esc to exit)',
+          2200
+        );
+        return;
+      }
+      if (e.code === 'Escape' && !e.repeat && st.active) {
+        st.setActive(false);
+        game.showToast('Interact Mode — tile placement paused (press B to build)', 1600);
         return;
       }
       if (!st.active) return;

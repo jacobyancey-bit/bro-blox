@@ -11,6 +11,13 @@ import type { TileCoord } from '../../types/worldTiles';
 export const BRUSH_SIZES = [1, 2, 3, 5] as const;
 export type BrushSize = (typeof BRUSH_SIZES)[number];
 
+/** Steps the tile brush size up (+1) or down (-1), clamped to BRUSH_SIZES. */
+export function stepBrushSize(current: BrushSize, delta: 1 | -1): BrushSize {
+  const idx = Math.max(0, BRUSH_SIZES.indexOf(current));
+  const next = Math.max(0, Math.min(BRUSH_SIZES.length - 1, idx + delta));
+  return BRUSH_SIZES[next];
+}
+
 /** Longest rectangle side, in tiles (one 32 ft chunk). */
 export const MAX_RECT_SIDE = 32;
 

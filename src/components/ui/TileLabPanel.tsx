@@ -9,7 +9,16 @@ import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore
 import { useGameStore } from '../../store/useGameStore';
 import { BLOCK_REASON_TEXT, currentPlayerCircle, tileAim } from '../../store/worldTileAim';
 import { cameraHandoff } from '../../engine/cameraHandoff';
-import { LAB_STEPS, toLabTile, type LabStep } from '../../engine/tileLab';
+import { LAB_CENTER_FT, LAB_GROUND_Y, LAB_STEPS, toLabTile, type LabStep } from '../../engine/tileLab';
+import { ALL_INTERACTIVE_ASSETS, type AssetPhaseId } from '../../data/assets';
+import { useInteractiveAssetsStore } from '../../store/useInteractiveAssetsStore';
+import { getBuildFamilyForSpec } from '../../engine/interactiveFamilies';
+import { CozyTopBar } from './CozyTopBar';
+import { CozyBottomDock } from './CozyBottomDock';
+import { CozyRadialWheel } from './CozyRadialWheel';
+import { StructuralCustomizerPanel } from './StructuralCustomizerPanel';
+import { InstrumentPlayerModal } from './InstrumentPlayerModal';
+import { isGarageDoorSpecId } from '../../engine/garageDoorRules';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
 import { CURSOR_REACH_OPTIONS_FT } from '../../engine/worldTiles/pointerAim';
 import { setLabAim, setLabView } from '../canvas/TileLabScene';
@@ -171,6 +180,8 @@ export const TileLabPanel: React.FC = () => {
   const footprintOverlay = useTileLabStore((s) => s.footprintOverlay);
   const transitionOverlay = useTileLabStore((s) => s.transitionOverlay);
   const camera = useTileLabStore((s) => s.camera);
+  const devInspectorOpen = useTileLabStore((s) => s.devInspectorOpen);
+  const [dockOpen, setDockOpen] = useState(true);
   const palette = useWorldTileStore((s) => s.palette);
   const assetId = useWorldTileStore((s) => s.assetId);
   const rotation = useWorldTileStore((s) => s.rotation);
@@ -180,9 +191,56 @@ export const TileLabPanel: React.FC = () => {
   const aimSource = useWorldTileStore((s) => s.aimSource);
   const reachFt = useWorldTileStore((s) => s.reachFt);
   const view = gameMode === 'architect' ? 'architect' : 'avatar';
+  const tileBuildActive = useWorldTileStore((s) => s.active);
   const fillTool = useWorldTileStore((s) => s.fillTool);
   const brushSize = useWorldTileStore((s) => s.brushSize);
   const demolish = useWorldTileStore((s) => s.demolish);
+  const interactiveItems = useInteractiveAssetsStore((s) => s.items);
+  const selectedPhase = useInteractiveAssetsStore((s) => s.selectedPhase);
+  const placingSpecId = useInteractiveAssetsStore((s) => s.placingSpecId);
+  const placementAngleDeg = useInteractiveAssetsStore((s) => s.placementAngleDeg);
+  const angleStepDeg = useInteractiveAssetsStore((s) => s.angleStepDeg);
+  const placingElevationFt = useInteractiveAssetsStore((s) => s.placingElevationFt);
+  const snapEnabled = useInteractiveAssetsStore((s) => s.snapEnabled);
+  const ghostReadout = useInteractiveAssetsStore((s) => s.ghostReadout);
+  const undoCount = useInteractiveAssetsStore((s) => s.undoStack.length);
+  const garageAutoSensorEnabled = useInteractiveAssetsStore((s) => s.garageAutoSensorEnabled);
+  const hasGarageDoor = interactiveItems.some((it) => isGarageDoorSpecId(it.specId));
+  const lastActionToast = useInteractiveAssetsStore((s) => s.lastActionToast);
+  const hoveredPrompt = useInteractiveAssetsStore((s) => s.hoveredPrompt);
+  const nearbyPrompt = useInteractiveAssetsStore((s) => s.nearbyPrompt);
+  const playingInstrumentUid = useInteractiveAssetsStore((s) => s.playingInstrumentUid);
+  const activePrompt = placingSpecId || playingInstrumentUid ? null : hoveredPrompt ?? nearbyPrompt;
+  const placingSpec = placingSpecId ? ALL_INTERACTIVE_ASSETS.find((a) => a.id === placingSpecId) ?? null : null;
+  const placingFamily = placingSpecId ? getBuildFamilyForSpec(placingSpecId) : null;
+  const [actionToastText, setActionToastText] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!lastActionToast) return;
+    setActionToastText(lastActionToast.text);
+    const id = window.setTimeout(() => setActionToastText(null), 2600);
+    return () => window.clearTimeout(id);
+  }, [lastActionToast]);
+
+  const PHASE_TABS: readonly { id: AssetPhaseId; label: string }[] = [
+    { id: 'arch', label: 'Arch' },
+    { id: 'kitchen', label: 'Kit' },
+    { id: 'living', label: 'Liv' },
+    { id: 'bedroom', label: 'Bed' },
+    { id: 'bathroom', label: 'Bath' },
+    { id: 'outdoor', label: 'Yard' },
+    { id: 'props', label: 'Props' },
+  ];
+  const phaseAssets = ALL_INTERACTIVE_ASSETS.filter((a) => a.phase === selectedPhase);
+
+  const selectInteractiveAsset = (specId: string) => {
+    const st = useInteractiveAssetsStore.getState();
+    if (st.placingSpecId === specId) {
+      st.cancelPlacing();
+    } else {
+      st.startPlacing(specId);
+    }
+  };
 
   const name = (num: number) => (num ? `${registry.byNumber(num)?.id ?? '?'} (#${num})` : '—');
   const t = r.tile;
@@ -200,6 +258,12 @@ export const TileLabPanel: React.FC = () => {
 
   return (
     <>
+      <CozyTopBar dockOpen={dockOpen} onSetDockOpen={setDockOpen} />
+      {!playingInstrumentUid && <CozyBottomDock open={dockOpen} onSetOpen={setDockOpen} />}
+      <CozyRadialWheel />
+      <InstrumentPlayerModal />
+
+      {devInspectorOpen && (
       <div
         data-hud="true"
         // Panel presses stay in the panel: nothing behind it (canvas, window listeners) starts a placement.
@@ -213,6 +277,38 @@ export const TileLabPanel: React.FC = () => {
         <div className="mb-2 flex items-baseline justify-between font-sans">
           <span className="text-[13px] font-extrabold">Tile Lab</span>
           <span className="text-[10px] text-slate-400">1 ft tiles · 32 × 32 ft chunk</span>
+        </div>
+
+        {/* === INTERACT vs BUILD MODE TOGGLE (B / Esc) === */}
+        <div className="mb-2 flex gap-1 font-sans">
+          <button
+            onClick={() => {
+              useInteractiveAssetsStore.getState().cancelPlacing();
+              useWorldTileStore.getState().setActive(false);
+            }}
+            className={`flex-1 rounded-md px-2 py-1.5 text-[11px] font-bold transition ${
+              !tileBuildActive && !placingSpecId
+                ? 'bg-emerald-400 text-slate-900 shadow'
+                : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+            }`}
+            title="Walk around & click/press E on doors, faucets, cabinets, burners & lamps (zero tile placement)"
+          >
+            Interact (Esc)
+          </button>
+          <button
+            onClick={() => {
+              useInteractiveAssetsStore.getState().cancelPlacing();
+              useWorldTileStore.getState().setActive(true);
+            }}
+            className={`flex-1 rounded-md px-2 py-1.5 text-[11px] font-bold transition ${
+              tileBuildActive && !placingSpecId
+                ? 'bg-amber-400 text-slate-900 shadow'
+                : 'bg-slate-700 text-slate-200 hover:bg-slate-600'
+            }`}
+            title="Click/drag to place flooring, walls & tiles (B to toggle)"
+          >
+            Build Tiles (B)
+          </button>
         </div>
 
         <div className="mb-1 font-sans text-[10px] font-bold uppercase tracking-wide text-violet-300">Pointer</div>
@@ -463,8 +559,13 @@ export const TileLabPanel: React.FC = () => {
           {palette.map((id) => (
             <button
               key={id}
-              onClick={() => useWorldTileStore.getState().selectAsset(id)}
-              className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] ${id === assetId ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
+              onClick={() => {
+                useInteractiveAssetsStore.getState().cancelPlacing();
+                const st = useWorldTileStore.getState();
+                st.selectAsset(id);
+                if (!st.active) st.setActive(true);
+              }}
+              className={`flex items-center gap-1 rounded-md px-2 py-1 text-[11px] ${id === assetId && tileBuildActive ? 'bg-amber-400 text-slate-900 font-bold' : 'bg-slate-700 text-slate-200 hover:bg-slate-600'}`}
             >
               <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: visualSpecOf(id).swatch }} />
               {id}
@@ -473,6 +574,116 @@ export const TileLabPanel: React.FC = () => {
               </span>
             </button>
           ))}
+        </div>
+
+        {/* === 3D INTERACTIVE ASSETS (63 Blender GLBs across Phases 1-7) === */}
+        <div className="mt-3 border-t border-slate-700/80 pt-2">
+          <div className="mb-1 flex items-center justify-between font-sans">
+            <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-300">
+              3D Interactive Assets ({ALL_INTERACTIVE_ASSETS.length})
+            </span>
+            <span className="text-[10px] text-slate-400">{interactiveItems.length} live</span>
+          </div>
+          <div className="mb-1.5 flex gap-1 font-sans">
+            <button
+              onClick={() =>
+                useInteractiveAssetsStore
+                  .getState()
+                  .loadShowroom(LAB_CENTER_FT.x, LAB_GROUND_Y, LAB_CENTER_FT.z)
+              }
+              className="flex-1 rounded-md bg-emerald-400 px-2 py-1 text-[11px] font-bold text-slate-900 hover:bg-emerald-300"
+            >
+              Load Showroom
+            </button>
+            <button
+              onClick={() => useInteractiveAssetsStore.getState().setSnapEnabled(!snapEnabled)}
+              className={`rounded-md px-2 py-1 text-[11px] font-bold ${
+                snapEnabled
+                  ? 'bg-sky-400 text-slate-900'
+                  : 'bg-slate-700 text-slate-300 hover:bg-slate-600'
+              }`}
+              title="Toggle magnetic visual snap points (G)"
+            >
+              Snap: {snapEnabled ? 'ON' : 'OFF'}
+            </button>
+            <button
+              onClick={() => useInteractiveAssetsStore.getState().rotatePlacement()}
+              className="rounded-md bg-slate-700 px-2 py-1 text-[11px] text-slate-200 hover:bg-slate-600"
+              title={`Rotate 3D ghost by ${angleStepDeg}° (R / Shift+R)`}
+            >
+              {placementAngleDeg}°
+            </button>
+            <button
+              onClick={() => useInteractiveAssetsStore.getState().undoLastPlacement()}
+              disabled={undoCount === 0}
+              className="rounded-md bg-slate-700 px-2 py-1 text-[11px] text-amber-200 hover:bg-slate-600 disabled:opacity-40"
+              title="Undo last 3D placement or wall drag run (Ctrl+Z)"
+            >
+              Undo
+            </button>
+            <button
+              onClick={() => useInteractiveAssetsStore.getState().clearAll()}
+              className="rounded-md bg-slate-700 px-2 py-1 text-[11px] text-rose-300 hover:bg-slate-600"
+            >
+              Clear
+            </button>
+          </div>
+          <div className="mb-1.5 flex flex-wrap gap-1 font-sans">
+            {PHASE_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => useInteractiveAssetsStore.getState().setSelectedPhase(tab.id)}
+                className={`rounded px-1.5 py-0.5 text-[10px] ${
+                  tab.id === selectedPhase
+                    ? 'bg-emerald-300 font-bold text-slate-900'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <div className="mb-1 flex max-h-[120px] flex-wrap gap-1 overflow-y-auto overscroll-contain font-sans">
+            {phaseAssets.map((a) => {
+              const armed = placingSpecId === a.id;
+              return (
+                <button
+                  key={a.id}
+                  onClick={() => selectInteractiveAsset(a.id)}
+                  className={`rounded-md px-1.5 py-0.5 text-left text-[10px] transition ${
+                    armed
+                      ? 'bg-sky-400 font-bold text-slate-900 ring-1 ring-emerald-300'
+                      : 'bg-slate-800 text-slate-200 hover:bg-emerald-400/25 hover:text-emerald-200'
+                  }`}
+                  title={`Click to arm 3D ghost for ${a.name} — walk, aim, click/drag to place`}
+                >
+                  {armed ? '● ' : '+ '}
+                  {a.id}
+                  {a.parts.length > 0 ? <span className={`ml-1 ${armed ? 'text-slate-900' : 'text-emerald-400'}`}>★</span> : null}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mb-1.5 flex items-center gap-1 font-sans text-[10px] text-slate-300">
+            <span className="text-slate-400">Angle step:</span>
+            {([15, 45, 90] as const).map((deg) => (
+              <button
+                key={deg}
+                onClick={() => useInteractiveAssetsStore.getState().setAngleStepDeg(deg)}
+                className={`rounded px-1.5 py-0.5 font-mono ${
+                  deg === angleStepDeg
+                    ? 'bg-sky-400 font-bold text-slate-900'
+                    : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                }`}
+                title={`Snap wall & object rotation to ${deg}° architectural increments`}
+              >
+                {deg}°
+              </button>
+            ))}
+          </div>
+          <div className="font-sans text-[10px] text-slate-400">
+            L-click place/drag · R-click cancel drag or delete wall · Scroll cycles similar items · R rotate ({angleStepDeg}°) · Q/Z height · G snap · Esc done
+          </div>
         </div>
 
         </div>
@@ -515,7 +726,10 @@ export const TileLabPanel: React.FC = () => {
             Edges: {transitionOverlay ? 'on' : 'off'}
           </button>
           <button
-            onClick={() => useTileLabStore.getState().reset()}
+            onClick={() => {
+              useTileLabStore.getState().reset();
+              useInteractiveAssetsStore.getState().clearAll();
+            }}
             className="flex-1 rounded-md bg-rose-500/90 px-2 py-1 text-[11px] font-bold text-white hover:bg-rose-500"
           >
             Reset lab
@@ -556,10 +770,175 @@ export const TileLabPanel: React.FC = () => {
         </div>
         </div>
       </div>
+      )}
 
-      {toast && (
-        <div className="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full bg-slate-900/85 px-4 py-1.5 font-sans text-xs font-bold text-white">
-          {toast}
+      <StructuralCustomizerPanel />
+
+      {/* In-Car / Quick Garage Remote HUD (appears whenever a garage door is in the build) */}
+      {hasGarageDoor && (
+        <div
+          data-hud="true"
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="pointer-events-auto fixed left-4 top-[72px] z-50 flex items-center gap-1.5 rounded-full border border-[#d8ccb6] bg-[#f6efe2]/94 px-3 py-1.5 font-sans text-xs text-[#4a3b2c] shadow-[0_6px_18px_rgba(74,59,44,0.16)] backdrop-blur-md"
+        >
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              useInteractiveAssetsStore
+                .getState()
+                .triggerCarGarageRemote([cameraHandoff.playerPos.x, cameraHandoff.playerPos.z]);
+            }}
+            className="flex items-center gap-1.5 font-bold hover:text-[#39553d]"
+            title="Car Garage Remote Opener (H) — toggles nearest garage door within 36 ft"
+          >
+            <span>🚗</span>
+            <span>Garage Remote</span>
+            <span className="rounded bg-[#76967a] px-1.5 py-0.5 font-mono text-[10px] font-extrabold text-white">
+              H
+            </span>
+          </button>
+          <span className="text-[#d8ccb6]">|</span>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.currentTarget.blur();
+              useInteractiveAssetsStore
+                .getState()
+                .setGarageAutoSensorEnabled(!garageAutoSensorEnabled);
+            }}
+            className={`rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
+              garageAutoSensorEnabled
+                ? 'bg-[#76967a] text-white'
+                : 'bg-[#e6dcc9] text-[#665340] hover:bg-[#dcd0b9]'
+            }`}
+            title="Auto-open garage doors when driving/approaching within 10 ft"
+          >
+            10ft Auto: {garageAutoSensorEnabled ? 'ON' : 'OFF'}
+          </button>
+        </div>
+      )}
+
+      {placingSpec && (
+        <div
+          data-hud="true"
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+          className="pointer-events-auto fixed top-[70px] left-1/2 z-50 flex -translate-x-1/2 flex-col items-center gap-1.5"
+        >
+          {/* Quick-Scroll Similar Build Family Strip */}
+          {placingFamily && placingFamily.specs.length > 1 && (
+            <div className="flex max-w-[92vw] items-center gap-1 overflow-x-auto rounded-full border border-[#d8ccb6] bg-[#f6efe2]/92 px-2.5 py-1 font-sans text-[11px] text-[#4a3b2c] shadow-md backdrop-blur-md">
+              <span className="mr-1 shrink-0 text-[10px] font-extrabold uppercase tracking-wide text-[#5f7f63]">
+                Scroll · {placingFamily.family.label}
+              </span>
+              {placingFamily.specs.map((item) => {
+                const active = item.id === placingSpec.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={(e) => {
+                      e.currentTarget.blur();
+                      useInteractiveAssetsStore.getState().startPlacing(item.id);
+                    }}
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold transition ${
+                      active
+                        ? 'bg-[#76967a] text-white shadow-sm'
+                        : 'bg-[#ede3d0] text-[#5b4a39] hover:bg-[#e1d4bc]'
+                    }`}
+                  >
+                    {item.name.replace(/\s*\(\d+.*?\)/, '')}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Active Ghost Placement Controls Bar */}
+          <div className="flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#d8ccb6] bg-[#f6efe2]/94 px-4 py-1.5 font-sans text-xs text-[#4a3b2c] shadow-[0_8px_24px_rgba(74,59,44,0.18)] backdrop-blur-md">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#76967a]" />
+            <span className="font-extrabold">{placingSpec.name}</span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                useInteractiveAssetsStore.getState().rotatePlacement(1);
+              }}
+              className="rounded-lg bg-[#e8decb] px-1.5 py-0.5 font-mono text-[11px] font-bold text-[#4a3b2c] hover:bg-[#ddd0b8]"
+              title={`Press R (or click) to rotate by ${angleStepDeg}°`}
+            >
+              R · {placementAngleDeg}°
+            </button>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.currentTarget.blur();
+                useInteractiveAssetsStore.getState().rotatePlacement(1, 90);
+              }}
+              className="rounded-lg bg-[#e8decb] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#7d5a2b] hover:bg-[#ddd0b8]"
+              title="Quick 90° corner turn"
+            >
+              +90°
+            </button>
+            {ghostReadout?.dragging ? (
+              <span className="rounded-lg bg-[#76967a] px-2 py-0.5 font-mono text-[11px] font-extrabold text-white">
+                {ghostReadout.dragLengthFt} ft · {ghostReadout.dragCount} seg
+              </span>
+            ) : ghostReadout?.snapped && ghostReadout.snapLabel ? (
+              <span className="rounded-lg bg-[#e6efe7] px-2 py-0.5 text-[11px] font-bold text-[#46694b]">
+                {ghostReadout.snapLabel}
+              </span>
+            ) : (
+              <span className="text-[11px] font-semibold text-[#7d6b57]">
+                {snapEnabled ? 'Grid / Free' : 'Free'}
+                {placingElevationFt !== 0 ? ` · ${placingElevationFt > 0 ? '+' : ''}${placingElevationFt} ft` : ''}
+              </span>
+            )}
+            <span className="hidden md:inline text-[11px] text-[#8a7661]">
+              · L-click build · R-click cancel/delete · Scroll similar
+            </span>
+            <button
+              type="button"
+              onClick={() => useInteractiveAssetsStore.getState().cancelPlacing()}
+              className="ml-1 rounded-full bg-[#76967a] px-2.5 py-0.5 text-[11px] font-bold text-white hover:bg-[#648468]"
+            >
+              Done (Esc)
+            </button>
+          </div>
+        </div>
+      )}
+
+      {activePrompt && (
+        <button
+          type="button"
+          data-hud="true"
+          onPointerDown={(e) => e.stopPropagation()}
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            useInteractiveAssetsStore
+              .getState()
+              .togglePart(activePrompt.uid, activePrompt.nodeName, activePrompt.label);
+          }}
+          className={`pointer-events-auto fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#d8ccb6] bg-[#fcf7ee]/96 px-4 py-2 font-sans text-xs font-bold text-[#4a3b2c] shadow-[0_8px_24px_rgba(74,59,44,0.2)] backdrop-blur-md transition hover:bg-white ${
+            dockOpen ? 'bottom-[190px]' : 'bottom-16'
+          }`}
+        >
+          <span className="rounded-md bg-[#76967a] px-1.5 py-0.5 font-mono text-[11px] font-extrabold text-white">
+            E
+          </span>
+          <span>{activePrompt.label}</span>
+          <span className="text-[11px] font-semibold text-[#7d6b57]">· {activePrompt.assetName}</span>
+        </button>
+      )}
+
+      {(toast || actionToastText) && (
+        <div className="pointer-events-none fixed left-1/2 top-4 z-50 -translate-x-1/2 rounded-full border border-[#d8ccb6] bg-[#fcf7ee]/95 px-4 py-1.5 font-sans text-xs font-extrabold text-[#4a3b2c] shadow-lg backdrop-blur-md">
+          {actionToastText ?? toast}
         </div>
       )}
     </>

@@ -68,9 +68,9 @@ export const JOINT_LIMITS = {
   wristXMax: 0.9,
   wristZMin: -0.6,
   wristZMax: 0.6,
-  /** Ankle dorsiflexion / plantarflexion */
-  ankleMin: -0.65,
-  ankleMax: 0.65,
+  /** Ankle dorsiflexion / plantarflexion (wide enough for flat-sole deep crouch) */
+  ankleMin: -1.1,
+  ankleMax: 0.85,
 } as const;
 
 function clampAngle(v: number, min: number, max: number): number {
@@ -265,6 +265,8 @@ export function locomotionPoseTargets(options: {
   isRunning?: boolean;
   isCrouching?: boolean;
   isJumping?: boolean;
+  /** Smooth 0..1 locomotion speed blend (tapers smoothly on stop instead of snapping) */
+  moveBlend?: number;
   /** Smooth 0..1 run blend (defaults to isRunning ? 1 : 0) */
   runBlend?: number;
   /** Smooth 0..1 crouch blend (defaults to isCrouching ? 1 : 0) */
@@ -277,6 +279,12 @@ export function locomotionPoseTargets(options: {
   skidding?: boolean;
   /** Continuous eased reversal skid blend [0..1] (eases in ~40ms, out ~120ms) */
   skidBlend?: number;
+  /** Brief knee-dip settle [0..1] on stop (~250ms) */
+  stopSettleDip?: number;
+  /** Staggered stop stance [-1..1] that relaxes to idle over ~0.6s */
+  stopStagger?: number;
+  /** Brief knee-dip on jump landing [0..1] (keeps boots planted on y = 0) */
+  landingKneeDip?: number;
   swing?: number;
   carryKind?: string | null;
   isCarrying?: boolean;
@@ -292,12 +300,16 @@ export function locomotionPoseTargets(options: {
     isRunning = false,
     isCrouching = false,
     isJumping = false,
+    moveBlend = isMoving ? 1 : 0,
     runBlend = isRunning ? 1 : 0,
     crouchBlend = isCrouching ? 1 : 0,
     airBlend = isJumping ? 1 : 0,
     vy = isJumping ? 6 : 0,
     skidding = false,
     skidBlend = skidding ? 1 : 0,
+    stopSettleDip = 0,
+    stopStagger = 0,
+    landingKneeDip = 0,
     swing = 0,
     carryKind = null,
     isCarrying = false,
@@ -310,45 +322,52 @@ export function locomotionPoseTargets(options: {
   const r = clampAngle(runBlend, 0, 1);
   const c = clampAngle(crouchBlend, 0, 1);
   const air = clampAngle(airBlend, 0, 1);
-  const move = isMoving ? 1 : 0;
+  const move = clampAngle(moveBlend, 0, 1);
 
   // 1. Smoothly blended stride, knee, and arm parameters (zero binary pops)
   // Gait knees shrink as crouch deepens because the crouch itself supplies the bend
   const gaitKneeScale = 1 - 0.65 * c;
-  const strideAmp = move * L(0.54, 0.86, r) * L(1, 0.7, c);
-  const armAmp = move * L(0.52, 0.68, r);
-  const kneePeak = L(0.56, 1.24, r) * gaitKneeScale;
+  const strideAmp = move * L(0.6, 0.81, r) * L(1, 0.72, c);
+  const armAmp = move * L(0.5, 0.68, r);
+  const kneePeak = L(0.58, 1.24, r) * gaitKneeScale;
   const landFlex = L(0.16, 0.24, r) * gaitKneeScale;
   const trailFlex = L(0.32, 0.52, r) * gaitKneeScale;
   const runHipBias = move * L(0, -0.14, r);
   const baseFlex = move * L(0.08, 0.14, r) * gaitKneeScale;
 
-  // Hips drive first (phase): readable Nintendo figure-8 yaw/roll, counter-twisted by torso & leveled by head
+  // Hips drive first (phase): true belt-line split lets upperBody counter-twist & shoulders counter-sway
   const sinP = Math.sin(phase);
   const cosP = Math.cos(phase);
   const groundFactor = 1 - air;
   const hipYaw =
-    move * groundFactor * sinP * L(0.06, 0.12, r) * L(1, 0.7, c) + (1 - move) * idleWeightShift * 0.03;
+    move * groundFactor * sinP * L(0.055, 0.1, r) * L(1, 0.7, c) + (1 - move) * idleWeightShift * 0.03;
   const hipRoll =
-    move * groundFactor * cosP * L(0.03, 0.06, r) * L(1, 0.7, c) + (1 - move) * idleWeightShift * 0.028;
-  const torsoYaw = -hipYaw * 0.65;
-  const torsoRoll = -hipRoll * 0.5;
-  // Head bob lags body vertical bounce by ~60 ms (~0.55 rad of stride phase) and counters torso roll
+    move * groundFactor * cosP * L(0.025, 0.045, r) * L(1, 0.7, c) + (1 - move) * idleWeightShift * 0.025;
+  // Upper-body pivot is a child of hip root: -1.7 * hipYaw in local space => -0.7 * hipYaw in world space
+  const torsoYaw = -hipYaw * 1.7;
+  // Shoulder roll relative to hips: -1.4 * hipRoll => gentle counter-sway in world space
+  const torsoRoll = -hipRoll * 1.4;
+  // Head counters net body roll so the eyes stay level
+  const headCounterRoll = -(hipRoll + torsoRoll) * 0.8;
+  // Fallback phase-lagged head pitch bob (CozyAvatar pairs this with damped spring lag in AvatarMotionJuice)
   const bounceLag = Math.abs(Math.sin(phase - 0.55)) - 0.6366;
-  const headBobPitch = move * groundFactor * bounceLag * L(0.025, 0.05, r) * L(1, 0.7, c);
-  const headCounterRoll = -torsoRoll * 0.85;
+  const headBobPitch = move * groundFactor * bounceLag * L(0.009, 0.018, r) * L(1, 0.7, c);
 
-  let lLeg = move * (sinP * strideAmp + runHipBias);
-  let rLeg = move * (-sinP * strideAmp + runHipBias);
+  // Staggered stop stance (front foot ~0.25 ft ahead) relaxes smoothly to idle over ~0.6s
+  const stagger = clampAngle(stopStagger, -1, 1) * (1 - move) * groundFactor * (1 - c);
+  let lLeg = move * (sinP * strideAmp + runHipBias) + stagger * 0.13;
+  let rLeg = move * (-sinP * strideAmp + runHipBias) - stagger * 0.13;
 
   const idleSoftKneeL = (1 - move) * groundFactor * (1 - c) * Math.max(0, idleWeightShift) * 0.05;
   const idleSoftKneeR = (1 - move) * groundFactor * (1 - c) * Math.max(0, -idleWeightShift) * 0.05;
-  let lKnee = move
-    ? Math.max(0, cosP) * kneePeak + (sinP < 0 ? -sinP * trailFlex : sinP * landFlex) + baseFlex
-    : idleSoftKneeL;
-  let rKnee = move
-    ? Math.max(0, -cosP) * kneePeak + (sinP > 0 ? sinP * trailFlex : -sinP * landFlex) + baseFlex
-    : idleSoftKneeR;
+  const gaitKneeL = Math.max(0, cosP) * kneePeak + (sinP < 0 ? -sinP * trailFlex : sinP * landFlex) + baseFlex;
+  const gaitKneeR = Math.max(0, -cosP) * kneePeak + (sinP > 0 ? sinP * trailFlex : -sinP * landFlex) + baseFlex;
+  const settleKnee = (clampAngle(stopSettleDip, 0, 1) * 0.16 + clampAngle(landingKneeDip, 0, 1) * 0.22) * groundFactor;
+  let lKnee = L(idleSoftKneeL, gaitKneeL, move) + settleKnee;
+  let rKnee = L(idleSoftKneeR, gaitKneeR, move) + settleKnee;
+  // Slight hip counter-pitch during stop/landing knee dip keeps torso centered over soles
+  lLeg -= settleKnee * 0.5;
+  rLeg -= settleKnee * 0.5;
 
   // 2. Real crouch layered smoothly on top of both idle and crouch-walk
   // Slightly shallower crouch while moving so the trailing leg has room
@@ -368,11 +387,13 @@ export function locomotionPoseTargets(options: {
 
   let lArm: number;
   let rArm: number;
-  // Outward arm spread clears hips & belt buckle in front view; slight Nintendo cross-body swing on forward punch
-  const armOutSpread = move * L(0.06, 0.18, r) * L(1, 0.75, c);
-  const crossSwing = move * sinArm * 0.08 * r;
-  let lArmZ = idleWeightShift * -0.025 - armOutSpread + crossSwing;
-  let rArmZ = idleWeightShift * -0.025 + armOutSpread + crossSwing;
+  // Outward shoulder spread keeps fists >= 0.80 ft from center when below chest height (clear of 0.64 ft belt + 0.15 ft fist)
+  // Slight Nintendo cross-body inward arc engages ONLY on the high forward punch
+  const armOutSpread = move * L(0.12, 0.44, r) * L(1, 0.8, c);
+  const lCrossHigh = move * Math.max(0, sinArm) * 0.12 * r;
+  const rCrossHigh = move * Math.max(0, -sinArm) * 0.12 * r;
+  let lArmZ = idleWeightShift * -0.025 - armOutSpread + lCrossHigh;
+  let rArmZ = idleWeightShift * -0.025 + armOutSpread - rCrossHigh;
   let lElbow: number;
   let rElbow: number;
   let lWristX: number;
@@ -398,23 +419,23 @@ export function locomotionPoseTargets(options: {
     const swingElbow = swing * 0.44;
     const swingWrist = Math.sin(swing * Math.PI) * 0.36;
 
-    // Smoothly blend walk arms <-> matched ~75-90° run arms via `r`
-    const walkLArm = move ? lSwing : -0.04 + idleArmWave;
-    const walkRArm = move ? rSwing * 0.72 - 0.14 : -0.22 - idleArmWave;
+    // Smoothly blend symmetric walk arms <-> matched ~75-90° run arms via `r` (and calm 11.5° idle elbows)
+    const walkLArm = L(-0.05 + idleArmWave, lSwing, move);
+    const walkRArm = L(-0.08 - idleArmWave, rSwing, move);
     const runLArm = lSwing - 0.08;
     const runRArm = rSwing - 0.08;
     lArm = L(walkLArm, runLArm, r) - 0.25 * c;
     rArm = L(walkRArm, runRArm, r) - swingShoulder - 0.25 * c;
 
-    const walkLElbow = (move ? -0.34 : -0.2 + idleArmWave * 0.6) - Math.max(0, sinElbow) * 0.3;
-    const walkRElbow = (move ? -0.34 : -0.24 - idleArmWave * 0.6) - Math.max(0, -sinElbow) * 0.28;
-    const runLElbow = -1.32 - Math.max(0, sinElbow) * 0.24;
-    const runRElbow = -1.32 - Math.max(0, -sinElbow) * 0.24;
+    const walkLElbow = L(-0.2 + idleArmWave * 0.6, -0.34 - Math.max(0, sinElbow) * 0.3, move);
+    const walkRElbow = L(-0.2 - idleArmWave * 0.6, -0.34 - Math.max(0, -sinElbow) * 0.28, move);
+    const runLElbow = -1.32 - Math.max(0, sinElbow) * 0.22;
+    const runRElbow = -1.32 - Math.max(0, -sinElbow) * 0.22;
     lElbow = L(walkLElbow, runLElbow, r) - 0.4 * c;
     rElbow = L(walkRElbow, runRElbow, r) - swingElbow - 0.4 * c;
 
-    lWristX = move ? cosWrist * L(0.12, 0.22, r) : 0.05 + idleArmWave * 0.8;
-    rWristX = (move ? -cosWrist * L(0.1, 0.18, r) : 0.04) - swingWrist;
+    lWristX = L(0.05 + idleArmWave * 0.8, cosWrist * L(0.12, 0.22, r), move);
+    rWristX = L(0.04, -cosWrist * L(0.1, 0.18, r), move) - swingWrist;
   }
 
   // 4. Jump rise, apex, and fall poses blended smoothly via `airBlend` and vertical velocity `vy`
@@ -445,13 +466,13 @@ export function locomotionPoseTargets(options: {
     }
   }
 
-  // 5. Mario-style reversal skid pose (eased smoothly: ~40ms in, ~120ms out)
+  // 5. Mario-style reversal skid pose (eased smoothly: ~40ms in, ~120ms out; clean non-crossing brace)
   const skid = clampAngle(skidBlend ?? (skidding ? 1 : 0), 0, 1) * (air < 0.3 ? 1 - air / 0.3 : 0);
   if (skid > 1e-4) {
-    lLeg = L(lLeg, -0.5, skid);
-    rLeg = L(rLeg, 0.24, skid);
+    lLeg = L(lLeg, -0.45, skid);
+    rLeg = L(rLeg, 0.28, skid);
     lKnee = L(lKnee, 0.3, skid);
-    rKnee = L(rKnee, 0.52, skid);
+    rKnee = L(rKnee, 0.48, skid);
     if (!isCarrying) {
       lArm = L(lArm, -0.95, skid);
       rArm = L(rArm, -0.95, skid);
@@ -479,20 +500,30 @@ export function locomotionPoseTargets(options: {
 
   const finalLean = L(L(0, 0.13, r), -0.4, skid) + 0.32 * c + interactLean;
 
-  // Recompute ankles from final world-space leg/knee/lean angles so the planted boot stays flat
+  // Recompute ankles from final world-space leg/knee/lean angles so planted boots stay 100% flat in crouch & settle
   const ankleAmp = L(0.18, 0.28, r);
-  const crouchAnkleL =
-    clampAngle(-(finalLean + lLeg + lKnee), JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax) +
-    (move ? sinP * ankleAmp * 0.45 : 0);
-  const crouchAnkleR =
-    clampAngle(-(finalLean + rLeg + rKnee), JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax) -
-    (move ? sinP * ankleAmp * 0.45 : 0);
-  const standAnkleL = move
-    ? clampAngle(-(lLeg + lKnee) * 0.35 + sinP * ankleAmp, JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax)
-    : -idleSoftKneeL * 0.5;
-  const standAnkleR = move
-    ? clampAngle(-(rLeg + rKnee) * 0.35 - sinP * ankleAmp, JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax)
-    : -idleSoftKneeR * 0.5;
+  const flatAnkleL = clampAngle(-(finalLean + lLeg + lKnee), JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax);
+  const flatAnkleR = clampAngle(-(finalLean + rLeg + rKnee), JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax);
+  const crouchAnkleL = clampAngle(
+    flatAnkleL + (move > 0.05 ? Math.max(0, -sinP) * ankleAmp * 0.25 * move : 0),
+    JOINT_LIMITS.ankleMin,
+    JOINT_LIMITS.ankleMax
+  );
+  const crouchAnkleR = clampAngle(
+    flatAnkleR + (move > 0.05 ? Math.max(0, sinP) * ankleAmp * 0.25 * move : 0),
+    JOINT_LIMITS.ankleMin,
+    JOINT_LIMITS.ankleMax
+  );
+  const standAnkleL = L(
+    clampAngle(-(finalLean + lLeg + lKnee), JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax),
+    clampAngle(-(lLeg + lKnee) * 0.35 + sinP * ankleAmp, JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax),
+    move
+  );
+  const standAnkleR = L(
+    clampAngle(-(finalLean + rLeg + rKnee), JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax),
+    clampAngle(-(rLeg + rKnee) * 0.35 - sinP * ankleAmp, JOINT_LIMITS.ankleMin, JOINT_LIMITS.ankleMax),
+    move
+  );
   let lAnkle = L(standAnkleL, crouchAnkleL, c);
   let rAnkle = L(standAnkleR, crouchAnkleR, c);
   if (air > 1e-4) {
@@ -500,21 +531,28 @@ export function locomotionPoseTargets(options: {
     rAnkle = L(rAnkle, 0.28 * airTuck + 0.16 * airApex - 0.14 * airReach, air);
   }
 
-  // Lower the body by the exact world-space sole height of the supporting leg so boots rest flush on y = 0
+  // Foot-planting step: compute exact lowest boot point (including heel/toe half-length 0.22 ft when tilted)
+  // so boots land flush on y = 0.000 ft with zero floor sink in crouch idle, crouch-walk, stop dip, and landing
   const T = AVATAR_RIG_DIMENSIONS.thighLength;
   const S = AVATAR_RIG_DIMENSIONS.shinLength;
   const hipY = AVATAR_RIG.hipL[1];
   const ankleH = AVATAR_RIG.ankleHeightFt;
-  const soleYAtZeroTorso = (leg: number, knee: number, ankle: number) =>
-    hipY * Math.cos(finalLean) -
-    T * Math.cos(finalLean + leg) -
-    S * Math.cos(finalLean + leg + knee) -
-    ankleH * Math.cos(finalLean + leg + knee + ankle);
-  const lowestSoleY = Math.min(
-    soleYAtZeroTorso(lLeg, lKnee, lAnkle),
-    soleYAtZeroTorso(rLeg, rKnee, rAnkle)
+  const bootLowestYAtZeroTorso = (leg: number, knee: number, ankle: number) => {
+    const soleCenterY =
+      hipY * Math.cos(finalLean) -
+      T * Math.cos(finalLean + leg) -
+      S * Math.cos(finalLean + leg + knee) -
+      ankleH * Math.cos(finalLean + leg + knee + ankle);
+    const tiltDrop = 0.22 * Math.abs(Math.sin(finalLean + leg + knee + ankle));
+    return soleCenterY - tiltDrop;
+  };
+  const lowestBootY = Math.min(
+    bootLowestYAtZeroTorso(lLeg, lKnee, lAnkle),
+    bootLowestYAtZeroTorso(rLeg, rKnee, rAnkle)
   );
-  const crouchDrop = lowestSoleY * c * groundFactor;
+  // Apply exact foot-planting drop for crouch, stop/landing knee dips, and any pose where boots would dip below y = 0
+  const plantWeight = Math.max(c, settleKnee > 1e-4 ? 1 : 0, lowestBootY < 0 ? 1 : 0) * groundFactor;
+  const bodyDrop = lowestBootY * plantWeight;
 
   return clampAvatarJointTargets({
     lLeg,
@@ -523,7 +561,7 @@ export function locomotionPoseTargets(options: {
     rArm,
     lArmZ,
     rArmZ,
-    torsoY: -crouchDrop,
+    torsoY: -bodyDrop,
     lean: finalLean,
     lKnee,
     rKnee,
@@ -732,11 +770,11 @@ export function gamePoseTargets(
         ...base,
         lArm: -0.65,
         lElbow: -0.48,
-        rArm: -1.85 + 0.85 * Math.max(0, Math.sin(t * 9)),
-        rElbow: -0.4 - 0.3 * Math.max(0, Math.sin(t * 9 - 0.28)),
-        rWristX: -0.25 * Math.max(0, Math.sin(t * 9 - 0.5)),
-        rArmZ: 0.44,
-        lean: 0.03,
+        rArm: -1.32 + 0.55 * Math.max(0, Math.sin(t * 9)),
+        rElbow: -0.34 - 0.24 * Math.max(0, Math.sin(t * 9 - 0.28)),
+        rWristX: -0.16 * Math.max(0, Math.sin(t * 9 - 0.5)),
+        rArmZ: 0.48,
+        lean: 0.08,
       });
     case 'roll':
       return clampAvatarJointTargets({

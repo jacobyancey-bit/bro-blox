@@ -71,24 +71,28 @@ describe('squashScale', () => {
 });
 
 describe('PopAnimator', () => {
-  it('starts hidden, grows with a stretch, squashes past 1, then settles and lets go', () => {
+  it('starts hidden, pops cleanly to full scale without heavy squash wobble, then settles and lets go', () => {
     const a = new PopAnimator();
     const out: [number, number, number] = [1, 1, 1];
     a.start('k', 'crisp');
     expect(a.scaleOf('k', out)).toBe(true);
     expect(out).toEqual([0, 0, 0]);
     expect(a.step(0)).toEqual(['k']);
-    let sawStretch = false;
-    let sawSquash = false;
+    let sawPopGrow = false;
+    let maxRatio = 1;
+    let minRatio = 1;
     for (let i = 0; i < 240 && a.isAnimating('k'); i++) {
       a.step(1 / 60);
       if (!a.scaleOf('k', out)) break;
-      const ratio = out[1] / out[0];
-      if (ratio > 1.05) sawStretch = true;
-      if (ratio < 0.97) sawSquash = true;
+      if (out[1] > 0.5) sawPopGrow = true;
+      const ratio = out[1] / Math.max(1e-4, out[0]);
+      maxRatio = Math.max(maxRatio, ratio);
+      minRatio = Math.min(minRatio, ratio);
     }
-    expect(sawStretch).toBe(true);
-    expect(sawSquash).toBe(true);
+    expect(sawPopGrow).toBe(true);
+    expect(maxRatio).toBeGreaterThan(1.01);
+    expect(maxRatio).toBeLessThan(1.15);
+    expect(minRatio).toBeGreaterThan(0.95);
     expect(a.isAnimating('k')).toBe(false);
     expect(a.scaleOf('k', out)).toBe(false);
     expect(a.activeCount).toBe(0);

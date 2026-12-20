@@ -35,11 +35,11 @@ describe('AvatarMotionJuice squash-and-stretch & volume conservation', () => {
       minBuildY = Math.min(minBuildY, out.scale[1]);
       maxBuildY = Math.max(maxBuildY, out.scale[1]);
     }
-    expect(minBuildY).toBeLessThan(0.99);
-    expect(minBuildY).toBeGreaterThan(0.95);
-    expect(maxBuildY).toBeGreaterThan(1.003);
-    expect(maxBuildY).toBeLessThan(1.04);
+    expect(minBuildY).toBeLessThan(0.992);
+    expect(minBuildY).toBeGreaterThan(0.97);
+    expect(maxBuildY).toBeLessThan(1.01);
     const settled = juice.snapshot();
+    expect(settled.settleY).toBeCloseTo(0, 3);
     expect(settled.scale[0]).toBeCloseTo(1, 2);
     expect(settled.scale[1]).toBeCloseTo(1, 2);
     expect(settled.scale[2]).toBeCloseTo(1, 2);
@@ -216,7 +216,7 @@ describe('Walk vs. Run distinction, interact reach, and joint clamps', () => {
     const skid = locomotionPoseTargets({ phase: 0.7, isMoving: true, runBlend: 0.9, skidBlend: 1 });
     expect(skidHalf.lean).toBeGreaterThan(skid.lean);
     expect(skid.lean).toBeLessThanOrEqual(-0.35);
-    expect(skid.lLeg).toBeCloseTo(-0.5, 2);
+    expect(skid.lLeg).toBeCloseTo(-0.45, 2);
     expect(skid.lKnee).toBeCloseTo(0.3, 2);
     expect(skid.lElbow).toBeCloseTo(-0.22, 2);
     expect(skid.lKnee).toBeGreaterThanOrEqual(JOINT_LIMITS.kneeMin);
@@ -232,27 +232,62 @@ describe('Walk vs. Run distinction, interact reach, and joint clamps', () => {
       const ph = (i / 16) * Math.PI * 2;
       const run = locomotionPoseTargets({ phase: ph, isMoving: true, runBlend: 1 });
       const { left, right } = computeAvatarJoints(run);
-      // Both fists must clear the torso/belt width (~0.48 ft half-width) across the entire run cycle
-      expect(left.hand.x).toBeLessThan(-0.52);
-      expect(right.hand.x).toBeGreaterThan(0.52);
+      // Both fists must clear the belt half-width (0.64 ft) + fist radius (0.15 ft) across the full run cycle
+      expect(left.hand.x).toBeLessThan(-0.74);
+      expect(right.hand.x).toBeGreaterThan(0.74);
       expect(run.lElbow).toBeLessThanOrEqual(-1.3);
       expect(run.lElbow).toBeGreaterThanOrEqual(-1.58);
       minLeftSpread = Math.min(minLeftSpread, run.lArmZ);
       maxLeftSpread = Math.max(maxLeftSpread, run.lArmZ);
     }
-    // Cross-body swing is visibly present from the front
-    expect(maxLeftSpread - minLeftSpread).toBeGreaterThan(0.12);
+    // High forward-punch cross-body swing is visibly present from the front
+    expect(maxLeftSpread - minLeftSpread).toBeGreaterThan(0.08);
 
-    // Upper-body follow-through: hip twist, torso counter-twist, shoulder sway, and head counter-roll/bob
+    // Upper-body follow-through: belt-line split lets torso counter-twist opposite to hips and eyes stay level
     const peakTwist = locomotionPoseTargets({ phase: Math.PI / 2, isMoving: true, runBlend: 1 });
-    expect(peakTwist.hipYaw).toBeCloseTo(0.12, 3);
-    expect(peakTwist.torsoYaw).toBeCloseTo(-peakTwist.hipYaw! * 0.65, 4);
+    expect(peakTwist.hipYaw).toBeCloseTo(0.1, 3);
+    expect(peakTwist.torsoYaw).toBeCloseTo(-peakTwist.hipYaw! * 1.7, 4);
 
     const peakRoll = locomotionPoseTargets({ phase: 0, isMoving: true, runBlend: 1 });
-    expect(peakRoll.hipRoll).toBeCloseTo(0.06, 3);
-    expect(peakRoll.torsoRoll).toBeCloseTo(-peakRoll.hipRoll! * 0.5, 4);
-    expect(peakRoll.headCounterRoll).toBeCloseTo(-peakRoll.torsoRoll! * 0.85, 4);
-    expect(Math.abs(peakRoll.headBobPitch ?? 0)).toBeGreaterThan(0.005);
+    expect(peakRoll.hipRoll).toBeCloseTo(0.045, 3);
+    expect(peakRoll.torsoRoll).toBeCloseTo(-peakRoll.hipRoll! * 1.4, 4);
+    expect(peakRoll.headCounterRoll).toBeCloseTo(-(peakRoll.hipRoll! + peakRoll.torsoRoll!) * 0.8, 4);
+    expect(Math.abs(peakRoll.headBobPitch ?? 0)).toBeGreaterThan(0.0015);
+  });
+
+  it('triggers stop-settle knee dip & staggered stance on stop and landing squash on running jumps', () => {
+    const juice = new AvatarMotionJuice();
+    const pos = new THREE.Vector3(0, 0, 0);
+    const dt = 1 / 60;
+    // Run forward then stop
+    juice.step({
+      worldPos: pos, worldYaw: 0, dt, time: 0,
+      isMoving: true, isRunning: true, isJumping: false, isCrouching: false, isSeated: false, walkPhase: 1.0, runBlend: 1,
+    });
+    pos.z += 13 * dt;
+    juice.step({
+      worldPos: pos, worldYaw: 0, dt, time: dt,
+      isMoving: true, isRunning: true, isJumping: false, isCrouching: false, isSeated: false, walkPhase: 1.2, runBlend: 1,
+    });
+    const stopped = juice.step({
+      worldPos: pos, worldYaw: 0, dt, time: 2 * dt,
+      isMoving: false, isRunning: false, isJumping: false, isCrouching: false, isSeated: false, walkPhase: 1.2, runBlend: 0,
+    });
+    expect(Math.abs(stopped.stopStagger)).toBeGreaterThan(0.8);
+    expect(stopped.stopSettleDip).toBeGreaterThan(0);
+
+    // Running jump takeoff -> landing triggers subtle landing squash & knee dip (and settles >= 0)
+    juice.step({
+      worldPos: pos, worldYaw: 0, dt, time: 0.5,
+      isMoving: true, isRunning: true, isJumping: true, isCrouching: false, isSeated: false, walkPhase: 2.0, runBlend: 1,
+    });
+    const landed = juice.step({
+      worldPos: pos, worldYaw: 0, dt, time: 0.5 + dt,
+      isMoving: true, isRunning: true, isJumping: false, isCrouching: false, isSeated: false, walkPhase: 2.2, runBlend: 1,
+    });
+    expect(landed.scale[1]).toBeLessThan(0.96);
+    expect(landed.landingKneeDip).toBeGreaterThan(0);
+    expect(landed.settleY).toBeGreaterThanOrEqual(0);
   });
 
   it('triggers subtle squash on crouch enter and stretch on crouch exit', () => {

@@ -5,8 +5,8 @@
  */
 import { SPRING_PRESETS, Spring, squashScale, type SpringPreset } from './spring';
 
-/** How stretched a piece starts as it pops up, per preset. */
-const START_STRETCH: Record<SpringPreset, number> = { crisp: 1.3, heavy: 1.18, bouncy: 1.45 };
+/** Subtle, crisp simple-pop stretch per preset (light pop, never a heavy rubber bounce). */
+const START_STRETCH: Record<SpringPreset, number> = { crisp: 1.06, heavy: 1.04, bouncy: 1.10 };
 
 interface Pop {
   delay: number;

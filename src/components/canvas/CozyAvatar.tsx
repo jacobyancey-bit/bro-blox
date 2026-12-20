@@ -97,6 +97,7 @@ interface CozyAvatarProps {
     isRunning?: boolean;
     isJumping?: boolean;
     isCrouching: boolean;
+    moveBlend?: number;
     runBlend?: number;
     crouchBlend?: number;
     airBlend?: number;
@@ -104,6 +105,7 @@ interface CozyAvatarProps {
     skidding?: boolean;
     skidBlend?: number;
     swing: number;
+    steerAngle?: number;
     pose?: Pose;
     /** Material / item being carried (changes how the arms hold it) */
     carryKind?: string | null;
@@ -252,12 +254,12 @@ function getGarmentShells() {
       bellFlare: 0.05,
     }),
     raincoat: buildSubdividedFabricShell({
-      radiusTop: 0.48,
-      radiusBottom: 0.72,
+      radiusTop: 0.46,
+      radiusBottom: 0.6,
       height: 1.36,
       radialSegments: 22,
       heightSegments: 8,
-      bellFlare: 0.03,
+      bellFlare: 0.02,
     }),
     capelet: buildSubdividedFabricShell({
       radiusTop: 0.32,
@@ -303,6 +305,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const leftWristRef = useRef<THREE.Group>(null);
   const rightWristRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
+  const upperBodyRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
   const ponytailRef = useRef<THREE.Group>(null);
   /** The 3D hairstyle currently on screen (procedural hair hides only once it has actually loaded). */
@@ -420,6 +423,12 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       rootWorldFwdRef.current.set(0, 0, 1).applyQuaternion(rootWorldQuatRef.current);
       rootWorldYaw = Math.atan2(rootWorldFwdRef.current.x, rootWorldFwdRef.current.z);
     }
+    const runBlendNow = anim?.runBlend ?? (running ? 1 : 0);
+    const moveBlendNow = anim?.moveBlend ?? (moving ? 1 : 0);
+    const walkBounceNow =
+      moveBlendNow > 0.01 && pose === 'stand' && !jumping
+        ? Math.abs(Math.sin(phase)) * THREE.MathUtils.lerp(0.025, 0.055, runBlendNow) * moveBlendNow
+        : 0;
     const juice = motionJuiceRef.current!.step({
       worldPos: rootWorldPosRef.current,
       worldYaw: rootWorldYaw,
@@ -431,6 +440,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       isCrouching: crouching,
       isSeated: seatedNow,
       walkPhase: phase,
+      runBlend: runBlendNow,
+      bodyBounceY: walkBounceNow,
       lookTargetYaw: anim?.lookTargetYaw ?? null,
       frozen,
     });
@@ -450,12 +461,16 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             isRunning: running,
             isCrouching: crouching,
             isJumping: jumping,
+            moveBlend: anim?.moveBlend,
             runBlend: anim?.runBlend,
             crouchBlend: anim?.crouchBlend,
             airBlend: anim?.airBlend,
             vy: anim?.vy,
             skidding: anim?.skidding,
             skidBlend: anim?.skidBlend,
+            stopSettleDip: frozen ? 0 : juice.stopSettleDip,
+            stopStagger: frozen ? 0 : juice.stopStagger,
+            landingKneeDip: frozen ? 0 : juice.landingKneeDip,
             swing,
             carryKind: anim?.carryKind,
             isCarrying: pose === 'carry',
@@ -469,8 +484,20 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const {
       lLeg, rLeg, lArm, rArm, lArmZ, rArmZ, torsoY, lean, lKnee, rKnee,
       lElbow, rElbow, lWristX, lWristZ, rWristX, rWristZ, lAnkle, rAnkle,
-      torsoYaw = 0, torsoRoll = 0, headBobPitch = 0, headCounterRoll = 0,
+      hipYaw = 0, hipRoll = 0, torsoYaw = 0, torsoRoll = 0, headBobPitch = 0, headCounterRoll = 0,
     } = targets;
+
+    // When driving a vehicle, place both hands forward on the steering wheel rim and turn with steerAngle
+    const drivingSteer = seatedNow && typeof anim?.steerAngle === 'number' ? anim.steerAngle : null;
+    const finalLArm = drivingSteer !== null ? -1.12 + drivingSteer * 0.42 : lArm;
+    const finalRArm = drivingSteer !== null ? -1.12 - drivingSteer * 0.42 : rArm;
+    const finalLElbow = drivingSteer !== null ? -0.32 : lElbow;
+    const finalRElbow = drivingSteer !== null ? -0.32 : rElbow;
+
+    // Symmetric outward arm clearance when wearing the raincoat so both sleeves & hands stay outside the bell
+    const isRaincoat = outfitForHairRef.current.outerItem === 'raincoat';
+    const targetLArmZ = drivingSteer !== null ? 0.16 : isRaincoat ? Math.min(lArmZ, -0.14) : lArmZ;
+    const targetRArmZ = drivingSteer !== null ? -0.16 : isRaincoat ? Math.max(rArmZ, 0.14) : rArmZ;
 
     if (leftLegRef.current) leftLegRef.current.rotation.x += (lLeg - leftLegRef.current.rotation.x) * k(14);
     if (rightLegRef.current) rightLegRef.current.rotation.x += (rLeg - rightLegRef.current.rotation.x) * k(14);
@@ -479,15 +506,15 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     if (leftAnkleRef.current) leftAnkleRef.current.rotation.x += (lAnkle - leftAnkleRef.current.rotation.x) * k(16);
     if (rightAnkleRef.current) rightAnkleRef.current.rotation.x += (rAnkle - rightAnkleRef.current.rotation.x) * k(16);
     if (leftArmRef.current) {
-      leftArmRef.current.rotation.x += (lArm - leftArmRef.current.rotation.x) * k(14);
-      leftArmRef.current.rotation.z += (lArmZ - leftArmRef.current.rotation.z) * k(12);
+      leftArmRef.current.rotation.x += (finalLArm - leftArmRef.current.rotation.x) * k(14);
+      leftArmRef.current.rotation.z += (targetLArmZ - leftArmRef.current.rotation.z) * k(12);
     }
     if (rightArmRef.current) {
-      rightArmRef.current.rotation.x += (rArm - rightArmRef.current.rotation.x) * k(16);
-      rightArmRef.current.rotation.z += (rArmZ - rightArmRef.current.rotation.z) * k(12);
+      rightArmRef.current.rotation.x += (finalRArm - rightArmRef.current.rotation.x) * k(16);
+      rightArmRef.current.rotation.z += (targetRArmZ - rightArmRef.current.rotation.z) * k(12);
     }
-    if (leftElbowRef.current) leftElbowRef.current.rotation.x += (lElbow - leftElbowRef.current.rotation.x) * k(16);
-    if (rightElbowRef.current) rightElbowRef.current.rotation.x += (rElbow - rightElbowRef.current.rotation.x) * k(18);
+    if (leftElbowRef.current) leftElbowRef.current.rotation.x += (finalLElbow - leftElbowRef.current.rotation.x) * k(16);
+    if (rightElbowRef.current) rightElbowRef.current.rotation.x += (finalRElbow - rightElbowRef.current.rotation.x) * k(18);
     if (leftWristRef.current) {
       leftWristRef.current.rotation.x += (lWristX - leftWristRef.current.rotation.x) * k(18);
       leftWristRef.current.rotation.z += (lWristZ - leftWristRef.current.rotation.z) * k(16);
@@ -496,36 +523,40 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       rightWristRef.current.rotation.x += (rWristX - rightWristRef.current.rotation.x) * k(20);
       rightWristRef.current.rotation.z += (rWristZ - rightWristRef.current.rotation.z) * k(16);
     }
+    const idleStand = pose === 'stand' && !moving && !crouching && !jumping;
+    const breathWave = idleStand && !frozen ? Math.sin(t * 2.2) : 0;
+    const idleBreath = breathWave * 0.015;
     if (torsoRef.current) {
-      const idleStand = pose === 'stand' && !moving && !crouching && !jumping;
-      const breathWave = idleStand && !frozen ? Math.sin(t * 2.2) : 0;
-      const idleBreath = breathWave * 0.015;
-      // Footstep vertical bob synced to passing phase (smoothly scales from walk to run)
-      const runBlendNow = anim?.runBlend ?? (running ? 1 : 0);
-      const walkBounce =
-        moving && pose === 'stand' && !jumping
-          ? Math.abs(Math.sin(phase)) * THREE.MathUtils.lerp(0.045, 0.085, runBlendNow)
-          : 0;
-      const targetY = torsoY + idleBreath + walkBounce + juice.settleY;
-      torsoRef.current.position.y += (targetY - torsoRef.current.position.y) * k(12);
-      torsoRef.current.rotation.x += (lean + juice.accelLean - torsoRef.current.rotation.x) * k(10);
-      torsoRef.current.rotation.y += (torsoYaw - torsoRef.current.rotation.y) * k(12);
-      torsoRef.current.rotation.z += (juice.turnBank + torsoRoll - torsoRef.current.rotation.z) * k(11);
-      // Subtle Nintendo-style idle breathing squash-and-stretch
+      // Hip root: holds legs + upperBodyRef; never applies idle breathing scale so boots stay locked on y = 0
+      const targetY = torsoY + walkBounceNow + juice.settleY;
+      // Snappy lean response during reversal skid (~40ms in, ~120ms out)
+      const skidNow = anim?.skidBlend ?? (anim?.skidding ? 1 : 0);
+      const leanRate = anim?.skidding ? 36 : skidNow > 0.05 ? 18 : 10;
+      torsoRef.current.position.y += (targetY - torsoRef.current.position.y) * k(14);
+      torsoRef.current.rotation.x += (lean + juice.accelLean - torsoRef.current.rotation.x) * k(leanRate);
+      torsoRef.current.rotation.y += (hipYaw - torsoRef.current.rotation.y) * k(14);
+      torsoRef.current.rotation.z += (juice.turnBank + hipRoll - torsoRef.current.rotation.z) * k(12);
+    }
+    if (upperBodyRef.current) {
+      // Belt-line upper-body pivot: true torso counter-twist, shoulder counter-sway, and boot-safe idle breathing
+      upperBodyRef.current.position.y += (D.waistY + idleBreath - upperBodyRef.current.position.y) * k(12);
+      upperBodyRef.current.rotation.y += (torsoYaw - upperBodyRef.current.rotation.y) * k(14);
+      upperBodyRef.current.rotation.z += (torsoRoll - upperBodyRef.current.rotation.z) * k(12);
       const targetScaleY = 1 + breathWave * 0.016;
       const targetScaleXZ = 1 - breathWave * 0.009;
-      torsoRef.current.scale.x += (targetScaleXZ - torsoRef.current.scale.x) * k(10);
-      torsoRef.current.scale.y += (targetScaleY - torsoRef.current.scale.y) * k(10);
-      torsoRef.current.scale.z += (targetScaleXZ - torsoRef.current.scale.z) * k(10);
+      upperBodyRef.current.scale.x += (targetScaleXZ - upperBodyRef.current.scale.x) * k(10);
+      upperBodyRef.current.scale.y += (targetScaleY - upperBodyRef.current.scale.y) * k(10);
+      upperBodyRef.current.scale.z += (targetScaleXZ - upperBodyRef.current.scale.z) * k(10);
     }
     if (headRef.current) {
       const targetHeadZ =
         pose === 'stand' && !moving && !jumping
           ? Math.sin(t * 1.4) * 0.025 - juice.idleWeightShift * 0.03
           : -juice.turnBank * 0.35 + headCounterRoll;
-      headRef.current.rotation.x += (juice.headPitch + headBobPitch - headRef.current.rotation.x) * k(10);
+      headRef.current.position.y = D.headCenterY + (frozen ? 0 : juice.headBobY);
+      headRef.current.rotation.x += (juice.headPitch + headBobPitch - headRef.current.rotation.x) * k(12);
       headRef.current.rotation.y += (juice.headLeadYaw - headRef.current.rotation.y) * k(12);
-      headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(10);
+      headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(12);
     }
 
     // === NINTENDO HAIR SPRING PHYSICS & LIVE BODY/WORLD ANTI-CLIPPING ===
@@ -655,21 +686,22 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
     // Drive procedural modular hair volumes (bob, shag, pixie) with crisp, clip-safe Nintendo secondary motion
     if (modularHairVolumesRef.current) {
-      const bobPitch = THREE.MathUtils.clamp(spring.backPitch * 0.24, -0.07, 0.11);
-      const bobRoll = THREE.MathUtils.clamp(spring.backRoll * 0.26, -0.1, 0.1);
-      const bobLift = THREE.MathUtils.clamp(spring.backLift * 0.18, -0.015, 0.035);
+      const bobPitch = THREE.MathUtils.clamp(spring.backPitch * 0.16, -0.05, 0.08);
+      const bobRoll = THREE.MathUtils.clamp(spring.backRoll * 0.18, -0.075, 0.075);
+      const bobLift = THREE.MathUtils.clamp(spring.backLift * 0.14, -0.012, 0.028);
       modularHairVolumesRef.current.rotation.x = bobPitch;
       modularHairVolumesRef.current.rotation.z = bobRoll;
       modularHairVolumesRef.current.position.y = 0.22 + bobLift;
-      const sxz = 1 + spring.fluff * 0.08;
-      const sy = 1 - spring.fluff * 0.04;
+      const sxz = 1 + spring.fluff * 0.06;
+      const sy = 1 - spring.fluff * 0.03;
       modularHairVolumesRef.current.scale.set(sxz, sy, sxz);
     }
 
-    // Drive procedural ponytail with Nintendo spring physics (clamped so it never clips into back/backpack)
+    // Drive procedural ponytail with Nintendo spring physics (soft springy rebound near back/backpack instead of hard stop)
     if (ponytailRef.current) {
       const minPitch = outfitH.backItem === 'backpack' || outfitH.backItem === 'toolpack' ? 0.14 : -0.06;
-      ponytailRef.current.rotation.x = Math.max(minPitch, spring.backPitch);
+      const delta = spring.backPitch - minPitch;
+      ponytailRef.current.rotation.x = delta >= 0 ? spring.backPitch : minPitch + Math.tanh(delta * 4) * 0.04;
       ponytailRef.current.rotation.z = spring.backRoll;
       const sxz = 1 + spring.fluff * 0.16;
       const sy = 1 - spring.fluff * 0.08;
@@ -1178,6 +1210,9 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           );
         })}
 
+        {/* === UPPER BODY PIVOT AT BELT LINE (counter-twists & breathes without moving the boots!) === */}
+        <group ref={upperBodyRef} position={[0, D.waistY, 0]}>
+          <group position={[0, -D.waistY, 0]}>
         {/* === TORSO_INNER SOCKET (t-shirt, crewneck, sweater, pajamas) === */}
         <mesh
           position={AVATAR_SOCKETS.TORSO_INNER.position}
@@ -2265,6 +2300,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               <meshStandardMaterial color="#f5d7b7" roughness={0.9} />
             </mesh>
           )}
+        </group>
+          </group>
         </group>
       </group>
       </group>

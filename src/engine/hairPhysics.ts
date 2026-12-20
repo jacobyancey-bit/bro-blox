@@ -683,9 +683,10 @@ export class NintendoHairSpringRig {
   private prevWorldVy = 0;
 
   // Underdamped Nintendo springs (ζ ≈ 0.36–0.44): snappy, bouncy follow-through with cute settle
-  private back: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 82, damping: 6.8, maxSwing: 0.62 };
-  private left: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 96, damping: 7.4, maxSwing: 0.56 };
-  private right: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 96, damping: 7.4, maxSwing: 0.56 };
+  // Back maxSwing capped at 0.58 rad (~33°) so long hair trails gracefully instead of lifting horizontally
+  private back: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 82, damping: 6.8, maxSwing: 0.58 };
+  private left: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 96, damping: 7.4, maxSwing: 0.52 };
+  private right: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 96, damping: 7.4, maxSwing: 0.52 };
   private front: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 190, damping: 15.0, maxSwing: 0.14 };
   private bow: Spring2D = { x: 0, vx: 0, z: 0, vz: 0, y: 0, vy: 0, stiffness: 145, damping: 8.6, maxSwing: 0.42 };
   private fluffVal = 0;
@@ -809,33 +810,33 @@ export class NintendoHairSpringRig {
       : 0;
 
     // Forward velocity trails hair backward (+pitch tilts hanging -Y locks toward -Z)
-    // Sudden deceleration (az < 0) swings hair forward cleanly!
-    const dragPitch = clamp(vz * 0.042 + az * 0.0068, -0.45, 0.56);
+    // Sudden deceleration (az < 0) swings hair forward cleanly; capped <= 33° so long layers never flatten horizontally
+    const dragPitch = clamp(vz * 0.032 + az * 0.006, -0.4, 0.44);
     // Side velocity + turn whip (turning left (+yawRate) whips hanging hair right (+X -> +roll))
-    const sideWhip = clamp(-vx * 0.036 - ax * 0.0058 + yawRate * 0.1, -0.5, 0.5);
+    const sideWhip = clamp(-vx * 0.034 - ax * 0.0055 + yawRate * 0.095, -0.46, 0.46);
     // Centrifugal flare when spinning/twirling or falling fast!
     const centrifugal = clamp(Math.abs(yawRate) * 0.048, 0, 0.28);
     // Airborne float + vertical head acceleration follow-through (upward takeoff dips down, landing/bounce lifts)
     const accelBounceY = clamp(-ay * 0.0042, -0.1, 0.12);
-    const fallFloat = vy < -0.5 ? clamp((-vy - 0.5) * 0.024, 0, 0.24) : clamp(-vy * 0.008, -0.09, 0.04);
-    const vertLift = clamp(fallFloat + accelBounceY, -0.12, 0.26);
-    const targetFluff = clamp(centrifugal * 0.9 + Math.max(0, vertLift) * 0.85 + runRatio * 0.06, 0, 0.32);
+    const fallFloat = vy < -0.5 ? clamp((-vy - 0.5) * 0.024, 0, 0.22) : clamp(-vy * 0.008, -0.09, 0.04);
+    const vertLift = clamp(fallFloat + accelBounceY, -0.12, 0.24);
+    const targetFluff = clamp(centrifugal * 0.9 + Math.max(0, vertLift) * 0.85 + runRatio * 0.05, 0, 0.3);
 
     // Zone targets:
-    // Back curtain / ponytail: trails back, lifts on run/fall, sways with stride & turn whip
-    const backTargetX = clamp(dragPitch + strideBob + Math.max(0, vertLift) * 0.95 + windZ, -0.34, 0.58);
-    const backTargetZ = clamp(sideWhip + strideSway + windX, -0.45, 0.45);
-    const backTargetY = clamp(vertLift + strideBob * 0.35, -0.1, 0.24);
+    // Back curtain / ponytail: trails back (<= ~33°), lifts on run/fall, sways with stride & turn whip
+    const backTargetX = clamp(dragPitch + strideBob * 0.7 + Math.max(0, vertLift) * 0.75 + windZ, -0.32, 0.52);
+    const backTargetZ = clamp(sideWhip + strideSway + windX, -0.42, 0.42);
+    const backTargetY = clamp(vertLift + strideBob * 0.3, -0.1, 0.2);
 
     // Left & Right side locks: sway together with drag/whip AND flare outward on spin/fall/run!
-    const sideOutFlare = centrifugal + Math.max(0, vertLift) * 0.55 + runRatio * 0.06;
-    const leftTargetX = clamp(dragPitch * 0.92 + strideBob * 0.75 + windZ * 0.9, -0.32, 0.5);
-    const leftTargetZ = clamp(sideWhip - sideOutFlare + strideSway * 0.8 + windX, -0.52, 0.36);
-    const leftTargetY = clamp(vertLift * 0.9 + strideBob * 0.3, -0.09, 0.22);
+    const sideOutFlare = centrifugal + Math.max(0, vertLift) * 0.5 + runRatio * 0.05;
+    const leftTargetX = clamp(dragPitch * 0.9 + strideBob * 0.65 + windZ * 0.9, -0.3, 0.46);
+    const leftTargetZ = clamp(sideWhip - sideOutFlare + strideSway * 0.8 + windX, -0.48, 0.34);
+    const leftTargetY = clamp(vertLift * 0.85 + strideBob * 0.25, -0.09, 0.18);
 
-    const rightTargetX = clamp(dragPitch * 0.92 + strideBob * 0.75 + windZ * 0.9, -0.32, 0.5);
-    const rightTargetZ = clamp(sideWhip + sideOutFlare + strideSway * 0.8 + windX, -0.36, 0.52);
-    const rightTargetY = clamp(vertLift * 0.9 + strideBob * 0.3, -0.09, 0.22);
+    const rightTargetX = clamp(dragPitch * 0.9 + strideBob * 0.65 + windZ * 0.9, -0.3, 0.46);
+    const rightTargetZ = clamp(sideWhip + sideOutFlare + strideSway * 0.8 + windX, -0.34, 0.48);
+    const rightTargetY = clamp(vertLift * 0.85 + strideBob * 0.25, -0.09, 0.18);
 
     // Front bangs: crisp subtle micro-bounce, clamped upward/backward so bangs NEVER drop into eyes
     const frontTargetX = clamp(dragPitch * 0.22 + Math.max(0, vertLift) * 0.35 + windZ * 0.35, -0.06, 0.14);
@@ -846,10 +847,10 @@ export class NintendoHairSpringRig {
     const bowTargetX = clamp(dragPitch * 0.48 + strideBob * 0.8 + vertLift * 0.9 + windZ * 0.7, -0.22, 0.36);
     const bowTargetZ = clamp(sideWhip * 0.55 + strideSway * 0.8 + windX * 0.8, -0.32, 0.32);
 
-    // 6. Fixed-substep semi-implicit Euler integration (short styles stiffer/faster settle ~0.25s; long ~0.5s)
+    // 6. Fixed-substep semi-implicit Euler integration (short styles stiffer/faster settle ~0.24s; long ~0.5s)
     const isShort = input.styleLength === 'short';
-    const stiffMult = isShort ? 1.85 : 1.0;
-    const dampMult = isShort ? 2.1 : 1.0;
+    const stiffMult = isShort ? 2.6 : 1.0;
+    const dampMult = isShort ? 3.1 : 1.0;
     let rem = dt;
     while (rem > 1e-7) {
       const h = Math.min(SPRING_MAX_SUBSTEP, rem);
@@ -933,9 +934,9 @@ export const HAIR_MODEL_PHYSICS_PROFILE: Record<
   LoadedHairModelId,
   { flexScale: number; rootY: number; fullFlexY: number; tipBonus: number }
 > = {
-  mint_bob: { flexScale: 0.95, rootY: 0.28, fullFlexY: -0.4, tipBonus: 0.22 },
-  mint_short_shag: { flexScale: 0.58, rootY: 0.36, fullFlexY: -0.22, tipBonus: 0.18 },
-  mint_spiky: { flexScale: 0.62, rootY: 0.34, fullFlexY: -0.42, tipBonus: 0.22 },
+  mint_bob: { flexScale: 0.34, rootY: 0.28, fullFlexY: -0.4, tipBonus: 0.08 },
+  mint_short_shag: { flexScale: 0.36, rootY: 0.36, fullFlexY: -0.22, tipBonus: 0.08 },
+  mint_spiky: { flexScale: 0.42, rootY: 0.34, fullFlexY: -0.42, tipBonus: 0.12 },
   mint_long_layered: { flexScale: 1.0, rootY: 0.18, fullFlexY: -1.15, tipBonus: 0.15 },
   mint_long_anime: { flexScale: 1.05, rootY: 0.2, fullFlexY: -1.15, tipBonus: 0.15 },
   mint_twin_tails: { flexScale: 1.15, rootY: 0.24, fullFlexY: -1.05, tipBonus: 0.22 },

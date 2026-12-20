@@ -11,6 +11,7 @@ import { OrbitControls } from '@react-three/drei';
 import { BuilderController } from './BuilderController';
 import { AvatarCreatorCamera } from './AvatarCreatorCamera';
 import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
+import { InteractiveAssetsLayer } from './InteractiveAssetsLayer';
 import { LabFootprintOverlay } from './LabFootprintOverlay';
 import { LabTransitionOverlay } from './LabTransitionOverlay';
 import { LabWallOverlay } from './LabWallOverlay';
@@ -170,8 +171,41 @@ const LabFloor: React.FC = () => {
   );
 };
 
-// ── Fixed midday light ─────────────────────────────────────────────────────
+// ── Cozy Lighting Presets (Day / Golden Hour / Night) ──────────────────────
+const LIGHTING_CONFIG = {
+  day: {
+    sky: '#cfe4f2',
+    hemiSky: '#eef6ff',
+    hemiGround: '#9c9482',
+    hemiIntensity: 0.85,
+    sunOffset: [14, 34, 12] as const,
+    sunIntensity: 2.3,
+    sunColor: '#fff6e6',
+  },
+  golden: {
+    sky: '#e8b384',
+    hemiSky: '#ffd9b0',
+    hemiGround: '#6f594b',
+    hemiIntensity: 0.62,
+    sunOffset: [28, 13, 18] as const,
+    sunIntensity: 1.95,
+    sunColor: '#ffbe73',
+  },
+  night: {
+    sky: '#131c2e',
+    hemiSky: '#3b527a',
+    hemiGround: '#1a1b24',
+    hemiIntensity: 0.28,
+    sunOffset: [-14, 28, 14] as const,
+    sunIntensity: 0.42,
+    sunColor: '#9cb8eb',
+  },
+} as const;
+
 const LabLighting: React.FC = () => {
+  const preset = useTileLabStore((s) => s.lightingPreset);
+  const ambientBrightness = useTileLabStore((s) => s.ambientBrightness);
+  const cfg = LIGHTING_CONFIG[preset];
   const sun = useRef<THREE.DirectionalLight>(null);
   const { scene } = useThree();
   useLayoutEffect(() => {
@@ -184,16 +218,24 @@ const LabLighting: React.FC = () => {
     return () => void scene.remove(s.target);
   }, [scene]);
   const half = LAB_SIZE_FT / 2 + 6; // shadow box hugs the chunk
+  const skyColor = useMemo(() => {
+    const c = new THREE.Color(cfg.sky);
+    c.lerp(new THREE.Color('#070b14'), 1 - ambientBrightness);
+    return `#${c.getHexString()}`;
+  }, [cfg.sky, ambientBrightness]);
   return (
     <>
-      <color attach="background" args={['#cfe4f2']} />
-      <hemisphereLight args={['#eef6ff', '#9c9482', 0.85]} />
+      <color attach="background" args={[skyColor]} />
+      <hemisphereLight args={[cfg.hemiSky, cfg.hemiGround, cfg.hemiIntensity * ambientBrightness]} />
       <directionalLight
         ref={sun}
-        // Midday: high sun (~60°) from the south-east so every shadow falls the same way in every shot.
-        position={[LAB_CENTER_FT.x + 14, LAB_GROUND_Y + 34, LAB_CENTER_FT.z + 12]}
-        intensity={2.3}
-        color="#fff6e6"
+        position={[
+          LAB_CENTER_FT.x + cfg.sunOffset[0],
+          LAB_GROUND_Y + cfg.sunOffset[1],
+          LAB_CENTER_FT.z + cfg.sunOffset[2],
+        ]}
+        intensity={cfg.sunIntensity * ambientBrightness}
+        color={cfg.sunColor}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -783,6 +825,7 @@ export const TileLabScene: React.FC = () => (
         <TileColliders />
       </Physics>
       <WorldTilesLayer />
+      <InteractiveAssetsLayer />
       <LabWallOverlay />
       <LabFootprintOverlay />
       <LabTransitionOverlay />

@@ -23,15 +23,26 @@ import { TILE_SIZE_FT, type WorldTiles } from './worldTiles';
 /** How far ahead of the avatar's center the target point sits (the spec's 1.5–2 m ≈ 5–6.5 ft). */
 export const PLACE_REACH_FT = 5.5;
 
+/** Default left-shift (1 tile) for ahead-aim with the over-the-right-shoulder camera. */
+export const AHEAD_AIM_LEFT_FT = 1.0;
+
 /** Forward vector for the avatar's yaw (BuilderController sets yaw = atan2(vel.x, vel.z)). */
 export function forwardFromYaw(yaw: number): [number, number] {
   return [Math.sin(yaw), Math.cos(yaw)];
 }
 
-/** The tile under the point PLACE_REACH_FT in front of the avatar. */
-export function targetTileAhead(world: WorldTiles, x: number, z: number, yaw: number, reach = PLACE_REACH_FT): TileCoord {
+/** The tile under the point PLACE_REACH_FT in front of the avatar (optionally shifted left by lateralLeftFt). */
+export function targetTileAhead(
+  world: WorldTiles,
+  x: number,
+  z: number,
+  yaw: number,
+  reach = PLACE_REACH_FT,
+  lateralLeftFt = 0
+): TileCoord {
   const [fx, fz] = forwardFromYaw(yaw);
-  return world.worldToTile(x + fx * reach, z + fz * reach);
+  // Avatar's left vector in Three.js Y-up (up × forward) = (fz, -fx)
+  return world.worldToTile(x + fx * reach + fz * lateralLeftFt, z + fz * reach - fx * lateralLeftFt);
 }
 
 /** True when a circle (x, z, r < 1 ft) overlaps any tile collider (tiles in `ignore` do not count). */

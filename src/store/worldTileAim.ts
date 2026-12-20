@@ -8,10 +8,11 @@ import { cameraHandoff } from '../engine/cameraHandoff';
 import { gameEvents, type StrokeSound } from '../engine/gameEvents';
 import { PlacementStreak } from '../engine/juice/placementStreak';
 import { PLAYER_RADIUS_FT } from '../engine/worldTiles/worldTiles';
-import { targetTileAhead } from '../engine/worldTiles/placement';
+import { AHEAD_AIM_LEFT_FT, PLACE_REACH_FT, targetTileAhead } from '../engine/worldTiles/placement';
 import { brushTiles, rectBounds, rectCorners, rectOutline, rectTiles } from '../engine/worldTiles/areaTools';
 import { useWorldTileStore, type TilePlaceResult } from './useWorldTileStore';
 import { useGameStore } from './useGameStore';
+import { interactivePointerGuard } from './useInteractiveAssetsStore';
 
 /** How the current aim was picked: avatar 'ahead' / 'cursor', or the architect camera's cursor. */
 export type AimKind = AimSource | 'architect';
@@ -51,7 +52,14 @@ export function currentAimTile(): TileCoord | null {
   if (tileAim.kind === 'cursor' || tileAim.kind === 'architect') return null;
   if (useWorldTileStore.getState().aimSource === 'cursor') return null;
   const p = cameraHandoff.playerPos;
-  return targetTileAhead(useWorldTileStore.getState().world, p.x, p.z, cameraHandoff.avatarYaw);
+  return targetTileAhead(
+    useWorldTileStore.getState().world,
+    p.x,
+    p.z,
+    cameraHandoff.avatarYaw,
+    PLACE_REACH_FT,
+    AHEAD_AIM_LEFT_FT
+  );
 }
 
 /** Refuses (with a toast) when the aim itself is blocked, e.g. out of reach. */
@@ -226,6 +234,7 @@ function applyBrush(center: TileCoord) {
 
 /** Left button down in Tile Build. Starts a rectangle or brush stroke, or places one piece. */
 export function tilePointerDown(shift: boolean): void {
+  if (performance.now() < interactivePointerGuard.claimedUntil) return;
   const st = useWorldTileStore.getState();
   const tile = currentAimTile();
   if (!tile) return;

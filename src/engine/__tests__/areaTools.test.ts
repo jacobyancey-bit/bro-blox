@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_RECT_SIDE, brushTiles, rectBounds, rectCorners, rectOutline, rectTiles } from '../worldTiles/areaTools';
+import { MAX_RECT_SIDE, brushTiles, rectBounds, rectCorners, rectOutline, rectTiles, stepBrushSize } from '../worldTiles/areaTools';
 
 const key = (t: { ix: number; iz: number }) => `${t.ix},${t.iz}`;
 
@@ -13,6 +13,15 @@ describe('brushTiles', () => {
     const b2 = brushTiles({ ix: 5, iz: 5 }, 2).map(key).sort();
     expect(b2).toEqual(['5,5', '5,6', '6,5', '6,6']);
     expect(brushTiles({ ix: 0, iz: 0 }, 5)).toHaveLength(25);
+  });
+
+  it('steps brush size up and down across 1, 2, 3, 5 with clamping', () => {
+    expect(stepBrushSize(1, -1)).toBe(1);
+    expect(stepBrushSize(1, 1)).toBe(2);
+    expect(stepBrushSize(2, 1)).toBe(3);
+    expect(stepBrushSize(3, 1)).toBe(5);
+    expect(stepBrushSize(5, 1)).toBe(5);
+    expect(stepBrushSize(5, -1)).toBe(3);
   });
 });
 

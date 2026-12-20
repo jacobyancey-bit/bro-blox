@@ -1,0 +1,166 @@
+import type { InteractiveAssetSpec } from './types';
+
+/**
+ * Phase 10: Playable & Customizable Musical Instruments
+ * (Keys, Strings, Horns, Woodwinds, Percussion)
+ * Every instrument supports clicking/E to open the Live Play HUD AND Shift+Click to customize colors & accessories.
+ */
+export const PHASE10_INSTRUMENT_ASSETS: readonly InteractiveAssetSpec[] = [
+  {
+    id: 'inst_piano_grand',
+    name: 'Concert Grand Piano',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_piano_grand.glb',
+    footprintFt: [4.8, 4.6],
+    heightFt: 3.4,
+    parts: [
+      { nodeName: 'Play_Keys', label: 'Play Grand Piano', motion: 'toggle' },
+      { nodeName: 'Piano_Lid', label: 'Prop Piano Lid', motion: 'hinge', axis: 'z', openValue: -0.58 },
+    ],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 3.1] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [1.2, 3.28, 1.1] },
+    ],
+    colliders: [{ center: [0, 1.7, 0], size: [4.8, 3.4, 4.6] }],
+  },
+  {
+    id: 'inst_piano_upright',
+    name: 'Cottage Upright Piano',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_piano_upright.glb',
+    footprintFt: [4.7, 2.1],
+    heightFt: 4.1,
+    parts: [{ nodeName: 'Play_Keys', label: 'Play Upright Piano', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.9] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0, 4.07, -0.12] },
+    ],
+    colliders: [{ center: [0, 2.05, 0.1], size: [4.7, 4.1, 2.1] }],
+  },
+  {
+    id: 'inst_guitar_acoustic',
+    name: 'Acoustic Guitar',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_guitar_acoustic.glb',
+    footprintFt: [1.4, 1.2],
+    heightFt: 3.8,
+    parts: [{ nodeName: 'Play_Guitar', label: 'Play Acoustic Guitar', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.3] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0.95, 0, 0] },
+    ],
+    colliders: [{ center: [0, 1.9, 0], size: [1.4, 3.8, 1.2] }],
+  },
+  {
+    id: 'inst_violin_stand',
+    name: 'Concert Violin & Bow',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_violin_stand.glb',
+    footprintFt: [1.2, 1.0],
+    heightFt: 3.5,
+    parts: [{ nodeName: 'Play_Violin', label: 'Play Violin', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.2] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [-0.85, 0, 0] },
+    ],
+    colliders: [{ center: [0, 1.75, 0], size: [1.2, 3.5, 1.0] }],
+  },
+  {
+    id: 'inst_harp_celtic',
+    name: 'Celtic Folk Harp',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_harp_celtic.glb',
+    footprintFt: [1.4, 2.2],
+    heightFt: 4.6,
+    parts: [{ nodeName: 'Play_Harp', label: 'Play Folk Harp', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, -1.35] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0, 4.15, 0.92] },
+    ],
+    colliders: [{ center: [0, 2.3, 0], size: [1.4, 4.6, 2.2] }],
+  },
+  {
+    id: 'inst_trumpet_stand',
+    name: 'Concert Trumpet',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_trumpet_stand.glb',
+    footprintFt: [1.6, 1.0],
+    heightFt: 2.8,
+    parts: [{ nodeName: 'Play_Trumpet', label: 'Play Trumpet', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.2] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [1.12, 2.45, 0] },
+    ],
+    colliders: [{ center: [0, 1.4, 0], size: [1.6, 2.8, 1.0] }],
+  },
+  {
+    id: 'inst_french_horn',
+    name: 'Orchestral French Horn',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_french_horn.glb',
+    footprintFt: [1.5, 1.0],
+    heightFt: 2.9,
+    parts: [{ nodeName: 'Play_FrenchHorn', label: 'Play French Horn', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.25] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0.82, 1.68, 0] },
+    ],
+    colliders: [{ center: [0, 1.45, 0], size: [1.5, 2.9, 1.0] }],
+  },
+  {
+    id: 'inst_flute_stand',
+    name: 'Silver Concert Flute',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_flute_stand.glb',
+    footprintFt: [2.2, 0.8],
+    heightFt: 2.5,
+    parts: [{ nodeName: 'Play_Flute', label: 'Play Concert Flute', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.15] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0, 0.14, 0] },
+    ],
+    colliders: [{ center: [0, 1.25, 0], size: [2.2, 2.5, 0.8] }],
+  },
+  {
+    id: 'inst_saxophone_stand',
+    name: 'Alto Saxophone',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_saxophone_stand.glb',
+    footprintFt: [1.3, 1.0],
+    heightFt: 3.3,
+    parts: [{ nodeName: 'Play_Saxophone', label: 'Play Saxophone', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.25] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0.38, 2.08, 0] },
+    ],
+    colliders: [{ center: [0, 1.65, 0], size: [1.3, 3.3, 1.0] }],
+  },
+  {
+    id: 'inst_drum_kit',
+    name: 'Cozy 5-Piece Drum Kit',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_drum_kit.glb',
+    footprintFt: [3.9, 2.6],
+    heightFt: 3.4,
+    parts: [{ nodeName: 'Play_DrumKit', label: 'Play Drum Kit', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.65] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0.52, 2.15, -0.25] },
+    ],
+    colliders: [{ center: [0, 1.7, 0], size: [3.9, 3.4, 2.6] }],
+  },
+  {
+    id: 'inst_marimba_wood',
+    name: 'Rosewood Concert Marimba',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_marimba_wood.glb',
+    footprintFt: [4.4, 1.8],
+    heightFt: 2.9,
+    parts: [{ nodeName: 'Play_Marimba', label: 'Play Marimba', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.5] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [2.05, 2.72, 0.55] },
+    ],
+    colliders: [{ center: [0, 1.45, 0], size: [4.4, 2.9, 1.8] }],
+  },
+];

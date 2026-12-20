@@ -14,9 +14,9 @@ export const cameraHandoff = {
   playerPos: new THREE.Vector3(0, 0, 4.5),
   avatarYaw: Math.PI,
   camYaw: 0,
-  camPitch: -0.18,
-  /** Third-person zoom distance the player last chose with the scroll wheel */
-  camDist: 10,
+  camPitch: -0.56,
+  /** Third-person zoom distance the player last chose with the scroll wheel (over-the-right-shoulder ground view) */
+  camDist: 5.4,
   /**
    * Tile Build: bumped (seq) each time the player builds or demolishes, so the avatar swings its tool and,
    * with cursor aim (face), turns toward the spot it built on.
