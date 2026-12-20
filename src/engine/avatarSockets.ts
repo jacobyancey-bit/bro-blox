@@ -13,7 +13,20 @@ export type AvatarSocketId =
   | 'BACK'
   | 'HIP_BELT';
 
-export type AvatarSocketParent = 'head' | 'torso' | 'shin';
+export type AvatarSocketParent = 'head' | 'torso' | 'shin' | 'ankle' | 'wrist';
+
+/** Articulated limb FK pivot positions (parent-local, feet) derived from AVATAR_RIG_DIMENSIONS. */
+export const AVATAR_LIMB_PIVOTS = {
+  shoulderL: [-AVATAR_RIG_DIMENSIONS.shoulderHalfSpreadX, AVATAR_RIG_DIMENSIONS.shoulderY, 0] as const,
+  shoulderR: [AVATAR_RIG_DIMENSIONS.shoulderHalfSpreadX, AVATAR_RIG_DIMENSIONS.shoulderY, 0] as const,
+  elbow: [0, -AVATAR_RIG_DIMENSIONS.armLength * 0.5, 0] as const,
+  wrist: [0, -AVATAR_RIG_DIMENSIONS.armLength * 0.5, 0] as const,
+  heldItemSocket: [0, -0.08, 0.22] as const,
+  hipL: [-AVATAR_RIG_DIMENSIONS.hipHalfSpreadX, AVATAR_RIG_DIMENSIONS.hipY, 0] as const,
+  hipR: [AVATAR_RIG_DIMENSIONS.hipHalfSpreadX, AVATAR_RIG_DIMENSIONS.hipY, 0] as const,
+  knee: [0, -AVATAR_RIG_DIMENSIONS.thighLength, 0] as const,
+  ankle: [0, -AVATAR_RIG_DIMENSIONS.shinLength, 0] as const,
+} as const;
 
 /**
  * Strict radial layer offsets (in feet) so layered garments never z-fight or clip:

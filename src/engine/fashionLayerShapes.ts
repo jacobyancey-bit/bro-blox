@@ -139,3 +139,77 @@ export function getShawlDrapeGeometry(): THREE.BufferGeometry {
   if (!cachedDrape) cachedDrape = buildShawlDrapeGeometry();
   return cachedDrape;
 }
+
+/**
+ * Multi-ring subdivided open conical/bell garment shell for smooth Nintendo fabric bending &
+ * thigh/knee anti-clipping (skirts, gowns, raincoats, capelets, aprons, shirt hems, pant cuffs).
+ * Centered at y = 0 spanning [-height/2, +height/2] so it drops cleanly in place of cylinderGeometry.
+ */
+export function buildSubdividedFabricShell(options: {
+  radiusTop: number;
+  radiusBottom: number;
+  height: number;
+  radialSegments?: number;
+  heightSegments?: number;
+  /** Subtle bell-curve flare (0 = straight cone, >0 = gentle Nintendo A-line bell). */
+  bellFlare?: number;
+  phiStart?: number;
+  phiLength?: number;
+}): THREE.BufferGeometry {
+  const {
+    radiusTop,
+    radiusBottom,
+    height,
+    radialSegments = 24,
+    heightSegments = 8,
+    bellFlare = 0.03,
+    phiStart = 0,
+    phiLength = Math.PI * 2,
+  } = options;
+
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i <= heightSegments; i++) {
+    // Bottom (0) -> Top (1) so lathe face normals point outward
+    const u = i / heightSegments;
+    const y = -height * 0.5 + u * height;
+    const drop = 1 - u; // 0 at top anchor, 1 at bottom hem
+    const bell = Math.sin(drop * Math.PI) * bellFlare * (radiusBottom - radiusTop);
+    const r = radiusTop + (radiusBottom - radiusTop) * Math.pow(drop, 0.92) + bell;
+    pts.push(new THREE.Vector2(Math.max(0.01, r), y));
+  }
+
+  const isClosed = phiLength >= Math.PI * 2 - 1e-4;
+  const geo = new THREE.LatheGeometry(pts, radialSegments, isClosed ? Math.PI : phiStart, phiLength);
+  if (isClosed) {
+    geo.userData.closedLatheRows = heightSegments + 1;
+    geo.userData.closedLatheCols = radialSegments;
+  }
+  geo.computeVertexNormals();
+  stitchClosedLatheNormals(geo);
+  return geo;
+}
+
+/**
+ * Averages vertex normals across the wrap-around seam of a closed 360° LatheGeometry
+ * so skirts, gowns, raincoats, and hems shade seamlessly with zero vertical seam crease.
+ */
+export function stitchClosedLatheNormals(geometry: THREE.BufferGeometry): void {
+  const rows = geometry.userData?.closedLatheRows as number | undefined;
+  const cols = geometry.userData?.closedLatheCols as number | undefined;
+  const nrmAttr = geometry.getAttribute('normal');
+  if (!rows || !cols || !nrmAttr) return;
+  const nrm = nrmAttr.array as Float32Array;
+  const lastColBase = cols * rows;
+  for (let r = 0; r < rows; r++) {
+    const a = r * 3;
+    const b = (lastColBase + r) * 3;
+    const nx = nrm[a] + nrm[b];
+    const ny = nrm[a + 1] + nrm[b + 1];
+    const nz = nrm[a + 2] + nrm[b + 2];
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nrm[a] = nrm[b] = nx / len;
+    nrm[a + 1] = nrm[b + 1] = ny / len;
+    nrm[a + 2] = nrm[b + 2] = nz / len;
+  }
+  nrmAttr.needsUpdate = true;
+}

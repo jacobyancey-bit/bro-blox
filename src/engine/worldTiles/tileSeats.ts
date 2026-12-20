@@ -6,6 +6,7 @@
  * front faces local +Z, i.e. (sin θ, cos θ) for rotation θ = rotation × 90°.
  */
 import type { Keyframe } from '../furnitureCollision';
+import { seatRootY } from '../avatarPoseRig';
 import type { Rotation } from '../../types/worldTiles';
 import { circleOverlapsSolidTiles, resolveCircleVsSolidTiles } from './placement';
 import { SOLID_COLLIDER_SCALE, objectTileBounds } from './tileColliders';
@@ -25,15 +26,15 @@ export const TILE_SEATS: Readonly<Record<string, { seatY: number; spanFt: number
 export const TILE_BEDS: Readonly<Record<string, { surfaceY: number; rootZ: number }>> = {
   bed: { surfaceY: 1.45, rootZ: 1.6 },
 };
-const SEAT_ROOT = (seatY: number) => seatY - 1.34;
+const SEAT_ROOT = (seatY: number) => seatRootY(seatY);
 const LIE_ROOT = (surfaceY: number) => surfaceY + 0.33;
 
 /** She can use a seat when her centre is this close to its footprint (feet). */
 export const SEAT_USE_RANGE_FT = 1.6;
 /** Where she stands to sit / gets up to: this far in front of the seat line (clears the 0.9 collider). */
 const STAND_OUT_FT = 1.9;
-/** Avatar root offset for a seat height (matches lifeActions SEAT_ROOT). */
-const seatRoot = (seatY: number) => seatY - 1.34;
+/** Avatar root offset for a seat height (matches lifeActions SEAT_ROOT / avatarPoseRig seatRootY). */
+const seatRoot = (seatY: number) => seatRootY(seatY);
 
 export interface TileSeat {
   assetId: string;

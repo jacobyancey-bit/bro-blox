@@ -29,7 +29,7 @@ export interface GalleryTile {
   view: GalleryView;
   appearance: CharacterAppearance;
   studioPose?: StudioPoseId;
-  gamePose?: { pose: Pose; seated?: boolean; carryKind?: string | null };
+  gamePose?: { pose: Pose; seated?: boolean; carryKind?: string | null; walkPhase?: number; isMoving?: boolean; isRunning?: boolean };
   held?: HeldOverride;
   /** Scene prop drawn with the avatar (chair under the Sit pose) */
   prop?: 'chair';
@@ -62,6 +62,8 @@ const POSES: {
   t: number;
 }[] = [
   { id: 'idle', label: 'Idle', studioPose: 'idle', held: 'none', t: 0 },
+  { id: 'walk', label: 'Walk', gamePose: { pose: 'stand', isMoving: true, walkPhase: 1.1 }, held: 'none', t: 0 },
+  { id: 'run', label: 'Run', gamePose: { pose: 'stand', isMoving: true, isRunning: true, walkPhase: 1.2 }, held: 'none', t: 0 },
   { id: 'wave', label: 'Wave', studioPose: 'wave', held: 'none', t: 0.4 },
   { id: 'cheer', label: 'Cheer', studioPose: 'cheer', held: 'none', t: 0.3 },
   { id: 'runway', label: 'Runway', studioPose: 'runway', held: 'none', t: 0 },
@@ -87,15 +89,32 @@ export const GALLERY_TILES: GalleryTile[] = [
       t: p.t,
     }))
   ),
-  ...OUTFIT_STYLES.map<GalleryTile>((o) => ({
-    id: `outfit-${o.id}`,
-    label: o.label,
-    group: 'outfits',
-    view: 'front',
-    appearance: { ...GALLERY_BASE_APPEARANCE, outfitStyle: o.id, hasToolbelt: o.id === 'overalls' },
-    held: 'none',
-    t: 0,
-  })),
+  ...OUTFIT_STYLES.map<GalleryTile>((o) => {
+    const outfitColors: Record<string, string> = {
+      overalls: '#f2d388',
+      casual: '#e8a87c',
+      hoodie: '#6b8e78',
+      pajamas: '#b7c9e2',
+      sundress: '#f4c2c2',
+      raincoat: '#e8c456',
+      blazer: '#4f5d75',
+      gown: '#6c5b7b',
+    };
+    return {
+      id: `outfit-${o.id}`,
+      label: o.label,
+      group: 'outfits',
+      view: 'front',
+      appearance: {
+        ...GALLERY_BASE_APPEARANCE,
+        outfitStyle: o.id,
+        topColor: outfitColors[o.id] ?? GALLERY_BASE_APPEARANCE.topColor,
+        hasToolbelt: o.id === 'overalls',
+      },
+      held: 'none',
+      t: 0,
+    };
+  }),
   ...LAYER_ITEMS.filter((l) => l.id !== 'none').map<GalleryTile>((l) => ({
     id: `layer-${l.id}`,
     label: `Layer: ${l.label}`,

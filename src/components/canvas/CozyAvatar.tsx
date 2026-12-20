@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { CharacterAppearance, type StudioPoseId } from '../../types/character';
@@ -19,11 +19,14 @@ import {
   AVATAR_RIG_DIMENSIONS,
   LEG_MESH,
   capsuleSpan,
+  clampAvatarJointTargets,
   gamePoseTargets,
+  locomotionPoseTargets,
   studioPoseTargets,
 } from '../../engine/avatarPoseRig';
 import {
   AVATAR_LAYER_OFFSET,
+  AVATAR_LIMB_PIVOTS,
   AVATAR_SOCKETS,
   resolveModularLoadout,
 } from '../../engine/avatarSockets';
@@ -31,6 +34,7 @@ import {
   SHAWL_DEPTH,
   SHAWL_PANEL,
   VEST_SHAPE,
+  buildSubdividedFabricShell,
   getShawlDrapeGeometry,
   shawlPanelProfile,
   vestProfile,
@@ -39,11 +43,14 @@ import {
   BlinkClock,
   avatarExpressionSignals,
   expressionBlinks,
+  pulseExpression,
   quantizeBlink,
   restKindOf,
   selectExpression,
   type AvatarExpression,
 } from '../../engine/avatarExpression';
+import { AvatarMotionJuice } from '../../engine/avatarMotionJuice';
+import { gameEvents } from '../../engine/gameEvents';
 import { faceStateKey, renderExpressiveFace } from '../../engine/avatarFaceV1';
 import {
   HAIR_BACK_ANCHORS,
@@ -53,9 +60,27 @@ import {
   type HairPiece,
 } from '../../engine/avatarModularHair';
 import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
-import { HairModelMesh } from './HairModelMesh';
+import { HairModelMesh, type HairLivePhysicsBridge } from './HairModelMesh';
+import { DeformableFabricMesh, type FabricLivePhysicsBridge } from './DeformableFabricMesh';
+import { createStylizedHairMaterial } from '../../engine/hairMaterial';
+import { createStylizedFabricMaterial, fabricPresetForGarment } from '../../engine/fabricMaterial';
+import {
+  NintendoHairSpringRig,
+  buildAvatarHairColliders,
+  collectNearbyWorldHairObstacles,
+  type WorldBoxObstacle,
+} from '../../engine/hairPhysics';
+import {
+  NintendoFabricSpringRig,
+  buildAvatarFabricColliders,
+} from '../../engine/fabricPhysics';
+import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { tileColliderRects, type ColliderRect } from '../../engine/worldTiles/tileColliders';
+import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
+import { tileGroundHeight } from '../../engine/worldTiles/tileGround';
+import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
 import { tileDrag } from '../../store/worldTileAim';
 
 /** What the avatar holds in its right hand during an activity (overrides the active tool) */
@@ -72,12 +97,21 @@ interface CozyAvatarProps {
     isRunning?: boolean;
     isJumping?: boolean;
     isCrouching: boolean;
+    runBlend?: number;
+    crouchBlend?: number;
+    airBlend?: number;
+    vy?: number;
+    skidding?: boolean;
     swing: number;
     pose?: Pose;
     /** Material / item being carried (changes how the arms hold it) */
     carryKind?: string | null;
     /** True while the avatar is sitting on a seat (bends the legs for eat/sit poses) */
     seated?: boolean;
+    /** Incremented on interact (E) / door toggle to trigger crisp reach gesture */
+    interactSeq?: number;
+    /** Optional world-space yaw for head-lead look toward a targeted build tile or interactable */
+    lookTargetYaw?: number | null;
   }>;
   /** Replaces the hand-held tool (e.g. hammer while framing, book while reading) */
   heldOverride?: HeldOverride;
@@ -94,18 +128,28 @@ interface CozyAvatarProps {
 const FACE_CANVAS_PX = 512;
 
 /** One hair piece (modular hair); `mirror` flips it to the other side (right twin tail). */
-function HairPieceMesh({ p, color, tieColor, mirror = false }: { p: HairPiece; color: string; tieColor: string; mirror?: boolean }) {
+function HairPieceMesh({
+  p,
+  hairMaterial,
+  tieColor,
+  mirror = false,
+}: {
+  p: HairPiece;
+  hairMaterial: THREE.MeshStandardMaterial;
+  tieColor: string;
+  mirror?: boolean;
+}) {
   const m = mirror ? -1 : 1;
   const pos: [number, number, number] = [p.position[0] * m, p.position[1], p.position[2]];
   const rot: [number, number, number] | undefined = p.rotation && [p.rotation[0], p.rotation[1] * m, p.rotation[2] * m];
   const g = p.geo;
   return (
-    <mesh position={pos} rotation={rot} scale={p.scale} castShadow>
+    <mesh position={pos} rotation={rot} scale={p.scale} material={p.tie ? undefined : hairMaterial} castShadow>
       {g.kind === 'sphere' && <sphereGeometry args={[g.radius, 16, 14]} />}
       {g.kind === 'capsule' && <capsuleGeometry args={[g.radius, g.length, 10, 14]} />}
       {g.kind === 'cone' && <coneGeometry args={[g.radius, g.height, 10]} />}
       {g.kind === 'torus' && <torusGeometry args={[g.radius, g.tube, 10, 18]} />}
-      <meshStandardMaterial color={p.tie ? tieColor : color} roughness={p.tie ? 0.85 : 0.84} />
+      {p.tie && <meshStandardMaterial color={tieColor} roughness={0.78} />}
     </mesh>
   );
 }
@@ -123,6 +167,119 @@ export const SHOULDER_TUCK = {
 const thighSpan = capsuleSpan(LEG_MESH.thighCylTop, LEG_MESH.thighCylBottom);
 const shinSpan = capsuleSpan(LEG_MESH.shinCylTop, LEG_MESH.shinCylBottom);
 
+/** Lazily cached subdivided procedural garment base shells (shared read-only templates). */
+let _garmentShells: {
+  shirtHem: THREE.BufferGeometry;
+  sweaterHem: THREE.BufferGeometry;
+  blazerHem: THREE.BufferGeometry;
+  pantCuffJeans: THREE.BufferGeometry;
+  pantCuffJoggers: THREE.BufferGeometry;
+  shortsHem: THREE.BufferGeometry;
+  skirt: THREE.BufferGeometry;
+  gownSkirt: THREE.BufferGeometry;
+  raincoat: THREE.BufferGeometry;
+  capelet: THREE.BufferGeometry;
+  apron: THREE.BufferGeometry;
+} | null = null;
+
+function getGarmentShells() {
+  if (_garmentShells) return _garmentShells;
+  const D = AVATAR_RIG_DIMENSIONS;
+  _garmentShells = {
+    shirtHem: buildSubdividedFabricShell({
+      radiusTop: D.torsoRadius + AVATAR_LAYER_OFFSET.TORSO_INNER,
+      radiusBottom: D.torsoRadius + AVATAR_LAYER_OFFSET.TORSO_INNER + 0.032,
+      height: 0.3,
+      radialSegments: 22,
+      heightSegments: 5,
+      bellFlare: 0.02,
+    }),
+    sweaterHem: buildSubdividedFabricShell({
+      radiusTop: D.torsoRadius + 0.024,
+      radiusBottom: D.torsoRadius + 0.04,
+      height: 0.22,
+      radialSegments: 22,
+      heightSegments: 4,
+      bellFlare: 0.015,
+    }),
+    blazerHem: buildSubdividedFabricShell({
+      radiusTop: 0.475,
+      radiusBottom: 0.53,
+      height: 0.42,
+      radialSegments: 22,
+      heightSegments: 6,
+      bellFlare: 0.02,
+    }),
+    pantCuffJeans: buildSubdividedFabricShell({
+      radiusTop: LEG_MESH.radius + 0.008,
+      radiusBottom: LEG_MESH.radius + 0.024,
+      height: 0.14,
+      radialSegments: 16,
+      heightSegments: 4,
+      bellFlare: 0.01,
+    }),
+    pantCuffJoggers: buildSubdividedFabricShell({
+      radiusTop: LEG_MESH.radius * 0.94,
+      radiusBottom: LEG_MESH.radius * 0.86,
+      height: 0.12,
+      radialSegments: 16,
+      heightSegments: 4,
+      bellFlare: 0,
+    }),
+    shortsHem: buildSubdividedFabricShell({
+      radiusTop: LEG_MESH.radius + 0.008,
+      radiusBottom: LEG_MESH.radius + 0.032,
+      height: 0.16,
+      radialSegments: 16,
+      heightSegments: 4,
+      bellFlare: 0.015,
+    }),
+    skirt: buildSubdividedFabricShell({
+      radiusTop: 0.465,
+      radiusBottom: 0.88,
+      height: 1.06,
+      radialSegments: 24,
+      heightSegments: 8,
+      bellFlare: 0.04,
+    }),
+    gownSkirt: buildSubdividedFabricShell({
+      radiusTop: 0.48,
+      radiusBottom: 1.12,
+      height: 1.94,
+      radialSegments: 26,
+      heightSegments: 10,
+      bellFlare: 0.05,
+    }),
+    raincoat: buildSubdividedFabricShell({
+      radiusTop: 0.48,
+      radiusBottom: 0.72,
+      height: 1.36,
+      radialSegments: 22,
+      heightSegments: 8,
+      bellFlare: 0.03,
+    }),
+    capelet: buildSubdividedFabricShell({
+      radiusTop: 0.32,
+      radiusBottom: 0.84,
+      height: 0.64,
+      radialSegments: 22,
+      heightSegments: 6,
+      bellFlare: 0.04,
+    }),
+    apron: buildSubdividedFabricShell({
+      radiusTop: 0.45,
+      radiusBottom: 0.64,
+      height: 0.78,
+      radialSegments: 18,
+      heightSegments: 7,
+      bellFlare: 0.02,
+      phiStart: -Math.PI * 0.42,
+      phiLength: Math.PI * 0.84,
+    }),
+  };
+  return _garmentShells;
+}
+
 export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   appearance,
   activeTool = 'paintbrush',
@@ -135,10 +292,15 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   forcedExpression,
 }) => {
   const rootRef = useRef<THREE.Group>(null);
+  const visualRootRef = useRef<THREE.Group>(null);
   const leftLegRef = useRef<THREE.Group>(null);
   const rightLegRef = useRef<THREE.Group>(null);
   const leftArmRef = useRef<THREE.Group>(null);
   const rightArmRef = useRef<THREE.Group>(null);
+  const leftElbowRef = useRef<THREE.Group>(null);
+  const rightElbowRef = useRef<THREE.Group>(null);
+  const leftWristRef = useRef<THREE.Group>(null);
+  const rightWristRef = useRef<THREE.Group>(null);
   const torsoRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
   const ponytailRef = useRef<THREE.Group>(null);
@@ -147,8 +309,69 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const bowRef = useRef<THREE.Group>(null);
   const leftShinRef = useRef<THREE.Group>(null);
   const rightShinRef = useRef<THREE.Group>(null);
+  const leftAnkleRef = useRef<THREE.Group>(null);
+  const rightAnkleRef = useRef<THREE.Group>(null);
   const twinLRef = useRef<THREE.Group>(null);
   const twinRRef = useRef<THREE.Group>(null);
+  const legacyLongBackRef = useRef<THREE.Group>(null);
+  const legacyLongLRef = useRef<THREE.Group>(null);
+  const legacyLongRRef = useRef<THREE.Group>(null);
+  const legacyBraidLRef = useRef<THREE.Group>(null);
+  const legacyBraidRRef = useRef<THREE.Group>(null);
+  const scarfTail0Ref = useRef<THREE.Group>(null);
+  const scarfTail1Ref = useRef<THREE.Group>(null);
+  const hoodieStr0Ref = useRef<THREE.Group>(null);
+  const hoodieStr1Ref = useRef<THREE.Group>(null);
+  const leftSleeveCuffRef = useRef<THREE.Mesh>(null);
+  const rightSleeveCuffRef = useRef<THREE.Mesh>(null);
+
+  // Nintendo spring physics rigs & live anti-clipping bridges shared with hair + fabric
+  const hairSpringRigRef = useRef<NintendoHairSpringRig | null>(null);
+  if (!hairSpringRigRef.current) hairSpringRigRef.current = new NintendoHairSpringRig();
+  const fabricSpringRigRef = useRef<NintendoFabricSpringRig | null>(null);
+  if (!fabricSpringRigRef.current) fabricSpringRigRef.current = new NintendoFabricSpringRig();
+  const motionJuiceRef = useRef<AvatarMotionJuice | null>(null);
+  if (!motionJuiceRef.current) motionJuiceRef.current = new AvatarMotionJuice();
+  const lastInteractSeqRef = useRef(0);
+  const rootWorldQuatRef = useRef(new THREE.Quaternion());
+  const rootWorldFwdRef = useRef(new THREE.Vector3(0, 0, 1));
+
+  // Trigger a subtle cozy micro-tap + happy face whenever the player places a tile
+  useEffect(() => {
+    if (!animStateRef) return;
+    return gameEvents.on('tilePlaced', (ev) => {
+      motionJuiceRef.current?.triggerBuildPop(ev.stroke === 'tick' ? 0.45 : 1);
+      pulseExpression('happy');
+    });
+  }, [animStateRef]);
+  const headWorldPosRef = useRef(new THREE.Vector3());
+  const headWorldQuatRef = useRef(new THREE.Quaternion());
+  const torsoWorldPosRef = useRef(new THREE.Vector3());
+  const torsoWorldQuatRef = useRef(new THREE.Quaternion());
+  const rootWorldPosRef = useRef(new THREE.Vector3());
+  const tileRectScratchRef = useRef<ColliderRect[]>([]);
+  const outfitForHairRef = useRef({
+    outerItem: 'none',
+    neckItem: 'none',
+    backItem: 'none',
+    headTopItem: 'none',
+    beltItem: 'none',
+  });
+  const hairPhysicsBridgeRef = useRef<HairLivePhysicsBridge>({
+    spring: hairSpringRigRef.current.snapshot(),
+    colliders: buildAvatarHairColliders({ lArmX: 0, lArmZ: 0, rArmX: -0.35, rArmZ: 0 }),
+    frozen: frozenTime !== undefined,
+    poseSignature: '',
+  });
+  const fabricPhysicsBridgeRef = useRef<FabricLivePhysicsBridge>({
+    spring: fabricSpringRigRef.current.snapshot(),
+    colliders: buildAvatarFabricColliders({
+      lLegX: 0, rLegX: 0, lKneeX: 0, rKneeX: 0,
+      lArmX: 0, lArmZ: 0, rArmX: -0.35, rArmZ: 0,
+    }),
+    frozen: frozenTime !== undefined,
+    poseSignature: '',
+  });
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -177,67 +400,81 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const crouching = anim ? anim.isCrouching : false;
     const swing = anim ? anim.swing : 0;
     const pose: Pose = anim?.pose ?? 'stand';
+    const seatedNow = SEATED.includes(pose) || !!anim?.seated;
     const t = frozen ? frozenTime : state.clock.elapsedTime;
 
-    let lLeg: number;
-    let rLeg: number;
-    let lArm: number;
-    let rArm: number;
-    let torsoY: number;
-    let lean = 0;
-    let lArmZ = 0;
-    let rArmZ = 0;
-    let lKnee = 0;
-    let rKnee = 0;
-
-    if (!animStateRef && studioPose !== 'idle') {
-      // Dress-to-Impress studio poses: joint targets live in avatarPoseRig (numerically tested)
-      const p = studioPoseTargets(studioPose, t);
-      lLeg = p.lLeg;
-      rLeg = p.rLeg;
-      lArm = p.lArm;
-      rArm = p.rArm;
-      lArmZ = p.lArmZ;
-      rArmZ = p.rArmZ;
-      torsoY = p.torsoY;
-      lean = p.lean;
-      lKnee = p.lKnee;
-      rKnee = p.rKnee;
-    } else if (pose === 'stand' || (pose === 'carry' && moving)) {
-      // Walking / idle (carrying keeps the arms in the carry pose but legs still walk)
-      const legSwing = moving ? Math.sin(phase) * 0.55 : 0;
-      const armSwing = moving ? Math.sin(phase) * 0.45 : 0;
-      lLeg = legSwing;
-      rLeg = -legSwing;
-      if (pose === 'carry') {
-        const c = gamePoseTargets('carry', t, false, anim?.carryKind);
-        lArm = c.lArm;
-        rArm = c.rArm;
-        rArmZ = c.rArmZ;
-      } else {
-        lArm = -armSwing;
-        // Right arm holds tool forward slightly, plus swings when painting/hammering
-        rArm = -0.35 + armSwing * 0.4 - swing * 0.65;
-      }
-      torsoY = crouching ? -0.45 : 0;
-    } else {
-      const p = gamePoseTargets(pose, t, SEATED.includes(pose) || !!anim?.seated, anim?.carryKind);
-      lLeg = p.lLeg;
-      rLeg = p.rLeg;
-      lArm = p.lArm;
-      rArm = p.rArm;
-      torsoY = p.torsoY;
-      lean = p.lean;
-      lArmZ = p.lArmZ;
-      rArmZ = p.rArmZ;
-      lKnee = p.lKnee;
-      rKnee = p.rKnee;
+    // Trigger crisp interact (E) / door-toggle reach gesture when interactSeq increments
+    if (anim?.interactSeq !== undefined && anim.interactSeq !== lastInteractSeqRef.current) {
+      lastInteractSeqRef.current = anim.interactSeq;
+      if (!frozen) motionJuiceRef.current?.triggerInteract();
     }
+
+    // Step Nintendo motion juice (acceleration lean, turn bank, squash-and-stretch, head-lead look)
+    let rootWorldYaw = 0;
+    if (rootRef.current) {
+      rootRef.current.updateWorldMatrix(true, false);
+      rootRef.current.getWorldPosition(rootWorldPosRef.current);
+      rootRef.current.getWorldQuaternion(rootWorldQuatRef.current);
+      rootWorldFwdRef.current.set(0, 0, 1).applyQuaternion(rootWorldQuatRef.current);
+      rootWorldYaw = Math.atan2(rootWorldFwdRef.current.x, rootWorldFwdRef.current.z);
+    }
+    const juice = motionJuiceRef.current!.step({
+      worldPos: rootWorldPosRef.current,
+      worldYaw: rootWorldYaw,
+      dt,
+      time: t,
+      isMoving: moving,
+      isRunning: running,
+      isJumping: jumping,
+      isCrouching: crouching,
+      isSeated: seatedNow,
+      walkPhase: phase,
+      lookTargetYaw: anim?.lookTargetYaw ?? null,
+      frozen,
+    });
+
+    // Apply volume-preserving squash & stretch on visualRoot (anchored at y = 0 so boot grounding stays exact)
+    if (visualRootRef.current) {
+      visualRootRef.current.scale.set(juice.scale[0], juice.scale[1], juice.scale[2]);
+    }
+
+    const targets = clampAvatarJointTargets(
+      !animStateRef && studioPose !== 'idle'
+        ? studioPoseTargets(studioPose, t)
+        : pose === 'stand' || (pose === 'carry' && moving)
+        ? locomotionPoseTargets({
+            phase,
+            isMoving: moving,
+            isRunning: running,
+            isCrouching: crouching,
+            isJumping: jumping,
+            runBlend: anim?.runBlend,
+            crouchBlend: anim?.crouchBlend,
+            airBlend: anim?.airBlend,
+            vy: anim?.vy,
+            skidding: anim?.skidding,
+            swing,
+            carryKind: anim?.carryKind,
+            isCarrying: pose === 'carry',
+            time: t,
+            interactReach: juice.interactReach,
+            idleWeightShift: frozen ? 0 : juice.idleWeightShift,
+          })
+        : gamePoseTargets(pose, t, seatedNow, anim?.carryKind)
+    );
+
+    const {
+      lLeg, rLeg, lArm, rArm, lArmZ, rArmZ, torsoY, lean, lKnee, rKnee,
+      lElbow, rElbow, lWristX, lWristZ, rWristX, rWristZ, lAnkle, rAnkle,
+      hipRoll = 0, torsoYaw = 0,
+    } = targets;
 
     if (leftLegRef.current) leftLegRef.current.rotation.x += (lLeg - leftLegRef.current.rotation.x) * k(14);
     if (rightLegRef.current) rightLegRef.current.rotation.x += (rLeg - rightLegRef.current.rotation.x) * k(14);
     if (leftShinRef.current) leftShinRef.current.rotation.x += (lKnee - leftShinRef.current.rotation.x) * k(14);
     if (rightShinRef.current) rightShinRef.current.rotation.x += (rKnee - rightShinRef.current.rotation.x) * k(14);
+    if (leftAnkleRef.current) leftAnkleRef.current.rotation.x += (lAnkle - leftAnkleRef.current.rotation.x) * k(16);
+    if (rightAnkleRef.current) rightAnkleRef.current.rotation.x += (rAnkle - rightAnkleRef.current.rotation.x) * k(16);
     if (leftArmRef.current) {
       leftArmRef.current.rotation.x += (lArm - leftArmRef.current.rotation.x) * k(14);
       leftArmRef.current.rotation.z += (lArmZ - leftArmRef.current.rotation.z) * k(12);
@@ -246,14 +483,31 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       rightArmRef.current.rotation.x += (rArm - rightArmRef.current.rotation.x) * k(16);
       rightArmRef.current.rotation.z += (rArmZ - rightArmRef.current.rotation.z) * k(12);
     }
+    if (leftElbowRef.current) leftElbowRef.current.rotation.x += (lElbow - leftElbowRef.current.rotation.x) * k(16);
+    if (rightElbowRef.current) rightElbowRef.current.rotation.x += (rElbow - rightElbowRef.current.rotation.x) * k(18);
+    if (leftWristRef.current) {
+      leftWristRef.current.rotation.x += (lWristX - leftWristRef.current.rotation.x) * k(18);
+      leftWristRef.current.rotation.z += (lWristZ - leftWristRef.current.rotation.z) * k(16);
+    }
+    if (rightWristRef.current) {
+      rightWristRef.current.rotation.x += (rWristX - rightWristRef.current.rotation.x) * k(20);
+      rightWristRef.current.rotation.z += (rWristZ - rightWristRef.current.rotation.z) * k(16);
+    }
     if (torsoRef.current) {
       const idleStand = pose === 'stand' && !moving && !crouching && !jumping;
       const breathWave = idleStand && !frozen ? Math.sin(t * 2.2) : 0;
       const idleBreath = breathWave * 0.015;
-      const walkBounce = moving && pose === 'stand' && !jumping ? Math.abs(Math.sin(phase)) * 0.045 : 0;
-      const targetY = torsoY + idleBreath + walkBounce;
+      // Footstep vertical bob synced to passing phase (smoothly scales from walk to run)
+      const runBlendNow = anim?.runBlend ?? (running ? 1 : 0);
+      const walkBounce =
+        moving && pose === 'stand' && !jumping
+          ? Math.abs(Math.sin(phase)) * THREE.MathUtils.lerp(0.045, 0.085, runBlendNow)
+          : 0;
+      const targetY = torsoY + idleBreath + walkBounce + juice.settleY;
       torsoRef.current.position.y += (targetY - torsoRef.current.position.y) * k(12);
-      torsoRef.current.rotation.x += (lean - torsoRef.current.rotation.x) * k(10);
+      torsoRef.current.rotation.x += (lean + juice.accelLean - torsoRef.current.rotation.x) * k(10);
+      torsoRef.current.rotation.y += (torsoYaw - torsoRef.current.rotation.y) * k(12);
+      torsoRef.current.rotation.z += (juice.turnBank + hipRoll - torsoRef.current.rotation.z) * k(11);
       // Subtle Nintendo-style idle breathing squash-and-stretch
       const targetScaleY = 1 + breathWave * 0.016;
       const targetScaleXZ = 1 - breathWave * 0.009;
@@ -262,52 +516,273 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       torsoRef.current.scale.z += (targetScaleXZ - torsoRef.current.scale.z) * k(10);
     }
     if (headRef.current) {
-      const targetHeadZ = pose === 'stand' && !moving && !jumping ? Math.sin(t * 1.4) * 0.025 : 0;
+      const targetHeadZ =
+        pose === 'stand' && !moving && !jumping
+          ? Math.sin(t * 1.4) * 0.025 - juice.idleWeightShift * 0.03
+          : -juice.turnBank * 0.35;
+      headRef.current.rotation.x += (juice.headPitch - headRef.current.rotation.x) * k(10);
+      headRef.current.rotation.y += (juice.headLeadYaw - headRef.current.rotation.y) * k(12);
       headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(8);
     }
-    if (ponytailRef.current) {
-      // Spring/sine bounce on the ponytail while walking, jumping, or gently swaying at idle
-      const targetPonyX = jumping
-        ? 0.28 + Math.sin(t * 9) * 0.06
-        : moving
-        ? Math.abs(Math.sin(phase - 0.45)) * (running ? 0.28 : 0.18)
-        : Math.sin(t * 1.9) * 0.025;
-      const targetPonyZ = jumping
-        ? Math.sin(t * 5) * 0.04
-        : moving
-        ? Math.sin(phase - 0.35) * (running ? 0.14 : 0.09)
-        : Math.sin(t * 1.3) * 0.018;
-      ponytailRef.current.rotation.x += (targetPonyX - ponytailRef.current.rotation.x) * k(12);
-      ponytailRef.current.rotation.z += (targetPonyZ - ponytailRef.current.rotation.z) * k(12);
+
+    // === NINTENDO HAIR SPRING PHYSICS & LIVE BODY/WORLD ANTI-CLIPPING ===
+    const outfitH = outfitForHairRef.current;
+    const curLArmX = leftArmRef.current ? leftArmRef.current.rotation.x : lArm;
+    const curLArmZ = leftArmRef.current ? leftArmRef.current.rotation.z : lArmZ;
+    const curRArmX = rightArmRef.current ? rightArmRef.current.rotation.x : rArm;
+    const curRArmZ = rightArmRef.current ? rightArmRef.current.rotation.z : rArmZ;
+    const curLElbowX = leftElbowRef.current ? leftElbowRef.current.rotation.x : lElbow;
+    const curRElbowX = rightElbowRef.current ? rightElbowRef.current.rotation.x : rElbow;
+    const curHeadRotZ = headRef.current ? headRef.current.rotation.z : 0;
+
+    let headWorldMat: THREE.Matrix4 | null = null;
+    let groundWorldY: number | null = null;
+    let worldObstacles: WorldBoxObstacle[] | undefined;
+
+    if (headRef.current) {
+      headRef.current.updateWorldMatrix(true, false);
+      headWorldMat = headRef.current.matrixWorld;
+      headRef.current.getWorldPosition(headWorldPosRef.current);
+      headRef.current.getWorldQuaternion(headWorldQuatRef.current);
+      if (rootRef.current) {
+        rootRef.current.getWorldPosition(rootWorldPosRef.current);
+        groundWorldY = rootWorldPosRef.current.y;
+      }
+
+      // Live gameplay avatar: query nearby tile walls/props & house walls so hair deflects off objects
+      if (animStateRef && !frozen) {
+        const wx = headWorldPosRef.current.x;
+        const wy = rootWorldPosRef.current.y;
+        const wz = headWorldPosRef.current.z;
+        const world = useWorldTileStore.getState().world;
+        const [ox, oz] = world.origin;
+        const cix = Math.floor((wx - ox) / TILE_SIZE_FT);
+        const ciz = Math.floor((wz - oz) / TILE_SIZE_FT);
+        const rects = tileRectScratchRef.current;
+        rects.length = 0;
+        const sizedTileRects: { x0: number; z0: number; x1: number; z1: number; topY: number; bottomY?: number }[] = [];
+        const baseY = tileGroundHeight(wx, wz);
+
+        for (let ix = cix - 2; ix <= cix + 2; ix++) {
+          for (let iz = ciz - 2; iz <= ciz + 2; iz++) {
+            const startLen = rects.length;
+            tileColliderRects(world, ix, iz, rects);
+            if (rects.length === startLen) continue;
+            const tile = world.getTile(ix, iz);
+            const wallAsset = tile?.wallId ? world.registry.byNumber(tile.wallId) : undefined;
+            const objAsset = tile?.objectId ? world.registry.byNumber(tile.objectId) : undefined;
+            const wallH = wallAsset ? visualSpecOf(wallAsset.id).heightFt : 0;
+            const objH = objAsset ? visualSpecOf(objAsset.id).heightFt : 0;
+            for (let ri = startLen; ri < rects.length; ri++) {
+              const r = rects[ri];
+              const hFt = r.wall ? wallH : objH;
+              if (hFt > 0.5) {
+                sizedTileRects.push({ x0: r.x0, z0: r.z0, x1: r.x1, z1: r.z1, topY: baseY + hFt, bottomY: baseY });
+              }
+            }
+          }
+        }
+
+        const gameSt = useGameStore.getState();
+        const closedDoors = gameSt.closedDoorIds;
+        const houseWalls = gameSt.blueprint.walls
+          .filter((w) => w.layers.hasFraming || w.layers.drywallPanels.some(Boolean))
+          .map((w) => ({
+            start: w.start,
+            end: w.end,
+            heightFt: w.heightFt,
+            openDoors: w.openings
+              .filter((op) => op.type === 'door' && !closedDoors[op.id])
+              .map((op) => ({ offsetFt: op.offsetFt, widthFt: op.widthFt })),
+          }));
+
+        worldObstacles = collectNearbyWorldHairObstacles(wx, wy, wz, sizedTileRects, houseWalls);
+      }
     }
-    // Twin tails swing like the ponytail, outward-mirrored, a touch springier
-    ([
-      [twinLRef.current, -1],
-      [twinRRef.current, 1],
-    ] as const).forEach(([g, side]) => {
-      if (!g) return;
-      const tx = jumping ? -0.22 + Math.sin(t * 9) * 0.05 : moving ? -Math.abs(Math.sin(phase - 0.4)) * (running ? 0.24 : 0.15) : Math.sin(t * 1.9 + side) * 0.02;
-      const tz = side * (jumping ? 0.18 : moving ? 0.06 + Math.abs(Math.sin(phase - 0.3)) * (running ? 0.14 : 0.08) : 0.02 + Math.sin(t * 1.3) * 0.015);
-      g.rotation.x += (tx - g.rotation.x) * k(12);
-      g.rotation.z += (tz - g.rotation.z) * k(12);
+
+    const spring = hairSpringRigRef.current!.step({
+      headPos: headWorldPosRef.current,
+      headQuat: headWorldQuatRef.current,
+      dt,
+      time: t,
+      isMoving: moving,
+      isRunning: running,
+      isJumping: jumping,
+      walkPhase: phase,
+      frozen,
     });
+
+    const colliders = buildAvatarHairColliders(
+      {
+        lArmX: curLArmX,
+        lArmZ: curLArmZ,
+        rArmX: curRArmX,
+        rArmZ: curRArmZ,
+        lElbowX: curLElbowX,
+        rElbowX: curRElbowX,
+        headRotZ: curHeadRotZ,
+        outerItem: outfitH.outerItem,
+        neckItem: outfitH.neckItem,
+        backItem: outfitH.backItem,
+        headTopItem: outfitH.headTopItem,
+      },
+      worldObstacles,
+      headWorldMat,
+      groundWorldY
+    );
+
+    const bridge = hairPhysicsBridgeRef.current;
+    bridge.spring = spring;
+    bridge.colliders = colliders;
+    bridge.frozen = frozen;
+    if (frozen) {
+      bridge.poseSignature = `${curLArmX.toFixed(3)}_${curLArmZ.toFixed(3)}_${curRArmX.toFixed(3)}_${curRArmZ.toFixed(3)}_${outfitH.outerItem}_${outfitH.neckItem}_${outfitH.backItem}_${outfitH.headTopItem}`;
+    }
+
+    // Drive procedural ponytail with Nintendo spring physics (clamped so it never clips into back/backpack)
+    if (ponytailRef.current) {
+      const minPitch = outfitH.backItem === 'backpack' || outfitH.backItem === 'toolpack' ? 0.14 : -0.06;
+      ponytailRef.current.rotation.x = Math.max(minPitch, spring.backPitch);
+      ponytailRef.current.rotation.z = spring.backRoll;
+      const sxz = 1 + spring.fluff * 0.16;
+      const sy = 1 - spring.fluff * 0.08;
+      ponytailRef.current.scale.set(sxz, sy, sxz);
+    }
+    // Drive procedural twin tails with outward shoulder-clearance clamp & playful Nintendo bounce
+    if (twinLRef.current) {
+      twinLRef.current.rotation.x = spring.leftPitch;
+      twinLRef.current.rotation.z = Math.min(-0.04, spring.leftRoll);
+      const s = 1 + spring.fluff * 0.14;
+      twinLRef.current.scale.set(s, 1 - spring.fluff * 0.06, s);
+    }
+    if (twinRRef.current) {
+      twinRRef.current.rotation.x = spring.rightPitch;
+      twinRRef.current.rotation.z = Math.max(0.04, spring.rightRoll);
+      const s = 1 + spring.fluff * 0.14;
+      twinRRef.current.scale.set(s, 1 - spring.fluff * 0.06, s);
+    }
+    // Drive legacy long hair & braids with the same spring physics
+    if (legacyLongBackRef.current) {
+      const minPitch = outfitH.backItem === 'backpack' || outfitH.backItem === 'toolpack' ? 0.18 : 0;
+      legacyLongBackRef.current.rotation.x = Math.max(minPitch, spring.backPitch * 0.72);
+      legacyLongBackRef.current.rotation.z = spring.backRoll * 0.55;
+    }
+    if (legacyLongLRef.current) {
+      legacyLongLRef.current.rotation.x = spring.leftPitch * 0.65;
+      legacyLongLRef.current.rotation.z = Math.min(-0.02, spring.leftRoll * 0.65);
+    }
+    if (legacyLongRRef.current) {
+      legacyLongRRef.current.rotation.x = spring.rightPitch * 0.65;
+      legacyLongRRef.current.rotation.z = Math.max(0.02, spring.rightRoll * 0.65);
+    }
+    if (legacyBraidLRef.current) {
+      legacyBraidLRef.current.rotation.x = spring.leftPitch * 0.75;
+      legacyBraidLRef.current.rotation.z = Math.min(-0.03, spring.leftRoll * 0.75);
+    }
+    if (legacyBraidRRef.current) {
+      legacyBraidRRef.current.rotation.x = spring.rightPitch * 0.75;
+      legacyBraidRRef.current.rotation.z = Math.max(0.03, spring.rightRoll * 0.75);
+    }
+    // Drive hair bow with snappy Nintendo spring bounce & cute squash-and-stretch
     if (bowRef.current) {
-      const targetBowX =
-        0.18 +
-        (jumping
-          ? 0.14
-          : moving
-          ? Math.abs(Math.sin(phase - 0.3)) * (running ? 0.09 : 0.055)
-          : Math.sin(t * 2.1) * 0.015);
-      const targetBowZ =
-        -0.46 +
-        (jumping
-          ? Math.sin(t * 8) * 0.06
-          : moving
-          ? Math.sin(phase - 0.25) * (running ? 0.08 : 0.05)
-          : Math.sin(t * 1.5) * 0.015);
-      bowRef.current.rotation.x += (targetBowX - bowRef.current.rotation.x) * k(12);
-      bowRef.current.rotation.z += (targetBowZ - bowRef.current.rotation.z) * k(12);
+      bowRef.current.rotation.x = 0.18 + spring.bowPitch;
+      bowRef.current.rotation.z = -0.46 + spring.bowRoll;
+      const bowSq = 1 + spring.fluff * 0.16;
+      bowRef.current.scale.set(bowSq, 1 - spring.fluff * 0.1, bowSq);
+    }
+
+    // === NINTENDO FABRIC SPRING PHYSICS & LIVE LIMB/BELT/WORLD ANTI-CLIPPING ===
+    const curLLegX = leftLegRef.current ? leftLegRef.current.rotation.x : lLeg;
+    const curRLegX = rightLegRef.current ? rightLegRef.current.rotation.x : rLeg;
+    const curLKneeX = leftShinRef.current ? leftShinRef.current.rotation.x : lKnee;
+    const curRKneeX = rightShinRef.current ? rightShinRef.current.rotation.x : rKnee;
+    const curLAnkleX = leftAnkleRef.current ? leftAnkleRef.current.rotation.x : lAnkle;
+    const curRAnkleX = rightAnkleRef.current ? rightAnkleRef.current.rotation.x : rAnkle;
+    const curLWristX = leftWristRef.current ? leftWristRef.current.rotation.x : lWristX;
+    const curLWristZ = leftWristRef.current ? leftWristRef.current.rotation.z : lWristZ;
+    const curRWristX = rightWristRef.current ? rightWristRef.current.rotation.x : rWristX;
+    const curRWristZ = rightWristRef.current ? rightWristRef.current.rotation.z : rWristZ;
+
+    let torsoWorldMat: THREE.Matrix4 | null = null;
+    if (torsoRef.current) {
+      torsoRef.current.updateWorldMatrix(true, false);
+      torsoWorldMat = torsoRef.current.matrixWorld;
+      torsoRef.current.getWorldPosition(torsoWorldPosRef.current);
+      torsoRef.current.getWorldQuaternion(torsoWorldQuatRef.current);
+    }
+
+    const fabricSpring = fabricSpringRigRef.current!.step({
+      torsoPos: torsoWorldPosRef.current,
+      torsoQuat: torsoWorldQuatRef.current,
+      dt,
+      time: t,
+      isMoving: moving,
+      isRunning: running,
+      isJumping: jumping,
+      walkPhase: phase,
+      frozen,
+    });
+
+    const fabricColliders = buildAvatarFabricColliders(
+      {
+        lLegX: curLLegX,
+        rLegX: curRLegX,
+        lKneeX: curLKneeX,
+        rKneeX: curRKneeX,
+        lAnkleX: curLAnkleX,
+        rAnkleX: curRAnkleX,
+        lArmX: curLArmX,
+        lArmZ: curLArmZ,
+        rArmX: curRArmX,
+        rArmZ: curRArmZ,
+        lElbowX: curLElbowX,
+        rElbowX: curRElbowX,
+        lWristX: curLWristX,
+        lWristZ: curLWristZ,
+        rWristX: curRWristX,
+        rWristZ: curRWristZ,
+        beltItem: outfitH.beltItem,
+        outerItem: outfitH.outerItem,
+      },
+      worldObstacles,
+      torsoWorldMat,
+      groundWorldY
+    );
+
+    const fBridge = fabricPhysicsBridgeRef.current;
+    fBridge.spring = fabricSpring;
+    fBridge.colliders = fabricColliders;
+    fBridge.frozen = frozen;
+    if (frozen) {
+      fBridge.poseSignature = `${curLLegX.toFixed(3)}_${curRLegX.toFixed(3)}_${curLKneeX.toFixed(3)}_${curRKneeX.toFixed(3)}_${curLArmX.toFixed(3)}_${curRArmX.toFixed(3)}_${curLElbowX.toFixed(3)}_${curRElbowX.toFixed(3)}_${outfitH.beltItem}_${outfitH.outerItem}`;
+    }
+
+    // Lively scarf tails (clamped forward >= 0.08 so they rest cleanly OUTSIDE the chest/sweater)
+    if (scarfTail0Ref.current) {
+      scarfTail0Ref.current.rotation.x = Math.max(0.06, 0.12 - fabricSpring.danglePitch * 0.55 + fabricSpring.dangleLift * 0.4);
+      scarfTail0Ref.current.rotation.z = 0.1 + fabricSpring.dangleRoll * 0.72;
+    }
+    if (scarfTail1Ref.current) {
+      scarfTail1Ref.current.rotation.x = Math.max(0.06, 0.12 - fabricSpring.danglePitch * 0.48 + fabricSpring.dangleLift * 0.35);
+      scarfTail1Ref.current.rotation.z = -0.2 + fabricSpring.dangleRoll * 0.82;
+    }
+    // Lively hoodie drawstrings (clamped forward so they never clip into the hoodie chest)
+    if (hoodieStr0Ref.current) {
+      hoodieStr0Ref.current.rotation.x = Math.max(0, -fabricSpring.danglePitch * 0.45 + fabricSpring.dangleLift * 0.3);
+      hoodieStr0Ref.current.rotation.z = fabricSpring.dangleRoll * 0.6;
+    }
+    if (hoodieStr1Ref.current) {
+      hoodieStr1Ref.current.rotation.x = Math.max(0, -fabricSpring.danglePitch * 0.45 + fabricSpring.dangleLift * 0.3);
+      hoodieStr1Ref.current.rotation.z = fabricSpring.dangleRoll * 0.65;
+    }
+    // Subtle weighted sleeve cuff follow-through
+    if (leftSleeveCuffRef.current) {
+      leftSleeveCuffRef.current.rotation.x = fabricSpring.sleevePitch * 0.35;
+      leftSleeveCuffRef.current.rotation.z = fabricSpring.sleeveRoll * 0.35;
+    }
+    if (rightSleeveCuffRef.current) {
+      rightSleeveCuffRef.current.rotation.x = fabricSpring.sleevePitch * 0.35;
+      rightSleeveCuffRef.current.rotation.z = fabricSpring.sleeveRoll * 0.35;
     }
   });
 
@@ -346,6 +821,17 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const backColor = loadout.back.color || bottomColor;
   const beltItem = loadout.belt.itemId;
   const beltColor = loadout.belt.color || '#8a5630';
+  outfitForHairRef.current = { outerItem, neckItem, backItem, headTopItem, beltItem };
+
+  // Shared Nintendo stylized hair material for all procedural hair pieces (live colour synced)
+  const hairMaterial = useMemo(() => createStylizedHairMaterial({ color: hairColor, doubleSide: false }), []);
+  useEffect(() => () => hairMaterial.dispose(), [hairMaterial]);
+  useLayoutEffect(() => {
+    hairMaterial.color.set(hairColor);
+  }, [hairMaterial, hairColor]);
+
+  const sleeveSourceItem =
+    outerItem === 'hoodie' || outerItem === 'blazer' || outerItem === 'raincoat' ? outerItem : topItem;
   const sleeveColor =
     outerItem === 'hoodie' || outerItem === 'blazer' || outerItem === 'raincoat' ? outerColor : topColor;
   const D = AVATAR_RIG_DIMENSIONS;
@@ -358,6 +844,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
   const vestGeometryProfile = useMemo(() => vestProfile(), []);
   const shawlPanelGeometryProfile = useMemo(() => shawlPanelProfile(), []);
+  const garmentShells = useMemo(() => getGarmentShells(), []);
 
   // Optional Dress-to-Impress clothing fabric pattern texture (stripes, polka, plaid, stars, hearts)
   const patternMap = useMemo(
@@ -365,6 +852,114 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     [fabricPattern, bottomColor]
   );
   const activeTopMap = patternMap ?? fabricMap ?? undefined;
+
+  // Shared Nintendo stylized fabric materials per garment layer (rebuilt only if preset/sidedness changes)
+  const topPreset = fabricPresetForGarment(topItem);
+  const topFabricMat = useMemo(
+    () => createStylizedFabricMaterial({ preset: topPreset, color: topColor, normalScale: fabricNormalScale, doubleSide: true }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [topPreset, fabricNormalScale]
+  );
+  useEffect(() => () => topFabricMat.dispose(), [topFabricMat]);
+  useLayoutEffect(() => {
+    topFabricMat.color.set(topColor);
+    topFabricMat.map = activeTopMap ?? null;
+    topFabricMat.normalMap = fabricNormal ?? null;
+    topFabricMat.needsUpdate = true;
+  }, [topFabricMat, topColor, activeTopMap, fabricNormal]);
+
+  const sleevePreset = fabricPresetForGarment(sleeveSourceItem);
+  const sleeveFabricMat = useMemo(
+    () => createStylizedFabricMaterial({ preset: sleevePreset, color: sleeveColor, normalScale: fabricNormalScale }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [sleevePreset, fabricNormalScale]
+  );
+  useEffect(() => () => sleeveFabricMat.dispose(), [sleeveFabricMat]);
+  useLayoutEffect(() => {
+    sleeveFabricMat.color.set(sleeveColor);
+    sleeveFabricMat.map = sleeveSourceItem === 'raincoat' ? null : activeTopMap ?? null;
+    sleeveFabricMat.normalMap = sleeveSourceItem === 'raincoat' ? null : fabricNormal ?? null;
+    sleeveFabricMat.needsUpdate = true;
+  }, [sleeveFabricMat, sleeveColor, sleeveSourceItem, activeTopMap, fabricNormal]);
+
+  const bottomPreset = fabricPresetForGarment(bottomItem);
+  const bottomFabricMat = useMemo(
+    () =>
+      createStylizedFabricMaterial({
+        preset: bottomPreset,
+        color: bottomColor,
+        normalScale: fabricNormalScale,
+        doubleSide: bottomItem === 'skirt' || bottomItem === 'gown_skirt' || bottomItem === 'shorts' || bottomItem === 'jeans' || bottomItem === 'joggers',
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [bottomPreset, bottomItem, fabricNormalScale]
+  );
+  useEffect(() => () => bottomFabricMat.dispose(), [bottomFabricMat]);
+  useLayoutEffect(() => {
+    bottomFabricMat.color.set(bottomColor);
+    bottomFabricMat.map = bottomItem === 'gown_skirt' ? patternMap ?? null : fabricMap ?? null;
+    bottomFabricMat.normalMap = bottomItem === 'gown_skirt' ? null : fabricNormal ?? null;
+    bottomFabricMat.needsUpdate = true;
+  }, [bottomFabricMat, bottomColor, bottomItem, patternMap, fabricMap, fabricNormal]);
+
+  const outerPreset = fabricPresetForGarment(outerItem);
+  const outerFabricMat = useMemo(
+    () =>
+      createStylizedFabricMaterial({
+        preset: outerPreset,
+        color: outerColor,
+        normalScale: fabricNormalScale,
+        doubleSide: true,
+        emissive: outerItem === 'shawl' ? outerColor : undefined,
+        emissiveIntensity: outerItem === 'shawl' ? 0.12 : 0,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [outerPreset, outerItem, fabricNormalScale]
+  );
+  useEffect(() => () => outerFabricMat.dispose(), [outerFabricMat]);
+  useLayoutEffect(() => {
+    outerFabricMat.color.set(outerColor);
+    if (outerItem === 'shawl') {
+      outerFabricMat.emissive.set(outerColor);
+      outerFabricMat.emissiveIntensity = 0.12;
+      outerFabricMat.map = null;
+      outerFabricMat.normalMap = null;
+    } else if (outerItem === 'raincoat') {
+      outerFabricMat.emissiveIntensity = 0;
+      outerFabricMat.map = null;
+      outerFabricMat.normalMap = null;
+    } else {
+      outerFabricMat.emissiveIntensity = 0;
+      outerFabricMat.map = outerItem === 'capelet' ? patternMap ?? fabricMap ?? null : fabricMap ?? null;
+      outerFabricMat.normalMap = fabricNormal ?? null;
+    }
+    outerFabricMat.needsUpdate = true;
+  }, [outerFabricMat, outerColor, outerItem, patternMap, fabricMap, fabricNormal]);
+
+  const neckPreset = fabricPresetForGarment(neckItem);
+  const neckFabricMat = useMemo(
+    () => createStylizedFabricMaterial({ preset: neckPreset, color: neckColor, normalScale: fabricNormalScale }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [neckPreset, fabricNormalScale]
+  );
+  useEffect(() => () => neckFabricMat.dispose(), [neckFabricMat]);
+  useLayoutEffect(() => {
+    neckFabricMat.color.set(neckColor);
+    neckFabricMat.map = neckItem === 'scarf' ? fabricMap ?? null : null;
+    neckFabricMat.normalMap = neckItem === 'scarf' ? fabricNormal ?? null : null;
+    neckFabricMat.needsUpdate = true;
+  }, [neckFabricMat, neckColor, neckItem, fabricMap, fabricNormal]);
+
+  const apronFabricMat = useMemo(
+    () => createStylizedFabricMaterial({ preset: 'cotton', color: '#fffaf2', normalScale: fabricNormalScale, doubleSide: true }),
+    [fabricNormalScale]
+  );
+  useEffect(() => () => apronFabricMat.dispose(), [apronFabricMat]);
+  useLayoutEffect(() => {
+    apronFabricMat.map = fabricMap ?? null;
+    apronFabricMat.normalMap = fabricNormal ?? null;
+    apronFabricMat.needsUpdate = true;
+  }, [apronFabricMat, fabricMap, fabricNormal]);
 
   const av = appearance.avatar;
   const hairModelId = av && av.hairModel && av.hairModel !== 'none' ? av.hairModel : null;
@@ -462,79 +1057,95 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
   return (
     <group ref={rootRef} userData={{ noGlow: true }}>
-      <group ref={torsoRef}>
-        {/* === BOTTOM & SHOES SOCKETS (preteen legs grounded at exact y = 0.000 ft) === */}
+      <group ref={visualRootRef}>
+        <group ref={torsoRef}>
+        {/* === BOTTOM & SHOES SOCKETS (articulated hip -> knee -> ankle, grounded at exact y = 0.000 ft) === */}
         {([
-          ['l', AVATAR_RIG.hipL[0], leftLegRef, leftShinRef],
-          ['r', AVATAR_RIG.hipR[0], rightLegRef, rightShinRef],
-        ] as const).map(([side, hx, legRef, shinRef]) => {
-          const lowerLegColor = bottomItem === 'shorts' ? '#e8e2d8' : bottomColor;
+          ['l', AVATAR_LIMB_PIVOTS.hipL[0], leftLegRef, leftShinRef, leftAnkleRef],
+          ['r', AVATAR_LIMB_PIVOTS.hipR[0], rightLegRef, rightShinRef, rightAnkleRef],
+        ] as const).map(([side, hx, legRef, shinRef, ankleRef]) => {
+          const isDress = bottomItem === 'skirt' || bottomItem === 'gown_skirt';
+          const isBareLower = bottomItem === 'shorts' || isDress;
+          const lowerLegColor =
+            bottomItem === 'gown_skirt' ? '#f2ece4' : bottomItem === 'skirt' ? skinTone : bottomItem === 'shorts' ? '#e8e2d8' : bottomColor;
+          const soleInAnkleY = soleCenterY + AVATAR_RIG.shinLength;
+          const legR = isDress ? LEG_MESH.radius * 0.84 : LEG_MESH.radius;
+          const shinR = isDress ? LEG_MESH.radius * 0.82 : bottomItem === 'joggers' ? LEG_MESH.radius * 0.94 : LEG_MESH.radius;
+          const kneeCapR = isDress ? legR * 1.004 : bottomItem === 'joggers' ? LEG_MESH.radius * 0.97 : LEG_MESH.radius * 1.004;
           return (
-            <group key={`leg-${side}`} ref={legRef} position={[hx, AVATAR_RIG.hipL[1], 0]}>
-              {/* Thigh: cylinder ends exactly at the knee pivot (no crease when straight) */}
-              <mesh position={[0, thighSpan.centerY, 0]} castShadow>
-                <capsuleGeometry args={[LEG_MESH.radius, thighSpan.length, 10, 16]} />
-                <meshStandardMaterial
-                  color={bottomColor}
-                  map={fabricMap ?? undefined}
-                  normalMap={fabricNormal ?? undefined}
-                  normalScale={fabricNormalScale}
-                  roughness={0.9}
-                />
+            <group key={`leg-${side}`} ref={legRef} position={[hx, AVATAR_LIMB_PIVOTS.hipL[1], 0]}>
+              {/* Thigh: slim skin/tights under dresses & gowns so base jeans never show through skirts */}
+              <mesh position={[0, thighSpan.centerY, 0]} material={isDress ? undefined : bottomFabricMat} castShadow>
+                <capsuleGeometry args={[legR, thighSpan.length, 10, 16]} />
+                {isDress && <meshStandardMaterial color={lowerLegColor} map={skinMap ?? undefined} roughness={0.78} />}
               </mesh>
-              <group ref={shinRef} position={[0, -AVATAR_RIG.thighLength, 0]}>
+              {/* Subtle weighted shorts hem */}
+              {bottomItem === 'shorts' && (
+                <DeformableFabricMesh
+                  baseGeometry={garmentShells.shortsHem}
+                  material={bottomFabricMat}
+                  kind="pantCuff"
+                  physicsRef={fabricPhysicsBridgeRef}
+                  position={[0, -AVATAR_RIG.thighLength + 0.14, 0]}
+                />
+              )}
+              <group ref={shinRef} position={AVATAR_LIMB_PIVOTS.knee}>
+                {/* Rounded knee joint cap so 90°-125° knee bends never show a crack or gap */}
+                <mesh material={isBareLower ? undefined : bottomFabricMat} castShadow>
+                  <sphereGeometry args={[kneeCapR, 14, 12]} />
+                  {isBareLower && (
+                    <meshStandardMaterial color={lowerLegColor} map={skinMap ?? undefined} roughness={0.78} />
+                  )}
+                </mesh>
                 {/* Shin: cylinder starts exactly at the knee pivot, ends inside the ankle cuff */}
-                <mesh position={[0, shinSpan.centerY, 0]} castShadow>
-                  <capsuleGeometry
-                    args={[bottomItem === 'joggers' ? LEG_MESH.radius * 0.94 : LEG_MESH.radius, shinSpan.length, 10, 16]}
-                  />
-                  <meshStandardMaterial
-                    color={lowerLegColor}
-                    map={fabricMap ?? undefined}
-                    normalMap={fabricNormal ?? undefined}
-                    normalScale={fabricNormalScale}
-                    roughness={0.9}
-                  />
-                </mesh>
-                {/* Ankle cuff (jeans cuff or jogger rib) */}
-                {bottomItem !== 'shorts' && (
-                  <mesh position={[0, soleCenterY + 0.21, 0]}>
-                    <cylinderGeometry
-                      args={[
-                        bottomItem === 'joggers' ? LEG_MESH.radius * 0.92 : LEG_MESH.radius + 0.012,
-                        bottomItem === 'joggers' ? LEG_MESH.radius * 0.86 : LEG_MESH.radius + 0.008,
-                        0.1,
-                        16,
-                      ]}
-                    />
-                    <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.92} />
-                  </mesh>
-                )}
-                {/* SHOES socket: sneakers, boots, or loafers — sole bottom sits at exact y = 0.000 ft */}
-                {shoeItem === 'boots' && (
-                  <mesh position={[0, soleCenterY + 0.24, 0.01]} castShadow>
-                    <cylinderGeometry args={[0.235, 0.225, 0.36, 16]} />
-                    <meshStandardMaterial color={shoeColor} roughness={0.82} />
-                  </mesh>
-                )}
                 <mesh
-                  position={[0, soleCenterY + (shoeItem === 'loafers' ? 0.08 : 0.095), 0.08]}
-                  rotation={[Math.PI / 2, 0, 0]}
-                  scale={[shoeItem === 'loafers' ? 1.02 : 1.08, 1.0, shoeItem === 'loafers' ? 0.64 : 0.76]}
+                  position={[0, shinSpan.centerY, 0]}
+                  material={isBareLower ? undefined : bottomFabricMat}
                   castShadow
                 >
-                  <capsuleGeometry args={[0.185, 0.24, 10, 16]} />
-                  <meshStandardMaterial color={shoeColor} roughness={shoeItem === 'loafers' ? 0.68 : 0.78} />
+                  <capsuleGeometry args={[shinR, shinSpan.length, 10, 16]} />
+                  {isBareLower && (
+                    <meshStandardMaterial color={lowerLegColor} map={skinMap ?? undefined} roughness={0.78} />
+                  )}
                 </mesh>
-                <mesh
-                  position={[0, soleCenterY, 0.08]}
-                  rotation={[Math.PI / 2, 0, 0]}
-                  scale={[1.14, 1.0, 0.34]}
-                  castShadow
-                >
-                  <capsuleGeometry args={[0.185, 0.26, 8, 14]} />
-                  <meshStandardMaterial color={shoeItem === 'boots' ? '#3f352e' : '#f5f0e6'} roughness={0.88} />
-                </mesh>
+                {/* Weighted deformable ankle cuff (jeans hem or jogger rib; hidden under shorts/dresses) */}
+                {!isBareLower && (
+                  <DeformableFabricMesh
+                    baseGeometry={bottomItem === 'joggers' ? garmentShells.pantCuffJoggers : garmentShells.pantCuffJeans}
+                    material={bottomFabricMat}
+                    kind="pantCuff"
+                    physicsRef={fabricPhysicsBridgeRef}
+                    position={[0, soleCenterY + 0.21, 0]}
+                    castShadow={false}
+                  />
+                )}
+                {/* Articulated ankle pivot: heel-strike / flat / toe-off shoe compensation */}
+                <group ref={ankleRef} position={AVATAR_LIMB_PIVOTS.ankle}>
+                  {shoeItem === 'boots' && (
+                    <mesh position={[0, soleInAnkleY + 0.24, 0.01]} castShadow>
+                      <cylinderGeometry args={[0.235, 0.225, 0.36, 16]} />
+                      <meshStandardMaterial color={shoeColor} roughness={0.82} />
+                    </mesh>
+                  )}
+                  <mesh
+                    position={[0, soleInAnkleY + (shoeItem === 'loafers' ? 0.08 : 0.095), 0.08]}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    scale={[shoeItem === 'loafers' ? 1.02 : 1.08, 1.0, shoeItem === 'loafers' ? 0.64 : 0.76]}
+                    castShadow
+                  >
+                    <capsuleGeometry args={[0.185, 0.24, 10, 16]} />
+                    <meshStandardMaterial color={shoeColor} roughness={shoeItem === 'loafers' ? 0.68 : 0.78} />
+                  </mesh>
+                  <mesh
+                    position={[0, soleInAnkleY, 0.08]}
+                    rotation={[Math.PI / 2, 0, 0]}
+                    scale={[1.14, 1.0, 0.34]}
+                    castShadow
+                  >
+                    <capsuleGeometry args={[0.185, 0.26, 8, 14]} />
+                    <meshStandardMaterial color={shoeItem === 'boots' ? '#3f352e' : '#f5f0e6'} roughness={0.88} />
+                  </mesh>
+                </group>
               </group>
             </group>
           );
@@ -544,27 +1155,25 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         <mesh
           position={AVATAR_SOCKETS.TORSO_INNER.position}
           scale={[D.torsoScaleX, 1.0, D.torsoScaleZ]}
+          material={topFabricMat}
           castShadow
         >
           <capsuleGeometry args={[D.torsoRadius + AVATAR_LAYER_OFFSET.TORSO_INNER, D.torsoCylLength, 12, 20]} />
-          <meshStandardMaterial
-            color={topColor}
-            map={activeTopMap}
-            normalMap={fabricNormal ?? undefined}
-            normalScale={fabricNormalScale}
-            roughness={0.9}
-          />
         </mesh>
         {/* Cozy crewneck / sweater collar ring */}
-        <mesh position={[0, D.collarY, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <mesh position={[0, D.collarY, 0]} rotation={[Math.PI / 2, 0, 0]} material={topFabricMat}>
           <torusGeometry args={[0.23, topItem === 'sweater' ? 0.072 : 0.056, 10, 20]} />
-          <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.92} />
         </mesh>
-        {topItem === 'sweater' && (
-          <mesh position={[0, D.waistY - 0.14, 0]} scale={[D.torsoScaleX, 1.0, D.torsoScaleZ]}>
-            <cylinderGeometry args={[D.torsoRadius + 0.025, D.torsoRadius + 0.03, 0.16, 20]} />
-            <meshStandardMaterial color={topColor} map={fabricMap ?? undefined} roughness={0.94} />
-          </mesh>
+        {/* Subtle weighted waist hem (tucks cleanly under belts and hidden under full outer coats/overalls) */}
+        {outerItem === 'none' && bottomItem !== 'skirt' && bottomItem !== 'gown_skirt' && (
+          <DeformableFabricMesh
+            baseGeometry={topItem === 'sweater' ? garmentShells.sweaterHem : garmentShells.shirtHem}
+            material={topFabricMat}
+            kind="shirtHem"
+            physicsRef={fabricPhysicsBridgeRef}
+            position={[0, D.waistY - 0.14, 0]}
+            scale={[D.torsoScaleX, 1.0, D.torsoScaleZ]}
+          />
         )}
         {topItem === 'pajamas' && (
           <group>
@@ -586,13 +1195,17 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
         </mesh>
 
-        {/* === BOTTOM SKIRT / GOWN OVERLAYS (BOTTOM radial layer) === */}
+        {/* === BOTTOM SKIRT / GOWN OVERLAYS (BOTTOM radial layer, deformable over live thighs & knees) === */}
         {bottomItem === 'skirt' && (
           <group position={[0, D.hipY, 0]}>
-            <mesh position={[0, -0.34, 0]} castShadow>
-              <cylinderGeometry args={[0.48, 0.88, 1.06, 24]} />
-              <meshStandardMaterial color={bottomColor} map={fabricMap ?? undefined} roughness={0.88} />
-            </mesh>
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.skirt}
+              material={bottomFabricMat}
+              kind="skirt"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, -0.34, 0]}
+              torsoOffset={[0, D.hipY - 0.34, 0]}
+            />
             <mesh position={[0, 0.18, 0]}>
               <cylinderGeometry args={[0.49, 0.5, 0.13, 22]} />
               <meshStandardMaterial color="#f5e6d3" roughness={0.82} />
@@ -601,10 +1214,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         )}
         {bottomItem === 'gown_skirt' && (
           <group position={[0, D.hipY, 0]}>
-            <mesh position={[0, -0.82, 0]} castShadow>
-              <cylinderGeometry args={[0.48, 1.12, 1.94, 24]} />
-              <meshStandardMaterial color={bottomColor} map={patternMap ?? undefined} roughness={0.55} metalness={0.12} />
-            </mesh>
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.gownSkirt}
+              material={bottomFabricMat}
+              kind="skirt"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, -0.82, 0]}
+              torsoOffset={[0, D.hipY - 0.82, 0]}
+            />
             <mesh position={[0, 0.16, 0]}>
               <cylinderGeometry args={[0.5, 0.52, 0.14, 22]} />
               <meshStandardMaterial color="#f0c048" metalness={0.5} roughness={0.35} />
@@ -616,31 +1233,21 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {outerItem === 'overalls' && (
           <group>
             {/* Pear-tapered denim lower torso wrapping outside TORSO_INNER */}
-            <mesh position={[0, D.torsoCenterY - 0.18, 0]} scale={[D.torsoScaleX + 0.06, 1.0, D.torsoScaleZ + 0.08]} castShadow>
+            <mesh position={[0, D.torsoCenterY - 0.18, 0]} scale={[D.torsoScaleX + 0.06, 1.0, D.torsoScaleZ + 0.08]} material={outerFabricMat} castShadow>
               <cylinderGeometry args={[D.torsoRadius + 0.02, D.torsoRadius + 0.06, 0.96, 22]} />
-              <meshStandardMaterial
-                color={outerColor}
-                map={fabricMap ?? undefined}
-                normalMap={fabricNormal ?? undefined}
-                normalScale={fabricNormalScale}
-                roughness={0.9}
-              />
             </mesh>
             {/* Rounded denim hip seat so the crotch reads smoothly in denim */}
-            <mesh position={[0, D.hipY + 0.08, 0]} scale={[D.torsoScaleX + 0.05, 0.46, D.torsoScaleZ + 0.07]} castShadow>
+            <mesh position={[0, D.hipY + 0.08, 0]} scale={[D.torsoScaleX + 0.05, 0.46, D.torsoScaleZ + 0.07]} material={outerFabricMat} castShadow>
               <sphereGeometry args={[D.torsoRadius + 0.055, 18, 12]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.9} />
             </mesh>
             {/* Smooth flush front & back bib (wraps outside shirt with zero corner poke-through) */}
-            <mesh position={[0, D.torsoCenterY + 0.34, 0]} scale={[D.torsoScaleX + 0.06, 1.0, D.torsoScaleZ + 0.085]} castShadow>
+            <mesh position={[0, D.torsoCenterY + 0.34, 0]} scale={[D.torsoScaleX + 0.06, 1.0, D.torsoScaleZ + 0.085]} material={outerFabricMat} castShadow>
               <cylinderGeometry args={[D.torsoRadius - 0.01, D.torsoRadius + 0.02, 0.32, 24]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.9} />
             </mesh>
             {/* Rounded shoulder straps hugging the shirt cleanly into the bib */}
             {[-0.24, 0.24].map((sx, i) => (
-              <mesh key={`strap-${i}`} position={[sx, D.collarY - 0.14, 0]} scale={[1, 1, 1.72]}>
+              <mesh key={`strap-${i}`} position={[sx, D.collarY - 0.14, 0]} scale={[1, 1, 1.72]} material={outerFabricMat}>
                 <torusGeometry args={[0.185, 0.048, 10, 18]} />
-                <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.9} />
               </mesh>
             ))}
             {/* Warm satin brass overall buttons */}
@@ -658,44 +1265,60 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {outerItem === 'hoodie' && (
           <group>
             {/* Cozy outer hoodie shell (TORSO_OUTER offset over inner top) */}
-            <mesh position={[0, D.torsoCenterY - 0.04, 0]} scale={[D.torsoScaleX + 0.05, 1.0, D.torsoScaleZ + 0.07]} castShadow>
+            <mesh position={[0, D.torsoCenterY - 0.04, 0]} scale={[D.torsoScaleX + 0.05, 1.0, D.torsoScaleZ + 0.07]} material={outerFabricMat} castShadow>
               <capsuleGeometry args={[D.torsoRadius + AVATAR_LAYER_OFFSET.TORSO_OUTER, D.torsoCylLength + 0.06, 12, 20]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.92} />
             </mesh>
+            {/* Subtle weighted hoodie waist hem */}
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.sweaterHem}
+              material={outerFabricMat}
+              kind="shirtHem"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, D.waistY - 0.16, 0]}
+              scale={[D.torsoScaleX + 0.05, 1.0, D.torsoScaleZ + 0.07]}
+            />
             {/* Flat, torso-hugging kangaroo pocket */}
             <mesh
               position={[0, D.waistY + 0.14, (D.torsoRadius + 0.04) * (D.torsoScaleZ + 0.07) - 0.01]}
               rotation={[0, 0, Math.PI / 2]}
               scale={[1.0, 1.0, 0.36]}
+              material={outerFabricMat}
             >
               <capsuleGeometry args={[0.145, 0.36, 8, 12]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.92} />
             </mesh>
             {/* Puffed hood resting on back of shoulders */}
-            <mesh position={[0, D.collarY - 0.04, -0.26]} scale={[1.12, 0.68, 0.9]}>
+            <mesh position={[0, D.collarY - 0.04, -0.26]} scale={[1.12, 0.68, 0.9]} material={outerFabricMat}>
               <sphereGeometry args={[0.35, 16, 12]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.92} />
             </mesh>
-            {/* Cozy white hoodie drawstrings (hidden when a NECK accessory is equipped so they never clip) */}
+            {/* Spring-animated white hoodie drawstrings (hidden when a NECK accessory is equipped) */}
             {neckItem === 'none' &&
               [-0.11, 0.11].map((dx, i) => (
-                <mesh key={`hs-${i}`} position={[dx, D.collarY - 0.24, (D.torsoRadius + 0.04) * (D.torsoScaleZ + 0.07)]}>
-                  <capsuleGeometry args={[0.018, 0.26, 6, 8]} />
-                  <meshStandardMaterial color="#f7f3eb" roughness={0.88} />
-                </mesh>
+                <group
+                  key={`hs-${i}`}
+                  ref={i === 0 ? hoodieStr0Ref : hoodieStr1Ref}
+                  position={[dx, D.collarY - 0.11, (D.torsoRadius + 0.04) * (D.torsoScaleZ + 0.07)]}
+                >
+                  <mesh position={[0, -0.13, 0]}>
+                    <capsuleGeometry args={[0.018, 0.26, 6, 8]} />
+                    <meshStandardMaterial color="#f7f3eb" roughness={0.86} />
+                  </mesh>
+                </group>
               ))}
           </group>
         )}
 
         {outerItem === 'raincoat' && (
           <group>
-            <mesh position={[0, D.torsoCenterY - 0.34, 0]} castShadow>
-              <cylinderGeometry args={[0.52, 0.78, 1.38, 20]} />
-              <meshStandardMaterial color={outerColor} roughness={0.32} metalness={0.06} />
-            </mesh>
-            <mesh position={[0, D.collarY, 0]} castShadow>
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.raincoat}
+              material={outerFabricMat}
+              kind="coat"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, D.torsoCenterY - 0.34, 0]}
+              collisionMask={{ torso: true, legs: true, arms: true, belt: false, world: true }}
+            />
+            <mesh position={[0, D.collarY, 0]} material={outerFabricMat} castShadow>
               <cylinderGeometry args={[0.38, 0.48, 0.22, 18]} />
-              <meshStandardMaterial color={outerColor} roughness={0.32} />
             </mesh>
             {[D.torsoCenterY + 0.38, D.torsoCenterY + 0.02, D.torsoCenterY - 0.34].map((by, i) => (
               <mesh key={`rcb-${i}`} position={[0, by, 0.44]}>
@@ -708,9 +1331,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {outerItem === 'blazer' && (
           <group>
-            <mesh position={[0, D.torsoCenterY - 0.02, 0]} scale={[D.torsoScaleX + 0.05, 1.0, D.torsoScaleZ + 0.06]} castShadow>
+            <mesh position={[0, D.torsoCenterY - 0.02, 0]} scale={[D.torsoScaleX + 0.05, 1.0, D.torsoScaleZ + 0.06]} material={outerFabricMat} castShadow>
               <capsuleGeometry args={[D.torsoRadius + AVATAR_LAYER_OFFSET.TORSO_OUTER, D.torsoCylLength + 0.04, 12, 20]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.82} />
             </mesh>
             {/* Crisp white inner shirt V */}
             <mesh position={[0, D.torsoCenterY + 0.26, 0.41]}>
@@ -722,20 +1344,27 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               <sphereGeometry args={[0.046, 10, 10]} />
               <meshStandardMaterial color="#d4a037" metalness={0.5} roughness={0.38} />
             </mesh>
-            {/* Structured rounded blazer hem */}
-            <mesh position={[0, D.waistY - 0.14, 0]} scale={[D.torsoScaleX + 0.06, 1, D.torsoScaleZ + 0.07]} castShadow>
-              <cylinderGeometry args={[0.48, 0.52, 0.42, 20]} />
-              <meshStandardMaterial color={outerColor} map={fabricMap ?? undefined} roughness={0.82} />
-            </mesh>
+            {/* Structured deformable blazer hem */}
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.blazerHem}
+              material={outerFabricMat}
+              kind="shirtHem"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, D.waistY - 0.14, 0]}
+              scale={[D.torsoScaleX + 0.06, 1, D.torsoScaleZ + 0.07]}
+            />
           </group>
         )}
 
         {outerItem === 'capelet' && (
           <group>
-            <mesh position={[0, D.collarY - 0.26, -0.02]} castShadow>
-              <cylinderGeometry args={[0.32, 0.84, 0.64, 22]} />
-              <meshStandardMaterial color={outerColor} map={patternMap ?? fabricMap ?? undefined} roughness={0.85} />
-            </mesh>
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.capelet}
+              material={outerFabricMat}
+              kind="capelet"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, D.collarY - 0.26, -0.02]}
+            />
             <mesh position={[0, D.collarY - 0.04, 0.35]}>
               <sphereGeometry args={[0.07, 10, 10]} />
               <meshStandardMaterial color="#f0c048" metalness={0.5} roughness={0.35} />
@@ -745,24 +1374,25 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {outerItem === 'apron' && (
           <group>
-            <mesh position={[0, D.waistY + 0.04, 0]} scale={[D.torsoScaleX + 0.08, 1, D.torsoScaleZ + 0.1]}>
+            <mesh position={[0, D.waistY + 0.04, 0]} scale={[D.torsoScaleX + 0.08, 1, D.torsoScaleZ + 0.1]} material={apronFabricMat}>
               <cylinderGeometry args={[0.48, 0.48, 0.11, 20]} />
-              <meshStandardMaterial color="#fffaf2" roughness={0.88} />
             </mesh>
-            <mesh position={[0, D.waistY - 0.36, 0.1]} castShadow>
-              <cylinderGeometry args={[0.45, 0.64, 0.78, 18, 1, false, -Math.PI * 0.42, Math.PI * 0.84]} />
-              <meshStandardMaterial color="#fffaf2" map={fabricMap ?? undefined} roughness={0.88} />
-            </mesh>
-            <mesh position={[0, D.waistY - 0.3, 0.54]}>
+            <DeformableFabricMesh
+              baseGeometry={garmentShells.apron}
+              material={apronFabricMat}
+              kind="apron"
+              physicsRef={fabricPhysicsBridgeRef}
+              position={[0, D.waistY - 0.36, 0.1]}
+            />
+            <mesh position={[0, D.waistY - 0.3, 0.54]} material={outerFabricMat}>
               <boxGeometry args={[0.3, 0.22, 0.04]} />
-              <meshStandardMaterial color={outerColor} roughness={0.88} />
             </mesh>
           </group>
         )}
 
         {outerItem === 'vest' && (
           <group>
-            <mesh scale={[D.torsoScaleX, 1, D.torsoScaleZ]} castShadow>
+            <mesh scale={[D.torsoScaleX, 1, D.torsoScaleZ]} material={outerFabricMat} castShadow>
               <latheGeometry
                 args={[
                   vestGeometryProfile,
@@ -770,12 +1400,6 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                   VEST_SHAPE.frontOpening,
                   Math.PI * 2 - VEST_SHAPE.frontOpening * 2,
                 ]}
-              />
-              <meshStandardMaterial
-                color={outerColor}
-                map={fabricMap ?? undefined}
-                roughness={0.84}
-                side={THREE.DoubleSide}
               />
             </mesh>
             {[D.torsoCenterY + 0.34, D.torsoCenterY + 0.08, D.torsoCenterY - 0.18].map((vy, i) => (
@@ -789,19 +1413,16 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {outerItem === 'shawl' && (
           <group>
-            <mesh scale={[1, 1, SHAWL_DEPTH]} castShadow>
-              <primitive object={getShawlDrapeGeometry()} attach="geometry" />
-              <meshStandardMaterial
-                color={outerColor}
-                emissive={outerColor}
-                emissiveIntensity={0.12}
-                roughness={0.55}
-                metalness={0.1}
-                side={THREE.DoubleSide}
-              />
-            </mesh>
+            <DeformableFabricMesh
+              baseGeometry={getShawlDrapeGeometry()}
+              material={outerFabricMat}
+              kind="shawl"
+              physicsRef={fabricPhysicsBridgeRef}
+              scale={[1, 1, SHAWL_DEPTH]}
+              collisionMask={{ torso: true, legs: false, arms: true, belt: false, world: true }}
+            />
             {[-1, 1].map((side) => (
-              <mesh key={`shawl-panel-${side}`} scale={[D.torsoScaleX, 1, D.torsoScaleZ]} castShadow>
+              <mesh key={`shawl-panel-${side}`} scale={[D.torsoScaleX, 1, D.torsoScaleZ]} material={outerFabricMat} castShadow>
                 <latheGeometry
                   args={[
                     shawlPanelGeometryProfile,
@@ -809,14 +1430,6 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                     side > 0 ? SHAWL_PANEL.phiInner : -SHAWL_PANEL.phiOuter,
                     SHAWL_PANEL.phiOuter - SHAWL_PANEL.phiInner,
                   ]}
-                />
-                <meshStandardMaterial
-                  color={outerColor}
-                  emissive={outerColor}
-                  emissiveIntensity={0.12}
-                  roughness={0.55}
-                  metalness={0.1}
-                  side={THREE.DoubleSide}
                 />
               </mesh>
             ))}
@@ -826,29 +1439,30 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         {/* === NECK SOCKET (scarf, bowtie, necklace) === */}
         {neckItem === 'scarf' && (
           <group position={AVATAR_SOCKETS.NECK.position}>
-            <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1.06, 1.04, 1]} castShadow>
+            <mesh rotation={[Math.PI / 2, 0, 0]} scale={[1.06, 1.04, 1]} material={neckFabricMat} castShadow>
               <torusGeometry args={[0.28, 0.13, 14, 24]} />
-              <meshStandardMaterial color={neckColor} map={fabricMap ?? undefined} roughness={0.92} />
             </mesh>
-            <mesh position={[0.15, -0.1, 0.39]} scale={[1.1, 0.9, 0.8]} castShadow>
+            <mesh position={[0.15, -0.1, 0.39]} scale={[1.1, 0.9, 0.8]} material={neckFabricMat} castShadow>
               <sphereGeometry args={[0.12, 14, 12]} />
-              <meshStandardMaterial color={neckColor} map={fabricMap ?? undefined} roughness={0.92} />
             </mesh>
             {(
               [
-                [0.09, -0.4, 0.44, 0.1, 0.36],
-                [0.25, -0.34, 0.42, -0.2, 0.26],
+                [0.09, -0.22, 0.44, 0.1, 0.36, -0.18],
+                [0.25, -0.2, 0.42, -0.2, 0.26, -0.14],
               ] as const
-            ).map(([tx, ty, tz, rz, len], i) => (
-              <group key={`scarf-tail-${i}`} position={[tx, ty, tz]} rotation={[0.12, 0, rz]}>
-                <mesh scale={[1, 1, 0.45]} castShadow>
+            ).map(([tx, ty, tz, rz, len, dropY], i) => (
+              <group
+                key={`scarf-tail-${i}`}
+                ref={i === 0 ? scarfTail0Ref : scarfTail1Ref}
+                position={[tx, ty, tz]}
+                rotation={[0.12, 0, rz]}
+              >
+                <mesh position={[0, dropY, 0]} scale={[1, 1, 0.45]} material={neckFabricMat} castShadow>
                   <capsuleGeometry args={[0.09, len, 8, 12]} />
-                  <meshStandardMaterial color={neckColor} map={fabricMap ?? undefined} roughness={0.92} />
                 </mesh>
                 {[-0.055, 0, 0.055].map((fx) => (
-                  <mesh key={fx} position={[fx, -len / 2 - 0.11, 0]}>
+                  <mesh key={fx} position={[fx, dropY - len / 2 - 0.11, 0]} material={neckFabricMat}>
                     <cylinderGeometry args={[0.016, 0.016, 0.08, 6]} />
-                    <meshStandardMaterial color={neckColor} roughness={0.95} />
                   </mesh>
                 ))}
               </group>
@@ -858,17 +1472,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {neckItem === 'bowtie' && (
           <group position={[0, D.collarY - 0.04, 0.34]}>
-            <mesh position={[-0.12, 0, 0]} rotation={[0, 0, 0.16]} scale={[1.2, 0.78, 0.55]} castShadow>
+            <mesh position={[-0.12, 0, 0]} rotation={[0, 0, 0.16]} scale={[1.2, 0.78, 0.55]} material={neckFabricMat} castShadow>
               <sphereGeometry args={[0.09, 12, 10]} />
-              <meshStandardMaterial color={neckColor} roughness={0.85} />
             </mesh>
-            <mesh position={[0.12, 0, 0]} rotation={[0, 0, -0.16]} scale={[1.2, 0.78, 0.55]} castShadow>
+            <mesh position={[0.12, 0, 0]} rotation={[0, 0, -0.16]} scale={[1.2, 0.78, 0.55]} material={neckFabricMat} castShadow>
               <sphereGeometry args={[0.09, 12, 10]} />
-              <meshStandardMaterial color={neckColor} roughness={0.85} />
             </mesh>
-            <mesh scale={[0.8, 0.9, 0.8]}>
+            <mesh scale={[0.8, 0.9, 0.8]} material={neckFabricMat}>
               <sphereGeometry args={[0.055, 10, 10]} />
-              <meshStandardMaterial color={neckColor} roughness={0.85} />
             </mesh>
           </group>
         )}
@@ -1013,83 +1624,72 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           </group>
         )}
 
-        {/* === LEFT ARM (seamless puffed short sleeve + tapered lower sleeve + soft rounded mitten) === */}
-        <group ref={leftArmRef} position={AVATAR_RIG.shoulderL}>
+        {/* === LEFT ARM (articulated shoulder -> elbow -> wrist with rounded elbow cap) === */}
+        <group ref={leftArmRef} position={AVATAR_LIMB_PIVOTS.shoulderL}>
           {/* Shoulder cap tucked into the torso so the sleeve reads as one smooth line from front and side */}
-          <mesh position={SHOULDER_TUCK.l} scale={SHOULDER_TUCK.scale} castShadow>
+          <mesh position={SHOULDER_TUCK.l} scale={SHOULDER_TUCK.scale} material={sleeveFabricMat} castShadow>
             <sphereGeometry args={[AVATAR_RIG.shoulderRadius, 16, 14]} />
-            <meshStandardMaterial
-              color={sleeveColor}
-              map={activeTopMap}
-              normalMap={fabricNormal ?? undefined}
-              normalScale={fabricNormalScale}
-              roughness={0.9}
-            />
           </mesh>
-          <mesh position={[0, -0.24, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh position={[0, -0.24, 0]} rotation={[Math.PI / 2, 0, 0]} material={sleeveFabricMat}>
             <torusGeometry args={[0.148, 0.038, 10, 18]} />
-            <meshStandardMaterial color={sleeveColor} map={activeTopMap} roughness={0.92} />
           </mesh>
-          <mesh position={[0, -0.56, 0]} castShadow>
-            <capsuleGeometry args={[AVATAR_RIG.sleeveRadius, 0.84, 10, 14]} />
-            <meshStandardMaterial
-              color={sleeveColor}
-              map={activeTopMap}
-              normalMap={fabricNormal ?? undefined}
-              normalScale={fabricNormalScale}
-              roughness={0.9}
-            />
+          {/* Upper arm segment: ends cleanly on the elbow pivot */}
+          <mesh position={[0, -0.38, 0]} material={sleeveFabricMat} castShadow>
+            <capsuleGeometry args={[AVATAR_RIG.sleeveRadius, 0.48, 10, 14]} />
           </mesh>
-          <group>
-            <mesh position={[0, -1.04, 0]}>
+          <group ref={leftElbowRef} position={AVATAR_LIMB_PIVOTS.elbow}>
+            {/* Rounded elbow joint cap so forward bends stay seamless with zero cracks */}
+            <mesh material={sleeveFabricMat} castShadow>
+              <sphereGeometry args={[AVATAR_RIG.sleeveRadius * 1.008, 14, 12]} />
+            </mesh>
+            {/* Forearm segment + weighted sleeve cuff */}
+            <mesh position={[0, -0.22, 0]} material={sleeveFabricMat} castShadow>
+              <capsuleGeometry args={[AVATAR_RIG.sleeveRadius * 0.97, 0.44, 10, 14]} />
+            </mesh>
+            <mesh ref={leftSleeveCuffRef} position={[0, -0.42, 0]} material={sleeveFabricMat}>
               <cylinderGeometry args={[0.148, 0.14, 0.09, 14]} />
-              <meshStandardMaterial color={sleeveColor} map={activeTopMap} roughness={0.92} />
             </mesh>
-            <mesh position={[0, -AVATAR_RIG.armLength, 0]} scale={[1.0, 1.04, 1.0]} castShadow>
-              <sphereGeometry args={[AVATAR_RIG.handRadius, 14, 12]} />
-              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
-            </mesh>
+            <group ref={leftWristRef} position={AVATAR_LIMB_PIVOTS.wrist}>
+              <mesh scale={[1.0, 1.04, 1.0]} castShadow>
+                <sphereGeometry args={[AVATAR_RIG.handRadius, 14, 12]} />
+                <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+              </mesh>
+            </group>
           </group>
         </group>
 
-        {/* === RIGHT ARM + HELD TOOL / ITEM === */}
-        <group ref={rightArmRef} position={AVATAR_RIG.shoulderR}>
-          <mesh position={SHOULDER_TUCK.r} scale={SHOULDER_TUCK.scale} castShadow>
+        {/* === RIGHT ARM (articulated shoulder -> elbow -> wrist + heldItemSocket) === */}
+        <group ref={rightArmRef} position={AVATAR_LIMB_PIVOTS.shoulderR}>
+          <mesh position={SHOULDER_TUCK.r} scale={SHOULDER_TUCK.scale} material={sleeveFabricMat} castShadow>
             <sphereGeometry args={[AVATAR_RIG.shoulderRadius, 16, 14]} />
-            <meshStandardMaterial
-              color={sleeveColor}
-              map={activeTopMap}
-              normalMap={fabricNormal ?? undefined}
-              normalScale={fabricNormalScale}
-              roughness={0.9}
-            />
           </mesh>
-          <mesh position={[0, -0.24, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <mesh position={[0, -0.24, 0]} rotation={[Math.PI / 2, 0, 0]} material={sleeveFabricMat}>
             <torusGeometry args={[0.148, 0.038, 10, 18]} />
-            <meshStandardMaterial color={sleeveColor} map={activeTopMap} roughness={0.92} />
           </mesh>
-          <mesh position={[0, -0.56, 0]} castShadow>
-            <capsuleGeometry args={[AVATAR_RIG.sleeveRadius, 0.84, 10, 14]} />
-            <meshStandardMaterial
-              color={sleeveColor}
-              map={activeTopMap}
-              normalMap={fabricNormal ?? undefined}
-              normalScale={fabricNormalScale}
-              roughness={0.9}
-            />
+          {/* Upper arm segment */}
+          <mesh position={[0, -0.38, 0]} material={sleeveFabricMat} castShadow>
+            <capsuleGeometry args={[AVATAR_RIG.sleeveRadius, 0.48, 10, 14]} />
           </mesh>
-          <group>
-            <mesh position={[0, -1.04, 0]}>
+          <group ref={rightElbowRef} position={AVATAR_LIMB_PIVOTS.elbow}>
+            {/* Rounded elbow joint cap */}
+            <mesh material={sleeveFabricMat} castShadow>
+              <sphereGeometry args={[AVATAR_RIG.sleeveRadius * 1.008, 14, 12]} />
+            </mesh>
+            {/* Forearm segment + weighted sleeve cuff */}
+            <mesh position={[0, -0.22, 0]} material={sleeveFabricMat} castShadow>
+              <capsuleGeometry args={[AVATAR_RIG.sleeveRadius * 0.97, 0.44, 10, 14]} />
+            </mesh>
+            <mesh ref={rightSleeveCuffRef} position={[0, -0.42, 0]} material={sleeveFabricMat}>
               <cylinderGeometry args={[0.148, 0.14, 0.09, 14]} />
-              <meshStandardMaterial color={sleeveColor} map={activeTopMap} roughness={0.92} />
             </mesh>
-            <mesh position={[0, -AVATAR_RIG.armLength, 0]} scale={[1.0, 1.04, 1.0]} castShadow>
-              <sphereGeometry args={[AVATAR_RIG.handRadius, 14, 12]} />
-              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
-            </mesh>
+            <group ref={rightWristRef} position={AVATAR_LIMB_PIVOTS.wrist}>
+              <mesh scale={[1.0, 1.04, 1.0]} castShadow>
+                <sphereGeometry args={[AVATAR_RIG.handRadius, 14, 12]} />
+                <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+              </mesh>
 
-            {/* Item Held in Hand */}
-            <group position={[0, -(AVATAR_RIG.armLength + 0.08), 0.22]} rotation={[Math.PI * 0.35, 0, 0]}>
+              {/* Item Held in Hand (heldItemSocket follows shoulder -> elbow -> wrist) */}
+              <group position={AVATAR_LIMB_PIVOTS.heldItemSocket} rotation={[Math.PI * 0.35, 0, 0]}>
             {held === 'paintbrush' && (
               <group>
                 <mesh position={[0, 0.15, 0]}>
@@ -1180,8 +1780,9 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 </mesh>
               </group>
             )}
+              </group>
+            </group>
           </group>
-        </group>
         </group>
 
         {/* === HEAD, 2D LAYERED FACE & SCULPTED HAIRSTYLE (Animal Crossing chibi scale) === */}
@@ -1227,39 +1828,60 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </mesh>
           )}
 
-          {/* Unified seamless hair dome: front crown (+Z) and full back shell (-Z) share the exact same center, scale & radius so there is zero horizontal back seam */}
-          <mesh position={[0, 0.04, -0.05]} scale={[1.11, 1.03, 1.06]} castShadow>
-            <sphereGeometry args={[0.562, 28, 20, 0, Math.PI, 0, Math.PI * 0.42]} />
-            <meshStandardMaterial color={hairColor} roughness={0.86} />
-          </mesh>
-          <mesh position={[0, 0.04, -0.05]} scale={[1.11, 1.03, 1.06]} castShadow>
-            <sphereGeometry args={[0.562, 28, 22, Math.PI, Math.PI, 0, Math.PI * 0.86]} />
-            <meshStandardMaterial color={hairColor} roughness={0.86} />
-          </mesh>
+          {/* Unified seamless hair dome: hidden on the forehead when a 3D hairstyle is active so the scalp cap never pokes through parted bangs! */}
+          {!hairModelShown ? (
+            <>
+              <mesh position={[0, 0.04, -0.05]} scale={[1.11, 1.03, 1.06]} material={hairMaterial} castShadow>
+                <sphereGeometry args={[0.562, 28, 20, 0, Math.PI, 0, Math.PI * 0.42]} />
+              </mesh>
+              <mesh position={[0, 0.04, -0.05]} scale={[1.11, 1.03, 1.06]} material={hairMaterial} castShadow>
+                <sphereGeometry args={[0.562, 28, 22, Math.PI, Math.PI, 0, Math.PI * 0.86]} />
+              </mesh>
+            </>
+          ) : (
+            /* Slim tucked back-of-scalp liner strictly behind the hairline (zero forehead cap, zero nape gaps) */
+            <mesh position={[0, 0.03, -0.045]} scale={[1.04, 0.99, 1.01]} material={hairMaterial}>
+              <sphereGeometry args={[0.546, 20, 14, Math.PI * 1.15, Math.PI * 0.7, Math.PI * 0.14, Math.PI * 0.62]} />
+            </mesh>
+          )}
           {/* === MODULAR HAIR (avatar): base fringe + volumes, then an independent back piece === */}
-          {hairModelId && <HairModelMesh key={hairModelId} id={hairModelId} color={hairColor} onReady={onHairModelReady} />}
+          {hairModelId && (
+            <HairModelMesh
+              key={hairModelId}
+              id={hairModelId}
+              color={hairColor}
+              onReady={onHairModelReady}
+              physicsRef={hairPhysicsBridgeRef}
+            />
+          )}
           {av && !hairModelShown && (
             <group>
               {HAIR_BASE_BANGS[av.hairBase].map((bang, idx) => (
-                <mesh key={`mbang-${av.hairBase}-${idx}`} position={bang.position} rotation={bang.rotation} scale={bang.scale} castShadow>
+                <mesh
+                  key={`mbang-${av.hairBase}-${idx}`}
+                  position={bang.position}
+                  rotation={bang.rotation}
+                  scale={bang.scale}
+                  material={hairMaterial}
+                  castShadow
+                >
                   <sphereGeometry args={[bang.radius, 12, 10]} />
-                  <meshStandardMaterial color={hairColor} roughness={0.86} />
                 </mesh>
               ))}
               {visibleBaseVolumes(av.hairBase, headTopItem).map((p, idx) => (
-                <HairPieceMesh key={`mvol-${av.hairBase}-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} />
+                <HairPieceMesh key={`mvol-${av.hairBase}-${idx}`} p={p} hairMaterial={hairMaterial} tieColor={av.accessoryColor} />
               ))}
               {av.hairBack === 'ponytail' && (
                 <group ref={ponytailRef} position={HAIR_BACK_ANCHORS.ponytail[0]}>
                   {HAIR_BACK_PIECES.ponytail.map((p, idx) => (
-                    <HairPieceMesh key={`mpony-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} />
+                    <HairPieceMesh key={`mpony-${idx}`} p={p} hairMaterial={hairMaterial} tieColor={av.accessoryColor} />
                   ))}
                 </group>
               )}
               {av.hairBack === 'bun' && (
                 <group position={HAIR_BACK_ANCHORS.bun[0]}>
                   {HAIR_BACK_PIECES.bun.map((p, idx) => (
-                    <HairPieceMesh key={`mbun-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} />
+                    <HairPieceMesh key={`mbun-${idx}`} p={p} hairMaterial={hairMaterial} tieColor={av.accessoryColor} />
                   ))}
                 </group>
               )}
@@ -1267,7 +1889,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 HAIR_BACK_ANCHORS.twin_tails.map((anchor, side) => (
                   <group key={`mtwin-${side}`} ref={side === 0 ? twinLRef : twinRRef} position={anchor}>
                     {HAIR_BACK_PIECES.twin_tails.map((p, idx) => (
-                      <HairPieceMesh key={`mtwin-${side}-${idx}`} p={p} color={hairColor} tieColor={av.accessoryColor} mirror={side === 1} />
+                      <HairPieceMesh key={`mtwin-${side}-${idx}`} p={p} hairMaterial={hairMaterial} tieColor={av.accessoryColor} mirror={side === 1} />
                     ))}
                   </group>
                 ))}
@@ -1281,10 +1903,10 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               position={bang.position}
               rotation={bang.rotation}
               scale={bang.scale}
+              material={hairMaterial}
               castShadow
             >
               <sphereGeometry args={[bang.radius, 12, 10]} />
-              <meshStandardMaterial color={hairColor} roughness={0.86} />
             </mesh>
           ))}
 
@@ -1292,17 +1914,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           {!av && hairStyle === 'short' && (
             <group>
               {/* Playful sporty quiff & spiky crown tufts visible head-on */}
-              <mesh position={[-0.18, 0.62, 0.14]} rotation={[0.25, 0, 0.32]} castShadow>
+              <mesh position={[-0.18, 0.62, 0.14]} rotation={[0.25, 0, 0.32]} material={hairMaterial} castShadow>
                 <coneGeometry args={[0.17, 0.38, 10]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
-              <mesh position={[0.04, 0.66, 0.18]} rotation={[0.32, 0, -0.16]} castShadow>
+              <mesh position={[0.04, 0.66, 0.18]} rotation={[0.32, 0, -0.16]} material={hairMaterial} castShadow>
                 <coneGeometry args={[0.19, 0.42, 10]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
-              <mesh position={[0.25, 0.6, 0.12]} rotation={[0.22, 0, -0.42]} castShadow>
+              <mesh position={[0.25, 0.6, 0.12]} rotation={[0.22, 0, -0.42]} material={hairMaterial} castShadow>
                 <coneGeometry args={[0.16, 0.36, 10]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
             </group>
           )}
@@ -1312,25 +1931,22 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               {/* Rounded pink scrunchie ring right at the root where the ponytail exits the back hair dome */}
               <mesh position={[0, -0.01, -0.05]} rotation={[0.42, 0, 0]} castShadow>
                 <torusGeometry args={[0.195, 0.068, 12, 18]} />
-                <meshStandardMaterial color="#ec7f97" roughness={0.85} />
+                <meshStandardMaterial color="#ec7f97" roughness={0.8} />
               </mesh>
               {/* Soft, fuller teardrop ponytail silhouette rooted inside the scrunchie */}
-              <mesh position={[0, -0.19, -0.16]} rotation={[0.42, 0, 0]} scale={[1.06, 1.0, 1.04]} castShadow>
+              <mesh position={[0, -0.19, -0.16]} rotation={[0.42, 0, 0]} scale={[1.06, 1.0, 1.04]} material={hairMaterial} castShadow>
                 <capsuleGeometry args={[0.215, 0.4, 12, 16]} />
-                <meshStandardMaterial color={hairColor} roughness={0.86} />
               </mesh>
-              <mesh position={[0, -0.44, -0.27]} scale={[1.04, 1.14, 0.98]} castShadow>
+              <mesh position={[0, -0.44, -0.27]} scale={[1.04, 1.14, 0.98]} material={hairMaterial} castShadow>
                 <sphereGeometry args={[0.195, 14, 12]} />
-                <meshStandardMaterial color={hairColor} roughness={0.86} />
               </mesh>
             </group>
           )}
 
           {!av && hairStyle === 'bun' && (
             <group position={[0, 0.72, -0.12]}>
-              <mesh castShadow>
+              <mesh material={hairMaterial} castShadow>
                 <sphereGeometry args={[0.33, 16, 14]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
               <mesh position={[0, -0.18, 0]} rotation={[Math.PI / 2, 0, 0]}>
                 <torusGeometry args={[0.22, 0.045, 8, 16]} />
@@ -1342,54 +1958,51 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           {!av && hairStyle === 'bob' && (
             <group>
               {[-0.52, 0.52].map((sx, i) => (
-                <mesh key={`bob-${i}`} position={[sx, -0.1, 0.0]} rotation={[0, 0, sx < 0 ? 0.08 : -0.08]} castShadow>
+                <mesh key={`bob-${i}`} position={[sx, -0.1, 0.0]} rotation={[0, 0, sx < 0 ? 0.08 : -0.08]} material={hairMaterial} castShadow>
                   <capsuleGeometry args={[0.2, 0.55, 10, 14]} />
-                  <meshStandardMaterial color={hairColor} roughness={0.78} />
                 </mesh>
               ))}
-              <mesh position={[0, -0.22, -0.44]} scale={[1.15, 0.75, 0.6]} castShadow>
+              <mesh position={[0, -0.22, -0.44]} scale={[1.15, 0.75, 0.6]} material={hairMaterial} castShadow>
                 <sphereGeometry args={[0.45, 16, 12]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
             </group>
           )}
 
           {!av && hairStyle === 'long' && (
             <group>
-              <mesh position={[0, -0.48, -0.44]} scale={[1.15, 1.0, 0.55]} castShadow>
-                <capsuleGeometry args={[0.45, 0.65, 10, 16]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
-              </mesh>
-              {[-0.51, 0.51].map((sx, i) => (
-                <mesh key={`lng-${i}`} position={[sx, -0.34, -0.06]} castShadow>
-                  <capsuleGeometry args={[0.19, 0.95, 10, 14]} />
-                  <meshStandardMaterial color={hairColor} roughness={0.78} />
+              <group ref={legacyLongBackRef} position={[0, 0.05, -0.48]}>
+                <mesh position={[0, -0.53, 0.02]} scale={[1.15, 1.0, 0.55]} material={hairMaterial} castShadow>
+                  <capsuleGeometry args={[0.45, 0.65, 10, 16]} />
                 </mesh>
+              </group>
+              {([-0.54, 0.54] as const).map((sx, i) => (
+                <group key={`lng-${i}`} ref={i === 0 ? legacyLongLRef : legacyLongRRef} position={[sx, 0.14, -0.04]}>
+                  <mesh position={[sx < 0 ? -0.03 : 0.03, -0.48, -0.02]} rotation={[0, 0, sx < 0 ? -0.06 : 0.06]} material={hairMaterial} castShadow>
+                    <capsuleGeometry args={[0.19, 0.92, 10, 14]} />
+                  </mesh>
+                </group>
               ))}
             </group>
           )}
 
           {!av && hairStyle === 'spacebuns' && (
             <group>
-              <mesh position={[-0.46, 0.64, -0.05]} castShadow>
+              <mesh position={[-0.46, 0.64, -0.05]} material={hairMaterial} castShadow>
                 <sphereGeometry args={[0.29, 16, 14]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
-              <mesh position={[0.46, 0.64, -0.05]} castShadow>
+              <mesh position={[0.46, 0.64, -0.05]} material={hairMaterial} castShadow>
                 <sphereGeometry args={[0.29, 16, 14]} />
-                <meshStandardMaterial color={hairColor} roughness={0.78} />
               </mesh>
             </group>
           )}
 
           {!av && hairStyle === 'braids' && (
             <group>
-              {[-0.55, 0.55].map((bx, i) => (
-                <group key={`br-${i}`} position={[bx, -0.12, -0.18]}>
+              {([-0.56, 0.56] as const).map((bx, i) => (
+                <group key={`br-${i}`} ref={i === 0 ? legacyBraidLRef : legacyBraidRRef} position={[bx, -0.08, -0.18]}>
                   {[0, -0.3, -0.6].map((by, j) => (
-                    <mesh key={j} position={[0, by, 0]} castShadow>
+                    <mesh key={j} position={[0, by, 0]} material={hairMaterial} castShadow>
                       <sphereGeometry args={[0.18 - j * 0.02, 12, 12]} />
-                      <meshStandardMaterial color={hairColor} roughness={0.78} />
                     </mesh>
                   ))}
                   <mesh position={[0, -0.78, 0]}>
@@ -1411,9 +2024,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 [0.54, 0.08, -0.12, 0.3],
                 [0, 0.25, -0.52, 0.36],
               ].map(([cx, cy, cz, cr], i) => (
-                <mesh key={`cp-${i}`} position={[cx, cy, cz]} castShadow>
+                <mesh key={`cp-${i}`} position={[cx, cy, cz]} material={hairMaterial} castShadow>
                   <sphereGeometry args={[cr, 14, 14]} />
-                  <meshStandardMaterial color={hairColor} roughness={0.85} />
                 </mesh>
               ))}
             </group>
@@ -1483,7 +2095,11 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
           )}
 
           {headTopItem === 'bow' && (
-            <group ref={bowRef} position={[0.34, 0.56, 0.16]} rotation={[0.18, 0.34, -0.46]}>
+            <group
+              ref={bowRef}
+              position={hairModelShown ? [0.35, 0.62, 0.14] : [0.34, 0.56, 0.16]}
+              rotation={[0.18, 0.34, -0.46]}
+            >
               <mesh position={[-0.175, 0.03, 0]} rotation={[0, 0, 0.18]} scale={[1.28, 0.88, 0.56]} castShadow>
                 <sphereGeometry args={[0.14, 16, 12]} />
                 <meshStandardMaterial color={headTopColor} roughness={0.85} />
@@ -1619,6 +2235,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </mesh>
           )}
         </group>
+      </group>
       </group>
     </group>
   );

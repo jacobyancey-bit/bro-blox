@@ -343,10 +343,17 @@ export const BuilderController: React.FC = () => {
     isRunning: false,
     isJumping: false,
     isCrouching: false,
+    runBlend: 0,
+    crouchBlend: 0,
+    airBlend: 0,
+    vy: 0,
+    skidding: false,
     swing: 0,
     pose: 'stand' as Pose,
     carryKind: null as string | null,
     seated: false,
+    interactSeq: 0,
+    lookTargetYaw: null as number | null,
   });
 
   // Pre-allocated vectors (zero GC in useFrame!)
@@ -373,6 +380,10 @@ export const BuilderController: React.FC = () => {
   const lastTerrainHudRef = useRef(0);
   const lastStepPhaseRef = useRef(0);
   const wasGlidingRef = useRef(false);
+  const runBlendRef = useRef(0);
+  const crouchBlendRef = useRef(0);
+  const airBlendRef = useRef(0);
+  const skidUntilRef = useRef(0);
 
   const startCameraBlend = () => {
     blendFromPos.current.copy(camera.position);
@@ -676,14 +687,23 @@ export const BuilderController: React.FC = () => {
 
       if (e.code === 'KeyE' && !e.repeat) {
         // Action bubbles first (what you're looking at), then doors, then the nearest furniture
-        if (!handleInteractKey('primary')) {
+        let interacted = false;
+        if (handleInteractKey('primary')) {
+          interacted = true;
+        } else {
           const state = useGameStore.getState();
           if (state.nearbyDoorId) {
             state.toggleDoor(state.nearbyDoorId);
-          } else if (!toggleNearbyTileDoor() && !sitOnTileSeat()) {
-            handleInteractKey('fallback');
+            interacted = true;
+          } else if (toggleNearbyTileDoor()) {
+            interacted = true;
+          } else if (sitOnTileSeat()) {
+            interacted = true;
+          } else if (handleInteractKey('fallback')) {
+            interacted = true;
           }
         }
+        if (interacted) avatarAnimRef.current.interactSeq += 1;
       }
 
       if (e.code === 'KeyV' && !e.repeat) {
@@ -1020,8 +1040,9 @@ export const BuilderController: React.FC = () => {
           now,
           (id) => playTileSound(id, 'place', 1.12, 0, 1, 'tick')
         );
+    const baseSpeed = wantsRun && !heavyLoad ? RUN_SPEED : WALK_SPEED;
     const maxSpeed =
-      (isCrouching ? CROUCH_SPEED : wantsRun && !heavyLoad ? RUN_SPEED : WALK_SPEED) *
+      THREE.MathUtils.lerp(baseSpeed, CROUCH_SPEED, crouchBlendRef.current) *
       (heavyLoad ? 0.8 : 1) *
       softMult *
       terrainEval.walkSpeedMult;
@@ -1029,6 +1050,7 @@ export const BuilderController: React.FC = () => {
 
     let speed = 0;
     let isMoving = false;
+    let skidding = false;
 
     if (act && act.path && act.path.length > 0) {
       // ---------- Activity with a movement path (sit, sleep, eat, build…) ----------
@@ -1121,7 +1143,7 @@ export const BuilderController: React.FC = () => {
             isMoving = speed > 0.6;
             if (isMoving) {
               avatarYawRef.current += angleDelta(avatarYawRef.current, Math.atan2(movedX, movedZ)) * damp(12, dt);
-              walkBobRef.current += dt * speed * 1.28;
+              walkBobRef.current += dt * (speed / 4.0) * Math.PI * 2;
             }
           }
         }
@@ -1244,10 +1266,33 @@ export const BuilderController: React.FC = () => {
       );
     }
 
-    // ---------- Horizontal momentum ----------
+    // ---------- Horizontal momentum (turn-first steering + reversal skid) ----------
     const vel = velRef.current;
-    const targetVel = targetVelVec.current.copy(move).multiplyScalar(hasInput ? maxSpeed : 0);
-    const accel = !grounded ? AIR_ACCEL : hasInput ? GROUND_ACCEL : GROUND_FRICTION;
+    const curHorizSpeed = Math.hypot(vel.x, vel.z);
+    const fx = Math.sin(avatarYawRef.current);
+    const fz = Math.cos(avatarYawRef.current);
+    const facingDot = hasInput ? fx * move.x + fz * move.z : 1;
+
+    if (hasInput && facingDot < -0.4 && curHorizSpeed > WALK_SPEED * 0.8 && grounded) {
+      skidUntilRef.current = now + 240;
+    }
+    skidding = now < skidUntilRef.current;
+
+    const targetVel = targetVelVec.current;
+    if (hasInput && !skidding) {
+      const steerX = THREE.MathUtils.lerp(move.x, fx, 0.6);
+      const steerZ = THREE.MathUtils.lerp(move.z, fz, 0.6);
+      const steerLen = Math.hypot(steerX, steerZ);
+      if (steerLen > 1e-4) {
+        targetVel.set(steerX / steerLen, 0, steerZ / steerLen);
+      } else {
+        targetVel.copy(move);
+      }
+      targetVel.multiplyScalar(maxSpeed * Math.max(0.35, facingDot));
+    } else {
+      targetVel.set(0, 0, 0);
+    }
+    const accel = !grounded ? AIR_ACCEL : skidding ? 90 : hasInput ? GROUND_ACCEL : GROUND_FRICTION;
     const dvx = targetVel.x - vel.x;
     const dvz = targetVel.z - vel.z;
     const dvLen = Math.hypot(dvx, dvz);
@@ -1321,15 +1366,22 @@ export const BuilderController: React.FC = () => {
       }
     }
 
-    // Face the direction you're actually moving & fire stride-synced terrain footsteps!
-    if (!isMoving && buildFaceUntilRef.current > now) {
+    // Face the direction you're steering (turn faster when slow, weightier arcs at full sprint)
+    if (!isMoving && !hasInput && buildFaceUntilRef.current > now) {
       avatarYawRef.current += angleDelta(avatarYawRef.current, buildFaceYawRef.current) * damp(14, dt);
     }
+    if (hasInput || isMoving) {
+      const targetAvatarYaw = hasInput ? Math.atan2(move.x, move.z) : Math.atan2(vel.x, vel.z);
+      const turnRate = THREE.MathUtils.lerp(18, 9, runBlendRef.current);
+      avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(turnRate, dt);
+    }
     if (isMoving) {
-      const targetAvatarYaw = Math.atan2(vel.x, vel.z);
-      avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(12, dt);
-      walkBobRef.current += dt * speed * 1.28;
-      const stepPhase = Math.floor(walkBobRef.current / (Math.PI * 1.38));
+      // One full cycle = two steps. Stride grows with speed, so cadence rises less than speed.
+      const strideFt =
+        THREE.MathUtils.lerp(4.0, 5.9, runBlendRef.current) *
+        THREE.MathUtils.lerp(1, 0.75, crouchBlendRef.current);
+      walkBobRef.current += dt * (speed / strideFt) * Math.PI * 2;
+      const stepPhase = Math.floor(walkBobRef.current / Math.PI);
       if (grounded && stepPhase !== lastStepPhaseRef.current) {
         lastStepPhaseRef.current = stepPhase;
         // A rug softens footsteps to the quiet (crouch) level.
@@ -1373,7 +1425,16 @@ export const BuilderController: React.FC = () => {
     } // end normal movement
     landDipRef.current = Math.max(0, landDipRef.current - dt * 2.4);
 
-    const targetEye = isCrouching ? CROUCH_EYE_HEIGHT : STAND_EYE_HEIGHT;
+    const isAirborneNow =
+      feetYRef.current - walkGroundAt(playerPosRef.current.x, playerPosRef.current.z) > 0.15;
+    const runTarget = THREE.MathUtils.clamp((speed - WALK_SPEED) / (RUN_SPEED - WALK_SPEED), 0, 1);
+    runBlendRef.current += (runTarget - runBlendRef.current) * damp(8, dt);
+    crouchBlendRef.current +=
+      ((isCrouching ? 1 : 0) - crouchBlendRef.current) * damp(isCrouching ? 14 : 10, dt);
+    airBlendRef.current +=
+      ((isAirborneNow ? 1 : 0) - airBlendRef.current) * damp(isAirborneNow ? 26 : 18, dt);
+
+    const targetEye = THREE.MathUtils.lerp(STAND_EYE_HEIGHT, CROUCH_EYE_HEIGHT, crouchBlendRef.current);
     eyeHeightRef.current += (targetEye - eyeHeightRef.current) * damp(10, dt);
 
     // Share with Architect Mode so the Build camera flies out from here
@@ -1397,9 +1458,13 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.walkPhase = walkBobRef.current;
     avatarAnimRef.current.isMoving = isMoving;
     avatarAnimRef.current.isRunning = speed > (WALK_SPEED + RUN_SPEED) / 2;
-    avatarAnimRef.current.isJumping =
-      feetYRef.current - walkGroundAt(playerPosRef.current.x, playerPosRef.current.z) > 0.15;
+    avatarAnimRef.current.isJumping = isAirborneNow;
     avatarAnimRef.current.isCrouching = isCrouching;
+    avatarAnimRef.current.runBlend = runBlendRef.current;
+    avatarAnimRef.current.crouchBlend = crouchBlendRef.current;
+    avatarAnimRef.current.airBlend = airBlendRef.current;
+    avatarAnimRef.current.vy = velYRef.current;
+    avatarAnimRef.current.skidding = skidding;
     avatarAnimRef.current.swing = swingRef.current;
 
     const ps = poseStateRef.current;
@@ -1409,6 +1474,7 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.pose = pose;
     avatarAnimRef.current.carryKind = carry ? (carry.kind === 'material' ? carry.material : 'furniture') : null;
     avatarAnimRef.current.seated = ps.lie < 0.5 && Math.abs(ps.y) > 0.05;
+    avatarAnimRef.current.lookTargetYaw = buildFaceUntilRef.current > now ? buildFaceYawRef.current : null;
 
     if (avatarGroupRef.current) {
       avatarGroupRef.current.position.copy(playerPosRef.current);
@@ -1424,7 +1490,7 @@ export const BuilderController: React.FC = () => {
     if (state.cameraPerspective === 'third') {
       // Smoothed focus point: quick sideways, softer vertically so jumps don't jolt the view
       const focusTargetY =
-        playerPosRef.current.y + (isCrouching ? 2.8 : 3.9) - landDipRef.current;
+        playerPosRef.current.y + THREE.MathUtils.lerp(3.9, 2.8, crouchBlendRef.current) - landDipRef.current;
       const focus = focusRef.current;
       if (!focusInitRef.current) {
         focus.set(playerPosRef.current.x, focusTargetY, playerPosRef.current.z);

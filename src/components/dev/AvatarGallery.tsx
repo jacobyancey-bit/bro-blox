@@ -21,46 +21,51 @@ const HAIR_FRAME = { worldH: 3.4, feetMargin: 3.4 / 2 - 3.55 } as const;
 
 const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
   const animStateRef = useRef({
-    walkPhase: 0,
-    isMoving: false,
+    walkPhase: tile.gamePose?.walkPhase ?? 0,
+    isMoving: tile.gamePose?.isMoving ?? false,
+    isRunning: tile.gamePose?.isRunning ?? false,
     isCrouching: false,
     swing: 0,
     pose: tile.gamePose?.pose,
     carryKind: tile.gamePose?.carryKind ?? null,
     seated: tile.gamePose?.seated ?? false,
   });
+  // Seated chair pose lowers the avatar onto the chair so boots plant cleanly on the floor (y = 0)
+  const seatDropY = tile.prop === 'chair' ? -0.92 : 0;
   return (
     <group rotation={[0, tile.view === 'side' ? Math.PI / 2 : tile.view === 'back' ? Math.PI : 0, 0]}>
-      <CozyAvatar
-        appearance={tile.appearance}
-        heldOverride={tile.held ?? 'none'}
-        studioPose={tile.studioPose ?? 'idle'}
-        animStateRef={tile.gamePose ? animStateRef : undefined}
-        frozenTime={tile.t}
-        forcedExpression={tile.expression}
-      />
+      <group position={[0, seatDropY, 0]}>
+        <CozyAvatar
+          appearance={tile.appearance}
+          heldOverride={tile.held ?? 'none'}
+          studioPose={tile.studioPose ?? 'idle'}
+          animStateRef={tile.gamePose ? animStateRef : undefined}
+          frozenTime={tile.t}
+          forcedExpression={tile.expression}
+        />
+      </group>
       {tile.prop === 'chair' && <GalleryChair />}
     </group>
   );
 };
 
-/** Plain chair: seat top at 1.34 (lifeActions SEAT_ROOT offset), floor at the standing sole (-0.12). */
+/** Plain chair: seat top at 1.02 ft so the seated avatar's boots rest flat on the floor at y = 0.000 ft. */
 const GalleryChair: React.FC = () => {
   const wood = <meshStandardMaterial color="#b98a5e" roughness={0.8} />;
   return (
     <group>
-      <mesh position={[0, 1.28, 0.2]}>
+      <mesh position={[0, 0.96, 0.2]}>
         <boxGeometry args={[1.3, 0.12, 1.0]} />
         {wood}
       </mesh>
-      <mesh position={[0, 1.98, -0.36]}>
+      <mesh position={[0, 1.66, -0.36]}>
         <boxGeometry args={[1.3, 1.3, 0.1]} />
         {wood}
       </mesh>
       {[-0.56, 0.56].flatMap((x) =>
         [-0.24, 0.62].map((z) => (
-          <mesh key={`${x}-${z}`} position={[x, 0.55, z]}>
-            <boxGeometry args={[0.1, 1.34, 0.1]} />
+          <mesh key={`${x}-${z}`} position={[x, 0.45, z]}>
+            <boxGeometry args={[0.1, 0.96, 0.1]} />
             {wood}
           </mesh>
         ))
@@ -101,18 +106,33 @@ const AvatarSheet: React.FC<{
   const cellWorldW = cellW / zoom;
   const width = cols * cellW;
   const height = rows * cellH;
-  // Camera centred on the sheet: cell (c, r) centre sits at x = (c - (cols-1)/2) * cellWorldW
-  const layout = useMemo(
-    () =>
-      tiles.map((tile, i) => {
+  // Cropped frames (faces / hairmodels) render one clipped Canvas per row so legs never bleed into the row below.
+  const splitRows = worldH < CELL_WORLD_H && rows > 1;
+  const rowSlices = useMemo(() => {
+    const out: { rowIdx: number; items: { tile: GalleryTile; x: number; y: number }[] }[] = [];
+    if (splitRows) {
+      for (let r = 0; r < rows; r++) {
+        const items: { tile: GalleryTile; x: number; y: number }[] = [];
+        for (let c = 0; c < cols; c++) {
+          const tile = tiles[r * cols + c];
+          if (!tile) continue;
+          const x = (c - (cols - 1) / 2) * cellWorldW;
+          items.push({ tile, x, y: -worldH / 2 + feetMargin });
+        }
+        out.push({ rowIdx: r, items });
+      }
+    } else {
+      const items = tiles.map((tile, i) => {
         const c = i % cols;
         const r = Math.floor(i / cols);
         const x = (c - (cols - 1) / 2) * cellWorldW;
         const cellBottom = ((rows - 1) / 2 - r) * worldH - worldH / 2;
         return { tile, x, y: cellBottom + feetMargin };
-      }),
-    [tiles, cols, rows, cellWorldW, worldH, feetMargin]
-  );
+      });
+      out.push({ rowIdx: 0, items });
+    }
+    return out;
+  }, [tiles, cols, rows, cellWorldW, worldH, feetMargin, splitRows]);
 
   return (
     <section className="mb-8">
@@ -122,23 +142,30 @@ const AvatarSheet: React.FC<{
         className="relative bg-gradient-to-b from-[#dbeefa] to-[#f4eadc] border-2 border-[#e5d5c0] rounded-xl overflow-hidden"
         style={{ width, height }}
       >
-        <Canvas
-          orthographic
-          gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
-          camera={{ position: [0, 0, 40], zoom, near: 0.1, far: 200 }}
-          style={{ width, height }}
-          dpr={1}
-        >
-          <ambientLight intensity={0.85} color="#fff7eb" />
-          <directionalLight position={[3, 6, 8]} intensity={1.15} />
-          <directionalLight position={[-6, 3, 4]} intensity={0.35} />
-          {layout.map(({ tile, x, y }) => (
-            <group key={tile.id} position={[x, y, 0]}>
-              <GalleryAvatar tile={tile} />
-            </group>
-          ))}
-          <ReadyFlag />
-        </Canvas>
+        {rowSlices.map(({ rowIdx, items }) => {
+          const sliceH = splitRows ? cellH : height;
+          return (
+            <div key={rowIdx} className="overflow-hidden" style={{ width, height: sliceH }}>
+              <Canvas
+                orthographic
+                gl={{ preserveDrawingBuffer: true, antialias: true, alpha: true }}
+                camera={{ position: [0, 0, 40], zoom, near: 0.1, far: 200 }}
+                style={{ width, height: sliceH }}
+                dpr={1}
+              >
+                <ambientLight intensity={0.85} color="#fff7eb" />
+                <directionalLight position={[3, 6, 8]} intensity={1.15} />
+                <directionalLight position={[-6, 3, 4]} intensity={0.35} />
+                {items.map(({ tile, x, y }) => (
+                  <group key={tile.id} position={[x, y, 0]}>
+                    <GalleryAvatar tile={tile} />
+                  </group>
+                ))}
+                {rowIdx === rowSlices.length - 1 && <ReadyFlag />}
+              </Canvas>
+            </div>
+          );
+        })}
         {/* Cell grid + labels */}
         <div
           className="absolute inset-0 grid pointer-events-none"
