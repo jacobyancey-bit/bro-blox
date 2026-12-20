@@ -617,6 +617,10 @@ export interface HairMotionInput {
   isRunning?: boolean;
   isJumping?: boolean;
   walkPhase?: number;
+  /** Smooth 0..1 run blend (avoids boolean snaps in stride hair bounce) */
+  runBlend?: number;
+  /** Short hairstyles use a stiffer, faster-settling spring (~0.25s); long styles flow looser (~0.5s). */
+  styleLength?: 'short' | 'long';
   /** Deterministic frozen mode (gallery snapshots): snaps all springs to 0 with no wind. */
   frozen?: boolean;
 }
@@ -758,8 +762,9 @@ export class NintendoHairSpringRig {
     const vy = clamp(this.tmpVelL.y, -24, 24);
     const vz = clamp(this.tmpVelL.z, -18, 18);
 
-    // 2. Linear acceleration (follow-through impulse on sudden starts & stops!)
+    // 2. Linear acceleration (follow-through impulse on sudden starts, stops, run bounce & jumps!)
     const ax = clamp((vx - this.prevVelLocal.x) / dt, -75, 75);
+    const ay = clamp((vy - this.prevVelLocal.y) / dt, -85, 85);
     const az = clamp((vz - this.prevVelLocal.z) / dt, -75, 75);
     this.prevVelLocal.set(vx, vy, vz);
 
@@ -785,9 +790,9 @@ export class NintendoHairSpringRig {
     this.wasAirborne = airborne;
     this.prevWorldVy = worldVy;
 
-    // 5. Compute Nintendo target deflections
+    // 5. Compute Nintendo target deflections (blended continuously via runRatio, never boolean snaps)
     const horizSpeed = Math.hypot(vx, vz);
-    const runRatio = clamp(horizSpeed / 13.5, 0, 1);
+    const runRatio = input.runBlend !== undefined ? clamp(input.runBlend, 0, 1) : clamp(horizSpeed / 13.5, 0, 1);
     const phase = input.walkPhase ?? input.time * 7.5;
     const t = input.time;
 
@@ -795,60 +800,65 @@ export class NintendoHairSpringRig {
     const windZ = (Math.sin(t * 1.45) * 0.6 + Math.sin(t * 2.7 + 1.1) * 0.4) * 0.028;
     const windX = (Math.cos(t * 1.15 + 0.5) * 0.65 + Math.sin(t * 2.3) * 0.35) * 0.022;
 
-    // Stride cadence bounce when walking / running
+    // Stride cadence bounce when walking / running (smoothly scaled by runRatio)
     const strideBob = input.isMoving
-      ? Math.abs(Math.sin(phase - 0.35)) * (input.isRunning ? 0.14 : 0.075)
+      ? Math.abs(Math.sin(phase - 0.35)) * (0.075 + 0.065 * runRatio)
       : 0;
     const strideSway = input.isMoving
-      ? Math.sin(phase - 0.3) * (input.isRunning ? 0.095 : 0.05)
+      ? Math.sin(phase - 0.3) * (0.05 + 0.045 * runRatio)
       : 0;
 
     // Forward velocity trails hair backward (+pitch tilts hanging -Y locks toward -Z)
     // Sudden deceleration (az < 0) swings hair forward cleanly!
-    const dragPitch = clamp(vz * 0.042 + az * 0.0065, -0.45, 0.56);
+    const dragPitch = clamp(vz * 0.042 + az * 0.0068, -0.45, 0.56);
     // Side velocity + turn whip (turning left (+yawRate) whips hanging hair right (+X -> +roll))
-    const sideWhip = clamp(-vx * 0.036 - ax * 0.0055 + yawRate * 0.095, -0.5, 0.5);
+    const sideWhip = clamp(-vx * 0.036 - ax * 0.0058 + yawRate * 0.1, -0.5, 0.5);
     // Centrifugal flare when spinning/twirling or falling fast!
     const centrifugal = clamp(Math.abs(yawRate) * 0.048, 0, 0.28);
-    // Airborne float: rising stretches slightly down; apex & falling floats hair up & puffs outward!
+    // Airborne float + vertical head acceleration follow-through (upward takeoff dips down, landing/bounce lifts)
+    const accelBounceY = clamp(-ay * 0.0042, -0.1, 0.12);
     const fallFloat = vy < -0.5 ? clamp((-vy - 0.5) * 0.024, 0, 0.24) : clamp(-vy * 0.008, -0.09, 0.04);
-    const targetFluff = clamp(centrifugal * 0.9 + Math.max(0, fallFloat) * 0.85 + runRatio * 0.06, 0, 0.32);
+    const vertLift = clamp(fallFloat + accelBounceY, -0.12, 0.26);
+    const targetFluff = clamp(centrifugal * 0.9 + Math.max(0, vertLift) * 0.85 + runRatio * 0.06, 0, 0.32);
 
     // Zone targets:
     // Back curtain / ponytail: trails back, lifts on run/fall, sways with stride & turn whip
-    const backTargetX = clamp(dragPitch + strideBob + Math.max(0, fallFloat) * 0.95 + windZ, -0.34, 0.58);
+    const backTargetX = clamp(dragPitch + strideBob + Math.max(0, vertLift) * 0.95 + windZ, -0.34, 0.58);
     const backTargetZ = clamp(sideWhip + strideSway + windX, -0.45, 0.45);
-    const backTargetY = clamp(fallFloat + strideBob * 0.35, -0.1, 0.24);
+    const backTargetY = clamp(vertLift + strideBob * 0.35, -0.1, 0.24);
 
     // Left & Right side locks: sway together with drag/whip AND flare outward on spin/fall/run!
-    const sideOutFlare = centrifugal + Math.max(0, fallFloat) * 0.55 + runRatio * 0.06;
+    const sideOutFlare = centrifugal + Math.max(0, vertLift) * 0.55 + runRatio * 0.06;
     const leftTargetX = clamp(dragPitch * 0.92 + strideBob * 0.75 + windZ * 0.9, -0.32, 0.5);
     const leftTargetZ = clamp(sideWhip - sideOutFlare + strideSway * 0.8 + windX, -0.52, 0.36);
-    const leftTargetY = clamp(fallFloat * 0.9 + strideBob * 0.3, -0.09, 0.22);
+    const leftTargetY = clamp(vertLift * 0.9 + strideBob * 0.3, -0.09, 0.22);
 
     const rightTargetX = clamp(dragPitch * 0.92 + strideBob * 0.75 + windZ * 0.9, -0.32, 0.5);
     const rightTargetZ = clamp(sideWhip + sideOutFlare + strideSway * 0.8 + windX, -0.36, 0.52);
-    const rightTargetY = clamp(fallFloat * 0.9 + strideBob * 0.3, -0.09, 0.22);
+    const rightTargetY = clamp(vertLift * 0.9 + strideBob * 0.3, -0.09, 0.22);
 
     // Front bangs: crisp subtle micro-bounce, clamped upward/backward so bangs NEVER drop into eyes
-    const frontTargetX = clamp(dragPitch * 0.22 + Math.max(0, fallFloat) * 0.35 + windZ * 0.35, -0.06, 0.14);
+    const frontTargetX = clamp(dragPitch * 0.22 + Math.max(0, vertLift) * 0.35 + windZ * 0.35, -0.06, 0.14);
     const frontTargetZ = clamp(sideWhip * 0.24 + windX * 0.4, -0.11, 0.11);
-    const frontTargetY = clamp(fallFloat * 0.3 + strideBob * 0.14, -0.02, 0.07);
+    const frontTargetY = clamp(vertLift * 0.3 + strideBob * 0.14, -0.02, 0.07);
 
     // Bow / crown accessory: joyful extra springy Nintendo bounce
-    const bowTargetX = clamp(dragPitch * 0.48 + strideBob * 0.8 + fallFloat * 0.9 + windZ * 0.7, -0.22, 0.36);
+    const bowTargetX = clamp(dragPitch * 0.48 + strideBob * 0.8 + vertLift * 0.9 + windZ * 0.7, -0.22, 0.36);
     const bowTargetZ = clamp(sideWhip * 0.55 + strideSway * 0.8 + windX * 0.8, -0.32, 0.32);
 
-    // 6. Fixed-substep semi-implicit Euler integration (stable at any FPS)
+    // 6. Fixed-substep semi-implicit Euler integration (short styles stiffer/faster settle ~0.25s; long ~0.5s)
+    const isShort = input.styleLength === 'short';
+    const stiffMult = isShort ? 1.85 : 1.0;
+    const dampMult = isShort ? 2.1 : 1.0;
     let rem = dt;
     while (rem > 1e-7) {
       const h = Math.min(SPRING_MAX_SUBSTEP, rem);
-      this.stepSpring(this.back, backTargetX, backTargetZ, backTargetY, h);
-      this.stepSpring(this.left, leftTargetX, leftTargetZ, leftTargetY, h);
-      this.stepSpring(this.right, rightTargetX, rightTargetZ, rightTargetY, h);
-      this.stepSpring(this.front, frontTargetX, frontTargetZ, frontTargetY, h);
-      this.stepSpring(this.bow, bowTargetX, bowTargetZ, 0, h);
-      const [nf, nfv] = stepSpringAxis(this.fluffVal, this.fluffVel, targetFluff, 110, 8.2, h);
+      this.stepSpring(this.back, backTargetX, backTargetZ, backTargetY, h, stiffMult, dampMult);
+      this.stepSpring(this.left, leftTargetX, leftTargetZ, leftTargetY, h, stiffMult, dampMult);
+      this.stepSpring(this.right, rightTargetX, rightTargetZ, rightTargetY, h, stiffMult, dampMult);
+      this.stepSpring(this.front, frontTargetX, frontTargetZ, frontTargetY, h, stiffMult, dampMult);
+      this.stepSpring(this.bow, bowTargetX, bowTargetZ, 0, h, 1.0, 1.0);
+      const [nf, nfv] = stepSpringAxis(this.fluffVal, this.fluffVel, targetFluff, 110 * stiffMult, 8.2 * dampMult, h);
       this.fluffVal = clamp(nf, -0.08, 0.38);
       this.fluffVel = nfv;
       rem -= h;
@@ -857,10 +867,20 @@ export class NintendoHairSpringRig {
     return this.snapshot();
   }
 
-  private stepSpring(s: Spring2D, tx: number, tz: number, ty: number, h: number): void {
-    [s.x, s.vx] = stepSpringAxis(s.x, s.vx, tx, s.stiffness, s.damping, h);
-    [s.z, s.vz] = stepSpringAxis(s.z, s.vz, tz, s.stiffness, s.damping, h);
-    [s.y, s.vy] = stepSpringAxis(s.y, s.vy, ty, s.stiffness * 1.15, s.damping * 1.05, h);
+  private stepSpring(
+    s: Spring2D,
+    tx: number,
+    tz: number,
+    ty: number,
+    h: number,
+    stiffMult = 1,
+    dampMult = 1
+  ): void {
+    const k = s.stiffness * stiffMult;
+    const d = s.damping * dampMult;
+    [s.x, s.vx] = stepSpringAxis(s.x, s.vx, tx, k, d, h);
+    [s.z, s.vz] = stepSpringAxis(s.z, s.vz, tz, k, d, h);
+    [s.y, s.vy] = stepSpringAxis(s.y, s.vy, ty, k * 1.15, d * 1.05, h);
     s.x = clamp(s.x, -s.maxSwing, s.maxSwing);
     s.z = clamp(s.z, -s.maxSwing, s.maxSwing);
     s.y = clamp(s.y, -0.14, 0.28);

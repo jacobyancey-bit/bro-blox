@@ -47,6 +47,12 @@ export interface AvatarJointTargets {
   hipRoll?: number;
   /** Subtle torso counter-rotation against hip yaw (radians) */
   torsoYaw?: number;
+  /** Side-to-side shoulder/torso sway countering hip roll (radians) */
+  torsoRoll?: number;
+  /** Lagged vertical-bounce head pitch bob (radians) */
+  headBobPitch?: number;
+  /** Counter-roll on head so eyes stay level against torso sway (radians) */
+  headCounterRoll?: number;
 }
 
 /** Anatomical joint limits (radians) preventing unnatural backward elbow/knee hyperextension. */
@@ -269,6 +275,8 @@ export function locomotionPoseTargets(options: {
   vy?: number;
   /** True during a sharp reversal skid-turn */
   skidding?: boolean;
+  /** Continuous eased reversal skid blend [0..1] (eases in ~40ms, out ~120ms) */
+  skidBlend?: number;
   swing?: number;
   carryKind?: string | null;
   isCarrying?: boolean;
@@ -289,6 +297,7 @@ export function locomotionPoseTargets(options: {
     airBlend = isJumping ? 1 : 0,
     vy = isJumping ? 6 : 0,
     skidding = false,
+    skidBlend = skidding ? 1 : 0,
     swing = 0,
     carryKind = null,
     isCarrying = false,
@@ -314,13 +323,20 @@ export function locomotionPoseTargets(options: {
   const runHipBias = move * L(0, -0.14, r);
   const baseFlex = move * L(0.08, 0.14, r) * gaitKneeScale;
 
-  // Hips drive first (phase): subtle figure-8 yaw/roll
+  // Hips drive first (phase): readable Nintendo figure-8 yaw/roll, counter-twisted by torso & leveled by head
   const sinP = Math.sin(phase);
   const cosP = Math.cos(phase);
   const groundFactor = 1 - air;
-  const hipYaw = move * groundFactor * sinP * L(0.05, 0.085, r) + (1 - move) * idleWeightShift * 0.03;
-  const hipRoll = move * groundFactor * cosP * L(0.025, 0.045, r) + (1 - move) * idleWeightShift * 0.028;
+  const hipYaw =
+    move * groundFactor * sinP * L(0.06, 0.12, r) * L(1, 0.7, c) + (1 - move) * idleWeightShift * 0.03;
+  const hipRoll =
+    move * groundFactor * cosP * L(0.03, 0.06, r) * L(1, 0.7, c) + (1 - move) * idleWeightShift * 0.028;
   const torsoYaw = -hipYaw * 0.65;
+  const torsoRoll = -hipRoll * 0.5;
+  // Head bob lags body vertical bounce by ~60 ms (~0.55 rad of stride phase) and counters torso roll
+  const bounceLag = Math.abs(Math.sin(phase - 0.55)) - 0.6366;
+  const headBobPitch = move * groundFactor * bounceLag * L(0.025, 0.05, r) * L(1, 0.7, c);
+  const headCounterRoll = -torsoRoll * 0.85;
 
   let lLeg = move * (sinP * strideAmp + runHipBias);
   let rLeg = move * (-sinP * strideAmp + runHipBias);
@@ -352,8 +368,11 @@ export function locomotionPoseTargets(options: {
 
   let lArm: number;
   let rArm: number;
-  let lArmZ = idleWeightShift * -0.025;
-  let rArmZ = idleWeightShift * -0.025;
+  // Outward arm spread clears hips & belt buckle in front view; slight Nintendo cross-body swing on forward punch
+  const armOutSpread = move * L(0.06, 0.18, r) * L(1, 0.75, c);
+  const crossSwing = move * sinArm * 0.08 * r;
+  let lArmZ = idleWeightShift * -0.025 - armOutSpread + crossSwing;
+  let rArmZ = idleWeightShift * -0.025 + armOutSpread + crossSwing;
   let lElbow: number;
   let rElbow: number;
   let lWristX: number;
@@ -426,20 +445,20 @@ export function locomotionPoseTargets(options: {
     }
   }
 
-  // 5. Mario-style reversal skid pose (lean back, arms flung forward-outward, front foot braced)
-  const isSkidPose = skidding && air < 0.3;
-  if (isSkidPose) {
-    lLeg = L(lLeg, -0.48, 0.7);
-    rLeg = L(rLeg, 0.24, 0.7);
-    lKnee = L(lKnee, 0.45, 0.7);
-    rKnee = L(rKnee, 0.52, 0.7);
+  // 5. Mario-style reversal skid pose (eased smoothly: ~40ms in, ~120ms out)
+  const skid = clampAngle(skidBlend ?? (skidding ? 1 : 0), 0, 1) * (air < 0.3 ? 1 - air / 0.3 : 0);
+  if (skid > 1e-4) {
+    lLeg = L(lLeg, -0.5, skid);
+    rLeg = L(rLeg, 0.24, skid);
+    lKnee = L(lKnee, 0.3, skid);
+    rKnee = L(rKnee, 0.52, skid);
     if (!isCarrying) {
-      lArm = L(lArm, -0.78, 0.75);
-      rArm = L(rArm, -0.78, 0.75);
-      lArmZ = L(lArmZ, -0.36, 0.75);
-      rArmZ = L(rArmZ, 0.36, 0.75);
-      lElbow = L(lElbow, -0.36, 0.75);
-      rElbow = L(rElbow, -0.36, 0.75);
+      lArm = L(lArm, -0.95, skid);
+      rArm = L(rArm, -0.95, skid);
+      lArmZ = L(lArmZ, -0.32, skid);
+      rArmZ = L(rArmZ, 0.32, skid);
+      lElbow = L(lElbow, -0.22, skid);
+      rElbow = L(rElbow, -0.22, skid);
     }
   }
 
@@ -458,7 +477,7 @@ export function locomotionPoseTargets(options: {
     interactLean = 0.09 * w;
   }
 
-  const finalLean = (isSkidPose ? -0.4 : L(0, 0.13, r)) + 0.32 * c + interactLean;
+  const finalLean = L(L(0, 0.13, r), -0.4, skid) + 0.32 * c + interactLean;
 
   // Recompute ankles from final world-space leg/knee/lean angles so the planted boot stays flat
   const ankleAmp = L(0.18, 0.28, r);
@@ -519,6 +538,9 @@ export function locomotionPoseTargets(options: {
     hipYaw,
     hipRoll,
     torsoYaw,
+    torsoRoll,
+    headBobPitch,
+    headCounterRoll,
   });
 }
 

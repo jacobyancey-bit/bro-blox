@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { AvatarMotionJuice, JUICE_LIMITS } from '../avatarMotionJuice';
-import { JOINT_LIMITS, computeLegJoints, locomotionPoseTargets } from '../avatarPoseRig';
+import { JOINT_LIMITS, computeAvatarJoints, computeLegJoints, locomotionPoseTargets } from '../avatarPoseRig';
 
 describe('AvatarMotionJuice squash-and-stretch & volume conservation', () => {
   it('conserves volume (x * y * z ≈ 1) during build pop, jump, landing, and sit/stand, and settles back to (1, 1, 1)', () => {
@@ -211,13 +211,48 @@ describe('Walk vs. Run distinction, interact reach, and joint clamps', () => {
     expect(rise.lArm).toBeLessThan(fall.lArm - 0.5);
     expect(Math.abs(fall.lArmZ)).toBeGreaterThan(Math.abs(rise.lArmZ) + 0.25);
 
-    // 4. Reversal skid pose leans back clearly and stays within all joint limits
-    const skid = locomotionPoseTargets({ phase: 0.7, isMoving: true, runBlend: 0.9, skidding: true });
+    // 4. Reversal skid pose eases smoothly via skidBlend and stays within all joint limits
+    const skidHalf = locomotionPoseTargets({ phase: 0.7, isMoving: true, runBlend: 0.9, skidBlend: 0.5 });
+    const skid = locomotionPoseTargets({ phase: 0.7, isMoving: true, runBlend: 0.9, skidBlend: 1 });
+    expect(skidHalf.lean).toBeGreaterThan(skid.lean);
     expect(skid.lean).toBeLessThanOrEqual(-0.35);
+    expect(skid.lLeg).toBeCloseTo(-0.5, 2);
+    expect(skid.lKnee).toBeCloseTo(0.3, 2);
+    expect(skid.lElbow).toBeCloseTo(-0.22, 2);
     expect(skid.lKnee).toBeGreaterThanOrEqual(JOINT_LIMITS.kneeMin);
     expect(skid.lKnee).toBeLessThanOrEqual(JOINT_LIMITS.kneeMax);
     expect(skid.lElbow).toBeGreaterThanOrEqual(JOINT_LIMITS.elbowMin);
     expect(skid.lElbow).toBeLessThanOrEqual(JOINT_LIMITS.elbowMax);
+  });
+
+  it('keeps running hands clear of the belt/torso in front view and drives upper-body follow-through smoothly', () => {
+    let minLeftSpread = Infinity;
+    let maxLeftSpread = -Infinity;
+    for (let i = 0; i < 16; i++) {
+      const ph = (i / 16) * Math.PI * 2;
+      const run = locomotionPoseTargets({ phase: ph, isMoving: true, runBlend: 1 });
+      const { left, right } = computeAvatarJoints(run);
+      // Both fists must clear the torso/belt width (~0.48 ft half-width) across the entire run cycle
+      expect(left.hand.x).toBeLessThan(-0.52);
+      expect(right.hand.x).toBeGreaterThan(0.52);
+      expect(run.lElbow).toBeLessThanOrEqual(-1.3);
+      expect(run.lElbow).toBeGreaterThanOrEqual(-1.58);
+      minLeftSpread = Math.min(minLeftSpread, run.lArmZ);
+      maxLeftSpread = Math.max(maxLeftSpread, run.lArmZ);
+    }
+    // Cross-body swing is visibly present from the front
+    expect(maxLeftSpread - minLeftSpread).toBeGreaterThan(0.12);
+
+    // Upper-body follow-through: hip twist, torso counter-twist, shoulder sway, and head counter-roll/bob
+    const peakTwist = locomotionPoseTargets({ phase: Math.PI / 2, isMoving: true, runBlend: 1 });
+    expect(peakTwist.hipYaw).toBeCloseTo(0.12, 3);
+    expect(peakTwist.torsoYaw).toBeCloseTo(-peakTwist.hipYaw! * 0.65, 4);
+
+    const peakRoll = locomotionPoseTargets({ phase: 0, isMoving: true, runBlend: 1 });
+    expect(peakRoll.hipRoll).toBeCloseTo(0.06, 3);
+    expect(peakRoll.torsoRoll).toBeCloseTo(-peakRoll.hipRoll! * 0.5, 4);
+    expect(peakRoll.headCounterRoll).toBeCloseTo(-peakRoll.torsoRoll! * 0.85, 4);
+    expect(Math.abs(peakRoll.headBobPitch ?? 0)).toBeGreaterThan(0.005);
   });
 
   it('triggers subtle squash on crouch enter and stretch on crouch exit', () => {

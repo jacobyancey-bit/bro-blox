@@ -102,6 +102,7 @@ interface CozyAvatarProps {
     airBlend?: number;
     vy?: number;
     skidding?: boolean;
+    skidBlend?: number;
     swing: number;
     pose?: Pose;
     /** Material / item being carried (changes how the arms hold it) */
@@ -307,6 +308,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   /** The 3D hairstyle currently on screen (procedural hair hides only once it has actually loaded). */
   const [shownHairModel, setShownHairModel] = useState<string | null>(null);
   const bowRef = useRef<THREE.Group>(null);
+  const modularHairVolumesRef = useRef<THREE.Group>(null);
   const leftShinRef = useRef<THREE.Group>(null);
   const rightShinRef = useRef<THREE.Group>(null);
   const leftAnkleRef = useRef<THREE.Group>(null);
@@ -453,6 +455,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             airBlend: anim?.airBlend,
             vy: anim?.vy,
             skidding: anim?.skidding,
+            skidBlend: anim?.skidBlend,
             swing,
             carryKind: anim?.carryKind,
             isCarrying: pose === 'carry',
@@ -466,7 +469,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const {
       lLeg, rLeg, lArm, rArm, lArmZ, rArmZ, torsoY, lean, lKnee, rKnee,
       lElbow, rElbow, lWristX, lWristZ, rWristX, rWristZ, lAnkle, rAnkle,
-      hipRoll = 0, torsoYaw = 0,
+      torsoYaw = 0, torsoRoll = 0, headBobPitch = 0, headCounterRoll = 0,
     } = targets;
 
     if (leftLegRef.current) leftLegRef.current.rotation.x += (lLeg - leftLegRef.current.rotation.x) * k(14);
@@ -507,7 +510,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       torsoRef.current.position.y += (targetY - torsoRef.current.position.y) * k(12);
       torsoRef.current.rotation.x += (lean + juice.accelLean - torsoRef.current.rotation.x) * k(10);
       torsoRef.current.rotation.y += (torsoYaw - torsoRef.current.rotation.y) * k(12);
-      torsoRef.current.rotation.z += (juice.turnBank + hipRoll - torsoRef.current.rotation.z) * k(11);
+      torsoRef.current.rotation.z += (juice.turnBank + torsoRoll - torsoRef.current.rotation.z) * k(11);
       // Subtle Nintendo-style idle breathing squash-and-stretch
       const targetScaleY = 1 + breathWave * 0.016;
       const targetScaleXZ = 1 - breathWave * 0.009;
@@ -519,10 +522,10 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       const targetHeadZ =
         pose === 'stand' && !moving && !jumping
           ? Math.sin(t * 1.4) * 0.025 - juice.idleWeightShift * 0.03
-          : -juice.turnBank * 0.35;
-      headRef.current.rotation.x += (juice.headPitch - headRef.current.rotation.x) * k(10);
+          : -juice.turnBank * 0.35 + headCounterRoll;
+      headRef.current.rotation.x += (juice.headPitch + headBobPitch - headRef.current.rotation.x) * k(10);
       headRef.current.rotation.y += (juice.headLeadYaw - headRef.current.rotation.y) * k(12);
-      headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(8);
+      headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(10);
     }
 
     // === NINTENDO HAIR SPRING PHYSICS & LIVE BODY/WORLD ANTI-CLIPPING ===
@@ -600,6 +603,15 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       }
     }
 
+    const isShortHair =
+      shownHairModel === 'mint_bob' ||
+      shownHairModel === 'mint_short_shag' ||
+      shownHairModel === 'mint_spiky' ||
+      (!shownHairModel &&
+        (appearance.hairStyle === 'short' ||
+          appearance.hairStyle === 'bob' ||
+          appearance.avatar?.hairBack === 'none'));
+
     const spring = hairSpringRigRef.current!.step({
       headPos: headWorldPosRef.current,
       headQuat: headWorldQuatRef.current,
@@ -609,6 +621,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       isRunning: running,
       isJumping: jumping,
       walkPhase: phase,
+      runBlend: anim?.runBlend,
+      styleLength: isShortHair ? 'short' : 'long',
       frozen,
     });
 
@@ -637,6 +651,19 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     bridge.frozen = frozen;
     if (frozen) {
       bridge.poseSignature = `${curLArmX.toFixed(3)}_${curLArmZ.toFixed(3)}_${curRArmX.toFixed(3)}_${curRArmZ.toFixed(3)}_${outfitH.outerItem}_${outfitH.neckItem}_${outfitH.backItem}_${outfitH.headTopItem}`;
+    }
+
+    // Drive procedural modular hair volumes (bob, shag, pixie) with crisp, clip-safe Nintendo secondary motion
+    if (modularHairVolumesRef.current) {
+      const bobPitch = THREE.MathUtils.clamp(spring.backPitch * 0.24, -0.07, 0.11);
+      const bobRoll = THREE.MathUtils.clamp(spring.backRoll * 0.26, -0.1, 0.1);
+      const bobLift = THREE.MathUtils.clamp(spring.backLift * 0.18, -0.015, 0.035);
+      modularHairVolumesRef.current.rotation.x = bobPitch;
+      modularHairVolumesRef.current.rotation.z = bobRoll;
+      modularHairVolumesRef.current.position.y = 0.22 + bobLift;
+      const sxz = 1 + spring.fluff * 0.08;
+      const sy = 1 - spring.fluff * 0.04;
+      modularHairVolumesRef.current.scale.set(sxz, sy, sxz);
     }
 
     // Drive procedural ponytail with Nintendo spring physics (clamped so it never clips into back/backpack)
@@ -1868,9 +1895,13 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                   <sphereGeometry args={[bang.radius, 12, 10]} />
                 </mesh>
               ))}
-              {visibleBaseVolumes(av.hairBase, headTopItem).map((p, idx) => (
-                <HairPieceMesh key={`mvol-${av.hairBase}-${idx}`} p={p} hairMaterial={hairMaterial} tieColor={av.accessoryColor} />
-              ))}
+              <group ref={modularHairVolumesRef} position={[0, 0.22, 0]}>
+                <group position={[0, -0.22, 0]}>
+                  {visibleBaseVolumes(av.hairBase, headTopItem).map((p, idx) => (
+                    <HairPieceMesh key={`mvol-${av.hairBase}-${idx}`} p={p} hairMaterial={hairMaterial} tieColor={av.accessoryColor} />
+                  ))}
+                </group>
+              </group>
               {av.hairBack === 'ponytail' && (
                 <group ref={ponytailRef} position={HAIR_BACK_ANCHORS.ponytail[0]}>
                   {HAIR_BACK_PIECES.ponytail.map((p, idx) => (

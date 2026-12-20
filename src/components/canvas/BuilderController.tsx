@@ -348,6 +348,7 @@ export const BuilderController: React.FC = () => {
     airBlend: 0,
     vy: 0,
     skidding: false,
+    skidBlend: 0,
     swing: 0,
     pose: 'stand' as Pose,
     carryKind: null as string | null,
@@ -384,6 +385,8 @@ export const BuilderController: React.FC = () => {
   const crouchBlendRef = useRef(0);
   const airBlendRef = useRef(0);
   const skidUntilRef = useRef(0);
+  const skidBlendRef = useRef(0);
+  const wasSkiddingRef = useRef(false);
 
   const startCameraBlend = () => {
     blendFromPos.current.copy(camera.position);
@@ -1277,6 +1280,10 @@ export const BuilderController: React.FC = () => {
       skidUntilRef.current = now + 240;
     }
     skidding = now < skidUntilRef.current;
+    if (skidding && !wasSkiddingRef.current) {
+      pulseExpression('surprised', now);
+    }
+    wasSkiddingRef.current = skidding;
 
     const targetVel = targetVelVec.current;
     if (hasInput && !skidding) {
@@ -1433,6 +1440,12 @@ export const BuilderController: React.FC = () => {
       ((isCrouching ? 1 : 0) - crouchBlendRef.current) * damp(isCrouching ? 14 : 10, dt);
     airBlendRef.current +=
       ((isAirborneNow ? 1 : 0) - airBlendRef.current) * damp(isAirborneNow ? 26 : 18, dt);
+    // Ease skid pose in over ~40 ms and out over ~120 ms (zero snap)
+    if (skidding) {
+      skidBlendRef.current = Math.min(1, skidBlendRef.current + dt / 0.04);
+    } else {
+      skidBlendRef.current = Math.max(0, skidBlendRef.current - dt / 0.12);
+    }
 
     const targetEye = THREE.MathUtils.lerp(STAND_EYE_HEIGHT, CROUCH_EYE_HEIGHT, crouchBlendRef.current);
     eyeHeightRef.current += (targetEye - eyeHeightRef.current) * damp(10, dt);
@@ -1465,6 +1478,7 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.airBlend = airBlendRef.current;
     avatarAnimRef.current.vy = velYRef.current;
     avatarAnimRef.current.skidding = skidding;
+    avatarAnimRef.current.skidBlend = skidBlendRef.current;
     avatarAnimRef.current.swing = swingRef.current;
 
     const ps = poseStateRef.current;
