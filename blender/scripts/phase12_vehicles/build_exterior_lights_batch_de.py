@@ -52,17 +52,51 @@ def finish(root, aid, size, center):
     export_glb(os.path.join(OUT, f"{aid}.glb"))
 
 
-# ==================== BATCH D: EXTERIOR ARMOR, TRIM & BED ADD-ONS ====================
+# ==================== BATCH D: HIGH-DEFINITION MULTI-PART BUMPERS, TRIM & BED ADD-ONS ====================
+def _add_hd_front_bumper_core(root, m, beam_key, has_skid=True, fog_key="white"):
+    """Sculpted multi-part HD front bumper: curved center beam, wrapped corner end-caps, lower valence,
+    ribbed skid plate, recessed fog-light bezel buckets w/ lenses, lower cooling intake & license plate."""
+    # Main sculpted center beam + wrapped corner end-caps curving smoothly into front fenders
+    center = add_pillowy_box("Hardware_BumperCenter", (4.55, 0.56, 0.56), (0, -0.04, 0.04), m[beam_key], bevel_width=0.14, segments=5)
+    cap_l = add_pillowy_box("Hardware_BumperEndCap_L", (1.05, 0.72, 0.54), (2.68, 0.14, 0.04), m[beam_key], bevel_width=0.14, segments=5)
+    cap_l.rotation_euler = (0, 0, math.radians(-16))
+    cap_r = add_pillowy_box("Hardware_BumperEndCap_R", (1.05, 0.72, 0.54), (-2.68, 0.14, 0.04), m[beam_key], bevel_width=0.14, segments=5)
+    cap_r.rotation_euler = (0, 0, math.radians(16))
+    # Lower aerodynamic valence lip + lower center cooling intake w/ dark backing
+    valence = add_pillowy_box("Accent_LowerValence", (5.55, 0.42, 0.24), (0, 0.02, -0.34), m["rubber"], bevel_width=0.07, segments=4)
+    intake = add_pillowy_box("Accent_LowerIntake", (2.10, 0.18, 0.26), (0, -0.26, -0.02), m["rubber"], bevel_width=0.04, segments=3)
+    # Recessed license plate backing + bolts
+    plate = add_pillowy_box("Accent_LicensePlate_F", (0.98, 0.05, 0.48), (0, -0.33, 0.04), m["cream"], bevel_width=0.015, segments=2)
+    b1 = add_cylinder("Hardware_PlateBolt_L", 0.022, 0.04, (-0.34, -0.36, 0.18), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    b2 = add_cylinder("Hardware_PlateBolt_R", 0.022, 0.04, (0.34, -0.36, 0.18), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    parts = [center, cap_l, cap_r, valence, intake, plate, b1, b2]
+
+    # Recessed fog-light bezel buckets + glowing fog bulbs on left & right wings
+    for side in (-1, 1):
+        fx = side * 1.92
+        parts.append(add_pillowy_box(f"Accent_FogBucket_{side}", (0.64, 0.22, 0.34), (fx, -0.24, 0.02), m["rubber"], bevel_width=0.06, segments=4))
+        parts.append(add_pillowy_box(f"Lamp_Bulb_Emissive_Fog_{side}", (0.48, 0.10, 0.22), (fx, -0.32, 0.02), m[fog_key], bevel_width=0.04, segments=3))
+
+    if has_skid:
+        skid = add_pillowy_box("Hardware_SkidPlate", (3.15, 0.86, 0.14), (0, 0.24, -0.44), m["chrome"], bevel_width=0.04, segments=3)
+        skid.rotation_euler = (math.radians(24), 0, 0)
+        parts.append(skid)
+        for i in range(4):
+            parts.append(add_pillowy_box(f"Hardware_SkidRib_{i}", (0.10, 0.72, 0.06), (-0.90 + i * 0.60, 0.22, -0.48), m["steel"], bevel_width=0.015, segments=2))
+
+    for o in parts:
+        parent_to(o, root)
+
+
 def build_bumper_chrome_stock():
     aid = "mod_bumper_chrome_stock"
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    bar = add_pillowy_box("Hardware_BumperBar", (6.20, 0.68, 0.64), (0, 0, 0), m["chrome"], bevel_width=0.20, segments=5)
-    pad = add_pillowy_box("Accent_BumperPad", (5.80, 0.16, 0.20), (0, -0.30, 0.22), m["rubber"], bevel_width=0.05, segments=3)
-    for o in (bar, pad):
-        parent_to(o, root)
-    finish(root, aid, (6.25, 0.78, 0.68), (0, -0.04, 0))
+    _add_hd_front_bumper_core(root, m, "chrome", has_skid=False, fog_key="white")
+    top_pad = add_pillowy_box("Accent_BumperTopPad", (5.45, 0.26, 0.10), (0, -0.10, 0.32), m["rubber"], bevel_width=0.04, segments=3)
+    parent_to(top_pad, root)
+    finish(root, aid, (6.30, 0.96, 0.86), (0, -0.02, -0.04))
 
 
 def build_bumper_offroad_bullbar():
@@ -70,15 +104,17 @@ def build_bumper_offroad_bullbar():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    main = add_pillowy_box("Body_BullBumper", (6.24, 0.78, 0.74), (0, 0, 0), m["steel"], bevel_width=0.14, segments=4)
-    hoop = add_cylinder("Hardware_BullHoop", 0.10, 2.85, (0, -0.22, 0.95), rot_euler=(0, math.radians(90), 0), mat=m["steel"])
-    post_l = add_cylinder("Hardware_BullPost_L", 0.10, 0.95, (-1.28, -0.22, 0.52), mat=m["steel"])
-    post_r = add_cylinder("Hardware_BullPost_R", 0.10, 0.95, (1.28, -0.22, 0.52), mat=m["steel"])
-    hook_l = add_pillowy_box("Accent_TowHook_L", (0.18, 0.34, 0.18), (-1.10, -0.44, -0.10), m["red"], bevel_width=0.05, segments=3)
-    hook_r = add_pillowy_box("Accent_TowHook_R", (0.18, 0.34, 0.18), (1.10, -0.44, -0.10), m["red"], bevel_width=0.05, segments=3)
-    for o in (main, hoop, post_l, post_r, hook_l, hook_r):
+    _add_hd_front_bumper_core(root, m, "steel", has_skid=True, fog_key="amber")
+    # Heavy tubular bullbar hoop + angled side light-guard wings + red recovery shackles
+    hoop = add_cylinder("Hardware_BullHoop", 0.095, 2.85, (0, -0.26, 0.96), rot_euler=(0, math.radians(90), 0), mat=m["steel"])
+    cross = add_cylinder("Hardware_BullCross", 0.06, 2.65, (0, -0.26, 0.56), rot_euler=(0, math.radians(90), 0), mat=m["steel"])
+    post_l = add_cylinder("Hardware_BullPost_L", 0.095, 0.96, (-1.28, -0.26, 0.52), mat=m["steel"])
+    post_r = add_cylinder("Hardware_BullPost_R", 0.095, 0.96, (1.28, -0.26, 0.52), mat=m["steel"])
+    shackle_l = add_pillowy_box("Accent_TowHook_L", (0.20, 0.36, 0.22), (-1.12, -0.44, -0.14), m["red"], bevel_width=0.06, segments=3)
+    shackle_r = add_pillowy_box("Accent_TowHook_R", (0.20, 0.36, 0.22), (1.12, -0.44, -0.14), m["red"], bevel_width=0.06, segments=3)
+    for o in (hoop, cross, post_l, post_r, shackle_l, shackle_r):
         parent_to(o, root)
-    finish(root, aid, (6.28, 1.05, 1.48), (0, -0.12, 0.36))
+    finish(root, aid, (6.34, 1.15, 1.56), (0, -0.10, 0.28))
 
 
 def build_bumper_winch_steel():
@@ -86,13 +122,14 @@ def build_bumper_winch_steel():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    main = add_pillowy_box("Body_WinchBumper", (6.30, 0.88, 0.82), (0, 0, 0), m["steel"], bevel_width=0.14, segments=4)
-    drum = add_cylinder("Hardware_WinchDrum", 0.24, 1.28, (0, -0.32, 0.24), rot_euler=(0, math.radians(90), 0), mat=m["chrome"])
-    fairlead = add_pillowy_box("Hardware_Fairlead", (0.92, 0.14, 0.24), (0, -0.48, 0.08), m["chrome"], bevel_width=0.03, segments=3)
-    hook = add_pillowy_box("Accent_WinchHook", (0.20, 0.28, 0.22), (0, -0.58, 0.06), m["red"], bevel_width=0.05, segments=3)
-    for o in (main, drum, fairlead, hook):
+    _add_hd_front_bumper_core(root, m, "steel", has_skid=True, fog_key="amber")
+    cradle = add_pillowy_box("Body_WinchCradle", (1.68, 0.54, 0.42), (0, -0.28, 0.24), m["steel"], bevel_width=0.07, segments=3)
+    drum = add_cylinder("Hardware_WinchDrum", 0.22, 1.24, (0, -0.34, 0.32), rot_euler=(0, math.radians(90), 0), mat=m["chrome"])
+    fairlead = add_pillowy_box("Hardware_Fairlead", (0.94, 0.14, 0.24), (0, -0.54, 0.14), m["chrome"], bevel_width=0.03, segments=3)
+    hook = add_pillowy_box("Accent_WinchHook", (0.20, 0.28, 0.22), (0, -0.66, 0.12), m["red"], bevel_width=0.05, segments=3)
+    for o in (cradle, drum, fairlead, hook):
         parent_to(o, root)
-    finish(root, aid, (6.34, 1.22, 0.96), (0, -0.15, 0.08))
+    finish(root, aid, (6.36, 1.28, 1.12), (0, -0.14, 0.04))
 
 
 def build_bumper_rear_step_hitch():
@@ -100,13 +137,37 @@ def build_bumper_rear_step_hitch():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    bar = add_pillowy_box("Hardware_RearStepBar", (6.16, 0.70, 0.64), (0, 0, 0), m["steel"], bevel_width=0.16, segments=4)
-    step = add_pillowy_box("Accent_StepPad", (2.40, 0.42, 0.08), (0, 0.14, 0.32), m["rubber"], bevel_width=0.02, segments=2)
-    hitch = add_pillowy_box("Hardware_TowReceiver", (0.34, 0.48, 0.34), (0, 0.34, -0.26), m["steel"], bevel_width=0.04, segments=3)
-    ball = add_cylinder("Hardware_TowBall", 0.12, 0.26, (0, 0.56, -0.14), mat=m["chrome"])
-    for o in (bar, step, hitch, ball):
+    # Multi-part HD Rear Step Bumper: sculpted center beam, wrapped corner boot-step pockets,
+    # non-slip rubber center step pad, recessed license plate bay w/ twin plate lights,
+    # 4 flush backup sensors, Class-IV hitch receiver, safety-chain loops & 7-pin trailer plug!
+    center = add_pillowy_box("Hardware_RearStepCenter", (4.40, 0.62, 0.56), (0, 0.04, 0.02), m["steel"], bevel_width=0.14, segments=5)
+    cap_l = add_pillowy_box("Hardware_RearCornerStep_L", (1.06, 0.72, 0.56), (2.64, -0.12, 0.02), m["steel"], bevel_width=0.14, segments=5)
+    cap_l.rotation_euler = (0, 0, math.radians(14))
+    cap_r = add_pillowy_box("Hardware_RearCornerStep_R", (1.06, 0.72, 0.56), (-2.64, -0.12, 0.02), m["steel"], bevel_width=0.14, segments=5)
+    cap_r.rotation_euler = (0, 0, math.radians(-14))
+    step_l = add_pillowy_box("Accent_CornerStepPad_L", (0.68, 0.42, 0.10), (2.56, -0.06, 0.26), m["rubber"], bevel_width=0.03, segments=3)
+    step_r = add_pillowy_box("Accent_CornerStepPad_R", (0.68, 0.42, 0.10), (-2.56, -0.06, 0.26), m["rubber"], bevel_width=0.03, segments=3)
+    step_mid = add_pillowy_box("Accent_StepPadCenter", (2.60, 0.46, 0.08), (0, 0.12, 0.30), m["rubber"], bevel_width=0.025, segments=3)
+    # Recessed license plate + twin mini plate-light pods
+    plate_bay = add_pillowy_box("Accent_RearPlateBay", (1.28, 0.10, 0.44), (0, 0.31, -0.02), m["rubber"], bevel_width=0.03, segments=3)
+    plate = add_pillowy_box("Accent_LicensePlate_R", (0.98, 0.04, 0.38), (0, 0.35, -0.02), m["cream"], bevel_width=0.01, segments=2)
+    pl_l = add_pillowy_box("Lamp_Bulb_Emissive_PlateL", (0.12, 0.08, 0.08), (-0.56, 0.35, 0.08), m["white"], bevel_width=0.02, segments=2)
+    pl_r = add_pillowy_box("Lamp_Bulb_Emissive_PlateR", (0.12, 0.08, 0.08), (0.56, 0.35, 0.08), m["white"], bevel_width=0.02, segments=2)
+    # 4 flush ultrasonic backup sensor dots
+    sensors = [
+        add_cylinder(f"Accent_ParkSensor_{i}", 0.045, 0.04, (sx, 0.35, 0.02), rot_euler=(math.radians(90), 0, 0), mat=m["rubber"])
+        for i, sx in enumerate((-1.95, -0.92, 0.92, 1.95), 1)
+    ]
+    # Heavy Class-IV hitch receiver, safety-chain D-loops, 7-pin plug & chrome tow ball
+    hitch_bar = add_pillowy_box("Hardware_HitchCrossbar", (3.60, 0.24, 0.22), (0, 0.14, -0.34), m["steel"], bevel_width=0.04, segments=3)
+    hitch = add_pillowy_box("Hardware_TowReceiver", (0.34, 0.52, 0.34), (0, 0.34, -0.34), m["steel"], bevel_width=0.04, segments=3)
+    loop_l = add_pillowy_box("Hardware_ChainLoop_L", (0.14, 0.20, 0.16), (-0.34, 0.38, -0.38), m["steel"], bevel_width=0.03, segments=2)
+    loop_r = add_pillowy_box("Hardware_ChainLoop_R", (0.14, 0.20, 0.16), (0.34, 0.38, -0.38), m["steel"], bevel_width=0.03, segments=2)
+    plug = add_cylinder("Accent_TrailerPlug7Pin", 0.075, 0.12, (-0.72, 0.32, -0.26), rot_euler=(math.radians(90), 0, 0), mat=m["rubber"])
+    ball = add_cylinder("Hardware_TowBall", 0.12, 0.26, (0, 0.58, -0.20), mat=m["chrome"])
+    for o in (center, cap_l, cap_r, step_l, step_r, step_mid, plate_bay, plate, pl_l, pl_r, *sensors, hitch_bar, hitch, loop_l, loop_r, plug, ball):
         parent_to(o, root)
-    finish(root, aid, (6.20, 1.05, 0.85), (0, 0.15, -0.04))
+    finish(root, aid, (6.28, 1.12, 0.94), (0, 0.12, -0.06))
 
 
 def build_grille_chrome_slat():
