@@ -1522,10 +1522,13 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
       }),
 
       // === PHASE 12: Assembled Modular Vehicles (Front-Right Showcase Bay, clear of avatar spawn) ===
-      mkItem('base_chassis_truck', cx + 8, y, cz + 10, -25, {}, {
+      // === FULLY BUILT MASTER TEST TRUCK (all interior, exterior, underbody, lighting & accessory sockets populated!) ===
+      mkItem('base_chassis_truck', cx + 8, y, cz + 10, -25, {
+        Lamp_Bulb_Emissive: true,
+      }, {
         slots: {
+          // Core Body & Powertrain
           Socket_Cab: 'mod_truck_cab_crew',
-          Socket_Interior: 'mod_interior_classic_bench',
           Socket_Bed: 'mod_truck_bed_short',
           Socket_Engine: 'mod_truck_engine_v8',
           Socket_Transmission: 'mod_trans_transfer_4wd',
@@ -1533,7 +1536,30 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
           Socket_Wheel_FR: 'mod_wheel_offroad',
           Socket_Wheel_BL: 'mod_wheel_offroad',
           Socket_Wheel_BR: 'mod_wheel_offroad',
-          Socket_Headlights: 'mod_light_truck_projector_black',
+          Socket_Headlights: 'mod_truck_headlights_led',
+          // Batch A: Underbody, Suspension, Exhaust, Engine Bay & Fuel Tank
+          Socket_Susp_F: 'mod_susp_offroad_lift',
+          Socket_Susp_R: 'mod_susp_heavy_leaf',
+          Socket_Exhaust: 'mod_exhaust_dual_chrome',
+          Socket_Radiator: 'mod_engine_radiator',
+          Socket_Battery: 'mod_engine_battery',
+          Socket_AirIntake: 'mod_engine_cold_air_intake',
+          Socket_Driveshaft: 'mod_driveline_driveshaft',
+          Socket_FuelTank: 'mod_fuel_tank_extended',
+          // Batch B: Modular Interior (Dash/Mirrors/Gauges + Rear Captain Seats + Waterfall Console + 4WD Shifter + Seatbelt)
+          Socket_Interior: 'mod_interior_classic_bench',
+          Socket_Seat_Rear: 'mod_seat_rear_captain_pair',
+          Socket_CenterConsole: 'mod_console_armrest_storage',
+          Socket_Shifter: 'mod_shifter_4wd_twin',
+          Socket_Seatbelt_FL: 'mod_seatbelt_3pt_standard',
+          // Batches D & E: Exterior Armor, Bed Toolbox, Roof Rack & Light Packages
+          Socket_Bumper_F: 'mod_bumper_offroad_bullbar',
+          Socket_Bumper_R: 'mod_bumper_rear_step_hitch',
+          Socket_RoofRack: 'mod_roof_rack_basket',
+          Socket_BedCover: 'mod_bed_toolbox_chrome',
+          Socket_AccLights_Grille: 'mod_lightpkg_grille_amber3',
+          Socket_AccLights_Roof: 'mod_lightpkg_roof_clearance5',
+          Socket_UnderbodyLight: 'mod_lightpkg_rock_underbody',
         },
         finishes: { roof: 'auto_forest', fenders: 'auto_forest', wheels: 'metal_black' },
       }),
