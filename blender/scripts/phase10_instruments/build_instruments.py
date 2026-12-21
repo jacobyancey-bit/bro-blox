@@ -34,6 +34,13 @@ from hb_helpers import (
     parent_to,
     export_glb,
 )
+from hb_guitar_shapes import (
+    add_extruded_guitar_body,
+    add_fretboard_details,
+    add_tuner_assembly,
+    add_guitar_segment_string,
+    PROFILE_DREADNOUGHT,
+)
 
 INST_OUT = os.path.join(REPO_ROOT, "public", "models", "instruments")
 PART_OUT = os.path.join(REPO_ROOT, "public", "models", "structural")
@@ -80,51 +87,92 @@ def add_sphere(name, radius, center, scale=(1, 1, 1), mat=None, segs=16):
 
 
 # ===========================================================================
-# 1. PIANOS / KEYS
+# 1. PIANOS / KEYS — Individual beveled white keys w/ dark key-gap lines, felt rail, harp & trim!
 # ===========================================================================
+def _add_detailed_piano_keyboard(root, center_y, z_top, total_w, m_white, m_black, m_felt, m_body, m_brass):
+    """Build 28 individual beveled ivory white keys with crisp dark separation lines between every key,
+    20 contoured ebony black keys, crimson felt keyslip rail, sculpted cheek blocks & brass nameboard trim."""
+    # Dark recessed key-gap backing (Play_Keys trigger sits cleanly under the individual keys)
+    play = add_beveled_box("Play_Keys", (total_w, 0.62, 0.06), (0.0, center_y, z_top - 0.03), m_black, 0.01, 1)
+    parent_to(play, root)
+
+    n_white = 28
+    pitch = total_w / n_white
+    key_w = pitch * 0.87  # crisp 13% dark gap line between every single white key!
+    start_x = -total_w * 0.5 + pitch * 0.5
+    for i in range(n_white):
+        kx = start_x + i * pitch
+        wk = add_beveled_box(f"Accent_WhiteKey_{i:02d}", (key_w, 0.60, 0.08), (kx, center_y - 0.01, z_top + 0.015), m_white, 0.008, 2)
+        parent_to(wk, root)
+        # Authentic 2-3 black key octave grouping placed on the seam between white keys
+        if i < n_white - 1 and (i % 7) not in (2, 6):
+            bx = kx + pitch * 0.5
+            bk = add_beveled_box(f"Accent_BlackKey_{i:02d}", (pitch * 0.54, 0.36, 0.085), (bx, center_y + 0.12, z_top + 0.082), m_black, 0.008, 2)
+            parent_to(bk, root)
+
+    # Crimson felt keyslip strip right behind the keys + sculpted left/right keybed cheek blocks + brass logo plate
+    parent_to(add_beveled_box("Accent_KeyFeltRail", (total_w + 0.04, 0.05, 0.045), (0.0, center_y + 0.31, z_top + 0.075), m_felt, 0.008, 2), root)
+    for side, sgn in (("L", -1), ("R", 1)):
+        parent_to(add_beveled_box(f"Body_KeyCheek_{side}", (0.20, 0.86, 0.24), (sgn * (total_w * 0.5 + 0.11), center_y + 0.06, z_top + 0.05), m_body, 0.025, 3), root)
+    parent_to(add_beveled_box("Hardware_PianoLogoPlate", (0.68, 0.02, 0.08), (0.0, center_y + 0.36, z_top + 0.26), m_brass, 0.005, 2), root)
+
+
 def build_piano_grand():
     reset_scene()
     root = bpy.data.objects.new("inst_piano_grand", None)
     bpy.context.collection.objects.link(root)
 
-    m_body = make_mat("Mat_Piano_Lacquer", (0.12, 0.11, 0.13, 1.0), roughness=0.22, metallic=0.05)
-    m_brass = make_mat("Mat_Brass", (0.82, 0.68, 0.34, 1.0), roughness=0.30, metallic=0.75)
-    m_white = make_mat("Mat_Ivory", (0.96, 0.95, 0.90, 1.0), roughness=0.35)
-    m_black = make_mat("Mat_Ebony", (0.10, 0.10, 0.11, 1.0), roughness=0.38)
-    m_felt = make_mat("Mat_Felt_Crimson", (0.62, 0.16, 0.18, 1.0), roughness=0.90)
+    m_body = make_mat("Mat_Piano_Lacquer", (0.10, 0.10, 0.12, 1.0), roughness=0.16, metallic=0.06)
+    m_brass = make_mat("Mat_Brass", (0.84, 0.68, 0.32, 1.0), roughness=0.26, metallic=0.82)
+    m_white = make_mat("Mat_Ivory", (0.96, 0.95, 0.90, 1.0), roughness=0.30)
+    m_black = make_mat("Mat_Ebony", (0.08, 0.08, 0.09, 1.0), roughness=0.34)
+    m_felt = make_mat("Mat_Felt_Crimson", (0.64, 0.14, 0.16, 1.0), roughness=0.90)
+    m_spruce = make_mat("Mat_Soundboard_Spruce", (0.78, 0.62, 0.38, 1.0), roughness=0.48)
 
-    # 3 tapered legs + casters
+    # 3 tapered fluted legs + brass collar ferrules + casters
     for idx, (lx, ly) in enumerate([(-2.0, -1.7), (2.0, -1.7), (0.0, 2.1)], start=1):
-        parent_to(add_cylinder(f"Body_Leg_0{idx}", 0.14, 2.2, (lx, ly, 1.1), (0, 0, 0), m_body, 14), root)
+        parent_to(add_cone(f"Body_Leg_0{idx}", 0.11, 0.17, 2.15, (lx, ly, 1.12), (0, 0, 0), m_body, 16), root)
+        parent_to(add_cylinder(f"Hardware_LegFerrule_0{idx}", 0.125, 0.12, (lx, ly, 0.16), (0, 0, 0), m_brass, 16), root)
         parent_to(add_cylinder(f"Hardware_Caster_0{idx}", 0.08, 0.10, (lx, ly, 0.06), (0, 0, 0), m_brass, 12), root)
 
-    # Main grand body & curved tail
-    parent_to(add_beveled_box("Body_Case_Front", (4.7, 2.4, 0.95), (0.0, -0.7, 2.68), m_body, 0.06, 2), root)
-    parent_to(add_cylinder("Body_Case_Tail", 1.75, 0.95, (-0.35, 1.05, 2.68), (0, 0, 0), m_body, 28), root)
-    parent_to(add_beveled_box("Accent_Soundboard", (4.2, 2.1, 0.08), (0.0, -0.5, 3.12), m_felt, 0.01, 1), root)
+    # Main grand body, lower rim molding trim & curved tail
+    parent_to(add_beveled_box("Body_Case_Front", (4.7, 2.4, 0.95), (0.0, -0.7, 2.68), m_body, 0.06, 3), root)
+    parent_to(add_beveled_box("Body_CaseRimTrim", (4.82, 2.50, 0.10), (0.0, -0.7, 2.24), m_body, 0.03, 2), root)
+    parent_to(add_cylinder("Body_Case_Tail", 1.75, 0.95, (-0.35, 1.05, 2.68), (0, 0, 0), m_body, 32), root)
+    # Interior spruce soundboard, cast-iron gold harp plate & 14 stretched brass strings
+    parent_to(add_beveled_box("Accent_Soundboard", (4.25, 2.15, 0.08), (0.0, -0.48, 3.08), m_spruce, 0.01, 1), root)
+    parent_to(add_beveled_box("Hardware_HarpPlate", (3.85, 1.85, 0.06), (-0.08, -0.35, 3.14), m_brass, 0.02, 2), root)
+    for si in range(14):
+        sx = -1.75 + si * 0.27
+        slen = 2.65 - si * 0.09
+        st = add_cylinder(f"Hardware_PianoString_{si:02d}", 0.009, slen, (sx, -0.25 + slen * 0.18, 3.19), (math.radians(90), 0, math.radians(-10)), m_brass, 6)
+        parent_to(st, root)
+
+    # Folding fallboard + Music Desk / Sheet Rack
+    parent_to(add_beveled_box("Body_Fallboard", (4.30, 0.16, 0.42), (0.0, -1.62, 2.86), m_body, 0.03, 3), root)
+    desk = add_beveled_box("Body_MusicDesk", (2.60, 0.06, 0.72), (0.0, -1.36, 3.44), m_body, 0.02, 2)
+    desk.rotation_euler = (math.radians(-18), 0, 0)
+    parent_to(desk, root)
+    parent_to(add_beveled_box("Hardware_DeskLedge", (2.64, 0.14, 0.05), (0.0, -1.48, 3.12), m_brass, 0.01, 2), root)
 
     # Hinged Grand Lid (opens upward along left hinge X = -2.25)
-    lid = add_beveled_box("Piano_Lid", (4.6, 3.7, 0.11), (-0.05, 0.15, 3.22), m_body, 0.03, 2)
+    lid = add_beveled_box("Piano_Lid", (4.6, 3.7, 0.11), (-0.05, 0.15, 3.22), m_body, 0.03, 3)
     set_origin_to_point(lid, (-2.25, 0.15, 3.22))
     parent_to(lid, root)
-    parent_to(add_cylinder("Hardware_Lid_Prop", 0.03, 1.15, (1.55, 0.25, 3.45), (0, -0.35, 0), m_brass, 10), lid)
+    parent_to(add_cylinder("Hardware_Lid_Prop", 0.03, 1.15, (1.55, 0.25, 3.45), (0, -0.35, 0), m_brass, 12), lid)
 
-    # Keyboard bed + white & black keys (playable trigger)
-    parent_to(add_beveled_box("Body_Keybed", (4.45, 0.95, 0.22), (0.0, -1.95, 2.38), m_body, 0.03, 2), root)
-    play = add_beveled_box("Play_Keys", (4.05, 0.62, 0.10), (0.0, -2.02, 2.53), m_white, 0.015, 1)
-    parent_to(play, root)
-    for i in range(18):
-        if i % 7 in (2, 6):
-            continue
-        kx = -1.82 + i * 0.21
-        parent_to(add_beveled_box(f"Accent_BlackKey_{i:02d}", (0.10, 0.36, 0.08), (kx, -1.88, 2.60), m_black, 0.01, 1), root)
+    # Keyboard bed + 28 individual white keys w/ dark key-gap lines & 20 black keys
+    parent_to(add_beveled_box("Body_Keybed", (4.52, 0.98, 0.22), (0.0, -1.96, 2.38), m_body, 0.03, 3), root)
+    _add_detailed_piano_keyboard(root, center_y=-2.02, z_top=2.53, total_w=4.08, m_white=m_white, m_black=m_black, m_felt=m_felt, m_body=m_body, m_brass=m_brass)
 
-    # Pedal lyre + 3 brass pedals
-    parent_to(add_beveled_box("Body_Lyre", (0.75, 0.22, 1.85), (0.0, -1.35, 1.25), m_body, 0.02, 1), root)
+    # Sculpted Pedal Lyre with twin brass struts + 3 brass pedals
+    parent_to(add_beveled_box("Body_LyreBase", (0.86, 0.30, 0.26), (0.0, -1.36, 0.34), m_body, 0.03, 2), root)
+    for lx in (-0.30, 0.30):
+        parent_to(add_cylinder(f"Body_LyrePost_{lx:+.2f}", 0.065, 1.85, (lx, -1.36, 1.32), (0, 0, 0), m_body, 12), root)
     for px in (-0.22, 0.0, 0.22):
-        parent_to(add_beveled_box(f"Hardware_Pedal_{px:+.2f}", (0.08, 0.34, 0.05), (px, -1.52, 0.32), m_brass, 0.01, 1), root)
+        parent_to(add_cylinder(f"Hardware_PedalRod_{px:+.2f}", 0.016, 1.75, (px, -1.36, 1.32), (0, 0, 0), m_brass, 8), root)
+        parent_to(add_beveled_box(f"Hardware_Pedal_{px:+.2f}", (0.08, 0.34, 0.05), (px, -1.56, 0.30), m_brass, 0.012, 2), root)
 
-    # Accessory socket on top-right of case + player stand socket
     parent_to(add_empty("Socket_Accessory", (1.2, -1.1, 3.28)), root)
     parent_to(add_empty("Socket_StandUse_01", (0.0, -3.1, 0.0)), root)
     parent_to(add_collider_box("Collider_Box_01", (4.8, 4.6, 3.4), (0.0, 0.0, 1.7)), root)
@@ -136,70 +184,120 @@ def build_piano_upright():
     root = bpy.data.objects.new("inst_piano_upright", None)
     bpy.context.collection.objects.link(root)
 
-    m_wood = make_mat("Mat_Walnut_Piano", (0.38, 0.22, 0.14, 1.0), roughness=0.42)
-    m_brass = make_mat("Mat_Brass", (0.82, 0.68, 0.34, 1.0), roughness=0.30, metallic=0.75)
-    m_white = make_mat("Mat_Ivory", (0.96, 0.95, 0.90, 1.0), roughness=0.35)
-    m_black = make_mat("Mat_Ebony", (0.10, 0.10, 0.11, 1.0), roughness=0.38)
+    m_wood = make_mat("Mat_Walnut_Piano", (0.38, 0.22, 0.14, 1.0), roughness=0.38)
+    m_wood_trim = make_mat("Mat_Walnut_Trim", (0.30, 0.17, 0.10, 1.0), roughness=0.44)
+    m_brass = make_mat("Mat_Brass", (0.84, 0.68, 0.32, 1.0), roughness=0.26, metallic=0.82)
+    m_white = make_mat("Mat_Ivory", (0.96, 0.95, 0.90, 1.0), roughness=0.30)
+    m_black = make_mat("Mat_Ebony", (0.08, 0.08, 0.09, 1.0), roughness=0.34)
+    m_felt = make_mat("Mat_Felt_Crimson", (0.64, 0.14, 0.16, 1.0), roughness=0.90)
 
-    parent_to(add_beveled_box("Body_Cabinet", (4.6, 1.35, 3.95), (0.0, 0.15, 1.975), m_wood, 0.04, 2), root)
-    parent_to(add_beveled_box("Body_Top_Cap", (4.75, 1.50, 0.14), (0.0, 0.12, 4.00), m_wood, 0.03, 2), root)
-    parent_to(add_beveled_box("Body_Keybed", (4.55, 0.95, 0.24), (0.0, -0.82, 2.38), m_wood, 0.03, 2), root)
-    parent_to(add_beveled_box("Body_Leg_L", (0.22, 0.22, 2.25), (-2.05, -1.10, 1.125), m_wood, 0.02, 2), root)
-    parent_to(add_beveled_box("Body_Leg_R", (0.22, 0.22, 2.25), ( 2.05, -1.10, 1.125), m_wood, 0.02, 2), root)
+    # Cabinet + crown molding top cap + decorative recessed front wainscoting panels
+    parent_to(add_beveled_box("Body_Cabinet", (4.6, 1.35, 3.95), (0.0, 0.15, 1.975), m_wood, 0.04, 3), root)
+    parent_to(add_beveled_box("Body_Top_Cap", (4.82, 1.56, 0.16), (0.0, 0.12, 4.02), m_wood_trim, 0.04, 3), root)
+    parent_to(add_beveled_box("Body_BasePlinth", (4.72, 1.46, 0.18), (0.0, 0.12, 0.09), m_wood_trim, 0.03, 2), root)
+    # 3 framed upper front panels + music desk rail + lower kickboard panel
+    for pi, px in enumerate((-1.38, 0.0, 1.38), 1):
+        parent_to(add_beveled_box(f"Accent_UpperPanel_0{pi}", (1.18, 0.06, 0.88), (px, -0.53, 3.38), m_wood_trim, 0.02, 2), root)
+    parent_to(add_beveled_box("Hardware_MusicRackRail", (3.20, 0.14, 0.06), (0.0, -0.58, 2.94), m_brass, 0.015, 2), root)
+    parent_to(add_beveled_box("Accent_LowerPanel", (3.80, 0.06, 1.55), (0.0, -0.53, 1.24), m_wood_trim, 0.02, 2), root)
+    parent_to(add_beveled_box("Hardware_PedalPlate", (1.15, 0.04, 0.32), (0.0, -0.54, 0.24), m_brass, 0.01, 2), root)
 
-    play = add_beveled_box("Play_Keys", (4.15, 0.62, 0.10), (0.0, -0.92, 2.54), m_white, 0.015, 1)
-    parent_to(play, root)
-    for i in range(18):
-        if i % 7 in (2, 6):
-            continue
-        kx = -1.86 + i * 0.215
-        parent_to(add_beveled_box(f"Accent_BlackKey_{i:02d}", (0.10, 0.36, 0.08), (kx, -0.78, 2.61), m_black, 0.01, 1), root)
+    # Keybed + sculpted front console legs w/ brass feet
+    parent_to(add_beveled_box("Body_Keybed", (4.58, 0.98, 0.24), (0.0, -0.82, 2.38), m_wood, 0.03, 3), root)
+    for side, lx in (("L", -2.05), ("R", 2.05)):
+        parent_to(add_cone(f"Body_Leg_{side}", 0.10, 0.15, 2.20, (lx, -1.12, 1.16), (0, 0, 0), m_wood, 14), root)
+        parent_to(add_cylinder(f"Hardware_LegFoot_{side}", 0.11, 0.14, (lx, -1.12, 0.07), (0, 0, 0), m_brass, 14), root)
+
+    # 28 individual white keys w/ dark key-gap lines + 20 black keys + crimson felt rail
+    _add_detailed_piano_keyboard(root, center_y=-0.92, z_top=2.54, total_w=4.12, m_white=m_white, m_black=m_black, m_felt=m_felt, m_body=m_wood, m_brass=m_brass)
 
     for px in (-0.24, 0.0, 0.24):
-        parent_to(add_beveled_box(f"Hardware_Pedal_{px:+.2f}", (0.09, 0.30, 0.06), (px, -0.60, 0.22), m_brass, 0.01, 1), root)
+        parent_to(add_beveled_box(f"Hardware_Pedal_{px:+.2f}", (0.09, 0.32, 0.055), (px, -0.66, 0.22), m_brass, 0.012, 2), root)
 
-    parent_to(add_empty("Socket_Accessory", (0.0, 0.12, 4.07)), root)
+    parent_to(add_empty("Socket_Accessory", (0.0, 0.12, 4.10)), root)
     parent_to(add_empty("Socket_StandUse_01", (0.0, -1.9, 0.0)), root)
     parent_to(add_collider_box("Collider_Box_01", (4.7, 2.1, 4.1), (0.0, -0.1, 2.05)), root)
     export_glb(os.path.join(INST_OUT, "inst_piano_upright.glb"))
 
 
 # ===========================================================================
-# 2. STRINGS
+# 2. STRINGS — Sculpted luthier acoustic guitar (with bone nut, frets & converging strings!)
 # ===========================================================================
 def build_guitar_acoustic():
     reset_scene()
     root = bpy.data.objects.new("inst_guitar_acoustic", None)
     bpy.context.collection.objects.link(root)
 
-    m_spruce = make_mat("Mat_Guitar_Spruce", (0.80, 0.56, 0.30, 1.0), roughness=0.45)
-    m_neck = make_mat("Mat_Guitar_Neck", (0.36, 0.20, 0.12, 1.0), roughness=0.58)
-    m_dark = make_mat("Mat_Soundhole", (0.12, 0.08, 0.06, 1.0), roughness=0.85)
-    m_stand = make_mat("Mat_Stand_Iron", (0.20, 0.21, 0.23, 1.0), roughness=0.55, metallic=0.55)
-    m_brass = make_mat("Mat_Strings_Gold", (0.86, 0.75, 0.42, 1.0), roughness=0.30, metallic=0.80)
+    m_spruce = make_mat("Mat_Guitar_Spruce", (0.82, 0.62, 0.36, 1.0), roughness=0.40)
+    m_neck = make_mat("Mat_Guitar_Neck", (0.36, 0.20, 0.12, 1.0), roughness=0.50)
+    m_rose = make_mat("Mat_Guitar_Rosewood", (0.24, 0.14, 0.09, 1.0), roughness=0.52)
+    m_dark = make_mat("Mat_Soundhole", (0.05, 0.04, 0.03, 1.0), roughness=0.94)
+    m_tort = make_mat("Mat_Tortoise", (0.38, 0.14, 0.08, 1.0), roughness=0.36)
+    m_bone = make_mat("Mat_Bone", (0.95, 0.92, 0.84, 1.0), roughness=0.35)
+    m_stand = make_mat("Mat_Stand_Iron", (0.18, 0.19, 0.21, 1.0), roughness=0.52, metallic=0.60)
+    m_brass = make_mat("Mat_Strings_Gold", (0.86, 0.74, 0.42, 1.0), roughness=0.26, metallic=0.86)
+    m_chrome = make_mat("Mat_Chrome", (0.82, 0.84, 0.88, 1.0), roughness=0.20, metallic=0.90)
 
     # A-frame guitar stand
-    parent_to(add_cylinder("Hardware_Stand_L", 0.04, 1.5, (-0.38, 0.10, 0.72), (0.22, 0.18, 0), m_stand, 10), root)
-    parent_to(add_cylinder("Hardware_Stand_R", 0.04, 1.5, ( 0.38, 0.10, 0.72), (0.22, -0.18, 0), m_stand, 10), root)
-    parent_to(add_beveled_box("Hardware_Stand_Base", (0.95, 0.75, 0.06), (0.0, 0.0, 0.04), m_stand, 0.01, 1), root)
+    parent_to(add_cylinder("Hardware_Stand_L", 0.038, 1.5, (-0.38, 0.12, 0.72), (0.22, 0.18, 0), m_stand, 12), root)
+    parent_to(add_cylinder("Hardware_Stand_R", 0.038, 1.5, ( 0.38, 0.12, 0.72), (0.22, -0.18, 0), m_stand, 12), root)
+    parent_to(add_beveled_box("Hardware_Stand_Base", (0.95, 0.75, 0.06), (0.0, 0.0, 0.04), m_stand, 0.015, 2), root)
 
-    # Guitar body (lower bout + upper bout) tilted gently back on stand
-    tilt = -0.16
-    parent_to(add_cylinder("Body_LowerBout", 0.64, 0.34, (0.0, -0.02, 1.05), (math.pi / 2 + tilt, 0, 0), m_spruce, 24), root)
-    parent_to(add_cylinder("Body_UpperBout", 0.48, 0.34, (0.0, 0.09, 1.72), (math.pi / 2 + tilt, 0, 0), m_spruce, 22), root)
-    parent_to(add_cylinder("Accent_Soundhole", 0.19, 0.36, (0.0, 0.06, 1.55), (math.pi / 2 + tilt, 0, 0), m_dark, 20), root)
-    parent_to(add_beveled_box("Accent_Bridge", (0.42, 0.08, 0.10), (0.0, -0.19, 1.05), m_neck, 0.01, 1), root)
+    # Tiltable guitar pivot sitting cleanly on the stand cradle (narrow realistic 0.25 ft acoustic body!)
+    gpiv = add_empty("Guitar_BodyPivot", (0.0, -0.04, 0.42), rot_euler=(-0.15, 0, 0))
+    parent_to(gpiv, root)
 
-    # Neck + Headstock + Tuning pegs + Strings
-    play = add_beveled_box("Play_Guitar", (0.18, 0.10, 1.65), (0.0, 0.25, 2.75), m_neck, 0.015, 1)
-    play.rotation_euler = (tilt, 0, 0)
-    parent_to(play, root)
-    head = add_beveled_box("Body_Headstock", (0.28, 0.08, 0.44), (0.0, 0.39, 3.68), m_neck, 0.02, 1)
-    head.rotation_euler = (tilt, 0, 0)
-    parent_to(head, root)
-    for sx in (-0.05, -0.015, 0.015, 0.05):
-        s_obj = add_cylinder(f"Hardware_String_{sx:+.3f}", 0.007, 2.45, (sx, 0.02, 2.25), (tilt, 0, 0), m_brass, 6)
-        parent_to(s_obj, root)
+    body = add_extruded_guitar_body("Body_AcousticContour", PROFILE_DREADNOUGHT, thickness=0.25, bevel_w=0.024, bevel_segs=3, mat=m_spruce)
+    rosette = add_cylinder("Accent_Rosette", 0.225, 0.008, (0, -0.128, 1.02), (math.pi / 2, 0, 0), m_tort, 32)
+    hole = add_cylinder("Accent_Soundhole", 0.19, 0.014, (0, -0.130, 1.02), (math.pi / 2, 0, 0), m_dark, 32)
+    pg = add_beveled_box("Accent_Pickguard", (0.24, 0.010, 0.38), (0.28, -0.130, 0.88), m_tort, 0.005, 2)
+    bridge = add_beveled_box("Accent_Bridge", (0.38, 0.024, 0.10), (0, -0.136, 0.54), m_rose, 0.006, 2)
+    saddle = add_beveled_box("Hardware_BoneSaddle", (0.20, 0.018, 0.014), (0, -0.150, 0.555), m_bone, 0.003, 1)
+    for pi in range(6):
+        pin = add_cylinder(f"Hardware_Pin_0{pi+1}", 0.0075, 0.018, (-0.075 + pi * 0.03, -0.150, 0.525), (math.pi / 2, 0, 0), m_bone, 10)
+        pin.parent = gpiv
+
+    # Slim neck + fretboard + Bone Nut + 18 frets + inlays + angled headstock + 3x3 tuners
+    neck_z0 = 1.48
+    fb_len = 1.44
+    play = add_beveled_box("Play_Guitar", (0.165, 0.068, fb_len), (0, -0.088, neck_z0 + fb_len * 0.5), m_neck, 0.024, 3)
+    fb = add_beveled_box("Accent_Fretboard", (0.172, 0.018, fb_len), (0, -0.126, neck_z0 + fb_len * 0.5), m_rose, 0.005, 2)
+    head = add_beveled_box("Body_Headstock", (0.26, 0.044, 0.44), (0, -0.070, neck_z0 + fb_len + 0.20), m_neck, 0.016, 3)
+    head.rotation_euler = (math.radians(-12), 0, 0)
+    for o in (body, rosette, hole, pg, bridge, saddle, play, fb, head):
+        o.parent = gpiv
+
+    # Fretboard details (nut, frets, inlays) & 3x3 tuning machines attached to a neck-origin empty
+    neck_root = add_empty("Guitar_NeckOrigin", (0, -0.070, neck_z0))
+    neck_root.parent = gpiv
+    add_fretboard_details(neck_root, fb_len, 0.17, 0.138, y_face=-0.064, mat_fret=m_chrome, mat_inlay=m_bone, mat_nut=m_bone)
+    tuner_posts = []
+    for i in range(3):
+        zp = fb_len + 0.09 + i * 0.105
+        yp = -0.024 + (zp - fb_len) * math.sin(math.radians(12))
+        add_tuner_assembly(neck_root, f"L{i+1}", (-0.082, yp, zp), key_dir_x=-1, mat_hw=m_chrome)
+        add_tuner_assembly(neck_root, f"R{i+1}", (0.082, yp, zp), key_dir_x=1, mat_hw=m_chrome)
+        tuner_posts.append((-0.082, -0.070 + yp - 0.028, neck_z0 + zp))
+    for i in range(3):
+        zp = fb_len + 0.09 + (2 - i) * 0.105
+        yp = -0.024 + (zp - fb_len) * math.sin(math.radians(12))
+        tuner_posts.append((0.082, -0.070 + yp - 0.028, neck_z0 + zp))
+
+    # 6 tapered strings: Bridge Saddle -> Bone Nut -> Each Headstock Tuning Post!
+    nut_z_world = neck_z0 + fb_len - 0.005
+    for i in range(6):
+        frac = i / 5.0
+        bx = -0.082 + frac * 0.164
+        nx = -0.056 + frac * 0.112
+        r = 0.0042 + (5 - i) * 0.0008
+        p_bridge = (bx, -0.158, 0.555)
+        p_nut = (nx, -0.146, nut_z_world)
+        s1 = add_guitar_segment_string(f"Hardware_String_{i+1:02d}", p_bridge, p_nut, r, m_brass)
+        s2 = add_guitar_segment_string(f"Hardware_StringHead_{i+1:02d}", p_nut, tuner_posts[i], r * 0.95, m_brass)
+        if s1:
+            s1.parent = gpiv
+        if s2:
+            s2.parent = gpiv
 
     parent_to(add_empty("Socket_Accessory", (0.95, 0.0, 0.0)), root)
     parent_to(add_empty("Socket_StandUse_01", (0.0, -1.3, 0.0)), root)
@@ -412,30 +510,40 @@ def build_drum_kit():
     m_chrome = make_mat("Mat_Chrome", (0.85, 0.87, 0.90, 1.0), roughness=0.18, metallic=0.92)
     m_cymbal = make_mat("Mat_Cymbal_Brass", (0.88, 0.72, 0.30, 1.0), roughness=0.22, metallic=0.88)
 
-    # Kick drum (center)
-    play = add_cylinder("Play_DrumKit", 0.95, 1.35, (0.0, 0.25, 0.98), (math.pi / 2, 0, 0), m_shell, 28)
+    # Kick drum (center) + chrome tension hoops, lugs & bass pedal
+    play = add_cylinder("Play_DrumKit", 0.95, 1.35, (0.0, 0.25, 0.98), (math.pi / 2, 0, 0), m_shell, 32)
     parent_to(play, root)
-    parent_to(add_cylinder("Accent_KickHead_F", 0.90, 1.40, (0.0, 0.25, 0.98), (math.pi / 2, 0, 0), m_head, 26), root)
+    parent_to(add_cylinder("Accent_KickHead_F", 0.90, 1.40, (0.0, 0.25, 0.98), (math.pi / 2, 0, 0), m_head, 28), root)
+    parent_to(add_torus("Hardware_KickHoop_F", 0.95, 0.045, (0.0, -0.42, 0.98), (math.pi / 2, 0, 0), m_chrome, 32, 10), root)
+    parent_to(add_torus("Hardware_KickHoop_R", 0.95, 0.045, (0.0, 0.92, 0.98), (math.pi / 2, 0, 0), m_chrome, 32, 10), root)
+    for li in range(8):
+        ang = li * (math.pi * 2 / 8)
+        parent_to(add_beveled_box(f"Hardware_KickLug_{li}", (0.06, 0.14, 0.06), (math.cos(ang) * 0.96, 0.25, 0.98 + math.sin(ang) * 0.96), m_chrome, 0.01, 1), root)
 
-    # Rack tom + Floor tom + Snare
-    parent_to(add_cylinder("Body_RackTom", 0.44, 0.56, (-0.36, 0.05, 2.25), (0.28, 0, 0), m_shell, 20), root)
-    parent_to(add_cylinder("Accent_RackTomHead", 0.42, 0.58, (-0.36, 0.05, 2.25), (0.28, 0, 0), m_head, 20), root)
+    # Rack tom + Floor tom + Snare (with chrome tension hoops!)
+    parent_to(add_cylinder("Body_RackTom", 0.44, 0.56, (-0.36, 0.05, 2.25), (0.28, 0, 0), m_shell, 24), root)
+    parent_to(add_cylinder("Accent_RackTomHead", 0.42, 0.58, (-0.36, 0.05, 2.25), (0.28, 0, 0), m_head, 24), root)
+    parent_to(add_torus("Hardware_RackTomHoop", 0.44, 0.025, (-0.36, -0.02, 2.52), (0.28, 0, 0), m_chrome, 24, 8), root)
 
-    parent_to(add_cylinder("Body_FloorTom", 0.58, 1.05, (1.15, -0.35, 1.15), (0, 0, 0), m_shell, 22), root)
-    parent_to(add_cylinder("Accent_FloorTomHead", 0.55, 1.08, (1.15, -0.35, 1.15), (0, 0, 0), m_head, 22), root)
+    parent_to(add_cylinder("Body_FloorTom", 0.58, 1.05, (1.15, -0.35, 1.15), (0, 0, 0), m_shell, 24), root)
+    parent_to(add_cylinder("Accent_FloorTomHead", 0.55, 1.08, (1.15, -0.35, 1.15), (0, 0, 0), m_head, 24), root)
+    parent_to(add_torus("Hardware_FloorTomHoop", 0.58, 0.028, (1.15, -0.35, 1.68), (0, 0, 0), m_chrome, 24, 8), root)
 
-    parent_to(add_cylinder("Body_Snare", 0.52, 0.36, (-1.05, -0.45, 1.82), (0, 0, 0), m_shell, 22), root)
-    parent_to(add_cylinder("Accent_SnareHead", 0.49, 0.39, (-1.05, -0.45, 1.82), (0, 0, 0), m_head, 22), root)
-    parent_to(add_cylinder("Hardware_SnareStand", 0.06, 1.65, (-1.05, -0.45, 0.85), (0, 0, 0), m_chrome, 10), root)
+    parent_to(add_cylinder("Body_Snare", 0.52, 0.36, (-1.05, -0.45, 1.82), (0, 0, 0), m_shell, 24), root)
+    parent_to(add_cylinder("Accent_SnareHead", 0.49, 0.39, (-1.05, -0.45, 1.82), (0, 0, 0), m_head, 24), root)
+    parent_to(add_torus("Hardware_SnareHoop_T", 0.52, 0.024, (-1.05, -0.45, 2.00), (0, 0, 0), m_chrome, 24, 8), root)
+    parent_to(add_torus("Hardware_SnareHoop_B", 0.52, 0.024, (-1.05, -0.45, 1.64), (0, 0, 0), m_chrome, 24, 8), root)
+    parent_to(add_cylinder("Hardware_SnareStand", 0.06, 1.65, (-1.05, -0.45, 0.85), (0, 0, 0), m_chrome, 12), root)
 
-    # Hi-hat + Crash + Ride cymbals on chrome stands
+    # Hi-hat + Crash + Ride cymbals on chrome stands with wingnuts
     for name, cx, cy, cz, rad, tilt in [
         ("HiHat", -1.65, -0.15, 2.45, 0.46, 0.0),
         ("Crash", -1.10,  0.55, 3.25, 0.68, 0.22),
         ("Ride",   1.35,  0.48, 3.05, 0.76, 0.18),
     ]:
-        parent_to(add_cylinder(f"Hardware_{name}Stand", 0.045, cz, (cx, cy, cz * 0.5), (0, 0, 0), m_chrome, 10), root)
-        parent_to(add_cone(f"Accent_{name}Cymbal", rad, 0.10, 0.09, (cx, cy, cz + 0.04), (tilt, 0, 0), m_cymbal, 24), root)
+        parent_to(add_cylinder(f"Hardware_{name}Stand", 0.045, cz, (cx, cy, cz * 0.5), (0, 0, 0), m_chrome, 12), root)
+        parent_to(add_cone(f"Accent_{name}Cymbal", rad, 0.10, 0.09, (cx, cy, cz + 0.04), (tilt, 0, 0), m_cymbal, 28), root)
+        parent_to(add_cylinder(f"Hardware_{name}Wingnut", 0.032, 0.08, (cx, cy, cz + 0.10), (tilt, 0, 0), m_chrome, 10), root)
 
     parent_to(add_empty("Socket_Accessory", (0.52, 0.25, 2.15)), root)
     parent_to(add_empty("Socket_StandUse_01", (0.0, -1.65, 0.0)), root)

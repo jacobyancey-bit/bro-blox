@@ -11,6 +11,13 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_beveled_box, add_cylinder,
     add_empty, add_collider_box, parent_to, export_glb,
 )
+from hb_guitar_shapes import (  # noqa: E402
+    add_extruded_guitar_body,
+    PROFILE_TELE,
+    PROFILE_LP,
+    PROFILE_SEMI_HOLLOW,
+    PROFILE_ARCHTOP,
+)
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase11_guitars")
 os.makedirs(OUT, exist_ok=True)
@@ -18,14 +25,14 @@ os.makedirs(OUT, exist_ok=True)
 
 def mats():
     return {
-        "body": make_mat("Body_Guitar_Finish", (0.58, 0.28, 0.14, 1.0), roughness=0.38),
-        "binding": make_mat("Accent_Binding_Cream", (0.91, 0.88, 0.79, 1.0), roughness=0.48),
-        "fhole": make_mat("Accent_Cavity_Dark", (0.06, 0.05, 0.04, 1.0), roughness=0.90),
-        "hw": make_mat("Hardware_Chrome", (0.76, 0.78, 0.82, 1.0), roughness=0.26, metallic=0.88),
+        "body": make_mat("Body_Guitar_Finish", (0.58, 0.28, 0.14, 1.0), roughness=0.34, metallic=0.05),
+        "binding": make_mat("Accent_Binding_Cream", (0.92, 0.89, 0.80, 1.0), roughness=0.44),
+        "fhole": make_mat("Accent_Cavity_Dark", (0.05, 0.04, 0.03, 1.0), roughness=0.92),
+        "hw": make_mat("Hardware_Chrome", (0.80, 0.82, 0.86, 1.0), roughness=0.22, metallic=0.90),
     }
 
 
-def add_guitar_sockets(root, neck_z=1.28, p_neck_z=1.06, p_bridge_z=0.74, y_face=-0.10):
+def add_guitar_sockets(root, neck_z=1.24, p_neck_z=1.06, p_bridge_z=0.74, y_face=-0.066):
     sockets = [
         add_empty("Socket_Neck", (0.0, 0.0, neck_z)),
         add_empty("Socket_Pickup_Neck", (0.0, y_face, p_neck_z)),
@@ -47,16 +54,16 @@ def build_body_t():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    lower = add_cylinder("Body_LowerBout", 0.55, 0.17, (0, 0, 0.55), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    upper = add_beveled_box("Body_SlabUpper", (0.86, 0.17, 0.68), (-0.04, 0, 0.96), bevel_width=0.04, segments=2, mat=m["body"])
-    pickguard = add_beveled_box("Accent_Pickguard", (0.44, 0.02, 0.66), (-0.10, -0.092, 0.92), bevel_width=0.012, segments=2, mat=m["binding"])
-    ctrl = add_beveled_box("Hardware_ControlPlate", (0.12, 0.02, 0.42), (0.30, -0.092, 0.62), bevel_width=0.008, segments=2, mat=m["hw"])
-    k1 = add_cylinder("Hardware_Knob_01", 0.04, 0.055, (0.30, -0.115, 0.72), rot_euler=(math.radians(90), 0, 0), mat=m["hw"])
-    k2 = add_cylinder("Hardware_Knob_02", 0.04, 0.055, (0.30, -0.115, 0.52), rot_euler=(math.radians(90), 0, 0), mat=m["hw"])
-    for o in (lower, upper, pickguard, ctrl, k1, k2):
+    body = add_extruded_guitar_body("Body_TeleContour", PROFILE_TELE, thickness=0.125, bevel_w=0.022, bevel_segs=3, mat=m["body"])
+    pickguard = add_beveled_box("Accent_Pickguard", (0.42, 0.014, 0.64), (-0.10, -0.066, 0.90), bevel_width=0.005, segments=2, mat=m["binding"])
+    ctrl = add_beveled_box("Hardware_ControlPlate", (0.11, 0.016, 0.42), (0.28, -0.068, 0.62), bevel_width=0.006, segments=2, mat=m["hw"])
+    k1 = add_cylinder("Hardware_Knob_01", 0.036, 0.048, (0.28, -0.088, 0.72), rot_euler=(math.radians(90), 0, 0), mat=m["hw"], verts=16)
+    k2 = add_cylinder("Hardware_Knob_02", 0.036, 0.048, (0.28, -0.088, 0.52), rot_euler=(math.radians(90), 0, 0), mat=m["hw"], verts=16)
+    strap = add_cylinder("Hardware_StrapPin", 0.022, 0.035, (0.0, 0.0, 0.02), mat=m["hw"], verts=12)
+    for o in (body, pickguard, ctrl, k1, k2, strap):
         parent_to(o, root)
-    add_guitar_sockets(root, y_face=-0.095)
-    finish(root, aid, (1.16, 0.26, 1.44), (0, 0, 0.72))
+    add_guitar_sockets(root, neck_z=1.24, y_face=-0.066)
+    finish(root, aid, (1.14, 0.20, 1.38), (0, 0, 0.69))
 
 
 def build_body_lp():
@@ -64,15 +71,18 @@ def build_body_lp():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    lower = add_cylinder("Body_LowerBout", 0.58, 0.22, (0, 0, 0.58), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    upper = add_cylinder("Body_UpperBout", 0.44, 0.22, (0, 0, 1.02), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    carve = add_beveled_box("Body_CarvedTop", (0.78, 0.06, 0.88), (0, -0.11, 0.78), bevel_width=0.04, segments=3, mat=m["body"])
-    k1 = add_cylinder("Hardware_Knob_01", 0.038, 0.05, (0.28, -0.145, 0.48), rot_euler=(math.radians(90), 0, 0), mat=m["binding"])
-    k2 = add_cylinder("Hardware_Knob_02", 0.038, 0.05, (0.38, -0.145, 0.58), rot_euler=(math.radians(90), 0, 0), mat=m["binding"])
-    for o in (lower, upper, carve, k1, k2):
+    body = add_extruded_guitar_body("Body_LPContour", PROFILE_LP, thickness=0.145, bevel_w=0.034, bevel_segs=4, mat=m["body"])
+    binding = add_extruded_guitar_body("Accent_LPBinding", [(x * 1.015, z) for (x, z) in PROFILE_LP], thickness=0.018, bevel_w=0.004, bevel_segs=2, mat=m["binding"])
+    binding.location.y = -0.058
+    toggle = add_cylinder("Hardware_ToggleSwitch", 0.024, 0.055, (-0.26, -0.085, 1.06), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=12)
+    knobs = [
+        add_cylinder(f"Hardware_Knob_0{i+1}", 0.034, 0.044, (kx, -0.092, kz), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=16)
+        for i, (kx, kz) in enumerate(((0.22, 0.44), (0.34, 0.54), (0.22, 0.28), (0.34, 0.36)))
+    ]
+    for o in (body, binding, toggle, *knobs):
         parent_to(o, root)
-    add_guitar_sockets(root, neck_z=1.30, y_face=-0.13)
-    finish(root, aid, (1.20, 0.34, 1.48), (0, 0, 0.74))
+    add_guitar_sockets(root, neck_z=1.25, y_face=-0.076)
+    finish(root, aid, (1.16, 0.22, 1.38), (0, 0, 0.69))
 
 
 def build_body_semi_hollow():
@@ -80,15 +90,16 @@ def build_body_semi_hollow():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    lower = add_cylinder("Body_LowerBout", 0.68, 0.18, (0, 0, 0.64), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    upper = add_cylinder("Body_UpperBout", 0.50, 0.18, (0, 0, 1.12), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    fh_l = add_beveled_box("Accent_FHole_L", (0.07, 0.02, 0.46), (-0.36, -0.095, 0.78), bevel_width=0.015, segments=2, mat=m["fhole"])
-    fh_r = add_beveled_box("Accent_FHole_R", (0.07, 0.02, 0.46), (0.36, -0.095, 0.78), bevel_width=0.015, segments=2, mat=m["fhole"])
-    pg = add_beveled_box("Accent_Pickguard", (0.28, 0.02, 0.52), (0.24, -0.105, 0.90), bevel_width=0.012, segments=2, mat=m["binding"])
-    for o in (lower, upper, fh_l, fh_r, pg):
+    body = add_extruded_guitar_body("Body_SemiHollowContour", PROFILE_SEMI_HOLLOW, thickness=0.14, bevel_w=0.026, bevel_segs=3, mat=m["body"])
+    fh_l = add_beveled_box("Accent_FHole_L", (0.055, 0.016, 0.44), (-0.34, -0.072, 0.72), bevel_width=0.012, segments=2, mat=m["fhole"])
+    fh_l.rotation_euler = (0, math.radians(-8), 0)
+    fh_r = add_beveled_box("Accent_FHole_R", (0.055, 0.016, 0.44), (0.34, -0.072, 0.72), bevel_width=0.012, segments=2, mat=m["fhole"])
+    fh_r.rotation_euler = (0, math.radians(8), 0)
+    pg = add_beveled_box("Accent_Pickguard", (0.24, 0.014, 0.48), (0.24, -0.078, 0.88), bevel_width=0.006, segments=2, mat=m["binding"])
+    for o in (body, fh_l, fh_r, pg):
         parent_to(o, root)
-    add_guitar_sockets(root, neck_z=1.36, p_neck_z=1.10, p_bridge_z=0.76, y_face=-0.10)
-    finish(root, aid, (1.40, 0.28, 1.62), (0, 0, 0.81))
+    add_guitar_sockets(root, neck_z=1.30, p_neck_z=1.08, p_bridge_z=0.74, y_face=-0.074)
+    finish(root, aid, (1.32, 0.22, 1.44), (0, 0, 0.72))
 
 
 def build_body_hollow_archtop():
@@ -96,15 +107,16 @@ def build_body_hollow_archtop():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    lower = add_cylinder("Body_LowerBout", 0.74, 0.34, (0, 0, 0.68), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    upper = add_cylinder("Body_UpperBout", 0.52, 0.34, (0, 0, 1.18), rot_euler=(math.radians(90), 0, 0), mat=m["body"])
-    fh_l = add_beveled_box("Accent_FHole_L", (0.08, 0.02, 0.52), (-0.40, -0.175, 0.82), bevel_width=0.015, segments=2, mat=m["fhole"])
-    fh_r = add_beveled_box("Accent_FHole_R", (0.08, 0.02, 0.52), (0.40, -0.175, 0.82), bevel_width=0.015, segments=2, mat=m["fhole"])
-    tail = add_beveled_box("Hardware_TrapezeTail", (0.24, 0.04, 0.38), (0, -0.185, 0.26), bevel_width=0.01, segments=2, mat=m["hw"])
-    for o in (lower, upper, fh_l, fh_r, tail):
+    body = add_extruded_guitar_body("Body_ArchtopContour", PROFILE_ARCHTOP, thickness=0.22, bevel_w=0.038, bevel_segs=4, mat=m["body"])
+    fh_l = add_beveled_box("Accent_FHole_L", (0.06, 0.016, 0.48), (-0.38, -0.112, 0.76), bevel_width=0.014, segments=2, mat=m["fhole"])
+    fh_l.rotation_euler = (0, math.radians(-8), 0)
+    fh_r = add_beveled_box("Accent_FHole_R", (0.06, 0.016, 0.48), (0.38, -0.112, 0.76), bevel_width=0.014, segments=2, mat=m["fhole"])
+    fh_r.rotation_euler = (0, math.radians(8), 0)
+    tail = add_beveled_box("Hardware_TrapezeTail", (0.22, 0.026, 0.36), (0, -0.118, 0.26), bevel_width=0.008, segments=2, mat=m["hw"])
+    for o in (body, fh_l, fh_r, tail):
         parent_to(o, root)
-    add_guitar_sockets(root, neck_z=1.40, p_neck_z=1.14, p_bridge_z=0.78, y_face=-0.18)
-    finish(root, aid, (1.52, 0.44, 1.72), (0, 0, 0.86))
+    add_guitar_sockets(root, neck_z=1.34, p_neck_z=1.10, p_bridge_z=0.76, y_face=-0.114)
+    finish(root, aid, (1.40, 0.30, 1.48), (0, 0, 0.74))
 
 
 def main():
@@ -116,7 +128,7 @@ def main():
     ]
     for b in builders:
         b()
-    print(f"[phase11_guitars] Built {len(builders)} guitar bodies.")
+    print(f"[phase11_guitars] Built {len(builders)} sculpted luthier guitar bodies.")
 
 
 if __name__ == "__main__":

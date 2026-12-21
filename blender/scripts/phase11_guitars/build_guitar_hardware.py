@@ -11,6 +11,7 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_beveled_box, add_cylinder,
     add_empty, add_collider_box, parent_to, export_glb,
 )
+from hb_guitar_shapes import add_guitar_segment_string  # noqa: E402
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase11_guitars")
 os.makedirs(OUT, exist_ok=True)
@@ -120,18 +121,31 @@ def build_bridge_tuneomatic():
     finish(root, aid, (0.36, 0.07, 0.24), (0, -0.03, 0))
 
 
-# --- String Sets (4) ---
-def build_strings(aid, mat_key, span_len=2.18, spread=0.14):
+# --- String Sets (4): Taper from Bridge Saddles -> Bone Nut -> Headstock Tuning Posts! ---
+def build_strings(aid, mat_key, nut_z=2.16, bridge_spread=0.165, nut_spread=0.115):
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     mat = mats()[mat_key]
     for i in range(6):
-        sx = -spread / 2 + i * (spread / 5)
-        r = 0.0055 + (5 - i) * 0.0010
-        # Origin (0,0,0) sits flush on Socket_Bridge; strings run straight up +Z at Y=-0.032 (clears pickups & fretboard)
-        s = add_cylinder(f"Accent_String_0{i+1}", r, span_len, (sx, -0.032, span_len / 2), mat=mat)
-        parent_to(s, root)
-    finish(root, aid, (spread + 0.06, 0.06, span_len), (0, -0.032, span_len / 2))
+        frac = i / 5.0
+        bx = -bridge_spread * 0.5 + frac * bridge_spread
+        nx = -nut_spread * 0.5 + frac * nut_spread
+        r = 0.0042 + (5 - i) * 0.00085
+        # Segment 1: Bridge saddle (Z=0, Y=-0.022) converging smoothly to Bone Nut slot (Z=nut_z, Y=-0.014)
+        p_bridge = (bx, -0.022, 0.0)
+        p_nut = (nx, -0.014, nut_z)
+        s_main = add_guitar_segment_string(f"Accent_String_0{i+1}", p_bridge, p_nut, r, mat)
+        if s_main:
+            parent_to(s_main, root)
+        # Segment 2: Bone Nut slot angling back into the angled headstock to each tuning post!
+        # 6-in-line / 3+3 compatible fanning along the headstock so every string joins a tuning post cleanly
+        tuner_x = -0.062 if i < 3 else 0.062
+        tuner_z = nut_z + 0.08 + (i % 3) * 0.105
+        tuner_y = 0.012 + (tuner_z - nut_z) * 0.14
+        s_head = add_guitar_segment_string(f"Accent_StringHead_0{i+1}", p_nut, (tuner_x, tuner_y, tuner_z), r * 0.95, mat)
+        if s_head:
+            parent_to(s_head, root)
+    finish(root, aid, (bridge_spread + 0.06, 0.09, nut_z + 0.42), (0, -0.01, (nut_z + 0.42) * 0.5))
 
 
 def main():
