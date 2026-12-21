@@ -72,7 +72,12 @@ export type StructuralPartKind =
   | 'vehicle_brakes'
   | 'vehicle_exhaust'
   | 'vehicle_engine_bay'
-  | 'vehicle_fuel_tank';
+  | 'vehicle_fuel_tank'
+  | 'vehicle_bumper'
+  | 'vehicle_exterior_trim'
+  | 'vehicle_bed_addon'
+  | 'vehicle_light_pkg'
+  | 'vehicle_cabin_acc';
 
 export interface StructuralPartSpec {
   id: string;
@@ -981,6 +986,37 @@ export const STRUCTURAL_PART_SPECS: readonly StructuralPartSpec[] = [
   { id: 'mod_driveline_driveshaft', name: 'Steel Driveshaft', kind: 'vehicle_engine_bay', modelUrl: '/models/phase12_vehicles/mod_driveline_driveshaft.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Driveshaft'] },
   { id: 'mod_fuel_tank_std', name: 'Standard Steel Fuel Tank', kind: 'vehicle_fuel_tank', modelUrl: '/models/phase12_vehicles/mod_fuel_tank_std.glb', finishChannel: 'hardware', allowedSockets: ['Socket_FuelTank'] },
   { id: 'mod_fuel_tank_extended', name: 'Extended Long-Range Tank', kind: 'vehicle_fuel_tank', modelUrl: '/models/phase12_vehicles/mod_fuel_tank_extended.glb', finishChannel: 'hardware', allowedSockets: ['Socket_FuelTank'] },
+  // Batch D — Exterior Armor, Trim, Wipers & Bed Add-Ons
+  { id: 'mod_bumper_chrome_stock', name: 'Chrome Stock Bumper', kind: 'vehicle_bumper', modelUrl: '/models/phase12_vehicles/mod_bumper_chrome_stock.glb', finishChannel: 'bumpers', allowedSockets: ['Socket_Bumper_F', 'Socket_Bumper_R'] },
+  { id: 'mod_bumper_offroad_bullbar', name: 'Off-Road Bullbar Bumper', kind: 'vehicle_bumper', modelUrl: '/models/phase12_vehicles/mod_bumper_offroad_bullbar.glb', finishChannel: 'bumpers', allowedSockets: ['Socket_Bumper_F'] },
+  { id: 'mod_bumper_winch_steel', name: 'Steel Winch Bumper', kind: 'vehicle_bumper', modelUrl: '/models/phase12_vehicles/mod_bumper_winch_steel.glb', finishChannel: 'bumpers', allowedSockets: ['Socket_Bumper_F'] },
+  { id: 'mod_bumper_rear_step_hitch', name: 'Rear Step w/ Tow Hitch', kind: 'vehicle_bumper', modelUrl: '/models/phase12_vehicles/mod_bumper_rear_step_hitch.glb', finishChannel: 'bumpers', allowedSockets: ['Socket_Bumper_R'] },
+  { id: 'mod_grille_chrome_slat', name: 'Chrome Slat Grille', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_grille_chrome_slat.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Grille'] },
+  { id: 'mod_grille_honeycomb_black', name: 'Black Honeycomb Grille', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_grille_honeycomb_black.glb', finishChannel: 'trim', allowedSockets: ['Socket_Grille'] },
+  { id: 'mod_mirror_aero_paint', name: 'Painted Aero Mirror', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_mirror_aero_paint.glb', finishChannel: 'roof', allowedSockets: ['Socket_Mirror_L', 'Socket_Mirror_R'] },
+  { id: 'mod_mirror_tow_extended', name: 'Extended Tow Mirror', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_mirror_tow_extended.glb', finishChannel: 'trim', allowedSockets: ['Socket_Mirror_L', 'Socket_Mirror_R'] },
+  { id: 'mod_wipers_front_pair', name: 'Front Wiper Blades', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_wipers_front_pair.glb', finishChannel: 'trim', allowedSockets: ['Socket_Wipers'] },
+  { id: 'mod_mudflaps_heavy_set', name: 'Heavy Mud Flaps', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_mudflaps_heavy_set.glb', finishChannel: 'trim', allowedSockets: ['Socket_MudFlaps'] },
+  { id: 'mod_bed_tonneau_roll', name: 'Roll-Up Tonneau Cover', kind: 'vehicle_bed_addon', modelUrl: '/models/phase12_vehicles/mod_bed_tonneau_roll.glb', finishChannel: 'trim', allowedSockets: ['Socket_BedCover'] },
+  { id: 'mod_bed_toolbox_chrome', name: 'Chrome Bed Toolbox', kind: 'vehicle_bed_addon', modelUrl: '/models/phase12_vehicles/mod_bed_toolbox_chrome.glb', finishChannel: 'hardware', allowedSockets: ['Socket_BedCover'] },
+  { id: 'mod_bed_headache_rack', name: 'Bed Headache Rack', kind: 'vehicle_bed_addon', modelUrl: '/models/phase12_vehicles/mod_bed_headache_rack.glb', finishChannel: 'trim', allowedSockets: ['Socket_BedCover'] },
+  { id: 'mod_bed_spare_carrier', name: 'Bed Spare Tire Carrier', kind: 'vehicle_bed_addon', modelUrl: '/models/phase12_vehicles/mod_bed_spare_carrier.glb', finishChannel: 'wheels', allowedSockets: ['Socket_BedCover'] },
+  { id: 'mod_roof_rack_basket', name: 'Roof Rack Basket', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_roof_rack_basket.glb', finishChannel: 'trim', allowedSockets: ['Socket_RoofRack'] },
+  { id: 'mod_sidesteps_tubular', name: 'Tubular Side Steps', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_sidesteps_tubular.glb', finishChannel: 'hardware', allowedSockets: ['Socket_SideSteps'] },
+  { id: 'mod_fender_flares_pocket', name: 'Pocket Fender Flares', kind: 'vehicle_exterior_trim', modelUrl: '/models/phase12_vehicles/mod_fender_flares_pocket.glb', finishChannel: 'fenders', allowedSockets: ['Socket_FenderFlares'] },
+  // Batch E — Complete Light Packages & Cabin Accessories
+  { id: 'mod_lightpkg_grille_amber3', name: '3-Amber Grille Markers', kind: 'vehicle_light_pkg', modelUrl: '/models/phase12_vehicles/mod_lightpkg_grille_amber3.glb', finishChannel: 'accent', allowedSockets: ['Socket_AccLights_Grille'] },
+  { id: 'mod_lightpkg_roof_clearance5', name: '5-Amber Roof Clearance', kind: 'vehicle_light_pkg', modelUrl: '/models/phase12_vehicles/mod_lightpkg_roof_clearance5.glb', finishChannel: 'accent', allowedSockets: ['Socket_AccLights_Roof'] },
+  { id: 'mod_lightpkg_bed_led_strip', name: 'Bed LED Strip Light Kit', kind: 'vehicle_light_pkg', modelUrl: '/models/phase12_vehicles/mod_lightpkg_bed_led_strip.glb', finishChannel: 'accent', allowedSockets: ['Socket_BedCover'] },
+  { id: 'mod_lightpkg_rock_underbody', name: 'Underbody Rock Glow Kit', kind: 'vehicle_light_pkg', modelUrl: '/models/phase12_vehicles/mod_lightpkg_rock_underbody.glb', finishChannel: 'accent', allowedSockets: ['Socket_UnderbodyLight'] },
+  { id: 'mod_lightpkg_ditch_apillar', name: 'A-Pillar Ditch Light Pods', kind: 'vehicle_light_pkg', modelUrl: '/models/phase12_vehicles/mod_lightpkg_ditch_apillar.glb', finishChannel: 'accent', allowedSockets: ['Socket_AccLights_Roof'] },
+  { id: 'mod_lightpkg_chase_bar', name: 'Rear Off-Road Chase Bar', kind: 'vehicle_light_pkg', modelUrl: '/models/phase12_vehicles/mod_lightpkg_chase_bar.glb', finishChannel: 'accent', allowedSockets: ['Socket_RoofRack'] },
+  { id: 'mod_acc_mirror_pine_freshener', name: 'Pine Air Freshener', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_mirror_pine_freshener.glb', finishChannel: 'accent', allowedSockets: ['Socket_MirrorCharm'] },
+  { id: 'mod_acc_mirror_fuzzy_dice', name: 'Retro Fuzzy Dice', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_mirror_fuzzy_dice.glb', finishChannel: 'accent', allowedSockets: ['Socket_MirrorCharm'] },
+  { id: 'mod_acc_dash_phone_mount', name: 'Dash Phone Mount', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_dash_phone_mount.glb', finishChannel: 'hardware', allowedSockets: ['Socket_DashProp'] },
+  { id: 'mod_acc_dash_bobblehead', name: 'Cozy Dash Bobblehead', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_dash_bobblehead.glb', finishChannel: 'accent', allowedSockets: ['Socket_DashProp'] },
+  { id: 'mod_acc_subwoofer_box', name: 'Dual Subwoofer Box', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_subwoofer_box.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_Rear'] },
+  { id: 'mod_acc_cb_antenna', name: 'Chrome Whip CB Antenna', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_cb_antenna.glb', finishChannel: 'hardware', allowedSockets: ['Socket_BedCover'] },
 ];
 
 const PART_BY_ID = new Map<string, StructuralPartSpec>(

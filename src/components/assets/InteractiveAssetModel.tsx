@@ -152,6 +152,10 @@ const CHILD_HINGE_SPECS: Readonly<Record<string, { axis: 'x' | 'y' | 'z'; openVa
   Door_Leaf_Tailgate: { axis: 'x', openValue: 1.57 },
   Lid_Hinge_Liftgate: { axis: 'x', openValue: -1.45 },
   Lid_Hinge_Armrest: { axis: 'x', openValue: -1.35 },
+  Lid_Hinge_Toolbox: { axis: 'x', openValue: -1.35 },
+  Lid_Hinge_Glovebox: { axis: 'x', openValue: 1.15 },
+  Lid_Hinge_Visor_L: { axis: 'x', openValue: 1.35 },
+  Lid_Hinge_Visor_R: { axis: 'x', openValue: 1.35 },
   'Lid_Hinge_Pod_-1': { axis: 'x', openValue: -0.78 },
   Lid_Hinge_Pod_1: { axis: 'x', openValue: -0.78 },
 };

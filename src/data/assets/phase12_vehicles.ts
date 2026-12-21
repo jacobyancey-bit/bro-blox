@@ -279,6 +279,52 @@ export const PHASE12_UNDERBODY_BATCH_A: readonly InteractiveAssetSpec[] = [
   mkPart('mod_fuel_tank_extended', 'Extended Long-Range Fuel Tank', 2.20, 4.60, 1.25),
 ];
 
+export const PHASE12_EXTERIOR_LIGHTS_BATCH_DE: readonly InteractiveAssetSpec[] = [
+  // Batch D — Exterior Armor, Trim, Wipers & Bed Add-Ons (17)
+  mkPart('mod_bumper_chrome_stock', 'Chrome Stock Bumper', 6.25, 0.78, 0.68),
+  mkPart('mod_bumper_offroad_bullbar', 'Off-Road Bullbar Bumper', 6.28, 1.05, 1.48),
+  mkPart('mod_bumper_winch_steel', 'Steel Winch Bumper', 6.34, 1.22, 0.96),
+  mkPart('mod_bumper_rear_step_hitch', 'Rear Step Bumper w/ Tow Hitch', 6.20, 1.05, 0.85),
+  mkPart('mod_grille_chrome_slat', 'Chrome Slat Grille', 3.36, 0.28, 1.18),
+  mkPart('mod_grille_honeycomb_black', 'Black Honeycomb Grille', 3.36, 0.30, 1.18),
+  mkPart('mod_mirror_aero_paint', 'Painted Aero Side Mirror', 0.90, 0.22, 0.42),
+  mkPart('mod_mirror_tow_extended', 'Extended Tow Side Mirror', 1.16, 0.24, 0.82),
+  mkPart('mod_wipers_front_pair', 'Front Windshield Wipers', 4.20, 0.14, 0.24),
+  mkPart('mod_mudflaps_heavy_set', 'Heavy-Duty Mud Flaps', 7.40, 0.18, 1.38),
+  mkPart('mod_bed_tonneau_roll', 'Roll-Up Tonneau Bed Cover', 5.70, 6.16, 0.18),
+  {
+    id: 'mod_bed_toolbox_chrome',
+    name: 'Chrome Diamond Bed Toolbox',
+    phase: 'outdoor',
+    modelUrl: '/models/phase12_vehicles/mod_bed_toolbox_chrome.glb',
+    footprintFt: [5.76, 1.78],
+    heightFt: 1.52,
+    parts: [
+      { nodeName: 'Lid_Hinge_Toolbox', label: 'Open Bed Toolbox', motion: 'hinge', axis: 'x', openValue: -1.35 },
+    ],
+    sockets: [],
+    colliders: [{ center: [0, 0.76, 0], size: [5.76, 1.52, 1.78] }],
+  },
+  mkPart('mod_bed_headache_rack', 'Steel Bed Headache Rack', 5.80, 0.32, 2.10),
+  mkPart('mod_bed_spare_carrier', 'Bed Spare Tire Carrier', 2.60, 2.60, 1.45),
+  mkPart('mod_roof_rack_basket', 'Expedition Roof Rack Basket', 4.65, 4.60, 0.48),
+  mkPart('mod_sidesteps_tubular', 'Chrome Tubular Side Steps', 6.75, 5.50, 0.34),
+  mkPart('mod_fender_flares_pocket', 'Pocket-Style Fender Flares', 6.95, 12.50, 0.40),
+  // Batch E — Complete Light Packages & Cabin Accessories (12)
+  mkPart('mod_lightpkg_grille_amber3', '3-Amber Grille Marker Kit', 1.88, 0.14, 0.14),
+  mkPart('mod_lightpkg_roof_clearance5', '5-Amber Roof Clearance Lights', 4.65, 0.42, 0.18),
+  mkPart('mod_lightpkg_bed_led_strip', 'Truck Bed LED Strip Light Kit', 5.30, 5.70, 0.16),
+  mkPart('mod_lightpkg_rock_underbody', 'Underbody Rock Glow Light Kit', 4.85, 8.90, 0.14),
+  mkPart('mod_lightpkg_ditch_apillar', 'A-Pillar Ditch Light Pods', 5.75, 0.42, 0.38),
+  mkPart('mod_lightpkg_chase_bar', 'Rear Off-Road Chase Light Bar', 3.90, 0.28, 0.24),
+  mkPart('mod_acc_mirror_pine_freshener', 'Pine Air Freshener Charm', 0.30, 0.06, 0.62),
+  mkPart('mod_acc_mirror_fuzzy_dice', 'Retro Fuzzy Dice Charm', 0.46, 0.26, 0.56),
+  mkPart('mod_acc_dash_phone_mount', 'Dash Phone Mount', 0.28, 0.22, 0.58),
+  mkPart('mod_acc_dash_bobblehead', 'Cozy Dash Bobblehead', 0.24, 0.24, 0.44),
+  mkPart('mod_acc_subwoofer_box', 'Dual Subwoofer & Amp Box', 2.70, 1.18, 1.34),
+  mkPart('mod_acc_cb_antenna', 'Chrome Whip CB Antenna', 0.14, 0.14, 4.55),
+];
+
 /**
  * Phase 12 Modular Vehicles & Lighting.
  * Exported to public/models/phase12_vehicles/.
@@ -292,4 +338,5 @@ export const PHASE12_VEHICLES: readonly InteractiveAssetSpec[] = [
   ...PHASE12_INTERIOR_BATCH_B,
   ...PHASE12_COCKPIT_BATCH_C,
   ...PHASE12_UNDERBODY_BATCH_A,
+  ...PHASE12_EXTERIOR_LIGHTS_BATCH_DE,
 ];
