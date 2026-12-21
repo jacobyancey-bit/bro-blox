@@ -29,17 +29,37 @@ def mats():
     }
 
 
-def _add_louvered_vent(root, m, tag, vx, vy, vz, w=0.34, h=0.22):
-    """Detailed multi-part automotive air vent with chrome surround, dark housing, 3 louver slats & thumb-wheel."""
-    trim = add_pillowy_box(f"Hardware_VentTrim_{tag}", (w + 0.04, 0.06, h + 0.04), (vx, vy - 0.02, vz), m["chrome"], bevel_width=0.025, segments=3)
-    box = add_pillowy_box(f"Accent_VentBox_{tag}", (w, 0.09, h), (vx, vy, vz), m["dash"], bevel_width=0.02, segments=3)
-    tab = add_pillowy_box(f"Hardware_VentTab_{tag}", (0.045, 0.05, 0.06), (vx, vy + 0.04, vz), m["chrome"], bevel_width=0.01, segments=2)
-    parts = [trim, box, tab]
-    for i in range(3):
-        sz = vz - (h * 0.28) + i * (h * 0.28)
-        parts.append(add_pillowy_box(f"Accent_VentSlat_{tag}_{i+1}", (w - 0.05, 0.05, 0.022), (vx, vy + 0.03, sz), m["charcoal"], bevel_width=0.006, segments=2))
+def _add_louvered_vent(root, m, tag, vx, vy, vz, w=0.34, h=0.20):
+    """Smoothly-blended automotive air vent with recessed duct cavity, 5 thin horizontal grates,
+    and a pivotable inner vertical-vane + chrome thumb-flipper assembly (Vent_Flipper_{tag})
+    that turns left/right to aim airflow!"""
+    # Smoothly blended outer bezel + recessed dark duct housing
+    bezel = add_pillowy_box(f"Hardware_VentBezel_{tag}", (w + 0.055, 0.06, h + 0.05), (vx, vy - 0.015, vz), m["dash"], bevel_width=0.028, segments=5)
+    chrome_lip = add_pillowy_box(f"Hardware_VentTrim_{tag}", (w + 0.025, 0.04, h + 0.022), (vx, vy + 0.005, vz), m["chrome"], bevel_width=0.014, segments=4)
+    cavity = add_pillowy_box(f"Accent_VentCavity_{tag}", (w - 0.015, 0.06, h - 0.015), (vx, vy + 0.002, vz), m["dash"], bevel_width=0.01, segments=3)
+    parts = [bezel, chrome_lip, cavity]
+    # 5 razor-thin horizontal front grate slats
+    for i in range(5):
+        frac = (i - 2) / 2.45
+        sz = vz + frac * (h * 0.44)
+        parts.append(
+            add_pillowy_box(f"Accent_VentGrate_{tag}_{i+1}", (w - 0.03, 0.045, 0.008), (vx, vy + 0.024, sz), m["charcoal"], bevel_width=0.0025, segments=2)
+        )
     for o in parts:
         parent_to(o, root)
+
+    # Interactive pivotable flipper + thin vertical directional vanes (rotates around local Z in Blender -> Y in Three.js)
+    flipper_piv = add_empty(f"Vent_Flipper_{tag}", (vx, vy + 0.026, vz))
+    parent_to(flipper_piv, root)
+    for j in range(4):
+        fx = (j - 1.5) * ((w - 0.08) / 3.0)
+        vane = add_pillowy_box(f"Accent_VentVane_{tag}_{j+1}", (0.007, 0.045, h - 0.04), (fx, -0.006, 0.0), m["charcoal"], bevel_width=0.002, segments=2)
+        vane.parent = flipper_piv
+    # Sleek center directional thumb flipper tab with chrome accent grip
+    tab_body = add_pillowy_box(f"Accent_VentFlipper_{tag}", (0.036, 0.045, 0.052), (0.0, 0.016, 0.0), m["dash"], bevel_width=0.008, segments=3)
+    tab_chrome = add_pillowy_box(f"Hardware_VentFlipperGrip_{tag}", (0.016, 0.028, 0.040), (0.0, 0.032, 0.0), m["chrome"], bevel_width=0.005, segments=2)
+    tab_body.parent = flipper_piv
+    tab_chrome.parent = flipper_piv
 
 
 def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
@@ -109,14 +129,15 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     m_radio = add_empty("Mount_RadioFace", (0.0, ry + 0.074, rz))
     radio_knob_l = add_cylinder("Hardware_RadioKnob_L", 0.044, 0.06, (0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
     radio_knob_r = add_cylinder("Hardware_RadioKnob_R", 0.044, 0.06, (-0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    # Sculpted louvered HVAC air vents: outer driver, outer passenger, plus twin center vents flanking the radio!
-    _add_louvered_vent(root, m, "Outer_L", x + 0.94, ry - 0.02, 1.56, 0.34, 0.22)
-    _add_louvered_vent(root, m, "Outer_R", -x - 0.52, ry - 0.02, 1.56, 0.34, 0.22)
-    _add_louvered_vent(root, m, "Center_L", 0.78, ry - 0.01, 1.72, 0.26, 0.24)
-    _add_louvered_vent(root, m, "Center_R", -0.78, ry - 0.01, 1.72, 0.26, 0.24)
-    # Pull-out dash dual drink-holder tray + lower climate switch bar right under the radio
-    dash_cup_tray = add_pillowy_box("Interior_DashCupTray", (0.86, 0.16, 0.12), (0.0, ry + 0.04, 1.38), m["dash"], bevel_width=0.03, segments=3)
-    dash_cup_trim = add_pillowy_box("Hardware_DashCupPull", (0.42, 0.04, 0.04), (0.0, ry + 0.12, 1.38), m["chrome"], bevel_width=0.012, segments=2)
+    # Smoothly integrated dash HVAC air vents — positioned cleanly on the dash face (ZERO overlap with gauges or radio!):
+    # Outer driver (X=2.22), twin center vents neatly below radio (X=±0.34, Z=1.42), and outer passenger (X=-2.22)
+    _add_louvered_vent(root, m, "Outer_L", 2.22, -1.11, 1.44, 0.36, 0.20)
+    _add_louvered_vent(root, m, "Outer_R", -2.22, -1.11, 1.44, 0.36, 0.20)
+    _add_louvered_vent(root, m, "Center_L", 0.34, -1.11, 1.42, 0.36, 0.19)
+    _add_louvered_vent(root, m, "Center_R", -0.34, -1.11, 1.42, 0.36, 0.19)
+    # Pull-out dash dual drink-holder tray neatly beneath the twin center vents
+    dash_cup_tray = add_pillowy_box("Interior_DashCupTray", (0.86, 0.16, 0.11), (0.0, -1.09, 1.18), m["dash"], bevel_width=0.03, segments=3)
+    dash_cup_trim = add_pillowy_box("Hardware_DashCupPull", (0.42, 0.04, 0.035), (0.0, -1.01, 1.18), m["chrome"], bevel_width=0.012, segments=2)
     # Decorative passenger-side glovebox seam, lock cylinder & chrome handle + A-pillar grab handles
     glovebox = add_pillowy_box("Interior_Glovebox", (1.35, 0.08, 0.36), (-1.42, ry - 0.02, 1.38), m["dash"], bevel_width=0.04, segments=4)
     glove_latch = add_pillowy_box("Hardware_GloveLatch", (0.28, 0.06, 0.06), (-1.42, ry + 0.03, 1.48), m["chrome"], bevel_width=0.02, segments=3)

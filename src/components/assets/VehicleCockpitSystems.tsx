@@ -36,6 +36,7 @@ interface BoundCockpitNodes {
   sideMirrorL: THREE.Object3D | null;
   sideMirrorR: THREE.Object3D | null;
   ignitionKeyMount: THREE.Object3D | null;
+  ventFlippers: THREE.Object3D[];
 }
 
 const CENTER_SHIFTER_NODE_NAMES = [
@@ -77,7 +78,10 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
     sideMirrorL: null,
     sideMirrorR: null,
     ignitionKeyMount: null,
+    ventFlippers: [],
   });
+  // Per-vent airflow direction state: -1 = Left, 0 = Center, +1 = Right (click any vent flipper to turn it!)
+  const [ventDirs, setVentDirs] = useState<Record<string, -1 | 0 | 1>>({});
 
   const mirrorPlaneCenterRef = useRef<THREE.Mesh>(null);
   const mirrorPlaneLeftRef = useRef<THREE.Mesh>(null);
@@ -164,7 +168,11 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
         colShift.visible = !hasCenterShifter;
       }
 
-      if (!nodes.speedoMount || !nodes.rearviewMirror || !nodes.sideMirrorL || !nodes.ignitionKeyMount) {
+      if (!nodes.speedoMount || !nodes.rearviewMirror || !nodes.sideMirrorL || !nodes.ignitionKeyMount || nodes.ventFlippers.length === 0) {
+        const flippers: THREE.Object3D[] = [];
+        vehicleScene.traverse((obj) => {
+          if (obj.name.startsWith('Vent_Flipper_')) flippers.push(obj);
+        });
         const found: BoundCockpitNodes = {
           speedoMount: vehicleScene.getObjectByName('Mount_SpeedoFace') ?? null,
           tachMount: vehicleScene.getObjectByName('Mount_TachFace') ?? null,
@@ -175,6 +183,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
           sideMirrorL: vehicleScene.getObjectByName('Mirror_Surface_Side_L') ?? null,
           sideMirrorR: vehicleScene.getObjectByName('Mirror_Surface_Side_R') ?? null,
           ignitionKeyMount: vehicleScene.getObjectByName('Mount_IgnitionKey') ?? null,
+          ventFlippers: flippers,
         };
         if (
           found.speedoMount !== nodes.speedoMount ||
@@ -182,7 +191,8 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
           found.sideMirrorL !== nodes.sideMirrorL ||
           found.sideMirrorR !== nodes.sideMirrorR ||
           found.radioMount !== nodes.radioMount ||
-          found.ignitionKeyMount !== nodes.ignitionKeyMount
+          found.ignitionKeyMount !== nodes.ignitionKeyMount ||
+          found.ventFlippers.length !== nodes.ventFlippers.length
         ) {
           setNodes(found);
         }
@@ -212,6 +222,13 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
       const low = fuelPct <= 18;
       const pulse = low && Math.sin(clock.elapsedTime * 8) > 0;
       lowFuelLedRef.current.emissiveIntensity = pulse ? 3.5 : 0.05;
+    }
+
+    // Smoothly rotate each clickable air-vent flipper left (-28°), center (0°), or right (+28°)
+    for (const vf of nodes.ventFlippers) {
+      const dir = ventDirs[vf.name] ?? 0;
+      const targetYaw = dir * 0.49;
+      vf.rotation.y += (targetYaw - vf.rotation.y) * 0.18;
     }
 
     // Subtle realistic keychain pendulum sway responding to steering & acceleration
@@ -539,6 +556,33 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
           </group>,
           nodes.ignitionKeyMount
         )}
+      {/* === 5. CLICKABLE AIR VENT DIRECTIONAL FLIPPER HITBOXES (turn left / center / right!) === */}
+      {nodes.ventFlippers.map((vf) =>
+        createPortal(
+          <mesh
+            key={vf.name}
+            position={[0, 0, -0.025]}
+            onPointerDown={(e) => {
+              if (e.button !== 0) return;
+              interactivePointerGuard.claimedUntil = performance.now() + 120;
+              e.stopPropagation();
+            }}
+            onClick={(e) => {
+              interactivePointerGuard.claimedUntil = performance.now() + 120;
+              e.stopPropagation();
+              setVentDirs((prev) => {
+                const cur = prev[vf.name] ?? 0;
+                const next: -1 | 0 | 1 = cur === 0 ? -1 : cur === -1 ? 1 : 0;
+                return { ...prev, [vf.name]: next };
+              });
+            }}
+          >
+            <boxGeometry args={[0.34, 0.18, 0.07]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>,
+          vf
+        )
+      )}
     </>
   );
 };
