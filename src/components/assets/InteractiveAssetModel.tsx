@@ -21,6 +21,7 @@ import {
   interactivePointerGuard,
   liveAssetGroups,
   liveVehicleMotion,
+  type VehicleIgnitionKeyStyle,
 } from '../../store/useInteractiveAssetsStore';
 import { VehicleCockpitSystems } from './VehicleCockpitSystems';
 
@@ -49,12 +50,16 @@ export interface InteractiveAssetModelProps {
   radioOn?: boolean;
   /** Selected FM radio station index (0 = Off) */
   radioStationIndex?: number;
+  /** Selected ignition key & keychain style */
+  ignitionKeyStyle?: VehicleIgnitionKeyStyle;
   /** Whether the player is currently driving this vehicle */
   isDriven?: boolean;
   /** Called when the player clicks the physical dome light switch inside the cab */
   onToggleCabLight?: () => void;
   /** Called when the player clicks the center-dash car radio */
   onCycleRadio?: () => void;
+  /** Called when the player clicks the physical ignition key in the steering column */
+  onCycleKeyStyle?: () => void;
   /** Optional live driving motion & spring suspension for vehicles */
   vehicleMotion?: {
     wheelSpinRad: number;
@@ -390,9 +395,11 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
   bedLightOn = false,
   radioOn = false,
   radioStationIndex = 0,
+  ignitionKeyStyle = 'classic_brass',
   isDriven = false,
   onToggleCabLight,
   onCycleRadio,
+  onCycleKeyStyle,
   vehicleMotion,
   assembly,
   onPartInteract,
@@ -773,13 +780,15 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
             />
           )}
 
-          {/* Live 3D Reflective Rearview & Side Mirrors + Live 3D Needle Gauges + Live 3D Car Radio (cooked into Blender nodes) */}
+          {/* Live 3D Reflective Rearview & Side Mirrors + Live 3D Needle Gauges + Live 3D Car Radio + Custom Ignition Key */}
           <VehicleCockpitSystems
             assetUid={assetUid}
             vehicleScene={clonedScene}
             isDriven={isDriven}
             radioStationIndex={radioStationIndex}
             onCycleRadio={onCycleRadio}
+            ignitionKeyStyle={ignitionKeyStyle}
+            onCycleKeyStyle={onCycleKeyStyle}
           />
 
           {/* Animated 3D Driver Seatbelt (diagonal shoulder-to-hip webbing + chrome buckle latch) */}

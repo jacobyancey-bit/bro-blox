@@ -57,8 +57,18 @@ def _build_dash(aid, main_key, trim_key, pad_key, has_grab_bar=False):
     cap_r = add_pillowy_box("Interior_DashWrap_R", (0.24, 0.64, 0.56), (-2.42, 0.22, 0.38), m[main_key], bevel_width=0.09, segments=4)
     trim = add_pillowy_box("Interior_DashAccent", (4.74, 0.10, 0.20), (0, 0.40, 0.40), m[trim_key], bevel_width=0.04, segments=4)
     glove = add_pillowy_box("Lid_Hinge_Glovebox", (1.36, 0.08, 0.36), (-1.42, 0.41, 0.24), m[main_key], bevel_width=0.04, segments=4)
+    glove_handle = add_pillowy_box("Hardware_GloveHandle", (0.28, 0.05, 0.06), (-1.42, 0.46, 0.34), m["chrome"], bevel_width=0.015, segments=2)
+    parent_to(glove_handle, glove)
     set_origin_to_point(glove, (-1.42, 0.41, 0.06))
+    # Louvered outer & center dash air vents + pull-out drink holder pod
     parts = [body, top_pad, cap_l, cap_r, trim, glove]
+    for vtag, vx, vz in (("L", 2.08, 0.42), ("R", -2.08, 0.42), ("CL", 0.76, 0.48), ("CR", -0.76, 0.48)):
+        parts.append(add_pillowy_box(f"Hardware_DashVentTrim_{vtag}", (0.32, 0.06, 0.22), (vx, 0.42, vz), m["chrome"], bevel_width=0.02, segments=3))
+        parts.append(add_pillowy_box(f"Accent_DashVentBox_{vtag}", (0.28, 0.08, 0.18), (vx, 0.43, vz), m["dash"], bevel_width=0.015, segments=2))
+        for si in range(3):
+            parts.append(add_pillowy_box(f"Accent_DashVentSlat_{vtag}_{si+1}", (0.24, 0.05, 0.02), (vx, 0.46, vz - 0.05 + si * 0.05), m["charcoal"], bevel_width=0.005, segments=2))
+    parts.append(add_pillowy_box("Interior_DashCupPod", (0.76, 0.14, 0.11), (0.0, 0.43, 0.16), m["dash"], bevel_width=0.025, segments=3))
+    parts.append(add_pillowy_box("Hardware_DashCupPull", (0.36, 0.04, 0.035), (0.0, 0.50, 0.16), m["chrome"], bevel_width=0.01, segments=2))
     if has_grab_bar:
         parts.append(add_pillowy_box("Hardware_PassGrabBar", (1.18, 0.14, 0.09), (-1.42, 0.46, 0.56), m["chrome"], bevel_width=0.04, segments=3))
     for o in parts:

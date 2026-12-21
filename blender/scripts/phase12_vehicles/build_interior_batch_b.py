@@ -241,23 +241,62 @@ def build_seatbelt_racing_harness():
 
 
 # =====================================================================
-# 4. CENTER CONSOLES (4) — Smoothly contoured waterfall into dash!
+# 4. CENTER CONSOLES (4) — Deep recessed cupholders, HVAC vents, trays & bolsters!
 # =====================================================================
+def _add_recessed_cupholder(root, m, tag, cx, cy, z_top):
+    """Deep hollowed cupholder well with chrome bezel ring & dark rubber grip liner."""
+    well = add_cylinder(f"Accent_CupWell_{tag}", 0.132, 0.18, (cx, cy, z_top - 0.075), mat=m["rubber"])
+    rim = add_cylinder(f"Hardware_CupRim_{tag}", 0.152, 0.032, (cx, cy, z_top + 0.014), mat=m["chrome"])
+    inner = add_cylinder(f"Accent_CupInner_{tag}", 0.118, 0.036, (cx, cy, z_top + 0.018), mat=m["dash"])
+    for o in (well, rim, inner):
+        parent_to(o, root)
+
+
 def build_console_armrest_storage():
     aid = "mod_console_armrest_storage"
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
     waterfall = add_contoured_console_waterfall("Interior_ConsoleWaterfall", 0.84, -0.35, -1.32, 0.66, 1.36, m["dash"])
-    body = add_pillowy_box("Interior_ConsoleBox", (0.86, 1.62, 0.78), (0, 0.42, 0.42), m["dash"], bevel_width=0.11, segments=5)
-    # Hinged padded armrest lid (Lid_Hinge_Armrest)
-    lid = add_pillowy_box("Lid_Hinge_Armrest", (0.84, 1.24, 0.16), (0, 0.56, 0.88), m["tan"], bevel_width=0.07, segments=4)
+    body = add_pillowy_box("Interior_ConsoleBox", (0.88, 1.68, 0.78), (0, 0.40, 0.42), m["dash"], bevel_width=0.11, segments=5)
+    # Sculpted padded side knee bolsters + chrome accent rails along console flanks
+    bolster_l = add_pillowy_box("Interior_ConsoleBolster_L", (0.10, 1.86, 0.34), (0.45, -0.08, 0.56), m["tan"], bevel_width=0.045, segments=4)
+    bolster_r = add_pillowy_box("Interior_ConsoleBolster_R", (0.10, 1.86, 0.34), (-0.45, -0.08, 0.56), m["tan"], bevel_width=0.045, segments=4)
+    rail_l = add_pillowy_box("Hardware_ConsoleRail_L", (0.045, 1.62, 0.045), (0.43, -0.05, 0.76), m["chrome"], bevel_width=0.015, segments=3)
+    rail_r = add_pillowy_box("Hardware_ConsoleRail_R", (0.045, 1.62, 0.045), (-0.43, -0.05, 0.76), m["chrome"], bevel_width=0.015, segments=3)
+    # Recessed top deck plate with forward rubber phone cubby + 12V/USB-C port strip
+    top_bezel = add_pillowy_box("Interior_ConsoleTopPlate", (0.76, 0.86, 0.05), (0, -0.34, 0.78), m["charcoal"], bevel_width=0.02, segments=3)
+    phone_tray = add_pillowy_box("Accent_PhoneCubby", (0.58, 0.36, 0.06), (0, -0.68, 0.79), m["rubber"], bevel_width=0.02, segments=3)
+    usb_bezel = add_pillowy_box("Hardware_USBPortStrip", (0.34, 0.06, 0.07), (0, -0.88, 0.88), m["chrome"], bevel_width=0.015, segments=2)
+    # Forward waterfall HVAC climate control panel (3 knurled rotary dials + chrome trim surround)
+    hvac_panel = add_pillowy_box("Interior_HVACPanel", (0.70, 0.14, 0.32), (0, -1.04, 1.08), m["charcoal"], bevel_width=0.04, segments=3)
+    hvac_panel.rotation_euler = (math.radians(-26), 0, 0)
+    hvac_dials = [
+        add_cylinder(f"Hardware_HVACDial_{i}", 0.062, 0.06, (dx, -0.97, 1.08), rot_euler=(math.radians(64), 0, 0), mat=m["chrome"])
+        for i, dx in enumerate((-0.20, 0.0, 0.20), 1)
+    ]
+    # Dual rear-seat console HVAC air vents (back of console facing rear passengers, with horizontal louver slats!)
+    rear_vent_box = add_pillowy_box("Interior_RearVentBezel", (0.58, 0.08, 0.28), (0, 1.24, 0.56), m["charcoal"], bevel_width=0.025, segments=3)
+    rear_vent_trim = add_pillowy_box("Hardware_RearVentTrim", (0.62, 0.04, 0.32), (0, 1.22, 0.56), m["chrome"], bevel_width=0.015, segments=2)
+    rear_louvers = [
+        add_pillowy_box(f"Accent_RearVentSlat_{i}", (0.50, 0.05, 0.024), (0, 1.26, 0.48 + i * 0.052), m["dash"], bevel_width=0.006, segments=2)
+        for i in range(4)
+    ]
+    # Hinged padded armrest lid (Lid_Hinge_Armrest) with chrome front release latch
+    lid = add_pillowy_box("Lid_Hinge_Armrest", (0.84, 1.22, 0.17), (0, 0.58, 0.88), m["tan"], bevel_width=0.075, segments=4)
+    lid_latch = add_pillowy_box("Hardware_ArmrestLatch", (0.20, 0.06, 0.05), (0, -0.02, 0.84), m["chrome"], bevel_width=0.015, segments=2)
+    parent_to(lid_latch, lid)
     set_origin_to_point(lid, (0, 1.16, 0.84))
-    cup_l = add_cylinder("Hardware_CupRim_L", 0.14, 0.06, (0.20, -0.20, 0.78), mat=m["chrome"])
-    cup_r = add_cylinder("Hardware_CupRim_R", 0.14, 0.06, (-0.20, -0.20, 0.78), mat=m["chrome"])
-    for o in (waterfall, body, lid, cup_l, cup_r):
+    # Deep recessed dual drink holders with chrome bezels
+    _add_recessed_cupholder(root, m, "L", 0.20, -0.22, 0.80)
+    _add_recessed_cupholder(root, m, "R", -0.20, -0.22, 0.80)
+    for o in (
+        waterfall, body, bolster_l, bolster_r, rail_l, rail_r,
+        top_bezel, phone_tray, usb_bezel, hvac_panel, *hvac_dials,
+        rear_vent_box, rear_vent_trim, *rear_louvers, lid,
+    ):
         parent_to(o, root)
-    finish(root, aid, (0.92, 2.65, 1.38), (0, -0.05, 0.69))
+    finish(root, aid, (0.98, 2.70, 1.38), (0, -0.05, 0.69))
 
 
 def build_console_cupholder_tray():
@@ -265,15 +304,14 @@ def build_console_cupholder_tray():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    tray = add_pillowy_box("Interior_LowTray", (0.82, 1.85, 0.34), (0, 0.05, 0.17), m["dash"], bevel_width=0.09, segments=4)
-    trim = add_pillowy_box("Hardware_TrayTrim", (0.76, 1.72, 0.04), (0, 0.05, 0.35), m["chrome"], bevel_width=0.015, segments=3)
-    cups = [
-        add_cylinder(f"Hardware_Cup_{i}", 0.14, 0.08, (cx, cy, 0.36), mat=m["charcoal"])
-        for i, (cx, cy) in enumerate(((0.19, -0.45), (-0.19, -0.45), (0.19, 0.05), (-0.19, 0.05)), 1)
-    ]
-    for o in (tray, trim, *cups):
+    tray = add_pillowy_box("Interior_LowTray", (0.84, 1.88, 0.36), (0, 0.05, 0.18), m["dash"], bevel_width=0.09, segments=4)
+    trim = add_pillowy_box("Hardware_TrayTrim", (0.78, 1.74, 0.04), (0, 0.05, 0.36), m["chrome"], bevel_width=0.015, segments=3)
+    coin_cubby = add_pillowy_box("Accent_CoinCubby", (0.60, 0.44, 0.06), (0, 0.56, 0.36), m["rubber"], bevel_width=0.02, segments=3)
+    for i, (cx, cy) in enumerate(((0.20, -0.45), (-0.20, -0.45), (0.20, 0.05), (-0.20, 0.05)), 1):
+        _add_recessed_cupholder(root, m, f"Tray_{i}", cx, cy, 0.37)
+    for o in (tray, trim, coin_cubby):
         parent_to(o, root)
-    finish(root, aid, (0.88, 1.92, 0.44), (0, 0.05, 0.22))
+    finish(root, aid, (0.90, 1.94, 0.46), (0, 0.05, 0.23))
 
 
 def build_console_sport_tunnel():
@@ -285,6 +323,8 @@ def build_console_sport_tunnel():
     rail_l = add_pillowy_box("Accent_TunnelStitch_L", (0.06, 2.10, 0.08), (0.38, -0.15, 0.72), m["red"], bevel_width=0.025, segments=3)
     rail_r = add_pillowy_box("Accent_TunnelStitch_R", (0.06, 2.10, 0.08), (-0.38, -0.15, 0.72), m["red"], bevel_width=0.025, segments=3)
     pad = add_pillowy_box("Interior_SportElbowPad", (0.74, 0.95, 0.14), (0, 0.56, 0.76), m["dash"], bevel_width=0.06, segments=4)
+    _add_recessed_cupholder(root, m, "Sport_L", 0.19, -0.18, 0.70)
+    _add_recessed_cupholder(root, m, "Sport_R", -0.19, -0.18, 0.70)
     for o in (waterfall, rail_l, rail_r, pad):
         parent_to(o, root)
     finish(root, aid, (0.86, 2.45, 1.42), (0, -0.15, 0.71))
@@ -347,19 +387,32 @@ def build_wheel_steer_utility_grip():
 
 
 # =====================================================================
-# 6. SHIFTERS & PEDALS (5)
+# 6. SHIFTERS & PEDALS (5) — Exact tip-aligned knobs + chrome locknut collars!
 # =====================================================================
+def _shaft_tip(cx, cy, cz, length, tilt_rad, extra=0.0):
+    """Return exact world tip of a Z-cylinder rotated by (tilt_rad, 0, 0) in Blender."""
+    d = length * 0.5 + extra
+    return (cx, cy - d * math.sin(tilt_rad), cz + d * math.cos(tilt_rad))
+
+
 def build_shifter_auto_console():
     aid = "mod_shifter_auto_console"
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    gate = add_pillowy_box("Hardware_ShiftBezel", (0.34, 0.56, 0.06), (0, 0, 0.03), m["chrome"], bevel_width=0.02, segments=3)
-    stalk = add_cylinder("Hardware_ShiftStalk", 0.035, 0.42, (0, 0, 0.24), rot_euler=(math.radians(-10), 0, 0), mat=m["chrome"])
-    handle = add_pillowy_box("Interior_AutoTBar", (0.24, 0.12, 0.11), (0, -0.04, 0.46), m["dash"], bevel_width=0.04, segments=4)
-    for o in (gate, stalk, handle):
+    gate = add_pillowy_box("Hardware_ShiftBezel", (0.36, 0.58, 0.06), (0, 0, 0.03), m["chrome"], bevel_width=0.02, segments=3)
+    slot = add_pillowy_box("Accent_ShiftGateSlot", (0.08, 0.42, 0.04), (0, 0, 0.055), m["dash"], bevel_width=0.01, segments=2)
+    tilt = math.radians(-10)
+    stalk_len = 0.42
+    stalk_c = (0, 0, 0.24)
+    stalk = add_cylinder("Hardware_ShiftStalk", 0.032, stalk_len, stalk_c, rot_euler=(tilt, 0, 0), mat=m["chrome"])
+    collar = add_cylinder("Hardware_ShiftCollar", 0.046, 0.04, _shaft_tip(*stalk_c, stalk_len, tilt, -0.02), rot_euler=(tilt, 0, 0), mat=m["chrome"])
+    handle = add_pillowy_box("Interior_AutoTBar", (0.26, 0.12, 0.11), _shaft_tip(*stalk_c, stalk_len, tilt, 0.035), m["dash"], bevel_width=0.04, segments=4)
+    handle.rotation_euler = (tilt, 0, 0)
+    thumb_btn = add_pillowy_box("Hardware_ShiftThumbBtn", (0.04, 0.06, 0.05), (0.135, _shaft_tip(*stalk_c, stalk_len, tilt, 0.035)[1], _shaft_tip(*stalk_c, stalk_len, tilt, 0.035)[2]), m["chrome"], bevel_width=0.015, segments=2)
+    for o in (gate, slot, stalk, collar, handle, thumb_btn):
         parent_to(o, root)
-    finish(root, aid, (0.38, 0.60, 0.54), (0, 0, 0.27))
+    finish(root, aid, (0.38, 0.62, 0.56), (0, 0.02, 0.28))
 
 
 def build_shifter_manual_stick():
@@ -367,12 +420,19 @@ def build_shifter_manual_stick():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    boot = add_cylinder("Interior_ShiftBoot", 0.18, 0.18, (0, 0, 0.09), mat=m["charcoal"])
-    rod = add_cylinder("Hardware_ManualRod", 0.026, 0.56, (0, 0, 0.36), rot_euler=(math.radians(-8), 0, 0), mat=m["chrome"])
-    knob = add_pillowy_box("Accent_ManualKnob", (0.14, 0.14, 0.14), (0, -0.04, 0.66), m["red"], bevel_width=0.06, segments=4)
-    for o in (boot, rod, knob):
+    trim_ring = add_cylinder("Hardware_BootTrimRing", 0.21, 0.035, (0, 0, 0.02), mat=m["chrome"])
+    boot = add_cylinder("Interior_ShiftBoot", 0.175, 0.18, (0, 0, 0.10), mat=m["charcoal"])
+    tilt = math.radians(-8)
+    rod_len = 0.56
+    rod_c = (0, 0, 0.36)
+    rod = add_cylinder("Hardware_ManualRod", 0.026, rod_len, rod_c, rot_euler=(tilt, 0, 0), mat=m["chrome"])
+    collar = add_cylinder("Hardware_ManualCollar", 0.040, 0.04, _shaft_tip(*rod_c, rod_len, tilt, -0.015), rot_euler=(tilt, 0, 0), mat=m["chrome"])
+    knob = add_pillowy_box("Accent_ManualKnob", (0.145, 0.145, 0.145), _shaft_tip(*rod_c, rod_len, tilt, 0.055), m["red"], bevel_width=0.068, segments=5)
+    knob.rotation_euler = (tilt, 0, 0)
+    cap = add_cylinder("Hardware_ShiftPatternCap", 0.046, 0.015, _shaft_tip(*rod_c, rod_len, tilt, 0.125), rot_euler=(tilt, 0, 0), mat=m["chrome"])
+    for o in (trim_ring, boot, rod, collar, knob, cap):
         parent_to(o, root)
-    finish(root, aid, (0.38, 0.38, 0.74), (0, 0, 0.37))
+    finish(root, aid, (0.42, 0.42, 0.78), (0, 0.02, 0.39))
 
 
 def build_shifter_4wd_twin():
@@ -380,14 +440,21 @@ def build_shifter_4wd_twin():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    base = add_pillowy_box("Interior_TwinBoot", (0.46, 0.44, 0.14), (0, 0, 0.07), m["rubber"], bevel_width=0.04, segments=3)
-    rod1 = add_cylinder("Hardware_MainRod", 0.026, 0.58, (0.10, 0, 0.38), rot_euler=(math.radians(-8), 0, 0), mat=m["chrome"])
-    rod2 = add_cylinder("Hardware_TransferRod", 0.024, 0.44, (-0.12, 0.04, 0.30), rot_euler=(math.radians(-6), 0, 0), mat=m["chrome"])
-    k1 = add_pillowy_box("Interior_MainKnob", (0.13, 0.13, 0.13), (0.10, -0.04, 0.68), m["dash"], bevel_width=0.055, segments=4)
-    k2 = add_pillowy_box("Accent_TransferKnob", (0.11, 0.11, 0.11), (-0.12, 0.02, 0.54), m["red"], bevel_width=0.045, segments=4)
-    for o in (base, rod1, rod2, k1, k2):
+    base = add_pillowy_box("Interior_TwinBoot", (0.48, 0.46, 0.14), (0, 0, 0.07), m["rubber"], bevel_width=0.04, segments=3)
+    t1, t2 = math.radians(-8), math.radians(-6)
+    r1_c, r1_l = (0.10, 0, 0.38), 0.58
+    r2_c, r2_l = (-0.12, 0.04, 0.30), 0.44
+    rod1 = add_cylinder("Hardware_MainRod", 0.026, r1_l, r1_c, rot_euler=(t1, 0, 0), mat=m["chrome"])
+    rod2 = add_cylinder("Hardware_TransferRod", 0.024, r2_l, r2_c, rot_euler=(t2, 0, 0), mat=m["chrome"])
+    c1 = add_cylinder("Hardware_MainCollar", 0.038, 0.035, _shaft_tip(*r1_c, r1_l, t1, -0.015), rot_euler=(t1, 0, 0), mat=m["chrome"])
+    c2 = add_cylinder("Hardware_TransferCollar", 0.034, 0.035, _shaft_tip(*r2_c, r2_l, t2, -0.015), rot_euler=(t2, 0, 0), mat=m["chrome"])
+    k1 = add_pillowy_box("Interior_MainKnob", (0.135, 0.135, 0.135), _shaft_tip(*r1_c, r1_l, t1, 0.05), m["dash"], bevel_width=0.062, segments=5)
+    k1.rotation_euler = (t1, 0, 0)
+    k2 = add_pillowy_box("Accent_TransferKnob", (0.115, 0.115, 0.115), _shaft_tip(*r2_c, r2_l, t2, 0.045), m["red"], bevel_width=0.052, segments=5)
+    k2.rotation_euler = (t2, 0, 0)
+    for o in (base, rod1, rod2, c1, c2, k1, k2):
         parent_to(o, root)
-    finish(root, aid, (0.50, 0.48, 0.76), (0, 0, 0.38))
+    finish(root, aid, (0.50, 0.48, 0.78), (0, 0.02, 0.39))
 
 
 def build_pedals_rubber():

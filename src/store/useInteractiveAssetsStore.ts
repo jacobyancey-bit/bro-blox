@@ -133,6 +133,22 @@ export interface InteractivePromptTarget {
   assetName: string;
 }
 
+export type VehicleIgnitionKeyStyle = 'classic_brass' | 'modern_fob' | 'sport_red' | 'cabin_pine';
+
+export const VEHICLE_KEY_STYLE_LABELS: Record<VehicleIgnitionKeyStyle, string> = {
+  classic_brass: 'Classic Brass + Leather',
+  modern_fob: 'Modern Smart Fob',
+  sport_red: 'Sport Red Lanyard',
+  cabin_pine: 'Cozy Pine Charm',
+};
+
+const VEHICLE_KEY_STYLES: readonly VehicleIgnitionKeyStyle[] = [
+  'classic_brass',
+  'modern_fob',
+  'sport_red',
+  'cabin_pine',
+];
+
 export interface PlacedInteractiveAsset {
   uid: string;
   specId: string;
@@ -161,6 +177,8 @@ export interface PlacedInteractiveAsset {
   fuelPct?: number;
   /** Selected FM radio station index (0 = Off) */
   radioStationIndex?: number;
+  /** Selected physical ignition key & keychain style */
+  ignitionKeyStyle?: VehicleIgnitionKeyStyle;
   /** When loaded into a truck/van cargo bed, locks rigidly to that vehicle so it never falls out */
   carriedByVehicleUid?: string;
   cargoLocalOffset?: [number, number, number];
@@ -226,6 +244,7 @@ interface InteractiveAssetsState {
   toggleVehicleAccessoryLights: (uid: string) => void;
   toggleVehicleBedLight: (uid: string) => void;
   cycleVehicleRadioStation: (uid: string, delta?: 1 | -1) => void;
+  cycleVehicleIgnitionKeyStyle: (uid: string) => void;
   refuelVehicle: (uid: string, source: 'gas_can' | 'gas_pump') => void;
   setVehicleTransitionProgress: (progress: number) => void;
   updateVehicleTransform: (uid: string, position: [number, number, number], rotationY: number) => void;
@@ -578,6 +597,24 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         items: s.items.map((it) => (it.uid === uid ? { ...it, radioStationIndex: nextIdx } : it)),
         lastActionToast: {
           text: nextIdx === 0 ? '📻 Radio OFF' : `📻 ${station.freq} — ${station.name}`,
+          seq: nextToastSeq++,
+        },
+      };
+    });
+  },
+
+  cycleVehicleIgnitionKeyStyle: (uid) => {
+    playInteractiveCue('switch_click');
+    set((s) => {
+      const target = s.items.find((it) => it.uid === uid);
+      if (!target) return s;
+      const cur = target.ignitionKeyStyle ?? 'classic_brass';
+      const idx = VEHICLE_KEY_STYLES.indexOf(cur);
+      const next = VEHICLE_KEY_STYLES[(idx + 1) % VEHICLE_KEY_STYLES.length];
+      return {
+        items: s.items.map((it) => (it.uid === uid ? { ...it, ignitionKeyStyle: next } : it)),
+        lastActionToast: {
+          text: `🔑 Key Style: ${VEHICLE_KEY_STYLE_LABELS[next]}`,
           seq: nextToastSeq++,
         },
       };

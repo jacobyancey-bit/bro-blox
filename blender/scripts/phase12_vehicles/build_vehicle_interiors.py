@@ -29,13 +29,31 @@ def mats():
     }
 
 
+def _add_louvered_vent(root, m, tag, vx, vy, vz, w=0.34, h=0.22):
+    """Detailed multi-part automotive air vent with chrome surround, dark housing, 3 louver slats & thumb-wheel."""
+    trim = add_pillowy_box(f"Hardware_VentTrim_{tag}", (w + 0.04, 0.06, h + 0.04), (vx, vy - 0.02, vz), m["chrome"], bevel_width=0.025, segments=3)
+    box = add_pillowy_box(f"Accent_VentBox_{tag}", (w, 0.09, h), (vx, vy, vz), m["dash"], bevel_width=0.02, segments=3)
+    tab = add_pillowy_box(f"Hardware_VentTab_{tag}", (0.045, 0.05, 0.06), (vx, vy + 0.04, vz), m["chrome"], bevel_width=0.01, segments=2)
+    parts = [trim, box, tab]
+    for i in range(3):
+        sz = vz - (h * 0.28) + i * (h * 0.28)
+        parts.append(add_pillowy_box(f"Accent_VentSlat_{tag}_{i+1}", (w - 0.05, 0.05, 0.022), (vx, vy + 0.03, sz), m["charcoal"], bevel_width=0.006, segments=2))
+    for o in parts:
+        parent_to(o, root)
+
+
 def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     # Steering column pulls back away from the dash toward the driver (+Y) and sits slightly lower
     # so the full Speedometer, Tachometer, and Fuel Gauge cluster reads cleanly above/through the rim!
     col = add_cylinder("Hardware_SteerCol", 0.095, 1.15, (x, y - 0.02, z - 0.24), rot_euler=(math.radians(112), 0, 0), mat=m["dash"])
-    col_shroud = add_pillowy_box("Interior_ColShroud", (0.34, 0.56, 0.30), (x, y + 0.06, z - 0.20), m["dash"], bevel_width=0.10, segments=4)
-    parent_to(col, root)
-    parent_to(col_shroud, root)
+    col_shroud = add_pillowy_box("Interior_ColShroud", (0.36, 0.58, 0.32), (x, y + 0.06, z - 0.20), m["dash"], bevel_width=0.10, segments=4)
+    # Physical Ignition Key Cylinder + Recessed Key Slot + Mount_IgnitionKey on right side of steering column (-X side from driver)
+    ign_bezel = add_cylinder("Hardware_IgnitionBezel", 0.072, 0.08, (x - 0.20, y + 0.14, z - 0.18), rot_euler=(0, math.radians(90), 0), mat=m["chrome"])
+    ign_face = add_cylinder("Accent_IgnitionFace", 0.052, 0.085, (x - 0.205, y + 0.14, z - 0.18), rot_euler=(0, math.radians(90), 0), mat=m["dash"])
+    ign_slot = add_pillowy_box("Accent_IgnitionSlot", (0.02, 0.014, 0.055), (x - 0.248, y + 0.14, z - 0.18), m["charcoal"], bevel_width=0.003, segments=1)
+    m_ign_key = add_empty("Mount_IgnitionKey", (x - 0.245, y + 0.14, z - 0.18))
+    for o in (col, col_shroud, ign_bezel, ign_face, ign_slot, m_ign_key):
+        parent_to(o, root)
 
     # Outer mount holds the 112° rake pulled comfortably back toward the driver (+0.48 ft from dash)
     mount = add_empty("Steering_Column_Mount", (x, y + 0.48, z - 0.10), rot_euler=(math.radians(112), 0, 0))
@@ -88,19 +106,32 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     m_radio = add_empty("Mount_RadioFace", (0.0, ry + 0.074, rz))
     radio_knob_l = add_cylinder("Hardware_RadioKnob_L", 0.044, 0.06, (0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
     radio_knob_r = add_cylinder("Hardware_RadioKnob_R", 0.044, 0.06, (-0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    vent_l = add_pillowy_box("Accent_Vent_L", (0.34, 0.10, 0.20), (x + 0.94, ry - 0.04, 1.56), m["dash"], bevel_width=0.04, segments=4)
-    vent_l_trim = add_pillowy_box("Hardware_VentTrim_L", (0.36, 0.06, 0.22), (x + 0.94, ry - 0.06, 1.56), m["chrome"], bevel_width=0.03, segments=3)
-    vent_r = add_pillowy_box("Accent_Vent_R", (0.34, 0.10, 0.20), (-x - 0.52, ry - 0.04, 1.56), m["dash"], bevel_width=0.04, segments=4)
-    vent_r_trim = add_pillowy_box("Hardware_VentTrim_R", (0.36, 0.06, 0.22), (-x - 0.52, ry - 0.06, 1.56), m["chrome"], bevel_width=0.03, segments=3)
-    # Decorative passenger-side glovebox seam & chrome handle
+    # Sculpted louvered HVAC air vents: outer driver, outer passenger, plus twin center vents flanking the radio!
+    _add_louvered_vent(root, m, "Outer_L", x + 0.94, ry - 0.02, 1.56, 0.34, 0.22)
+    _add_louvered_vent(root, m, "Outer_R", -x - 0.52, ry - 0.02, 1.56, 0.34, 0.22)
+    _add_louvered_vent(root, m, "Center_L", 0.78, ry - 0.01, 1.72, 0.26, 0.24)
+    _add_louvered_vent(root, m, "Center_R", -0.78, ry - 0.01, 1.72, 0.26, 0.24)
+    # Pull-out dash dual drink-holder tray + lower climate switch bar right under the radio
+    dash_cup_tray = add_pillowy_box("Interior_DashCupTray", (0.86, 0.16, 0.12), (0.0, ry + 0.04, 1.38), m["dash"], bevel_width=0.03, segments=3)
+    dash_cup_trim = add_pillowy_box("Hardware_DashCupPull", (0.42, 0.04, 0.04), (0.0, ry + 0.12, 1.38), m["chrome"], bevel_width=0.012, segments=2)
+    # Decorative passenger-side glovebox seam, lock cylinder & chrome handle + A-pillar grab handles
     glovebox = add_pillowy_box("Interior_Glovebox", (1.35, 0.08, 0.36), (-1.42, ry - 0.02, 1.38), m["dash"], bevel_width=0.04, segments=4)
     glove_latch = add_pillowy_box("Hardware_GloveLatch", (0.28, 0.06, 0.06), (-1.42, ry + 0.03, 1.48), m["chrome"], bevel_width=0.02, segments=3)
+    glove_lock = add_cylinder("Hardware_GloveLock", 0.028, 0.04, (-1.18, ry + 0.03, 1.48), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    grab_l = add_pillowy_box("Interior_APillarGrab_L", (0.08, 0.12, 0.72), (2.28, ry - 0.22, 2.38), m["dash"], bevel_width=0.03, segments=3)
+    grab_l.rotation_euler = (math.radians(-16), 0, 0)
+    grab_r = add_pillowy_box("Interior_APillarGrab_R", (0.08, 0.12, 0.72), (-2.28, ry - 0.22, 2.38), m["dash"], bevel_width=0.03, segments=3)
+    grab_r.rotation_euler = (math.radians(-16), 0, 0)
 
-    stalk = add_cylinder("Hardware_TurnStalk", 0.022, 0.36, (x + 0.22, y - 0.06, z + 0.02), rot_euler=(0, math.radians(78), 0), mat=m["dash"])
+    # Turn-signal stalk (left) + Windshield wiper stalk (right) with sculpted grip tips
+    stalk = add_cylinder("Hardware_TurnStalk", 0.022, 0.36, (x + 0.24, y + 0.10, z - 0.14), rot_euler=(0, math.radians(78), 0), mat=m["dash"])
+    stalk_tip = add_cylinder("Hardware_TurnStalkTip", 0.032, 0.09, (x + 0.41, y + 0.10, z - 0.10), rot_euler=(0, math.radians(78), 0), mat=m["charcoal"])
+    wiper_stalk = add_cylinder("Hardware_WiperStalk", 0.020, 0.32, (x - 0.24, y + 0.10, z - 0.14), rot_euler=(0, math.radians(-78), 0), mat=m["dash"])
+    wiper_tip = add_cylinder("Hardware_WiperStalkTip", 0.030, 0.08, (x - 0.39, y + 0.10, z - 0.10), rot_euler=(0, math.radians(-78), 0), mat=m["charcoal"])
     pedal_gas = add_pillowy_box("Hardware_Pedal_Gas", (0.14, 0.06, 0.32), (x - 0.26, y - 0.42, 0.34), m["chrome"], bevel_width=0.02, segments=3)
     pedal_brk = add_pillowy_box("Hardware_Pedal_Brake", (0.24, 0.06, 0.22), (x + 0.06, y - 0.42, 0.40), m["chrome"], bevel_width=0.02, segments=3)
 
-    # Overhead sleek rounded rearview mirror & sun visors
+    # Overhead sleek rounded rearview mirror & sun visors with vanity mirror bezels
     mirror_arm = add_cylinder("Hardware_MirrorArm", 0.028, 0.32, (0.0, y - 0.22, 3.12), rot_euler=(math.radians(25), 0, 0), mat=m["dash"])
     mirror_box = add_pillowy_box("Hardware_RearviewMirror", (0.88, 0.10, 0.24), (0.0, y - 0.13, 2.94), m["dash"], bevel_width=0.04, segments=4)
     mirror_glass = add_pillowy_box("Mirror_Surface_Rearview", (0.78, 0.03, 0.18), (0.0, y - 0.082, 2.94), m["chrome"], bevel_width=0.008, segments=2)
@@ -110,8 +141,8 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
         hood, hood_trim, hood_back, speedo_ring, tach_ring, fuel_ring,
         m_speedo, m_tach, m_fuel,
         radio_pod, radio_trim, radio_screen, m_radio, radio_knob_l, radio_knob_r,
-        vent_l, vent_l_trim, vent_r, vent_r_trim, glovebox, glove_latch,
-        stalk, pedal_gas, pedal_brk,
+        dash_cup_tray, dash_cup_trim, glovebox, glove_latch, glove_lock, grab_l, grab_r,
+        stalk, stalk_tip, wiper_stalk, wiper_tip, pedal_gas, pedal_brk,
         mirror_arm, mirror_box, mirror_glass, visor_l, visor_r,
     ):
         parent_to(o, root)
@@ -137,7 +168,9 @@ def build_interior_classic_bench():
     dash_lip.rotation_euler = (math.radians(7), 0, 0)
     wood_strip = add_pillowy_box("Interior_DashTrim", (4.76, 0.12, 0.20), (0, -1.12, 1.36), m["walnut"], bevel_width=0.05, segments=4)
     chrome_strip = add_pillowy_box("Hardware_DashChromeStrip", (4.72, 0.06, 0.05), (0, -1.09, 1.48), m["chrome"], bevel_width=0.02, segments=3)
-    shifter = add_cylinder("Hardware_ColumnShift", 0.03, 0.55, (0.98, -1.10, 1.68), rot_euler=(0, math.radians(-52), 0), mat=m["chrome"])
+    shifter = add_cylinder("Hardware_ColumnShift", 0.026, 0.52, (0.98, -1.04, 1.66), rot_euler=(0, math.radians(-52), 0), mat=m["chrome"])
+    col_knob = add_pillowy_box("Accent_ColumnShiftKnob", (0.09, 0.09, 0.09), (0.77, -1.04, 1.82), m["dash"], bevel_width=0.04, segments=4)
+    parent_to(col_knob, shifter)
     for o in (base, back, dash, dash_lip, wood_strip, chrome_strip, shifter):
         parent_to(o, root)
     add_steering_wheel(root, m, rim_mat=m["walnut"])
@@ -159,8 +192,20 @@ def build_interior_sport_bucket():
         objs.append(add_pillowy_box(f"Accent_Bolster_L_{side}", (0.24, 0.44, 1.35), (sx - 0.72, 0.76, 1.14), m["red"], bevel_width=0.08, segments=3))
         objs.append(add_pillowy_box(f"Accent_Bolster_R_{side}", (0.24, 0.44, 1.35), (sx + 0.72, 0.76, 1.14), m["red"], bevel_width=0.08, segments=3))
     console = add_pillowy_box("Interior_CenterConsole", (0.76, 2.35, 0.76), (0, -0.15, 0.42), m["dash"], bevel_width=0.10, segments=4)
-    shifter = add_cylinder("Hardware_SportShifter", 0.045, 0.56, (0, -0.68, 0.96), rot_euler=(math.radians(-12), 0, 0), mat=m["chrome"])
-    knob = add_pillowy_box("Accent_ShiftKnob", (0.14, 0.14, 0.14), (0, -0.74, 1.24), m["red"], bevel_width=0.05, segments=3)
+    s_tilt = math.radians(-12)
+    s_len = 0.56
+    s_c = (0, -0.68, 0.96)
+    shifter = add_cylinder("Hardware_SportShifter", 0.032, s_len, s_c, rot_euler=(s_tilt, 0, 0), mat=m["chrome"])
+    # Exact tip alignment on tilted shaft: y_tip = cy - (L/2)*sin(tilt), z_tip = cz + (L/2)*cos(tilt)
+    knob = add_pillowy_box(
+        "Accent_ShiftKnob",
+        (0.14, 0.14, 0.14),
+        (0, s_c[1] - (s_len * 0.5 + 0.05) * math.sin(s_tilt), s_c[2] + (s_len * 0.5 + 0.05) * math.cos(s_tilt)),
+        m["red"],
+        bevel_width=0.065,
+        segments=5,
+    )
+    knob.rotation_euler = (s_tilt, 0, 0)
     dash = add_pillowy_box("Interior_SportDash", (4.92, 0.82, 0.74), (0, -1.52, 1.54), m["dash"], bevel_width=0.14, segments=4)
     stripe = add_pillowy_box("Accent_DashStripe", (4.65, 0.08, 0.10), (0, -1.10, 1.58), m["red"], bevel_width=0.03, segments=2)
     objs.extend([console, shifter, knob, dash, stripe])

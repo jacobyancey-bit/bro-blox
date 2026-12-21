@@ -240,7 +240,7 @@ export const VehicleDashboardHud: React.FC = () => {
         </button>
       </div>
 
-      {/* Quick Accessory & Truck Bed Light Toggles */}
+      {/* Quick Accessory, Truck Bed Light & Custom Ignition Key Toggles */}
       <div className="flex items-center justify-between gap-1.5 text-[10px] font-extrabold">
         <button
           type="button"
@@ -268,6 +268,14 @@ export const VehicleDashboardHud: React.FC = () => {
             🔦 Bed (B)
           </button>
         )}
+        <button
+          type="button"
+          onClick={() => useInteractiveAssetsStore.getState().cycleVehicleIgnitionKeyStyle(drivingVehicleUid)}
+          className="rounded-lg bg-[#3d342c] px-2 py-1 text-[#fde68a] transition hover:bg-[#4d4238]"
+          title="Customize Ignition Key & Keychain"
+        >
+          🔑 Key
+        </button>
       </div>
     </div>
   );

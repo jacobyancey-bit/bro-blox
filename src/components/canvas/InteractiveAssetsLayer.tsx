@@ -746,6 +746,7 @@ export const InteractiveAssetsLayer: React.FC = () => {
               bedLightOn={item.bedLightOn}
               radioOn={(item.radioStationIndex ?? 0) > 0}
               radioStationIndex={item.radioStationIndex ?? 0}
+              ignitionKeyStyle={item.ignitionKeyStyle ?? 'classic_brass'}
               isDriven={drivingVehicleUid === item.uid}
               onToggleCabLight={
                 isDrivableVehicleSpec(spec.id)
@@ -755,6 +756,11 @@ export const InteractiveAssetsLayer: React.FC = () => {
               onCycleRadio={
                 isDrivableVehicleSpec(spec.id)
                   ? () => useInteractiveAssetsStore.getState().cycleVehicleRadioStation(item.uid, 1)
+                  : undefined
+              }
+              onCycleKeyStyle={
+                isDrivableVehicleSpec(spec.id)
+                  ? () => useInteractiveAssetsStore.getState().cycleVehicleIgnitionKeyStyle(item.uid)
                   : undefined
               }
               vehicleMotion={isDrivableVehicleSpec(spec.id) ? liveVehicleMotion[item.uid] : undefined}

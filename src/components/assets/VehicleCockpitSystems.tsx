@@ -4,6 +4,7 @@ import { createPortal, useFrame, useThree } from '@react-three/fiber';
 import {
   interactivePointerGuard,
   liveVehicleMotion,
+  type VehicleIgnitionKeyStyle,
 } from '../../store/useInteractiveAssetsStore';
 import {
   drawRadioFaceplate,
@@ -19,6 +20,8 @@ export interface VehicleCockpitSystemsProps {
   isDriven: boolean;
   radioStationIndex: number;
   onCycleRadio?: () => void;
+  ignitionKeyStyle?: VehicleIgnitionKeyStyle;
+  onCycleKeyStyle?: () => void;
 }
 
 interface BoundCockpitNodes {
@@ -30,7 +33,16 @@ interface BoundCockpitNodes {
   rearviewMirror: THREE.Object3D | null;
   sideMirrorL: THREE.Object3D | null;
   sideMirrorR: THREE.Object3D | null;
+  ignitionKeyMount: THREE.Object3D | null;
 }
+
+const CENTER_SHIFTER_NODE_NAMES = [
+  'Hardware_ShiftBezel',
+  'Hardware_ManualRod',
+  'Interior_TwinBoot',
+  'Hardware_SportShifter',
+  'Hardware_FloorShift',
+] as const;
 
 /**
  * Real-time in-cab vehicle cockpit instrumentation & reflective mirrors,
@@ -48,6 +60,8 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
   isDriven,
   radioStationIndex,
   onCycleRadio,
+  ignitionKeyStyle = 'classic_brass',
+  onCycleKeyStyle,
 }) => {
   const { gl, scene } = useThree();
   const [nodes, setNodes] = useState<BoundCockpitNodes>({
@@ -59,6 +73,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
     rearviewMirror: null,
     sideMirrorL: null,
     sideMirrorR: null,
+    ignitionKeyMount: null,
   });
 
   const mirrorPlaneCenterRef = useRef<THREE.Mesh>(null);
@@ -68,6 +83,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
   const tachNeedleRef = useRef<THREE.Group>(null);
   const fuelNeedleRef = useRef<THREE.Group>(null);
   const lowFuelLedRef = useRef<THREE.MeshStandardMaterial>(null);
+  const keyFobSwingRef = useRef<THREE.Group>(null);
   const frameCounterRef = useRef(0);
   const lastScanRef = useRef(0);
 
@@ -132,31 +148,41 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
   useFrame(({ clock }) => {
     frameCounterRef.current += 1;
 
-    // Discover async-mounted interior & cab Blender nodes (re-checks every ~0.5s until all are bound)
+    // Discover async-mounted interior & cab Blender nodes + enforce column-shifter mutual exclusion
     const now = clock.elapsedTime;
-    if (
-      (!nodes.speedoMount || !nodes.rearviewMirror || !nodes.sideMirrorL) &&
-      now - lastScanRef.current > 0.35
-    ) {
+    if (now - lastScanRef.current > 0.35) {
       lastScanRef.current = now;
-      const found: BoundCockpitNodes = {
-        speedoMount: vehicleScene.getObjectByName('Mount_SpeedoFace') ?? null,
-        tachMount: vehicleScene.getObjectByName('Mount_TachFace') ?? null,
-        fuelMount: vehicleScene.getObjectByName('Mount_FuelFace') ?? null,
-        radioMount: vehicleScene.getObjectByName('Mount_RadioFace') ?? null,
-        radioKnob: vehicleScene.getObjectByName('Hardware_RadioKnob_L') ?? null,
-        rearviewMirror: vehicleScene.getObjectByName('Mirror_Surface_Rearview') ?? null,
-        sideMirrorL: vehicleScene.getObjectByName('Mirror_Surface_Side_L') ?? null,
-        sideMirrorR: vehicleScene.getObjectByName('Mirror_Surface_Side_R') ?? null,
-      };
-      if (
-        found.speedoMount !== nodes.speedoMount ||
-        found.rearviewMirror !== nodes.rearviewMirror ||
-        found.sideMirrorL !== nodes.sideMirrorL ||
-        found.sideMirrorR !== nodes.sideMirrorR ||
-        found.radioMount !== nodes.radioMount
-      ) {
-        setNodes(found);
+      // Mutual exclusion: if any center/floor gear shifter is installed, hide the steering-column shifter!
+      const colShift = vehicleScene.getObjectByName('Hardware_ColumnShift');
+      if (colShift) {
+        const hasCenterShifter = CENTER_SHIFTER_NODE_NAMES.some(
+          (n) => vehicleScene.getObjectByName(n) != null
+        );
+        colShift.visible = !hasCenterShifter;
+      }
+
+      if (!nodes.speedoMount || !nodes.rearviewMirror || !nodes.sideMirrorL || !nodes.ignitionKeyMount) {
+        const found: BoundCockpitNodes = {
+          speedoMount: vehicleScene.getObjectByName('Mount_SpeedoFace') ?? null,
+          tachMount: vehicleScene.getObjectByName('Mount_TachFace') ?? null,
+          fuelMount: vehicleScene.getObjectByName('Mount_FuelFace') ?? null,
+          radioMount: vehicleScene.getObjectByName('Mount_RadioFace') ?? null,
+          radioKnob: vehicleScene.getObjectByName('Hardware_RadioKnob_L') ?? null,
+          rearviewMirror: vehicleScene.getObjectByName('Mirror_Surface_Rearview') ?? null,
+          sideMirrorL: vehicleScene.getObjectByName('Mirror_Surface_Side_L') ?? null,
+          sideMirrorR: vehicleScene.getObjectByName('Mirror_Surface_Side_R') ?? null,
+          ignitionKeyMount: vehicleScene.getObjectByName('Mount_IgnitionKey') ?? null,
+        };
+        if (
+          found.speedoMount !== nodes.speedoMount ||
+          found.rearviewMirror !== nodes.rearviewMirror ||
+          found.sideMirrorL !== nodes.sideMirrorL ||
+          found.sideMirrorR !== nodes.sideMirrorR ||
+          found.radioMount !== nodes.radioMount ||
+          found.ignitionKeyMount !== nodes.ignitionKeyMount
+        ) {
+          setNodes(found);
+        }
       }
     }
 
@@ -183,6 +209,14 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
       const low = fuelPct <= 18;
       const pulse = low && Math.sin(clock.elapsedTime * 8) > 0;
       lowFuelLedRef.current.emissiveIntensity = pulse ? 3.5 : 0.05;
+    }
+
+    // Subtle realistic keychain pendulum sway responding to steering & acceleration
+    if (keyFobSwingRef.current) {
+      const swayZ = motion ? THREE.MathUtils.clamp(-motion.steerAngleRad * 0.45, -0.35, 0.35) : 0;
+      const swayX = motion ? THREE.MathUtils.clamp((motion.bodyPitchRad ?? 0) * 2.2, -0.32, 0.32) : 0;
+      keyFobSwingRef.current.rotation.z += (swayZ - keyFobSwingRef.current.rotation.z) * 0.14;
+      keyFobSwingRef.current.rotation.x += (swayX - keyFobSwingRef.current.rotation.x) * 0.14;
     }
 
     // 2. Update 3D Car Radio LCD equalizer bars & physical Blender tuning knob rotation
@@ -247,6 +281,22 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
     e.stopPropagation();
     onCycleRadio();
   };
+
+  const handleKeyClick = (e: { stopPropagation: () => void }) => {
+    if (!onCycleKeyStyle) return;
+    interactivePointerGuard.claimedUntil = performance.now() + 120;
+    e.stopPropagation();
+    onCycleKeyStyle();
+  };
+
+  const keyVisual =
+    ignitionKeyStyle === 'modern_fob'
+      ? { headColor: '#1f242c', bladeColor: '#d1d5db', tagColor: '#38bdf8', metalness: 0.25, tagW: 0.055, tagH: 0.09 }
+      : ignitionKeyStyle === 'sport_red'
+        ? { headColor: '#dc2626', bladeColor: '#e5e7eb', tagColor: '#ef4444', metalness: 0.55, tagW: 0.048, tagH: 0.16 }
+        : ignitionKeyStyle === 'cabin_pine'
+          ? { headColor: '#d4a64a', bladeColor: '#e2c275', tagColor: '#4d7c4f', metalness: 0.72, tagW: 0.062, tagH: 0.11 }
+          : { headColor: '#d4a64a', bladeColor: '#e5c678', tagColor: '#8b5a2b', metalness: 0.78, tagW: 0.058, tagH: 0.12 };
 
   return (
     <>
@@ -432,6 +482,59 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
             />
           </mesh>,
           nodes.radioMount
+        )}
+      {/* === 4. CUSTOMIZABLE 3D IGNITION KEY & KEYCHAIN COOKED INTO STEERING COLUMN KEY SLOT === */}
+      {nodes.ignitionKeyMount &&
+        createPortal(
+          <group
+            rotation={[isDriven ? 0.58 : 0.0, 0, 0]}
+            onPointerDown={(e) => {
+              if (e.button !== 0 || !onCycleKeyStyle) return;
+              interactivePointerGuard.claimedUntil = performance.now() + 120;
+              e.stopPropagation();
+            }}
+            onClick={handleKeyClick}
+          >
+            {/* Metallic key blade seated inside the ignition cylinder */}
+            <mesh position={[0.02, 0, 0]}>
+              <boxGeometry args={[0.06, 0.022, 0.008]} />
+              <meshStandardMaterial color={keyVisual.bladeColor} metalness={0.88} roughness={0.22} />
+            </mesh>
+            {/* Sculpted key head / transponder fob */}
+            <mesh position={[-0.042, 0, 0]}>
+              <boxGeometry
+                args={
+                  ignitionKeyStyle === 'modern_fob'
+                    ? [0.095, 0.058, 0.026]
+                    : [0.072, 0.056, 0.016]
+                }
+              />
+              <meshStandardMaterial
+                color={keyVisual.headColor}
+                metalness={keyVisual.metalness}
+                roughness={0.32}
+              />
+            </mesh>
+            {/* Modern Smart Fob silver lock/unlock buttons */}
+            {ignitionKeyStyle === 'modern_fob' && (
+              <mesh position={[-0.045, 0.004, 0.015]}>
+                <boxGeometry args={[0.048, 0.026, 0.006]} />
+                <meshStandardMaterial color="#cbd5e1" metalness={0.75} roughness={0.25} />
+              </mesh>
+            )}
+            {/* Dangling chrome split-ring & customizable keychain fob/lanyard */}
+            <group ref={keyFobSwingRef} position={[-0.082, -0.012, 0]}>
+              <mesh rotation={[0, Math.PI / 2, 0]}>
+                <torusGeometry args={[0.022, 0.0045, 8, 18]} />
+                <meshStandardMaterial color="#e2e8f0" metalness={0.9} roughness={0.18} />
+              </mesh>
+              <mesh position={[0, -keyVisual.tagH * 0.5 - 0.02, 0]}>
+                <boxGeometry args={[0.014, keyVisual.tagH, keyVisual.tagW]} />
+                <meshStandardMaterial color={keyVisual.tagColor} roughness={0.62} metalness={0.12} />
+              </mesh>
+            </group>
+          </group>,
+          nodes.ignitionKeyMount
         )}
     </>
   );
