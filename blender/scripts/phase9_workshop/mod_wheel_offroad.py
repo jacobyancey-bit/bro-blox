@@ -24,7 +24,8 @@ def build():
     parts = add_rounded_tire(
         outer_r=1.38, width=0.92, rim_r=0.80,
         mat_tire=mat_tire, mat_rim=mat_rim, mat_hub=mat_hub,
-        spokes=5, tread_blocks=20, segs=36,
+        spokes=5, tread_blocks=22, segs=36,
+        tread_style="mud", rim_style="star5", caliper_color=(0.82, 0.14, 0.14, 1.0), beadlock=True,
     )
     col = add_collider_box("Collider_Box_01", (1.05, 2.76, 2.76), (0, 0, 0))
 

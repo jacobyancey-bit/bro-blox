@@ -87,32 +87,67 @@ def add_rounded_tire(
     spokes=5,
     tread_blocks=0,
     segs=36,
+    tread_style=None,
+    rim_style=None,
+    caliper_color=(0.78, 0.14, 0.14, 1.0),
+    beadlock=False,
 ):
     """
-    Builds a natural, rounded pneumatic tire (lathed curved sidewall + rounded tread shoulders)
-    with recessed alloy rim, spokes, lug bolts, and center cap. Axle runs along X.
-    Returns a list of created objects ready to parent_to(root).
+    Builds a natural, rounded pneumatic tire with real sculpted tread thickness/patterns AND a
+    TRUE HOLLOW PASS-THROUGH RIM BARREL so you can see the ventilated brake rotor, painted brake
+    caliper, and daylight straight through the open rim spokes! Axle runs along X.
+    - tread_style: 'mud' | 'all_terrain' | 'street' | 'classic'
+    - rim_style:   'star5' | 'split_y' | 'mesh' | 'steelie'
     """
     created = []
     hw = width * 0.5
     shoulder_r = outer_r - (outer_r - rim_r) * 0.24
     sidewall_x = hw * 1.06
 
-    # 1. Lathed pneumatic tire cross-section in (x_axial, r_radial), revolved around X axis
-    profile = [
-        (-hw * 0.86, rim_r * 0.96),
-        (-hw * 0.96, rim_r + (outer_r - rim_r) * 0.22),
-        (-sidewall_x, rim_r + (outer_r - rim_r) * 0.52),
-        (-hw * 0.98, shoulder_r),
-        (-hw * 0.78, outer_r * 0.988),
-        (-hw * 0.45, outer_r),
-        (hw * 0.45, outer_r),
-        (hw * 0.78, outer_r * 0.988),
-        (hw * 0.98, shoulder_r),
-        (sidewall_x, rim_r + (outer_r - rim_r) * 0.52),
-        (hw * 0.96, rim_r + (outer_r - rim_r) * 0.22),
-        (hw * 0.86, rim_r * 0.96),
-    ]
+    # Auto-infer styles for backward compatibility when callers pass legacy spokes/tread_blocks
+    if tread_style is None:
+        tread_style = "mud" if tread_blocks >= 18 else ("all_terrain" if tread_blocks > 0 else "street")
+    if rim_style is None:
+        rim_style = "steelie" if spokes == 0 else ("mesh" if spokes >= 8 else "star5")
+
+    # 1. Lathed pneumatic tire carcass cross-section in (x_axial, r_radial), revolved around X axis
+    #    For 'street' & 'classic', carve subtle circumferential rain channels directly into the crown!
+    if tread_style == "street":
+        gr = outer_r - 0.022
+        profile = [
+            (-hw * 0.86, rim_r * 0.96),
+            (-hw * 0.96, rim_r + (outer_r - rim_r) * 0.24),
+            (-sidewall_x, rim_r + (outer_r - rim_r) * 0.54),
+            (-hw * 0.96, shoulder_r),
+            (-hw * 0.78, outer_r * 0.992),
+            (-hw * 0.48, outer_r),
+            (-hw * 0.40, gr), (-hw * 0.32, gr),
+            (-hw * 0.24, outer_r), (-hw * 0.05, outer_r),
+            (-hw * 0.03, gr), (hw * 0.03, gr),
+            (hw * 0.05, outer_r), (hw * 0.24, outer_r),
+            (hw * 0.32, gr), (hw * 0.40, gr),
+            (hw * 0.48, outer_r),
+            (hw * 0.78, outer_r * 0.992),
+            (hw * 0.96, shoulder_r),
+            (sidewall_x, rim_r + (outer_r - rim_r) * 0.54),
+            (hw * 0.96, rim_r + (outer_r - rim_r) * 0.24),
+            (hw * 0.86, rim_r * 0.96),
+        ]
+    else:
+        profile = [
+            (-hw * 0.86, rim_r * 0.96),
+            (-hw * 0.96, rim_r + (outer_r - rim_r) * 0.22),
+            (-sidewall_x, rim_r + (outer_r - rim_r) * 0.52),
+            (-hw * 0.98, shoulder_r),
+            (-hw * 0.78, outer_r * 0.988),
+            (-hw * 0.45, outer_r),
+            (hw * 0.45, outer_r),
+            (hw * 0.78, outer_r * 0.988),
+            (hw * 0.98, shoulder_r),
+            (sidewall_x, rim_r + (outer_r - rim_r) * 0.52),
+            (hw * 0.96, rim_r + (outer_r - rim_r) * 0.22),
+            (hw * 0.86, rim_r * 0.96),
+        ]
     bm = bmesh.new()
     rings = []
     for i in range(segs):
@@ -138,19 +173,68 @@ def add_rounded_tire(
         tire_obj.data.materials.append(mat_tire)
     created.append(tire_obj)
 
-    # Optional subtle rounded off-road tread lugs
-    if tread_blocks > 0:
-        bm_t = bmesh.new()
-        lug_r = outer_r + 0.025
-        for i in range(tread_blocks):
-            ang = (2.0 * math.pi * i) / tread_blocks
-            cy, cz = lug_r * math.cos(ang), lug_r * math.sin(ang)
-            m = (
+    # 1b. Sculpted multi-row tread blocks & sidewall biters per tread_style!
+    bm_t = bmesh.new()
+    if tread_style == "mud":
+        n_lugs = max(tread_blocks, 22)
+        for i in range(n_lugs):
+            ang = (2.0 * math.pi * i) / n_lugs
+            # Left & right staggered angled chevron crown lugs (thick 0.075 ft mud-terrain depth!)
+            for side in (-1, 1):
+                a_off = ang + (0.07 if side > 0 else 0.0)
+                cy, cz = (outer_r + 0.028) * math.cos(a_off), (outer_r + 0.028) * math.sin(a_off)
+                m = (
+                    Matrix.Translation((side * width * 0.22, cy, cz))
+                    @ Matrix.Rotation(a_off, 4, 'X')
+                    @ Matrix.Rotation(side * math.radians(22), 4, 'Z')
+                    @ Matrix.Diagonal((width * 0.36, 0.075, 0.135, 1.0))
+                )
+                bmesh.ops.create_cube(bm_t, size=1.0, matrix=m)
+                # Alternating aggressive sidewall shoulder biters wrapping down the tire edge
+                if i % 2 == (0 if side > 0 else 1):
+                    sy, sz = (outer_r - 0.045) * math.cos(a_off), (outer_r - 0.045) * math.sin(a_off)
+                    ms = (
+                        Matrix.Translation((side * width * 0.48, sy, sz))
+                        @ Matrix.Rotation(a_off, 4, 'X')
+                        @ Matrix.Diagonal((0.065, 0.14, 0.11, 1.0))
+                    )
+                    bmesh.ops.create_cube(bm_t, size=1.0, matrix=ms)
+    elif tread_style == "all_terrain":
+        n_lugs = max(tread_blocks, 24)
+        for i in range(n_lugs):
+            ang = (2.0 * math.pi * i) / n_lugs
+            # Center interlocking rib block + twin staggered outer shoulder blocks
+            cy, cz = (outer_r + 0.018) * math.cos(ang), (outer_r + 0.018) * math.sin(ang)
+            mc = (
                 Matrix.Translation((0.0, cy, cz))
                 @ Matrix.Rotation(ang, 4, 'X')
-                @ Matrix.Diagonal((width * 0.72, 0.06, 0.14, 1.0))
+                @ Matrix.Diagonal((width * 0.22, 0.045, 0.11, 1.0))
             )
-            bmesh.ops.create_cube(bm_t, size=1.0, matrix=m)
+            bmesh.ops.create_cube(bm_t, size=1.0, matrix=mc)
+            for side in (-1, 1):
+                a2 = ang + (math.pi / n_lugs if side > 0 else 0.0)
+                sy, sz = (outer_r + 0.016) * math.cos(a2), (outer_r + 0.016) * math.sin(a2)
+                ms = (
+                    Matrix.Translation((side * width * 0.31, sy, sz))
+                    @ Matrix.Rotation(a2, 4, 'X')
+                    @ Matrix.Diagonal((width * 0.24, 0.045, 0.10, 1.0))
+                )
+                bmesh.ops.create_cube(bm_t, size=1.0, matrix=ms)
+    elif tread_style in ("street", "classic"):
+        # Crisp diagonal sipes/tread shoulder blocks along outer ribs
+        n_lugs = 28
+        for i in range(n_lugs):
+            ang = (2.0 * math.pi * i) / n_lugs
+            for side in (-1, 1):
+                cy, cz = (outer_r + 0.008) * math.cos(ang), (outer_r + 0.008) * math.sin(ang)
+                m = (
+                    Matrix.Translation((side * width * 0.34, cy, cz))
+                    @ Matrix.Rotation(ang, 4, 'X')
+                    @ Matrix.Rotation(side * math.radians(16), 4, 'Z')
+                    @ Matrix.Diagonal((width * 0.18, 0.022, 0.075, 1.0))
+                )
+                bmesh.ops.create_cube(bm_t, size=1.0, matrix=m)
+    if len(bm_t.verts) > 0:
         bmesh.ops.recalc_face_normals(bm_t, faces=bm_t.faces[:])
         me_t = bpy.data.meshes.new("Body_Tire_Treads")
         bm_t.to_mesh(me_t)
@@ -161,60 +245,141 @@ def add_rounded_tire(
         if mat_tire:
             tread_obj.data.materials.append(mat_tire)
         created.append(tread_obj)
+    else:
+        bm_t.free()
 
-    # 2. Recessed alloy/steel barrel + inner face
-    rim_barrel = add_cylinder(
-        "Hardware_Rim_Barrel", rim_r, width * 0.72, (0, 0, 0),
-        rot_euler=(0, math.radians(90), 0), mat=mat_rim, verts=segs
-    )
-    created.append(rim_barrel)
+    # 2. TRUE HOLLOW PASS-THROUGH RIM BARREL (lathed open tube: 100% see-through between spokes!)
+    bm_b = bmesh.new()
+    barrel_hw = width * 0.43
+    r_in = rim_r * 0.88
+    r_mid = rim_r * 0.96
+    r_lip = rim_r * 1.03
+    barrel_prof = [
+        (-barrel_hw, r_lip),
+        (-barrel_hw * 0.88, r_mid),
+        (barrel_hw * 0.88, r_mid),
+        (barrel_hw, r_lip),
+        (barrel_hw, r_in),
+        (barrel_hw * 0.82, r_in * 0.97),
+        (-barrel_hw * 0.82, r_in * 0.97),
+        (-barrel_hw, r_in),
+    ]
+    b_rings = []
+    for i in range(segs):
+        ang = (2.0 * math.pi * i) / segs
+        ca, sa = math.cos(ang), math.sin(ang)
+        b_rings.append([bm_b.verts.new((px, pr * ca, pr * sa)) for px, pr in barrel_prof])
+    nb = len(barrel_prof)
+    for i in range(segs):
+        r0 = b_rings[i]
+        r1 = b_rings[(i + 1) % segs]
+        for j in range(nb):
+            jn = (j + 1) % nb
+            bm_b.faces.new((r0[j], r1[j], r1[jn], r0[jn]))
+    bmesh.ops.recalc_face_normals(bm_b, faces=bm_b.faces[:])
+    me_b = bpy.data.meshes.new("Hardware_Rim_Barrel")
+    bm_b.to_mesh(me_b)
+    bm_b.free()
+    barrel_obj = bpy.data.objects.new("Hardware_Rim_Barrel", me_b)
+    bpy.context.collection.objects.link(barrel_obj)
+    barrel_obj.data.polygons.foreach_set("use_smooth", [True] * len(barrel_obj.data.polygons))
+    if mat_rim:
+        barrel_obj.data.materials.append(mat_rim)
+    created.append(barrel_obj)
 
-    # Outer & inner rim lip rings (slightly wider than barrel for a dish look)
-    rim_lip = add_cylinder(
-        "Hardware_Rim_Lip", rim_r * 1.02, width * 0.84, (0, 0, 0),
-        rot_euler=(0, math.radians(90), 0), mat=mat_rim, verts=segs
-    )
-    created.append(rim_lip)
-
-    # 3. Sculpted wheel spokes on both faces
-    if spokes > 0:
-        bm_s = bmesh.new()
-        spoke_len = rim_r * 0.88
-        for side in (-1, 1):
-            sx = side * (width * 0.41)
-            for i in range(spokes):
-                ang = (2.0 * math.pi * i) / spokes
-                cy = math.cos(ang) * (spoke_len * 0.5)
-                cz = math.sin(ang) * (spoke_len * 0.5)
+    # 3. Sculpted OPEN-SPOKE rim faces (leaving wide pass-through windows to see brake rotor/caliper & daylight!)
+    bm_s = bmesh.new()
+    hub_r = rim_r * 0.28
+    spoke_span = r_in - hub_r + 0.05
+    spoke_mid_r = hub_r + spoke_span * 0.48
+    for side in (-1, 1):
+        sx = side * (width * 0.34)
+        if rim_style == "split_y":
+            # 5 pairs of sleek V/Y-spokes (10 slim arms -> ultra-open pass-through view of brake rotor & caliper!)
+            for i in range(5):
+                base_ang = (2.0 * math.pi * i) / 5
+                for fork in (-1, 1):
+                    ang = base_ang + fork * 0.16
+                    cy = math.cos(ang) * spoke_mid_r
+                    cz = math.sin(ang) * spoke_mid_r
+                    m = (
+                        Matrix.Translation((sx, cy, cz))
+                        @ Matrix.Rotation(ang + fork * 0.12, 4, 'X')
+                        @ Matrix.Diagonal((0.065, spoke_span, rim_r * 0.095, 1.0))
+                    )
+                    bmesh.ops.create_cube(bm_s, size=1.0, matrix=m)
+        elif rim_style == "mesh":
+            # 10 slim turbine/mesh spokes with generous gaps between them
+            for i in range(10):
+                ang = (2.0 * math.pi * i) / 10
+                cy = math.cos(ang) * spoke_mid_r
+                cz = math.sin(ang) * spoke_mid_r
                 m = (
                     Matrix.Translation((sx, cy, cz))
                     @ Matrix.Rotation(ang, 4, 'X')
-                    @ Matrix.Diagonal((0.06, spoke_len, rim_r * 0.22, 1.0))
+                    @ Matrix.Diagonal((0.06, spoke_span, rim_r * 0.09, 1.0))
                 )
                 bmesh.ops.create_cube(bm_s, size=1.0, matrix=m)
-        bmesh.ops.recalc_face_normals(bm_s, faces=bm_s.faces[:])
-        me_s = bpy.data.meshes.new("Hardware_Rim_Spokes")
-        bm_s.to_mesh(me_s)
-        bm_s.free()
-        spokes_obj = bpy.data.objects.new("Hardware_Rim_Spokes", me_s)
-        bpy.context.collection.objects.link(spokes_obj)
-        spokes_obj.data.polygons.foreach_set("use_smooth", [True] * len(spokes_obj.data.polygons))
-        if mat_rim:
-            spokes_obj.data.materials.append(mat_rim)
-        created.append(spokes_obj)
+        elif rim_style == "steelie":
+            # 8 sturdy steelie web ribs forming 8 classic open D-window pass-through cutouts!
+            for i in range(8):
+                ang = (2.0 * math.pi * i) / 8
+                cy = math.cos(ang) * spoke_mid_r
+                cz = math.sin(ang) * spoke_mid_r
+                m = (
+                    Matrix.Translation((sx, cy, cz))
+                    @ Matrix.Rotation(ang, 4, 'X')
+                    @ Matrix.Diagonal((0.07, spoke_span, rim_r * 0.17, 1.0))
+                )
+                bmesh.ops.create_cube(bm_s, size=1.0, matrix=m)
+        else:
+            # 'star5': 5 bold off-road tapered spokes with wide open pass-through windows
+            n_sp = max(spokes, 5)
+            for i in range(n_sp):
+                ang = (2.0 * math.pi * i) / n_sp
+                cy = math.cos(ang) * spoke_mid_r
+                cz = math.sin(ang) * spoke_mid_r
+                m = (
+                    Matrix.Translation((sx, cy, cz))
+                    @ Matrix.Rotation(ang, 4, 'X')
+                    @ Matrix.Diagonal((0.075, spoke_span, rim_r * 0.19, 1.0))
+                )
+                bmesh.ops.create_cube(bm_s, size=1.0, matrix=m)
+        # Optional beadlock perimeter bolts around outer rim lip
+        if beadlock:
+            for bi in range(12):
+                ba = (2.0 * math.pi * bi) / 12
+                by, bz = (rim_r * 0.96) * math.cos(ba), (rim_r * 0.96) * math.sin(ba)
+                mb = (
+                    Matrix.Translation((side * (barrel_hw + 0.015), by, bz))
+                    @ Matrix.Diagonal((0.035, 0.042, 0.042, 1.0))
+                )
+                bmesh.ops.create_cube(bm_s, size=1.0, matrix=mb)
+    bmesh.ops.recalc_face_normals(bm_s, faces=bm_s.faces[:])
+    me_s = bpy.data.meshes.new("Hardware_Rim_Spokes")
+    bm_s.to_mesh(me_s)
+    bm_s.free()
+    spokes_obj = bpy.data.objects.new("Hardware_Rim_Spokes", me_s)
+    bpy.context.collection.objects.link(spokes_obj)
+    spokes_obj.data.polygons.foreach_set("use_smooth", [True] * len(spokes_obj.data.polygons))
+    if mat_rim:
+        spokes_obj.data.materials.append(mat_rim)
+    created.append(spokes_obj)
 
-    # 4. Rounded center hubcap + visible metallic brake rotor disc & caliper inside rim
+    # 4. Center hub + 5 lug nuts + clearly visible slim ventilated Brake Rotor & Painted Caliper INSIDE the hollow rim!
+    mat_rotor = make_mat("Hardware_BrakeRotor_Steel", (0.74, 0.76, 0.80, 1.0), roughness=0.28, metallic=0.92)
+    mat_caliper = make_mat("Accent_BrakeCaliper_Paint", caliper_color, roughness=0.32, metallic=0.25)
     hub = add_cylinder(
-        "Accent_Hub", rim_r * 0.30, width * 0.90, (0, 0, 0),
+        "Accent_Hub", hub_r, width * 0.82, (0, 0, 0),
         rot_euler=(0, math.radians(90), 0), mat=mat_hub, verts=24
     )
     rotor = add_cylinder(
-        "Hardware_BrakeRotor", rim_r * 0.72, width * 0.16, (0, 0, 0),
-        rot_euler=(0, math.radians(90), 0), mat=mat_rim, verts=28
+        "Hardware_BrakeRotor", rim_r * 0.66, 0.055, (0, 0, 0),
+        rot_euler=(0, math.radians(90), 0), mat=mat_rotor, verts=32
     )
     caliper = add_pillowy_box(
-        "Accent_BrakeCaliper", (width * 0.24, rim_r * 0.34, rim_r * 0.46),
-        (0, -rim_r * 0.56, 0.05), mat_hub, bevel_width=0.03, segments=2
+        "Accent_BrakeCaliper", (0.20, rim_r * 0.28, rim_r * 0.44),
+        (0, -rim_r * 0.54, rim_r * 0.16), mat_caliper, bevel_width=0.035, segments=3
     )
     created.extend([hub, rotor, caliper])
 

@@ -190,7 +190,7 @@ def build_trans_transfer_4wd():
     finish(root, aid, (1.35, 2.25, 0.96), (0, 0, 0.12))
 
 
-# --- Wheels (2) ---
+# --- Wheels (4: Steelie A/T, Classic Mesh, Mud Beadlock Crawler, Sport Split-Y) ---
 def build_wheel_steelie_work():
     aid = "mod_wheel_steelie_work"
     reset_scene()
@@ -199,7 +199,8 @@ def build_wheel_steelie_work():
     parts = add_rounded_tire(
         outer_r=1.32, width=0.84, rim_r=0.76,
         mat_tire=m["tire"], mat_rim=m["frame"], mat_hub=m["hw"],
-        spokes=0, tread_blocks=16, segs=36,
+        spokes=0, tread_blocks=24, segs=36,
+        tread_style="all_terrain", rim_style="steelie", caliper_color=(0.56, 0.58, 0.62, 1.0),
     )
     for o in parts:
         parent_to(o, root)
@@ -214,11 +215,44 @@ def build_wheel_classic_mesh():
     parts = add_rounded_tire(
         outer_r=1.24, width=0.78, rim_r=0.84,
         mat_tire=m["tire"], mat_rim=m["chrome"], mat_hub=m["accent"],
-        spokes=8, tread_blocks=0, segs=36,
+        spokes=10, tread_blocks=0, segs=36,
+        tread_style="classic", rim_style="mesh", caliper_color=(0.68, 0.70, 0.74, 1.0),
     )
     for o in parts:
         parent_to(o, root)
     finish(root, aid, (0.90, 2.48, 2.48), (0, 0, 0))
+
+
+def build_wheel_mud_beadlock():
+    aid = "mod_wheel_mud_beadlock"
+    reset_scene()
+    root = add_empty(aid, (0, 0, 0))
+    m = mats()
+    parts = add_rounded_tire(
+        outer_r=1.44, width=1.02, rim_r=0.78,
+        mat_tire=m["tire"], mat_rim=m["frame"], mat_hub=m["chrome"],
+        spokes=5, tread_blocks=24, segs=36,
+        tread_style="mud", rim_style="star5", caliper_color=(0.94, 0.68, 0.14, 1.0), beadlock=True,
+    )
+    for o in parts:
+        parent_to(o, root)
+    finish(root, aid, (1.14, 2.88, 2.88), (0, 0, 0))
+
+
+def build_wheel_sport_split_y():
+    aid = "mod_wheel_sport_split_y"
+    reset_scene()
+    root = add_empty(aid, (0, 0, 0))
+    m = mats()
+    parts = add_rounded_tire(
+        outer_r=1.24, width=0.88, rim_r=0.90,
+        mat_tire=m["tire"], mat_rim=m["dark"], mat_hub=m["chrome"],
+        spokes=10, tread_blocks=0, segs=36,
+        tread_style="street", rim_style="split_y", caliper_color=(0.86, 0.12, 0.12, 1.0),
+    )
+    for o in parts:
+        parent_to(o, root)
+    finish(root, aid, (0.98, 2.48, 2.48), (0, 0, 0))
 
 
 def main():
@@ -231,6 +265,8 @@ def main():
         build_trans_transfer_4wd,
         build_wheel_steelie_work,
         build_wheel_classic_mesh,
+        build_wheel_mud_beadlock,
+        build_wheel_sport_split_y,
     ]
     for b in builders:
         b()

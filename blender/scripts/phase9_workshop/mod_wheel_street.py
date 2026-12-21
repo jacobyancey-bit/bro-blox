@@ -25,6 +25,7 @@ def build():
         outer_r=1.24, width=0.78, rim_r=0.84,
         mat_tire=mat_tire, mat_rim=mat_rim, mat_hub=mat_hub,
         spokes=5, tread_blocks=0, segs=36,
+        tread_style="street", rim_style="split_y", caliper_color=(0.84, 0.12, 0.12, 1.0),
     )
     col = add_collider_box("Collider_Box_01", (0.90, 2.48, 2.48), (0, 0, 0))
 

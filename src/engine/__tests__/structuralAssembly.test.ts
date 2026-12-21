@@ -174,7 +174,7 @@ describe('Phase A: Structural Assembly System & Quick-Use Door Presets', () => {
     expect(getStructuralPartsByKind('truck_bed').length).toBe(5);
     expect(getStructuralPartsByKind('truck_engine').length).toBe(3);
     expect(getStructuralPartsByKind('truck_transmission').length).toBe(3);
-    expect(getStructuralPartsByKind('truck_wheel').length).toBe(4);
+    expect(getStructuralPartsByKind('truck_wheel').length).toBe(6);
     expect(getStructuralPartsByKind('truck_headlights').length).toBe(12);
     expect(getStructuralPartsByKind('beam_bracket').length).toBe(3);
 

@@ -60,8 +60,10 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('mod_engine_ev_dual', 'Dual-Motor EV Drive', 4.5, 7.2, 0.92),
   mkPart('mod_trans_manual_6spd', '6-Speed Manual Gearbox', 1.38, 2.55, 1.48),
   mkPart('mod_trans_transfer_4wd', '4WD Transfer Case', 1.35, 2.25, 0.96),
-  mkPart('mod_wheel_steelie_work', 'Heavy Work Steel Wheel', 0.98, 2.64, 2.64),
-  mkPart('mod_wheel_classic_mesh', 'Classic Mesh Wheel', 0.90, 2.48, 2.48),
+  mkPart('mod_wheel_steelie_work', 'Heavy Work Steel Wheel (A/T)', 0.98, 2.64, 2.64),
+  mkPart('mod_wheel_classic_mesh', 'Classic Open-Mesh Wheel', 0.90, 2.48, 2.48),
+  mkPart('mod_wheel_mud_beadlock', '37" Mud-Terrain Beadlock Wheel', 1.14, 2.88, 2.88),
+  mkPart('mod_wheel_sport_split_y', 'Sport Split-Y Open Alloy Wheel', 0.98, 2.48, 2.48),
 ];
 
 export const PHASE12_VEHICLES_BATCH2: readonly InteractiveAssetSpec[] = [
