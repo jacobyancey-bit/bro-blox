@@ -61,7 +61,13 @@ export type StructuralPartKind =
   | 'vehicle_console'
   | 'vehicle_steering_wheel'
   | 'vehicle_shifter'
-  | 'vehicle_pedals';
+  | 'vehicle_pedals'
+  | 'vehicle_dashboard'
+  | 'vehicle_gauges'
+  | 'vehicle_radio'
+  | 'vehicle_doorpanel'
+  | 'vehicle_floormat'
+  | 'vehicle_overhead';
 
 export interface StructuralPartSpec {
   id: string;
@@ -933,6 +939,24 @@ export const STRUCTURAL_PART_SPECS: readonly StructuralPartSpec[] = [
   { id: 'mod_shifter_4wd_twin', name: '4WD Twin-Stick Shifter', kind: 'vehicle_shifter', modelUrl: '/models/phase12_vehicles/mod_shifter_4wd_twin.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Shifter'] },
   { id: 'mod_pedals_rubber', name: 'Rubber Foot Pedals', kind: 'vehicle_pedals', modelUrl: '/models/phase12_vehicles/mod_pedals_rubber.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Pedals'] },
   { id: 'mod_pedals_alloy_sport', name: 'Alloy Sport 3-Pedal Set', kind: 'vehicle_pedals', modelUrl: '/models/phase12_vehicles/mod_pedals_alloy_sport.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Pedals'] },
+  // Batch C — Cockpit & Cabin Parts (Dash Shells, Gauges, Radios, Door Panels, Floor Mats, Overhead)
+  { id: 'mod_dash_classic_wood', name: 'Classic Wood Dash Shell', kind: 'vehicle_dashboard', modelUrl: '/models/phase12_vehicles/mod_dash_classic_wood.glb', finishChannel: 'interior', allowedSockets: ['Socket_Dashboard'] },
+  { id: 'mod_dash_modern_soft', name: 'Modern Soft-Touch Dash', kind: 'vehicle_dashboard', modelUrl: '/models/phase12_vehicles/mod_dash_modern_soft.glb', finishChannel: 'interior', allowedSockets: ['Socket_Dashboard'] },
+  { id: 'mod_dash_utility_rugged', name: 'Rugged Utility Dash', kind: 'vehicle_dashboard', modelUrl: '/models/phase12_vehicles/mod_dash_utility_rugged.glb', finishChannel: 'interior', allowedSockets: ['Socket_Dashboard'] },
+  { id: 'mod_gauges_analog_triple', name: 'Analog Triple Gauges', kind: 'vehicle_gauges', modelUrl: '/models/phase12_vehicles/mod_gauges_analog_triple.glb', finishChannel: 'hardware', allowedSockets: ['Socket_GaugeCluster'] },
+  { id: 'mod_gauges_digital_hud', name: 'Digital HUD Cluster', kind: 'vehicle_gauges', modelUrl: '/models/phase12_vehicles/mod_gauges_digital_hud.glb', finishChannel: 'accent', allowedSockets: ['Socket_GaugeCluster'] },
+  { id: 'mod_gauges_retro_chrome', name: 'Retro Chrome Gauges', kind: 'vehicle_gauges', modelUrl: '/models/phase12_vehicles/mod_gauges_retro_chrome.glb', finishChannel: 'hardware', allowedSockets: ['Socket_GaugeCluster'] },
+  { id: 'mod_radio_retro_amfm', name: 'Retro Chrome AM/FM Radio', kind: 'vehicle_radio', modelUrl: '/models/phase12_vehicles/mod_radio_retro_amfm.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Radio'] },
+  { id: 'mod_radio_modern_din', name: 'Modern DIN Stereo', kind: 'vehicle_radio', modelUrl: '/models/phase12_vehicles/mod_radio_modern_din.glb', finishChannel: 'accent', allowedSockets: ['Socket_Radio'] },
+  { id: 'mod_radio_touchscreen_nav', name: 'Touchscreen Nav Stereo', kind: 'vehicle_radio', modelUrl: '/models/phase12_vehicles/mod_radio_touchscreen_nav.glb', finishChannel: 'accent', allowedSockets: ['Socket_Radio'] },
+  { id: 'mod_radio_cb_trucker', name: 'Trucker CB Radio', kind: 'vehicle_radio', modelUrl: '/models/phase12_vehicles/mod_radio_cb_trucker.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Radio'] },
+  { id: 'mod_doorpanel_classic', name: 'Classic Vinyl Door Card', kind: 'vehicle_doorpanel', modelUrl: '/models/phase12_vehicles/mod_doorpanel_classic.glb', finishChannel: 'interior', allowedSockets: ['Socket_DoorPanel_FL', 'Socket_DoorPanel_FR'] },
+  { id: 'mod_doorpanel_luxury_wood', name: 'Luxury Wood Door Card', kind: 'vehicle_doorpanel', modelUrl: '/models/phase12_vehicles/mod_doorpanel_luxury_wood.glb', finishChannel: 'interior', allowedSockets: ['Socket_DoorPanel_FL', 'Socket_DoorPanel_FR'] },
+  { id: 'mod_doorpanel_sport_stitch', name: 'Sport Stitched Door Card', kind: 'vehicle_doorpanel', modelUrl: '/models/phase12_vehicles/mod_doorpanel_sport_stitch.glb', finishChannel: 'interior', allowedSockets: ['Socket_DoorPanel_FL', 'Socket_DoorPanel_FR'] },
+  { id: 'mod_floormat_carpet', name: 'Plush Carpet Floor Mats', kind: 'vehicle_floormat', modelUrl: '/models/phase12_vehicles/mod_floormat_carpet.glb', finishChannel: 'fabric', allowedSockets: ['Socket_FloorMat'] },
+  { id: 'mod_floormat_allweather', name: 'All-Weather Rubber Mats', kind: 'vehicle_floormat', modelUrl: '/models/phase12_vehicles/mod_floormat_allweather.glb', finishChannel: 'trim', allowedSockets: ['Socket_FloorMat'] },
+  { id: 'mod_overhead_dome_console', name: 'Overhead Dome Console', kind: 'vehicle_overhead', modelUrl: '/models/phase12_vehicles/mod_overhead_dome_console.glb', finishChannel: 'interior', allowedSockets: ['Socket_Headliner'] },
+  { id: 'mod_sunvisors_pair', name: 'Hinged Sun Visors', kind: 'vehicle_overhead', modelUrl: '/models/phase12_vehicles/mod_sunvisors_pair.glb', finishChannel: 'interior', allowedSockets: ['Socket_Headliner'] },
 ];
 
 const PART_BY_ID = new Map<string, StructuralPartSpec>(

@@ -228,6 +228,31 @@ export const PHASE12_INTERIOR_BATCH_B: readonly InteractiveAssetSpec[] = [
   mkPart('mod_pedals_alloy_sport', 'Alloy Sport 3-Pedal Set', 0.76, 0.16, 0.48),
 ];
 
+export const PHASE12_COCKPIT_BATCH_C: readonly InteractiveAssetSpec[] = [
+  // Dash Shells (3)
+  mkPart('mod_dash_classic_wood', 'Classic Wood Dash Shell', 5.05, 1.05, 0.78),
+  mkPart('mod_dash_modern_soft', 'Modern Soft-Touch Dash', 5.05, 1.05, 0.78),
+  mkPart('mod_dash_utility_rugged', 'Rugged Utility Dash w/ Grab Bar', 5.05, 1.05, 0.78),
+  // Gauge Clusters (3)
+  mkPart('mod_gauges_analog_triple', 'Analog Triple Gauge Cluster', 1.56, 0.52, 0.50),
+  mkPart('mod_gauges_digital_hud', 'Digital Cockpit HUD Cluster', 1.60, 0.42, 0.46),
+  mkPart('mod_gauges_retro_chrome', 'Retro Chrome Pod Gauges', 1.52, 0.32, 0.46),
+  // Radios / Head Units (4)
+  mkPart('mod_radio_retro_amfm', 'Retro Chrome AM/FM Radio', 1.02, 0.24, 0.34),
+  mkPart('mod_radio_modern_din', 'Modern DIN Stereo Head Unit', 1.20, 0.28, 0.46),
+  mkPart('mod_radio_touchscreen_nav', 'Touchscreen Nav Infotainment', 1.42, 0.16, 0.72),
+  mkPart('mod_radio_cb_trucker', 'Trucker CB Radio w/ Mic', 1.32, 0.72, 0.36),
+  // Door Interior Panels (3)
+  mkPart('mod_doorpanel_classic', 'Classic Vinyl Door Card', 0.30, 2.42, 1.66),
+  mkPart('mod_doorpanel_luxury_wood', 'Luxury Wood-Inlay Door Card', 0.30, 2.42, 1.66),
+  mkPart('mod_doorpanel_sport_stitch', 'Sport Stitched Door Card', 0.30, 2.42, 1.66),
+  // Floor Mats & Overhead (4)
+  mkPart('mod_floormat_carpet', 'Plush Carpet Floor Mats', 4.65, 3.60, 0.08),
+  mkPart('mod_floormat_allweather', 'All-Weather Rubber Floor Mats', 4.68, 3.65, 0.12),
+  mkPart('mod_overhead_dome_console', 'Overhead Dome & Sunglass Console', 1.10, 1.60, 0.24),
+  mkPart('mod_sunvisors_pair', 'Hinged Sun Visors Pair', 4.20, 0.58, 0.10),
+];
+
 /**
  * Phase 12 Modular Vehicles & Lighting.
  * Exported to public/models/phase12_vehicles/.
@@ -239,4 +264,5 @@ export const PHASE12_VEHICLES: readonly InteractiveAssetSpec[] = [
   ...PHASE12_VEHICLE_INTERIORS,
   ...PHASE12_FUEL_PROPS,
   ...PHASE12_INTERIOR_BATCH_B,
+  ...PHASE12_COCKPIT_BATCH_C,
 ];
