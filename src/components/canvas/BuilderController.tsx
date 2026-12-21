@@ -1313,22 +1313,31 @@ export const BuilderController: React.FC = () => {
       const shouldAutoRecenter = !isRightDragRef.current && camIdleMs > 1350;
 
       if (ia.drivingCameraMode === 'first') {
-        // 1st-Person Cockpit View: dictated by the avatar's head direction (looking into the turn)
+        // 1st-Person Cockpit View: wide ±110° head-look (right-drag, pointer-lock, or Q/Z quick mirror glances)
+        // Only auto-recenters after 3.2s idle while moving so parked head-look stays completely free!
         const eyeW = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, getVehicleDriverEyeLocal(veh.specId));
         const forwardYaw = headDriveYaw;
-        if (shouldAutoRecenter) {
-          camYawRef.current += angleDelta(camYawRef.current, forwardYaw) * damp(5.2, dtVeh);
-          camPitchRef.current += (-0.08 - camPitchRef.current) * damp(4.8, dtVeh);
+        const glanceLeft = Boolean(keys['KeyQ']);
+        const glanceRight = Boolean(keys['KeyZ']);
+        if (glanceLeft || glanceRight) {
+          const targetGlance = nextK.rotationY + (glanceLeft ? 1.15 : -1.15);
+          camYawRef.current += angleDelta(camYawRef.current, targetGlance) * damp(10, dtVeh);
+          lastDriveCamInputRef.current = performance.now();
+        } else if (!isRightDragRef.current && Math.abs(nextK.speedFtS) > 1.5 && camIdleMs > 3200) {
+          camYawRef.current += angleDelta(camYawRef.current, forwardYaw) * damp(3.6, dtVeh);
+          camPitchRef.current += (-0.08 - camPitchRef.current) * damp(3.6, dtVeh);
         }
-        const lookYaw = camYawRef.current;
-        const lookPitch = THREE.MathUtils.clamp(camPitchRef.current - (nextK.bodyPitchRad ?? 0) * 0.25, -0.45, 0.35);
+        // Allow looking ±110° left/right relative to truck heading (check both side mirrors & windows!)
+        const relYaw = THREE.MathUtils.clamp(angleDelta(nextK.rotationY, camYawRef.current), -1.92, 1.92);
+        const lookYaw = nextK.rotationY + relYaw;
+        const lookPitch = THREE.MathUtils.clamp(camPitchRef.current - (nextK.bodyPitchRad ?? 0) * 0.25, -0.62, 0.50);
         camera.position.set(eyeW[0], eyeW[1] + (nextK.heaveFt ?? 0), eyeW[2]);
         const lookX = eyeW[0] + Math.sin(lookYaw) * Math.cos(lookPitch) * 20;
-        const lookY = eyeW[1] + Math.sin(lookPitch) * 20 - 0.6;
+        const lookY = eyeW[1] + Math.sin(lookPitch) * 20 - 0.5;
         const lookZ = eyeW[2] + Math.cos(lookYaw) * Math.cos(lookPitch) * 20;
         camera.lookAt(lookX, lookY, lookZ);
         camera.rotateZ(-(nextK.bodyRollRad ?? 0) * 0.2);
-        cameraHandoff.camYaw = camYawRef.current;
+        cameraHandoff.camYaw = lookYaw;
         cameraHandoff.camPitch = camPitchRef.current;
         return;
       }

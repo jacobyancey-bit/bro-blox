@@ -668,10 +668,12 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
       onPointerOut={handlePointerOut}
     >
       <primitive object={clonedScene} />
-      {/* Center Cab Dome Light + Clickable Physical Ceiling Switch + Animated Driver Seatbelt */}
-      {isVehicleChassis && (
-        <>
-          <group position={[0, cabCeilingY, cabCenterZ]}>
+      {/* All vehicle lights, dome lamp, bed light, accessory markers & seatbelt are portaled DIRECTLY
+          into clonedScene so they pitch, roll, and heave 100% locked to the truck with ZERO drift! */}
+      {isVehicleChassis &&
+        createPortal(
+          <>
+            <group position={[0, cabCeilingY, cabCenterZ]}>
             {/* Overhead dome fixture housing */}
             <mesh position={[0, 0.02, 0]} castShadow={false}>
               <boxGeometry args={[0.92, 0.08, 0.48]} />
@@ -806,11 +808,13 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
               <meshStandardMaterial color="#dc2626" roughness={0.35} />
             </mesh>
           </group>
-        </>
-      )}
-      {isVehicleWithHeadlights && (
-        <>
-          <primitive object={headlightTargetL} />
+          </>,
+          clonedScene
+        )}
+      {isVehicleWithHeadlights &&
+        createPortal(
+          <>
+            <primitive object={headlightTargetL} />
           <primitive object={headlightTargetR} />
           {/* Physical lit LED headlight lenses + additive lens bloom halos directly on the front of the vehicle */}
           {([-1, 1] as const).map((side) => (
@@ -888,8 +892,9 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
           >
             <coneGeometry args={[3.8, 25, 32, 1, true]} />
           </mesh>
-        </>
-      )}
+          </>,
+          clonedScene
+        )}
       {socketMounts.map((m) => (
         <Suspense key={m.key} fallback={null}>
           <StructuralSocketChild

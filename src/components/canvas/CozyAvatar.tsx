@@ -487,24 +487,31 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
       hipYaw = 0, hipRoll = 0, torsoYaw = 0, torsoRoll = 0, headBobPitch = 0, headCounterRoll = 0,
     } = targets;
 
-    // When driving a vehicle, place both hands forward on the steering wheel rim and turn with steerAngle
+    // When driving a vehicle, place both hands forward on the steering wheel rim and turn with steerAngle,
+    // and tuck legs forward toward the pedals so boots rest cleanly above the cab floor (zero floor clipping!)
     const drivingSteer = seatedNow && typeof anim?.steerAngle === 'number' ? anim.steerAngle : null;
     const finalLArm = drivingSteer !== null ? -1.12 + drivingSteer * 0.42 : lArm;
     const finalRArm = drivingSteer !== null ? -1.12 - drivingSteer * 0.42 : rArm;
     const finalLElbow = drivingSteer !== null ? -0.32 : lElbow;
     const finalRElbow = drivingSteer !== null ? -0.32 : rElbow;
+    const finalLLeg = drivingSteer !== null ? -1.36 : lLeg;
+    const finalRLeg = drivingSteer !== null ? -1.36 : rLeg;
+    const finalLKnee = drivingSteer !== null ? 0.72 : lKnee;
+    const finalRKnee = drivingSteer !== null ? 0.72 : rKnee;
+    const finalLAnkle = drivingSteer !== null ? -0.18 : lAnkle;
+    const finalRAnkle = drivingSteer !== null ? -0.18 : rAnkle;
 
     // Symmetric outward arm clearance when wearing the raincoat so both sleeves & hands stay outside the bell
     const isRaincoat = outfitForHairRef.current.outerItem === 'raincoat';
     const targetLArmZ = drivingSteer !== null ? 0.16 : isRaincoat ? Math.min(lArmZ, -0.14) : lArmZ;
     const targetRArmZ = drivingSteer !== null ? -0.16 : isRaincoat ? Math.max(rArmZ, 0.14) : rArmZ;
 
-    if (leftLegRef.current) leftLegRef.current.rotation.x += (lLeg - leftLegRef.current.rotation.x) * k(14);
-    if (rightLegRef.current) rightLegRef.current.rotation.x += (rLeg - rightLegRef.current.rotation.x) * k(14);
-    if (leftShinRef.current) leftShinRef.current.rotation.x += (lKnee - leftShinRef.current.rotation.x) * k(14);
-    if (rightShinRef.current) rightShinRef.current.rotation.x += (rKnee - rightShinRef.current.rotation.x) * k(14);
-    if (leftAnkleRef.current) leftAnkleRef.current.rotation.x += (lAnkle - leftAnkleRef.current.rotation.x) * k(16);
-    if (rightAnkleRef.current) rightAnkleRef.current.rotation.x += (rAnkle - rightAnkleRef.current.rotation.x) * k(16);
+    if (leftLegRef.current) leftLegRef.current.rotation.x += (finalLLeg - leftLegRef.current.rotation.x) * k(14);
+    if (rightLegRef.current) rightLegRef.current.rotation.x += (finalRLeg - rightLegRef.current.rotation.x) * k(14);
+    if (leftShinRef.current) leftShinRef.current.rotation.x += (finalLKnee - leftShinRef.current.rotation.x) * k(14);
+    if (rightShinRef.current) rightShinRef.current.rotation.x += (finalRKnee - rightShinRef.current.rotation.x) * k(14);
+    if (leftAnkleRef.current) leftAnkleRef.current.rotation.x += (finalLAnkle - leftAnkleRef.current.rotation.x) * k(16);
+    if (rightAnkleRef.current) rightAnkleRef.current.rotation.x += (finalRAnkle - rightAnkleRef.current.rotation.x) * k(16);
     if (leftArmRef.current) {
       leftArmRef.current.rotation.x += (finalLArm - leftArmRef.current.rotation.x) * k(14);
       leftArmRef.current.rotation.z += (targetLArmZ - leftArmRef.current.rotation.z) * k(12);

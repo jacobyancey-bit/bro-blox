@@ -113,9 +113,9 @@ export function isDrivableVehicleSpec(specId: string): boolean {
  * the cab cleanly below the roof line.
  */
 export function getVehicleDriverSeatLocal(specId: string): [number, number, number] {
-  if (specId === 'base_chassis_car_sedan') return [1.30, 0.16, 0.20];
-  if (specId === 'base_chassis_van') return [1.30, 0.56, 3.70];
-  return [1.30, 0.64, 2.00];
+  if (specId === 'base_chassis_car_sedan') return [1.30, 0.38, 0.20];
+  if (specId === 'base_chassis_van') return [1.30, 0.78, 3.70];
+  return [1.30, 0.86, 2.00];
 }
 
 /** Local-space 1st-person cockpit eye position [x, y, z] behind the steering wheel & windshield. */
