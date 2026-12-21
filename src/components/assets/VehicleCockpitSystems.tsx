@@ -470,8 +470,8 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
                 <meshBasicMaterial color="#fbbf24" toneMapped={false} />
               </mesh>
             </group>
-            <mesh position={[0, -0.055, 0.01]}>
-              <circleGeometry args={[0.013, 10]} />
+            <mesh position={[-0.048, -0.044, 0.01]}>
+              <circleGeometry args={[0.0095, 10]} />
               <meshStandardMaterial ref={lowFuelLedRef} color="#ef4444" emissive="#ef4444" emissiveIntensity={0.05} />
             </mesh>
           </group>,

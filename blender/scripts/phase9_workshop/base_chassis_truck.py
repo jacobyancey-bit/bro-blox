@@ -42,7 +42,7 @@ def build():
         susp_parts.append(add_cylinder(f"Hardware_Shock_{tag}", 0.14, 1.05, (sx, sy, 1.65), mat=mat_hw))
         susp_parts.append(add_cylinder(f"Hardware_HubSpacer_{tag}", 0.34, 0.28, (math.copysign(3.15, sx), sy, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_hw))
 
-    # Running boards / side step trim centered cleanly between front & rear wheel wells (zero tire overlap!)
+    # Running boards / side step trim centered cleanly between front & rear wheel wells + heavy steel frame-mount brackets!
     step_l = add_pillowy_box("Accent_RunningBoard_L", (0.50, 4.55, 0.16), (3.10, -0.72, 1.72), mat_grille, bevel_width=0.06, segments=4)
     step_r = add_pillowy_box("Accent_RunningBoard_R", (0.50, 4.55, 0.16), (-3.10, -0.72, 1.72), mat_grille, bevel_width=0.06, segments=4)
     step_trim_l = add_pillowy_box("Hardware_StepTrim_L", (0.08, 4.35, 0.08), (3.35, -0.72, 1.72), mat_hw, bevel_width=0.02, segments=3)
@@ -50,6 +50,21 @@ def build():
     pinch_l = add_pillowy_box("Accent_RockerPinch_L", (0.14, 5.20, 0.12), (2.78, -0.72, 1.66), mat_frame, bevel_width=0.03, segments=2)
     pinch_r = add_pillowy_box("Accent_RockerPinch_R", (0.14, 5.20, 0.12), (-2.78, -0.72, 1.66), mat_frame, bevel_width=0.03, segments=2)
     susp_parts.extend([step_l, step_r, step_trim_l, step_trim_r, pinch_l, pinch_r])
+    # 3 bolted steel chassis-to-step mounting bracket arms + vertical frame gusset plates per side (zero floating!)
+    for side_tag, sgn in (("L", 1), ("R", -1)):
+        for bi, by in enumerate((-2.45, -0.72, 1.00), 1):
+            # Vertical frame-rail mounting plate
+            susp_parts.append(
+                add_pillowy_box(f"Hardware_StepPlate_{side_tag}_0{bi}", (0.10, 0.30, 0.34), (sgn * 1.66, by, 1.74), mat_frame, bevel_width=0.015, segments=2)
+            )
+            # Horizontal steel support beam spanning from ladder frame rail (X=±1.62) solidly under the running board (X=±3.10)
+            susp_parts.append(
+                add_pillowy_box(f"Hardware_StepArm_{side_tag}_0{bi}", (1.56, 0.18, 0.11), (sgn * 2.38, by, 1.61), mat_frame, bevel_width=0.02, segments=2)
+            )
+            # Angled gusset strut bracing frame rail to running board underside
+            gus = add_pillowy_box(f"Hardware_StepGusset_{side_tag}_0{bi}", (0.78, 0.10, 0.08), (sgn * 2.04, by, 1.72), mat_frame, bevel_width=0.015, segments=2)
+            gus.rotation_euler = (0, sgn * math.radians(16), 0)
+            susp_parts.append(gus)
 
     # Nintendo-smooth rounded front & rear bumpers + recessed rounded-glass tail lamp assemblies
     bumper_f = add_pillowy_box("Hardware_Bumper_Front", (6.15, 0.70, 0.68), (0, -7.75, 1.88), mat_hw, bevel_width=0.22, segments=5)

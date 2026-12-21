@@ -330,6 +330,10 @@ def build_sidesteps_tubular():
         objs.append(add_cylinder(f"Hardware_StepTube_{side}", 0.14, 5.45, (sx, 0, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"]))
         objs.append(add_pillowy_box(f"Accent_StepGripF_{side}", (0.28, 1.35, 0.06), (sx, -1.15, 0.14), m["rubber"], bevel_width=0.02, segments=2))
         objs.append(add_pillowy_box(f"Accent_StepGripR_{side}", (0.28, 1.35, 0.06), (sx, 1.15, 0.14), m["rubber"], bevel_width=0.02, segments=2))
+        # 3 steel mounting bracket arms connecting the tubular side step solidly to the chassis ladder frame
+        for bi, by in enumerate((-1.95, 0.0, 1.95), 1):
+            objs.append(add_pillowy_box(f"Hardware_TubeBracket_{side}_{bi}", (1.62, 0.16, 0.10), (side * 2.42, by, -0.06), m["steel"], bevel_width=0.02, segments=2))
+            objs.append(add_pillowy_box(f"Hardware_TubeMountPlate_{side}_{bi}", (0.10, 0.28, 0.30), (side * 1.64, by, 0.06), m["steel"], bevel_width=0.015, segments=2))
     for o in objs:
         parent_to(o, root)
     finish(root, aid, (6.75, 5.50, 0.34), (0, 0, 0.02))
