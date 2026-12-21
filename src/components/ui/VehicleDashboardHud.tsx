@@ -32,6 +32,7 @@ export const VehicleDashboardHud: React.FC = () => {
   const seatbeltOn = Boolean(veh?.seatbeltOn);
   const accessoryLightsOn = Boolean(veh?.accessoryLightsOn);
   const bedLightOn = Boolean(veh?.bedLightOn);
+  const dashBrightness = veh?.dashBrightness ?? 1.0;
   const radioStationIndex = veh?.radioStationIndex ?? 0;
   const station = getRadioStation(radioStationIndex);
   const hasTruckBed =
@@ -276,6 +277,32 @@ export const VehicleDashboardHud: React.FC = () => {
         >
           🔑 Key
         </button>
+      </div>
+
+      {/* Dash, Radio & Accessory Light Brightness Dimmer */}
+      <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[#4a4036] bg-[#1d1916] px-2 py-1 text-[10px] font-extrabold">
+        <span className="text-[#c5b7a3]">☀ Dash / Acc</span>
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => useInteractiveAssetsStore.getState().adjustVehicleDashBrightness(drivingVehicleUid, -0.15)}
+            className="rounded bg-[#3a3129] px-1.5 py-0.5 text-[#e8dcc8] hover:bg-[#4e4237]"
+            title="Dim Dash, Radio & Accessory Lights"
+          >
+            −
+          </button>
+          <span className="min-w-[34px] text-center font-mono text-[#fde68a]">
+            {Math.round(dashBrightness * 100)}%
+          </span>
+          <button
+            type="button"
+            onClick={() => useInteractiveAssetsStore.getState().adjustVehicleDashBrightness(drivingVehicleUid, 0.15)}
+            className="rounded bg-[#3a3129] px-1.5 py-0.5 text-[#e8dcc8] hover:bg-[#4e4237]"
+            title="Brighten Dash, Radio & Accessory Lights"
+          >
+            +
+          </button>
+        </div>
       </div>
     </div>
   );

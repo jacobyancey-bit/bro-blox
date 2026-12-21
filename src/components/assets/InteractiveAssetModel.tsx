@@ -52,6 +52,8 @@ export interface InteractiveAssetModelProps {
   radioStationIndex?: number;
   /** Selected ignition key & keychain style */
   ignitionKeyStyle?: VehicleIgnitionKeyStyle;
+  /** Dash, radio & accessory light brightness multiplier (0.15..1.5) */
+  dashBrightness?: number;
   /** Whether the player is currently driving this vehicle */
   isDriven?: boolean;
   /** Called when the player clicks the physical dome light switch inside the cab */
@@ -198,6 +200,14 @@ const StructuralSocketChild: React.FC<{
     { nodeName: string; object: THREE.Object3D; restRot: THREE.Euler; axis: 'x' | 'y' | 'z'; openValue: number; progress: number }[]
   >([]);
   const steerWheelRef = useRef<{ object: THREE.Object3D; restRot: THREE.Euler } | null>(null);
+  // 2nd-order damped spring-pendulum physics state for vehicle antennas (stiffness scales with antenna thickness!)
+  const antennaPhysRef = useRef({
+    angX: 0,
+    angZ: 0,
+    velX: 0,
+    velZ: 0,
+    prevSpeed: 0,
+  });
   const childScene = useMemo(() => {
     const clone = gltf.scene.clone(true);
     clone.traverse((obj) => {
@@ -284,6 +294,38 @@ const StructuralSocketChild: React.FC<{
       } else {
         childScene.position.set(0, 0, 0);
       }
+    }
+    // Thickness-dependent damped spring-pendulum physics for vehicle antennas!
+    if (socketName === 'Socket_Antenna' || modelUrl.includes('antenna')) {
+      const p = antennaPhysRef.current;
+      // Thin whip = soft, wide flex; Medium CB coil = balanced spring; Thick stubby = stiff micro-vibration
+      const isThin = modelUrl.includes('whip_thin');
+      const isThick = modelUrl.includes('stubby_thick');
+      const stiffness = isThin ? 18 : isThick ? 140 : 42;
+      const damping = isThin ? 1.55 : isThick ? 6.8 : 2.85;
+      const flexGain = isThin ? 1.45 : isThick ? 0.22 : 0.85;
+      const maxAng = isThin ? 0.58 : isThick ? 0.095 : 0.34;
+
+      const speed = motion?.speedFtS ?? 0;
+      const steer = motion?.steerAngleRad ?? 0;
+      const accel = dt > 0.001 ? THREE.MathUtils.clamp((speed - p.prevSpeed) / dt, -35, 35) : 0;
+      p.prevSpeed = speed;
+
+      // Target lean: forward accel bends antenna backward (-X), wind drag bends back with speed^2, cornering bends outward
+      const windBend = -Math.sign(speed) * Math.min(0.45, (speed * speed) * 0.00055);
+      const accelBend = -accel * 0.014;
+      const targetX = THREE.MathUtils.clamp((windBend + accelBend) * flexGain, -maxAng, maxAng);
+      const lateralG = speed * steer * 0.022;
+      const targetZ = THREE.MathUtils.clamp(-lateralG * flexGain, -maxAng, maxAng);
+
+      // Spring-damper integration
+      const fx = (targetX - p.angX) * stiffness - p.velX * damping;
+      const fz = (targetZ - p.angZ) * stiffness - p.velZ * damping;
+      p.velX += fx * dt;
+      p.velZ += fz * dt;
+      p.angX = THREE.MathUtils.clamp(p.angX + p.velX * dt, -maxAng * 1.25, maxAng * 1.25);
+      p.angZ = THREE.MathUtils.clamp(p.angZ + p.velZ * dt, -maxAng * 1.25, maxAng * 1.25);
+      childScene.rotation.set(p.angX, 0, p.angZ);
     } else if (socketName === 'Socket_Cab' && motion) {
       // Gentle upper-cab inertia so the roof subtly reacts to cornering & launch without feeling aggressive
       childScene.rotation.z = (motion.bodyRollRad ?? 0) * 0.12;
@@ -396,6 +438,7 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
   radioOn = false,
   radioStationIndex = 0,
   ignitionKeyStyle = 'classic_brass',
+  dashBrightness = 1.0,
   isDriven = false,
   onToggleCabLight,
   onCycleRadio,
@@ -743,7 +786,7 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
               <pointLight
                 position={[0, -0.35, -1.85]}
                 color="#fff1cc"
-                intensity={3.6}
+                intensity={3.6 * dashBrightness}
                 distance={11}
                 decay={0}
               />
@@ -762,7 +805,7 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
               <pointLight
                 position={[0, 0.15, 0.8]}
                 color="#ffbe44"
-                intensity={2.2}
+                intensity={2.2 * dashBrightness}
                 distance={12}
                 decay={1}
               />
@@ -774,7 +817,7 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
             <pointLight
               position={[0, beltSeatY + 1.35, cabCenterZ + 1.25]}
               color="#38bdf8"
-              intensity={0.75}
+              intensity={0.75 * dashBrightness}
               distance={4}
               decay={1}
             />
@@ -789,6 +832,7 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
             onCycleRadio={onCycleRadio}
             ignitionKeyStyle={ignitionKeyStyle}
             onCycleKeyStyle={onCycleKeyStyle}
+            dashBrightness={dashBrightness}
           />
 
           {/* Animated 3D Driver Seatbelt (diagonal shoulder-to-hip webbing + chrome buckle latch) */}

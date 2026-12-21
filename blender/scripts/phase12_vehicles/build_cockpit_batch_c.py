@@ -94,13 +94,15 @@ def build_gauges_analog_triple():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    hood = add_pillowy_box("Interior_ClusterHood", (1.52, 0.46, 0.48), (0, 0, 0.24), m["dash"], bevel_width=0.13, segments=5)
-    d1 = add_cylinder("Hardware_Dial_Speed", 0.18, 0.05, (0.34, 0.22, 0.24), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    d2 = add_cylinder("Hardware_Dial_Tach", 0.15, 0.05, (-0.04, 0.22, 0.24), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    d3 = add_cylinder("Hardware_Dial_Fuel", 0.11, 0.05, (-0.38, 0.22, 0.24), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    piv = add_empty("Gauge_Lean_Pivot", (0, 0, 0.24), rot_euler=(math.radians(22), 0, 0))
+    parent_to(piv, root)
+    hood = add_pillowy_box("Interior_ClusterHood", (1.52, 0.46, 0.48), (0, 0, 0), m["dash"], bevel_width=0.13, segments=5)
+    d1 = add_cylinder("Hardware_Dial_Speed", 0.18, 0.05, (0.34, 0.22, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    d2 = add_cylinder("Hardware_Dial_Tach", 0.15, 0.05, (-0.04, 0.22, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    d3 = add_cylinder("Hardware_Dial_Fuel", 0.11, 0.05, (-0.38, 0.22, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
     for o in (hood, d1, d2, d3):
-        parent_to(o, root)
-    finish(root, aid, (1.56, 0.52, 0.50), (0, 0.02, 0.25))
+        o.parent = piv
+    finish(root, aid, (1.56, 0.56, 0.52), (0, 0.02, 0.25))
 
 
 def build_gauges_digital_hud():
@@ -108,12 +110,14 @@ def build_gauges_digital_hud():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    hood = add_pillowy_box("Interior_DigitalHood", (1.56, 0.36, 0.44), (0, 0, 0.22), m["dash"], bevel_width=0.11, segments=5)
-    scr = add_pillowy_box("Accent_DigitalCluster", (1.34, 0.05, 0.30), (0, 0.17, 0.22), m["screen"], bevel_width=0.02, segments=3)
-    trim = add_pillowy_box("Hardware_DigitalFrame", (1.40, 0.04, 0.34), (0, 0.15, 0.22), m["chrome"], bevel_width=0.02, segments=3)
+    piv = add_empty("Gauge_Lean_Pivot", (0, 0, 0.22), rot_euler=(math.radians(22), 0, 0))
+    parent_to(piv, root)
+    hood = add_pillowy_box("Interior_DigitalHood", (1.56, 0.36, 0.44), (0, 0, 0), m["dash"], bevel_width=0.11, segments=5)
+    scr = add_pillowy_box("Accent_DigitalCluster", (1.34, 0.05, 0.30), (0, 0.17, 0), m["screen"], bevel_width=0.02, segments=3)
+    trim = add_pillowy_box("Hardware_DigitalFrame", (1.40, 0.04, 0.34), (0, 0.15, 0), m["chrome"], bevel_width=0.02, segments=3)
     for o in (hood, scr, trim):
-        parent_to(o, root)
-    finish(root, aid, (1.60, 0.42, 0.46), (0, 0.02, 0.23))
+        o.parent = piv
+    finish(root, aid, (1.60, 0.46, 0.48), (0, 0.02, 0.23))
 
 
 def build_gauges_retro_chrome():
@@ -121,13 +125,15 @@ def build_gauges_retro_chrome():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    plate = add_pillowy_box("Hardware_RetroPlate", (1.48, 0.18, 0.44), (0, 0, 0.22), m["chrome"], bevel_width=0.07, segments=4)
-    c1 = add_cylinder("Hardware_RetroPod_L", 0.17, 0.22, (0.36, 0.08, 0.22), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    c2 = add_cylinder("Hardware_RetroPod_C", 0.17, 0.22, (0.0, 0.08, 0.22), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    c3 = add_cylinder("Hardware_RetroPod_R", 0.14, 0.22, (-0.38, 0.08, 0.22), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    piv = add_empty("Gauge_Lean_Pivot", (0, 0, 0.22), rot_euler=(math.radians(22), 0, 0))
+    parent_to(piv, root)
+    plate = add_pillowy_box("Hardware_RetroPlate", (1.48, 0.18, 0.44), (0, 0, 0), m["chrome"], bevel_width=0.07, segments=4)
+    c1 = add_cylinder("Hardware_RetroPod_L", 0.17, 0.22, (0.36, 0.08, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    c2 = add_cylinder("Hardware_RetroPod_C", 0.17, 0.22, (0.0, 0.08, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    c3 = add_cylinder("Hardware_RetroPod_R", 0.14, 0.22, (-0.38, 0.08, 0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
     for o in (plate, c1, c2, c3):
-        parent_to(o, root)
-    finish(root, aid, (1.52, 0.32, 0.46), (0, 0.04, 0.23))
+        o.parent = piv
+    finish(root, aid, (1.52, 0.36, 0.48), (0, 0.04, 0.23))
 
 
 # --- 3. Radios / Head Units (4) ---

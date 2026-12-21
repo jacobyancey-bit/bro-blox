@@ -342,7 +342,7 @@ def build_fender_flares_pocket():
     root = add_empty(aid, (0, 0, 0))
     objs = []
     for side in (-1, 1):
-        for sy in (-4.9, 4.5):
+        for sy in (-5.32, 4.5):
             objs.append(add_pillowy_box(f"Accent_PocketFlare_{side}_{int(sy)}", (0.66, 2.95, 0.34), (side * 3.16, sy, 0), m["rubber"], bevel_width=0.11, segments=4))
     for o in objs:
         parent_to(o, root)
@@ -486,16 +486,50 @@ def build_acc_subwoofer_box():
 
 
 def build_acc_cb_antenna():
+    """Medium-thickness steel CB coil antenna — balanced spring whip physics."""
     aid = "mod_acc_cb_antenna"
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    spring = add_cylinder("Hardware_AntSpring", 0.06, 0.24, (0, 0, 0.12), mat=m["chrome"])
-    whip = add_cylinder("Hardware_AntWhip", 0.018, 4.20, (0, 0, 2.34), mat=m["chrome"])
-    tip = add_cylinder("Accent_AntTip", 0.035, 0.12, (0, 0, 4.46), mat=m["red"])
-    for o in (spring, whip, tip):
+    base = add_cylinder("Hardware_AntBase", 0.075, 0.08, (0, 0, 0.04), mat=m["steel"])
+    spring = add_cylinder("Hardware_AntSpring", 0.055, 0.24, (0, 0, 0.18), mat=m["chrome"])
+    coil = add_cylinder("Accent_AntCoil", 0.068, 0.28, (0, 0, 1.15), mat=m["rubber"])
+    whip = add_cylinder("Hardware_AntWhip", 0.022, 3.60, (0, 0, 2.08), mat=m["chrome"])
+    tip = add_cylinder("Accent_AntTip", 0.036, 0.10, (0, 0, 3.90), mat=m["red"])
+    for o in (base, spring, coil, whip, tip):
         parent_to(o, root)
-    finish(root, aid, (0.14, 0.14, 4.55), (0, 0, 2.28))
+    finish(root, aid, (0.16, 0.16, 4.00), (0, 0, 2.00))
+
+
+def build_antenna_whip_thin():
+    """Ultra-thin tall 8 ft fiberglass whip antenna — dramatic, wide spring flex physics."""
+    aid = "mod_antenna_whip_thin"
+    reset_scene()
+    m = mats()
+    root = add_empty(aid, (0, 0, 0))
+    base = add_cylinder("Hardware_AntBase", 0.065, 0.08, (0, 0, 0.04), mat=m["steel"])
+    spring = add_cylinder("Hardware_AntSpring", 0.045, 0.22, (0, 0, 0.17), mat=m["chrome"])
+    whip = add_cylinder("Hardware_AntWhipThin", 0.012, 4.75, (0, 0, 2.64), mat=m["chrome"])
+    tip = add_pillowy_box("Accent_AntTipBall", (0.06, 0.06, 0.06), (0, 0, 5.02), m["red"], bevel_width=0.028, segments=4)
+    for o in (base, spring, whip, tip):
+        parent_to(o, root)
+    finish(root, aid, (0.14, 0.14, 5.10), (0, 0, 2.55))
+
+
+def build_antenna_stubby_thick():
+    """Thick machined billet off-road stubby antenna — stiff, high-frequency micro-flex physics."""
+    aid = "mod_antenna_stubby_thick"
+    reset_scene()
+    m = mats()
+    root = add_empty(aid, (0, 0, 0))
+    base = add_cylinder("Hardware_AntBase", 0.085, 0.10, (0, 0, 0.05), mat=m["steel"])
+    mast = add_cylinder("Hardware_AntStubbyMast", 0.048, 1.18, (0, 0, 0.68), mat=m["rubber"])
+    ring1 = add_cylinder("Hardware_AntRing_01", 0.056, 0.05, (0, 0, 0.32), mat=m["chrome"])
+    ring2 = add_cylinder("Hardware_AntRing_02", 0.056, 0.05, (0, 0, 0.96), mat=m["chrome"])
+    cap = add_cylinder("Hardware_AntStubbyCap", 0.046, 0.08, (0, 0, 1.30), mat=m["chrome"])
+    for o in (base, mast, ring1, ring2, cap):
+        parent_to(o, root)
+    finish(root, aid, (0.18, 0.18, 1.38), (0, 0, 0.69))
 
 
 def main():
@@ -529,6 +563,8 @@ def main():
         build_acc_dash_bobblehead,
         build_acc_subwoofer_box,
         build_acc_cb_antenna,
+        build_antenna_whip_thin,
+        build_antenna_stubby_thick,
     ]
     for fn in builders:
         fn()

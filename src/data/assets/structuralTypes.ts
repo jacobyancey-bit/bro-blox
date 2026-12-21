@@ -1016,7 +1016,9 @@ export const STRUCTURAL_PART_SPECS: readonly StructuralPartSpec[] = [
   { id: 'mod_acc_dash_phone_mount', name: 'Dash Phone Mount', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_dash_phone_mount.glb', finishChannel: 'hardware', allowedSockets: ['Socket_DashProp'] },
   { id: 'mod_acc_dash_bobblehead', name: 'Cozy Dash Bobblehead', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_dash_bobblehead.glb', finishChannel: 'accent', allowedSockets: ['Socket_DashProp'] },
   { id: 'mod_acc_subwoofer_box', name: 'Dual Subwoofer Box', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_subwoofer_box.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_Rear'] },
-  { id: 'mod_acc_cb_antenna', name: 'Chrome Whip CB Antenna', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_cb_antenna.glb', finishChannel: 'hardware', allowedSockets: ['Socket_BedCover'] },
+  { id: 'mod_acc_cb_antenna', name: 'Medium CB Coil Antenna', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_acc_cb_antenna.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Antenna', 'Socket_BedCover'] },
+  { id: 'mod_antenna_whip_thin', name: 'Thin 8 ft Whip Antenna', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_antenna_whip_thin.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Antenna'] },
+  { id: 'mod_antenna_stubby_thick', name: 'Thick Billet Stubby Antenna', kind: 'vehicle_cabin_acc', modelUrl: '/models/phase12_vehicles/mod_antenna_stubby_thick.glb', finishChannel: 'trim', allowedSockets: ['Socket_Antenna'] },
 ];
 
 const PART_BY_ID = new Map<string, StructuralPartSpec>(

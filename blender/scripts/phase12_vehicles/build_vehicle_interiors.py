@@ -81,21 +81,24 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     for o in (hub, spoke_h, spoke_v, top_mark, rim):
         o.parent = pivot
 
-    # === LOWERED, DOWNWARD-ROUNDED GAUGE CLUSTER BINNACLE (generous road visibility over dash!) ===
+    # === LOWERED, 22° LEAN-BACK GAUGE CLUSTER BINNACLE (matches steering wheel's exact 22° rake!) ===
     gz = 1.82
     gy = y - 0.18
-    hood = add_pillowy_box("Interior_GaugeHood", (1.52, 0.48, 0.44), (x - 0.04, gy - 0.18, gz + 0.01), m["dash"], bevel_width=0.16, segments=5)
-    hood.rotation_euler = (math.radians(8), 0, 0)
-    hood_trim = add_pillowy_box("Hardware_GaugeHoodTrim", (1.44, 0.07, 0.40), (x - 0.04, gy + 0.04, gz), m["chrome"], bevel_width=0.03, segments=4)
-    hood_back = add_pillowy_box("Interior_GaugePanel", (1.36, 0.06, 0.36), (x - 0.04, gy + 0.06, gz), m["dash"], bevel_width=0.02, segments=3)
+    gauge_pivot = add_empty("Gauge_Cluster_Pivot", (x - 0.04, gy, gz), rot_euler=(math.radians(22), 0, 0))
+    parent_to(gauge_pivot, root)
+    hood = add_pillowy_box("Interior_GaugeHood", (1.52, 0.48, 0.44), (0.0, -0.18, 0.01), m["dash"], bevel_width=0.16, segments=5)
+    hood_trim = add_pillowy_box("Hardware_GaugeHoodTrim", (1.44, 0.07, 0.40), (0.0, 0.04, 0.0), m["chrome"], bevel_width=0.03, segments=4)
+    hood_back = add_pillowy_box("Interior_GaugePanel", (1.36, 0.06, 0.36), (0.0, 0.06, 0.0), m["dash"], bevel_width=0.02, segments=3)
 
-    # 3 recessed chrome-ringed gauge bezels + exact flush mount empties (lowered for wide windshield view)
-    speedo_ring = add_cylinder("Hardware_SpeedoRing", 0.18, 0.05, (x + 0.30, gy + 0.08, gz), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    tach_ring = add_cylinder("Hardware_TachRing", 0.15, 0.05, (x - 0.09, gy + 0.08, gz), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    fuel_ring = add_cylinder("Hardware_FuelRing", 0.115, 0.05, (x - 0.42, gy + 0.08, gz), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    m_speedo = add_empty("Mount_SpeedoFace", (x + 0.30, gy + 0.108, gz))
-    m_tach = add_empty("Mount_TachFace", (x - 0.09, gy + 0.108, gz))
-    m_fuel = add_empty("Mount_FuelFace", (x - 0.42, gy + 0.108, gz))
+    # 3 recessed chrome-ringed gauge bezels + exact flush mount empties (all inherit 22° lean-back from Gauge_Cluster_Pivot!)
+    speedo_ring = add_cylinder("Hardware_SpeedoRing", 0.18, 0.05, (0.34, 0.08, 0.0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    tach_ring = add_cylinder("Hardware_TachRing", 0.15, 0.05, (-0.05, 0.08, 0.0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    fuel_ring = add_cylinder("Hardware_FuelRing", 0.115, 0.05, (-0.38, 0.08, 0.0), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    m_speedo = add_empty("Mount_SpeedoFace", (0.34, 0.108, 0.0))
+    m_tach = add_empty("Mount_TachFace", (-0.05, 0.108, 0.0))
+    m_fuel = add_empty("Mount_FuelFace", (-0.38, 0.108, 0.0))
+    for go in (hood, hood_trim, hood_back, speedo_ring, tach_ring, fuel_ring, m_speedo, m_tach, m_fuel):
+        go.parent = gauge_pivot
 
     # === LOWERED CENTER-DASH RADIO CONSOLE WITH ROUNDED DOWNWARD SLOPE ===
     rz = 1.76
@@ -138,8 +141,6 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     visor_l = add_pillowy_box("Interior_Visor_L", (1.45, 0.48, 0.07), (x, y - 0.16, 3.24), m["dash"], bevel_width=0.03, segments=3)
     visor_r = add_pillowy_box("Interior_Visor_R", (1.45, 0.48, 0.07), (-x, y - 0.16, 3.24), m["dash"], bevel_width=0.03, segments=3)
     for o in (
-        hood, hood_trim, hood_back, speedo_ring, tach_ring, fuel_ring,
-        m_speedo, m_tach, m_fuel,
         radio_pod, radio_trim, radio_screen, m_radio, radio_knob_l, radio_knob_r,
         dash_cup_tray, dash_cup_trim, glovebox, glove_latch, glove_lock, grab_l, grab_r,
         stalk, stalk_tip, wiper_stalk, wiper_tip, pedal_gas, pedal_brk,

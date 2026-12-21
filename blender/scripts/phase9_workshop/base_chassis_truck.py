@@ -32,12 +32,13 @@ def build():
         crosses.append(add_beveled_box(f"Body_Crossmember_0{i}", (2.9, 0.42, 0.36), (0, cy, 1.80), bevel_width=0.03, segments=3, mat=mat_frame))
 
     # Wide heavy-duty solid axles + differential pumpkins + hub standoffs + 4 coilover shock struts
-    axle_f = add_cylinder("Hardware_Axle_Front", 0.18, 6.55, (0, -4.9, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_frame)
+    # Front axle shifted forward to Y=-5.32 (closer to front bumper) with matching shocks, hubs & wheel wells
+    axle_f = add_cylinder("Hardware_Axle_Front", 0.18, 6.55, (0, -5.32, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_frame)
     axle_r = add_cylinder("Hardware_Axle_Rear", 0.20, 6.55, (0, 4.5, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_frame)
-    diff_f = add_pillowy_box("Hardware_Diff_Front", (0.68, 0.66, 0.62), (0, -4.9, 1.18), mat_frame, bevel_width=0.20, segments=4)
+    diff_f = add_pillowy_box("Hardware_Diff_Front", (0.68, 0.66, 0.62), (0, -5.32, 1.18), mat_frame, bevel_width=0.20, segments=4)
     diff_r = add_pillowy_box("Hardware_Diff_Rear", (0.74, 0.72, 0.68), (0, 4.5, 1.18), mat_frame, bevel_width=0.22, segments=4)
     susp_parts = [diff_f, diff_r]
-    for tag, sx, sy in [("FL", -2.35, -4.9), ("FR", 2.35, -4.9), ("BL", -2.35, 4.5), ("BR", 2.35, 4.5)]:
+    for tag, sx, sy in [("FL", -2.35, -5.32), ("FR", 2.35, -5.32), ("BL", -2.35, 4.5), ("BR", 2.35, 4.5)]:
         susp_parts.append(add_cylinder(f"Hardware_Shock_{tag}", 0.14, 1.05, (sx, sy, 1.65), mat=mat_hw))
         susp_parts.append(add_cylinder(f"Hardware_HubSpacer_{tag}", 0.34, 0.28, (math.copysign(3.15, sx), sy, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_hw))
 
@@ -71,11 +72,11 @@ def build():
     ]
     susp_parts.extend(tail_lamps)
 
-    # Closed sculpted front engine bay: high-clearance rounded fenders + wheel flares (front & rear)
-    fender_l = add_pillowy_box("Fender_Front_L", (1.20, 3.85, 1.48), (-2.34, -5.58, 3.16), mat_paint, bevel_width=0.28, segments=5)
-    fender_r = add_pillowy_box("Fender_Front_R", (1.20, 3.85, 1.48), (2.34, -5.58, 3.16), mat_paint, bevel_width=0.28, segments=5)
-    wheel_flare_fl = add_pillowy_box("Fender_Flare_FL", (0.58, 2.85, 0.28), (-3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
-    wheel_flare_fr = add_pillowy_box("Fender_Flare_FR", (0.58, 2.85, 0.28), (3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
+    # Closed sculpted front engine bay: high-clearance rounded fenders + wheel flares aligned to shifted front axle (Y=-5.32)
+    fender_l = add_pillowy_box("Fender_Front_L", (1.20, 4.02, 1.48), (-2.34, -5.66, 3.16), mat_paint, bevel_width=0.28, segments=5)
+    fender_r = add_pillowy_box("Fender_Front_R", (1.20, 4.02, 1.48), (2.34, -5.66, 3.16), mat_paint, bevel_width=0.28, segments=5)
+    wheel_flare_fl = add_pillowy_box("Fender_Flare_FL", (0.58, 2.85, 0.28), (-3.12, -5.32, 2.88), mat_grille, bevel_width=0.10, segments=4)
+    wheel_flare_fr = add_pillowy_box("Fender_Flare_FR", (0.58, 2.85, 0.28), (3.12, -5.32, 2.88), mat_grille, bevel_width=0.10, segments=4)
     wheel_flare_bl = add_pillowy_box("Fender_Flare_BL", (0.54, 2.85, 0.28), (-3.12, 4.50, 2.88), mat_grille, bevel_width=0.10, segments=4)
     wheel_flare_br = add_pillowy_box("Fender_Flare_BR", (0.54, 2.85, 0.28), (3.12, 4.50, 2.88), mat_grille, bevel_width=0.10, segments=4)
 
@@ -121,13 +122,14 @@ def build():
         add_empty("Socket_Engine", (0.0, -5.4, 2.08)),
         add_empty("Socket_Transmission", (0.0, -2.8, 1.72)),
         add_empty("Socket_Headlights", (0.0, -7.48, 2.98)),
-        add_empty("Socket_Wheel_FL", (-3.32, -4.9, 1.18)),
-        add_empty("Socket_Wheel_FR", (3.32, -4.9, 1.18)),
+        add_empty("Socket_Wheel_FL", (-3.32, -5.32, 1.18)),
+        add_empty("Socket_Wheel_FR", (3.32, -5.32, 1.18)),
         add_empty("Socket_Wheel_BL", (-3.32, 4.5, 1.18)),
         add_empty("Socket_Wheel_BR", (3.32, 4.5, 1.18)),
-        # Batch A/D/E modular mechanical, exterior armor, light package & accessory sockets
-        add_empty("Socket_Susp_F", (0.0, -4.9, 1.18)),
+        # Batch A/D/E modular mechanical, exterior armor, light package, antenna & accessory sockets
+        add_empty("Socket_Susp_F", (0.0, -5.32, 1.18)),
         add_empty("Socket_Susp_R", (0.0, 4.5, 1.18)),
+        add_empty("Socket_Antenna", (-2.74, -3.76, 3.86)),
         add_empty("Socket_Exhaust", (0.0, 0.0, 1.48)),
         add_empty("Socket_Radiator", (0.0, -6.95, 2.08)),
         add_empty("Socket_Battery", (1.65, -5.85, 2.24)),

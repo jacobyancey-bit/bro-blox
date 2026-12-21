@@ -747,6 +747,7 @@ export const InteractiveAssetsLayer: React.FC = () => {
               radioOn={(item.radioStationIndex ?? 0) > 0}
               radioStationIndex={item.radioStationIndex ?? 0}
               ignitionKeyStyle={item.ignitionKeyStyle ?? 'classic_brass'}
+              dashBrightness={item.dashBrightness ?? 1.0}
               isDriven={drivingVehicleUid === item.uid}
               onToggleCabLight={
                 isDrivableVehicleSpec(spec.id)

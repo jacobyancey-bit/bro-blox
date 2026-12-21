@@ -22,6 +22,8 @@ export interface VehicleCockpitSystemsProps {
   onCycleRadio?: () => void;
   ignitionKeyStyle?: VehicleIgnitionKeyStyle;
   onCycleKeyStyle?: () => void;
+  /** Dimmer multiplier for dashboard gauges & car radio backlight (0.15..1.5) */
+  dashBrightness?: number;
 }
 
 interface BoundCockpitNodes {
@@ -62,6 +64,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
   onCycleRadio,
   ignitionKeyStyle = 'classic_brass',
   onCycleKeyStyle,
+  dashBrightness = 1.0,
 }) => {
   const { gl, scene } = useThree();
   const [nodes, setNodes] = useState<BoundCockpitNodes>({
@@ -380,7 +383,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
                 map={speedoTex ?? undefined}
                 emissive="#fde68a"
                 emissiveMap={speedoTex ?? undefined}
-                emissiveIntensity={isDriven ? 0.68 : 0.10}
+                emissiveIntensity={(isDriven ? 0.68 : 0.10) * dashBrightness}
                 roughness={0.28}
                 polygonOffset
                 polygonOffsetFactor={-1}
@@ -409,7 +412,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
                 map={tachTex ?? undefined}
                 emissive="#fcd34d"
                 emissiveMap={tachTex ?? undefined}
-                emissiveIntensity={isDriven ? 0.68 : 0.10}
+                emissiveIntensity={(isDriven ? 0.68 : 0.10) * dashBrightness}
                 roughness={0.28}
                 polygonOffset
                 polygonOffsetFactor={-1}
@@ -438,7 +441,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
                 map={fuelTex ?? undefined}
                 emissive="#fde68a"
                 emissiveMap={fuelTex ?? undefined}
-                emissiveIntensity={isDriven ? 0.68 : 0.10}
+                emissiveIntensity={(isDriven ? 0.68 : 0.10) * dashBrightness}
                 roughness={0.28}
                 polygonOffset
                 polygonOffsetFactor={-1}
@@ -475,7 +478,7 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
               map={radioCanvasData?.tex ?? undefined}
               emissive="#ffffff"
               emissiveMap={radioCanvasData?.tex ?? undefined}
-              emissiveIntensity={radioStationIndex > 0 ? 0.95 : 0.25}
+              emissiveIntensity={(radioStationIndex > 0 ? 0.95 : 0.25) * dashBrightness}
               roughness={0.18}
               polygonOffset
               polygonOffsetFactor={-1}

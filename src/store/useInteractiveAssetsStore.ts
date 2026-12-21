@@ -179,6 +179,8 @@ export interface PlacedInteractiveAsset {
   radioStationIndex?: number;
   /** Selected physical ignition key & keychain style */
   ignitionKeyStyle?: VehicleIgnitionKeyStyle;
+  /** Vehicle dash, radio & accessory light brightness multiplier (0.15..1.5, default 1.0) */
+  dashBrightness?: number;
   /** When loaded into a truck/van cargo bed, locks rigidly to that vehicle so it never falls out */
   carriedByVehicleUid?: string;
   cargoLocalOffset?: [number, number, number];
@@ -245,6 +247,7 @@ interface InteractiveAssetsState {
   toggleVehicleBedLight: (uid: string) => void;
   cycleVehicleRadioStation: (uid: string, delta?: 1 | -1) => void;
   cycleVehicleIgnitionKeyStyle: (uid: string) => void;
+  adjustVehicleDashBrightness: (uid: string, delta: number) => void;
   refuelVehicle: (uid: string, source: 'gas_can' | 'gas_pump') => void;
   setVehicleTransitionProgress: (progress: number) => void;
   updateVehicleTransform: (uid: string, position: [number, number, number], rotationY: number) => void;
@@ -615,6 +618,23 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         items: s.items.map((it) => (it.uid === uid ? { ...it, ignitionKeyStyle: next } : it)),
         lastActionToast: {
           text: `🔑 Key Style: ${VEHICLE_KEY_STYLE_LABELS[next]}`,
+          seq: nextToastSeq++,
+        },
+      };
+    });
+  },
+
+  adjustVehicleDashBrightness: (uid, delta) => {
+    playInteractiveCue('switch_click');
+    set((s) => {
+      const target = s.items.find((it) => it.uid === uid);
+      if (!target) return s;
+      const cur = target.dashBrightness ?? 1.0;
+      const next = Math.round(Math.max(0.15, Math.min(1.5, cur + delta)) * 20) / 20;
+      return {
+        items: s.items.map((it) => (it.uid === uid ? { ...it, dashBrightness: next } : it)),
+        lastActionToast: {
+          text: `☀ Dash & Acc Brightness: ${Math.round(next * 100)}%`,
           seq: nextToastSeq++,
         },
       };
@@ -1597,6 +1617,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
           Socket_AccLights_Grille: 'mod_lightpkg_grille_amber3',
           Socket_AccLights_Roof: 'mod_lightpkg_roof_clearance5',
           Socket_UnderbodyLight: 'mod_lightpkg_rock_underbody',
+          Socket_Antenna: 'mod_antenna_whip_thin',
         },
         finishes: { roof: 'auto_forest', fenders: 'auto_forest', wheels: 'metal_black' },
       }),

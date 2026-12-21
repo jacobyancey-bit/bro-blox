@@ -322,7 +322,9 @@ export const PHASE12_EXTERIOR_LIGHTS_BATCH_DE: readonly InteractiveAssetSpec[] =
   mkPart('mod_acc_dash_phone_mount', 'Dash Phone Mount', 0.28, 0.22, 0.58),
   mkPart('mod_acc_dash_bobblehead', 'Cozy Dash Bobblehead', 0.24, 0.24, 0.44),
   mkPart('mod_acc_subwoofer_box', 'Dual Subwoofer & Amp Box', 2.70, 1.18, 1.34),
-  mkPart('mod_acc_cb_antenna', 'Chrome Whip CB Antenna', 0.14, 0.14, 4.55),
+  mkPart('mod_acc_cb_antenna', 'Medium CB Coil Antenna', 0.16, 0.16, 4.00),
+  mkPart('mod_antenna_whip_thin', 'Thin 8 ft Flexible Whip Antenna', 0.14, 0.14, 5.10),
+  mkPart('mod_antenna_stubby_thick', 'Thick Billet Stubby Antenna', 0.18, 0.18, 1.38),
 ];
 
 /**
