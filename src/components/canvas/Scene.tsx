@@ -4,15 +4,21 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, ContactShadows, Stars, Html, Bvh, useProgress } from '@react-three/drei';
+import { TileColliders, WorldTilesLayer } from './WorldTilesLayer';
 import { Physics } from '@react-three/rapier';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useGameStore } from '../../store/useGameStore';
+import { HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE } from '../../world/worldSquare';
+import { useSquareStreamStore } from '../../store/useSquareStreamStore';
+import { SquareStreamDriver } from './SquareStreamDriver';
+import { SquarePropsLayer } from './SquarePropsLayer';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
 import { HouseRenderer } from './HouseRenderer';
 import { NeighborhoodWorld } from './NeighborhoodWorld';
 import { DrivableVehicles } from './DrivableVehicles';
 import { BuilderController } from './BuilderController';
+import { AvatarCreatorCamera } from './AvatarCreatorCamera';
 import { ParticleBurst } from './ParticleBurst';
 import { HoverGlowController } from './HoverGlowController';
 import { GraphicsPipeline } from './GraphicsPipeline';
@@ -612,6 +618,9 @@ export const Scene: React.FC = () => {
   const driveway = useGameStore((s) => s.driveway);
   const graphicsQuality = useGameStore((s) => s.graphicsQuality);
   const [shadersReady, setShadersReady] = useState(false);
+  // Phase 7 stream mode: the house and its interactions only mount while square (0, 0) is loaded.
+  const homeLoaded = useSquareStreamStore((s) => s.loadedKeys.has('0,0'));
+  const homeMounted = HOME_SQUARE_INCLUDED && (!SQUARE_STREAM_ACTIVE || homeLoaded);
 
   // Re-bakes ContactShadows cleanly (frames={1}) whenever walls, furniture, roof, or driveway change!
   const shadowBakeKey = `${blueprint.id}-${blueprint.walls.length}-${blueprint.furniture.length}-${showRoof}-${xrayLevel}-${driveway.x}-${driveway.z}`;
@@ -644,33 +653,45 @@ export const Scene: React.FC = () => {
       <GraphicsPipeline />
       <ArchitectCameraRig />
       <BuilderController />
+      <AvatarCreatorCamera />
+      {SQUARE_STREAM_ACTIVE && <SquareStreamDriver />}
       <Bvh firstHitOnly>
         <Suspense fallback={null}>
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
             <WorldTerrain />
-            <VegetationTreeColliders />
-            <HouseRenderer />
+            {!IS_SQUARE_MODE && <VegetationTreeColliders />}
+            {homeMounted && <HouseRenderer />}
             <NeighborhoodWorld />
-            <DrivableVehicles />
+            {IS_SQUARE_MODE && <SquarePropsLayer />}
+            {!IS_SQUARE_MODE && <DrivableVehicles />}
             <LifePhysicsColliders />
+            {/* Merged box colliders for solid world tiles (vehicles bump into fences and walls) */}
+            <TileColliders />
           </Physics>
         </Suspense>
         <ParticleBurst />
+        {/* Outdoor 1 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
+        <WorldTilesLayer />
         <ObjectGrabController />
-        {/* Life & supply: action bubbles, needs, supply pallet, delivery truck */}
-        <InteractionController />
-        {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
-        <RepairCrewService />
-        {/* End-Game: Golden Maple Creek Clocktower & Fountain Plaza */}
-        <GrandMonument />
-        {/* Zelda-Style Soft Landscape, Maple Creek Waterway & Emergent Biomes */}
-        <NaturalLandscape />
-        {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
-        <LivingWorldBiomes />
+        {/* Life & supply: action bubbles, needs, supply pallet, delivery truck (home square & full world) */}
+        {homeMounted && <InteractionController />}
+        {/* Full-world systems (skipped in ?square= single-square / stream mode) */}
+        {!IS_SQUARE_MODE && (
+          <>
+            {/* Stage 3c: HearthGuard Restoration Co. van & animated repair crew */}
+            <RepairCrewService />
+            {/* End-Game: Golden Maple Creek Clocktower & Fountain Plaza */}
+            <GrandMonument />
+            {/* Zelda-Style Soft Landscape, Maple Creek Waterway & Emergent Biomes */}
+            <NaturalLandscape />
+            {/* Animated Wildlife, Swimming Creek Fish, Pirate Cove Harbor, Farmstead & Ambient Traffic */}
+            <LivingWorldBiomes />
+            {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
+            <VegetationScatter />
+          </>
+        )}
         {/* 3D Spatial Audio Bridge for Pocket Headphones & Car Stereo */}
         <SpatialMusicBridge />
-        {/* Seeded GPU-Instanced Seasonal Trees, Bushes & Rocks (nature-pack-v6) */}
-        <VegetationScatter />
       </Bvh>
       <HoverGlowController />
       <PerfStatsProbe />

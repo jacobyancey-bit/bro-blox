@@ -1,17 +1,23 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import {
+  AVATAR_HEAD_SCALE,
   AVATAR_RIG,
   HAIR_TOP_Y,
   HEAD_HALF_WIDTH,
   HEAD_HEIGHT,
+  JOINT_LIMITS,
   LEG_MESH,
+  SEATED_THIGH_BOTTOM_Y,
+  clampAvatarJointTargets,
+  seatRootY,
   straightLegRadiusAt,
   computeAvatarJoints,
   computeLegJoints,
   gamePoseTargets,
   insideHead,
   insideTorso,
+  locomotionPoseTargets,
   studioPoseTargets,
   toTorsoLocal,
   type AvatarJointTargets,
@@ -47,9 +53,16 @@ function expectNoBodyClipping(label: string, j: AvatarJointTargets) {
 }
 
 describe('CozyAvatar v2 pose rig geometry', () => {
-  it('derives head/hair bounds from the face layout', () => {
-    expect(HAIR_TOP_Y).toBeCloseTo(3.74 + 0.14 + 0.55 * 0.99, 5);
-    expect(HEAD_HALF_WIDTH).toBeCloseTo(0.55 * 1.11, 5);
+  it('derives head/hair bounds from the face layout and keeps ~4.2-4.5 heads stylized preteen proportions', () => {
+    expect(HAIR_TOP_Y).toBeCloseTo(
+      AVATAR_RIG.head.center[1] + (0.14 + 0.55 * 0.99) * AVATAR_HEAD_SCALE[1],
+      5
+    );
+    expect(HEAD_HALF_WIDTH).toBeCloseTo(0.55 * 1.11 * AVATAR_HEAD_SCALE[0], 5);
+    const headTopY = AVATAR_RIG.head.center[1] + AVATAR_RIG.head.radii[1];
+    const headsTall = headTopY / HEAD_HEIGHT;
+    expect(headsTall).toBeGreaterThanOrEqual(4.2);
+    expect(headsTall).toBeLessThanOrEqual(4.5);
   });
 
   it('keeps every arm attached at its shoulder pivot with a constant length', () => {
@@ -62,9 +75,88 @@ describe('CozyAvatar v2 pose rig geometry', () => {
       const { left, right } = localJoints(j);
       expect(left.shoulder.distanceTo(new THREE.Vector3(...AVATAR_RIG.shoulderL))).toBeLessThan(1e-6);
       expect(right.shoulder.distanceTo(new THREE.Vector3(...AVATAR_RIG.shoulderR))).toBeLessThan(1e-6);
-      // normal-length arms in every pose (no toon stretch)
-      expect(left.hand.distanceTo(left.shoulder)).toBeCloseTo(AVATAR_RIG.armLength, 6);
-      expect(right.hand.distanceTo(right.shoulder)).toBeCloseTo(AVATAR_RIG.armLength, 6);
+      // normal-length articulated upperArm + forearm in every pose (no toon stretch)
+      expect(left.elbow.distanceTo(left.shoulder)).toBeCloseTo(AVATAR_RIG.upperArmLength, 6);
+      expect(left.hand.distanceTo(left.elbow)).toBeCloseTo(AVATAR_RIG.forearmLength, 6);
+      expect(right.elbow.distanceTo(right.shoulder)).toBeCloseTo(AVATAR_RIG.upperArmLength, 6);
+      expect(right.hand.distanceTo(right.elbow)).toBeCloseTo(AVATAR_RIG.forearmLength, 6);
+    }
+  });
+});
+
+describe('Articulated joint clamps & ankle floor grounding', () => {
+  it('strictly clamps elbows forward-only and knees backward-only across all studio, game, and locomotion poses', () => {
+    // Explicit out-of-range clamp test
+    const bad = clampAvatarJointTargets({
+      ...studioPoseTargets('idle', 0),
+      lElbow: 0.9, // backward hyperextension!
+      rElbow: -4.0,
+      lKnee: -0.7, // forward hyperextension!
+      rKnee: 3.5,
+      lAnkle: 2.0,
+      rAnkle: -2.0,
+    });
+    expect(bad.lElbow).toBe(0);
+    expect(bad.rElbow).toBe(JOINT_LIMITS.elbowMin);
+    expect(bad.lKnee).toBe(0);
+    expect(bad.rKnee).toBe(JOINT_LIMITS.kneeMax);
+    expect(bad.lAnkle).toBe(JOINT_LIMITS.ankleMax);
+    expect(bad.rAnkle).toBe(JOINT_LIMITS.ankleMin);
+
+    const samples: AvatarJointTargets[] = [
+      ...STUDIO_POSES.flatMap((p) => [studioPoseTargets(p.id, 0), studioPoseTargets(p.id, 0.5)]),
+      ...TIMES.map((ph) => locomotionPoseTargets({ phase: ph, isMoving: true, isRunning: false })),
+      ...TIMES.map((ph) => locomotionPoseTargets({ phase: ph, isMoving: true, isRunning: true })),
+      locomotionPoseTargets({ phase: 0, isMoving: false }),
+      locomotionPoseTargets({ phase: 0, isMoving: false, swing: 0.8 }),
+      gamePoseTargets('sit', 0, true, null),
+      gamePoseTargets('hammer', 0.4, false, null),
+    ];
+    for (const j of samples) {
+      expect(j.lElbow).toBeLessThanOrEqual(JOINT_LIMITS.elbowMax);
+      expect(j.lElbow).toBeGreaterThanOrEqual(JOINT_LIMITS.elbowMin);
+      expect(j.rElbow).toBeLessThanOrEqual(JOINT_LIMITS.elbowMax);
+      expect(j.rElbow).toBeGreaterThanOrEqual(JOINT_LIMITS.elbowMin);
+      expect(j.lKnee).toBeGreaterThanOrEqual(JOINT_LIMITS.kneeMin);
+      expect(j.lKnee).toBeLessThanOrEqual(JOINT_LIMITS.kneeMax);
+      expect(j.rKnee).toBeGreaterThanOrEqual(JOINT_LIMITS.kneeMin);
+      expect(j.rKnee).toBeLessThanOrEqual(JOINT_LIMITS.kneeMax);
+      expect(j.lAnkle).toBeGreaterThanOrEqual(JOINT_LIMITS.ankleMin);
+      expect(j.lAnkle).toBeLessThanOrEqual(JOINT_LIMITS.ankleMax);
+      expect(j.rAnkle).toBeGreaterThanOrEqual(JOINT_LIMITS.ankleMin);
+      expect(j.rAnkle).toBeLessThanOrEqual(JOINT_LIMITS.ankleMax);
+    }
+  });
+
+  it('keeps idle/standing boot soles grounded at y = 0.000 ft and ankle/foot heights valid across walk, run, sit, and twirl', () => {
+    const idleLegs = computeLegJoints(studioPoseTargets('idle', 0));
+    expect(idleLegs.left.soleBottom.y).toBeCloseTo(0, 5);
+    expect(idleLegs.right.soleBottom.y).toBeCloseTo(0, 5);
+    expect(idleLegs.left.ankle.y).toBeCloseTo(AVATAR_RIG.ankleHeightFt, 5);
+
+    // Sit pose: ankles stay flat (lAnkle === 0), shins vertical, and seatRootY seats thighs flush on the chair
+    const sit = gamePoseTargets('sit', 0, true, null);
+    expect(sit.lAnkle).toBe(0);
+    expect(sit.rAnkle).toBe(0);
+    const sitLegs = computeLegJoints(sit);
+    expect(Math.abs(sitLegs.left.soleBottom.y - sitLegs.right.soleBottom.y)).toBeLessThan(1e-5);
+    for (const seatY of [1.43, 1.32, 1.5, 0.05]) {
+      const thighBottomWorldY = seatRootY(seatY) + SEATED_THIGH_BOTTOM_Y;
+      expect(thighBottomWorldY).toBeCloseTo(seatY, 5);
+    }
+
+    // Walk, run, and twirl: at least one foot stays near ground and neither plunges far underground
+    for (const isRunning of [false, true]) {
+      for (const ph of TIMES) {
+        const legs = computeLegJoints(locomotionPoseTargets({ phase: ph, isMoving: true, isRunning }));
+        expect(legs.left.soleBottom.y).toBeGreaterThan(-0.08);
+        expect(legs.right.soleBottom.y).toBeGreaterThan(-0.08);
+      }
+    }
+    for (const t of TIMES) {
+      const legs = computeLegJoints(studioPoseTargets('twirl', t));
+      expect(legs.left.soleBottom.y).toBeGreaterThan(-0.08);
+      expect(legs.right.soleBottom.y).toBeGreaterThan(-0.08);
     }
   });
 });
@@ -118,9 +210,9 @@ describe('Sit pose (chair)', () => {
       for (const leg of [legs.left, legs.right]) {
         const thigh = leg.knee.clone().sub(leg.hip);
         const shin = leg.ankle.clone().sub(leg.knee);
-        expect(thigh.z, 'thigh points forward').toBeGreaterThan(0.55);
+        expect(thigh.z, 'thigh points forward').toBeGreaterThan(AVATAR_RIG.thighLength * 0.88);
         expect(Math.abs(thigh.y), 'thigh roughly horizontal').toBeLessThan(0.1);
-        expect(shin.y, 'shin hangs down').toBeLessThan(-0.7);
+        expect(shin.y, 'shin hangs down').toBeLessThan(-AVATAR_RIG.shinLength * 0.88);
         expect(Math.abs(shin.z), 'shin roughly vertical').toBeLessThan(0.1);
         const kneeAngle = thigh.angleTo(shin);
         expect(kneeAngle).toBeGreaterThan(Math.PI / 2 - 0.2);
@@ -169,8 +261,8 @@ describe('Wave pose', () => {
 
   it('leaves the left arm relaxed at the side', () => {
     const { left } = localJoints(studioPoseTargets('wave', 0));
-    expect(left.hand.y).toBeLessThan(left.shoulder.y - 0.8);
-    expect(left.hand.x).toBeLessThan(-0.5);
+    expect(left.hand.y).toBeLessThan(left.shoulder.y - AVATAR_RIG.armLength * 0.8);
+    expect(left.hand.x).toBeLessThan(-0.45);
   });
 });
 

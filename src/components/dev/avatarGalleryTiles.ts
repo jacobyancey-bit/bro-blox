@@ -7,18 +7,29 @@ import {
 } from '../../types/character';
 import type { Pose } from '../../data/interactions';
 import type { HeldOverride } from '../canvas/CozyAvatar';
+import { AVATAR_EXPRESSIONS, type AvatarExpression } from '../../engine/avatarExpression';
+import {
+  DEFAULT_AVATAR_APPEARANCE,
+  HAIR_BACKS,
+  HAIR_BASES,
+  applyAvatarToCharacter,
+  type AvatarAppearance,
+} from '../../engine/avatarAppearance';
+import { HAIR_MODELS, HAIR_MODEL_IDS } from '../../engine/hairModels';
 
-export type GalleryView = 'front' | 'side';
+export type GalleryView = 'front' | 'side' | 'back';
 
 export interface GalleryTile {
   /** Stable id, also the PNG file name written by `npm run avatar:snap` */
   id: string;
   label: string;
-  group: 'poses' | 'outfits';
+  group: 'poses' | 'outfits' | 'faces' | 'modular' | 'hairmodels';
+  /** Forced live expression (modular avatar tiles) */
+  expression?: AvatarExpression;
   view: GalleryView;
   appearance: CharacterAppearance;
   studioPose?: StudioPoseId;
-  gamePose?: { pose: Pose; seated?: boolean; carryKind?: string | null };
+  gamePose?: { pose: Pose; seated?: boolean; carryKind?: string | null; walkPhase?: number; isMoving?: boolean; isRunning?: boolean };
   held?: HeldOverride;
   /** Scene prop drawn with the avatar (chair under the Sit pose) */
   prop?: 'chair';
@@ -51,6 +62,8 @@ const POSES: {
   t: number;
 }[] = [
   { id: 'idle', label: 'Idle', studioPose: 'idle', held: 'none', t: 0 },
+  { id: 'walk', label: 'Walk', gamePose: { pose: 'stand', isMoving: true, walkPhase: 1.1 }, held: 'none', t: 0 },
+  { id: 'run', label: 'Run', gamePose: { pose: 'stand', isMoving: true, isRunning: true, walkPhase: 1.2 }, held: 'none', t: 0 },
   { id: 'wave', label: 'Wave', studioPose: 'wave', held: 'none', t: 0.4 },
   { id: 'cheer', label: 'Cheer', studioPose: 'cheer', held: 'none', t: 0.3 },
   { id: 'runway', label: 'Runway', studioPose: 'runway', held: 'none', t: 0 },
@@ -76,15 +89,32 @@ export const GALLERY_TILES: GalleryTile[] = [
       t: p.t,
     }))
   ),
-  ...OUTFIT_STYLES.map<GalleryTile>((o) => ({
-    id: `outfit-${o.id}`,
-    label: o.label,
-    group: 'outfits',
-    view: 'front',
-    appearance: { ...GALLERY_BASE_APPEARANCE, outfitStyle: o.id, hasToolbelt: o.id === 'overalls' },
-    held: 'none',
-    t: 0,
-  })),
+  ...OUTFIT_STYLES.map<GalleryTile>((o) => {
+    const outfitColors: Record<string, string> = {
+      overalls: '#f2d388',
+      casual: '#e8a87c',
+      hoodie: '#6b8e78',
+      pajamas: '#b7c9e2',
+      sundress: '#f4c2c2',
+      raincoat: '#e8c456',
+      blazer: '#4f5d75',
+      gown: '#6c5b7b',
+    };
+    return {
+      id: `outfit-${o.id}`,
+      label: o.label,
+      group: 'outfits',
+      view: 'front',
+      appearance: {
+        ...GALLERY_BASE_APPEARANCE,
+        outfitStyle: o.id,
+        topColor: outfitColors[o.id] ?? GALLERY_BASE_APPEARANCE.topColor,
+        hasToolbelt: o.id === 'overalls',
+      },
+      held: 'none',
+      t: 0,
+    };
+  }),
   ...LAYER_ITEMS.filter((l) => l.id !== 'none').map<GalleryTile>((l) => ({
     id: `layer-${l.id}`,
     label: `Layer: ${l.label}`,
@@ -95,3 +125,89 @@ export const GALLERY_TILES: GalleryTile[] = [
     t: 0,
   })),
 ];
+
+/** A gallery character carrying a modular avatar (live face, modular hair). */
+const modular = (patch: Partial<AvatarAppearance> = {}): CharacterAppearance =>
+  applyAvatarToCharacter(GALLERY_BASE_APPEARANCE, { ...DEFAULT_AVATAR_APPEARANCE, beltVisible: false, ...patch });
+
+const FACE_VARIANTS: { id: string; label: string; patch: Partial<AvatarAppearance> }[] = [
+  { id: 'eyes-sparkle', label: 'Sparkle eyes', patch: { eyeStyle: 'sparkle', eyeColor: '#3b6ea5' } },
+  { id: 'eyes-glasses', label: 'Glasses', patch: { eyeStyle: 'glasses', browStyle: 'determined' } },
+  { id: 'eyes-sleepy', label: 'Sleepy eyes', patch: { eyeStyle: 'sleepy', mouthStyle: 'neutral' } },
+  { id: 'mouth-cat', label: 'Cat mouth · arched', patch: { mouthStyle: 'cat', browStyle: 'arched', eyeStyle: 'happy' } },
+  { id: 'freckles', label: 'Freckles · grin', patch: { blushStyle: 'freckles', mouthStyle: 'grin', eyeColor: '#3e7b58' } },
+];
+
+/** Head close-ups: every live expression, then face style variants (all idle, eyes open). */
+export const FACE_TILES: GalleryTile[] = [
+  ...AVATAR_EXPRESSIONS.map<GalleryTile>((e) => ({
+    id: `face-${e}`,
+    label: `Expression: ${e}`,
+    group: 'faces',
+    view: 'front',
+    appearance: modular(),
+    expression: e,
+    held: 'none',
+    t: 0,
+  })),
+  ...FACE_VARIANTS.map<GalleryTile>((v) => ({
+    id: `face-${v.id}`,
+    label: v.label,
+    group: 'faces',
+    view: 'front',
+    appearance: modular(v.patch),
+    expression: 'idle',
+    held: 'none',
+    t: 0,
+  })),
+];
+
+/** Full-body modular hair + accessories: every base from the front, every back from the side and back. */
+export const MODULAR_TILES: GalleryTile[] = [
+  ...HAIR_BASES.map<GalleryTile>((b) => ({
+    id: `hair-base-${b}`,
+    label: `Base: ${b}`,
+    group: 'modular',
+    view: 'front',
+    appearance: modular({ hairBase: b, hairBack: 'none', accessory: 'none' }),
+    held: 'none',
+    t: 0,
+  })),
+  ...HAIR_BACKS.filter((b) => b !== 'none').flatMap((b) =>
+    (['side', 'back'] as const).map<GalleryTile>((view) => ({
+      id: `hair-back-${b}-${view}`,
+      label: `Back: ${b} · ${view}`,
+      group: 'modular',
+      view,
+      appearance: modular({ hairBack: b, accessory: 'none', hairBase: b === 'twin_tails' ? 'bob' : 'parted' }),
+      held: 'none',
+      t: 0,
+    }))
+  ),
+  ...(['cap', 'beanie', 'bow'] as const).flatMap((acc) =>
+    (['front', 'side'] as const).map<GalleryTile>((view) => ({
+      id: `acc-${acc}-${view}`,
+      label: `${acc} · ${view}`,
+      group: 'modular',
+      view,
+      appearance: modular({ accessory: acc, accessoryColor: '#e6735c', hairBase: acc === 'cap' ? 'short' : 'parted', hairBack: acc === 'beanie' ? 'none' : 'ponytail' }),
+      held: 'none',
+      t: 0,
+    }))
+  ),
+];
+
+/** 3D (GLB) hairstyles: front, side and back of each, on the default look. */
+export const HAIR_MODEL_TILES: GalleryTile[] = HAIR_MODEL_IDS.filter((m) => m !== 'none').flatMap((m) =>
+  (['front', 'side', 'back'] as const).map<GalleryTile>((view) => ({
+    id: `hair-model-${m}-${view}`,
+    label: `${HAIR_MODELS[m].label} · ${view}`,
+    group: 'hairmodels',
+    view,
+    appearance: modular({ hairModel: m, accessory: 'none' }),
+    held: 'none',
+    t: 0,
+  }))
+);
+
+export const ALL_GALLERY_TILES: GalleryTile[] = [...GALLERY_TILES, ...FACE_TILES, ...MODULAR_TILES, ...HAIR_MODEL_TILES];

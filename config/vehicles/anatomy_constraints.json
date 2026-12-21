@@ -1,0 +1,47 @@
+{
+  "ruleset_version": "1.0",
+  "vehicle_anatomy_constraints": {
+    "chassis": {
+      "unibody": {
+        "joints": ["spot_welds", "laser_brazing", "structural_adhesive"],
+        "requires_separate_frame": false
+      },
+      "body_on_frame": {
+        "joints": ["elastomeric_body_mounts", "through_bolts"],
+        "drivetrain_anchor": "ladder_frame"
+      }
+    },
+    "drivetrain": {
+      "mounts": ["elastomeric", "hydraulic", "torque_strut"],
+      "driveshaft_required_for": ["RWD", "AWD", "4WD"],
+      "axle_rules": {
+        "solid": "differential_in_welded_tube_hubs_at_ends",
+        "independent": "frame_mounted_diff_cv_half_shafts"
+      }
+    },
+    "suspension_steering": {
+      "knuckle_to_arms": "ball_joints_and_bushings",
+      "strut_anchor": ["upper_strut_tower", "steering_knuckle"],
+      "toe_adjustment": "threaded_inner_outer_tie_rods"
+    },
+    "braking": {
+      "line_transition": "steel_hard_lines_to_elastomeric_hoses_at_caliper",
+      "bracket_anchor": "steering_knuckle_high_torque"
+    },
+    "exhaust_thermal": {
+      "routing": "manifold_to_flanges_clamps_on_rubber_hangers",
+      "radiator_mount": "rubber_grommets_core_support"
+    },
+    "cabin_closures": {
+      "glass_bond": "urethane_pinch_weld",
+      "trim_fasteners": "fir_tree_clips_hidden_screws"
+    }
+  },
+  "negative_prompt_anchors": [
+    "floating suspension arms",
+    "disconnected driveshaft",
+    "rigid metal brake lines bridging wheel travel",
+    "welded control arms without bushings",
+    "unmounted exhaust pipes"
+  ]
+}

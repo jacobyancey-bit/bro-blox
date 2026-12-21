@@ -20,6 +20,7 @@ Hearth & Beam uses these third-party assets. Most are CC0 1.0 (public domain) an
 | Wood Log | Quaternius | [3D Valley](https://3dvalley.com/3d-models?asset=qt%3Aultimatenature.WoodLog) · [original](https://quaternius.com/packs/ultimatenature.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | KayKit Forest Nature Pack | Kay Lousberg (KayKit) | [itch.io](https://kaylousberg.itch.io/kaykit-forest-nature-pack) · [catalog ref](https://kaylousberg.itch.io/kaykit-forest) | CC0-1.0 | Verified CC0 1.0 at [kaylousberg.itch.io/kaykit-forest-nature-pack](https://kaylousberg.itch.io/kaykit-forest-nature-pack) |
 | Low Poly Nature Pack | flo-bit | [GitHub](https://github.com/flo-bit/low-poly-asset-packs/tree/main/nature-pack) · [itch.io](https://flo-bit.itch.io/) | CC0-1.0 | Verified CC0 1.0 in `flo-bit/low-poly-asset-packs` |
+| mint.gg Free 3D Models: Hairstyles | mint.gg | [mint.gg](https://mint.gg/free-3d-models) | CC0-1.0 | Library page states every model is dedicated to the public domain under CC0 1.0 Universal (checked 2026-12-19) |
 | Quaternius Low-Poly Animals Pack | Quaternius | [quaternius.com](https://quaternius.com/packs/ultimateanimatedanimals.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | Quaternius Ultimate Animated Animals | Quaternius | [quaternius.com](https://quaternius.com/packs/ultimateanimatedanimals.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
 | Quaternius Universal Animation Library | Quaternius | [quaternius.com](https://quaternius.com/packs/universalanimationlibrary.html) | CC0-1.0 | Verified HTTP 200 + CC0 notice on pack page |
@@ -55,6 +56,7 @@ Hearth & Beam uses these third-party assets. Most are CC0 1.0 (public domain) an
 | Interface Sounds | Kenney | [kenney.nl](https://kenney.nl/assets/interface-sounds) | CC0-1.0 | Verified CC0 1.0 at [kenney.nl/assets](https://kenney.nl/assets) |
 | Music Jingles | Kenney | [kenney.nl](https://kenney.nl/assets/music-jingles) | CC0-1.0 | Verified CC0 1.0 at [kenney.nl/assets](https://kenney.nl/assets) |
 | RPG Audio | Kenney | [kenney.nl](https://kenney.nl/assets/rpg-audio) | CC0-1.0 | Verified CC0 1.0 at [kenney.nl/assets](https://kenney.nl/assets) |
+| Versilian Studios VSCO-2-CE & VCSL Acoustic Instrument Samples | Versilian Studios (Sam Gossner & Contributors) | [VSCO-2-CE](https://github.com/sgossner/VSCO-2-CE) · [VCSL](https://github.com/sgossner/VCSL) | CC0-1.0 | Verified CC0 1.0 Universal Public Domain Dedication in repo `LICENSE` |
 | GDC Game Audio Bundles (Curated Ambience & Foley) | Sonniss & Contributing Sound Designers | [sonniss.com/gameaudiogdc](https://sonniss.com/gameaudiogdc) | Royalty-Free-Sonniss | Verified at [sonniss.com/gameaudiogdc](https://sonniss.com/gameaudiogdc) (lifetime royalty-free commercial EULA; no AI/ML training or raw resale) |
 
 ## Project-Original Generated Textures & Data

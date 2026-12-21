@@ -1,6 +1,8 @@
 import type { BrowStyleId, EyeStyleId, MouthStyleId } from './appearanceV2';
+import type { AvatarAppearance } from '../engine/avatarAppearance';
 
 export type HairStyleId =
+  | 'none'
   | 'bob'
   | 'ponytail'
   | 'bun'
@@ -35,6 +37,90 @@ export type CheekDecalId = 'none' | 'stars' | 'hearts' | 'sparkles';
 export type StudioPoseId = 'idle' | 'wave' | 'cheer' | 'runway' | 'twirl';
 export type CameraPerspective = 'third' | 'first';
 
+export type ModularSlotKey =
+  | 'hair'
+  | 'headTop'
+  | 'face'
+  | 'neck'
+  | 'top'
+  | 'outer'
+  | 'bottom'
+  | 'shoes'
+  | 'back'
+  | 'belt';
+
+export interface ModularSlotEquip {
+  itemId: string;
+  color?: string;
+}
+
+export type ModularLoadout = Record<ModularSlotKey, ModularSlotEquip>;
+
+export const MODULAR_TOPS: { id: string; label: string }[] = [
+  { id: 'crewneck', label: 'Cozy Crewneck' },
+  { id: 'tshirt', label: 'Short-Sleeve Tee' },
+  { id: 'sweater', label: 'Knit Sweater' },
+  { id: 'pajamas', label: 'Button Collar' },
+];
+
+export const MODULAR_OUTERWEAR: { id: string; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'overalls', label: 'Denim Overalls' },
+  { id: 'hoodie', label: 'Cozy Hoodie' },
+  { id: 'blazer', label: 'Architect Blazer' },
+  { id: 'vest', label: 'Quilted Vest' },
+  { id: 'raincoat', label: 'Raincoat' },
+  { id: 'apron', label: 'Builder Apron' },
+  { id: 'capelet', label: 'Cozy Capelet' },
+  { id: 'shawl', label: 'Starlight Shawl' },
+];
+
+export const MODULAR_BOTTOMS: { id: string; label: string }[] = [
+  { id: 'jeans', label: 'Cuffed Jeans' },
+  { id: 'shorts', label: 'Comfy Shorts' },
+  { id: 'skirt', label: 'Pleated Skirt' },
+  { id: 'joggers', label: 'Tapered Joggers' },
+  { id: 'gown_skirt', label: 'Starlight Gown' },
+];
+
+export const MODULAR_SHOES: { id: string; label: string }[] = [
+  { id: 'sneakers', label: 'Chunky Sneakers' },
+  { id: 'boots', label: 'Cozy Boots' },
+  { id: 'loafers', label: 'Soft Loafers' },
+];
+
+export const MODULAR_HEAD_TOPS: { id: string; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'bow', label: 'Ribbon Bow' },
+  { id: 'beanie', label: 'Knit Beanie' },
+  { id: 'hardhat', label: 'Hard Hat' },
+  { id: 'beret', label: 'Artist Beret' },
+  { id: 'sunhat', label: 'Sun Hat' },
+  { id: 'catears', label: 'Cat Ears' },
+  { id: 'flowercrown', label: 'Flower Crown' },
+  { id: 'crown', label: 'Gold Crown' },
+];
+
+export const MODULAR_FACE_ITEMS: { id: string; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'glasses', label: 'Round Glasses' },
+  { id: 'sunglasses', label: 'Cool Shades' },
+  { id: 'bandaid', label: 'Nose Band-Aid' },
+];
+
+export const MODULAR_NECK_ITEMS: { id: string; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'scarf', label: 'Knit Scarf' },
+  { id: 'bowtie', label: 'Cute Bowtie' },
+  { id: 'necklace', label: 'Charm Necklace' },
+];
+
+export const MODULAR_BELTS: { id: string; label: string }[] = [
+  { id: 'none', label: 'None' },
+  { id: 'toolbelt', label: 'Tool Belt' },
+  { id: 'satchel', label: 'Side Satchel' },
+];
+
 export interface CharacterAppearance {
   name: string;
   /** 'custom' uses the modular cozy avatar; any other ID loads /packs/characters/<id>.gltf */
@@ -60,8 +146,15 @@ export interface CharacterAppearance {
   accessory: AccessoryId;
   backItem?: BackItemId;
   hasToolbelt: boolean;
+  /** Optional flat modular socket loadout overrides (drives socket-based layering in CozyAvatar) */
+  modularLoadout?: Partial<ModularLoadout>;
   /** Set once the save has been moved onto Cozy Stylized (CozyAvatar v2) as the default look */
   cozyDefaultMigrated?: boolean;
+  /**
+   * The modular, expressive look (engine/avatarAppearance.ts). When set, CozyAvatar draws the live
+   * expression face and modular hair from it; the legacy fields above are kept in step with it.
+   */
+  avatar?: AvatarAppearance;
 }
 
 /** Optional Classic Blocky Costumes (rigged pack models). "Cozy" names only the stylized look. */
@@ -92,13 +185,13 @@ export const DEFAULT_CHARACTER: CharacterAppearance = {
   mouthStyle: 'warm_smile',
   hasBlush: true,
   hasFreckles: false,
-  hairStyle: 'ponytail',
+  hairStyle: 'none',
   hairColor: '#5c3c28',
   outfitStyle: 'overalls',
   topColor: '#f7efe3',
   bottomColor: '#5b7fa6',
   shoeColor: '#d98a6c',
-  accessory: 'bow',
+  accessory: 'none',
   backItem: 'none',
   hasToolbelt: true,
   cozyDefaultMigrated: true,

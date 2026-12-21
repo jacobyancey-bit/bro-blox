@@ -193,13 +193,19 @@ export function loadNormalizedObj(
   const cached = objCache.get(cacheKey);
   if (cached) return cached;
 
-  let tex = paletteTexCache.get(textureUrl);
-  if (!tex) {
-    tex = texLoader.load(textureUrl);
-    paletteTexCache.set(textureUrl, tex);
-  }
+  const getPaletteTex = (forGlb: boolean): THREE.Texture => {
+    const texKey = `${textureUrl}::${forGlb ? 'glb' : 'obj'}`;
+    let t = paletteTexCache.get(texKey);
+    if (!t) {
+      t = texLoader.load(textureUrl);
+      if (forGlb) t.flipY = false;
+      t.colorSpace = THREE.SRGBColorSpace;
+      paletteTexCache.set(texKey, t);
+    }
+    return t;
+  };
 
-  const finalize = (rawRoot: THREE.Object3D): THREE.Group => {
+  const finalize = (rawRoot: THREE.Object3D, forGlb: boolean): THREE.Group => {
     const root = rawRoot.clone(true);
     // Strip any stray line primitives that render as white wireframe edges
     const strayLines: THREE.Object3D[] = [];
@@ -212,7 +218,7 @@ export function loadNormalizedObj(
       line.parent?.remove(line);
     }
     harmonizeObjectMaterials(root, {
-      overrideMap: tex,
+      overrideMap: getPaletteTex(forGlb),
       isPaletteTexture: true,
       warmTint: true,
     });
@@ -238,7 +244,7 @@ export function loadNormalizedObj(
     const fallbackObj = () => {
       objLoader.load(
         objUrl,
-        (obj) => resolve(finalize(obj)),
+        (obj) => resolve(finalize(obj, false)),
         undefined,
         () => resolve(null)
       );
@@ -246,7 +252,7 @@ export function loadNormalizedObj(
 
     gltfLoader.load(
       glbUrl,
-      (gltf) => resolve(finalize(gltf.scene)),
+      (gltf) => resolve(finalize(gltf.scene, true)),
       undefined,
       () => fallbackObj()
     );

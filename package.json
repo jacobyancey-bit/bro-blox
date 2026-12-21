@@ -5,14 +5,20 @@
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --open /?tile-lab",
+    "dev:world": "vite",
+    "dev:lab": "vite --open /?tile-lab",
+    "dev:square": "vite --open /?square=0,0",
+    "dev:stream": "vite --open /?square=stream",
+    "dev:fresh": "vite --open /?square=0,0&fresh=1",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "desktop:run": "electron .",
     "build:exe": "npm run build && electron-builder --win portable --x64",
-    "avatar:snap": "node scripts/avatar-snap.mjs"
+    "avatar:snap": "node scripts/avatar-snap.mjs",
+    "hair:convert": "node scripts/convert-mint-hair.mjs"
   },
   "build": {
     "appId": "com.hearthandbeam.app",

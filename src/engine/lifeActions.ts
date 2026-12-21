@@ -14,6 +14,7 @@ import {
   truckSlotsUsed,
 } from '../store/useLifeStore';
 import { cameraHandoff } from './cameraHandoff';
+import { seatRootY } from './avatarPoseRig';
 import { soundFX } from './soundEffects';
 import { furnitureFootprints, Keyframe, resolveFurnitureCollision } from './furnitureCollision';
 import { resolvePlayerWallCollision } from './collision';
@@ -46,8 +47,8 @@ import {
 /** How close (ft) the player must be to use something */
 export const REACH_FT = 9;
 
-/** Avatar root offset so the thighs rest on a seat of height `seatY` (CozyAvatar hip pivot = 1.55 ft) */
-const SEAT_ROOT = (seatY: number) => seatY - 1.34;
+/** Avatar root offset so the thighs rest flush on a seat of height `seatY` (derived from AVATAR_RIG_DIMENSIONS). */
+const SEAT_ROOT = (seatY: number) => seatRootY(seatY);
 /** Avatar root height when lying on a surface (half body thickness) */
 const LIE_ROOT = (surfaceY: number) => surfaceY + 0.33;
 /** Feet sit this far toward the foot of the bed so the body is centered on the mattress */

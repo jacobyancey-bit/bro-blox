@@ -17,10 +17,10 @@ export function shirtRadiusAt(y: number): number {
 
 /** Quilted vest: hugs the shirt just above the belly curve up to under the collar. */
 export const VEST_SHAPE = {
-  yBottom: 2.0,
-  yTop: 3.0,
+  yBottom: AVATAR_RIG.torso.yMin,
+  yTop: AVATAR_RIG.torso.yMax + AVATAR_RIG.torso.radius - 0.14,
   /** Gap over the shirt surface */
-  offset: 0.022,
+  offset: 0.024,
   /** Open front (radians either side of +Z) so the shirt shows through */
   frontOpening: 0.2,
 } as const;
@@ -40,15 +40,15 @@ export function vestProfile(steps = 14): THREE.Vector2[] {
  * lies over the shoulder caps and upper arms, open at the front. Mesh scale [1, 1, SHAWL_DEPTH].
  */
 export const SHAWL_PROFILE: [number, number][] = [
-  [0.9, 2.2],
-  [0.89, 2.45],
-  [0.86, 2.68],
-  [0.8, 2.86],
-  [0.68, 2.98],
-  [0.5, 3.05],
-  [0.35, 3.08],
+  [0.9, 2.86],
+  [0.88, 3.06],
+  [0.85, 3.26],
+  [0.8, 3.42],
+  [0.74, 3.52],
+  [0.58, 3.58],
+  [0.34, 3.62],
 ];
-export const SHAWL_DEPTH = 0.82;
+export const SHAWL_DEPTH = 0.84;
 /** Open front (radians either side of +Z) */
 export const SHAWL_FRONT_OPENING = 0.42;
 
@@ -72,9 +72,9 @@ export function shawlProfile(): THREE.Vector2[] {
  * edge tucks under the drape's front edge so the two read as one piece of fabric.
  */
 export const SHAWL_PANEL = {
-  yBottom: 1.98,
-  yTop: 3.02,
-  offset: 0.035,
+  yBottom: AVATAR_RIG.torso.yMin,
+  yTop: 3.56,
+  offset: 0.036,
   /** Angular span either side of +Z (radians) */
   phiInner: 0.16,
   phiOuter: 0.6,
@@ -93,8 +93,8 @@ export function shawlPanelProfile(steps = 16): THREE.Vector2[] {
 export const SHAWL_EDGE_BLEND = 0.55;
 /** Gap left between the blended drape edge and the panel surface */
 const SHAWL_EDGE_GAP = 0.012;
-const PANEL_SCALE_X = 1.08;
-const PANEL_SCALE_Z = 0.78;
+const PANEL_SCALE_X = AVATAR_RIG.torso.scaleX;
+const PANEL_SCALE_Z = AVATAR_RIG.torso.scaleZ;
 
 /** Panel surface point (world, avatar-local) at height y and lathe angle phi. */
 export function shawlPanelSurface(y: number, phi: number, extra = 0): THREE.Vector3 {
@@ -138,4 +138,78 @@ let cachedDrape: THREE.BufferGeometry | null = null;
 export function getShawlDrapeGeometry(): THREE.BufferGeometry {
   if (!cachedDrape) cachedDrape = buildShawlDrapeGeometry();
   return cachedDrape;
+}
+
+/**
+ * Multi-ring subdivided open conical/bell garment shell for smooth Nintendo fabric bending &
+ * thigh/knee anti-clipping (skirts, gowns, raincoats, capelets, aprons, shirt hems, pant cuffs).
+ * Centered at y = 0 spanning [-height/2, +height/2] so it drops cleanly in place of cylinderGeometry.
+ */
+export function buildSubdividedFabricShell(options: {
+  radiusTop: number;
+  radiusBottom: number;
+  height: number;
+  radialSegments?: number;
+  heightSegments?: number;
+  /** Subtle bell-curve flare (0 = straight cone, >0 = gentle Nintendo A-line bell). */
+  bellFlare?: number;
+  phiStart?: number;
+  phiLength?: number;
+}): THREE.BufferGeometry {
+  const {
+    radiusTop,
+    radiusBottom,
+    height,
+    radialSegments = 24,
+    heightSegments = 8,
+    bellFlare = 0.03,
+    phiStart = 0,
+    phiLength = Math.PI * 2,
+  } = options;
+
+  const pts: THREE.Vector2[] = [];
+  for (let i = 0; i <= heightSegments; i++) {
+    // Bottom (0) -> Top (1) so lathe face normals point outward
+    const u = i / heightSegments;
+    const y = -height * 0.5 + u * height;
+    const drop = 1 - u; // 0 at top anchor, 1 at bottom hem
+    const bell = Math.sin(drop * Math.PI) * bellFlare * (radiusBottom - radiusTop);
+    const r = radiusTop + (radiusBottom - radiusTop) * Math.pow(drop, 0.92) + bell;
+    pts.push(new THREE.Vector2(Math.max(0.01, r), y));
+  }
+
+  const isClosed = phiLength >= Math.PI * 2 - 1e-4;
+  const geo = new THREE.LatheGeometry(pts, radialSegments, isClosed ? Math.PI : phiStart, phiLength);
+  if (isClosed) {
+    geo.userData.closedLatheRows = heightSegments + 1;
+    geo.userData.closedLatheCols = radialSegments;
+  }
+  geo.computeVertexNormals();
+  stitchClosedLatheNormals(geo);
+  return geo;
+}
+
+/**
+ * Averages vertex normals across the wrap-around seam of a closed 360° LatheGeometry
+ * so skirts, gowns, raincoats, and hems shade seamlessly with zero vertical seam crease.
+ */
+export function stitchClosedLatheNormals(geometry: THREE.BufferGeometry): void {
+  const rows = geometry.userData?.closedLatheRows as number | undefined;
+  const cols = geometry.userData?.closedLatheCols as number | undefined;
+  const nrmAttr = geometry.getAttribute('normal');
+  if (!rows || !cols || !nrmAttr) return;
+  const nrm = nrmAttr.array as Float32Array;
+  const lastColBase = cols * rows;
+  for (let r = 0; r < rows; r++) {
+    const a = r * 3;
+    const b = (lastColBase + r) * 3;
+    const nx = nrm[a] + nrm[b];
+    const ny = nrm[a + 1] + nrm[b + 1];
+    const nz = nrm[a + 2] + nrm[b + 2];
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nrm[a] = nrm[b] = nx / len;
+    nrm[a + 1] = nrm[b + 1] = ny / len;
+    nrm[a + 2] = nrm[b + 2] = nz / len;
+  }
+  nrmAttr.needsUpdate = true;
 }

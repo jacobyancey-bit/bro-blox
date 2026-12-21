@@ -1,0 +1,1035 @@
+{
+  "schema_version": 1,
+  "collection": "phase12_vehicles",
+  "blender_bin": "C:\\Program Files\\Blender Foundation\\Blender 5.3\\blender.exe",
+  "defaults": {
+    "ollama_model": "qwen2.5vl:7b",
+    "coder_model": "qwen2.5-coder:7b",
+    "max_retries": 3,
+    "material": "VehicleStandard",
+    "min_vertices": 200,
+    "min_smooth_ratio": 0.8
+  },
+  "assets": [
+    {
+      "asset_id": "base_chassis_car_sedan",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/base_chassis_car_sedan.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 172440
+    },
+    {
+      "asset_id": "base_chassis_van",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/base_chassis_van.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 186336
+    },
+    {
+      "asset_id": "mod_acc_cb_antenna",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_acc_cb_antenna.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 28076,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_acc_dash_bobblehead",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_acc_dash_bobblehead.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 21580,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_acc_dash_phone_mount",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_acc_dash_phone_mount.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30296,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_acc_mirror_fuzzy_dice",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_acc_mirror_fuzzy_dice.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 28012,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_acc_mirror_pine_freshener",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_acc_mirror_pine_freshener.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 29320,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_acc_subwoofer_box",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_acc_subwoofer_box.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30124,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_antenna_stubby_thick",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_antenna_stubby_thick.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 27924,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_antenna_whip_thin",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_antenna_whip_thin.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 26476,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_bed_headache_rack",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bed_headache_rack.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 42700
+    },
+    {
+      "asset_id": "mod_bed_spare_carrier",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bed_spare_carrier.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 21704
+    },
+    {
+      "asset_id": "mod_bed_tonneau_roll",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bed_tonneau_roll.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 25544
+    },
+    {
+      "asset_id": "mod_bed_toolbox_chrome",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bed_toolbox_chrome.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 16900
+    },
+    {
+      "asset_id": "mod_brake_disc_stock",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_brake_disc_stock.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 21392,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_brake_heavy_caliper",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_brake_heavy_caliper.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 21608,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_brake_slotted_sport",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_brake_slotted_sport.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 21608,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_bumper_chrome_stock",
+      "script": "blender/scripts/phase12_vehicles/build_exterior_lights_batch_de.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bumper_chrome_stock.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 104524
+    },
+    {
+      "asset_id": "mod_bumper_offroad_bullbar",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bumper_offroad_bullbar.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 163608
+    },
+    {
+      "asset_id": "mod_bumper_rear_step_hitch",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bumper_rear_step_hitch.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 140168
+    },
+    {
+      "asset_id": "mod_bumper_winch_steel",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_bumper_winch_steel.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 157116
+    },
+    {
+      "asset_id": "mod_console_armrest_storage",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_console_armrest_storage.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 181788
+    },
+    {
+      "asset_id": "mod_console_cupholder_tray",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_console_cupholder_tray.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 85892
+    },
+    {
+      "asset_id": "mod_console_sport_tunnel",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_console_sport_tunnel.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 65948
+    },
+    {
+      "asset_id": "mod_console_work_desk",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_console_work_desk.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 23852
+    },
+    {
+      "asset_id": "mod_dash_classic_wood",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_dash_classic_wood.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 308676
+    },
+    {
+      "asset_id": "mod_dash_modern_soft",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_dash_modern_soft.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 308252
+    },
+    {
+      "asset_id": "mod_dash_utility_rugged",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_dash_utility_rugged.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 314936
+    },
+    {
+      "asset_id": "mod_doorpanel_classic",
+      "script": "blender/scripts/phase12_vehicles/build_cockpit_batch_c.py",
+      "output_glb": "public/models/phase12_vehicles/mod_doorpanel_classic.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 46716
+    },
+    {
+      "asset_id": "mod_doorpanel_luxury_wood",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_doorpanel_luxury_wood.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 46716
+    },
+    {
+      "asset_id": "mod_doorpanel_sport_stitch",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_doorpanel_sport_stitch.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 46720
+    },
+    {
+      "asset_id": "mod_driveline_driveshaft",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_driveline_driveshaft.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 22984,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_engine_battery",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_engine_battery.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30016,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_engine_cold_air_intake",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_engine_cold_air_intake.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 18344,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_engine_ev_dual",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_engine_ev_dual.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 18816,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_engine_inline4",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_engine_inline4.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 19452,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_engine_radiator",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_engine_radiator.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30260,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_engine_supercharger",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_engine_supercharger.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 40052,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_exhaust_dual_chrome",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_exhaust_dual_chrome.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 44612
+    },
+    {
+      "asset_id": "mod_exhaust_offroad_stack",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_exhaust_offroad_stack.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 32836
+    },
+    {
+      "asset_id": "mod_exhaust_side_exit",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_exhaust_side_exit.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 38136
+    },
+    {
+      "asset_id": "mod_exhaust_stock_single",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_exhaust_stock_single.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 26808
+    },
+    {
+      "asset_id": "mod_fender_flares_pocket",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_fender_flares_pocket.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 29800,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_floormat_allweather",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_floormat_allweather.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 77264,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_floormat_carpet",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_floormat_carpet.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 25384,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_fuel_tank_extended",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_fuel_tank_extended.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 29652,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_fuel_tank_std",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_fuel_tank_std.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 29412,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_gauges_analog_triple",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_gauges_analog_triple.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 29512,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_gauges_digital_hud",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_gauges_digital_hud.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30684,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_gauges_retro_chrome",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_gauges_retro_chrome.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 26388,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_grille_chrome_slat",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_grille_chrome_slat.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 38160
+    },
+    {
+      "asset_id": "mod_grille_honeycomb_black",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_grille_honeycomb_black.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 19044
+    },
+    {
+      "asset_id": "mod_interior_classic_bench",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_interior_classic_bench.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 700556
+    },
+    {
+      "asset_id": "mod_interior_luxury_lounge",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_interior_luxury_lounge.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 723256
+    },
+    {
+      "asset_id": "mod_interior_sport_bucket",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_interior_sport_bucket.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 729464
+    },
+    {
+      "asset_id": "mod_interior_work_utility",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_interior_work_utility.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 684876
+    },
+    {
+      "asset_id": "mod_light_car_popup",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_car_popup.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 31708,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_car_round_classic",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_car_round_classic.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 33328,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_car_sedan_sleek",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_car_sedan_sleek.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 33328,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_roof_lightbar",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_roof_lightbar.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 28528,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_suv_fog_bumper",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_suv_fog_bumper.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 31744,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_suv_matrix",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_suv_matrix.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 49324,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_truck_halogen_dual",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch3.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_truck_halogen_dual.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 39460,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_light_truck_projector_black",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_light_truck_projector_black.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 42360,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_lightpkg_bed_led_strip",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_lightpkg_bed_led_strip.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 17168,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_lightpkg_chase_bar",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_lightpkg_chase_bar.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 32756,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_lightpkg_ditch_apillar",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_lightpkg_ditch_apillar.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 32212,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_lightpkg_grille_amber3",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_lightpkg_grille_amber3.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 23492,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_lightpkg_rock_underbody",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_lightpkg_rock_underbody.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 17084,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_lightpkg_roof_clearance5",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_lightpkg_roof_clearance5.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 36492,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_mirror_aero_paint",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_mirror_aero_paint.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 25804,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_mirror_tow_extended",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_mirror_tow_extended.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 29920,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_mudflaps_heavy_set",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_mudflaps_heavy_set.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30104
+    },
+    {
+      "asset_id": "mod_overhead_dome_console",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_overhead_dome_console.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 25740
+    },
+    {
+      "asset_id": "mod_pedals_alloy_sport",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_pedals_alloy_sport.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 23404,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_pedals_rubber",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_pedals_rubber.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 28060,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_radio_cb_trucker",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_radio_cb_trucker.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 46868,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_radio_modern_din",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_radio_modern_din.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30172,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_radio_retro_amfm",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_radio_retro_amfm.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 62476,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_radio_touchscreen_nav",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_radio_touchscreen_nav.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 23840,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_roof_rack_basket",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_roof_rack_basket.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 57568
+    },
+    {
+      "asset_id": "mod_seat_front_bench",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_front_bench.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 54736
+    },
+    {
+      "asset_id": "mod_seat_front_bucket_cloth",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_front_bucket_cloth.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 59476
+    },
+    {
+      "asset_id": "mod_seat_front_luxury_leather",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_front_luxury_leather.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 55932
+    },
+    {
+      "asset_id": "mod_seat_front_sport_bolster",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_front_sport_bolster.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 67948
+    },
+    {
+      "asset_id": "mod_seat_rear_bench",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_rear_bench.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 65752
+    },
+    {
+      "asset_id": "mod_seat_rear_captain_pair",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_rear_captain_pair.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 91680
+    },
+    {
+      "asset_id": "mod_seat_rear_fold_storage",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_rear_fold_storage.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 32228
+    },
+    {
+      "asset_id": "mod_seat_rear_split_6040",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seat_rear_split_6040.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 53512
+    },
+    {
+      "asset_id": "mod_seatbelt_3pt_standard",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seatbelt_3pt_standard.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 45568,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_seatbelt_racing_harness",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_seatbelt_racing_harness.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 31456,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_shifter_4wd_twin",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_shifter_4wd_twin.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 54700,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_shifter_auto_console",
+      "script": "blender/scripts/phase12_vehicles/build_vehicle_interiors.py",
+      "output_glb": "public/models/phase12_vehicles/mod_shifter_auto_console.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 44816,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_shifter_manual_stick",
+      "script": "blender/scripts/phase12_vehicles/build_interior_batch_b.py",
+      "output_glb": "public/models/phase12_vehicles/mod_shifter_manual_stick.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 39528,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_sidesteps_tubular",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_sidesteps_tubular.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 122516
+    },
+    {
+      "asset_id": "mod_sunvisors_pair",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_sunvisors_pair.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 16912,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_susp_heavy_leaf",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_susp_heavy_leaf.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 53632
+    },
+    {
+      "asset_id": "mod_susp_offroad_lift",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_susp_offroad_lift.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 91596
+    },
+    {
+      "asset_id": "mod_susp_sport_lowered",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_susp_sport_lowered.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 92200
+    },
+    {
+      "asset_id": "mod_susp_stock_coil",
+      "script": "blender/scripts/phase12_vehicles/build_underbody_batch_a.py",
+      "output_glb": "public/models/phase12_vehicles/mod_susp_stock_coil.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 91976
+    },
+    {
+      "asset_id": "mod_suv_rear_canopy",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_suv_rear_canopy.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 48200
+    },
+    {
+      "asset_id": "mod_taillight_car_bar",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_taillight_car_bar.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 19612,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_taillight_suv_wrap",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_taillight_suv_wrap.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 32944,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_taillight_truck_blade",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_taillight_truck_blade.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 31732,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "mod_trans_manual_6spd",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_trans_manual_6spd.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 18820,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_trans_transfer_4wd",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_trans_transfer_4wd.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 18856,
+      "min_coverage": 4.0
+    },
+    {
+      "asset_id": "mod_truck_bed_flatbed",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_truck_bed_flatbed.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 33916
+    },
+    {
+      "asset_id": "mod_truck_bed_long",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_truck_bed_long.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 55864
+    },
+    {
+      "asset_id": "mod_truck_cab_extended",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_truck_cab_extended.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 170384
+    },
+    {
+      "asset_id": "mod_truck_cab_regular",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch2.py",
+      "output_glb": "public/models/phase12_vehicles/mod_truck_cab_regular.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 144668
+    },
+    {
+      "asset_id": "mod_wheel_classic_mesh",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_classic_mesh.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 70732
+    },
+    {
+      "asset_id": "mod_wheel_mud_beadlock",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_mud_beadlock.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 78656
+    },
+    {
+      "asset_id": "mod_wheel_sport_split_y",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_sport_split_y.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 83716
+    },
+    {
+      "asset_id": "mod_wheel_steelie_work",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_steelie_work.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 73920
+    },
+    {
+      "asset_id": "mod_wheel_steer_classic_wood",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_steer_classic_wood.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 46780
+    },
+    {
+      "asset_id": "mod_wheel_steer_sport_flat",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_steer_sport_flat.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 53416
+    },
+    {
+      "asset_id": "mod_wheel_steer_utility_grip",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wheel_steer_utility_grip.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 46760
+    },
+    {
+      "asset_id": "mod_wipers_front_pair",
+      "script": "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+      "output_glb": "public/models/phase12_vehicles/mod_wipers_front_pair.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 30232,
+      "min_coverage": 1.5
+    },
+    {
+      "asset_id": "prop_gas_can",
+      "script": "blender/scripts/phase12_vehicles/build_gas_props.py",
+      "output_glb": "public/models/phase12_vehicles/prop_gas_can.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 2276384
+    },
+    {
+      "asset_id": "prop_gas_pump",
+      "script": "blender/scripts/phase12_vehicles/build_gas_props.py",
+      "output_glb": "public/models/phase12_vehicles/prop_gas_pump.glb",
+      "status": "built",
+      "material": "VehicleStandard",
+      "size_bytes": 5652552
+    }
+  ]
+}

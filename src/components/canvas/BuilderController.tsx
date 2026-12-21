@@ -9,6 +9,111 @@ import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
 import { findNearestDoor, resolvePlayerWallCollision } from '../../engine/collision';
+import { findWalkPath, moveCircleVsTiles, resolveCircleVsSolidTiles } from '../../engine/worldTiles/placement';
+import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions';
+import { GROUND_LIFT_FT } from '../../engine/worldTiles/tileInstances';
+import { clampCameraBoomToTileWalls } from '../../engine/worldTiles/tileColliders';
+import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
+import { tileGroundHeight } from '../../engine/worldTiles/tileGround';
+import {
+  avatarTileBody,
+  easeStepLift,
+  ghostTilesUnderAvatar,
+  releaseGhostTiles,
+  resetAvatarTileBody,
+  softFootstepsAt,
+  softPushSpeed,
+} from '../../engine/worldTiles/avatarTileBody';
+import { playTileSound } from '../../engine/juice/tileSfx';
+import { findTileDoor, findTileSeat } from '../../engine/worldTiles/tileSeats';
+import { kenneySamples } from '../../engine/kenneySamplePlayer';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
+
+/** Surface lift of the ground tile under (x, z): step_over slabs, paving and thresholds (eased per frame). */
+function tileStepTargetAt(wx: number, wz: number): number {
+  return groundSurfaceOffsetAt(useWorldTileStore.getState().world, wx, wz, GROUND_LIFT_FT);
+}
+
+/**
+ * E next to an interact_use tile (a bench): walk up, turn and sit (getting up plays it back). Returns
+ * false when no seat is in reach.
+ */
+function sitOnTileSeat(): boolean {
+  const p = cameraHandoff.playerPos;
+  const world = useWorldTileStore.getState().world;
+  const seat = findTileSeat(world, p.x, p.z, PLAYER_RADIUS_FT);
+  if (!seat) return false;
+  const lie = seat.pose === 'lie';
+  // Walk around the furniture to the front approach point (never through the sofa / table).
+  const route = findWalkPath(world, p.x, p.z, seat.stand[0], seat.stand[1], PLAYER_RADIUS_FT);
+  useLifeStore.getState().startActivity({
+    actionId: `tile-${seat.pose}-${seat.assetId}`,
+    label: lie ? 'Rest' : 'Sit',
+    status: lie ? `Resting on the ${seat.assetId}` : `Sitting on the ${seat.assetId.replace(/_/g, ' ')}`,
+    icon: lie ? '🛏️' : '🪑',
+    pose: seat.pose,
+    anchor: [seat.seat[0], seat.rootY, seat.seat[1]],
+    yaw: seat.yaw,
+    stand: seat.stand,
+    path: seat.path,
+    approach: route && route.length > 1 ? route.slice(0, -1) : undefined,
+  });
+  return true;
+}
+
+/** E next to a house door: open or close its whole run (and play the door sound). */
+function toggleNearbyTileDoor(): boolean {
+  const p = cameraHandoff.playerPos;
+  const st = useWorldTileStore.getState();
+  const door = findTileDoor(st.world, p.x, p.z);
+  if (!door) return false;
+  const open = st.toggleDoor(door.tile);
+  if (open === null) return false;
+  if (open) pulseExpression('happy');
+  kenneySamples.playBank(open ? 'doorOpen' : 'doorClose', { volume: 0.5, pitchMin: 0.97, pitchMax: 1.03 });
+  return true;
+}
+
+/** Below this boom length (ft) inside tile walls, the camera tilts up over the walls instead of hiding her. */
+const INDOOR_VIEW_FT = 6;
+/** How steep (radians) the indoor tilt may go: ~83° down, past the 69° manual limit, for tight rooms. */
+const INDOOR_MAX_PITCH = -1.45;
+/** Visual height of a tile wall (camera boom clamp). */
+const tileWallHeightFt = (id: string) => visualSpecOf(id).heightFt;
+/** ...plus a margin, for the feet sightline (so the wall top does not graze her shoes). */
+const tileWallHeightPadded = (id: string) => visualSpecOf(id).heightFt + 0.5;
+
+/** Terrain under the feet plus the eased step_over lift of the ground tile she stands on. */
+function walkGroundAt(wx: number, wz: number): number {
+  return getWalkHeight(wx, wz) + avatarTileBody.stepLift;
+}
+import { tilePointerDown, tilePointerUp } from '../../store/worldTileAim';
+import {
+  interactiveGhostAim,
+  interactiveGhostPointerDown,
+  interactiveGhostPointerUp,
+  interactiveGhostRightClick,
+  liveAssetGroups,
+  liveVehicleMotion,
+  useInteractiveAssetsStore,
+} from '../../store/useInteractiveAssetsStore';
+import {
+  computeFuelBurnPct,
+  computeVehicleTransitionPose,
+  getVehicleDoorStandForSeat,
+  getVehicleDriverEyeLocal,
+  getVehicleDriverSeatLocal,
+  getVehicleSeatLocal,
+  stepVehicleKinematics,
+  vehicleLocalToWorld,
+} from '../../engine/vehicleDrive';
+import {
+  computeVehicleAudioParams,
+  resolveTireProfile,
+  resolveVehicleEngineProfile,
+  resolveVehicleTerrain,
+  vehicleAudioEngine,
+} from '../../engine/vehicleAudio';
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
@@ -37,6 +142,9 @@ import {
 import { CarriedMaterial, Stud, DrywallSheet, InsulationRoll, Bucket } from './MaterialModels';
 import { FurnitureGeometry } from './FurnitureGeometry';
 import type { HeldOverride } from './CozyAvatar';
+import { BumpDetector, pulseExpression } from '../../engine/avatarExpression';
+import { gameEvents } from '../../engine/gameEvents';
+import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
 
 // ---------- Body ----------
 const STAND_EYE_HEIGHT = 5.3;
@@ -44,12 +152,12 @@ const CROUCH_EYE_HEIGHT = 3.1;
 const PLAYER_RADIUS_FT = 0.85;
 
 // ---------- Movement physics (feet, seconds) ----------
-const WALK_SPEED = 8.2;
-const RUN_SPEED = 13.5;
-const CROUCH_SPEED = 4.8;
-const GROUND_ACCEL = 70; // how fast you reach full speed
-const GROUND_FRICTION = 55; // how fast you stop when you let go
-const AIR_ACCEL = 22; // a little steering while in the air
+const WALK_SPEED = 5.15; // natural walk (~3.51 mph, +0.1 mph)
+const RUN_SPEED = 11.8; // energetic sprint contrast (+0.1 mph)
+const CROUCH_SPEED = 3.1;
+const GROUND_ACCEL = 26; // natural forward ramp-up with slight inertia
+const GROUND_FRICTION = 19; // soft inertia coast on walk stop, weighty brake from sprint
+const AIR_ACCEL = 20; // a little steering while in the air
 const GRAVITY = 34;
 const FALL_GRAVITY_MULT = 1.55; // falls faster than it rises = snappy, not floaty
 const JUMP_VELOCITY = 12.5;
@@ -62,6 +170,10 @@ const JUMP_BUFFER = 0.14; // Space pressed just before landing still counts
 const CAM_MIN_DIST = 3.5;
 const CAM_MAX_DIST = 22;
 const CAM_WALL_PADDING = 0.45;
+const CAM_BASE_PITCH = -0.56;
+const CAM_SHOULDER_RIGHT_FT = 1.65;
+const CAM_GROUND_LOOK_AHEAD_FT = 2.4;
+const CAM_GROUND_LOOK_DROP_FT = 1.75;
 const MODE_BLEND_SECONDS = 0.8;
 
 const BUILDER_QUICK_TOOLS: BuilderTool[] = [
@@ -190,6 +302,7 @@ export const BuilderController: React.FC = () => {
   const keysRef = useRef<Record<string, boolean>>({});
   const tappedKeysRef = useRef<Record<string, number>>({});
   const isRightDragRef = useRef(false);
+  const lastDriveCamInputRef = useRef(0);
   const isActionRef = useRef(false);
 
   // Player world position, velocity & facing
@@ -197,7 +310,7 @@ export const BuilderController: React.FC = () => {
   const velRef = useRef(new THREE.Vector3()); // horizontal velocity (x, z)
   const avatarYawRef = useRef(Math.PI);
   const camYawRef = useRef(0);
-  const camPitchRef = useRef(-0.18);
+  const camPitchRef = useRef(CAM_BASE_PITCH);
 
   // Vertical physics
   const feetYRef = useRef(0);
@@ -211,12 +324,22 @@ export const BuilderController: React.FC = () => {
 
   const walkBobRef = useRef(0);
   const swingRef = useRef(0);
+  const lastBuildSeqRef = useRef(cameraHandoff.buildGesture.seq);
+  const bumpRef = useRef(new BumpDetector());
+
+  // Placing a tile makes her happy for a moment (the live face reads the pulse).
+  useEffect(() => gameEvents.on('tilePlaced', () => pulseExpression('happy')), []);
+  const buildFaceYawRef = useRef(0);
+  const buildFaceUntilRef = useRef(0);
 
   // Camera smoothing, zoom & collision
   const camDistTargetRef = useRef(cameraHandoff.camDist);
   const camDistRef = useRef(cameraHandoff.camDist);
   const camClampedDistRef = useRef(cameraHandoff.camDist);
+  const shoulderOffsetRef = useRef(CAM_SHOULDER_RIGHT_FT);
   const liftRef = useRef(0);
+  /** Extra boom pitch (radians, negative = higher) eased in when tile walls box the camera in (roofless rooms). */
+  const indoorPitchRef = useRef(0);
   const focusRef = useRef(new THREE.Vector3());
   const focusInitRef = useRef(false);
   const camBlockersRef = useRef<THREE.Object3D[]>([]);
@@ -244,7 +367,7 @@ export const BuilderController: React.FC = () => {
     chair: 0,
   });
   const poseStateRef = useRef({ y: 0, lie: 0, pose: 'stand' as string });
-  const approachRef = useRef({ t: 0, best: Infinity, stuck: 0 });
+  const approachRef = useRef({ t: 0, best: Infinity, stuck: 0, wp: 0 });
   const handGroupRef = useRef<THREE.Group>(null);
   const avatarAnimRef = useRef({
     walkPhase: 0,
@@ -252,10 +375,19 @@ export const BuilderController: React.FC = () => {
     isRunning: false,
     isJumping: false,
     isCrouching: false,
+    moveBlend: 0,
+    runBlend: 0,
+    crouchBlend: 0,
+    airBlend: 0,
+    vy: 0,
+    skidding: false,
+    skidBlend: 0,
     swing: 0,
     pose: 'stand' as Pose,
     carryKind: null as string | null,
     seated: false,
+    interactSeq: 0,
+    lookTargetYaw: null as number | null,
   });
 
   // Pre-allocated vectors (zero GC in useFrame!)
@@ -270,6 +402,7 @@ export const BuilderController: React.FC = () => {
   const desiredPos = useRef(new THREE.Vector3());
   const desiredQuat = useRef(new THREE.Quaternion());
   const camDirVec = useRef(new THREE.Vector3());
+  const camProbeVec = useRef(new THREE.Vector3());
   const lookTargetVec = useRef(new THREE.Vector3());
   const lookMatrix = useRef(new THREE.Matrix4());
   const lookEuler = useRef(new THREE.Euler(0, 0, 0, 'YXZ'));
@@ -281,6 +414,14 @@ export const BuilderController: React.FC = () => {
   const lastTerrainHudRef = useRef(0);
   const lastStepPhaseRef = useRef(0);
   const wasGlidingRef = useRef(false);
+  const moveBlendRef = useRef(0);
+  const runBlendRef = useRef(0);
+  const crouchBlendRef = useRef(0);
+  const airBlendRef = useRef(0);
+  const skidUntilRef = useRef(0);
+  const skidBlendRef = useRef(0);
+  const skidDirRef = useRef({ x: 0, z: 1 });
+  const wasSkiddingRef = useRef(false);
 
   const startCameraBlend = () => {
     blendFromPos.current.copy(camera.position);
@@ -311,7 +452,7 @@ export const BuilderController: React.FC = () => {
     const dx = camera.position.x - playerPosRef.current.x;
     const dz = camera.position.z - playerPosRef.current.z;
     camYawRef.current = Math.hypot(dx, dz) > 0.5 ? Math.atan2(dx, dz) : 0;
-    camPitchRef.current = -0.22;
+    camPitchRef.current = CAM_BASE_PITCH;
     // Ignore any "step out of the chair" request left over from before
     lastStandSeqRef.current = useLifeStore.getState().standRequest?.seq ?? lastStandSeqRef.current;
     camDistTargetRef.current = cameraHandoff.camDist;
@@ -327,6 +468,7 @@ export const BuilderController: React.FC = () => {
   // One-click Room Warp requests (also glide)
   useEffect(() => {
     if (mode !== 'builder' || !builderWarpRequest) return;
+    pulseExpression('surprised');
     const [wx, wy, wz] = builderWarpRequest.position;
     // Never land inside a wall or a piece of furniture, and stay on the same side of the house (never jump outside!)
     const game0 = useGameStore.getState();
@@ -362,12 +504,19 @@ export const BuilderController: React.FC = () => {
         bestZ = f0.z;
       }
     }
+    // Never land inside a solid world tile (fence, bench...): the nearest exit she could walk to without
+    // crossing a wall, kept inside the lab / square; with none in reach she stays and walks out (ghosted).
+    const tileSafe = resolveCircleVsSolidTiles(useWorldTileStore.getState().world, bestX, bestZ, PLAYER_RADIUS_FT);
+    bestX = tileSafe.x;
+    bestZ = tileSafe.z;
+    resetAvatarTileBody(tileSafe.ghost);
+    avatarTileBody.stepLift = tileStepTargetAt(bestX, bestZ);
     playerPosRef.current.set(bestX, wy, bestZ);
     feetYRef.current = wy;
     velYRef.current = 0;
     velRef.current.set(0, 0, 0);
     camYawRef.current = builderWarpRequest.yaw;
-    camPitchRef.current = -0.15;
+    camPitchRef.current = CAM_BASE_PITCH;
     avatarYawRef.current = builderWarpRequest.yaw + Math.PI;
     focusInitRef.current = false;
     // A warp ends whatever she was doing, without snapping her back to the old seat
@@ -424,6 +573,8 @@ export const BuilderController: React.FC = () => {
     }
 
     if (data.doorOpeningId && isInitialClick && state.activeTool === 'inspect') {
+      // closedDoorIds[id] true = closed, so a door that was closed is opening now
+      if (state.closedDoorIds[data.doorOpeningId]) pulseExpression('happy');
       state.toggleDoor(data.doorOpeningId);
       return;
     }
@@ -536,6 +687,11 @@ export const BuilderController: React.FC = () => {
       // Ignore hotkeys while typing (e.g. character name)
       const tag = document.activeElement?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      // She stands still for the Character Creator (Escape closes it).
+      if (useAvatarCreatorStore.getState().open) {
+        if (e.code === 'Escape') useAvatarCreatorStore.getState().setOpen(false);
+        return;
+      }
 
       keysRef.current[e.code] = true;
       // Latch short taps so quick key presses always produce at least a small step (~0.11s)
@@ -569,14 +725,23 @@ export const BuilderController: React.FC = () => {
 
       if (e.code === 'KeyE' && !e.repeat) {
         // Action bubbles first (what you're looking at), then doors, then the nearest furniture
-        if (!handleInteractKey('primary')) {
+        let interacted = false;
+        if (handleInteractKey('primary')) {
+          interacted = true;
+        } else {
           const state = useGameStore.getState();
           if (state.nearbyDoorId) {
             state.toggleDoor(state.nearbyDoorId);
-          } else {
-            handleInteractKey('fallback');
+            interacted = true;
+          } else if (toggleNearbyTileDoor()) {
+            interacted = true;
+          } else if (sitOnTileSeat()) {
+            interacted = true;
+          } else if (handleInteractKey('fallback')) {
+            interacted = true;
           }
         }
+        if (interacted) avatarAnimRef.current.interactSeq += 1;
       }
 
       if (e.code === 'KeyV' && !e.repeat) {
@@ -614,8 +779,60 @@ export const BuilderController: React.FC = () => {
       useGameStore.getState().setCrouching(false);
     };
 
-    // Scroll = Roblox-style zoom. All the way in = first person, scroll out to come back.
+    // Controller-separated wheel ruleset:
+    // 1. Driving Mode: scroll zooms chase camera and transitions seamlessly into/out of 1st-person cockpit (never touches tiles).
+    // 2. Build Mode: scroll cycles similar 3D placement items or resizes ground/flooring tile brush (Shift+Scroll still zooms camera).
+    // 3. On-Foot Avatar Mode: Roblox-style 3rd <-> 1st person camera zoom.
     const onWheel = (e: WheelEvent) => {
+      if (useAvatarCreatorStore.getState().open) return; // the creator zooms its own camera
+
+      // --- 1. Driving Mode Controller Ruleset (completely isolated from Build Mode) ---
+      const ia = useInteractiveAssetsStore.getState();
+      if (ia.drivingVehicleUid || ia.vehicleTransition) {
+        if (!ia.drivingVehicleUid || Math.abs(e.deltaY) < 2) return;
+        const DRIVE_MIN_DIST = 9.5;
+        const DRIVE_MAX_DIST = 24;
+        const zoomingIn = e.deltaY < 0;
+        if (ia.drivingCameraMode === 'first') {
+          if (!zoomingIn) {
+            camDistTargetRef.current = 11.2;
+            camDistRef.current = DRIVE_MIN_DIST;
+            ia.setDrivingCameraMode('third');
+          }
+          return;
+        }
+        if (zoomingIn && camDistTargetRef.current <= DRIVE_MIN_DIST + 0.15) {
+          ia.setDrivingCameraMode('first');
+          return;
+        }
+        const factor = zoomingIn ? 0.86 : 1.16;
+        camDistTargetRef.current = THREE.MathUtils.clamp(
+          camDistTargetRef.current * factor,
+          DRIVE_MIN_DIST,
+          DRIVE_MAX_DIST
+        );
+        return;
+      }
+
+      // --- 2. Build Mode Controller Ruleset ---
+      if (ia.placingSpecId && !e.shiftKey) {
+        if (Math.abs(e.deltaY) >= 4) {
+          ia.cyclePlacingSimilar(e.deltaY > 0 ? 1 : -1);
+        }
+        return;
+      }
+      const wt = useWorldTileStore.getState();
+      const isGroundTileBrush =
+        wt.active && !wt.demolish && wt.world.registry.get(wt.assetId)?.layer === 'ground';
+      if (isGroundTileBrush && !e.shiftKey) {
+        if (Math.abs(e.deltaY) >= 4) {
+          // Scroll up (deltaY < 0) = more tiles; scroll down (deltaY > 0) = fewer tiles
+          wt.stepBrushSize(e.deltaY < 0 ? 1 : -1);
+        }
+        return;
+      }
+
+      // --- 3. On-Foot Avatar Mode Camera Zoom ---
       const state = useGameStore.getState();
       const zoomingIn = e.deltaY < 0;
       if (state.cameraPerspective === 'first') {
@@ -639,15 +856,45 @@ export const BuilderController: React.FC = () => {
       cameraHandoff.camDist = camDistTargetRef.current;
     };
 
+    let rightDownX = 0;
+    let rightDownY = 0;
+    let rightCancelledDrag = false;
+
     const onMouseDown = (e: MouseEvent) => {
       if (useGameStore.getState().characterCreatorOpen) return;
+      if (useAvatarCreatorStore.getState().open) return; // the creator drags to orbit instead
       if ((e.target as HTMLElement | null)?.closest?.('[data-hud]')) return;
       if (e.button === 2) {
+        rightDownX = e.clientX;
+        rightDownY = e.clientY;
+        rightCancelledDrag = false;
+        // Right-clicking mid-drag immediately cancels the in-progress long wall/counter run
+        if (interactiveGhostAim.dragging && interactiveGhostRightClick()) {
+          rightCancelledDrag = true;
+          return;
+        }
         isRightDragRef.current = true;
         return;
       }
       if (e.button === 0) {
         const locked = document.pointerLockElement === dom;
+        // 3D Interactive Ghost Placement (walls, beams, trim, furniture & props): click/drag places the ghost
+        if (interactiveGhostPointerDown()) return;
+        // Tile Build (T): left click places on the tile in front of the avatar instead of using the tool.
+        if (useWorldTileStore.getState().active && !useGameStore.getState().drivingVehicleId) {
+          // Click places; press-drag-release fills a rectangle or paints a brush stroke (worldTileAim.ts).
+          tilePointerDown(e.shiftKey);
+          // Cursor aim keeps the mouse free (right-drag turns the camera); ahead aim uses mouse-look.
+          const cursorAim = useWorldTileStore.getState().aimSource === 'cursor';
+          if (!cursorAim && !locked && dom.isConnected && typeof dom.requestPointerLock === 'function') {
+            try {
+              Promise.resolve(dom.requestPointerLock()).catch(() => {});
+            } catch {
+              // ignore pointer lock rejections when focus changes
+            }
+          }
+          return;
+        }
         // Clicked furniture, the supply pallet, a dropped item, or a wall while carrying?
         if (handleWorldClick(locked, e.clientX, e.clientY)) return;
         if (!locked) {
@@ -670,15 +917,28 @@ export const BuilderController: React.FC = () => {
     const onMouseUp = (e: MouseEvent) => {
       if (e.button === 2) {
         isRightDragRef.current = false;
+        if (!rightCancelledDrag) {
+          const moved = Math.hypot(e.clientX - rightDownX, e.clientY - rightDownY);
+          if (moved < 6) {
+            interactiveGhostRightClick();
+          }
+        }
+        rightCancelledDrag = false;
       } else if (e.button === 0) {
         isActionRef.current = false;
         prevPaintUVRef.current = null;
+        if (!interactiveGhostPointerUp()) {
+          tilePointerUp();
+        }
       }
     };
 
     const onMouseMove = (e: MouseEvent) => {
       const locked = document.pointerLockElement === dom;
       if (!locked && !isRightDragRef.current) return;
+      if (Math.abs(e.movementX) > 0 || Math.abs(e.movementY) > 0) {
+        lastDriveCamInputRef.current = performance.now();
+      }
       camYawRef.current -= e.movementX * 0.0028;
       camPitchRef.current = Math.max(
         -Math.PI / 2.4,
@@ -807,6 +1067,309 @@ export const BuilderController: React.FC = () => {
     // While driving a vehicle, DrivableVehicles controls camera & avatar seat
     if (state.drivingVehicleId) return;
 
+    // --- Interactive Modular Vehicle Enter/Exit Animation & Live Driving ---
+    const ia = useInteractiveAssetsStore.getState();
+    const dtVeh = Math.min(delta, 0.05);
+    if (ia.vehicleTransition) {
+      const tr = ia.vehicleTransition;
+      const veh = ia.items.find((it) => it.uid === tr.uid);
+      if (!veh) {
+        ia.finishExitVehicle();
+        return;
+      }
+      const nextP = Math.min(1, tr.progress + dtVeh / 1.05);
+      ia.setVehicleTransitionProgress(nextP);
+      const seatSlot = tr.seat ?? 'driver';
+      const standW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleDoorStandForSeat(veh.specId, seatSlot));
+      const seatW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleSeatLocal(veh.specId, seatSlot));
+      const pose = computeVehicleTransitionPose(tr.phase, nextP, standW, seatW, veh.rotationY);
+
+      playerPosRef.current.set(pose.avatarPos[0], pose.avatarPos[1], pose.avatarPos[2]);
+      feetYRef.current = pose.avatarPos[1];
+      velYRef.current = 0;
+      avatarYawRef.current = pose.avatarYaw;
+      cameraHandoff.playerPos.copy(playerPosRef.current);
+      avatarAnimRef.current.pose = pose.seated ? 'sit' : 'stand';
+      avatarAnimRef.current.seated = pose.seated;
+      avatarAnimRef.current.isMoving = !pose.seated;
+      avatarAnimRef.current.isRunning = false;
+      avatarAnimRef.current.isJumping = false;
+      avatarAnimRef.current.isCrouching = false;
+      avatarAnimRef.current.airBlend = 0;
+      avatarAnimRef.current.crouchBlend = 0;
+      avatarAnimRef.current.moveBlend = pose.seated ? 0 : 0.45;
+      if (avatarGroupRef.current) {
+        avatarGroupRef.current.position.copy(playerPosRef.current);
+        avatarGroupRef.current.rotation.y = avatarYawRef.current;
+      }
+      if (poseGroupRef.current) {
+        poseGroupRef.current.position.y = 0;
+        poseGroupRef.current.rotation.x = 0;
+        poseGroupRef.current.rotation.z = 0;
+      }
+      // Smoothly glide into the left-side rear-windshield view during enter/exit transition
+      const trYaw = veh.rotationY + Math.PI - 0.25;
+      const trPitch = -0.20;
+      const trDist = 11.8;
+      const trHoriz = Math.cos(trPitch) * trDist;
+      const trFocusX = veh.position[0] + Math.sin(veh.rotationY) * 5.5;
+      const trFocusY = veh.position[1] + 3.35;
+      const trFocusZ = veh.position[2] + Math.cos(veh.rotationY) * 5.5;
+      const camX = trFocusX + Math.sin(trYaw) * trHoriz;
+      const camZ = trFocusZ + Math.cos(trYaw) * trHoriz;
+      const camY = trFocusY - Math.sin(trPitch) * trDist;
+      camera.position.lerp(camProbeVec.current.set(camX, camY, camZ), Math.min(1, dtVeh * 6));
+      camera.lookAt(trFocusX, trFocusY, trFocusZ);
+
+      if (nextP >= 1) {
+        if (tr.phase === 'entering') {
+          camYawRef.current = trYaw;
+          camPitchRef.current = trPitch;
+          camDistTargetRef.current = trDist;
+          camDistRef.current = trDist;
+          focusRef.current.set(trFocusX, trFocusY, trFocusZ);
+          ia.finishEnterVehicle(tr.uid);
+        } else {
+          ia.finishExitVehicle();
+        }
+      }
+      return;
+    }
+
+    // Ensure avatar visibility & driving hand pose are restored whenever not driving
+    if (!ia.drivingVehicleUid) {
+      if (avatarGroupRef.current) avatarGroupRef.current.visible = true;
+      (avatarAnimRef.current as { steerAngle?: number }).steerAngle = undefined;
+    }
+
+    if (ia.drivingVehicleUid) {
+      const uid = ia.drivingVehicleUid;
+      const veh = ia.items.find((it) => it.uid === uid);
+      if (!veh) {
+        ia.startExitVehicle();
+        return;
+      }
+      const keys = keysRef.current;
+      const forward = Boolean(keys['KeyW'] || keys['ArrowUp']);
+      const backward = Boolean(keys['KeyS'] || keys['ArrowDown']);
+      const left = Boolean(keys['KeyA'] || keys['ArrowLeft']);
+      const right = Boolean(keys['KeyD'] || keys['ArrowRight']);
+      const handbrake = Boolean(keys['Space']);
+
+      const tileWorld = useWorldTileStore.getState().world;
+      const terrain = resolveVehicleTerrain(tileWorld, veh.position[0], veh.position[2]);
+      const prevM = liveVehicleMotion[uid] ?? {
+        wheelSpinRad: 0,
+        steerAngleRad: 0,
+        speedFtS: 0,
+        isPeelingOut: false,
+        terrain,
+      };
+      const curFuelPct = prevM.fuelPct ?? veh.fuelPct ?? 100;
+      const hasFuel = curFuelPct > 0.05;
+      const nextK = stepVehicleKinematics(
+        {
+          x: veh.position[0],
+          y: veh.position[1],
+          z: veh.position[2],
+          rotationY: veh.rotationY,
+          speedFtS: prevM.speedFtS,
+          steerAngleRad: prevM.steerAngleRad,
+          wheelSpinRad: prevM.wheelSpinRad,
+          isPeelingOut: prevM.isPeelingOut,
+          pitchRad: prevM.pitchRad,
+          pitchVel: prevM.pitchVel,
+          rollRad: prevM.rollRad,
+          rollVel: prevM.rollVel,
+          bodyPitchRad: prevM.bodyPitchRad,
+          bodyRollRad: prevM.bodyRollRad,
+          heaveFt: prevM.heaveFt,
+          heaveVel: prevM.heaveVel,
+          tireSquashY: prevM.tireSquashY,
+          throttleSmooth: prevM.throttleSmooth,
+          lateralVel: prevM.lateralVel,
+          rpm: prevM.rpm,
+        },
+        {
+          forward,
+          backward,
+          left,
+          right,
+          handbrake,
+          terrain,
+          hasFuel,
+          groundHeightAt: tileGroundHeight,
+          isSolidAt: (wx, wz) => tileWorld.isSolidAt(wx, wz),
+        },
+        dtVeh
+      );
+      const nextFuelPct = Math.max(
+        0,
+        curFuelPct - computeFuelBurnPct(nextK.speedFtS, forward || backward, nextK.isPeelingOut, dtVeh)
+      );
+      veh.fuelPct = nextFuelPct;
+      liveVehicleMotion[uid] = {
+        wheelSpinRad: nextK.wheelSpinRad,
+        steerAngleRad: nextK.steerAngleRad,
+        speedFtS: nextK.speedFtS,
+        isPeelingOut: nextK.isPeelingOut,
+        terrain,
+        pitchRad: nextK.pitchRad,
+        pitchVel: nextK.pitchVel,
+        rollRad: nextK.rollRad,
+        rollVel: nextK.rollVel,
+        bodyPitchRad: nextK.bodyPitchRad,
+        bodyRollRad: nextK.bodyRollRad,
+        heaveFt: nextK.heaveFt,
+        heaveVel: nextK.heaveVel,
+        tireSquashY: nextK.tireSquashY,
+        throttleSmooth: nextK.throttleSmooth,
+        lateralVel: nextK.lateralVel,
+        gear: nextK.gear,
+        rpm: nextK.rpm,
+        mph: nextK.mph,
+        braking: nextK.braking,
+        reversing: nextK.reversing,
+        turnSignal: nextK.turnSignal,
+        fuelPct: nextFuelPct,
+      };
+
+      const groundY = nextK.y;
+
+      // Move the entire vehicle (and any carried cargo) synchronously via direct Three.js Group refs
+      // in the exact same frame as the avatar & camera — ZERO 60fps React re-render vibration!
+      const vehGroup = liveAssetGroups[uid];
+      if (vehGroup) {
+        vehGroup.position.set(nextK.x, groundY, nextK.z);
+        vehGroup.rotation.y = nextK.rotationY;
+      }
+      // Keep store item's position/rotationY mutated in place for synchronous reads without triggering React re-renders
+      veh.position[0] = nextK.x;
+      veh.position[1] = groundY;
+      veh.position[2] = nextK.z;
+      veh.rotationY = nextK.rotationY;
+
+      for (const cargo of ia.items) {
+        if (cargo.carriedByVehicleUid !== uid || !cargo.cargoLocalOffset) continue;
+        const cw = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, cargo.cargoLocalOffset);
+        const cRot = nextK.rotationY + (cargo.cargoLocalRotY ?? 0);
+        cargo.position[0] = cw[0];
+        cargo.position[1] = cw[1];
+        cargo.position[2] = cw[2];
+        cargo.rotationY = cRot;
+        const cGroup = liveAssetGroups[cargo.uid];
+        if (cGroup) {
+          cGroup.position.set(cw[0], cw[1], cw[2]);
+          cGroup.rotation.y = cRot;
+        }
+      }
+
+      // Update procedural engine + terrain/peel-out tire audio
+      const engineProfile = resolveVehicleEngineProfile(veh.specId, veh.assembly?.slots?.Socket_Engine);
+      const tireProfile = resolveTireProfile(veh.assembly?.slots?.Socket_Wheel_FL);
+      vehicleAudioEngine.update(
+        computeVehicleAudioParams({
+          engineProfile,
+          tireProfile,
+          terrain,
+          speedFtS: nextK.speedFtS,
+          throttle: forward || backward ? 1 : 0,
+          isPeelingOut: nextK.isPeelingOut,
+        })
+      );
+
+      // Keep avatar seated inside the driver's seat facing forward
+      const seatW = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, getVehicleDriverSeatLocal(veh.specId));
+      playerPosRef.current.set(seatW[0], seatW[1], seatW[2]);
+      feetYRef.current = seatW[1];
+      velYRef.current = 0;
+      avatarYawRef.current = nextK.rotationY;
+      cameraHandoff.playerPos.copy(playerPosRef.current);
+      avatarAnimRef.current.pose = 'sit';
+      avatarAnimRef.current.seated = true;
+      avatarAnimRef.current.isMoving = false;
+      avatarAnimRef.current.isRunning = false;
+      avatarAnimRef.current.isJumping = false;
+      avatarAnimRef.current.isCrouching = false;
+      avatarAnimRef.current.airBlend = 0;
+      avatarAnimRef.current.crouchBlend = 0;
+      avatarAnimRef.current.moveBlend = 0;
+      // Avatar's head looks in the exact direction they are driving (leaning gaze into turns)
+      const headDriveYaw = nextK.rotationY + nextK.steerAngleRad * 0.65;
+      avatarAnimRef.current.lookTargetYaw = headDriveYaw;
+      (avatarAnimRef.current as { steerAngle?: number }).steerAngle = nextK.steerAngleRad;
+      if (avatarGroupRef.current) {
+        avatarGroupRef.current.visible = ia.drivingCameraMode !== 'first';
+        avatarGroupRef.current.position.copy(playerPosRef.current);
+        avatarGroupRef.current.rotation.y = avatarYawRef.current;
+      }
+      if (poseGroupRef.current) {
+        poseGroupRef.current.position.y = nextK.heaveFt ?? 0;
+        poseGroupRef.current.rotation.x = (nextK.bodyPitchRad ?? 0) * 0.45;
+        poseGroupRef.current.rotation.z = (nextK.bodyRollRad ?? 0) * 0.5;
+      }
+
+      const camIdleMs = performance.now() - lastDriveCamInputRef.current;
+      const shouldAutoRecenter = !isRightDragRef.current && camIdleMs > 1350;
+
+      if (ia.drivingCameraMode === 'first') {
+        // 1st-Person Cockpit View: wide ±110° head-look (right-drag, pointer-lock, or Q/Z quick mirror glances)
+        // Only auto-recenters after 3.2s idle while moving so parked head-look stays completely free!
+        const eyeW = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, getVehicleDriverEyeLocal(veh.specId));
+        const forwardYaw = headDriveYaw;
+        const glanceLeft = Boolean(keys['KeyQ']);
+        const glanceRight = Boolean(keys['KeyZ']);
+        if (glanceLeft || glanceRight) {
+          const targetGlance = nextK.rotationY + (glanceLeft ? 1.15 : -1.15);
+          camYawRef.current += angleDelta(camYawRef.current, targetGlance) * damp(10, dtVeh);
+          lastDriveCamInputRef.current = performance.now();
+        } else if (!isRightDragRef.current && Math.abs(nextK.speedFtS) > 1.5 && camIdleMs > 3200) {
+          camYawRef.current += angleDelta(camYawRef.current, forwardYaw) * damp(3.6, dtVeh);
+          camPitchRef.current += (-0.08 - camPitchRef.current) * damp(3.6, dtVeh);
+        }
+        // Allow looking ±110° left/right relative to truck heading (check both side mirrors & windows!)
+        const relYaw = THREE.MathUtils.clamp(angleDelta(nextK.rotationY, camYawRef.current), -1.92, 1.92);
+        const lookYaw = nextK.rotationY + relYaw;
+        const lookPitch = THREE.MathUtils.clamp(camPitchRef.current - (nextK.bodyPitchRad ?? 0) * 0.25, -0.62, 0.50);
+        camera.position.set(eyeW[0], eyeW[1] + (nextK.heaveFt ?? 0), eyeW[2]);
+        const lookX = eyeW[0] + Math.sin(lookYaw) * Math.cos(lookPitch) * 20;
+        const lookY = eyeW[1] + Math.sin(lookPitch) * 20 - 0.5;
+        const lookZ = eyeW[2] + Math.cos(lookYaw) * Math.cos(lookPitch) * 20;
+        camera.lookAt(lookX, lookY, lookZ);
+        camera.rotateZ(-(nextK.bodyRollRad ?? 0) * 0.2);
+        cameraHandoff.camYaw = lookYaw;
+        cameraHandoff.camPitch = camPitchRef.current;
+        return;
+      }
+
+      // Default 3rd-person driving view: dictated by the avatar's head direction, positioned on the
+      // LEFT side looking downward through the back windshield toward the center line ahead.
+      const defaultDriveYaw = headDriveYaw + Math.PI - 0.25;
+      const defaultDrivePitch = -0.20;
+      if (shouldAutoRecenter) {
+        camYawRef.current += angleDelta(camYawRef.current, defaultDriveYaw) * damp(4.8, dtVeh);
+        camPitchRef.current += (defaultDrivePitch - camPitchRef.current) * damp(4.2, dtVeh);
+      }
+      camDistRef.current += (THREE.MathUtils.clamp(camDistTargetRef.current, 9.5, 24) - camDistRef.current) * damp(8, dtVeh);
+      const chaseDist = THREE.MathUtils.clamp(camDistRef.current, 9.5, 24) + Math.min(1.6, Math.abs(nextK.speedFtS) * 0.05);
+      const drivePitch = THREE.MathUtils.clamp(camPitchRef.current, -0.95, 0.25);
+      const horiz = Math.cos(drivePitch) * chaseDist;
+      const focus = focusRef.current;
+      const targetFocusX = nextK.x + Math.sin(headDriveYaw) * 5.5;
+      const targetFocusZ = nextK.z + Math.cos(headDriveYaw) * 5.5;
+      focus.x += (targetFocusX - focus.x) * damp(14, dtVeh);
+      focus.y += (groundY + 3.35 - focus.y) * damp(10, dtVeh);
+      focus.z += (targetFocusZ - focus.z) * damp(14, dtVeh);
+      const targetCamX = focus.x + Math.sin(camYawRef.current) * horiz;
+      const targetCamZ = focus.z + Math.cos(camYawRef.current) * horiz;
+      const targetCamY = Math.max(groundY + 2.2, focus.y - Math.sin(drivePitch) * chaseDist);
+      camera.position.lerp(camProbeVec.current.set(targetCamX, targetCamY, targetCamZ), damp(12, dtVeh));
+      camera.lookAt(focus.x, focus.y, focus.z);
+      cameraHandoff.camYaw = camYawRef.current;
+      cameraHandoff.camPitch = camPitchRef.current;
+      return;
+    }
+
     const dt = Math.min(delta, 0.05);
     const keys = keysRef.current;
     const now = performance.now();
@@ -830,12 +1393,7 @@ export const BuilderController: React.FC = () => {
       velYRef.current = 0;
     }
 
-    if (keys['KeyQ']) camYawRef.current += 1.8 * dt;
-
-    // ---------- Input direction relative to camera ----------
-    const forward = forwardVec.current.set(-Math.sin(camYawRef.current), 0, -Math.cos(camYawRef.current));
-    const right = rightVec.current.set(Math.cos(camYawRef.current), 0, -Math.sin(camYawRef.current));
-    const move = moveVec.current.set(0, 0, 0);
+    if (keys['KeyQ'] && !useInteractiveAssetsStore.getState().placingSpecId) camYawRef.current += 1.8 * dt;
 
     const tapped = tappedKeysRef.current;
     const isPressed = (code: string) => {
@@ -847,10 +1405,27 @@ export const BuilderController: React.FC = () => {
       return false;
     };
 
-    if (isPressed('KeyW') || isPressed('ArrowUp')) move.add(forward);
-    if (isPressed('KeyS') || isPressed('ArrowDown')) move.sub(forward);
-    if (isPressed('KeyD') || isPressed('ArrowRight')) move.add(right);
-    if (isPressed('KeyA') || isPressed('ArrowLeft')) move.sub(right);
+    const pressingLeft = isPressed('KeyA') || isPressed('ArrowLeft');
+    const pressingRight = isPressed('KeyD') || isPressed('ArrowRight');
+    const pressingFwd = isPressed('KeyW') || isPressed('ArrowUp');
+    const pressingBack = isPressed('KeyS') || isPressed('ArrowDown');
+
+    // Pressing A / D smoothly rotates the over-the-shoulder camera in that direction (unless right-dragging)
+    if (!isRightDragRef.current) {
+      const camTurnSpeed = pressingFwd || pressingBack ? 1.75 : 2.1;
+      if (pressingLeft && !pressingRight) camYawRef.current += camTurnSpeed * dt;
+      if (pressingRight && !pressingLeft) camYawRef.current -= camTurnSpeed * dt;
+    }
+
+    // ---------- Input direction relative to camera ----------
+    const forward = forwardVec.current.set(-Math.sin(camYawRef.current), 0, -Math.cos(camYawRef.current));
+    const right = rightVec.current.set(Math.cos(camYawRef.current), 0, -Math.sin(camYawRef.current));
+    const move = moveVec.current.set(0, 0, 0);
+
+    if (pressingFwd) move.add(forward);
+    if (pressingBack) move.sub(forward);
+    if (pressingRight) move.add(right);
+    if (pressingLeft) move.sub(right);
 
     // ---------- Live Biome & Terrain Ruleset Evaluation ----------
     const biomeProg = useBiomeProgressionStore.getState();
@@ -882,15 +1457,30 @@ export const BuilderController: React.FC = () => {
     const isCrouching = !!(keys['KeyC'] || keys['ControlLeft']);
     const wantsRun = !!(keys['ShiftLeft'] || keys['ShiftRight']);
     const heavyLoad = carry?.kind === 'material' && MATERIALS[carry.material].heavy;
-    const maxSpeed =
-      (isCrouching ? CROUCH_SPEED : wantsRun && !heavyLoad ? RUN_SPEED : WALK_SPEED) *
-      (heavyLoad ? 0.8 : 1) *
-      terrainEval.walkSpeedMult;
     const hasInput = move.lengthSq() > 0.001;
+    // Brushing a hedge (soft_push): 0.75× speed, a rustle and a sway.
+    const softMult = act
+      ? 1
+      : softPushSpeed(
+          useWorldTileStore.getState().world,
+          playerPosRef.current.x,
+          playerPosRef.current.z,
+          PLAYER_RADIUS_FT,
+          hasInput,
+          now,
+          (id) => playTileSound(id, 'place', 1.12, 0, 1, 'tick')
+        );
+    const baseSpeed = wantsRun && !heavyLoad ? RUN_SPEED : WALK_SPEED;
+    const maxSpeed =
+      THREE.MathUtils.lerp(baseSpeed, CROUCH_SPEED, crouchBlendRef.current) *
+      (heavyLoad ? 0.8 : 1) *
+      softMult *
+      terrainEval.walkSpeedMult;
     if (hasInput) move.normalize();
 
     let speed = 0;
     let isMoving = false;
+    let skidding = false;
 
     if (act && act.path && act.path.length > 0) {
       // ---------- Activity with a movement path (sit, sleep, eat, build…) ----------
@@ -898,7 +1488,7 @@ export const BuilderController: React.FC = () => {
       if (act.key !== actKeyRef.current) {
         actKeyRef.current = act.key;
         phaseRef.current = 'approach';
-        approachRef.current = { t: 0, best: Infinity, stuck: 0 };
+        approachRef.current = { t: 0, best: Infinity, stuck: 0, wp: 0 };
         segIdxRef.current = 0;
         segTRef.current = 0;
       }
@@ -929,25 +1519,35 @@ export const BuilderController: React.FC = () => {
         if (hasInput || act.exiting) {
           stopActivityNow();
         } else {
-          // Walk to the first keyframe, going around furniture (but into the piece being used)
-          const target = path[0];
+          // Walk to the first keyframe, going around furniture (but into the piece being used); tile
+          // furniture: through the approach waypoints first.
+          const ap = approachRef.current;
+          const wps = act.approach;
+          const onWaypoint = !!wps && ap.wp < wps.length;
+          const target = onWaypoint ? { x: wps![ap.wp][0], z: wps![ap.wp][1] } : path[0];
           const dx = target.x - playerPosRef.current.x;
           const dz = target.z - playerPosRef.current.z;
           const dist = Math.hypot(dx, dz);
-          const ap = approachRef.current;
           ap.t += dt;
-          if (dist < ap.best - 0.05) {
+          const reachedWaypoint = onWaypoint && dist < 0.3;
+          if (reachedWaypoint) {
+            ap.wp++;
+            ap.best = Infinity;
+            ap.stuck = 0;
+          } else if (dist < ap.best - 0.05) {
             ap.best = dist;
             ap.stuck = 0;
           } else {
             ap.stuck += dt;
           }
-          if (dist < 0.3) {
+          if (reachedWaypoint) {
+            // next frame heads for the next waypoint (or path[0])
+          } else if (dist < 0.3) {
             playerPosRef.current.x = target.x;
             playerPosRef.current.z = target.z;
             phaseRef.current = 'enter';
             beginSegments(1);
-          } else if (ap.stuck > 0.9 || ap.t > 7) {
+          } else if (ap.stuck > 0.9 || ap.t > (wps ? 12 : 7)) {
             // Blocked (e.g. tight corner): glide the last bit instead of getting stuck
             phaseRef.current = 'enter';
             beginSegments(0);
@@ -959,6 +1559,12 @@ export const BuilderController: React.FC = () => {
             const f = resolveFurnitureCollision(w.x, w.z, PLAYER_RADIUS_FT, act.furnitureId ?? null);
             nx = f.x;
             nz = f.z;
+            if (wps) {
+              // Tile seats: the route already avoids tile furniture; slide along it if a corner is clipped.
+              const tiled = moveCircleVsTiles(useWorldTileStore.getState().world, playerPosRef.current.x, playerPosRef.current.z, nx, nz, PLAYER_RADIUS_FT, avatarTileBody.ghost);
+              nx = tiled.x;
+              nz = tiled.z;
+            }
             const movedX = nx - playerPosRef.current.x;
             const movedZ = nz - playerPosRef.current.z;
             playerPosRef.current.x = nx;
@@ -967,7 +1573,7 @@ export const BuilderController: React.FC = () => {
             isMoving = speed > 0.6;
             if (isMoving) {
               avatarYawRef.current += angleDelta(avatarYawRef.current, Math.atan2(movedX, movedZ)) * damp(12, dt);
-              walkBobRef.current += dt * speed * 1.28;
+              walkBobRef.current += dt * (speed / 7.6) * Math.PI * 2;
             }
           }
         }
@@ -1067,8 +1673,9 @@ export const BuilderController: React.FC = () => {
     } else {
 
     // ---------- Grounded / coyote / jump buffer ----------
-    // Ground = terrain under the feet (0 on every flat pad, so building and furniture are unchanged)
-    const groundHere = getWalkHeight(playerPosRef.current.x, playerPosRef.current.z);
+    // Ground = terrain under the feet + the placed ground tile's surface (step_over: eased, never snapped)
+    easeStepLift(tileStepTargetAt(playerPosRef.current.x, playerPosRef.current.z), dt);
+    const groundHere = walkGroundAt(playerPosRef.current.x, playerPosRef.current.z);
     const grounded = feetYRef.current <= groundHere + 0.001 && velYRef.current <= 0;
     coyoteRef.current = grounded ? COYOTE_TIME : coyoteRef.current - dt;
     jumpBufferRef.current -= dt;
@@ -1082,6 +1689,8 @@ export const BuilderController: React.FC = () => {
       velYRef.current = JUMP_VELOCITY * terrainEval.jumpBoostMult;
       jumpBufferRef.current = 0;
       coyoteRef.current = 0;
+      // Start airborne tuck immediately on the takeoff frame (eliminates 1-frame straight legs)
+      airBlendRef.current = Math.max(airBlendRef.current, 0.85);
       terrainFoley.playJump(
         terrainEval.terrainCategory,
         insideHouseNow,
@@ -1089,10 +1698,48 @@ export const BuilderController: React.FC = () => {
       );
     }
 
-    // ---------- Horizontal momentum ----------
+    // ---------- Horizontal momentum (turn-first steering + reversal skid slide) ----------
     const vel = velRef.current;
-    const targetVel = targetVelVec.current.copy(move).multiplyScalar(hasInput ? maxSpeed : 0);
-    const accel = !grounded ? AIR_ACCEL : hasInput ? GROUND_ACCEL : GROUND_FRICTION;
+    const curHorizSpeed = Math.hypot(vel.x, vel.z);
+    const fx = Math.sin(avatarYawRef.current);
+    const fz = Math.cos(avatarYawRef.current);
+    const facingDot = hasInput ? fx * move.x + fz * move.z : 1;
+
+    // Trigger reversal skid on sharp 180° turn OR sudden-stop brake when releasing movement at sprint speed
+    const isHardReversal = hasInput && facingDot < -0.4 && curHorizSpeed > WALK_SPEED * 1.1 && grounded;
+    const isSuddenFastStop = !hasInput && curHorizSpeed > WALK_SPEED * 1.95 && grounded;
+    if (isHardReversal || isSuddenFastStop) {
+      if (now >= skidUntilRef.current) {
+        skidDirRef.current =
+          curHorizSpeed > 0.5 ? { x: vel.x / curHorizSpeed, z: vel.z / curHorizSpeed } : { x: fx, z: fz };
+      }
+      skidUntilRef.current = now + (isSuddenFastStop ? 260 : 240);
+    }
+    skidding = now < skidUntilRef.current;
+    if (skidding && !wasSkiddingRef.current) {
+      pulseExpression('surprised', now);
+    }
+    wasSkiddingRef.current = skidding;
+
+    const targetVel = targetVelVec.current;
+    if (skidding) {
+      // Carry ~28% forward inertia along the old travel direction so stops & reversals read as a true slide/brace
+      targetVel.set(skidDirRef.current.x, 0, skidDirRef.current.z).multiplyScalar(maxSpeed * 0.28);
+    } else if (hasInput) {
+      // Blend toward avatar facing so rounding a corner arcs naturally with forward inertia
+      const steerX = THREE.MathUtils.lerp(move.x, fx, 0.55);
+      const steerZ = THREE.MathUtils.lerp(move.z, fz, 0.55);
+      const steerLen = Math.hypot(steerX, steerZ);
+      if (steerLen > 1e-4) {
+        targetVel.set(steerX / steerLen, 0, steerZ / steerLen);
+      } else {
+        targetVel.copy(move);
+      }
+      targetVel.multiplyScalar(maxSpeed * Math.max(0.42, facingDot));
+    } else {
+      targetVel.set(0, 0, 0);
+    }
+    const accel = !grounded ? AIR_ACCEL : skidding ? 26 : hasInput ? GROUND_ACCEL : GROUND_FRICTION;
     const dvx = targetVel.x - vel.x;
     const dvz = targetVel.z - vel.z;
     const dvLen = Math.hypot(dvx, dvz);
@@ -1108,7 +1755,13 @@ export const BuilderController: React.FC = () => {
     // Move in 2 sub-steps so running into thin walls never tunnels through
     const startX = playerPosRef.current.x;
     const startZ = playerPosRef.current.z;
+    const intendedSpeed = Math.hypot(vel.x, vel.z);
+    const tileWorld = useWorldTileStore.getState().world;
+    // A blocking tile she already overlaps appeared under her (built, undone, imported): walk out of it.
+    ghostTilesUnderAvatar(tileWorld, startX, startZ, PLAYER_RADIUS_FT);
     for (let i = 0; i < 2; i++) {
+      const fromX = playerPosRef.current.x;
+      const fromZ = playerPosRef.current.z;
       const resolved = resolvePlayerWallCollision(
         playerPosRef.current.x + vel.x * dt * 0.5,
         playerPosRef.current.z + vel.z * dt * 0.5,
@@ -1119,26 +1772,71 @@ export const BuilderController: React.FC = () => {
       // ...and around furniture (measured from the real models)
       const solid = resolveFurnitureCollision(resolved.x, resolved.z, PLAYER_RADIUS_FT);
       const again = resolvePlayerWallCollision(solid.x, solid.z, PLAYER_RADIUS_FT, state.blueprint.walls, state.closedDoorIds);
-      playerPosRef.current.x = again.x;
-      playerPosRef.current.z = again.z;
+      // ...and around solid world tiles (fences, garden walls, benches): slides, keeping the tangential part
+      const tiled = moveCircleVsTiles(tileWorld, fromX, fromZ, again.x, again.z, PLAYER_RADIUS_FT, avatarTileBody.ghost);
+      playerPosRef.current.x = tiled.x;
+      playerPosRef.current.z = tiled.z;
     }
+    releaseGhostTiles(tileWorld, playerPosRef.current.x, playerPosRef.current.z, PLAYER_RADIUS_FT);
     // Real velocity after wall sliding (so you don't keep "pushing" into a wall)
     if (dt > 0) {
       vel.x = (playerPosRef.current.x - startX) / dt;
       vel.z = (playerPosRef.current.z - startZ) / dt;
+      // Sliding may only slow her down. A push-out (overlap resolved this frame) is a position fix, not an
+      // impulse: without this cap a 1 ft push in a 16 ms frame became ~60 ft/s of momentum and threw
+      // her right off the Tile Lab.
+      const real = Math.hypot(vel.x, vel.z);
+      // Expressions: a push-out (moved far faster than she walked) or walking smack into something.
+      if (real > intendedSpeed + 3) pulseExpression('surprised', now);
+      else if (bumpRef.current.update(intendedSpeed, real, now)) pulseExpression('surprised', now);
+      if (real > intendedSpeed + 1e-6) {
+        const k = intendedSpeed / real;
+        vel.x *= k;
+        vel.z *= k;
+      }
     }
     speed = Math.hypot(vel.x, vel.z);
-    isMoving = speed > 0.6;
+    isMoving = speed > 0.35;
 
-    // Face the direction you're actually moving & fire stride-synced terrain footsteps!
+    // Tile Build gesture: light wrist flick (simple pop, not a heavy hammer smash).
+    const gesture = cameraHandoff.buildGesture;
+    if (gesture.seq !== lastBuildSeqRef.current) {
+      lastBuildSeqRef.current = gesture.seq;
+      swingRef.current = 0.45;
+      if (gesture.face) {
+        const dx = gesture.x - playerPosRef.current.x;
+        const dz = gesture.z - playerPosRef.current.z;
+        if (Math.hypot(dx, dz) > 0.3) {
+          buildFaceYawRef.current = Math.atan2(dx, dz);
+          buildFaceUntilRef.current = now + 650;
+        }
+      }
+    }
+
+    // Face the camera look direction when idle/turning camera, or steer smoothly along movement
+    if (!isMoving && !hasInput) {
+      const idleTargetYaw =
+        buildFaceUntilRef.current > now ? buildFaceYawRef.current : camYawRef.current + Math.PI;
+      avatarYawRef.current += angleDelta(avatarYawRef.current, idleTargetYaw) * damp(10, dt);
+    }
+    if (hasInput || isMoving) {
+      const targetAvatarYaw = hasInput ? Math.atan2(move.x, move.z) : Math.atan2(vel.x, vel.z);
+      // Weightier cornering arcs so turning visibly banks and leans like a real person rounding a corner
+      const turnRate = THREE.MathUtils.lerp(11.5, 6.2, runBlendRef.current);
+      avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(turnRate, dt);
+    }
     if (isMoving) {
-      const targetAvatarYaw = Math.atan2(vel.x, vel.z);
-      avatarYawRef.current += angleDelta(avatarYawRef.current, targetAvatarYaw) * damp(12, dt);
-      walkBobRef.current += dt * speed * 1.28;
-      const stepPhase = Math.floor(walkBobRef.current / (Math.PI * 1.38));
+      // One full cycle = two steps: shortened by 1 in/step (~4.73 ft/cycle walk, ~7.83 ft/cycle run)
+      const strideFt =
+        THREE.MathUtils.lerp(4.73, 7.83, runBlendRef.current) *
+        THREE.MathUtils.lerp(1, 0.72, crouchBlendRef.current);
+      walkBobRef.current += dt * (speed / strideFt) * Math.PI * 2;
+      const stepPhase = Math.floor(walkBobRef.current / Math.PI);
       if (grounded && stepPhase !== lastStepPhaseRef.current) {
         lastStepPhaseRef.current = stepPhase;
-        const cadence = isCrouching ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
+        // A rug softens footsteps to the quiet (crouch) level.
+        const onRug = softFootstepsAt(useWorldTileStore.getState().world, playerPosRef.current.x, playerPosRef.current.z);
+        const cadence = isCrouching || onRug ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
         terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow);
       }
     }
@@ -1158,7 +1856,7 @@ export const BuilderController: React.FC = () => {
     feet.feetY = feetYRef.current;
     feet.velY = velYRef.current;
     feet.grounded = wasGroundedRef.current;
-    const impact = settleFeetOnGround(feet, getWalkHeight(playerPosRef.current.x, playerPosRef.current.z));
+    const impact = settleFeetOnGround(feet, walkGroundAt(playerPosRef.current.x, playerPosRef.current.z));
     if (impact > 1.8) {
       terrainFoley.playLanding(terrainEval.terrainCategory, impact, insideHouseNow);
     }
@@ -1177,7 +1875,25 @@ export const BuilderController: React.FC = () => {
     } // end normal movement
     landDipRef.current = Math.max(0, landDipRef.current - dt * 2.4);
 
-    const targetEye = isCrouching ? CROUCH_EYE_HEIGHT : STAND_EYE_HEIGHT;
+    const isAirborneNow =
+      feetYRef.current - walkGroundAt(playerPosRef.current.x, playerPosRef.current.z) > 0.15 ||
+      velYRef.current > 2.5;
+    const moveTarget = THREE.MathUtils.clamp(speed / (WALK_SPEED * 0.45), 0, 1);
+    moveBlendRef.current += (moveTarget - moveBlendRef.current) * damp(isMoving ? 18 : 14, dt);
+    const runTarget = THREE.MathUtils.clamp((speed - WALK_SPEED) / (RUN_SPEED - WALK_SPEED), 0, 1);
+    runBlendRef.current += (runTarget - runBlendRef.current) * damp(8, dt);
+    crouchBlendRef.current +=
+      ((isCrouching ? 1 : 0) - crouchBlendRef.current) * damp(isCrouching ? 14 : 10, dt);
+    airBlendRef.current +=
+      ((isAirborneNow ? 1 : 0) - airBlendRef.current) * damp(isAirborneNow ? 26 : 18, dt);
+    // Ease skid pose in over ~40 ms and out over ~120 ms (zero snap)
+    if (skidding) {
+      skidBlendRef.current = Math.min(1, skidBlendRef.current + dt / 0.04);
+    } else {
+      skidBlendRef.current = Math.max(0, skidBlendRef.current - dt / 0.12);
+    }
+
+    const targetEye = THREE.MathUtils.lerp(STAND_EYE_HEIGHT, CROUCH_EYE_HEIGHT, crouchBlendRef.current);
     eyeHeightRef.current += (targetEye - eyeHeightRef.current) * damp(10, dt);
 
     // Share with Architect Mode so the Build camera flies out from here
@@ -1194,16 +1910,22 @@ export const BuilderController: React.FC = () => {
     ) {
       swingRef.current = 0.5 + 0.5 * Math.sin(now * 0.018);
     } else {
-      swingRef.current = Math.max(0, swingRef.current - dt * 4.5);
+      swingRef.current = Math.max(0, swingRef.current - dt * 7.5);
     }
 
     // ---------- Avatar ----------
     avatarAnimRef.current.walkPhase = walkBobRef.current;
     avatarAnimRef.current.isMoving = isMoving;
     avatarAnimRef.current.isRunning = speed > (WALK_SPEED + RUN_SPEED) / 2;
-    avatarAnimRef.current.isJumping =
-      feetYRef.current - getWalkHeight(playerPosRef.current.x, playerPosRef.current.z) > 0.15;
+    avatarAnimRef.current.isJumping = isAirborneNow;
     avatarAnimRef.current.isCrouching = isCrouching;
+    avatarAnimRef.current.moveBlend = moveBlendRef.current;
+    avatarAnimRef.current.runBlend = runBlendRef.current;
+    avatarAnimRef.current.crouchBlend = crouchBlendRef.current;
+    avatarAnimRef.current.airBlend = airBlendRef.current;
+    avatarAnimRef.current.vy = velYRef.current;
+    avatarAnimRef.current.skidding = skidding;
+    avatarAnimRef.current.skidBlend = skidBlendRef.current;
     avatarAnimRef.current.swing = swingRef.current;
 
     const ps = poseStateRef.current;
@@ -1213,6 +1935,7 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.pose = pose;
     avatarAnimRef.current.carryKind = carry ? (carry.kind === 'material' ? carry.material : 'furniture') : null;
     avatarAnimRef.current.seated = ps.lie < 0.5 && Math.abs(ps.y) > 0.05;
+    avatarAnimRef.current.lookTargetYaw = buildFaceUntilRef.current > now ? buildFaceYawRef.current : null;
 
     if (avatarGroupRef.current) {
       avatarGroupRef.current.position.copy(playerPosRef.current);
@@ -1228,7 +1951,7 @@ export const BuilderController: React.FC = () => {
     if (state.cameraPerspective === 'third') {
       // Smoothed focus point: quick sideways, softer vertically so jumps don't jolt the view
       const focusTargetY =
-        playerPosRef.current.y + (isCrouching ? 2.8 : 3.9) - landDipRef.current;
+        playerPosRef.current.y + THREE.MathUtils.lerp(3.9, 2.8, crouchBlendRef.current) - landDipRef.current;
       const focus = focusRef.current;
       if (!focusInitRef.current) {
         focus.set(playerPosRef.current.x, focusTargetY, playerPosRef.current.z);
@@ -1244,13 +1967,72 @@ export const BuilderController: React.FC = () => {
       // Smooth zoom
       camDistRef.current += (camDistTargetRef.current - camDistRef.current) * damp(10, dt);
 
+      // Over-the-right-shoulder framing: shift the camera pivot to the avatar's right shoulder
+      // (clamped against nearby tile walls on the right so it never clips through a wall).
+      const rightX = Math.cos(camYawRef.current);
+      const rightZ = -Math.sin(camYawRef.current);
+      const tileWorld = useWorldTileStore.getState().world;
+      const tileGroundY = tileGroundHeight(focus.x, focus.z);
+      const wallClearRight = clampCameraBoomToTileWalls(
+        tileWorld,
+        focus.x,
+        focus.y,
+        focus.z,
+        rightX,
+        0,
+        rightZ,
+        CAM_SHOULDER_RIGHT_FT + CAM_WALL_PADDING,
+        tileGroundY,
+        tileWallHeightFt
+      );
+      const targetShoulder = Math.max(0, Math.min(CAM_SHOULDER_RIGHT_FT, wallClearRight - CAM_WALL_PADDING));
+      shoulderOffsetRef.current += (targetShoulder - shoulderOffsetRef.current) * damp(10, dt);
+      const shoulderX = rightX * shoulderOffsetRef.current;
+      const shoulderZ = rightZ * shoulderOffsetRef.current;
+      const shoulderFocusX = focus.x + shoulderX;
+      const shoulderFocusZ = focus.z + shoulderZ;
+
       // Direction from focus to camera
-      const pitch = THREE.MathUtils.clamp(camPitchRef.current, -1.2, 0.55);
-      const dir = camDirVec.current.set(
-        Math.sin(camYawRef.current) * Math.cos(pitch),
-        -Math.sin(pitch) + 1.0 / Math.max(camDistRef.current, 1),
-        Math.cos(camYawRef.current) * Math.cos(pitch)
-      ).normalize();
+      const basePitch = THREE.MathUtils.clamp(camPitchRef.current, -1.2, 0.55);
+      const boomDir = (p: number, out: THREE.Vector3) =>
+        out
+          .set(
+            Math.sin(camYawRef.current) * Math.cos(p),
+            -Math.sin(p) + 1.0 / Math.max(camDistRef.current, 1),
+            Math.cos(camYawRef.current) * Math.cos(p)
+          )
+          .normalize();
+      const tileBoom = (d: THREE.Vector3) =>
+        clampCameraBoomToTileWalls(tileWorld, shoulderFocusX, focus.y, shoulderFocusZ, d.x, d.y, d.z, camDistRef.current, tileGroundY, tileWallHeightFt);
+      // Roofless rooms (tile house walls): when the walls would squeeze the boom so close that she is hidden,
+      // tilt it up over the wall tops instead, so the view looks down into the room at her.
+      const needFt = Math.min(camDistRef.current, INDOOR_VIEW_FT);
+      // A boom angle works when it is long enough and the sightline from her feet to the camera clears the
+      // walls too (so the near wall top does not cut her off at the waist).
+      const viewOk = (d: THREE.Vector3) => {
+        const len = Math.min(camDistRef.current, tileBoom(d));
+        if (len < needFt - 0.05) return false;
+        const fx = focus.x, fz = focus.z, fy = tileGroundY + 0.05;
+        const cx = focus.x + d.x * len - fx;
+        const cy = focus.y + d.y * len - fy;
+        const cz = focus.z + d.z * len - fz;
+        const l = Math.hypot(cx, cy, cz);
+        if (l < 1e-3) return true;
+        return clampCameraBoomToTileWalls(tileWorld, fx, fy, fz, cx / l, cy / l, cz / l, l, tileGroundY, tileWallHeightPadded, 0, 0) >= l - 1e-3;
+      };
+      let pitchLift = 0;
+      if (tileBoom(boomDir(basePitch, camProbeVec.current)) < needFt - 0.05) {
+        pitchLift = INDOOR_MAX_PITCH - basePitch;
+        for (let p = basePitch - 0.1; p > INDOOR_MAX_PITCH; p -= 0.1) {
+          if (viewOk(boomDir(p, camProbeVec.current))) {
+            pitchLift = p - basePitch;
+            break;
+          }
+        }
+      }
+      indoorPitchRef.current += (pitchLift - indoorPitchRef.current) * damp(pitchLift < indoorPitchRef.current ? 9 : 4, dt);
+      const pitch = Math.max(INDOOR_MAX_PITCH, basePitch + indoorPitchRef.current);
+      const dir = boomDir(pitch, camDirVec.current);
 
       // Camera collision: pull in when a wall is between you and the camera
       refreshCameraBlockers(now);
@@ -1276,6 +2058,11 @@ export const BuilderController: React.FC = () => {
           state.closedDoorIds
         )
       );
+      // ...and tile walls (house shells, garden walls, fences, closed doors): stop just before the first face.
+      allowed = Math.min(
+        allowed,
+        tileBoom(dir)
+      );
       // Hills: march the boom and stop short of the first point that dips under the terrain
       for (let d = 1.5; d < allowed; d += 1) {
         const sx = focus.x + dir.x * d;
@@ -1293,7 +2080,9 @@ export const BuilderController: React.FC = () => {
         camClampedDistRef.current += (allowed - camClampedDistRef.current) * damp(5, dt);
       }
 
-      desiredPos.current.copy(focus).addScaledVector(dir, camClampedDistRef.current);
+      desiredPos.current
+        .set(shoulderFocusX, focus.y, shoulderFocusZ)
+        .addScaledVector(dir, camClampedDistRef.current);
 
       // Backed into a wall? Lift the camera up to look over her head instead of
       // ending up inside the avatar (Roblox does the same thing).
@@ -1316,10 +2105,14 @@ export const BuilderController: React.FC = () => {
         avatarGroupRef.current.visible =
           camClampedDistRef.current > 3.8 && headDist > 3.3;
       }
-      // When squeezed close, aim past her at a point out in front (over-the-head view),
-      // instead of staring down at the floor right under the camera.
-      const lookT = lookTargetVec.current.copy(focus);
-      const lookAhead = (liftRef.current / 1.6) * 7;
+      // Over-the-right-shoulder ground-look: aim past the right shoulder forward and slightly down
+      // toward the ground ahead so walking, building, and snapping read clearly.
+      const lookT = lookTargetVec.current.set(
+        shoulderFocusX,
+        focus.y - CAM_GROUND_LOOK_DROP_FT,
+        shoulderFocusZ
+      );
+      const lookAhead = CAM_GROUND_LOOK_AHEAD_FT + (liftRef.current / 1.6) * 7;
       const dh = Math.hypot(dir.x, dir.z);
       if (dh > 0.05) {
         lookT.x -= (dir.x / dh) * lookAhead;

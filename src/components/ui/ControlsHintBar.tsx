@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HelpCircle, X } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore';
 import { useNavigationStore } from '../../store/useNavigationStore';
@@ -14,6 +14,33 @@ export const ControlsHintBar: React.FC = () => {
   const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
   const controlsHelpOpen = useNavigationStore((s) => s.controlsHelpOpen);
   const setControlsHelpOpen = useNavigationStore((s) => s.setControlsHelpOpen);
+
+  // The Toolbelt is centered along the bottom and its width/height change with the tab and its
+  // panels. When it would run under this pill, lift the pill to sit just above the Toolbelt.
+  const hintRef = useRef<HTMLDivElement>(null);
+  const [liftPx, setLiftPx] = useState<number | null>(null);
+  useEffect(() => {
+    const belt = document.querySelector<HTMLElement>('[data-toolbelt="true"]');
+    const hint = hintRef.current;
+    if (!belt || !hint) return;
+    const EDGE = 12; // bottom-3 / right-3
+    const GAP = 8;
+    const update = () => {
+      const b = belt.getBoundingClientRect();
+      const hintLeft = window.innerWidth - EDGE - hint.offsetWidth;
+      const collides = hint.offsetWidth > 0 && b.width > 0 && b.right + GAP > hintLeft;
+      setLiftPx(collides ? Math.round(window.innerHeight - b.top + GAP) : null);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(belt);
+    ro.observe(hint);
+    window.addEventListener('resize', update);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, []);
 
   let hints: Array<[string, string]> = [];
 
@@ -65,7 +92,9 @@ export const ControlsHintBar: React.FC = () => {
   return (
     <>
       <div
+        ref={hintRef}
         data-hud="true"
+        style={liftPx !== null ? { bottom: liftPx } : undefined}
         className="fixed bottom-3 right-3 z-30 hidden md:flex items-center gap-1.5 bg-[#fffaf2]/88 border border-[#e5d5c0] rounded-2xl px-2.5 py-1 shadow-md backdrop-blur-xs text-[10.5px] font-bold text-[#5c4838]"
       >
         {hints.map(([key, action]) => (
@@ -137,7 +166,7 @@ export const ControlsHintBar: React.FC = () => {
                 <div><strong>Q / E</strong> — Lower / Raise camera</div>
                 <div><strong>R / Shift</strong> — Rotate 90° / Fine 0.5ft snap</div>
                 <div><strong>Alt + Click</strong> — Eyedropper paint or clone furniture</div>
-                <div><strong>Ctrl + Z / Ctrl + Y</strong> — Undo / Redo walls &amp; decor</div>
+                <div><strong>Ctrl + Z</strong> — Undo walls, decor &amp; Clear Lot</div>
               </div>
               <div className="bg-white border border-[#efe3d2] rounded-2xl p-3 space-y-1.5">
                 <div className="font-black text-[#3c2f2f] mb-1">🚶 Builder (Play) &amp; Driving</div>

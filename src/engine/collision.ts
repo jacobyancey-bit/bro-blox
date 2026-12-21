@@ -1,5 +1,7 @@
 import { WallSegment } from '../types/architecture';
 import { TOWN_LAYOUT } from '../data/townLayout';
+import { ACTIVE_WORLD_SQUARES, HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE, clampToSquares } from '../world/worldSquare';
+import { STREAM_LIMIT_CORNERS } from '../world/squareStream';
 
 export interface CollisionResult {
   x: number;
@@ -75,37 +77,48 @@ export function resolvePlayerWallCollision(
     }
   }
 
-  // Resolve against the 3× Home Lot cedar perimeter fence (back + west + east rails)
-  const fence = TOWN_LAYOUT.LOT_FENCE;
-  const fenceSegs: [number, number, number, number][] = [
-    [fence.westX, fence.backZ, fence.eastX, fence.backZ],
-    [fence.westX, fence.backZ, fence.westX, fence.frontEndZ],
-    [fence.eastX, fence.backZ, fence.eastX, fence.frontEndZ],
-  ];
-  const fenceMinDist = radiusFt + 0.35;
-  for (const [x1, z1, x2, z2] of fenceSegs) {
-    const dx = x2 - x1;
-    const dz = z2 - z1;
-    const lenSq = dx * dx + dz * dz;
-    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / lenSq));
-    const cx = x1 + t * dx;
-    const cz = z1 + t * dz;
-    const ox = px - cx;
-    const oz = pz - cz;
-    const dSq = ox * ox + oz * oz;
-    if (dSq < fenceMinDist * fenceMinDist) {
-      const d = Math.sqrt(dSq);
-      if (d > 0.0001) {
-        const push = fenceMinDist - d;
-        px += (ox / d) * push;
-        pz += (oz / d) * push;
+  // Resolve against the 3× Home Lot cedar perimeter fence (only when home square (0,0) is mounted)
+  if (HOME_SQUARE_INCLUDED) {
+    const fence = TOWN_LAYOUT.LOT_FENCE;
+    const fenceSegs: [number, number, number, number][] = [
+      [fence.westX, fence.backZ, fence.eastX, fence.backZ],
+      [fence.westX, fence.backZ, fence.westX, fence.frontEndZ],
+      [fence.eastX, fence.backZ, fence.eastX, fence.frontEndZ],
+    ];
+    const fenceMinDist = radiusFt + 0.35;
+    for (const [x1, z1, x2, z2] of fenceSegs) {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const lenSq = dx * dx + dz * dz;
+      const t = Math.max(0, Math.min(1, ((px - x1) * dx + (pz - z1) * dz) / lenSq));
+      const cx = x1 + t * dx;
+      const cz = z1 + t * dz;
+      const ox = px - cx;
+      const oz = pz - cz;
+      const dSq = ox * ox + oz * oz;
+      if (dSq < fenceMinDist * fenceMinDist) {
+        const d = Math.sqrt(dSq);
+        if (d > 0.0001) {
+          const push = fenceMinDist - d;
+          px += (ox / d) * push;
+          pz += (oz / d) * push;
+        }
       }
     }
   }
 
-  // Clamp to expanded cozy neighborhood perimeter (includes Farmstead Meadow!)
-  px = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minX, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxX, px));
-  pz = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minZ, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxZ, pz));
+  // Clamp to active ?square= bounds (single square or streamed strip), else full neighborhood perimeter
+  if (IS_SQUARE_MODE) {
+    // Stream mode: the 3 × 3 window recentres on her as she walks (and after warps), so the only hard
+    // edge is the stream limit; single-square mode: that square.
+    const squares = SQUARE_STREAM_ACTIVE ? STREAM_LIMIT_CORNERS : ACTIVE_WORLD_SQUARES;
+    const clamped = clampToSquares(px, pz, squares, radiusFt);
+    px = clamped.x;
+    pz = clamped.z;
+  } else {
+    px = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minX, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxX, px));
+    pz = Math.max(TOWN_LAYOUT.WORLD_BOUNDS.minZ, Math.min(TOWN_LAYOUT.WORLD_BOUNDS.maxZ, pz));
+  }
 
   return { x: px, z: pz };
 }

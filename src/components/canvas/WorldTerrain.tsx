@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
-import { HeightfieldCollider, RigidBody } from '@react-three/rapier';
+import { CuboidCollider, HeightfieldCollider, RigidBody } from '@react-three/rapier';
 import {
+  BASE_GROUND_Y,
   buildColliderHeights,
   COVE_CENTER,
   COVE_WATER_Y,
@@ -11,6 +12,13 @@ import {
   TERRAIN_SIZE,
   WEST_HILL_LIGHTHOUSE_POS,
 } from '../../world/terrain';
+import {
+  ACTIVE_WORLD_SQUARES,
+  IS_SQUARE_MODE,
+  SQUARE_STREAM_ACTIVE,
+  combinedSquareBounds,
+} from '../../world/worldSquare';
+import { StreamTerrain, buildSquarePatchGeometry } from './StreamTerrain';
 import { TerrainChunks } from './TerrainChunks';
 import { createTerrainSplatMaterial, setTerrainSeason } from '../../engine/terrainSplatMaterial';
 import { useClockStore } from '../../store/useClockStore';
@@ -335,11 +343,21 @@ export const WorldTerrain: React.FC = () => {
     [terrainMaterial]
   );
 
-  // Rebuilds from the live edited heightmap whenever player stamps change
+  // Rebuilds from the live edited heightmap whenever player stamps change (skipped in square/stream mode)
   const colliderHeights = useMemo(
-    () => buildColliderHeights(TERRAIN_COLLIDER_SEGMENTS),
+    () => (IS_SQUARE_MODE ? null : buildColliderHeights(TERRAIN_COLLIDER_SEGMENTS)),
     [editVersion]
   );
+
+  // Dedicated square/strip terrain patch geometry when ?square= is active (1 draw call, 2 ft grid, zero internal seams!)
+  const squareGeo = useMemo(() => {
+    if (!IS_SQUARE_MODE || SQUARE_STREAM_ACTIVE) return null; // stream mode: one patch per loaded square (StreamTerrain)
+    const b = combinedSquareBounds(ACTIVE_WORLD_SQUARES);
+    return buildSquarePatchGeometry(b.minX, b.minZ, b.sizeX, b.sizeZ);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editVersion]);
+
+  useEffect(() => () => squareGeo?.dispose(), [squareGeo]);
 
   const farmPlots = useMemo(() => stamps.filter((s) => s.kind === 'farm_plot'), [stamps]);
 
@@ -351,6 +369,63 @@ export const WorldTerrain: React.FC = () => {
       : brushMode === 'flatten'
       ? '#3b82f6'
       : '#92400e';
+
+  if (SQUARE_STREAM_ACTIVE) {
+    return <StreamTerrain terrainMaterial={terrainMaterial} grassColor={seasonCfg.grassColor} editVersion={editVersion} />;
+  }
+
+  if (IS_SQUARE_MODE && squareGeo) {
+    const b = combinedSquareBounds(ACTIVE_WORLD_SQUARES);
+    const borderY = BASE_GROUND_Y + 0.04;
+    const borderW = 0.35;
+    return (
+      <group name="single-square-terrain" userData={{ noGlow: true }}>
+        {/* Square / streamed-strip terrain mesh (1 draw call, continuous across borders) */}
+        <mesh geometry={squareGeo} material={terrainMaterial} receiveShadow name="square-terrain-patch" />
+
+        {/* Flat grass horizon skirt extending smoothly to the horizon (no void!) */}
+        <mesh
+          position={[b.cx, BASE_GROUND_Y - 0.12, b.cz]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          receiveShadow
+          name="square-horizon-skirt"
+        >
+          <planeGeometry args={[4000, 4000]} />
+          <meshStandardMaterial
+            color={seasonCfg.grassColor}
+            roughness={0.96}
+            polygonOffset
+            polygonOffsetFactor={2}
+          />
+        </mesh>
+
+        {/* Faint border right along the active square / strip outer edge */}
+        <group name="square-edge-border">
+          <mesh position={[b.cx, borderY, b.minZ]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[b.sizeX + borderW, borderW]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+          <mesh position={[b.cx, borderY, b.maxZ]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[b.sizeX + borderW, borderW]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+          <mesh position={[b.minX, borderY, b.cz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[borderW, b.sizeZ]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+          <mesh position={[b.maxX, borderY, b.cz]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[borderW, b.sizeZ]} />
+            <meshBasicMaterial color="#e8efe0" transparent opacity={0.48} depthWrite={false} />
+          </mesh>
+        </group>
+
+        {/* Lightweight physics floor collider for the active square / streamed strip */}
+        <RigidBody type="fixed" colliders={false}>
+          <CuboidCollider args={[b.sizeX / 2, 0.5, b.sizeZ / 2]} position={[b.cx, BASE_GROUND_Y - 0.5, b.cz]} />
+        </RigidBody>
+      </group>
+    );
+  }
 
   return (
     <group name="sculpted-world-terrain" userData={{ noGlow: true }}>
@@ -404,16 +479,18 @@ export const WorldTerrain: React.FC = () => {
       })}
 
       {/* One Rapier HeightfieldCollider from the same heightmap (updates cleanly when sculpted!) */}
-      <RigidBody key={`terrain-col-${editVersion}`} type="fixed" colliders={false}>
-        <HeightfieldCollider
-          args={[
-            TERRAIN_COLLIDER_SEGMENTS,
-            TERRAIN_COLLIDER_SEGMENTS,
-            colliderHeights,
-            { x: TERRAIN_SIZE, y: 1, z: TERRAIN_SIZE },
-          ]}
-        />
-      </RigidBody>
+      {colliderHeights && (
+        <RigidBody key={`terrain-col-${editVersion}`} type="fixed" colliders={false}>
+          <HeightfieldCollider
+            args={[
+              TERRAIN_COLLIDER_SEGMENTS,
+              TERRAIN_COLLIDER_SEGMENTS,
+              colliderHeights,
+              { x: TERRAIN_SIZE, y: 1, z: TERRAIN_SIZE },
+            ]}
+          />
+        </RigidBody>
+      )}
 
       {/* Pirate Cove water plane at the spec's -1.5 (pad-relative) over the carved basin */}
       <mesh

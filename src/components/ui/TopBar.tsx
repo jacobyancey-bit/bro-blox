@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import {
   BookOpen,
   Briefcase,
@@ -19,10 +19,13 @@ import {
   Volume2,
   VolumeX,
   Zap,
+  Smile,
 } from 'lucide-react';
+import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
 import { useGameStore } from '../../store/useGameStore';
 import { useClockStore } from '../../store/useClockStore';
 import { registerRuntimeGlb } from '../../engine/assetLoader';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
 
 const XRAY_LABELS = ['Bare Framing', '+Insulation', '+Drywall', 'Full Finish'];
 
@@ -59,6 +62,22 @@ export const TopBar: React.FC = () => {
   const setFurnishCustomGlb = useGameStore((s) => s.setFurnishCustomGlb);
   const roleplayCoins = useGameStore((s) => s.roleplayCoins);
   const glbInputRef = useRef<HTMLInputElement>(null);
+
+  // Ctrl+Z / Cmd+Z undoes the last blueprint change (skipped while typing in a field).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t?.closest('input, textarea, select, [contenteditable="true"]')) return;
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        const tiles = useWorldTileStore.getState();
+        if (tiles.active && useGameStore.getState().mode === 'builder') tiles.undo();
+        else undo();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [undo]);
 
   const handleGlbFilePick = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -107,6 +126,16 @@ export const TopBar: React.FC = () => {
         >
           <User className="w-3.5 h-3.5" />
           <span>My Avatar</span>
+        </button>
+
+        <button
+          onClick={() => useAvatarCreatorStore.getState().toggle()}
+          data-testid="avatar-creator-toggle"
+          title="Quick avatar creator: face, hair, outfit and expressions on the live avatar"
+          className="flex items-center gap-1.5 bg-[#fdf0e4] hover:bg-[#f6e0cb] text-[#8a4a2c] font-bold text-xs px-3 py-1.5 rounded-xl transition cursor-pointer"
+        >
+          <Smile className="w-3.5 h-3.5" />
+          <span>Customize Avatar</span>
         </button>
 
         <button

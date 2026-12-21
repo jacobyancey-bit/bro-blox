@@ -83,14 +83,17 @@ export interface HairBangPiece {
  * the face outside |x| > eyeBrowHalfWidth so every style looks full and clearly unique from the front.
  */
 export const COZY_HAIRSTYLE_BANGS: Record<HairStyleId, readonly HairBangPiece[]> = {
+  none: [],
   ponytail: [
-    // Smooth high-swept full forehead hairline + soft side-swept bangs + temple framing strands
-    { position: [0, 0.34, 0.43], rotation: [0.12, 0, 0], scale: [1.95, 0.48, 0.54], radius: 0.2 },
-    { position: [-0.28, 0.33, 0.4], rotation: [0.1, -0.22, -0.22], scale: [1.05, 0.44, 0.5], radius: 0.18 },
-    { position: [0.28, 0.33, 0.4], rotation: [0.1, 0.22, 0.22], scale: [1.05, 0.44, 0.5], radius: 0.18 },
-    // Soft cheek-framing wispy strands at temples (outside eyeBrowHalfWidth)
-    { position: [-0.46, 0.08, 0.24], rotation: [0.06, 0, 0.08], scale: [0.55, 1.45, 0.58], radius: 0.16 },
-    { position: [0.46, 0.08, 0.24], rotation: [0.06, 0, -0.08], scale: [0.55, 1.45, 0.58], radius: 0.16 },
+    // Swept, smoothly overlapped head-hugging curved bangs rooted flush inside the hair dome
+    { position: [-0.19, 0.33, 0.34], rotation: [0.22, -0.26, -0.12], scale: [1.45, 0.36, 0.38], radius: 0.19 },
+    { position: [0.04, 0.34, 0.36], rotation: [0.24, 0.04, 0.05], scale: [1.56, 0.36, 0.37], radius: 0.19 },
+    { position: [0.24, 0.32, 0.32], rotation: [0.2, 0.28, 0.14], scale: [1.32, 0.36, 0.38], radius: 0.18 },
+    // Continuous temple / sideburn locks tucked directly into the scalp above the ears, tapering toward cheeks
+    { position: [-0.51, 0.18, 0.1], rotation: [0.06, -0.18, 0.1], scale: [0.42, 1.12, 0.52], radius: 0.17 },
+    { position: [-0.49, 0.04, 0.16], rotation: [0.08, -0.15, 0.14], scale: [0.32, 0.78, 0.38], radius: 0.13 },
+    { position: [0.51, 0.18, 0.1], rotation: [0.06, 0.18, -0.1], scale: [0.42, 1.12, 0.52], radius: 0.17 },
+    { position: [0.49, 0.04, 0.16], rotation: [0.08, 0.15, -0.14], scale: [0.32, 0.78, 0.38], radius: 0.13 },
   ],
   bob: [
     // Thick, classic straight blunt fringe right above the brows + rounded chin-length cheek curtains

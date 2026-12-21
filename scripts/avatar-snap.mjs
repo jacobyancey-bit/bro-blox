@@ -64,7 +64,7 @@ try {
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
   });
 
-  for (const sheet of ['poses', 'outfits']) {
+  for (const sheet of ['poses', 'outfits', 'faces', 'modular', 'hairmodels']) {
     await openGallery(page, `&sheet=${sheet}`);
     const file = path.join(outDir, `sheet-${sheet}.png`);
     await page.getByTestId(`avatar-sheet-${sheet}`).screenshot({ path: file });

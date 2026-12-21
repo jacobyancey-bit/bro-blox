@@ -694,13 +694,45 @@ export function getBaseGroundHeight(x: number, z: number): number {
   return sampler().getGroundHeight(x, z);
 }
 
-export function getGroundHeight(x: number, z: number): number {
+let flatGroundOverrideY: number | null = null;
+
+/**
+ * Test scenes only (Tile Lab): makes the whole world a flat plane at `y` (null restores the terrain).
+ * Applies to getGroundHeight, getWalkHeight and getGroundNormal.
+ */
+export function setFlatGroundOverride(y: number | null): void {
+  flatGroundOverrideY = y;
+}
+
+/**
+ * Per-point ground override (`?square=stream` unauthored squares): returns a height for (x, z), or null
+ * to use the terrain there. `baseAt` is the terrain itself (heightmap + edits, without the override).
+ */
+export type GroundHeightOverride = (x: number, z: number, baseAt: (x: number, z: number) => number) => number | null;
+let groundHeightOverride: GroundHeightOverride | null = null;
+
+export function setGroundHeightOverride(fn: GroundHeightOverride | null): void {
+  groundHeightOverride = fn;
+}
+
+function terrainHeightAt(x: number, z: number): number {
   const base = sampler().getGroundHeight(x, z);
   return activeEditModifier ? activeEditModifier(x, z, base) : base;
 }
 
+export function getGroundHeight(x: number, z: number): number {
+  if (flatGroundOverrideY !== null) return flatGroundOverrideY;
+  if (groundHeightOverride) {
+    const y = groundHeightOverride(x, z, terrainHeightAt);
+    if (y !== null) return y;
+  }
+  return terrainHeightAt(x, z);
+}
+
 export function getGroundNormal(x: number, z: number, out = new THREE.Vector3()): THREE.Vector3 {
-  if (!activeEditModifier) return sampler().getGroundNormal(x, z, out);
+  if (flatGroundOverrideY !== null) return out.set(0, 1, 0);
+  const overridden = !!groundHeightOverride && groundHeightOverride(x, z, terrainHeightAt) !== null;
+  if (!activeEditModifier && !overridden) return sampler().getGroundNormal(x, z, out);
   const eps = 1.2;
   const hL = getGroundHeight(x - eps, z);
   const hR = getGroundHeight(x + eps, z);

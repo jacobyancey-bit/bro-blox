@@ -11,6 +11,17 @@ import { SEASON_CONFIGS } from '../../data/seasons';
 import { NEIGHBORHOOD_JOBS, NEIGHBORHOOD_LANDMARKS } from '../../data/jobs';
 import { TOWN_LAYOUT } from '../../data/townLayout';
 import { FLAT_PADS } from '../../world/terrain';
+import {
+  ACTIVE_WORLD_SQUARE,
+  HOME_SQUARE_INCLUDED,
+  IS_SQUARE_MODE,
+  SQUARE_SIZE_FT,
+  SQUARE_STREAM_ACTIVE,
+  squareWorldBounds,
+} from '../../world/worldSquare';
+import { getWorldSquareData } from '../../world/squares';
+import { useSquareStreamStore } from '../../store/useSquareStreamStore';
+import { StreamRoads } from './StreamRoads';
 import { PackModel } from './PackModel';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { FurnitureGeometry } from './FurnitureGeometry';
@@ -227,6 +238,8 @@ export const NeighborhoodWorld: React.FC = () => {
   const grabbedObject = useGameStore((s) => s.grabbedObject);
   const startGrabObject = useGameStore((s) => s.startGrabObject);
   const setHoveredPart = useGameStore((s) => s.setHoveredPart);
+  // Phase 7 stream mode: the home lot only mounts while square (0, 0) is in the loaded 3 × 3 window.
+  const homeLoaded = useSquareStreamStore((s) => s.loadedKeys.has('0,0'));
   const isNight = timeOfDay === 'night' || timeOfDay === 'sunset';
   const industries = useEconomyStore((s) => s.industries);
   const season = useClockStore((s) => s.season);
@@ -244,14 +257,64 @@ export const NeighborhoodWorld: React.FC = () => {
   const activeIndustryCount = Object.values(industries).filter((i) => i.unlocked).length;
   const hasTrafficLights = unlockedStreetCount >= 2 || activeIndustryCount >= 3;
 
-  // Main street stretches cleanly as you add West or East streets!
-  const anyExpansion = unlockedStreetCount > 0;
-  const mainStreetLen = anyExpansion ? TOWN_LAYOUT.MAPLE_ST.expandedLengthFt : TOWN_LAYOUT.MAPLE_ST.starterLengthFt;
-  const mainStreetCenterX = anyExpansion ? TOWN_LAYOUT.MAPLE_ST.expandedCenterX : TOWN_LAYOUT.MAPLE_ST.starterCenterX;
+  // Main street stretches cleanly as you add West or East streets (128 ft in ?square=0,0; in ?square=stream
+  // each loaded square draws its own segment, see StreamRoads)
+  const anyExpansion = !IS_SQUARE_MODE && unlockedStreetCount > 0;
+  const mainStreetLen = IS_SQUARE_MODE
+    ? SQUARE_SIZE_FT
+    : anyExpansion
+    ? TOWN_LAYOUT.MAPLE_ST.expandedLengthFt
+    : TOWN_LAYOUT.MAPLE_ST.starterLengthFt;
+  const mainStreetCenterX = IS_SQUARE_MODE
+    ? 0
+    : anyExpansion
+    ? TOWN_LAYOUT.MAPLE_ST.expandedCenterX
+    : TOWN_LAYOUT.MAPLE_ST.starterCenterX;
   const crossStreetLenFt = TOWN_LAYOUT.CROSS_STREETS.southEndZ - TOWN_LAYOUT.CROSS_STREETS.northEndZ;
   const crossStreetCenterZ = (TOWN_LAYOUT.CROSS_STREETS.southEndZ + TOWN_LAYOUT.CROSS_STREETS.northEndZ) / 2;
-  const dashCount = anyExpansion ? 22 : 9;
-  const dashStart = anyExpansion ? -102 : -40;
+  const dashCount = IS_SQUARE_MODE ? 12 : anyExpansion ? 22 : 9;
+  const dashStart = IS_SQUARE_MODE ? -55 : anyExpansion ? -102 : -40;
+
+  // Stream mode with the home square out of the window: just the streamed roads.
+  if (SQUARE_STREAM_ACTIVE && !homeLoaded) return <StreamRoads />;
+
+  // Non-home single-square mode (e.g. ?square=1,0 or ?square=-1,0): render only the stitched Maple St road
+  // and 5' sidewalk aligned to this square's exact edges, skipping (0,0)'s home lot fence & driveway.
+  if (IS_SQUARE_MODE && !HOME_SQUARE_INCLUDED && ACTIVE_WORLD_SQUARE) {
+    const sqBounds = squareWorldBounds(ACTIVE_WORLD_SQUARE);
+    const sqData = getWorldSquareData(ACTIVE_WORLD_SQUARE);
+    const hasMapleSt = sqData?.edges.some((e) => e.id === 'maple_st') ?? false;
+    const hasSidewalk = sqData?.edges.some((e) => e.id === 'maple_st_sidewalk') ?? false;
+    const sqDashStart = sqBounds.minX + 9;
+    return (
+      <group userData={{ noGlow: true }}>
+        {hasMapleSt && (
+          <>
+            <mesh rotation={[-Math.PI / 2, 0, 0]} position={[sqBounds.cx, -0.46, TOWN_LAYOUT.MAPLE_ST.centerZ]} receiveShadow>
+              <planeGeometry args={[SQUARE_SIZE_FT, TOWN_LAYOUT.MAPLE_ST.widthFt]} />
+              <meshStandardMaterial color="#585d66" roughness={0.92} />
+            </mesh>
+            {Array.from({ length: 12 }).map((_, i) => (
+              <mesh
+                key={`sq-dash-${i}`}
+                rotation={[-Math.PI / 2, 0, 0]}
+                position={[sqDashStart + i * 10, -0.43, TOWN_LAYOUT.MAPLE_ST.centerZ]}
+              >
+                <planeGeometry args={[5.2, 0.45]} />
+                <meshStandardMaterial color="#f4d35e" roughness={0.8} />
+              </mesh>
+            ))}
+          </>
+        )}
+        {hasSidewalk && (
+          <mesh position={[sqBounds.cx, -0.4, TOWN_LAYOUT.SIDEWALK.centerZ]} receiveShadow>
+            <boxGeometry args={[SQUARE_SIZE_FT, 0.14, TOWN_LAYOUT.SIDEWALK.widthFt]} />
+            <meshStandardMaterial color="#d8d2c7" roughness={0.9} />
+          </mesh>
+        )}
+      </group>
+    );
+  }
 
   return (
     <group userData={{ noGlow: true }}>
@@ -268,13 +331,13 @@ export const NeighborhoodWorld: React.FC = () => {
         <CuboidCollider args={[38, 2.5, 0.55]} position={[0, 2.0, -31]} />
         <CuboidCollider args={[0.55, 2.5, 31]} position={[-38, 2.0, 0]} />
         <CuboidCollider args={[0.55, 2.5, 31]} position={[38, 2.0, 0]} />
-        {unlockedStreets.east && (
+        {!IS_SQUARE_MODE && unlockedStreets.east && (
           <CuboidCollider args={[7.5, 3, 4.5]} position={[lumberyard.x + 4, 2.5, lumberyard.z - 5]} />
         )}
-        {unlockedStreets.south && (
+        {!IS_SQUARE_MODE && unlockedStreets.south && (
           <CuboidCollider args={[6.2, 4.2, 4.2]} position={[gardenShop.x + 2, 3.8, gardenShop.z - 3]} />
         )}
-        {unlockedStreets.farm && (
+        {!IS_SQUARE_MODE && unlockedStreets.farm && (
           <CuboidCollider args={[8.5, 7.5, 7.5]} position={[104, 7.0, 80]} />
         )}
       </RigidBody>
@@ -289,6 +352,10 @@ export const NeighborhoodWorld: React.FC = () => {
       <LotWalkwaysAndFence />
 
       {/* === STARTER STREET: MAPLE STREET (24' wide at z=46) + 5' FRONT SIDEWALK (z=32) === */}
+      {SQUARE_STREAM_ACTIVE ? (
+        <StreamRoads />
+      ) : (
+        <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[mainStreetCenterX, -0.46, 46]} receiveShadow>
         <planeGeometry args={[mainStreetLen, 24]} />
         <meshStandardMaterial color="#585d66" roughness={0.92} />
@@ -304,22 +371,26 @@ export const NeighborhoodWorld: React.FC = () => {
         <boxGeometry args={[mainStreetLen, 0.14, 5.0]} />
         <meshStandardMaterial color="#d8d2c7" roughness={0.9} />
       </mesh>
+        </>
+      )}
       {/* Painted White Crosswalks framing the Starter Lot Block */}
       <CrosswalkStripes position={[-38, -0.42, 46]} />
       <CrosswalkStripes position={[38, -0.42, 46]} />
 
-      {/* Town Intersections: Stop Signs at start → Animated Traffic Lights once town infrastructure grows! */}
-      {hasTrafficLights ? (
-        <>
-          <AnimatedTrafficLight position={[-36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} phaseOffset={0} />
-          <AnimatedTrafficLight position={[36.5, -0.45, 33.5]} rotationY={Math.PI / 2} phaseOffset={7} />
-        </>
-      ) : (
-        <>
-          <StopSign position={[-36.5, -0.45, 33.5]} rotationY={Math.PI / 2} />
-          <StopSign position={[36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} />
-        </>
-      )}
+      {/* Town Intersections: Stop Signs at start → Animated Traffic Lights once town infrastructure grows!
+          (In ?square= mode, starter Stop Signs are data-driven via SQ_* / SquarePropsLayer.) */}
+      {!IS_SQUARE_MODE &&
+        (hasTrafficLights ? (
+          <>
+            <AnimatedTrafficLight position={[-36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} phaseOffset={0} />
+            <AnimatedTrafficLight position={[36.5, -0.45, 33.5]} rotationY={Math.PI / 2} phaseOffset={7} />
+          </>
+        ) : (
+          <>
+            <StopSign position={[-36.5, -0.45, 33.5]} rotationY={Math.PI / 2} />
+            <StopSign position={[36.5, -0.45, 33.5]} rotationY={-Math.PI / 2} />
+          </>
+        ))}
       {/* Draggable 14'-Wide Home Concrete Driveway (Click to grab & snap to Road or Sidewalk!) */}
       <group
         position={[driveway.x, -0.42, driveway.z]}
@@ -357,30 +428,35 @@ export const NeighborhoodWorld: React.FC = () => {
         </group>
       </group>
 
-      {/* Park Bench on the street edge of the sidewalk, facing the house + curbside Fire Hydrant */}
-      <RigidBody type="fixed" colliders={false} position={[-14, -0.45, 33.4]} rotation={[0, Math.PI, 0]}>
-        <CuboidCollider args={[2.5, 1.0, 0.8]} position={[0, 1.0, 0]} />
-        <FurnitureGeometry type="parkbench" color="#6b9e78" />
-      </RigidBody>
-      <RigidBody type="fixed" colliders={false} position={[33.5, -0.45, 33.5]}>
-        <CuboidCollider args={[0.45, 1.25, 0.45]} position={[0, 1.25, 0]} />
-        <FurnitureGeometry type="firehydrant" color="#d9534f" />
-      </RigidBody>
+      {/* Inline starter props below are migrated into SQ_0_0.props (SquarePropsLayer) when ?square= mode is active */}
+      {!IS_SQUARE_MODE && (
+        <>
+          {/* Park Bench on the street edge of the sidewalk, facing the house + curbside Fire Hydrant */}
+          <RigidBody type="fixed" colliders={false} position={[-14, -0.45, 33.4]} rotation={[0, Math.PI, 0]}>
+            <CuboidCollider args={[2.5, 1.0, 0.8]} position={[0, 1.0, 0]} />
+            <FurnitureGeometry type="parkbench" color="#6b9e78" />
+          </RigidBody>
+          <RigidBody type="fixed" colliders={false} position={[33.5, -0.45, 33.5]}>
+            <CuboidCollider args={[0.45, 1.25, 0.45]} position={[0, 1.25, 0]} />
+            <FurnitureGeometry type="firehydrant" color="#d9534f" />
+          </RigidBody>
 
-      {/* Warm Cozy Streetlights framing your 3× Starter Home Lot */}
-      <StreetLamp position={[-28, -0.45, 33.0]} isNight={isNight} />
-      <StreetLamp position={[12, -0.45, 33.0]} isNight={isNight} />
-      <StreetLamp position={[34, -0.45, 33.0]} isNight={isNight} />
+          {/* Warm Cozy Streetlights framing your 3× Starter Home Lot */}
+          <StreetLamp position={[-28, -0.45, 33.0]} isNight={isNight} />
+          <StreetLamp position={[12, -0.45, 33.0]} isNight={isNight} />
+          <StreetLamp position={[34, -0.45, 33.0]} isNight={isNight} />
 
-      {/* Adorable Animated Pug Pet in your Front Yard */}
-      <group position={[-8.5, -0.45, 20.5]} rotation={[0, 0.6, 0]}>
-        <AnimatedPackAvatar modelId="Pug" targetHeightFt={2.2} forcedClip="Idle" />
-      </group>
+          {/* Adorable Animated Pug Pet in your Front Yard */}
+          <group position={[-8.5, -0.45, 20.5]} rotation={[0, 0.6, 0]}>
+            <AnimatedPackAvatar modelId="Pug" targetHeightFt={2.2} forcedClip="Idle" />
+          </group>
+        </>
+      )}
 
       {/* ======================================================================== */}
       {/* === EXPANSION 1: WEST STREET & MAPLE STREET BAKERY CAFE === */}
       {/* ======================================================================== */}
-      {unlockedStreets.west && (
+      {!IS_SQUARE_MODE && unlockedStreets.west && (
         <group>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
@@ -465,7 +541,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 2: EAST STREET, LUMBERYARD & NEIGHBORHOOD CLINIC === */}
       {/* ======================================================================== */}
-      {unlockedStreets.east && (
+      {!IS_SQUARE_MODE && unlockedStreets.east && (
         <group>
           <mesh
             rotation={[-Math.PI / 2, 0, 0]}
@@ -584,7 +660,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 3: SOUTH BLOCK, NEIGHBORS & GARDEN SHOP === */}
       {/* ======================================================================== */}
-      {unlockedStreets.south && (
+      {!IS_SQUARE_MODE && unlockedStreets.south && (
         <group>
           <mesh position={[mainStreetCenterX, -0.4, 49.5]} receiveShadow>
             <boxGeometry args={[mainStreetLen, 0.14, 5.0]} />
@@ -659,7 +735,7 @@ export const NeighborhoodWorld: React.FC = () => {
       {/* ======================================================================== */}
       {/* === EXPANSION 4: SUNNY MEADOW FARMSTEAD === */}
       {/* ======================================================================== */}
-      {unlockedStreets.farm && (
+      {!IS_SQUARE_MODE && unlockedStreets.farm && (
         <group position={[98, -0.45, 68]}>
           <group position={[6, 0, 12]} rotation={[0, -Math.PI * 0.85, 0]}>
             <FurnitureGeometry type="barn" color="#b84a39" />

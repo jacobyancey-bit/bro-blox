@@ -17,7 +17,10 @@ import {
   CameraPerspective,
   CharacterAppearance,
   DEFAULT_CHARACTER,
+  type ModularSlotEquip,
+  type ModularSlotKey,
 } from '../types/character';
+import { resolveModularLoadout } from '../engine/avatarSockets';
 import { JobId, NEIGHBORHOOD_JOBS } from '../data/jobs';
 import { DECOR_PACKS } from '../data/decorPacks';
 import { evaluateFurniturePlacement, wrapAngle } from '../engine/furniturePlacement';
@@ -35,12 +38,21 @@ import {
 } from '../utils/idbStorage';
 import { hmrSingleton } from '../utils/hmrSingleton';
 import { migrateToCozyDefault } from '../engine/cozyDefaultMigration';
+import {
+  applyAvatarToCharacter,
+  browserStorage,
+  characterToAvatar,
+  loadAvatarAppearance,
+  saveAvatarAppearance,
+  syncAvatarWithLegacyPatch,
+  validateAvatarAppearance,
+} from '../engine/avatarAppearance';
 import { finalizeGridEdit } from '../engine/flooringAutoRules';
 import { DEFAULT_LOT_ID, LOTS, clearLotFromBlueprint, type LotId } from '../data/lots';
 
 const STORAGE_KEY = 'hearth_and_beam_saved_builds_v1';
 const ACTIVE_SESSION_KEY = 'hearth_and_beam_active_session_v1';
-const CHARACTER_STORAGE_KEY = 'hearth_and_beam_character_v1';
+export const CHARACTER_STORAGE_KEY = 'hearth_and_beam_character_v1';
 const COINS_STORAGE_KEY = 'hearth_and_beam_coins_v1';
 
 interface ActiveSessionSnapshot {
@@ -86,7 +98,7 @@ function loadCoinsFromStorage(): number {
   }
 }
 
-function loadCharacterFromStorage(): CharacterAppearance {
+function loadSavedCharacter(): CharacterAppearance {
   try {
     const raw = localStorage.getItem(CHARACTER_STORAGE_KEY);
     if (!raw) return DEFAULT_CHARACTER;
@@ -97,6 +109,19 @@ function loadCharacterFromStorage(): CharacterAppearance {
   } catch {
     return DEFAULT_CHARACTER;
   }
+}
+
+/**
+ * The saved character with its modular avatar attached: hearth_and_beam_avatar_v1 when saved, else the
+ * avatar stored on the character, else one derived from the character (first run on this schema).
+ */
+export function attachAvatar(c: CharacterAppearance, saved = loadAvatarAppearance(browserStorage())): CharacterAppearance {
+  const av = saved ?? (c.avatar ? validateAvatarAppearance(c.avatar, characterToAvatar(c)).value : characterToAvatar(c));
+  return applyAvatarToCharacter(c, av);
+}
+
+function loadCharacterFromStorage(): CharacterAppearance {
+  return attachAvatar(loadSavedCharacter());
 }
 
 function cloneBlueprint(bp: HouseBlueprint): HouseBlueprint {
@@ -315,6 +340,7 @@ interface GameState {
   setMode: (mode: GameMode) => void;
   setActiveTool: (tool: BuilderTool) => void;
   updateCharacter: (patch: Partial<CharacterAppearance>) => void;
+  setLoadoutSlot: (slot: ModularSlotKey, equip: Partial<ModularSlotEquip>) => void;
   setCameraPerspective: (p: CameraPerspective) => void;
   toggleCameraPerspective: () => void;
   setCharacterCreatorOpen: (open: boolean) => void;
@@ -732,13 +758,44 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
       }
     },
     updateCharacter: (patch) => {
-      const next = { ...get().character, ...patch };
+      const prev = get().character;
+      const next = { ...prev, ...patch };
+      // Keep the modular avatar in step with legacy edits (the older Character Studio) and save it.
+      if (prev.avatar || patch.avatar) {
+        next.avatar = patch.avatar ?? syncAvatarWithLegacyPatch(prev.avatar!, patch);
+        saveAvatarAppearance(browserStorage(), next.avatar);
+      }
       try {
         localStorage.setItem(CHARACTER_STORAGE_KEY, JSON.stringify(next));
       } catch {
         // ignore storage errors
       }
       set({ character: next });
+    },
+    setLoadoutSlot: (slot, equip) => {
+      const cur = get().character;
+      const baseLoadout = resolveModularLoadout(cur);
+      const nextSlot = { ...baseLoadout[slot], ...equip };
+      const nextLoadout = { ...baseLoadout, [slot]: nextSlot };
+      const patch: Partial<CharacterAppearance> = {
+        animatedModelId: 'custom',
+        modularLoadout: nextLoadout,
+      };
+      if (slot === 'hair') {
+        patch.hairStyle = nextSlot.itemId as CharacterAppearance['hairStyle'];
+        if (nextSlot.color) patch.hairColor = nextSlot.color;
+      } else if (slot === 'top' && nextSlot.color) {
+        patch.topColor = nextSlot.color;
+      } else if (slot === 'bottom' && nextSlot.color) {
+        patch.bottomColor = nextSlot.color;
+      } else if (slot === 'shoes' && nextSlot.color) {
+        patch.shoeColor = nextSlot.color;
+      } else if (slot === 'back') {
+        patch.backItem = nextSlot.itemId as CharacterAppearance['backItem'];
+      } else if (slot === 'belt') {
+        patch.hasToolbelt = nextSlot.itemId !== 'none';
+      }
+      get().updateCharacter(patch);
     },
     setCameraPerspective: (cameraPerspective) => {
       soundFX.playPop();
