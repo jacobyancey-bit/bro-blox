@@ -393,6 +393,7 @@ const InteractiveGhostController: React.FC<{ spec: InteractiveAssetSpec }> = ({ 
 export const InteractiveAssetsLayer: React.FC = () => {
   const items = useInteractiveAssetsStore((s) => s.items);
   const placingSpecId = useInteractiveAssetsStore((s) => s.placingSpecId);
+  const drivingVehicleUid = useInteractiveAssetsStore((s) => s.drivingVehicleUid);
   const togglePart = useInteractiveAssetsStore((s) => s.togglePart);
   const setHoveredPrompt = useInteractiveAssetsStore((s) => s.setHoveredPrompt);
   const lightingPreset = useTileLabStore((s) => s.lightingPreset);
@@ -621,6 +622,71 @@ export const InteractiveAssetsLayer: React.FC = () => {
         }
       }
 
+      // K = Toggle Vehicle Accessory Lights + Truck Bed Work Light
+      if (e.code === 'KeyK' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const st = useInteractiveAssetsStore.getState();
+        const targetUid =
+          st.drivingVehicleUid ??
+          (st.nearbyPrompt?.nodeName === '__drive__' ? st.nearbyPrompt.uid : null);
+        if (targetUid) {
+          st.toggleVehicleAccessoryLights(targetUid);
+          return;
+        }
+      }
+
+      // B = Toggle Truck Bed Work Light directly
+      if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const st = useInteractiveAssetsStore.getState();
+        const targetUid =
+          st.drivingVehicleUid ??
+          (st.nearbyPrompt?.nodeName === '__drive__' ? st.nearbyPrompt.uid : null);
+        if (targetUid) {
+          st.toggleVehicleBedLight(targetUid);
+          return;
+        }
+      }
+
+      // R = Change Car Radio Station while driving (when not rotating a placed ghost)
+      if (e.code === 'KeyR' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const st = useInteractiveAssetsStore.getState();
+        if (st.drivingVehicleUid) {
+          e.preventDefault();
+          st.cycleVehicleRadioStation(st.drivingVehicleUid, e.shiftKey ? -1 : 1);
+          return;
+        }
+      }
+
+      // G = Refuel vehicle from nearby Gas Station Pump or Gas Can
+      if (e.code === 'KeyG' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const st = useInteractiveAssetsStore.getState();
+        const vehUid =
+          st.drivingVehicleUid ??
+          (st.nearbyPrompt?.nodeName === '__drive__' ? st.nearbyPrompt.uid : null);
+        if (vehUid) {
+          const veh = st.items.find((it) => it.uid === vehUid);
+          if (veh) {
+            const nearPump = st.items.find(
+              (it) =>
+                it.specId === 'prop_gas_pump' &&
+                Math.hypot(it.position[0] - veh.position[0], it.position[2] - veh.position[2]) <= 16
+            );
+            const nearCan = st.items.find(
+              (it) =>
+                it.specId === 'prop_gas_can' &&
+                Math.hypot(it.position[0] - veh.position[0], it.position[2] - veh.position[2]) <= 12
+            );
+            if (nearPump) {
+              st.refuelVehicle(vehUid, 'gas_pump');
+              return;
+            }
+            if (nearCan) {
+              st.refuelVehicle(vehUid, 'gas_can');
+              return;
+            }
+          }
+        }
+      }
+
       // K = Cycle vehicle LED headlight symbol (Solid -> Halo -> Chevron -> Star -> Bolt -> Cozy Eyes)
       if (e.code === 'KeyK' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const st = useInteractiveAssetsStore.getState();
@@ -676,9 +742,19 @@ export const InteractiveAssetsLayer: React.FC = () => {
               ledSymbol={item.ledSymbol}
               cabLightOn={item.cabLightOn}
               seatbeltOn={item.seatbeltOn}
+              accessoryLightsOn={item.accessoryLightsOn}
+              bedLightOn={item.bedLightOn}
+              radioOn={(item.radioStationIndex ?? 0) > 0}
+              radioStationIndex={item.radioStationIndex ?? 0}
+              isDriven={drivingVehicleUid === item.uid}
               onToggleCabLight={
                 isDrivableVehicleSpec(spec.id)
                   ? () => useInteractiveAssetsStore.getState().toggleCabLight(item.uid)
+                  : undefined
+              }
+              onCycleRadio={
+                isDrivableVehicleSpec(spec.id)
+                  ? () => useInteractiveAssetsStore.getState().cycleVehicleRadioStation(item.uid, 1)
                   : undefined
               }
               vehicleMotion={isDrivableVehicleSpec(spec.id) ? liveVehicleMotion[item.uid] : undefined}

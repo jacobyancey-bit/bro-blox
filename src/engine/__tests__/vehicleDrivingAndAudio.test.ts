@@ -5,6 +5,7 @@ import {
   getStructuralPartsByKind,
 } from '../../data/assets/structuralTypes';
 import {
+  computeFuelBurnPct,
   computeVehicleTransitionPose,
   getVehicleDoorStandLocal,
   getVehicleDriverSeatLocal,
@@ -13,6 +14,7 @@ import {
   vehicleLocalToWorld,
   type VehicleKinematicsState,
 } from '../vehicleDrive';
+import { getRadioStation } from '../vehicleRadio';
 import {
   computeVehicleAudioParams,
   resolveTireProfile,
@@ -329,5 +331,48 @@ describe('Vehicle Doors, Swappable Interiors, Driving & Audio', () => {
     expect(findExpiredParkedVehicleLights(withLights, null, t0 + VEHICLE_LIGHTS_AUTO_OFF_MS - 1000)).toEqual([]);
     expect(findExpiredParkedVehicleLights(withLights, uid, t0 + VEHICLE_LIGHTS_AUTO_OFF_MS + 5000)).toEqual([]);
     expect(findExpiredParkedVehicleLights(withLights, null, t0 + VEHICLE_LIGHTS_AUTO_OFF_MS)).toEqual([uid]);
+  });
+
+  it('supports accessory/bed lights, car radio stations, rear-door-only opening, and gas fuel/refuel', () => {
+    const uid = useInteractiveAssetsStore.getState().placeAsset('base_chassis_truck', [0, 0, 0], 0)!;
+
+    // Accessory lights also turn on truck bed work light on trucks
+    useInteractiveAssetsStore.getState().toggleVehicleAccessoryLights(uid);
+    let item = useInteractiveAssetsStore.getState().items.find((i) => i.uid === uid)!;
+    expect(item.accessoryLightsOn).toBe(true);
+    expect(item.bedLightOn).toBe(true);
+
+    // Car radio station cycling
+    useInteractiveAssetsStore.getState().cycleVehicleRadioStation(uid, 1);
+    item = useInteractiveAssetsStore.getState().items.find((i) => i.uid === uid)!;
+    expect(item.radioStationIndex).toBe(1);
+    expect(getRadioStation(item.radioStationIndex!).freq).toBe('88.5 FM');
+
+    // Fuel consumption & empty-tank zero-throttle coasting
+    expect(computeFuelBurnPct(25, true, false, 1)).toBeGreaterThan(0);
+    const emptyK = stepVehicleKinematics(
+      { x: 0, y: 0, z: 0, rotationY: 0, speedFtS: 0, steerAngleRad: 0, wheelSpinRad: 0, isPeelingOut: false },
+      { forward: true, backward: false, left: false, right: false, handbrake: false, terrain: 'asphalt', hasFuel: false },
+      0.05
+    );
+    expect(emptyK.speedFtS).toBe(0);
+
+    // Refuel via Gas Can (+45%) and Gas Station Pump (to 100%)
+    useInteractiveAssetsStore.setState((s) => ({
+      items: s.items.map((it) => (it.uid === uid ? { ...it, fuelPct: 20 } : it)),
+    }));
+    useInteractiveAssetsStore.getState().refuelVehicle(uid, 'gas_can');
+    expect(useInteractiveAssetsStore.getState().items.find((i) => i.uid === uid)?.fuelPct).toBe(65);
+    useInteractiveAssetsStore.getState().refuelVehicle(uid, 'gas_pump');
+    expect(useInteractiveAssetsStore.getState().items.find((i) => i.uid === uid)?.fuelPct).toBe(100);
+
+    // Rear door opens ONLY when entering that specific rear door, and closes once inside
+    useInteractiveAssetsStore.getState().startEnterVehicle(uid, 'rear_left');
+    item = useInteractiveAssetsStore.getState().items.find((i) => i.uid === uid)!;
+    expect(item.partStates.Door_Leaf_Rear_L).toBe(true);
+    expect(item.partStates.Door_Leaf_Driver).not.toBe(true);
+    useInteractiveAssetsStore.getState().finishEnterVehicle(uid);
+    item = useInteractiveAssetsStore.getState().items.find((i) => i.uid === uid)!;
+    expect(item.partStates.Door_Leaf_Rear_L).toBe(false);
   });
 });

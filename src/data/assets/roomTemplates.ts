@@ -149,6 +149,8 @@ export const ROOM_TEMPLATES: readonly RoomTemplateSpec[] = [
       { specId: 'base_garage_lift', dx: -4, dy: 0, dz: 1.0 },
       { specId: 'base_tool_chest', dx: -11.2, dy: 0, dz: -2.0, rotDeg: 90 },
       { specId: 'mod_floor_jack', dx: 1.2, dy: 0, dz: 2.0, rotDeg: 30 },
+      { specId: 'prop_gas_pump', dx: -12.5, dy: 0, dz: 5.5, rotDeg: 90, partStates: { Lamp_Bulb_Emissive_Top: true } },
+      { specId: 'prop_gas_can', dx: -9.8, dy: 0, dz: 4.0, rotDeg: -20 },
       {
         specId: 'base_chassis_truck',
         dx: -4,

@@ -21,6 +21,7 @@ def build():
     mat_paint = make_mat("Roof_FrontClip_Paint", (0.20, 0.36, 0.28, 1.0), roughness=0.34, metallic=0.22)
     mat_grille = make_mat("Accent_Grille_Dark", (0.12, 0.13, 0.15, 1.0), roughness=0.58, metallic=0.45)
     mat_hw = make_mat("Hardware_Chrome_Trim", (0.78, 0.80, 0.84, 1.0), roughness=0.24, metallic=0.88)
+    mat_glass = make_mat("Glass_TailLens_Wrap", (0.86, 0.90, 0.94, 0.36), roughness=0.06, metallic=0.12, alpha=0.36)
 
     # Ladder frame (lifted +0.32 ft for true coil-spring suspension clearance)
     rail_l = add_beveled_box("Body_FrameRail_L", (0.42, 15.0, 0.52), (-1.45, 0, 1.80), bevel_width=0.04, segments=3, mat=mat_frame)
@@ -40,32 +41,49 @@ def build():
         susp_parts.append(add_cylinder(f"Hardware_Shock_{tag}", 0.14, 1.05, (sx, sy, 1.65), mat=mat_hw))
         susp_parts.append(add_cylinder(f"Hardware_HubSpacer_{tag}", 0.34, 0.28, (math.copysign(3.15, sx), sy, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_hw))
 
-    # Nintendo-smooth rounded front & rear bumpers + live brake/reverse/turn-signal tail lamps
+    # Running boards / side step trim along both sides beneath the cab doors
+    step_l = add_pillowy_box("Accent_RunningBoard_L", (0.52, 5.45, 0.16), (3.12, -1.55, 1.72), mat_grille, bevel_width=0.06, segments=4)
+    step_r = add_pillowy_box("Accent_RunningBoard_R", (0.52, 5.45, 0.16), (-3.12, -1.55, 1.72), mat_grille, bevel_width=0.06, segments=4)
+    step_trim_l = add_pillowy_box("Hardware_StepTrim_L", (0.08, 5.25, 0.08), (3.38, -1.55, 1.72), mat_hw, bevel_width=0.02, segments=3)
+    step_trim_r = add_pillowy_box("Hardware_StepTrim_R", (0.08, 5.25, 0.08), (-3.38, -1.55, 1.72), mat_hw, bevel_width=0.02, segments=3)
+    susp_parts.extend([step_l, step_r, step_trim_l, step_trim_r])
+
+    # Nintendo-smooth rounded front & rear bumpers + recessed rounded-glass tail lamp assemblies
     bumper_f = add_pillowy_box("Hardware_Bumper_Front", (6.15, 0.70, 0.68), (0, -7.75, 1.88), mat_hw, bevel_width=0.22, segments=5)
     bumper_r = add_pillowy_box("Hardware_Bumper_Rear", (6.10, 0.62, 0.64), (0, 7.72, 1.86), mat_hw, bevel_width=0.20, segments=5)
     mat_brake = make_mat("Lamp_Brake_Red", (0.78, 0.08, 0.08, 1.0), roughness=0.22)
     mat_rev = make_mat("Lamp_Reverse_White", (0.92, 0.94, 0.98, 1.0), roughness=0.20)
     mat_turn = make_mat("Lamp_Turn_Amber", (0.95, 0.58, 0.08, 1.0), roughness=0.22)
     tail_lamps = [
-        add_pillowy_box("Lamp_Brake_L", (0.48, 0.16, 0.56), (2.68, 7.62, 2.84), mat_brake, bevel_width=0.04, segments=3),
-        add_pillowy_box("Lamp_Brake_R", (0.48, 0.16, 0.56), (-2.68, 7.62, 2.84), mat_brake, bevel_width=0.04, segments=3),
-        add_pillowy_box("Lamp_Reverse_L", (0.42, 0.14, 0.24), (2.68, 7.64, 2.38), mat_rev, bevel_width=0.03, segments=2),
-        add_pillowy_box("Lamp_Reverse_R", (0.42, 0.14, 0.24), (-2.68, 7.64, 2.38), mat_rev, bevel_width=0.03, segments=2),
-        add_pillowy_box("Lamp_Turn_L", (0.42, 0.14, 0.22), (2.68, 7.64, 3.24), mat_turn, bevel_width=0.03, segments=2),
-        add_pillowy_box("Lamp_Turn_R", (0.42, 0.14, 0.22), (-2.68, 7.64, 3.24), mat_turn, bevel_width=0.03, segments=2),
+        # Recessed dark bezel pockets + single-piece rounded glass wrap sitting DEAD FLUSH with tailgate back face (Y = 7.36)
+        add_pillowy_box("Accent_TailPocket_L", (0.54, 0.18, 1.22), (2.74, 7.23, 2.86), mat_grille, bevel_width=0.06, segments=4),
+        add_pillowy_box("Accent_TailPocket_R", (0.54, 0.18, 1.22), (-2.74, 7.23, 2.86), mat_grille, bevel_width=0.06, segments=4),
+        add_pillowy_box("Lamp_Brake_L", (0.42, 0.10, 0.46), (2.74, 7.26, 2.88), mat_brake, bevel_width=0.03, segments=3),
+        add_pillowy_box("Lamp_Brake_R", (0.42, 0.10, 0.46), (-2.74, 7.26, 2.88), mat_brake, bevel_width=0.03, segments=3),
+        add_pillowy_box("Lamp_Reverse_L", (0.38, 0.10, 0.22), (2.74, 7.26, 2.46), mat_rev, bevel_width=0.03, segments=3),
+        add_pillowy_box("Lamp_Reverse_R", (0.38, 0.10, 0.22), (-2.74, 7.26, 2.46), mat_rev, bevel_width=0.03, segments=3),
+        add_pillowy_box("Lamp_Turn_L", (0.38, 0.10, 0.20), (2.74, 7.26, 3.26), mat_turn, bevel_width=0.03, segments=3),
+        add_pillowy_box("Lamp_Turn_R", (0.38, 0.10, 0.20), (-2.74, 7.26, 3.26), mat_turn, bevel_width=0.03, segments=3),
+        add_pillowy_box("Glass_TailWrap_L", (0.50, 0.14, 1.18), (2.74, 7.29, 2.86), mat_glass, bevel_width=0.06, segments=4),
+        add_pillowy_box("Glass_TailWrap_R", (0.50, 0.14, 1.18), (-2.74, 7.29, 2.86), mat_glass, bevel_width=0.06, segments=4),
     ]
     susp_parts.extend(tail_lamps)
 
-    # Closed sculpted front engine bay: high-clearance rounded fenders + wheel flares above tire arc
+    # Closed sculpted front engine bay: high-clearance rounded fenders + wheel flares (front & rear)
     fender_l = add_pillowy_box("Fender_Front_L", (1.20, 3.85, 1.48), (-2.34, -5.58, 3.16), mat_paint, bevel_width=0.28, segments=5)
     fender_r = add_pillowy_box("Fender_Front_R", (1.20, 3.85, 1.48), (2.34, -5.58, 3.16), mat_paint, bevel_width=0.28, segments=5)
-    wheel_flare_l = add_pillowy_box("Fender_Flare_FL", (0.58, 2.85, 0.28), (-3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
-    wheel_flare_r = add_pillowy_box("Fender_Flare_FR", (0.58, 2.85, 0.28), (3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
+    wheel_flare_fl = add_pillowy_box("Fender_Flare_FL", (0.58, 2.85, 0.28), (-3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
+    wheel_flare_fr = add_pillowy_box("Fender_Flare_FR", (0.58, 2.85, 0.28), (3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
+    wheel_flare_bl = add_pillowy_box("Fender_Flare_BL", (0.54, 2.85, 0.28), (-3.12, 4.50, 2.88), mat_grille, bevel_width=0.10, segments=4)
+    wheel_flare_br = add_pillowy_box("Fender_Flare_BR", (0.54, 2.85, 0.28), (3.12, 4.50, 2.88), mat_grille, bevel_width=0.10, segments=4)
 
-    nose_fascia = add_pillowy_box("Fender_Front_Fascia", (5.85, 0.62, 1.56), (0, -7.28, 3.00), mat_paint, bevel_width=0.22, segments=5)
-    grille_box = add_pillowy_box("Accent_Grille_Surround", (3.65, 0.24, 1.12), (0, -7.54, 3.02), mat_grille, bevel_width=0.10, segments=4)
+    # Sculpted nose fascia with baked/recessed headlight bezel pockets
+    nose_fascia = add_pillowy_box("Fender_Front_Fascia", (5.88, 0.66, 1.58), (0, -7.24, 3.00), mat_paint, bevel_width=0.24, segments=5)
+    head_pocket_l = add_pillowy_box("Accent_HeadPocket_L", (1.18, 0.26, 0.64), (-2.26, -7.46, 2.98), mat_grille, bevel_width=0.12, segments=4)
+    head_pocket_r = add_pillowy_box("Accent_HeadPocket_R", (1.18, 0.26, 0.64), (2.26, -7.46, 2.98), mat_grille, bevel_width=0.12, segments=4)
+    grille_box = add_pillowy_box("Accent_Grille_Surround", (3.25, 0.24, 1.12), (0, -7.52, 3.02), mat_grille, bevel_width=0.10, segments=4)
     grille_bars = [
-        add_pillowy_box(f"Hardware_GrilleBar_0{i+1}", (3.42, 0.14, 0.09), (0, -7.62, 2.68 + i * 0.22), mat_hw, bevel_width=0.03, segments=3)
+        add_pillowy_box(f"Hardware_GrilleBar_0{i+1}", (3.02, 0.14, 0.09), (0, -7.60, 2.68 + i * 0.22), mat_hw, bevel_width=0.03, segments=3)
         for i in range(4)
     ]
 
@@ -75,7 +93,6 @@ def build():
     hood_emblem = add_pillowy_box("Hardware_Hood_Badge", (0.58, 0.14, 0.12), (0, -7.36, 3.90), mat_hw, bevel_width=0.04, segments=3)
     parent_to(hood_bulge, hood)
     parent_to(hood_emblem, hood)
-    # Hinge pivot at the rear cowl edge so the hood opens upward from the front
     set_origin_to_point(hood, (0.0, -3.72, 3.90))
 
     sockets = [
@@ -83,7 +100,7 @@ def build():
         add_empty("Socket_Bed", (0.0, 4.2, 2.08)),
         add_empty("Socket_Engine", (0.0, -5.4, 2.08)),
         add_empty("Socket_Transmission", (0.0, -2.8, 1.72)),
-        add_empty("Socket_Headlights", (0.0, -7.55, 2.60)),
+        add_empty("Socket_Headlights", (0.0, -7.48, 2.98)),
         add_empty("Socket_Wheel_FL", (-3.32, -4.9, 1.18)),
         add_empty("Socket_Wheel_FR", (3.32, -4.9, 1.18)),
         add_empty("Socket_Wheel_BL", (-3.32, 4.5, 1.18)),
@@ -95,8 +112,8 @@ def build():
 
     for obj in [
         rail_l, rail_r, axle_f, axle_r, bumper_f, bumper_r,
-        fender_l, fender_r, wheel_flare_l, wheel_flare_r,
-        nose_fascia, grille_box, hood, col,
+        fender_l, fender_r, wheel_flare_fl, wheel_flare_fr, wheel_flare_bl, wheel_flare_br,
+        nose_fascia, head_pocket_l, head_pocket_r, grille_box, hood, col,
         *crosses, *susp_parts, *grille_bars, *sockets,
     ]:
         parent_to(obj, root)

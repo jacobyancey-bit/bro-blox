@@ -22,6 +22,7 @@ import {
   liveAssetGroups,
   liveVehicleMotion,
 } from '../../store/useInteractiveAssetsStore';
+import { VehicleCockpitSystems } from './VehicleCockpitSystems';
 
 export interface InteractiveAssetModelProps {
   /** Optional placed asset UID so vehicles & cargo can be moved synchronously via liveAssetGroups without React jitter */
@@ -40,8 +41,20 @@ export interface InteractiveAssetModelProps {
   cabLightOn?: boolean;
   /** Driver seatbelt buckled state (renders animated 3D diagonal strap & latch) */
   seatbeltOn?: boolean;
+  /** Accessory lights toggle (roof/grille accents) */
+  accessoryLightsOn?: boolean;
+  /** Truck bed work light (low-glare illumination inside the truck bed) */
+  bedLightOn?: boolean;
+  /** Whether the car radio is tuned to an active station */
+  radioOn?: boolean;
+  /** Selected FM radio station index (0 = Off) */
+  radioStationIndex?: number;
+  /** Whether the player is currently driving this vehicle */
+  isDriven?: boolean;
   /** Called when the player clicks the physical dome light switch inside the cab */
   onToggleCabLight?: () => void;
+  /** Called when the player clicks the center-dash car radio */
+  onCycleRadio?: () => void;
   /** Optional live driving motion & spring suspension for vehicles */
   vehicleMotion?: {
     wheelSpinRad: number;
@@ -134,8 +147,11 @@ function applyAssemblyFinishes(
 const CHILD_HINGE_SPECS: Readonly<Record<string, { axis: 'x' | 'y' | 'z'; openValue: number }>> = {
   Door_Leaf_Driver: { axis: 'y', openValue: -1.15 },
   Door_Leaf_Passenger: { axis: 'y', openValue: 1.15 },
+  Door_Leaf_Rear_L: { axis: 'y', openValue: -1.15 },
+  Door_Leaf_Rear_R: { axis: 'y', openValue: 1.15 },
   Door_Leaf_Tailgate: { axis: 'x', openValue: 1.57 },
   Lid_Hinge_Liftgate: { axis: 'x', openValue: -1.45 },
+  Lid_Hinge_Armrest: { axis: 'x', openValue: -1.35 },
   'Lid_Hinge_Pod_-1': { axis: 'x', openValue: -0.78 },
   Lid_Hinge_Pod_1: { axis: 'x', openValue: -0.78 },
 };
@@ -228,12 +244,12 @@ const StructuralSocketChild: React.FC<{
     }
     const motion = assetUid ? liveVehicleMotion[assetUid] : undefined;
     if (motion && steerWheelRef.current) {
-      // Steering_Wheel_Pivot sits inside tilted Steering_Column_Mount with zero rest tilt,
-      // so rotating local Y spins the steering wheel strictly in place around its hub
+      // Steering_Wheel_Pivot sits inside tilted Steering_Column_Mount (112° rake, bottom closer to driver).
+      // Negative rotation around local +Y (pointing forward) turns the TOP of the wheel LEFT when steerAngleRad > 0!
       const swObj = steerWheelRef.current.object;
       swObj.rotation.set(
         steerWheelRef.current.restRot.x,
-        steerWheelRef.current.restRot.y + motion.steerAngleRad * 3.5,
+        steerWheelRef.current.restRot.y - motion.steerAngleRad * 3.5,
         steerWheelRef.current.restRot.z
       );
     }
@@ -260,9 +276,9 @@ const StructuralSocketChild: React.FC<{
         childScene.position.set(0, 0, 0);
       }
     } else if (socketName === 'Socket_Cab' && motion) {
-      // Extra subtle upper-cab body inertia so the tall roof visibly reacts to centripetal cornering & launch squat
-      childScene.rotation.z = (motion.bodyRollRad ?? 0) * 0.35;
-      childScene.rotation.x = (motion.bodyPitchRad ?? 0) * 0.25;
+      // Gentle upper-cab inertia so the roof subtly reacts to cornering & launch without feeling aggressive
+      childScene.rotation.z = (motion.bodyRollRad ?? 0) * 0.12;
+      childScene.rotation.x = (motion.bodyPitchRad ?? 0) * 0.10;
     }
   });
 
@@ -366,7 +382,13 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
   ledSymbol,
   cabLightOn = false,
   seatbeltOn = false,
+  accessoryLightsOn = false,
+  bedLightOn = false,
+  radioOn = false,
+  radioStationIndex = 0,
+  isDriven = false,
   onToggleCabLight,
+  onCycleRadio,
   vehicleMotion,
   assembly,
   onPartInteract,
@@ -530,9 +552,17 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
       onSelectCustomize();
       return;
     }
+    if (onCycleRadio && e.object.name && (e.object.name.includes('Radio') || e.object.name.includes('Infotainment'))) {
+      interactivePointerGuard.claimedUntil = performance.now() + 120;
+      e.stopPropagation();
+      onCycleRadio();
+      return;
+    }
     if (!onPartInteract) return;
     const part = resolvePart(e.object);
     if (!part) return;
+    // Rear passenger doors only open when a user gets into/out of that specific door (not random clicks)
+    if (part.nodeName === 'Door_Leaf_Rear_L' || part.nodeName === 'Door_Leaf_Rear_R') return;
     interactivePointerGuard.claimedUntil = performance.now() + 120;
     e.stopPropagation();
     onPartInteract(part);
@@ -606,10 +636,13 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
     () => (isVehicleWithHeadlights ? getHeadlightLensHaloTexture(headlightBeamColor) : null),
     [isVehicleWithHeadlights, headlightBeamColor]
   );
-  // Headlight physical mounting coordinates per chassis (front bumper fascia)
-  const lampMountZ = spec.id === 'base_chassis_van' ? 8.95 : spec.id === 'base_chassis_car_sedan' ? 6.95 : 7.68;
-  const lampMountY = spec.id === 'base_chassis_van' ? 2.55 : spec.id === 'base_chassis_car_sedan' ? 2.08 : 2.66;
-  const lampMountX = spec.id === 'base_chassis_car_sedan' ? 1.92 : 2.22;
+  // Headlight physical mounting coordinates per chassis (recessed flush inside front fascia pockets)
+  const lampMountZ = spec.id === 'base_chassis_van' ? 8.95 : spec.id === 'base_chassis_car_sedan' ? 6.95 : 7.56;
+  const lampMountY = spec.id === 'base_chassis_van' ? 2.55 : spec.id === 'base_chassis_car_sedan' ? 2.08 : 2.98;
+  const lampMountX = spec.id === 'base_chassis_car_sedan' ? 1.92 : 2.26;
+  const hasTruckBed =
+    spec.id === 'base_chassis_truck' ||
+    Boolean(assembly?.slots?.Socket_Bed && assembly.slots.Socket_Bed.includes('bed'));
   // decay=0 (game flashlight falloff) + cleanly ahead of bumper (Z=8.8, no self-shadowing)
   // so walls, floors, guitars & props illuminate brightly wherever the beams point!
   const beamIntensity = 6.5 * dimmerLevel;
@@ -686,6 +719,62 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
               />
             )}
           </group>
+
+          {/* Truck Bed Work Light (low-glare light mounted on cab rear header shining inside the truck bed) */}
+          {hasTruckBed && bedLightOn && (
+            <group position={[0, cabCeilingY - 0.12, -1.25]}>
+              <mesh raycast={() => {}}>
+                <boxGeometry args={[1.18, 0.12, 0.10]} />
+                <meshBasicMaterial color="#fff6dc" toneMapped={false} />
+              </mesh>
+              <pointLight
+                position={[0, -0.35, -1.85]}
+                color="#fff1cc"
+                intensity={3.6}
+                distance={11}
+                decay={0}
+              />
+            </group>
+          )}
+
+          {/* Accessory Lights (amber grille marker LEDs + subtle roof accent strip, toggled via K) */}
+          {accessoryLightsOn && (
+            <group position={[0, lampMountY + 0.36, lampMountZ + 0.06]}>
+              {([-0.75, 0, 0.75] as const).map((gx) => (
+                <mesh key={gx} position={[gx, 0, 0]} raycast={() => {}}>
+                  <sphereGeometry args={[0.09, 10, 8]} />
+                  <meshBasicMaterial color="#ffb020" toneMapped={false} />
+                </mesh>
+              ))}
+              <pointLight
+                position={[0, 0.15, 0.8]}
+                color="#ffbe44"
+                intensity={2.2}
+                distance={12}
+                decay={1}
+              />
+            </group>
+          )}
+
+          {/* Subtle radio screen glow inside the dash when tuned to an FM station */}
+          {radioOn && (
+            <pointLight
+              position={[0, beltSeatY + 1.35, cabCenterZ + 1.25]}
+              color="#38bdf8"
+              intensity={0.75}
+              distance={4}
+              decay={1}
+            />
+          )}
+
+          {/* Live 3D Reflective Rearview & Side Mirrors + Live 3D Needle Gauges + Live 3D Car Radio (cooked into Blender nodes) */}
+          <VehicleCockpitSystems
+            assetUid={assetUid}
+            vehicleScene={clonedScene}
+            isDriven={isDriven}
+            radioStationIndex={radioStationIndex}
+            onCycleRadio={onCycleRadio}
+          />
 
           {/* Animated 3D Driver Seatbelt (diagonal shoulder-to-hip webbing + chrome buckle latch) */}
           <group

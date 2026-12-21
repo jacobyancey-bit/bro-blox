@@ -54,7 +54,14 @@ export type StructuralPartKind =
   | 'truck_transmission'
   | 'truck_wheel'
   | 'truck_headlights'
-  | 'vehicle_interior';
+  | 'vehicle_interior'
+  | 'vehicle_seat_front'
+  | 'vehicle_seat_rear'
+  | 'vehicle_seatbelt'
+  | 'vehicle_console'
+  | 'vehicle_steering_wheel'
+  | 'vehicle_shifter'
+  | 'vehicle_pedals';
 
 export interface StructuralPartSpec {
   id: string;
@@ -307,6 +314,60 @@ export function getCustomizerBlueprintForAsset(specId: string): AssetCustomizerB
         socketNames: ['Socket_Headlights'],
         partKind: 'truck_headlights',
         noneLabel: 'No Lights',
+      },
+      {
+        id: 'seats_front',
+        label: 'Front Seats',
+        finishChannel: 'interior',
+        swatchClasses: ['fabric', 'paint', 'wood', 'auto'],
+        socketNames: ['Socket_Seat_FL', 'Socket_Seat_FR'],
+        partKind: 'vehicle_seat_front',
+        noneLabel: 'None',
+      },
+      {
+        id: 'seats_rear',
+        label: 'Back Seats',
+        finishChannel: 'interior',
+        swatchClasses: ['fabric', 'paint', 'wood', 'auto'],
+        socketNames: ['Socket_Seat_Rear'],
+        partKind: 'vehicle_seat_rear',
+        noneLabel: 'None',
+      },
+      {
+        id: 'console',
+        label: 'Center Console',
+        finishChannel: 'interior',
+        swatchClasses: ['wood', 'fabric', 'paint', 'metal'],
+        socketNames: ['Socket_CenterConsole'],
+        partKind: 'vehicle_console',
+        noneLabel: 'Open Floor',
+      },
+      {
+        id: 'seatbelt',
+        label: 'Seatbelt',
+        finishChannel: 'accent',
+        swatchClasses: ['fabric', 'paint', 'metal'],
+        socketNames: ['Socket_Seatbelt_FL'],
+        partKind: 'vehicle_seatbelt',
+        noneLabel: 'None',
+      },
+      {
+        id: 'shifter',
+        label: 'Shifter',
+        finishChannel: 'hardware',
+        swatchClasses: ['metal', 'paint', 'wood'],
+        socketNames: ['Socket_Shifter'],
+        partKind: 'vehicle_shifter',
+        noneLabel: 'Column Shift',
+      },
+      {
+        id: 'pedals',
+        label: 'Pedals',
+        finishChannel: 'hardware',
+        swatchClasses: ['metal', 'paint'],
+        socketNames: ['Socket_Pedals'],
+        partKind: 'vehicle_pedals',
+        noneLabel: 'Stock Pedals',
       }
     );
     return {
@@ -849,6 +910,29 @@ export const STRUCTURAL_PART_SPECS: readonly StructuralPartSpec[] = [
   { id: 'mod_interior_sport_bucket', name: 'Sport Bucket Interior', kind: 'vehicle_interior', modelUrl: '/models/phase12_vehicles/mod_interior_sport_bucket.glb', finishChannel: 'interior', allowedSockets: ['Socket_Interior'] },
   { id: 'mod_interior_luxury_lounge', name: 'Luxury Lounge Interior', kind: 'vehicle_interior', modelUrl: '/models/phase12_vehicles/mod_interior_luxury_lounge.glb', finishChannel: 'interior', allowedSockets: ['Socket_Interior'] },
   { id: 'mod_interior_work_utility', name: 'Work Utility Interior', kind: 'vehicle_interior', modelUrl: '/models/phase12_vehicles/mod_interior_work_utility.glb', finishChannel: 'interior', allowedSockets: ['Socket_Interior'] },
+  // Batch B — Modular Interior Parts (Front/Back Seats, Seatbelts, Consoles, Steering Wheels, Shifters, Pedals)
+  { id: 'mod_seat_front_bench', name: 'Classic Front Bench Seat', kind: 'vehicle_seat_front', modelUrl: '/models/phase12_vehicles/mod_seat_front_bench.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_FL', 'Socket_Seat_FR'] },
+  { id: 'mod_seat_front_bucket_cloth', name: 'Cloth Front Bucket Seat', kind: 'vehicle_seat_front', modelUrl: '/models/phase12_vehicles/mod_seat_front_bucket_cloth.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_FL', 'Socket_Seat_FR'] },
+  { id: 'mod_seat_front_sport_bolster', name: 'Sport Bolster Bucket Seat', kind: 'vehicle_seat_front', modelUrl: '/models/phase12_vehicles/mod_seat_front_sport_bolster.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_FL', 'Socket_Seat_FR'] },
+  { id: 'mod_seat_front_luxury_leather', name: 'Luxury Leather Captain Seat', kind: 'vehicle_seat_front', modelUrl: '/models/phase12_vehicles/mod_seat_front_luxury_leather.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_FL', 'Socket_Seat_FR'] },
+  { id: 'mod_seat_rear_bench', name: 'Full Rear Bench Seat', kind: 'vehicle_seat_rear', modelUrl: '/models/phase12_vehicles/mod_seat_rear_bench.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_Rear'] },
+  { id: 'mod_seat_rear_split_6040', name: '60/40 Split Rear Seat', kind: 'vehicle_seat_rear', modelUrl: '/models/phase12_vehicles/mod_seat_rear_split_6040.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_Rear'] },
+  { id: 'mod_seat_rear_captain_pair', name: 'Rear Captain Chairs Pair', kind: 'vehicle_seat_rear', modelUrl: '/models/phase12_vehicles/mod_seat_rear_captain_pair.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_Rear'] },
+  { id: 'mod_seat_rear_fold_storage', name: 'Fold-Flat Rear Storage Deck', kind: 'vehicle_seat_rear', modelUrl: '/models/phase12_vehicles/mod_seat_rear_fold_storage.glb', finishChannel: 'interior', allowedSockets: ['Socket_Seat_Rear'] },
+  { id: 'mod_seatbelt_3pt_standard', name: '3-Point Retractor Seatbelt', kind: 'vehicle_seatbelt', modelUrl: '/models/phase12_vehicles/mod_seatbelt_3pt_standard.glb', finishChannel: 'accent', allowedSockets: ['Socket_Seatbelt_FL'] },
+  { id: 'mod_seatbelt_racing_harness', name: '4-Point Racing Harness', kind: 'vehicle_seatbelt', modelUrl: '/models/phase12_vehicles/mod_seatbelt_racing_harness.glb', finishChannel: 'accent', allowedSockets: ['Socket_Seatbelt_FL'] },
+  { id: 'mod_console_armrest_storage', name: 'Armrest Storage Console', kind: 'vehicle_console', modelUrl: '/models/phase12_vehicles/mod_console_armrest_storage.glb', finishChannel: 'interior', allowedSockets: ['Socket_CenterConsole'] },
+  { id: 'mod_console_cupholder_tray', name: 'Low Cupholder Tray Console', kind: 'vehicle_console', modelUrl: '/models/phase12_vehicles/mod_console_cupholder_tray.glb', finishChannel: 'interior', allowedSockets: ['Socket_CenterConsole'] },
+  { id: 'mod_console_sport_tunnel', name: 'Sculpted Sport Tunnel Console', kind: 'vehicle_console', modelUrl: '/models/phase12_vehicles/mod_console_sport_tunnel.glb', finishChannel: 'interior', allowedSockets: ['Socket_CenterConsole'] },
+  { id: 'mod_console_work_desk', name: 'Mobile Work Desk Console', kind: 'vehicle_console', modelUrl: '/models/phase12_vehicles/mod_console_work_desk.glb', finishChannel: 'interior', allowedSockets: ['Socket_CenterConsole'] },
+  { id: 'mod_wheel_steer_classic_wood', name: 'Classic Walnut Steering Wheel', kind: 'vehicle_steering_wheel', modelUrl: '/models/phase12_vehicles/mod_wheel_steer_classic_wood.glb', finishChannel: 'trim', allowedSockets: ['Socket_SteeringWheel'] },
+  { id: 'mod_wheel_steer_sport_flat', name: 'Flat-Bottom Sport Wheel', kind: 'vehicle_steering_wheel', modelUrl: '/models/phase12_vehicles/mod_wheel_steer_sport_flat.glb', finishChannel: 'accent', allowedSockets: ['Socket_SteeringWheel'] },
+  { id: 'mod_wheel_steer_utility_grip', name: 'Heavy Utility Grip Wheel', kind: 'vehicle_steering_wheel', modelUrl: '/models/phase12_vehicles/mod_wheel_steer_utility_grip.glb', finishChannel: 'trim', allowedSockets: ['Socket_SteeringWheel'] },
+  { id: 'mod_shifter_auto_console', name: 'Automatic T-Bar Shifter', kind: 'vehicle_shifter', modelUrl: '/models/phase12_vehicles/mod_shifter_auto_console.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Shifter'] },
+  { id: 'mod_shifter_manual_stick', name: 'Manual Stick Shifter', kind: 'vehicle_shifter', modelUrl: '/models/phase12_vehicles/mod_shifter_manual_stick.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Shifter'] },
+  { id: 'mod_shifter_4wd_twin', name: '4WD Twin-Stick Shifter', kind: 'vehicle_shifter', modelUrl: '/models/phase12_vehicles/mod_shifter_4wd_twin.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Shifter'] },
+  { id: 'mod_pedals_rubber', name: 'Rubber Foot Pedals', kind: 'vehicle_pedals', modelUrl: '/models/phase12_vehicles/mod_pedals_rubber.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Pedals'] },
+  { id: 'mod_pedals_alloy_sport', name: 'Alloy Sport 3-Pedal Set', kind: 'vehicle_pedals', modelUrl: '/models/phase12_vehicles/mod_pedals_alloy_sport.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Pedals'] },
 ];
 
 const PART_BY_ID = new Map<string, StructuralPartSpec>(

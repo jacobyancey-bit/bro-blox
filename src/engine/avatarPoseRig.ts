@@ -329,10 +329,11 @@ export function locomotionPoseTargets(options: {
   const gaitKneeScale = 1 - 0.65 * c;
   const strideAmp = move * L(0.6, 0.81, r) * L(1, 0.72, c);
   const armAmp = move * L(0.5, 0.68, r);
-  const kneePeak = L(0.58, 1.24, r) * gaitKneeScale;
+  // Subtle climbing-a-ladder knee drive as the back foot pushes off during walking
+  const kneePeak = L(0.76, 1.28, r) * gaitKneeScale;
   const landFlex = L(0.16, 0.24, r) * gaitKneeScale;
   const trailFlex = L(0.32, 0.52, r) * gaitKneeScale;
-  const runHipBias = move * L(0, -0.14, r);
+  const runHipBias = move * L(-0.07, -0.15, r);
   const baseFlex = move * L(0.08, 0.14, r) * gaitKneeScale;
 
   // Hips drive first (phase): true belt-line split lets upperBody counter-twist & shoulders counter-sway
@@ -360,8 +361,12 @@ export function locomotionPoseTargets(options: {
 
   const idleSoftKneeL = (1 - move) * groundFactor * (1 - c) * Math.max(0, idleWeightShift) * 0.05;
   const idleSoftKneeR = (1 - move) * groundFactor * (1 - c) * Math.max(0, -idleWeightShift) * 0.05;
-  const gaitKneeL = Math.max(0, cosP) * kneePeak + (sinP < 0 ? -sinP * trailFlex : sinP * landFlex) + baseFlex;
-  const gaitKneeR = Math.max(0, -cosP) * kneePeak + (sinP > 0 ? sinP * trailFlex : -sinP * landFlex) + baseFlex;
+  // In Three.js (+Z forward, -Y down), lLeg < 0 is FORWARD and lLeg > 0 is BACKWARD.
+  // As phase advances: cosP < 0 means lLeg is swinging FORWARD (knee lifts high to clear ground),
+  // cosP > 0 means lLeg is sweeping BACKWARD in stance (leg planted straight pushing off ground),
+  // sinP > 0 is trailing behind (trailFlex heel kick), sinP < 0 is front strike (landFlex).
+  const gaitKneeL = Math.max(0, -cosP) * kneePeak + (sinP > 0 ? sinP * trailFlex : -sinP * landFlex) + baseFlex;
+  const gaitKneeR = Math.max(0, cosP) * kneePeak + (sinP < 0 ? -sinP * trailFlex : sinP * landFlex) + baseFlex;
   const settleKnee = (clampAngle(stopSettleDip, 0, 1) * 0.16 + clampAngle(landingKneeDip, 0, 1) * 0.22) * groundFactor;
   let lKnee = L(idleSoftKneeL, gaitKneeL, move) + settleKnee;
   let rKnee = L(idleSoftKneeR, gaitKneeR, move) + settleKnee;
@@ -498,7 +503,8 @@ export function locomotionPoseTargets(options: {
     interactLean = 0.09 * w;
   }
 
-  const finalLean = L(L(0, 0.13, r), -0.4, skid) + 0.32 * c + interactLean;
+  // Upper body leans forward slightly while walking, deepening naturally when running
+  const finalLean = L(L(0.08 * move, 0.15, r), -0.4, skid) + 0.32 * c + interactLean;
 
   // Recompute ankles from final world-space leg/knee/lean angles so planted boots stay 100% flat in crouch & settle
   const ankleAmp = L(0.18, 0.28, r);

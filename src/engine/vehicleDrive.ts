@@ -49,10 +49,49 @@ export interface VehicleDriveInput {
   right: boolean;
   handbrake: boolean;
   terrain: VehicleTerrainKind;
+  /** Whether the fuel tank has gas remaining (defaults to true) */
+  hasFuel?: boolean;
   /** Optional 4-wheel ground height sampler for real slope pitch/roll */
   groundHeightAt?: (wx: number, wz: number) => number;
   /** Optional solid-wall collision check for the 4 vehicle corners */
   isSolidAt?: (wx: number, wz: number) => boolean;
+}
+
+export type VehicleSeatId = 'driver' | 'rear_left' | 'rear_right';
+
+export function getVehicleSeatDoorNode(seat: VehicleSeatId): string {
+  if (seat === 'rear_left') return 'Door_Leaf_Rear_L';
+  if (seat === 'rear_right') return 'Door_Leaf_Rear_R';
+  return 'Door_Leaf_Driver';
+}
+
+/** Local-space seated anchor for front driver or rear passenger seats. */
+export function getVehicleSeatLocal(specId: string, seat: VehicleSeatId = 'driver'): [number, number, number] {
+  const drv = getVehicleDriverSeatLocal(specId);
+  if (seat === 'rear_left') return [drv[0], drv[1], drv[2] - 2.10];
+  if (seat === 'rear_right') return [-drv[0], drv[1], drv[2] - 2.10];
+  return drv;
+}
+
+/** Local-space stand-by-door position right outside the chosen door. */
+export function getVehicleDoorStandForSeat(specId: string, seat: VehicleSeatId = 'driver'): [number, number, number] {
+  const s = getVehicleSeatLocal(specId, seat);
+  const sideX = seat === 'rear_right' ? -4.25 : 4.25;
+  return [sideX, 0, s[2] + 0.10];
+}
+
+/** Fuel burned (percentage points out of 100) during a simulation step. */
+export function computeFuelBurnPct(
+  speedFtS: number,
+  throttleActive: boolean,
+  isPeelingOut: boolean,
+  dt: number
+): number {
+  if (dt <= 0) return 0;
+  const idleBurn = 0.04;
+  const speedBurn = Math.min(0.45, Math.abs(speedFtS) * 0.011);
+  const loadBurn = isPeelingOut ? 0.42 : throttleActive ? 0.16 : 0;
+  return (idleBurn + speedBurn + loadBurn) * Math.min(dt, 0.1);
 }
 
 export interface VehicleTransitionPose {
@@ -162,10 +201,11 @@ export function stepVehicleKinematics(
   const terrainGrip =
     input.terrain === 'asphalt' ? 1.0 : input.terrain === 'dirt' ? 0.72 : input.terrain === 'snow' ? 0.62 : 0.86;
 
-  const isPeelingOut = input.handbrake && (input.forward || input.backward);
+  const hasFuel = input.hasFuel !== false;
+  const isPeelingOut = hasFuel && input.handbrake && (input.forward || input.backward);
 
   // Smooth pedal easing so starts and stops feel weighty and planted, never jerky
-  const targetThrottle = input.forward ? 1 : input.backward ? -1 : 0;
+  const targetThrottle = !hasFuel ? 0 : input.forward ? 1 : input.backward ? -1 : 0;
   const prevThrottle = cur.throttleSmooth ?? 0;
   const throttleSmooth = prevThrottle + (targetThrottle - prevThrottle) * Math.min(1, clampedDt * 7.5);
 
@@ -292,11 +332,13 @@ export function stepVehicleKinematics(
     gear = '4';
     gearRatio = Math.min(1, (mph - 24) / 10);
   }
-  const targetRpm = isPeelingOut
-    ? 5800
-    : gear === 'P'
-      ? 800
-      : 1450 + gearRatio * 4200 + (input.forward || input.backward ? 450 : 0);
+  const targetRpm = !hasFuel
+    ? 0
+    : isPeelingOut
+      ? 5800
+      : gear === 'P'
+        ? 800
+        : 1450 + gearRatio * 4200 + (input.forward || input.backward ? 450 : 0);
   const rpm = (cur.rpm ?? 800) + (targetRpm - (cur.rpm ?? 800)) * Math.min(1, clampedDt * 8);
 
   // --- Critically-Damped Sprung Body Dynamics (Launch Squat, Brake Dive & Centripetal Corner Roll) ---
@@ -305,13 +347,13 @@ export function stepVehicleKinematics(
   const longAccel = clampedDt > 1e-4 ? (speed - cur.speedFtS) / clampedDt : 0;
   const launchBoost =
     input.forward && speed >= 0 && speed < 14
-      ? -0.028 * (1 - speed / 14)
+      ? -0.015 * (1 - speed / 14)
       : input.backward && speed <= 0 && speed > -10
-        ? 0.022 * (1 + speed / 10)
+        ? 0.012 * (1 + speed / 10)
         : 0;
   const targetBodyPitch = Math.max(
-    -0.082,
-    Math.min(0.088, -longAccel * 0.0028 + launchBoost + (isPeelingOut ? -0.036 : 0))
+    -0.048,
+    Math.min(0.052, -longAccel * 0.0017 + launchBoost + (isPeelingOut ? -0.022 : 0))
   );
 
   // Centripetal acceleration a_c = v * yawRate (ft/s²). In Three.js (+Z fwd, +X left, +Y up),
@@ -319,17 +361,17 @@ export function stepVehicleKinematics(
   // which rolls the high vehicle top toward RIGHT (-X) => POSITIVE rotation.z (+bodyRollRad)!
   // Turning RIGHT (latG < 0) rolls the top outward toward LEFT (+X) => NEGATIVE rotation.z (-bodyRollRad)!
   const latG = (yawRate * speed) / 32.2;
-  const targetBodyRoll = Math.max(-0.118, Math.min(0.118, latG * 0.165));
+  const targetBodyRoll = Math.max(-0.068, Math.min(0.068, latG * 0.095));
 
   // Critically-damped 2nd-order spring (zeta = 1.0 => weighty body inertia, ZERO oscillation/chatter)
-  const omegaP = 7.2;
+  const omegaP = 8.4;
   const prevBP = cur.bodyPitchRad ?? 0;
   const prevBPV = cur.pitchVel ?? 0;
   const bpAccel = (targetBodyPitch - prevBP) * omegaP * omegaP - 2 * omegaP * prevBPV;
   const pitchVel = prevBPV + bpAccel * clampedDt;
   const bodyPitchRad = prevBP + pitchVel * clampedDt;
 
-  const omegaR = 6.4;
+  const omegaR = 7.8;
   const prevBR = cur.bodyRollRad ?? 0;
   const prevBRV = cur.rollVel ?? 0;
   const brAccel = (targetBodyRoll - prevBR) * omegaR * omegaR - 2 * omegaR * prevBRV;

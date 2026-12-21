@@ -178,14 +178,15 @@ describe('Phase A: Structural Assembly System & Quick-Use Door Presets', () => {
     expect(getStructuralPartsByKind('truck_headlights').length).toBe(12);
     expect(getStructuralPartsByKind('beam_bracket').length).toBe(3);
 
+    const interiorSteps = ['seats_front', 'seats_rear', 'console', 'seatbelt', 'shifter', 'pedals'];
     expect(getCustomizerBlueprintForAsset('base_chassis_truck').steps.map((s) => s.id)).toEqual([
-      'frame', 'cab', 'interior', 'bed', 'engine', 'trans', 'wheels', 'lights',
+      'frame', 'cab', 'interior', 'bed', 'engine', 'trans', 'wheels', 'lights', ...interiorSteps,
     ]);
     expect(getCustomizerBlueprintForAsset('base_chassis_car_sedan').steps.map((s) => s.id)).toEqual([
-      'frame', 'cab', 'interior', 'engine', 'trans', 'wheels', 'lights',
+      'frame', 'cab', 'interior', 'engine', 'trans', 'wheels', 'lights', ...interiorSteps,
     ]);
     expect(getCustomizerBlueprintForAsset('base_chassis_van').steps.map((s) => s.id)).toEqual([
-      'frame', 'cab', 'interior', 'bed', 'engine', 'wheels', 'lights',
+      'frame', 'cab', 'interior', 'bed', 'engine', 'wheels', 'lights', ...interiorSteps,
     ]);
 
     const store = useInteractiveAssetsStore.getState();

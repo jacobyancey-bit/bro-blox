@@ -168,6 +168,66 @@ export const PHASE12_VEHICLE_INTERIORS: readonly InteractiveAssetSpec[] = [
   mkPart('mod_interior_work_utility', 'Work Utility Interior', 4.9, 3.2, 2.3),
 ];
 
+export const PHASE12_FUEL_PROPS: readonly InteractiveAssetSpec[] = [
+  mkPart('prop_gas_can', 'Red Gas Can (5 Gal)', 1.05, 0.65, 1.55),
+  {
+    id: 'prop_gas_pump',
+    name: 'Vintage Gas Station Pump',
+    phase: 'outdoor',
+    modelUrl: '/models/phase12_vehicles/prop_gas_pump.glb',
+    footprintFt: [2.4, 1.8],
+    heightFt: 6.4,
+    parts: [
+      { nodeName: 'Lamp_Bulb_Emissive_Top', label: 'Toggle Pump Globe', motion: 'emissive', emissiveOnIntensity: 2.2 },
+    ],
+    sockets: [{ nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 2.5] }],
+    colliders: [{ center: [0, 3.2, 0], size: [2.4, 6.4, 1.8] }],
+  },
+];
+
+export const PHASE12_INTERIOR_BATCH_B: readonly InteractiveAssetSpec[] = [
+  // Front Seats (4)
+  mkPart('mod_seat_front_bench', 'Classic Front Bench Seat', 4.70, 1.80, 2.00),
+  mkPart('mod_seat_front_bucket_cloth', 'Cloth Front Bucket Seat', 1.72, 1.75, 2.40),
+  mkPart('mod_seat_front_sport_bolster', 'Sport Bolster Bucket Seat', 1.80, 1.80, 2.38),
+  mkPart('mod_seat_front_luxury_leather', 'Luxury Leather Captain Seat', 2.05, 1.85, 2.52),
+  // Back Seats (4)
+  mkPart('mod_seat_rear_bench', 'Full Rear Bench Seat', 4.82, 1.75, 2.34),
+  mkPart('mod_seat_rear_split_6040', '60/40 Split Rear Seat', 4.78, 1.75, 2.05),
+  mkPart('mod_seat_rear_captain_pair', 'Rear Captain Chairs Pair', 4.65, 1.80, 2.42),
+  mkPart('mod_seat_rear_fold_storage', 'Fold-Flat Rear Storage Deck', 4.76, 1.58, 0.72),
+  // Seatbelts (2)
+  mkPart('mod_seatbelt_3pt_standard', '3-Point Retractor Seatbelt', 1.42, 0.56, 2.22),
+  mkPart('mod_seatbelt_racing_harness', '4-Point Racing Harness', 1.12, 0.34, 2.10),
+  // Center Consoles (4)
+  {
+    id: 'mod_console_armrest_storage',
+    name: 'Armrest Storage Console',
+    phase: 'outdoor',
+    modelUrl: '/models/phase12_vehicles/mod_console_armrest_storage.glb',
+    footprintFt: [0.92, 2.65],
+    heightFt: 1.38,
+    parts: [
+      { nodeName: 'Lid_Hinge_Armrest', label: 'Open Armrest Storage', motion: 'hinge', axis: 'x', openValue: -1.35 },
+    ],
+    sockets: [],
+    colliders: [{ center: [0, 0.69, 0.05], size: [0.92, 1.38, 2.65] }],
+  },
+  mkPart('mod_console_cupholder_tray', 'Low Cupholder Tray Console', 0.88, 1.92, 0.44),
+  mkPart('mod_console_sport_tunnel', 'Sculpted Sport Tunnel Console', 0.86, 2.45, 1.42),
+  mkPart('mod_console_work_desk', 'Mobile Work Desk Console', 1.02, 1.94, 0.98),
+  // Steering Wheels (3)
+  mkPart('mod_wheel_steer_classic_wood', 'Classic Walnut Steering Wheel', 0.92, 0.92, 0.18),
+  mkPart('mod_wheel_steer_sport_flat', 'Flat-Bottom Sport Wheel', 0.88, 0.88, 0.18),
+  mkPart('mod_wheel_steer_utility_grip', 'Heavy Utility Grip Wheel', 0.94, 0.94, 0.18),
+  // Shifters & Pedals (5)
+  mkPart('mod_shifter_auto_console', 'Automatic T-Bar Shifter', 0.38, 0.60, 0.54),
+  mkPart('mod_shifter_manual_stick', 'Manual Stick Shifter', 0.38, 0.38, 0.74),
+  mkPart('mod_shifter_4wd_twin', '4WD Twin-Stick Shifter', 0.50, 0.48, 0.76),
+  mkPart('mod_pedals_rubber', 'Rubber Foot Pedals', 0.56, 0.24, 0.66),
+  mkPart('mod_pedals_alloy_sport', 'Alloy Sport 3-Pedal Set', 0.76, 0.16, 0.48),
+];
+
 /**
  * Phase 12 Modular Vehicles & Lighting.
  * Exported to public/models/phase12_vehicles/.
@@ -177,4 +237,6 @@ export const PHASE12_VEHICLES: readonly InteractiveAssetSpec[] = [
   ...PHASE12_VEHICLES_BATCH2,
   ...PHASE12_VEHICLES_BATCH3,
   ...PHASE12_VEHICLE_INTERIORS,
+  ...PHASE12_FUEL_PROPS,
+  ...PHASE12_INTERIOR_BATCH_B,
 ];

@@ -41,10 +41,13 @@ import { cueForPartNode, playInteractiveCue } from '../engine/interactiveAudio';
 import { resolveVehicleEngineProfile, vehicleAudioEngine, type VehicleTerrainKind } from '../engine/vehicleAudio';
 import {
   getVehicleCargoSlotLocal,
+  getVehicleSeatDoorNode,
   isDrivableVehicleSpec,
   vehicleLocalToWorld,
   type VehicleGear,
+  type VehicleSeatId,
 } from '../engine/vehicleDrive';
+import { getRadioStation, vehicleRadioEngine } from '../engine/vehicleRadio';
 import {
   CAB_DOME_AUTO_OFF_MS,
   nextVehicleLedBrightness,
@@ -80,6 +83,7 @@ export const liveVehicleMotion: Record<
     braking?: boolean;
     reversing?: boolean;
     turnSignal?: -1 | 0 | 1;
+    fuelPct?: number;
   }
 > = {};
 
@@ -149,6 +153,14 @@ export interface PlacedInteractiveAsset {
   cabLightAutoOffAtMs?: number;
   /** Whether the driver's seatbelt is currently buckled */
   seatbeltOn?: boolean;
+  /** Accessory lights toggle (roof/grille accents + truck bed work light) */
+  accessoryLightsOn?: boolean;
+  /** Dedicated truck bed work light (low-glare illumination inside the truck bed) */
+  bedLightOn?: boolean;
+  /** Remaining fuel tank percentage (0..100, defaults to 100) */
+  fuelPct?: number;
+  /** Selected FM radio station index (0 = Off) */
+  radioStationIndex?: number;
   /** When loaded into a truck/van cargo bed, locks rigidly to that vehicle so it never falls out */
   carriedByVehicleUid?: string;
   cargoLocalOffset?: [number, number, number];
@@ -203,14 +215,18 @@ interface InteractiveAssetsState {
   /** 3rd-person chase cam vs 1st-person cockpit cam while driving */
   drivingCameraMode: 'third' | 'first';
   /** Active avatar enter/exit vehicle animation state */
-  vehicleTransition: { uid: string; phase: 'entering' | 'exiting'; progress: number } | null;
+  vehicleTransition: { uid: string; phase: 'entering' | 'exiting'; progress: number; seat?: VehicleSeatId } | null;
   setSelectedPhase: (phase: AssetPhaseId) => void;
   toggleDrivingCameraMode: () => void;
   setDrivingCameraMode: (mode: 'third' | 'first') => void;
-  startEnterVehicle: (uid: string) => void;
+  startEnterVehicle: (uid: string, seat?: VehicleSeatId) => void;
   finishEnterVehicle: (uid: string) => void;
   startExitVehicle: () => void;
   finishExitVehicle: () => void;
+  toggleVehicleAccessoryLights: (uid: string) => void;
+  toggleVehicleBedLight: (uid: string) => void;
+  cycleVehicleRadioStation: (uid: string, delta?: 1 | -1) => void;
+  refuelVehicle: (uid: string, source: 'gas_can' | 'gas_pump') => void;
   setVehicleTransitionProgress: (progress: number) => void;
   updateVehicleTransform: (uid: string, position: [number, number, number], rotationY: number) => void;
   cycleVehicleLights: (uid: string) => void;
@@ -362,22 +378,23 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
       };
     }),
 
-  startEnterVehicle: (uid) => {
+  startEnterVehicle: (uid, seat = 'driver') => {
     const st = get();
     if (st.drivingVehicleUid || st.vehicleTransition) return;
     const item = st.items.find((i) => i.uid === uid);
     if (!item || !isDrivableVehicleSpec(item.specId)) return;
+    const doorNode = getVehicleSeatDoorNode(seat);
     vehicleAudioEngine.playDoorSound(true);
     set((s) => ({
       selectedAssetUid: null,
-      vehicleTransition: { uid, phase: 'entering', progress: 0 },
+      vehicleTransition: { uid, phase: 'entering', progress: 0, seat },
       items: s.items.map((it) =>
         it.uid === uid
           ? {
               ...it,
               cabLightOn: true,
               cabLightAutoOffAtMs: undefined,
-              partStates: { ...it.partStates, Door_Leaf_Driver: true },
+              partStates: { ...it.partStates, [doorNode]: true },
             }
           : it
       ),
@@ -392,10 +409,14 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
       set({ vehicleTransition: null, drivingVehicleUid: null });
       return;
     }
+    const doorNode = getVehicleSeatDoorNode(st.vehicleTransition?.seat ?? 'driver');
     const engineProfile = resolveVehicleEngineProfile(item.specId, item.assembly?.slots?.Socket_Engine);
     vehicleAudioEngine.playDoorSound(false);
     vehicleAudioEngine.playSeatbeltSound(true);
     vehicleAudioEngine.start(engineProfile);
+    const stationIdx = item.radioStationIndex ?? 0;
+    if (stationIdx > 0) vehicleRadioEngine.start(stationIdx);
+    const curFuel = item.fuelPct ?? 100;
     if (!liveVehicleMotion[uid]) {
       liveVehicleMotion[uid] = {
         wheelSpinRad: 0,
@@ -403,7 +424,10 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         speedFtS: 0,
         isPeelingOut: false,
         terrain: 'grass',
+        fuelPct: curFuel,
       };
+    } else {
+      liveVehicleMotion[uid].fuelPct = curFuel;
     }
     const engineLabel =
       engineProfile === 'v8' ? 'V8 Rumble' : engineProfile === 'inline4' ? 'Turbo I4' : 'Dual-Motor EV';
@@ -415,16 +439,17 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         it.uid === uid
           ? {
               ...it,
+              fuelPct: curFuel,
               engineOffAtMs: undefined,
               seatbeltOn: true,
               cabLightOn: true,
               cabLightAutoOffAtMs: domeOffAt,
-              partStates: { ...it.partStates, Door_Leaf_Driver: false },
+              partStates: { ...it.partStates, [doorNode]: false },
             }
           : it
       ),
       lastActionToast: {
-        text: `Seatbelt buckled · ${engineLabel} — V cockpit · L lights · I dome · E exit`,
+        text: `Seatbelt buckled · ${engineLabel} — V cockpit · L lights · K acc/bed · R radio · E exit`,
         seq: nextToastSeq++,
       },
     }));
@@ -435,8 +460,10 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
     const uid = st.drivingVehicleUid;
     if (!uid || st.vehicleTransition) return;
     vehicleAudioEngine.stop();
+    vehicleRadioEngine.stop();
     vehicleAudioEngine.playSeatbeltSound(false);
     vehicleAudioEngine.playDoorSound(true);
+    const finalFuel = liveVehicleMotion[uid]?.fuelPct;
     if (liveVehicleMotion[uid]) {
       liveVehicleMotion[uid].speedFtS = 0;
       liveVehicleMotion[uid].isPeelingOut = false;
@@ -449,11 +476,12 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
     const offNow = Date.now();
     set((s) => ({
       drivingVehicleUid: null,
-      vehicleTransition: { uid, phase: 'exiting', progress: 0 },
+      vehicleTransition: { uid, phase: 'exiting', progress: 0, seat: 'driver' },
       items: s.items.map((it) => {
         if (it.uid === uid) {
           return {
             ...it,
+            fuelPct: finalFuel ?? it.fuelPct ?? 100,
             engineOffAtMs: offNow,
             seatbeltOn: false,
             cabLightOn: true,
@@ -474,17 +502,110 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
   finishExitVehicle: () => {
     const st = get();
     const uid = st.vehicleTransition?.uid;
+    const doorNode = getVehicleSeatDoorNode(st.vehicleTransition?.seat ?? 'driver');
     vehicleAudioEngine.playDoorSound(false);
     set((s) => ({
       vehicleTransition: null,
       drivingVehicleUid: null,
       items: uid
         ? s.items.map((it) =>
-            it.uid === uid ? { ...it, partStates: { ...it.partStates, Door_Leaf_Driver: false } } : it
+            it.uid === uid ? { ...it, partStates: { ...it.partStates, [doorNode]: false } } : it
           )
         : s.items,
-      lastActionToast: { text: 'Exited vehicle', seq: nextToastSeq++ },
+      lastActionToast: { text: 'Closed door & exited vehicle', seq: nextToastSeq++ },
     }));
+  },
+
+  toggleVehicleAccessoryLights: (uid) => {
+    playInteractiveCue('switch_click');
+    set((s) => {
+      const target = s.items.find((it) => it.uid === uid);
+      if (!target) return s;
+      const nextOn = !target.accessoryLightsOn;
+      const hasBed =
+        target.specId === 'base_chassis_truck' ||
+        Boolean(target.assembly?.slots?.Socket_Bed?.includes('bed'));
+      return {
+        items: s.items.map((it) =>
+          it.uid === uid
+            ? {
+                ...it,
+                accessoryLightsOn: nextOn,
+                bedLightOn: hasBed ? nextOn : it.bedLightOn,
+              }
+            : it
+        ),
+        lastActionToast: {
+          text: nextOn
+            ? hasBed
+              ? 'Accessory & Truck Bed Lights ON (K)'
+              : 'Accessory Lights ON (K)'
+            : 'Accessory Lights OFF',
+          seq: nextToastSeq++,
+        },
+      };
+    });
+  },
+
+  toggleVehicleBedLight: (uid) => {
+    playInteractiveCue('switch_click');
+    set((s) => {
+      const target = s.items.find((it) => it.uid === uid);
+      if (!target) return s;
+      const nextOn = !target.bedLightOn;
+      return {
+        items: s.items.map((it) => (it.uid === uid ? { ...it, bedLightOn: nextOn } : it)),
+        lastActionToast: {
+          text: nextOn ? 'Truck Bed Work Light ON' : 'Truck Bed Work Light OFF',
+          seq: nextToastSeq++,
+        },
+      };
+    });
+  },
+
+  cycleVehicleRadioStation: (uid, delta = 1) => {
+    set((s) => {
+      const target = s.items.find((it) => it.uid === uid);
+      if (!target) return s;
+      const curIdx = target.radioStationIndex ?? 0;
+      const nextIdx = (curIdx + delta + 5) % 5;
+      const station = getRadioStation(nextIdx);
+      if (s.drivingVehicleUid === uid) {
+        if (nextIdx === 0) vehicleRadioEngine.stop();
+        else vehicleRadioEngine.start(nextIdx);
+      }
+      return {
+        items: s.items.map((it) => (it.uid === uid ? { ...it, radioStationIndex: nextIdx } : it)),
+        lastActionToast: {
+          text: nextIdx === 0 ? '📻 Radio OFF' : `📻 ${station.freq} — ${station.name}`,
+          seq: nextToastSeq++,
+        },
+      };
+    });
+  },
+
+  refuelVehicle: (uid, source) => {
+    playInteractiveCue('wood_slide');
+    set((s) => {
+      const target = s.items.find((it) => it.uid === uid);
+      if (!target) return s;
+      const cur = liveVehicleMotion[uid]?.fuelPct ?? target.fuelPct ?? 100;
+      const added = source === 'gas_pump' ? 100 - cur : Math.min(45, 100 - cur);
+      const nextFuel = Math.min(100, Math.round(cur + added));
+      if (liveVehicleMotion[uid]) {
+        liveVehicleMotion[uid].fuelPct = nextFuel;
+      }
+      return {
+        items: s.items.map((it) => (it.uid === uid ? { ...it, fuelPct: nextFuel } : it)),
+        lastActionToast: {
+          text:
+            source === 'gas_pump'
+              ? `⛽ Filled tank at Gas Station (${nextFuel}%)`
+              : `⛽ Poured Gas Can (+${Math.round(added)}% → ${nextFuel}%)`,
+          seq: nextToastSeq++,
+        },
+      };
+    });
   },
 
   setVehicleTransitionProgress: (progress) =>
@@ -1430,6 +1551,8 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         },
         finishes: { roof: 'auto_sky', fenders: 'auto_pearl', wheels: 'metal_nickel' },
       }),
+      mkItem('prop_gas_pump', cx + 13, y, cz + 2, 0, { Lamp_Bulb_Emissive_Top: true }),
+      mkItem('prop_gas_can', cx + 11, y, cz + 2.5, 25),
     ];
 
     useWorldTileStore.getState().setActive(false);

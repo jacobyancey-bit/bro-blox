@@ -18,6 +18,7 @@ import { CuboidCollider, RigidBody, useRapier, type RapierRigidBody } from '@rea
 import * as THREE from 'three';
 import { useGameStore } from '../../store/useGameStore';
 import { openingTilesFor, useWorldTileStore } from '../../store/useWorldTileStore';
+import { useInteractiveAssetsStore } from '../../store/useInteractiveAssetsStore';
 import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
 import {
   tileAim,
@@ -362,7 +363,8 @@ const ANCHOR_MARK = new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1));
 export function tileBuildLive(): AimKind | null {
   const game = useGameStore.getState();
   const st = useWorldTileStore.getState();
-  if (!st.active || game.drivingVehicleId) return null;
+  const ia = useInteractiveAssetsStore.getState();
+  if (!st.active || game.drivingVehicleId || ia.drivingVehicleUid || ia.vehicleTransition) return null;
   // The Character Creator owns the mouse (orbit drag): no aim, ghost or placement while it is open.
   if (useAvatarCreatorStore.getState().open) return null;
   if (game.mode === 'builder') return st.aimSource;

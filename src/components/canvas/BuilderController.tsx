@@ -98,10 +98,12 @@ import {
   useInteractiveAssetsStore,
 } from '../../store/useInteractiveAssetsStore';
 import {
+  computeFuelBurnPct,
   computeVehicleTransitionPose,
-  getVehicleDoorStandLocal,
+  getVehicleDoorStandForSeat,
   getVehicleDriverEyeLocal,
   getVehicleDriverSeatLocal,
+  getVehicleSeatLocal,
   stepVehicleKinematics,
   vehicleLocalToWorld,
 } from '../../engine/vehicleDrive';
@@ -1077,8 +1079,9 @@ export const BuilderController: React.FC = () => {
       }
       const nextP = Math.min(1, tr.progress + dtVeh / 1.05);
       ia.setVehicleTransitionProgress(nextP);
-      const standW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleDoorStandLocal(veh.specId));
-      const seatW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleDriverSeatLocal(veh.specId));
+      const seatSlot = tr.seat ?? 'driver';
+      const standW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleDoorStandForSeat(veh.specId, seatSlot));
+      const seatW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleSeatLocal(veh.specId, seatSlot));
       const pose = computeVehicleTransitionPose(tr.phase, nextP, standW, seatW, veh.rotationY);
 
       playerPosRef.current.set(pose.avatarPos[0], pose.avatarPos[1], pose.avatarPos[2]);
@@ -1162,6 +1165,8 @@ export const BuilderController: React.FC = () => {
         isPeelingOut: false,
         terrain,
       };
+      const curFuelPct = prevM.fuelPct ?? veh.fuelPct ?? 100;
+      const hasFuel = curFuelPct > 0.05;
       const nextK = stepVehicleKinematics(
         {
           x: veh.position[0],
@@ -1192,11 +1197,17 @@ export const BuilderController: React.FC = () => {
           right,
           handbrake,
           terrain,
+          hasFuel,
           groundHeightAt: tileGroundHeight,
           isSolidAt: (wx, wz) => tileWorld.isSolidAt(wx, wz),
         },
         dtVeh
       );
+      const nextFuelPct = Math.max(
+        0,
+        curFuelPct - computeFuelBurnPct(nextK.speedFtS, forward || backward, nextK.isPeelingOut, dtVeh)
+      );
+      veh.fuelPct = nextFuelPct;
       liveVehicleMotion[uid] = {
         wheelSpinRad: nextK.wheelSpinRad,
         steerAngleRad: nextK.steerAngleRad,
@@ -1220,6 +1231,7 @@ export const BuilderController: React.FC = () => {
         braking: nextK.braking,
         reversing: nextK.reversing,
         turnSignal: nextK.turnSignal,
+        fuelPct: nextFuelPct,
       };
 
       const groundY = nextK.y;
@@ -1282,6 +1294,9 @@ export const BuilderController: React.FC = () => {
       avatarAnimRef.current.airBlend = 0;
       avatarAnimRef.current.crouchBlend = 0;
       avatarAnimRef.current.moveBlend = 0;
+      // Avatar's head looks in the exact direction they are driving (leaning gaze into turns)
+      const headDriveYaw = nextK.rotationY + nextK.steerAngleRad * 0.65;
+      avatarAnimRef.current.lookTargetYaw = headDriveYaw;
       (avatarAnimRef.current as { steerAngle?: number }).steerAngle = nextK.steerAngleRad;
       if (avatarGroupRef.current) {
         avatarGroupRef.current.visible = ia.drivingCameraMode !== 'first';
@@ -1290,53 +1305,49 @@ export const BuilderController: React.FC = () => {
       }
       if (poseGroupRef.current) {
         poseGroupRef.current.position.y = nextK.heaveFt ?? 0;
-        poseGroupRef.current.rotation.x = (nextK.bodyPitchRad ?? 0) * 0.7;
-        poseGroupRef.current.rotation.z = (nextK.bodyRollRad ?? 0) * 0.85;
+        poseGroupRef.current.rotation.x = (nextK.bodyPitchRad ?? 0) * 0.45;
+        poseGroupRef.current.rotation.z = (nextK.bodyRollRad ?? 0) * 0.5;
       }
 
       const camIdleMs = performance.now() - lastDriveCamInputRef.current;
       const shouldAutoRecenter = !isRightDragRef.current && camIdleMs > 1350;
 
       if (ia.drivingCameraMode === 'first') {
-        // 1st-Person Cockpit View: right behind the steering wheel & windshield;
-        // smoothly re-centers straight ahead after 1.35s of no mouse look
+        // 1st-Person Cockpit View: dictated by the avatar's head direction (looking into the turn)
         const eyeW = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, getVehicleDriverEyeLocal(veh.specId));
-        const forwardYaw = nextK.rotationY;
+        const forwardYaw = headDriveYaw;
         if (shouldAutoRecenter) {
-          camYawRef.current += angleDelta(camYawRef.current, forwardYaw) * damp(4.8, dtVeh);
+          camYawRef.current += angleDelta(camYawRef.current, forwardYaw) * damp(5.2, dtVeh);
           camPitchRef.current += (-0.08 - camPitchRef.current) * damp(4.8, dtVeh);
         }
         const lookYaw = camYawRef.current;
-        const lookPitch = THREE.MathUtils.clamp(camPitchRef.current - (nextK.bodyPitchRad ?? 0) * 0.45, -0.45, 0.35);
+        const lookPitch = THREE.MathUtils.clamp(camPitchRef.current - (nextK.bodyPitchRad ?? 0) * 0.25, -0.45, 0.35);
         camera.position.set(eyeW[0], eyeW[1] + (nextK.heaveFt ?? 0), eyeW[2]);
         const lookX = eyeW[0] + Math.sin(lookYaw) * Math.cos(lookPitch) * 20;
         const lookY = eyeW[1] + Math.sin(lookPitch) * 20 - 0.6;
         const lookZ = eyeW[2] + Math.cos(lookYaw) * Math.cos(lookPitch) * 20;
         camera.lookAt(lookX, lookY, lookZ);
-        camera.rotateZ(-(nextK.bodyRollRad ?? 0) * 0.35);
+        camera.rotateZ(-(nextK.bodyRollRad ?? 0) * 0.2);
         cameraHandoff.camYaw = camYawRef.current;
         cameraHandoff.camPitch = camPitchRef.current;
         return;
       }
 
-      // Default 3rd-person driving view: positioned on the LEFT (driver's) side behind the cab,
-      // angled downward toward the vehicle's center line so the sightline looks cleanly through
-      // the back windshield (and out the front windshield onto the road ahead); locks back after 1.35s idle.
-      const defaultDriveYaw = nextK.rotationY + Math.PI - 0.25;
+      // Default 3rd-person driving view: dictated by the avatar's head direction, positioned on the
+      // LEFT side looking downward through the back windshield toward the center line ahead.
+      const defaultDriveYaw = headDriveYaw + Math.PI - 0.25;
       const defaultDrivePitch = -0.20;
       if (shouldAutoRecenter) {
-        camYawRef.current += angleDelta(camYawRef.current, defaultDriveYaw) * damp(4.2, dtVeh);
+        camYawRef.current += angleDelta(camYawRef.current, defaultDriveYaw) * damp(4.8, dtVeh);
         camPitchRef.current += (defaultDrivePitch - camPitchRef.current) * damp(4.2, dtVeh);
       }
       camDistRef.current += (THREE.MathUtils.clamp(camDistTargetRef.current, 9.5, 24) - camDistRef.current) * damp(8, dtVeh);
       const chaseDist = THREE.MathUtils.clamp(camDistRef.current, 9.5, 24) + Math.min(1.6, Math.abs(nextK.speedFtS) * 0.05);
       const drivePitch = THREE.MathUtils.clamp(camPitchRef.current, -0.95, 0.25);
       const horiz = Math.cos(drivePitch) * chaseDist;
-      // Focus directly on the vehicle's center line ahead of the front windshield so the camera
-      // on the left (+X) side looks diagonally down and inward through the back windshield
       const focus = focusRef.current;
-      const targetFocusX = nextK.x + Math.sin(nextK.rotationY) * 5.5;
-      const targetFocusZ = nextK.z + Math.cos(nextK.rotationY) * 5.5;
+      const targetFocusX = nextK.x + Math.sin(headDriveYaw) * 5.5;
+      const targetFocusZ = nextK.z + Math.cos(headDriveYaw) * 5.5;
       focus.x += (targetFocusX - focus.x) * damp(14, dtVeh);
       focus.y += (groundY + 3.35 - focus.y) * damp(10, dtVeh);
       focus.z += (targetFocusZ - focus.z) * damp(14, dtVeh);
