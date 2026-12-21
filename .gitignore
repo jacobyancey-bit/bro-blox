@@ -31,3 +31,7 @@ audit_sheet.png
 audit_report.json
 grader_sheet.png
 grader_report.json
+
+assets/built/
+eval_artifacts/
+
