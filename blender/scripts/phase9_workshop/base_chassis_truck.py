@@ -46,7 +46,9 @@ def build():
     step_r = add_pillowy_box("Accent_RunningBoard_R", (0.50, 4.55, 0.16), (-3.10, -0.72, 1.72), mat_grille, bevel_width=0.06, segments=4)
     step_trim_l = add_pillowy_box("Hardware_StepTrim_L", (0.08, 4.35, 0.08), (3.35, -0.72, 1.72), mat_hw, bevel_width=0.02, segments=3)
     step_trim_r = add_pillowy_box("Hardware_StepTrim_R", (0.08, 4.35, 0.08), (-3.35, -0.72, 1.72), mat_hw, bevel_width=0.02, segments=3)
-    susp_parts.extend([step_l, step_r, step_trim_l, step_trim_r])
+    pinch_l = add_pillowy_box("Accent_RockerPinch_L", (0.14, 5.20, 0.12), (2.78, -0.72, 1.66), mat_frame, bevel_width=0.03, segments=2)
+    pinch_r = add_pillowy_box("Accent_RockerPinch_R", (0.14, 5.20, 0.12), (-2.78, -0.72, 1.66), mat_frame, bevel_width=0.03, segments=2)
+    susp_parts.extend([step_l, step_r, step_trim_l, step_trim_r, pinch_l, pinch_r])
 
     # Nintendo-smooth rounded front & rear bumpers + recessed rounded-glass tail lamp assemblies
     bumper_f = add_pillowy_box("Hardware_Bumper_Front", (6.15, 0.70, 0.68), (0, -7.75, 1.88), mat_hw, bevel_width=0.22, segments=5)
@@ -76,6 +78,24 @@ def build():
     wheel_flare_fr = add_pillowy_box("Fender_Flare_FR", (0.58, 2.85, 0.28), (3.12, -4.90, 2.88), mat_grille, bevel_width=0.10, segments=4)
     wheel_flare_bl = add_pillowy_box("Fender_Flare_BL", (0.54, 2.85, 0.28), (-3.12, 4.50, 2.88), mat_grille, bevel_width=0.10, segments=4)
     wheel_flare_br = add_pillowy_box("Fender_Flare_BR", (0.54, 2.85, 0.28), (3.12, 4.50, 2.88), mat_grille, bevel_width=0.10, segments=4)
+
+    # HD Exterior Trim: Chrome/Black Front Fender Badges + Slotted Windshield Wiper Cowl Grille & Washer Nozzles
+    hd_trim = [
+        add_pillowy_box("Accent_FenderBadgeBack_L", (0.06, 0.72, 0.24), (2.94, -4.08, 3.28), mat_grille, bevel_width=0.02, segments=3),
+        add_pillowy_box("Hardware_FenderBadge_L", (0.04, 0.62, 0.14), (2.97, -4.08, 3.28), mat_hw, bevel_width=0.015, segments=3),
+        add_pillowy_box("Accent_FenderBadgeBack_R", (0.06, 0.72, 0.24), (-2.94, -4.08, 3.28), mat_grille, bevel_width=0.02, segments=3),
+        add_pillowy_box("Hardware_FenderBadge_R", (0.04, 0.62, 0.14), (-2.97, -4.08, 3.28), mat_hw, bevel_width=0.015, segments=3),
+        # Slotted wiper cowl panel between hood rear (Y=-3.72) and cab firewall
+        add_pillowy_box("Accent_WiperCowl", (4.65, 0.44, 0.14), (0.0, -3.56, 3.84), mat_grille, bevel_width=0.04, segments=3),
+        add_pillowy_box("Accent_WasherNozzle_L", (0.14, 0.14, 0.08), (1.18, -3.56, 3.92), mat_frame, bevel_width=0.025, segments=2),
+        add_pillowy_box("Accent_WasherNozzle_R", (0.14, 0.14, 0.08), (-1.18, -3.56, 3.92), mat_frame, bevel_width=0.025, segments=2),
+    ]
+    for ci in range(6):
+        cx = -1.75 + ci * 0.70
+        hd_trim.append(
+            add_pillowy_box(f"Accent_CowlSlot_0{ci+1}", (0.48, 0.18, 0.04), (cx, -3.56, 3.90), mat_frame, bevel_width=0.01, segments=2)
+        )
+    susp_parts.extend(hd_trim)
 
     # Sculpted nose fascia with baked/recessed headlight bezel pockets
     nose_fascia = add_pillowy_box("Fender_Front_Fascia", (5.88, 0.66, 1.58), (0, -7.24, 3.00), mat_paint, bevel_width=0.24, segments=5)

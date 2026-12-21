@@ -5,7 +5,7 @@ REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 sys.path.append(os.path.join(SCRIPT_DIR, "..", "_shared"))
 
 from hb_helpers import (
-    reset_scene, make_mat, add_pillowy_box,
+    reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, set_origin_to_point, parent_to, export_glb,
 )
 
@@ -22,6 +22,9 @@ def build():
     mat_trim = make_mat("Accent_Trim_Black", (0.15, 0.16, 0.18, 1.0), roughness=0.58)
     mat_hw = make_mat("Hardware_Chrome_Handle", (0.80, 0.82, 0.86, 1.0), roughness=0.22, metallic=0.88)
     mat_bedlight = make_mat("Lamp_BedLight_Emissive", (1.0, 0.96, 0.86, 1.0), roughness=0.20)
+    mat_brake_red = make_mat("Lamp_ThirdBrake_Red", (0.86, 0.08, 0.08, 1.0), roughness=0.20)
+    mat_turn_amber = make_mat("Lamp_MirrorSignal_Amber", (0.98, 0.62, 0.08, 1.0), roughness=0.22)
+    mat_cup_dark = make_mat("Accent_HandleCup_Dark", (0.06, 0.065, 0.075, 1.0), roughness=0.78)
 
     # Open-cavity Nintendo-smooth crew cab with sealed full-height door jambs (zero exposed interior gaps!)
     floor = add_pillowy_box("Body_CabFloor", (5.92, 5.76, 0.26), (0, 0.08, 0.13), mat_trim, bevel_width=0.08, segments=4)
@@ -44,10 +47,16 @@ def build():
     drip_l = add_pillowy_box("Hardware_RoofDrip_L", (0.10, 4.98, 0.08), (2.84, 0.46, 3.64), mat_hw, bevel_width=0.03, segments=4)
     drip_r = add_pillowy_box("Hardware_RoofDrip_R", (0.10, 4.98, 0.08), (-2.84, 0.46, 3.64), mat_hw, bevel_width=0.03, segments=4)
 
-    # Extra-smooth rounded roof cap + flush upper A/B/C pillars + rear-header cargo bed light bar
+    # Extra-smooth rounded roof cap + flush upper A/B/C pillars + shark-fin antenna + cab-to-bed seals + 3rd brake / cargo bed light bar
     roof = add_pillowy_box("Body_CabRoof", (5.72, 5.06, 0.42), (0, 0.48, 3.74), mat_paint, bevel_width=0.20, segments=6)
-    bed_light_housing = add_pillowy_box("Accent_BedLight_Housing", (1.42, 0.18, 0.20), (0, 2.92, 3.62), mat_trim, bevel_width=0.06, segments=4)
-    bed_light_lens = add_pillowy_box("Lamp_BedLight_Bar", (1.20, 0.08, 0.12), (0, 3.00, 3.60), mat_bedlight, bevel_width=0.03, segments=3)
+    shark_fin_base = add_pillowy_box("Accent_RoofSharkFin", (0.20, 0.62, 0.16), (0.0, 2.08, 3.96), mat_trim, bevel_width=0.06, segments=4)
+    shark_fin_crest = add_pillowy_box("Accent_RoofSharkFinTop", (0.10, 0.42, 0.24), (0.0, 2.14, 4.06), mat_paint, bevel_width=0.04, segments=4)
+    shark_fin_crest.rotation_euler = (math.radians(22), 0, 0)
+    cab_seal_l = add_pillowy_box("Accent_CabBedSeal_L", (0.12, 0.16, 1.98), (2.92, 2.94, 1.08), mat_trim, bevel_width=0.04, segments=3)
+    cab_seal_r = add_pillowy_box("Accent_CabBedSeal_R", (0.12, 0.16, 1.98), (-2.92, 2.94, 1.08), mat_trim, bevel_width=0.04, segments=3)
+    bed_light_housing = add_pillowy_box("Accent_BedLight_Housing", (1.56, 0.18, 0.22), (0, 2.92, 3.62), mat_trim, bevel_width=0.06, segments=4)
+    bed_light_lens = add_pillowy_box("Lamp_BedLight_Bar", (1.36, 0.08, 0.12), (0, 2.99, 3.60), mat_bedlight, bevel_width=0.03, segments=3)
+    third_brake_lens = add_pillowy_box("Lamp_ThirdBrake_Center", (0.64, 0.09, 0.13), (0, 3.01, 3.60), mat_brake_red, bevel_width=0.03, segments=3)
 
     p_fl = add_pillowy_box("Body_Pillar_FL", (0.28, 0.30, 1.94), (-2.74, -1.96, 2.86), mat_paint, bevel_width=0.09, segments=4)
     p_fl.rotation_euler = (math.radians(-16), 0, 0)
@@ -69,11 +78,17 @@ def build():
     def make_trimmed_door(name, side_sign, y_center, y_len, hinge_y, has_mirror=False):
         sx = side_sign * 2.92
         d = add_pillowy_box(name, (0.28, y_len, 1.82), (sx, y_center, 1.24), mat_paint, bevel_width=0.11, segments=5)
-        # Smooth flush exterior trim: chrome beltline, rounded lower body cladding & handle
-        handle = add_pillowy_box(f"Hardware_Handle_{name}", (0.10, 0.38, 0.12), (side_sign * 3.09, y_center + y_len * 0.30, 1.72), mat_hw, bevel_width=0.04, segments=4)
+        # Smooth flush exterior trim: recessed handle finger cup, chrome pull handle, beltline & lower cladding
+        handle_y = y_center + y_len * 0.30
+        handle_cup = add_pillowy_box(f"Accent_HandleCup_{name}", (0.06, 0.48, 0.22), (side_sign * 3.04, handle_y, 1.72), mat_cup_dark, bevel_width=0.025, segments=3)
+        handle = add_pillowy_box(f"Hardware_Handle_{name}", (0.10, 0.38, 0.12), (side_sign * 3.10, handle_y, 1.72), mat_hw, bevel_width=0.04, segments=4)
         belt = add_pillowy_box(f"Hardware_BeltTrim_{name}", (0.08, y_len - 0.08, 0.08), (side_sign * 3.05, y_center, 2.09), mat_hw, bevel_width=0.03, segments=4)
         clad = add_pillowy_box(f"Accent_DoorClad_{name}", (0.09, y_len - 0.12, 0.24), (side_sign * 3.06, y_center, 0.64), mat_trim, bevel_width=0.045, segments=4)
-        children = [handle, belt, clad]
+        children = [handle_cup, handle, belt, clad]
+        if name == "Door_Leaf_Driver":
+            keyhole = add_cylinder("Hardware_Keyhole_Driver", 0.045, 0.04, (side_sign * 3.06, handle_y + 0.26, 1.72), rot_euler=(0, math.radians(90), 0), mat=mat_hw)
+            keyslot = add_pillowy_box("Accent_KeySlot_Driver", (0.02, 0.018, 0.045), (side_sign * 3.08, handle_y + 0.26, 1.72), mat_cup_dark, bevel_width=0.004, segments=1)
+            children.extend([keyhole, keyslot])
 
         if has_mirror:
             # Front doors: slanted A-pillar outer door stile & matching trapezoidal front door glass
@@ -126,13 +141,20 @@ def build():
             mirror.rotation_euler = (0, 0, mirror_yaw)
             mirror_cap = add_pillowy_box(f"Hardware_MirrorCap_{name}", (0.62, 0.08, 0.38), (mx - side_sign * 0.015, my - 0.045, mz + 0.01), mat_paint, bevel_width=0.06, segments=4)
             mirror_cap.rotation_euler = (0, 0, mirror_yaw)
+            # Amber LED turn-signal strip on mirror cap + under-mirror puddle lamp
+            sig_off_x = math.sin(mirror_yaw) * 0.062
+            sig_off_y = -math.cos(mirror_yaw) * 0.062
+            mirror_sig = add_pillowy_box(f"Lamp_MirrorSignal_{name}", (0.44, 0.03, 0.055), (mx + sig_off_x, my + sig_off_y, mz), mat_turn_amber, bevel_width=0.012, segments=2)
+            mirror_sig.rotation_euler = (0, 0, mirror_yaw)
+            mirror_puddle = add_pillowy_box(f"Lamp_MirrorPuddle_{name}", (0.18, 0.08, 0.03), (mx, my, mz - 0.205), mat_bedlight, bevel_width=0.01, segments=2)
+            mirror_puddle.rotation_euler = (0, 0, mirror_yaw)
             mirror_glass_name = "Mirror_Surface_Side_L" if side_sign > 0 else "Mirror_Surface_Side_R"
             g_off_x = -math.sin(mirror_yaw) * 0.058
             g_off_y = math.cos(mirror_yaw) * 0.058
             mirror_glass = add_pillowy_box(mirror_glass_name, (0.56, 0.022, 0.32), (mx + g_off_x, my + g_off_y, mz), mat_hw, bevel_width=0.008, segments=2)
             mirror_glass.rotation_euler = (0, 0, mirror_yaw)
 
-            children.extend([win, win_frame_top, win_frame_front, win_frame_rear, mirror_sail, mirror_arm, mirror, mirror_cap, mirror_glass])
+            children.extend([win, win_frame_top, win_frame_front, win_frame_rear, mirror_sail, mirror_arm, mirror, mirror_cap, mirror_sig, mirror_puddle, mirror_glass])
         else:
             # Rear doors: fully framed rounded window surround (top + front B-pillar stile + rear C-pillar stile)
             y_f = y_center - y_len * 0.5 + 0.06
@@ -176,7 +198,8 @@ def build():
         floor, firewall, rear_wall, rocker_l, rocker_r,
         bpost_l, bpost_r, apost_l, apost_r, cpost_l, cpost_r,
         sill_l, sill_r, drip_l, drip_r,
-        roof, bed_light_housing, bed_light_lens,
+        roof, shark_fin_base, shark_fin_crest, cab_seal_l, cab_seal_r,
+        bed_light_housing, bed_light_lens, third_brake_lens,
         p_fl, p_fr, p_bl, p_br, p_rl, p_rr,
         windshield, ws_trim, rear_win, rw_trim,
         door_fl, door_fr, door_rl, door_rr,

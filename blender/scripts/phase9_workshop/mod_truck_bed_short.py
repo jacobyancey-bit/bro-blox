@@ -65,11 +65,26 @@ def build():
     flare_l = add_pillowy_box("Fender_Flare_BL", (0.26, 2.45, 0.32), (-3.02, 0.30, 0.72), mat_liner, bevel_width=0.10, segments=4)
     flare_r = add_pillowy_box("Fender_Flare_BR", (0.26, 2.45, 0.32), (3.02, 0.30, 0.72), mat_liner, bevel_width=0.10, segments=4)
 
+    # HD Exterior Trim: Sculpted driver-side (+X) Fuel Filler Door + Finger Notch + 4 Upper Bed-Rail Chrome Cleats
+    fuel_seam = add_pillowy_box("Accent_FuelDoorSeam", (0.04, 0.84, 0.68), (2.995, -1.55, 1.26), mat_recess, bevel_width=0.015, segments=3)
+    fuel_door = add_pillowy_box("Body_FuelDoor", (0.055, 0.76, 0.60), (3.01, -1.55, 1.26), mat_paint, bevel_width=0.025, segments=4)
+    fuel_notch = add_pillowy_box("Accent_FuelDoorNotch", (0.03, 0.09, 0.24), (3.03, -1.24, 1.26), mat_recess, bevel_width=0.01, segments=2)
+    bed_details.extend([fuel_seam, fuel_door, fuel_notch])
+    for ci, (cx, cy) in enumerate(((2.80, -1.45), (-2.80, -1.45), (2.80, 1.55), (-2.80, 1.55)), 1):
+        bed_details.append(add_pillowy_box(f"Accent_CleatPad_0{ci}", (0.16, 0.36, 0.04), (cx, cy, 2.00), mat_recess, bevel_width=0.01, segments=2))
+        bed_details.append(add_pillowy_box(f"Hardware_RailCleat_0{ci}", (0.10, 0.26, 0.08), (cx, cy, 2.05), mat_hw, bevel_width=0.025, segments=3))
+
+    # Tailgate with recessed handle bezel, backup camera lens & chrome tailgate emblem bar
     tailgate = add_pillowy_box("Door_Leaf_Tailgate", (5.34, 0.28, 1.72), (0, 3.02, 1.02), mat_paint, bevel_width=0.12, segments=4)
     tg_liner = add_pillowy_box("Accent_TailgateLiner", (5.16, 0.06, 1.54), (0, 2.86, 1.02), mat_liner, bevel_width=0.02, segments=2)
-    latch = add_pillowy_box("Hardware_TailgateLatch", (0.64, 0.10, 0.14), (0, 3.16, 1.66), mat_hw, bevel_width=0.03, segments=3)
-    parent_to(tg_liner, tailgate)
-    parent_to(latch, tailgate)
+    tg_bezel = add_pillowy_box("Accent_TailgateHandleBezel", (1.06, 0.08, 0.28), (0, 3.13, 1.66), mat_recess, bevel_width=0.03, segments=3)
+    latch = add_pillowy_box("Hardware_TailgateLatch", (0.64, 0.10, 0.14), (-0.06, 3.17, 1.66), mat_hw, bevel_width=0.03, segments=3)
+    cam_ring = add_cylinder("Hardware_BackupCamBezel", 0.055, 0.05, (0.38, 3.165, 1.66), rot_euler=(math.radians(90), 0, 0), mat=mat_hw)
+    cam_lens = add_cylinder("Glass_BackupCamLens", 0.035, 0.055, (0.38, 3.17, 1.66), rot_euler=(math.radians(90), 0, 0), mat=mat_recess)
+    tg_badge_back = add_pillowy_box("Accent_TailgateEmblemBack", (1.42, 0.05, 0.26), (0, 3.15, 1.24), mat_recess, bevel_width=0.02, segments=3)
+    tg_badge = add_pillowy_box("Hardware_TailgateEmblemBar", (1.28, 0.05, 0.16), (0, 3.175, 1.24), mat_hw, bevel_width=0.02, segments=3)
+    for tg_child in (tg_liner, tg_bezel, latch, cam_ring, cam_lens, tg_badge_back, tg_badge):
+        parent_to(tg_child, tailgate)
     set_origin_to_point(tailgate, (0, 3.02, 0.16))
 
     s_cargo = add_empty("Socket_ItemPlace_01", (0.0, 0.0, 0.32))
