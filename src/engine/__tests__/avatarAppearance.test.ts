@@ -58,7 +58,7 @@ describe('AvatarAppearance validation', () => {
   });
 
   it('has the documented option sets', () => {
-    expect([...HAIR_BASES]).toEqual(['parted', 'bob', 'short', 'curly']);
+    expect([...HAIR_BASES]).toEqual(['none', 'parted', 'bob', 'short', 'curly']);
     expect([...HAIR_BACKS]).toEqual(['ponytail', 'bun', 'twin_tails', 'none']);
     expect([...AVATAR_ACCESSORIES]).toEqual(['bow', 'beanie', 'cap', 'none']);
     expect([...AVATAR_EYE_STYLES]).toEqual(['round', 'sparkle', 'happy', 'sleepy', 'glasses']);
@@ -245,7 +245,8 @@ describe('AvatarAppearance ↔ CharacterAppearance', () => {
 describe('modular hair layout', () => {
   it('has fringe pieces for every base and pieces for every back but none', () => {
     for (const b of HAIR_BASES) {
-      expect(HAIR_BASE_BANGS[b].length).toBeGreaterThan(0);
+      if (b === 'none') expect(HAIR_BASE_BANGS[b].length).toBe(0);
+      else expect(HAIR_BASE_BANGS[b].length).toBeGreaterThan(0);
       expect(Array.isArray(HAIR_BASE_VOLUMES[b])).toBe(true);
     }
     for (const b of ['ponytail', 'bun', 'twin_tails'] as const) expect(HAIR_BACK_PIECES[b].length).toBeGreaterThan(0);

@@ -20,13 +20,17 @@ export const AVATAR_STORAGE_KEY = 'hearth_and_beam_avatar_v1';
 export const AVATAR_EXPORT_FORMAT = 'hearth_and_beam_avatar';
 export const AVATAR_SCHEMA_VERSION = 1;
 
-export const HAIR_BASES = ['parted', 'bob', 'short', 'curly'] as const;
+export const HAIR_BASES = ['none', 'parted', 'bob', 'short', 'curly'] as const;
 export const HAIR_BACKS = ['ponytail', 'bun', 'twin_tails', 'none'] as const;
 export const AVATAR_ACCESSORIES = ['bow', 'beanie', 'cap', 'none'] as const;
 export const AVATAR_EYE_STYLES = ['round', 'sparkle', 'happy', 'sleepy', 'glasses'] as const;
 export const AVATAR_BROW_STYLES = ['soft', 'arched', 'determined', 'none'] as const;
 export const AVATAR_MOUTH_STYLES = ['smile', 'grin', 'cat', 'neutral'] as const;
 export const AVATAR_BLUSH_STYLES = ['soft', 'freckles', 'none'] as const;
+export const AVATAR_BODY_TYPES = ['balanced', 'petite', 'athletic', 'broad', 'tall'] as const;
+export const AVATAR_HEAD_SHAPES = ['round', 'oval', 'heart', 'square'] as const;
+export const AVATAR_EAR_STYLES = ['round', 'pointed', 'cat', 'bear'] as const;
+export const AVATAR_NOSE_STYLES = ['button', 'soft', 'perky', 'none'] as const;
 
 export type HairBase = (typeof HAIR_BASES)[number];
 export type HairBack = (typeof HAIR_BACKS)[number];
@@ -35,6 +39,10 @@ export type AvatarEyeStyle = (typeof AVATAR_EYE_STYLES)[number];
 export type AvatarBrowStyle = (typeof AVATAR_BROW_STYLES)[number];
 export type AvatarMouthStyle = (typeof AVATAR_MOUTH_STYLES)[number];
 export type AvatarBlushStyle = (typeof AVATAR_BLUSH_STYLES)[number];
+export type AvatarBodyType = (typeof AVATAR_BODY_TYPES)[number];
+export type AvatarHeadShape = (typeof AVATAR_HEAD_SHAPES)[number];
+export type AvatarEarStyle = (typeof AVATAR_EAR_STYLES)[number];
+export type AvatarNoseStyle = (typeof AVATAR_NOSE_STYLES)[number];
 
 export interface AvatarAppearance {
   skinTone: string;
@@ -54,6 +62,18 @@ export interface AvatarAppearance {
   beltVisible: boolean;
   /** Optional 3D hairstyle (GLB) that replaces the procedural hair once loaded; 'none' = procedural. */
   hairModel: HairModelId;
+  /** Body silhouette preset (optional in v1 saves; defaults to 'balanced'). */
+  bodyType?: AvatarBodyType;
+  /** Head silhouette shape (optional in v1 saves; defaults to 'round'). */
+  headShape?: AvatarHeadShape;
+  /** Ear shape batch (optional in v1 saves; defaults to 'round'). */
+  earStyle?: AvatarEarStyle;
+  /** Nose shape batch (optional in v1 saves; defaults to 'button'). */
+  noseStyle?: AvatarNoseStyle;
+  /** Overall height multiplier (0.85..1.18, default 1.0). */
+  heightScale?: number;
+  /** Shoulder/torso breadth multiplier (0.85..1.20, default 1.0). */
+  shoulderScale?: number;
 }
 
 export const AVATAR_COLOR_KEYS = [
@@ -76,7 +96,7 @@ const ENUM_FIELDS = {
   blushStyle: AVATAR_BLUSH_STYLES,
 } as const;
 
-/** The game's default architect (ponytail, bow, overalls) in the new schema. */
+/** The game's default architect (clean bald base head ready for custom hairstyles, overalls). */
 export const DEFAULT_AVATAR_APPEARANCE: AvatarAppearance = {
   skinTone: '#f3cfb3',
   hairColor: '#5c3c28',
@@ -85,15 +105,21 @@ export const DEFAULT_AVATAR_APPEARANCE: AvatarAppearance = {
   bottomColor: '#5b7fa6',
   shoeColor: '#d98a6c',
   accessoryColor: '#ec7f97',
-  hairBase: 'parted',
-  hairBack: 'ponytail',
-  accessory: 'bow',
+  hairBase: 'none',
+  hairBack: 'none',
+  accessory: 'none',
   eyeStyle: 'round',
   browStyle: 'soft',
   mouthStyle: 'smile',
   blushStyle: 'soft',
   beltVisible: true,
   hairModel: 'none',
+  bodyType: 'balanced',
+  headShape: 'round',
+  earStyle: 'round',
+  noseStyle: 'button',
+  heightScale: 1.0,
+  shoulderScale: 1.0,
 };
 
 // ── Validation ─────────────────────────────────────────────────────────────
@@ -144,6 +170,25 @@ export function validateAvatarAppearance(
   if (r.hairModel === undefined) value.hairModel = 'none';
   else if (isHairModelId(r.hairModel)) value.hairModel = r.hairModel;
   else errors.push(`hairModel: expected one of ${HAIR_MODEL_IDS.join(' | ')}, got ${JSON.stringify(r.hairModel)}`);
+  // Optional body & head shape batches (backward-compatible with v1 saves).
+  if (r.bodyType === undefined) value.bodyType = fallback.bodyType ?? 'balanced';
+  else if (typeof r.bodyType === 'string' && (AVATAR_BODY_TYPES as readonly string[]).includes(r.bodyType)) value.bodyType = r.bodyType as AvatarBodyType;
+  else errors.push(`bodyType: expected one of ${AVATAR_BODY_TYPES.join(' | ')}, got ${JSON.stringify(r.bodyType)}`);
+  if (r.headShape === undefined) value.headShape = fallback.headShape ?? 'round';
+  else if (typeof r.headShape === 'string' && (AVATAR_HEAD_SHAPES as readonly string[]).includes(r.headShape)) value.headShape = r.headShape as AvatarHeadShape;
+  else errors.push(`headShape: expected one of ${AVATAR_HEAD_SHAPES.join(' | ')}, got ${JSON.stringify(r.headShape)}`);
+  if (r.earStyle === undefined) value.earStyle = fallback.earStyle ?? 'round';
+  else if (typeof r.earStyle === 'string' && (AVATAR_EAR_STYLES as readonly string[]).includes(r.earStyle)) value.earStyle = r.earStyle as AvatarEarStyle;
+  else errors.push(`earStyle: expected one of ${AVATAR_EAR_STYLES.join(' | ')}, got ${JSON.stringify(r.earStyle)}`);
+  if (r.noseStyle === undefined) value.noseStyle = fallback.noseStyle ?? 'button';
+  else if (typeof r.noseStyle === 'string' && (AVATAR_NOSE_STYLES as readonly string[]).includes(r.noseStyle)) value.noseStyle = r.noseStyle as AvatarNoseStyle;
+  else errors.push(`noseStyle: expected one of ${AVATAR_NOSE_STYLES.join(' | ')}, got ${JSON.stringify(r.noseStyle)}`);
+  if (r.heightScale === undefined) value.heightScale = fallback.heightScale ?? 1.0;
+  else if (typeof r.heightScale === 'number' && Number.isFinite(r.heightScale)) value.heightScale = Math.min(1.18, Math.max(0.85, r.heightScale));
+  else errors.push(`heightScale: expected a number, got ${JSON.stringify(r.heightScale)}`);
+  if (r.shoulderScale === undefined) value.shoulderScale = fallback.shoulderScale ?? 1.0;
+  else if (typeof r.shoulderScale === 'number' && Number.isFinite(r.shoulderScale)) value.shoulderScale = Math.min(1.2, Math.max(0.85, r.shoulderScale));
+  else errors.push(`shoulderScale: expected a number, got ${JSON.stringify(r.shoulderScale)}`);
   return { ok: errors.length === 0, value, errors };
 }
 
@@ -256,6 +301,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       bottomColor: '#6f8f5b', shoeColor: '#8a5630', accessoryColor: '#7eb59e',
       hairBase: 'bob', hairBack: 'twin_tails', accessory: 'none', eyeStyle: 'sparkle',
       browStyle: 'soft', mouthStyle: 'grin', blushStyle: 'freckles', beltVisible: true, hairModel: 'none',
+      bodyType: 'petite', headShape: 'round', earStyle: 'pointed', noseStyle: 'button', heightScale: 0.96, shoulderScale: 0.96,
     },
   },
   {
@@ -266,6 +312,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       bottomColor: '#2f3550', shoeColor: '#3f352e', accessoryColor: '#a991c7',
       hairBase: 'curly', hairBack: 'none', accessory: 'beanie', eyeStyle: 'glasses',
       browStyle: 'determined', mouthStyle: 'neutral', blushStyle: 'none', beltVisible: false, hairModel: 'none',
+      bodyType: 'athletic', headShape: 'oval', earStyle: 'round', noseStyle: 'soft', heightScale: 1.02, shoulderScale: 1.04,
     },
   },
   {
@@ -276,6 +323,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       bottomColor: '#7ba7cc', shoeColor: '#f5f0e6', accessoryColor: '#e6735c',
       hairBase: 'short', hairBack: 'none', accessory: 'cap', eyeStyle: 'round',
       browStyle: 'arched', mouthStyle: 'cat', blushStyle: 'soft', beltVisible: false, hairModel: 'none',
+      bodyType: 'balanced', headShape: 'heart', earStyle: 'cat', noseStyle: 'perky', heightScale: 1.0, shoulderScale: 1.0,
     },
   },
   {
@@ -286,6 +334,7 @@ export const AVATAR_PRESETS: { id: string; label: string; appearance: AvatarAppe
       bottomColor: '#8c5a6e', shoeColor: '#5c3818', accessoryColor: '#e295a8',
       hairBase: 'parted', hairBack: 'bun', accessory: 'bow', eyeStyle: 'sleepy',
       browStyle: 'soft', mouthStyle: 'smile', blushStyle: 'soft', beltVisible: false, hairModel: 'none',
+      bodyType: 'tall', headShape: 'oval', earStyle: 'round', noseStyle: 'soft', heightScale: 1.05, shoulderScale: 0.96,
     },
   },
 ];
@@ -319,6 +368,12 @@ export function randomAvatarAppearance(rand: () => number = Math.random): Avatar
     beltVisible: rand() < 0.5,
     // A 3D hairstyle about a third of the time; otherwise the procedural base + back combo.
     hairModel: rand() < 0.35 ? pick(HAIR_MODEL_IDS.slice(1)) : 'none',
+    bodyType: pick(AVATAR_BODY_TYPES),
+    headShape: pick(AVATAR_HEAD_SHAPES),
+    earStyle: pick(AVATAR_EAR_STYLES),
+    noseStyle: pick(AVATAR_NOSE_STYLES),
+    heightScale: Math.round((0.92 + rand() * 0.16) * 20) / 20,
+    shoulderScale: Math.round((0.92 + rand() * 0.16) * 20) / 20,
   };
 }
 
@@ -361,6 +416,7 @@ const MOUTH_FROM_LEGACY: Record<MouthStyleId, AvatarMouthStyle> = {
   surprised_o: 'neutral',
 };
 const HAIR_FROM_LEGACY: Record<HairStyleId, { hairBase: HairBase; hairBack: HairBack }> = {
+  none: { hairBase: 'none', hairBack: 'none' },
   ponytail: { hairBase: 'parted', hairBack: 'ponytail' },
   bob: { hairBase: 'bob', hairBack: 'none' },
   bun: { hairBase: 'parted', hairBack: 'bun' },
@@ -376,6 +432,7 @@ export function legacyHairStyleFor(base: HairBase, back: HairBack): HairStyleId 
   if (back === 'ponytail') return 'ponytail';
   if (back === 'bun') return 'bun';
   if (back === 'twin_tails') return 'braids';
+  if (base === 'none') return 'none';
   return base === 'parted' ? 'long' : base;
 }
 

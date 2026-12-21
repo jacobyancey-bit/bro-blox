@@ -7,6 +7,7 @@ import { COZY_HAIRSTYLE_BANGS, type HairBangPiece } from './avatarFaceLayout';
 import type { HairBack, HairBase } from './avatarAppearance';
 
 export const HAIR_BASE_BANGS: Record<HairBase, readonly HairBangPiece[]> = {
+  none: [],
   // The default architect's side-swept fringe (unchanged look for existing saves).
   parted: COZY_HAIRSTYLE_BANGS.ponytail,
   bob: COZY_HAIRSTYLE_BANGS.bob,
@@ -31,6 +32,7 @@ export interface HairPiece {
 
 /** Extra volume a base adds beyond the shared hair dome and its fringe. */
 export const HAIR_BASE_VOLUMES: Record<HairBase, readonly HairPiece[]> = {
+  none: [],
   parted: [],
   bob: [
     { geo: { kind: 'capsule', radius: 0.2, length: 0.55 }, position: [-0.52, -0.1, 0], rotation: [0, 0, 0.08] },

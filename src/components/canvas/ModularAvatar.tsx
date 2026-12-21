@@ -43,6 +43,7 @@ export function prewarmModularAvatarAssets(): void {
 }
 
 const HAIR_STYLE_TO_GLB: Record<HairStyleId, string> = {
+  none: '',
   ponytail: '/packs/universal-characters/Hair_Long.glb',
   bob: '/packs/universal-characters/Hair_SimpleParted.glb',
   bun: '/packs/universal-characters/Hair_Buns.glb',

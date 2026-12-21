@@ -1121,8 +1121,42 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   });
   const faceMap = expressiveFace?.tex ?? faceTexture;
 
+  // Body Build + Height & Shoulder Width proportions (scales root cleanly around y = 0 ground plane)
+  const bodyType = av?.bodyType ?? 'balanced';
+  const bodyPresetScale: [number, number, number] =
+    bodyType === 'petite'
+      ? [0.91, 0.93, 0.92]
+      : bodyType === 'athletic'
+        ? [1.08, 1.03, 0.98]
+        : bodyType === 'broad'
+          ? [1.14, 1.0, 1.12]
+          : bodyType === 'tall'
+            ? [0.95, 1.09, 0.95]
+            : [1.0, 1.0, 1.0];
+  const heightMul = av?.heightScale ?? 1.0;
+  const shoulderMul = av?.shoulderScale ?? 1.0;
+  const rootBodyScale: [number, number, number] = [
+    bodyPresetScale[0] * shoulderMul,
+    bodyPresetScale[1] * heightMul,
+    bodyPresetScale[2] * (0.5 + 0.5 * shoulderMul),
+  ];
+
+  // Head Shape, Ear Style & Nose Style batches
+  const headShape = av?.headShape ?? 'round';
+  const headShapeScale: [number, number, number] =
+    headShape === 'oval'
+      ? [0.98, 1.05, 0.97]
+      : headShape === 'heart'
+        ? [1.08, 1.0, 0.97]
+        : headShape === 'square'
+          ? [1.1, 0.95, 1.03]
+          : [1.06, 0.98, 1.0];
+  const earStyle = av?.earStyle ?? 'round';
+  const noseStyle = av?.noseStyle ?? 'button';
+  const showBaseHairDome = !hairModelShown && !!av && av.hairBase !== 'none';
+
   return (
-    <group ref={rootRef} userData={{ noGlow: true }}>
+    <group ref={rootRef} scale={rootBodyScale} userData={{ noGlow: true }}>
       <group ref={visualRootRef}>
         <group ref={torsoRef}>
         {/* === BOTTOM & SHOES SOCKETS (articulated hip -> knee -> ankle, grounded at exact y = 0.000 ft) === */}
@@ -1856,24 +1890,104 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
         {/* === HEAD, 2D LAYERED FACE & SCULPTED HAIRSTYLE (Animal Crossing chibi scale) === */}
         <group ref={headRef} position={AVATAR_RIG.head.center} scale={AVATAR_HEAD_SCALE}>
-          {/* Cozy Smooth Rounded Head Sphere (softly widened Nintendo / vinyl-toy proportions; front face is +Z) */}
-          <mesh scale={[1.06, 0.98, 1.0]} castShadow>
+          {/* Cozy Smooth Rounded Head Sphere shaped by headShape (round / oval / heart / square) */}
+          <mesh scale={headShapeScale} castShadow>
             <sphereGeometry args={[COZY_AVATAR_HEAD.radius, 24, 20]} />
             <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
           </mesh>
-          {/* Cute Rounded Side Ears */}
-          <mesh position={[-0.55, -0.02, -0.02]} scale={[0.55, 0.85, 0.65]}>
-            <sphereGeometry args={[0.15, 12, 10]} />
-            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
-          </mesh>
-          <mesh position={[0.55, -0.02, -0.02]} scale={[0.55, 0.85, 0.65]}>
-            <sphereGeometry args={[0.15, 12, 10]} />
-            <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
-          </mesh>
+          {/* Subtle lower jaw/chin sculpt for Heart & Square head shapes */}
+          {headShape === 'heart' && (
+            <mesh position={[0, -0.34, 0.12]} scale={[0.72, 0.68, 0.72]} castShadow>
+              <sphereGeometry args={[0.26, 16, 12]} />
+              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+            </mesh>
+          )}
+          {headShape === 'square' && (
+            <mesh position={[0, -0.26, 0.04]} scale={[1.02, 0.56, 0.92]} castShadow>
+              <boxGeometry args={[0.74, 0.42, 0.68]} />
+              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+            </mesh>
+          )}
+
+          {/* Sculpted 3D Nose Batch (button / soft / perky / none) */}
+          {noseStyle === 'button' && (
+            <mesh position={[0, -0.055, 0.545]} scale={[1.05, 0.85, 0.78]}>
+              <sphereGeometry args={[0.042, 12, 10]} />
+              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+            </mesh>
+          )}
+          {noseStyle === 'soft' && (
+            <mesh position={[0, -0.045, 0.548]} rotation={[-0.22, 0, 0]} scale={[0.82, 1.35, 0.82]}>
+              <capsuleGeometry args={[0.032, 0.055, 8, 12]} />
+              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+            </mesh>
+          )}
+          {noseStyle === 'perky' && (
+            <mesh position={[0, -0.048, 0.556]} rotation={[0.42, 0, 0]} scale={[0.92, 1.05, 1.15]}>
+              <coneGeometry args={[0.038, 0.085, 12]} />
+              <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+            </mesh>
+          )}
+
+          {/* Ear Shape Batch (round / pointed elf / cat / bear) */}
+          {earStyle === 'round' && (
+            <>
+              <mesh position={[-0.55, -0.02, -0.02]} scale={[0.55, 0.85, 0.65]}>
+                <sphereGeometry args={[0.15, 12, 10]} />
+                <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+              </mesh>
+              <mesh position={[0.55, -0.02, -0.02]} scale={[0.55, 0.85, 0.65]}>
+                <sphereGeometry args={[0.15, 12, 10]} />
+                <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+              </mesh>
+            </>
+          )}
+          {earStyle === 'pointed' && (
+            <>
+              {([-1, 1] as const).map((side) => (
+                <mesh key={`elf-ear-${side}`} position={[side * 0.62, 0.02, -0.04]} rotation={[0.08, -side * 0.25, -side * 1.18]}>
+                  <coneGeometry args={[0.105, 0.34, 14]} />
+                  <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
+                </mesh>
+              ))}
+            </>
+          )}
+          {earStyle === 'cat' && (
+            <>
+              {([-1, 1] as const).map((side) => (
+                <group key={`cat-ear-${side}`} position={[side * 0.36, 0.52, -0.02]} rotation={[0.1, 0, -side * 0.32]}>
+                  <mesh castShadow>
+                    <coneGeometry args={[0.17, 0.34, 14]} />
+                    <meshStandardMaterial color={hairColor} roughness={0.74} />
+                  </mesh>
+                  <mesh position={[0, -0.02, 0.045]} scale={[0.62, 0.68, 0.55]}>
+                    <coneGeometry args={[0.14, 0.28, 12]} />
+                    <meshStandardMaterial color="#f2b5c4" roughness={0.82} />
+                  </mesh>
+                </group>
+              ))}
+            </>
+          )}
+          {earStyle === 'bear' && (
+            <>
+              {([-1, 1] as const).map((side) => (
+                <group key={`bear-ear-${side}`} position={[side * 0.41, 0.48, -0.04]}>
+                  <mesh scale={[1.0, 0.96, 0.58]} castShadow>
+                    <sphereGeometry args={[0.18, 14, 12]} />
+                    <meshStandardMaterial color={hairColor} roughness={0.78} />
+                  </mesh>
+                  <mesh position={[0, -0.01, 0.065]} scale={[0.62, 0.6, 0.42]}>
+                    <sphereGeometry args={[0.14, 12, 10]} />
+                    <meshStandardMaterial color="#e8c3a9" roughness={0.84} />
+                  </mesh>
+                </group>
+              ))}
+            </>
+          )}
 
           {/* Seamless Curved 2D Layered Face Patch (+Z, zero floating 3D eyes/blush/freckles) */}
           {faceMap && (
-            <mesh scale={[1.06, COZY_AVATAR_HEAD.scaleY, 1.0]}>
+            <mesh scale={[headShapeScale[0], COZY_AVATAR_HEAD.scaleY * (headShapeScale[1] / 0.98), headShapeScale[2]]}>
               <sphereGeometry
                 args={[
                   COZY_AVATAR_HEAD.facePatchRadius,
@@ -1897,8 +2011,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </mesh>
           )}
 
-          {/* Unified seamless hair dome: hidden on the forehead when a 3D hairstyle is active so the scalp cap never pokes through parted bangs! */}
-          {!hairModelShown ? (
+          {/* Optional procedural hair dome: completely omitted when base hair is removed ('none') or when a 3D hairstyle is active! */}
+          {showBaseHairDome && (
             <>
               <mesh position={[0, 0.04, -0.05]} scale={[1.11, 1.03, 1.06]} material={hairMaterial} castShadow>
                 <sphereGeometry args={[0.562, 28, 20, 0, Math.PI, 0, Math.PI * 0.42]} />
@@ -1907,11 +2021,6 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                 <sphereGeometry args={[0.562, 28, 22, Math.PI, Math.PI, 0, Math.PI * 0.86]} />
               </mesh>
             </>
-          ) : (
-            /* Slim tucked back-of-scalp liner strictly behind the hairline (zero forehead cap, zero nape gaps) */
-            <mesh position={[0, 0.03, -0.045]} scale={[1.04, 0.99, 1.01]} material={hairMaterial}>
-              <sphereGeometry args={[0.546, 20, 14, Math.PI * 1.15, Math.PI * 0.7, Math.PI * 0.14, Math.PI * 0.62]} />
-            </mesh>
           )}
           {/* === MODULAR HAIR (avatar): base fringe + volumes, then an independent back piece === */}
           {hairModelId && (
@@ -1969,19 +2078,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
             </group>
           )}
 
-          {/* Per-Hairstyle Unique Front Bangs / Fringe Silhouette (verified above browTopY) */}
-          {!av && (COZY_HAIRSTYLE_BANGS[hairStyle] ?? COZY_HAIRSTYLE_BANGS.ponytail).map((bang, idx) => (
-            <mesh
-              key={`bang-${hairStyle}-${idx}`}
-              position={bang.position}
-              rotation={bang.rotation}
-              scale={bang.scale}
-              material={hairMaterial}
-              castShadow
-            >
-              <sphereGeometry args={[bang.radius, 12, 10]} />
-            </mesh>
-          ))}
+          {/* Legacy fallback bangs omitted so characters without a chosen hairstyle have a clean bald scalp */}
 
           {/* Hairstyle-Specific Smooth Sculpted Volumes */}
           {!av && hairStyle === 'short' && (

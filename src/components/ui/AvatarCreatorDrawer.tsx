@@ -4,7 +4,7 @@
  * (AvatarCreatorCamera frames the live avatar while this is open).
  */
 import React, { useState } from 'react';
-import { Dices, Shirt, Smile, Sparkles, Scissors, X } from 'lucide-react';
+import { Dices, Shirt, Smile, Sparkles, Scissors, User, X } from 'lucide-react';
 import { useGameStore } from '../../store/useGameStore';
 import {
   applyAvatarPreset,
@@ -19,12 +19,16 @@ import {
 import {
   AVATAR_ACCESSORIES,
   AVATAR_BLUSH_STYLES,
+  AVATAR_BODY_TYPES,
   AVATAR_BROW_STYLES,
   AVATAR_CLOTH_COLORS,
+  AVATAR_EAR_STYLES,
   AVATAR_EYE_COLORS,
   AVATAR_EYE_STYLES,
   AVATAR_HAIR_COLORS,
+  AVATAR_HEAD_SHAPES,
   AVATAR_MOUTH_STYLES,
+  AVATAR_NOSE_STYLES,
   AVATAR_PRESETS,
   AVATAR_SKIN_TONES,
   HAIR_BACKS,
@@ -51,6 +55,10 @@ const LABELS: Record<string, string> = {
   soft: 'Soft', arched: 'Arched', determined: 'Determined',
   smile: 'Smile', grin: 'Grin', cat: 'Cat', neutral: 'Calm',
   freckles: 'Freckles',
+  balanced: 'Balanced', petite: 'Petite', athletic: 'Athletic', broad: 'Broad', tall: 'Tall',
+  oval: 'Oval', heart: 'Heart', square: 'Square',
+  pointed: 'Elf Pointed', bear: 'Bear',
+  button: 'Button', perky: 'Perky',
   ...Object.fromEntries(Object.values(HAIR_MODELS).map((m) => [m.id, m.label])),
 };
 const EXPRESSION_LABEL: Record<AvatarExpression, string> = {
@@ -58,6 +66,7 @@ const EXPRESSION_LABEL: Record<AvatarExpression, string> = {
 };
 const TABS: { id: CreatorTab; label: string; icon: React.ReactNode }[] = [
   { id: 'face', label: 'Face', icon: <Smile className="h-3.5 w-3.5" /> },
+  { id: 'body', label: 'Body', icon: <User className="h-3.5 w-3.5" /> },
   { id: 'hair', label: 'Hair', icon: <Scissors className="h-3.5 w-3.5" /> },
   { id: 'outfit', label: 'Outfit', icon: <Shirt className="h-3.5 w-3.5" /> },
   { id: 'presets', label: 'Presets', icon: <Sparkles className="h-3.5 w-3.5" /> },
@@ -295,11 +304,50 @@ export const AvatarCreatorDrawer: React.FC<{ showToggle?: boolean }> = ({ showTo
             {tab === 'face' && (
               <>
                 <Section title="Skin tone"><Swatches label="Skin tone" colors={AVATAR_SKIN_TONES} value={a.skinTone} onPick={(c) => set({ skinTone: c })} /></Section>
+                <Section title="Head shape"><Chips options={AVATAR_HEAD_SHAPES} value={a.headShape ?? 'round'} onPick={(v) => set({ headShape: v })} testId="head-shapes" /></Section>
+                <Section title="Ear style"><Chips options={AVATAR_EAR_STYLES} value={a.earStyle ?? 'round'} onPick={(v) => set({ earStyle: v })} testId="ear-styles" /></Section>
+                <Section title="Nose style"><Chips options={AVATAR_NOSE_STYLES} value={a.noseStyle ?? 'button'} onPick={(v) => set({ noseStyle: v })} testId="nose-styles" /></Section>
                 <Section title="Eyes"><Chips options={AVATAR_EYE_STYLES} value={a.eyeStyle} onPick={(v) => set({ eyeStyle: v })} testId="eye-styles" /></Section>
                 <Section title="Eye colour"><Swatches label="Eye colour" colors={AVATAR_EYE_COLORS} value={a.eyeColor} onPick={(c) => set({ eyeColor: c })} /></Section>
                 <Section title="Brows"><Chips options={AVATAR_BROW_STYLES} value={a.browStyle} onPick={(v) => set({ browStyle: v })} /></Section>
                 <Section title="Mouth"><Chips options={AVATAR_MOUTH_STYLES} value={a.mouthStyle} onPick={(v) => set({ mouthStyle: v })} /></Section>
                 <Section title="Cheeks"><Chips options={AVATAR_BLUSH_STYLES} value={a.blushStyle} onPick={(v) => set({ blushStyle: v })} /></Section>
+              </>
+            )}
+            {tab === 'body' && (
+              <>
+                <Section title="Body build"><Chips options={AVATAR_BODY_TYPES} value={a.bodyType ?? 'balanced'} onPick={(v) => set({ bodyType: v })} testId="body-types" /></Section>
+                <Section title="Height">
+                  <label className="flex items-center gap-2 text-[11px] font-bold text-[#5c4636]">
+                    <input
+                      type="range"
+                      min={0.85}
+                      max={1.18}
+                      step={0.01}
+                      value={a.heightScale ?? 1.0}
+                      onChange={(e) => set({ heightScale: Number(e.target.value) })}
+                      className="min-w-0 flex-1 accent-[#c8714e]"
+                    />
+                    <span className="w-11 text-right tabular-nums">{Math.round((a.heightScale ?? 1.0) * 100)}%</span>
+                  </label>
+                </Section>
+                <Section title="Shoulder & torso width">
+                  <label className="flex items-center gap-2 text-[11px] font-bold text-[#5c4636]">
+                    <input
+                      type="range"
+                      min={0.85}
+                      max={1.2}
+                      step={0.01}
+                      value={a.shoulderScale ?? 1.0}
+                      onChange={(e) => set({ shoulderScale: Number(e.target.value) })}
+                      className="min-w-0 flex-1 accent-[#c8714e]"
+                    />
+                    <span className="w-11 text-right tabular-nums">{Math.round((a.shoulderScale ?? 1.0) * 100)}%</span>
+                  </label>
+                </Section>
+                <Section title="Head shape"><Chips options={AVATAR_HEAD_SHAPES} value={a.headShape ?? 'round'} onPick={(v) => set({ headShape: v })} /></Section>
+                <Section title="Ear shape"><Chips options={AVATAR_EAR_STYLES} value={a.earStyle ?? 'round'} onPick={(v) => set({ earStyle: v })} /></Section>
+                <Section title="Nose shape"><Chips options={AVATAR_NOSE_STYLES} value={a.noseStyle ?? 'button'} onPick={(v) => set({ noseStyle: v })} /></Section>
               </>
             )}
             {tab === 'hair' && (

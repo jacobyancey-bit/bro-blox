@@ -2,6 +2,7 @@ import type { BrowStyleId, EyeStyleId, MouthStyleId } from './appearanceV2';
 import type { AvatarAppearance } from '../engine/avatarAppearance';
 
 export type HairStyleId =
+  | 'none'
   | 'bob'
   | 'ponytail'
   | 'bun'
@@ -184,13 +185,13 @@ export const DEFAULT_CHARACTER: CharacterAppearance = {
   mouthStyle: 'warm_smile',
   hasBlush: true,
   hasFreckles: false,
-  hairStyle: 'ponytail',
+  hairStyle: 'none',
   hairColor: '#5c3c28',
   outfitStyle: 'overalls',
   topColor: '#f7efe3',
   bottomColor: '#5b7fa6',
   shoeColor: '#d98a6c',
-  accessory: 'bow',
+  accessory: 'none',
   backItem: 'none',
   hasToolbelt: true,
   cozyDefaultMigrated: true,

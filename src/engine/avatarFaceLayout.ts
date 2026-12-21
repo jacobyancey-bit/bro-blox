@@ -83,6 +83,7 @@ export interface HairBangPiece {
  * the face outside |x| > eyeBrowHalfWidth so every style looks full and clearly unique from the front.
  */
 export const COZY_HAIRSTYLE_BANGS: Record<HairStyleId, readonly HairBangPiece[]> = {
+  none: [],
   ponytail: [
     // Swept, smoothly overlapped head-hugging curved bangs rooted flush inside the hair dome
     { position: [-0.19, 0.33, 0.34], rotation: [0.22, -0.26, -0.12], scale: [1.45, 0.36, 0.38], radius: 0.19 },

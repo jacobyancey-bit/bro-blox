@@ -124,19 +124,7 @@ def build_avatar():
     nose = add_capsule_limb("Body_Nose", 0.06, 0.14, (0, -0.52, 4.56), mat_skin, 12)
     attach_to_bone(nose, arm_obj, "Head")
 
-    # Swappable Hair Cap (styled layered crown)
-    bpy.ops.mesh.primitive_uv_sphere_add(segments=22, ring_count=14, radius=0.60, location=(0, 0.04, 4.78))
-    hair_cap = bpy.context.active_object
-    hair_cap.name = "Hair_Short_Layered"
-    hair_cap.scale = (0.98, 0.96, 0.94)
-    bpy.ops.object.transform_apply(scale=True)
-    hair_cap.data.materials.append(mat_hair)
-    attach_to_bone(hair_cap, arm_obj, "Head")
-
-    # Front swept bang accent
-    bang = add_beveled_box("Hair_Bangs_01", (0.72, 0.28, 0.24), (0.04, -0.36, 5.02), mat_hair, 0.08, 2)
-    bang.rotation_euler = (0.28, -0.12, 0.10)
-    attach_to_bone(bang, arm_obj, "Head")
+    # Base hair intentionally omitted so the character has a clean bald scalp for swappable hairstyles.
 
     # -----------------------------------------------------------------------
     # 3. Torso & Layered Clothing (Shirt + Pants + Shoes)

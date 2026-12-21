@@ -16,7 +16,7 @@ import {
 } from '../engine/avatarAppearance';
 import type { AvatarExpression } from '../engine/avatarExpression';
 
-export type CreatorTab = 'face' | 'hair' | 'outfit' | 'presets';
+export type CreatorTab = 'face' | 'body' | 'hair' | 'outfit' | 'presets';
 export type CreatorFocus = 'head' | 'body';
 
 export const CREATOR_ORBIT_LIMITS = {
@@ -72,8 +72,8 @@ export const useAvatarCreatorStore = create<AvatarCreatorState>((set, get) => ({
   toggle: () => get().setOpen(!get().open),
   setTab: (tab) => {
     set({ tab });
-    // Outfit frames the whole body, Face / Hair the head; Presets keeps the current framing.
-    const focus = tab === 'outfit' ? 'body' : tab === 'presets' ? get().focus : 'head';
+    // Outfit & Body frame the whole body, Face / Hair the head; Presets keeps the current framing.
+    const focus = tab === 'outfit' || tab === 'body' ? 'body' : tab === 'presets' ? get().focus : 'head';
     if (focus !== get().focus) get().setFocus(focus);
   },
   setPreview: (preview) => set({ preview }),
