@@ -67,7 +67,12 @@ export type StructuralPartKind =
   | 'vehicle_radio'
   | 'vehicle_doorpanel'
   | 'vehicle_floormat'
-  | 'vehicle_overhead';
+  | 'vehicle_overhead'
+  | 'vehicle_suspension'
+  | 'vehicle_brakes'
+  | 'vehicle_exhaust'
+  | 'vehicle_engine_bay'
+  | 'vehicle_fuel_tank';
 
 export interface StructuralPartSpec {
   id: string;
@@ -957,6 +962,25 @@ export const STRUCTURAL_PART_SPECS: readonly StructuralPartSpec[] = [
   { id: 'mod_floormat_allweather', name: 'All-Weather Rubber Mats', kind: 'vehicle_floormat', modelUrl: '/models/phase12_vehicles/mod_floormat_allweather.glb', finishChannel: 'trim', allowedSockets: ['Socket_FloorMat'] },
   { id: 'mod_overhead_dome_console', name: 'Overhead Dome Console', kind: 'vehicle_overhead', modelUrl: '/models/phase12_vehicles/mod_overhead_dome_console.glb', finishChannel: 'interior', allowedSockets: ['Socket_Headliner'] },
   { id: 'mod_sunvisors_pair', name: 'Hinged Sun Visors', kind: 'vehicle_overhead', modelUrl: '/models/phase12_vehicles/mod_sunvisors_pair.glb', finishChannel: 'interior', allowedSockets: ['Socket_Headliner'] },
+  // Batch A — Underbody, Suspension, Brakes, Exhaust, Engine Bay & Fuel Tanks
+  { id: 'mod_susp_stock_coil', name: 'Stock Coilover Suspension', kind: 'vehicle_suspension', modelUrl: '/models/phase12_vehicles/mod_susp_stock_coil.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Susp_F', 'Socket_Susp_R'] },
+  { id: 'mod_susp_offroad_lift', name: 'Off-Road Lift Suspension', kind: 'vehicle_suspension', modelUrl: '/models/phase12_vehicles/mod_susp_offroad_lift.glb', finishChannel: 'accent', allowedSockets: ['Socket_Susp_F', 'Socket_Susp_R'] },
+  { id: 'mod_susp_sport_lowered', name: 'Sport Lowered Coilovers', kind: 'vehicle_suspension', modelUrl: '/models/phase12_vehicles/mod_susp_sport_lowered.glb', finishChannel: 'accent', allowedSockets: ['Socket_Susp_F', 'Socket_Susp_R'] },
+  { id: 'mod_susp_heavy_leaf', name: 'Heavy-Duty Leaf Springs', kind: 'vehicle_suspension', modelUrl: '/models/phase12_vehicles/mod_susp_heavy_leaf.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Susp_R'] },
+  { id: 'mod_brake_disc_stock', name: 'Stock Disc Brake Kit', kind: 'vehicle_brakes', modelUrl: '/models/phase12_vehicles/mod_brake_disc_stock.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Wheel_FL', 'Socket_Wheel_FR', 'Socket_Wheel_BL', 'Socket_Wheel_BR'] },
+  { id: 'mod_brake_slotted_sport', name: 'Slotted Sport Red Calipers', kind: 'vehicle_brakes', modelUrl: '/models/phase12_vehicles/mod_brake_slotted_sport.glb', finishChannel: 'accent', allowedSockets: ['Socket_Wheel_FL', 'Socket_Wheel_FR', 'Socket_Wheel_BL', 'Socket_Wheel_BR'] },
+  { id: 'mod_brake_heavy_caliper', name: 'Heavy 6-Piston Brakes', kind: 'vehicle_brakes', modelUrl: '/models/phase12_vehicles/mod_brake_heavy_caliper.glb', finishChannel: 'accent', allowedSockets: ['Socket_Wheel_FL', 'Socket_Wheel_FR', 'Socket_Wheel_BL', 'Socket_Wheel_BR'] },
+  { id: 'mod_exhaust_stock_single', name: 'Stock Single Exhaust', kind: 'vehicle_exhaust', modelUrl: '/models/phase12_vehicles/mod_exhaust_stock_single.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Exhaust'] },
+  { id: 'mod_exhaust_dual_chrome', name: 'Dual Chrome Rear Exhaust', kind: 'vehicle_exhaust', modelUrl: '/models/phase12_vehicles/mod_exhaust_dual_chrome.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Exhaust'] },
+  { id: 'mod_exhaust_side_exit', name: 'Dual Side-Exit Exhaust', kind: 'vehicle_exhaust', modelUrl: '/models/phase12_vehicles/mod_exhaust_side_exit.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Exhaust'] },
+  { id: 'mod_exhaust_offroad_stack', name: 'Twin Bed Exhaust Stacks', kind: 'vehicle_exhaust', modelUrl: '/models/phase12_vehicles/mod_exhaust_offroad_stack.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Exhaust'] },
+  { id: 'mod_engine_radiator', name: 'Aluminum Radiator', kind: 'vehicle_engine_bay', modelUrl: '/models/phase12_vehicles/mod_engine_radiator.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Radiator'] },
+  { id: 'mod_engine_battery', name: '12V Heavy-Duty Battery', kind: 'vehicle_engine_bay', modelUrl: '/models/phase12_vehicles/mod_engine_battery.glb', finishChannel: 'accent', allowedSockets: ['Socket_Battery'] },
+  { id: 'mod_engine_cold_air_intake', name: 'Cold Air Cone Intake', kind: 'vehicle_engine_bay', modelUrl: '/models/phase12_vehicles/mod_engine_cold_air_intake.glb', finishChannel: 'accent', allowedSockets: ['Socket_AirIntake'] },
+  { id: 'mod_engine_supercharger', name: 'Chrome Blower Supercharger', kind: 'vehicle_engine_bay', modelUrl: '/models/phase12_vehicles/mod_engine_supercharger.glb', finishChannel: 'hardware', allowedSockets: ['Socket_AirIntake'] },
+  { id: 'mod_driveline_driveshaft', name: 'Steel Driveshaft', kind: 'vehicle_engine_bay', modelUrl: '/models/phase12_vehicles/mod_driveline_driveshaft.glb', finishChannel: 'hardware', allowedSockets: ['Socket_Driveshaft'] },
+  { id: 'mod_fuel_tank_std', name: 'Standard Steel Fuel Tank', kind: 'vehicle_fuel_tank', modelUrl: '/models/phase12_vehicles/mod_fuel_tank_std.glb', finishChannel: 'hardware', allowedSockets: ['Socket_FuelTank'] },
+  { id: 'mod_fuel_tank_extended', name: 'Extended Long-Range Tank', kind: 'vehicle_fuel_tank', modelUrl: '/models/phase12_vehicles/mod_fuel_tank_extended.glb', finishChannel: 'hardware', allowedSockets: ['Socket_FuelTank'] },
 ];
 
 const PART_BY_ID = new Map<string, StructuralPartSpec>(

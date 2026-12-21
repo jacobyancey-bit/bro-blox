@@ -105,6 +105,23 @@ def build():
         add_empty("Socket_Wheel_FR", (3.32, -4.9, 1.18)),
         add_empty("Socket_Wheel_BL", (-3.32, 4.5, 1.18)),
         add_empty("Socket_Wheel_BR", (3.32, 4.5, 1.18)),
+        # Batch A/D/E modular mechanical, exterior armor, light package & accessory sockets
+        add_empty("Socket_Susp_F", (0.0, -4.9, 1.18)),
+        add_empty("Socket_Susp_R", (0.0, 4.5, 1.18)),
+        add_empty("Socket_Exhaust", (0.0, 0.0, 1.48)),
+        add_empty("Socket_Radiator", (0.0, -6.95, 2.08)),
+        add_empty("Socket_Battery", (1.65, -5.85, 2.24)),
+        add_empty("Socket_AirIntake", (-1.15, -5.25, 2.95)),
+        add_empty("Socket_Driveshaft", (0.0, 0.85, 1.42)),
+        add_empty("Socket_FuelTank", (-1.10, 1.45, 1.42)),
+        add_empty("Socket_Bumper_F", (0.0, -7.85, 1.88)),
+        add_empty("Socket_Bumper_R", (0.0, 7.82, 1.86)),
+        add_empty("Socket_Grille", (0.0, -7.56, 3.02)),
+        add_empty("Socket_RoofRack", (0.0, -1.35, 5.95)),
+        add_empty("Socket_BedCover", (0.0, 4.20, 3.92)),
+        add_empty("Socket_AccLights_Grille", (0.0, -7.62, 3.22)),
+        add_empty("Socket_AccLights_Roof", (0.0, -3.55, 5.88)),
+        add_empty("Socket_UnderbodyLight", (0.0, 0.0, 1.38)),
         add_empty("Socket_StandUse_01", (4.3, -5.4, 0.0)),
     ]
 

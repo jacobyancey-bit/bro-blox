@@ -253,6 +253,32 @@ export const PHASE12_COCKPIT_BATCH_C: readonly InteractiveAssetSpec[] = [
   mkPart('mod_sunvisors_pair', 'Hinged Sun Visors Pair', 4.20, 0.58, 0.10),
 ];
 
+export const PHASE12_UNDERBODY_BATCH_A: readonly InteractiveAssetSpec[] = [
+  // Suspension Kits (4)
+  mkPart('mod_susp_stock_coil', 'Stock Coilover Suspension', 5.20, 0.90, 1.30),
+  mkPart('mod_susp_offroad_lift', 'Off-Road Lift Suspension', 5.20, 0.90, 1.70),
+  mkPart('mod_susp_sport_lowered', 'Sport Lowered Coilovers', 5.20, 0.90, 1.07),
+  mkPart('mod_susp_heavy_leaf', 'Heavy-Duty Leaf Springs', 5.00, 3.90, 1.40),
+  // Brakes (3)
+  mkPart('mod_brake_disc_stock', 'Stock Disc Brake Kit', 0.30, 1.15, 1.15),
+  mkPart('mod_brake_slotted_sport', 'Slotted Sport Red Calipers', 0.30, 1.30, 1.30),
+  mkPart('mod_brake_heavy_caliper', 'Heavy 6-Piston Brake Kit', 0.30, 1.40, 1.40),
+  // Exhaust Systems (4)
+  mkPart('mod_exhaust_stock_single', 'Stock Single Exhaust', 1.60, 12.20, 0.55),
+  mkPart('mod_exhaust_dual_chrome', 'Dual Chrome Rear Exhaust', 3.00, 12.20, 0.55),
+  mkPart('mod_exhaust_side_exit', 'Dual Side-Exit Sport Exhaust', 6.20, 6.50, 0.50),
+  mkPart('mod_exhaust_offroad_stack', 'Twin Chrome Bed Exhaust Stacks', 4.80, 5.20, 5.20),
+  // Engine Bay (4)
+  mkPart('mod_engine_radiator', 'Aluminum Performance Radiator', 3.40, 0.52, 1.65),
+  mkPart('mod_engine_battery', '12V Heavy-Duty Battery', 0.98, 0.70, 0.92),
+  mkPart('mod_engine_cold_air_intake', 'Cold Air Cone Intake', 2.30, 0.54, 0.58),
+  mkPart('mod_engine_supercharger', 'Chrome Blower Supercharger', 1.35, 1.85, 1.10),
+  // Driveline & Fuel Tanks (3)
+  mkPart('mod_driveline_driveshaft', 'Steel Driveshaft w/ U-Joints', 0.36, 6.85, 0.36),
+  mkPart('mod_fuel_tank_std', 'Standard Steel Fuel Tank', 2.20, 3.00, 1.25),
+  mkPart('mod_fuel_tank_extended', 'Extended Long-Range Fuel Tank', 2.20, 4.60, 1.25),
+];
+
 /**
  * Phase 12 Modular Vehicles & Lighting.
  * Exported to public/models/phase12_vehicles/.
@@ -265,4 +291,5 @@ export const PHASE12_VEHICLES: readonly InteractiveAssetSpec[] = [
   ...PHASE12_FUEL_PROPS,
   ...PHASE12_INTERIOR_BATCH_B,
   ...PHASE12_COCKPIT_BATCH_C,
+  ...PHASE12_UNDERBODY_BATCH_A,
 ];
