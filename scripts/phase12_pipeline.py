@@ -145,6 +145,16 @@ def render_thumb(blender: Path, asset: str, glb_path: Path) -> None:
         shutil.move(str(leaked), str(target))
         print(f"Normalized render -> {target.relative_to(ROOT)}")
 
+from dataclasses import dataclass
+from typing import Any, Callable
+
+from pipeline.audits.vehicle_audit import (
+    build_retry_plan,
+    evaluate_audit_report,
+    parse_critic_payload,
+)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--blender", default=str(BLENDER_DEFAULT))
@@ -195,6 +205,59 @@ def main() -> None:
     if args.commit_msg:
         run(["git", "add", "-A"])
         run(["git", "commit", "-m", args.commit_msg])
+
+@dataclass
+class AssetAuditResult:
+    asset_id: str
+    approved: bool
+    attempts: int
+    report: dict[str, Any]
+    retry_plan: dict[str, Any]
+
+
+def run_asset_with_audit_retries(
+    *,
+    asset_id: str,
+    spec: dict[str, Any],
+    render_fn: Callable[[dict[str, Any] | None, int], Any],
+    critic_fn: Callable[[Any, int], dict[str, Any]],
+    max_retries: int = 2,
+    min_confidence: float = 0.6,
+) -> AssetAuditResult:
+    retry_plan: dict[str, Any] = {"should_retry": False, "targets": [], "missing_gates": []}
+    last_report: dict[str, Any] = {}
+    attempts = 0
+
+    for attempt in range(max_retries + 1):
+        attempts = attempt + 1
+        active_plan = retry_plan if attempt > 0 else None
+        artifact = render_fn(active_plan, attempt)
+
+        raw_critic = critic_fn(artifact, attempt)
+        findings = parse_critic_payload(raw_critic)
+        last_report = evaluate_audit_report(spec, findings, min_confidence=min_confidence)
+        retry_plan = build_retry_plan(last_report)
+
+        if last_report["approved"]:
+            return AssetAuditResult(
+                asset_id=asset_id,
+                approved=True,
+                attempts=attempts,
+                report=last_report,
+                retry_plan={"should_retry": False, "targets": [], "missing_gates": []},
+            )
+
+        if attempt == max_retries:
+            break
+
+    return AssetAuditResult(
+        asset_id=asset_id,
+        approved=False,
+        attempts=attempts,
+        report=last_report,
+        retry_plan=retry_plan,
+    )
+
 
 if __name__ == "__main__":
     main()
