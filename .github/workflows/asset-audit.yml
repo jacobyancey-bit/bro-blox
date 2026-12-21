@@ -1,0 +1,57 @@
+name: Asset Audit Gate
+
+on:
+  push:
+    paths:
+      - "assets/**"
+      - "scripts/render_audit_sheet.py"
+      - "scripts/audit_gate.py"
+      - ".github/workflows/asset-audit.yml"
+  pull_request:
+    paths:
+      - "assets/**"
+      - "scripts/render_audit_sheet.py"
+      - "scripts/audit_gate.py"
+      - ".github/workflows/asset-audit.yml"
+  workflow_dispatch:
+
+jobs:
+  audit-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Pillow
+        run: pip install pillow
+
+      - name: Render audit sheet and JSON report
+        run: >
+          python scripts/render_audit_sheet.py
+          --input-dir ./assets
+          --output-sheet audit_sheet.png
+          --output-json audit_report.json
+          --min-width 500
+          --min-height 480
+          --max-kb 1500
+
+      - name: Enforce strict audit gate
+        run: >
+          python scripts/audit_gate.py
+          --report audit_report.json
+          --min-width 500
+          --min-height 480
+          --max-kb 1500
+          --strict
+
+      - name: Upload audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: asset-audit-report
+          path: |
+            audit_sheet.png
+            audit_report.json
