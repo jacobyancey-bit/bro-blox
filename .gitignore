@@ -22,3 +22,12 @@ Thumbs.db
 # Python bytecode (Blender scripts)
 __pycache__/
 *.pyc
+
+# Local 3D QA audit workspace
+blender/audit_workspace/
+
+assets/_staging/
+audit_sheet.png
+audit_report.json
+grader_sheet.png
+grader_report.json

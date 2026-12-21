@@ -99,10 +99,10 @@ PROFILE_TELE = [
 ]
 
 PROFILE_LP = [
-    (0.0, 0.04), (0.36, 0.08), (0.54, 0.28), (0.56, 0.54), (0.42, 0.76),
-    (0.34, 0.92), (0.42, 1.12), (0.32, 1.22), (0.18, 1.12), (0.11, 1.28),
-    (-0.11, 1.28), (-0.30, 1.26), (-0.45, 1.12), (-0.44, 0.92), (-0.34, 0.78),
-    (-0.48, 0.58), (-0.56, 0.42), (-0.48, 0.20), (-0.32, 0.07),
+    (0.0, 0.03), (0.34, 0.06), (0.52, 0.24), (0.58, 0.48), (0.54, 0.70),
+    (0.38, 0.88), (0.33, 1.02), (0.40, 1.18), (0.35, 1.30), (0.23, 1.16),
+    (0.11, 1.24), (-0.11, 1.24), (-0.28, 1.28), (-0.45, 1.18), (-0.46, 0.98),
+    (-0.36, 0.82), (-0.48, 0.62), (-0.58, 0.42), (-0.52, 0.20), (-0.34, 0.06),
 ]
 
 PROFILE_OFFSET = [
@@ -112,11 +112,12 @@ PROFILE_OFFSET = [
     (-0.36, 0.82), (-0.46, 0.56), (-0.54, 0.30), (-0.42, 0.08), (-0.22, 0.02),
 ]
 
+# Modern ergonomic chamfered headless body inspired by Strandberg-style desktop reference photo
 PROFILE_SUPERSTRAT = [
-    (0.0, 0.05), (0.34, 0.09), (0.50, 0.28), (0.52, 0.52), (0.38, 0.74),
-    (0.32, 0.90), (0.42, 1.16), (0.36, 1.32), (0.22, 1.14), (0.11, 1.26),
-    (-0.11, 1.26), (-0.18, 1.12), (-0.34, 1.44), (-0.46, 1.38), (-0.44, 1.06),
-    (-0.34, 0.82), (-0.46, 0.62), (-0.52, 0.40), (-0.44, 0.18), (-0.28, 0.08),
+    (-0.16, 0.02), (0.04, 0.06), (0.22, 0.22), (0.32, 0.14), (0.56, 0.36),
+    (0.38, 0.58), (0.34, 0.80), (0.48, 1.04), (0.46, 1.12), (0.20, 1.12),
+    (0.11, 1.26), (-0.11, 1.26), (-0.18, 1.14), (-0.38, 1.50), (-0.44, 1.48),
+    (-0.34, 1.08), (-0.36, 0.80), (-0.54, 0.48), (-0.44, 0.18), (-0.30, 0.04),
 ]
 
 PROFILE_SEMI_HOLLOW = [
@@ -169,9 +170,9 @@ def add_guitar_segment_string(name, p1, p2, radius, mat):
     return obj
 
 
-def add_fretboard_details(root, fb_len, fb_w_heel, fb_w_nut, y_face, mat_fret, mat_inlay, mat_nut, n_frets=18):
+def add_fretboard_details(root, fb_len, fb_w_heel, fb_w_nut, y_face, mat_fret, mat_inlay, mat_nut, n_frets=18, inlay_style="dots"):
     """Add sculpted bone/ivory Nut at the top of the fretboard, 18 logarithmically spaced
-    nickel fret wires, and pearloid position dot inlays."""
+    nickel fret wires, and pearloid position inlays ('dots' or LP-style 'trapezoid' blocks)."""
     # Bone / Ivory Nut right at Z = fb_len where fretboard meets headstock
     nut = add_beveled_box(
         "Hardware_GuitarNut",
@@ -205,14 +206,28 @@ def add_fretboard_details(root, fb_len, fb_w_heel, fb_w_nut, y_face, mat_fret, m
         parent_to(wire, root)
         fret_zs.append((f, z))
 
-    # Pearloid dot inlays at frets 3, 5, 7, 9, 12 (double dot), 15, 17
+    # Pearloid dot or LP trapezoid/block inlays at frets 3, 5, 7, 9, 12, 15, 17
     inlay_frets = {3, 5, 7, 9, 12, 15, 17}
     for idx in range(1, len(fret_zs)):
         f_num, z_cur = fret_zs[idx]
         if f_num not in inlay_frets:
             continue
-        z_mid = (fret_zs[idx - 1][1] + z_cur) * 0.5
-        if f_num == 12:
+        z_prev = fret_zs[idx - 1][1]
+        z_mid = (z_prev + z_cur) * 0.5
+        if inlay_style == "trapezoid":
+            t = max(0.0, min(1.0, z_mid / fb_len))
+            iw = (fb_w_heel * (1.0 - t) + fb_w_nut * t) * 0.62
+            ih = max(0.022, abs(z_prev - z_cur) * 0.44)
+            trap = add_beveled_box(
+                f"Accent_InlayTrap_{f_num:02d}",
+                (iw, 0.004, ih),
+                (0.0, y_face - 0.002, z_mid),
+                bevel_width=0.001,
+                segments=1,
+                mat=mat_inlay,
+            )
+            parent_to(trap, root)
+        elif f_num == 12:
             for sx in (-0.032, 0.032):
                 dot = add_cylinder(f"Accent_Inlay_12_{sx:+.2f}", 0.011, 0.004, (sx, y_face - 0.002, z_mid), rot_euler=(math.radians(90), 0, 0), mat=mat_inlay, verts=12)
                 parent_to(dot, root)

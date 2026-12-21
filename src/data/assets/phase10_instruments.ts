@@ -33,9 +33,23 @@ export const PHASE10_INSTRUMENT_ASSETS: readonly InteractiveAssetSpec[] = [
     parts: [{ nodeName: 'Play_Keys', label: 'Play Upright Piano', motion: 'toggle' }],
     sockets: [
       { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.9] },
-      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0, 4.07, -0.12] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0, 4.10, -0.12] },
     ],
     colliders: [{ center: [0, 2.05, 0.1], size: [4.7, 4.1, 2.1] }],
+  },
+  {
+    id: 'inst_piano_digital',
+    name: 'Digital Stage Piano',
+    phase: 'living',
+    modelUrl: '/models/instruments/inst_piano_digital.glb',
+    footprintFt: [4.6, 1.7],
+    heightFt: 3.4,
+    parts: [{ nodeName: 'Play_Keys', label: 'Play Digital Piano', motion: 'toggle' }],
+    sockets: [
+      { nodeName: 'Socket_StandUse_01', kind: 'stand_use', localPos: [0, 0, 1.6] },
+      { nodeName: 'Socket_Accessory', kind: 'item_place', localPos: [0, 2.74, -0.48] },
+    ],
+    colliders: [{ center: [0, 1.7, 0], size: [4.6, 3.4, 1.7] }],
   },
   {
     id: 'inst_guitar_acoustic',

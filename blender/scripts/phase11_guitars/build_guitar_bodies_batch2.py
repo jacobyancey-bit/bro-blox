@@ -72,13 +72,16 @@ def build_body_superstrat():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    body = add_extruded_guitar_body("Body_SuperstratContour", PROFILE_SUPERSTRAT, thickness=0.118, bevel_w=0.020, bevel_segs=3, mat=m["body"])
-    k1 = add_cylinder("Hardware_Knob_01", 0.034, 0.046, (0.26, -0.082, 0.48), rot_euler=(math.radians(90), 0, 0), mat=m["hw"], verts=16)
-    k2 = add_cylinder("Hardware_Knob_02", 0.034, 0.046, (0.34, -0.082, 0.58), rot_euler=(math.radians(90), 0, 0), mat=m["hw"], verts=16)
-    for o in (body, k1, k2):
+    body = add_extruded_guitar_body("Body_ErgonomicContour", PROFILE_SUPERSTRAT, thickness=0.118, bevel_w=0.024, bevel_segs=4, mat=m["body"])
+    # Slanted selector blade slot + recessed dual knobs matching the mahogany ergonomic reference photo
+    slot = add_beveled_box("Accent_SwitchSlot", (0.016, 0.018, 0.16), (0.28, -0.062, 0.60), bevel_width=0.004, segments=1, mat=m["hole"])
+    slot.rotation_euler = (0, math.radians(-16), 0)
+    k1 = add_cylinder("Hardware_Knob_01", 0.034, 0.046, (0.21, -0.082, 0.42), rot_euler=(math.radians(90), 0, 0), mat=m["hw"], verts=16)
+    k2 = add_cylinder("Hardware_Knob_02", 0.034, 0.046, (0.35, -0.082, 0.36), rot_euler=(math.radians(90), 0, 0), mat=m["hw"], verts=16)
+    for o in (body, slot, k1, k2):
         parent_to(o, root)
     add_guitar_sockets(root, neck_z=1.24, y_face=-0.062)
-    finish(root, aid, (1.08, 0.18, 1.48), (0, 0, 0.74))
+    finish(root, aid, (1.14, 0.18, 1.52), (0, 0, 0.76))
 
 
 def _add_acoustic_top_details(root, m, hole_r, hole_z, y_top):

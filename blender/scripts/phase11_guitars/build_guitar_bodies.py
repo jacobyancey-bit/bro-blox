@@ -71,18 +71,24 @@ def build_body_lp():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    body = add_extruded_guitar_body("Body_LPContour", PROFILE_LP, thickness=0.145, bevel_w=0.034, bevel_segs=4, mat=m["body"])
-    binding = add_extruded_guitar_body("Accent_LPBinding", [(x * 1.015, z) for (x, z) in PROFILE_LP], thickness=0.018, bevel_w=0.004, bevel_segs=2, mat=m["binding"])
-    binding.location.y = -0.058
-    toggle = add_cylinder("Hardware_ToggleSwitch", 0.024, 0.055, (-0.26, -0.085, 1.06), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=12)
+    body = add_extruded_guitar_body("Body_LPContour", PROFILE_LP, thickness=0.148, bevel_w=0.036, bevel_segs=4, mat=m["body"])
+    binding = add_extruded_guitar_body("Accent_LPBinding", [(x * 1.015, z) for (x, z) in PROFILE_LP], thickness=0.016, bevel_w=0.004, bevel_segs=2, mat=m["binding"])
+    binding.location.y = -0.062
+    # Cream pickguard + toggle switch washer ring + 4 speed knobs + strap pins (matches kit reference!)
+    pg = add_beveled_box("Accent_Pickguard", (0.20, 0.012, 0.42), (0.24, -0.078, 0.80), bevel_width=0.005, segments=2, mat=m["binding"])
+    pg.rotation_euler = (0, math.radians(-10), 0)
+    washer = add_cylinder("Accent_ToggleWasher", 0.048, 0.008, (-0.28, -0.078, 1.04), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=18)
+    toggle = add_cylinder("Hardware_ToggleSwitch", 0.016, 0.052, (-0.28, -0.095, 1.04), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=12)
     knobs = [
-        add_cylinder(f"Hardware_Knob_0{i+1}", 0.034, 0.044, (kx, -0.092, kz), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=16)
-        for i, (kx, kz) in enumerate(((0.22, 0.44), (0.34, 0.54), (0.22, 0.28), (0.34, 0.36)))
+        add_cylinder(f"Hardware_Knob_0{i+1}", 0.032, 0.042, (kx, -0.090, kz), rot_euler=(math.radians(90), 0, 0), mat=m["binding"], verts=16)
+        for i, (kx, kz) in enumerate(((0.22, 0.42), (0.35, 0.50), (0.22, 0.25), (0.36, 0.33)))
     ]
-    for o in (body, binding, toggle, *knobs):
+    strap_b = add_cylinder("Hardware_StrapPin_Bot", 0.022, 0.035, (0.0, 0.0, 0.01), mat=m["hw"], verts=12)
+    strap_t = add_cylinder("Hardware_StrapPin_Top", 0.020, 0.035, (-0.34, 0.0, 1.28), mat=m["hw"], verts=12)
+    for o in (body, binding, pg, washer, toggle, strap_b, strap_t, *knobs):
         parent_to(o, root)
-    add_guitar_sockets(root, neck_z=1.25, y_face=-0.076)
-    finish(root, aid, (1.16, 0.22, 1.38), (0, 0, 0.69))
+    add_guitar_sockets(root, neck_z=1.24, y_face=-0.078)
+    finish(root, aid, (1.20, 0.22, 1.38), (0, 0, 0.69))
 
 
 def build_body_semi_hollow():

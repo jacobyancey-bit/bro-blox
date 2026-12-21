@@ -47,7 +47,7 @@ def build_neck_3x3_rosewood():
     fb = add_beveled_box("Accent_Fretboard", (0.176, 0.018, fb_len), (0, -0.056, fb_len * 0.5), bevel_width=0.005, segments=2, mat=m["rosewood"])
     head = add_beveled_box("Body_Headstock", (0.28, 0.046, 0.44), (0, 0.01, fb_len + 0.21), bevel_width=0.016, segments=3, mat=m["mahogany"])
     head.rotation_euler = (math.radians(-12), 0, 0)
-    add_fretboard_details(root, fb_len, 0.174, 0.142, y_face=-0.064, mat_fret=m["chrome"], mat_inlay=m["pearl"], mat_nut=m["bone"])
+    add_fretboard_details(root, fb_len, 0.174, 0.142, y_face=-0.064, mat_fret=m["chrome"], mat_inlay=m["pearl"], mat_nut=m["bone"], inlay_style="trapezoid")
     for i in range(3):
         zp = fb_len + 0.10 + i * 0.105
         yp = -0.024 + (zp - fb_len) * math.sin(math.radians(12))

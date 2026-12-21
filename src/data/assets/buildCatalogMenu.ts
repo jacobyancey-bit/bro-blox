@@ -522,7 +522,7 @@ export const BUILD_CATALOG_CATEGORIES: readonly BuildCatalogCategory[] = [
         id: 'inst_keys',
         label: 'Pianos',
         icon: '🎹',
-        specIds: ['inst_piano_grand', 'inst_piano_upright'],
+        specIds: ['inst_piano_grand', 'inst_piano_upright', 'inst_piano_digital'],
       },
       {
         id: 'inst_strings',
@@ -1051,7 +1051,7 @@ export const COZY_DOCK_CATEGORIES: readonly BuildCatalogCategory[] = [
         id: 'inst_keys',
         label: 'Pianos',
         icon: '🎹',
-        specIds: ['inst_piano_grand', 'inst_piano_upright'],
+        specIds: ['inst_piano_grand', 'inst_piano_upright', 'inst_piano_digital'],
       },
       {
         id: 'inst_strings',
@@ -1182,6 +1182,7 @@ const SHORT_CARD_LABELS: Record<string, string> = {
   town_sign_hanging: 'Shop Sign',
   inst_piano_grand: 'Grand Piano',
   inst_piano_upright: 'Upright Piano',
+  inst_piano_digital: 'Digital Piano',
   inst_guitar_acoustic: 'Guitar',
   inst_violin_stand: 'Violin',
   inst_harp_celtic: 'Folk Harp',
