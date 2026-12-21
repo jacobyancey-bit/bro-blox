@@ -129,15 +129,15 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     m_radio = add_empty("Mount_RadioFace", (0.0, ry + 0.074, rz))
     radio_knob_l = add_cylinder("Hardware_RadioKnob_L", 0.044, 0.06, (0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
     radio_knob_r = add_cylinder("Hardware_RadioKnob_R", 0.044, 0.06, (-0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    # Smoothly integrated dash HVAC air vents — positioned cleanly on the dash face (ZERO overlap with gauges or radio!):
-    # Outer driver (X=2.22), twin center vents neatly below radio (X=±0.34, Z=1.42), and outer passenger (X=-2.22)
-    _add_louvered_vent(root, m, "Outer_L", 2.22, -1.11, 1.44, 0.36, 0.20)
-    _add_louvered_vent(root, m, "Outer_R", -2.22, -1.11, 1.44, 0.36, 0.20)
-    _add_louvered_vent(root, m, "Center_L", 0.34, -1.11, 1.42, 0.36, 0.19)
-    _add_louvered_vent(root, m, "Center_R", -0.34, -1.11, 1.42, 0.36, 0.19)
+    # Smoothly integrated dash HVAC air vents — seated proud & flush on the front face of the walnut dash trim (Y=-1.045, ZERO burial!):
+    # Outer driver (X=2.20), twin center vents neatly below radio (X=±0.34, Z=1.38), and outer passenger (X=-2.20)
+    _add_louvered_vent(root, m, "Outer_L", 2.20, -1.045, 1.38, 0.36, 0.20)
+    _add_louvered_vent(root, m, "Outer_R", -2.20, -1.045, 1.38, 0.36, 0.20)
+    _add_louvered_vent(root, m, "Center_L", 0.34, -1.045, 1.38, 0.36, 0.19)
+    _add_louvered_vent(root, m, "Center_R", -0.34, -1.045, 1.38, 0.36, 0.19)
     # Pull-out dash dual drink-holder tray neatly beneath the twin center vents
-    dash_cup_tray = add_pillowy_box("Interior_DashCupTray", (0.86, 0.16, 0.11), (0.0, -1.09, 1.18), m["dash"], bevel_width=0.03, segments=3)
-    dash_cup_trim = add_pillowy_box("Hardware_DashCupPull", (0.42, 0.04, 0.035), (0.0, -1.01, 1.18), m["chrome"], bevel_width=0.012, segments=2)
+    dash_cup_tray = add_pillowy_box("Interior_DashCupTray", (0.86, 0.16, 0.11), (0.0, -1.05, 1.15), m["dash"], bevel_width=0.03, segments=3)
+    dash_cup_trim = add_pillowy_box("Hardware_DashCupPull", (0.42, 0.04, 0.035), (0.0, -0.97, 1.15), m["chrome"], bevel_width=0.012, segments=2)
     # Decorative passenger-side glovebox seam, lock cylinder & chrome handle + A-pillar grab handles
     glovebox = add_pillowy_box("Interior_Glovebox", (1.35, 0.08, 0.36), (-1.42, ry - 0.02, 1.38), m["dash"], bevel_width=0.04, segments=4)
     glove_latch = add_pillowy_box("Hardware_GloveLatch", (0.28, 0.06, 0.06), (-1.42, ry + 0.03, 1.48), m["chrome"], bevel_width=0.02, segments=3)
