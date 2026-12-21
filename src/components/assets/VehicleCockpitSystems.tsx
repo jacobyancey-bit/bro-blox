@@ -325,13 +325,13 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
         createPortal(
           <group rotation={[0, Math.PI, 0]}>
             <mesh>
-              <circleGeometry args={[0.175, 28]} />
+              <circleGeometry args={[0.165, 28]} />
               <meshStandardMaterial
                 map={speedoTex ?? undefined}
-                emissive="#e0f2fe"
+                emissive="#fde68a"
                 emissiveMap={speedoTex ?? undefined}
-                emissiveIntensity={isDriven ? 0.85 : 0.12}
-                roughness={0.2}
+                emissiveIntensity={isDriven ? 0.68 : 0.10}
+                roughness={0.28}
                 polygonOffset
                 polygonOffsetFactor={-1}
               />
@@ -354,13 +354,13 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
         createPortal(
           <group rotation={[0, Math.PI, 0]}>
             <mesh>
-              <circleGeometry args={[0.145, 24]} />
+              <circleGeometry args={[0.138, 24]} />
               <meshStandardMaterial
                 map={tachTex ?? undefined}
-                emissive="#fef3c7"
+                emissive="#fcd34d"
                 emissiveMap={tachTex ?? undefined}
-                emissiveIntensity={isDriven ? 0.85 : 0.12}
-                roughness={0.2}
+                emissiveIntensity={isDriven ? 0.68 : 0.10}
+                roughness={0.28}
                 polygonOffset
                 polygonOffsetFactor={-1}
               />
@@ -383,13 +383,13 @@ export const VehicleCockpitSystems: React.FC<VehicleCockpitSystemsProps> = ({
         createPortal(
           <group rotation={[0, Math.PI, 0]}>
             <mesh>
-              <circleGeometry args={[0.108, 20]} />
+              <circleGeometry args={[0.102, 20]} />
               <meshStandardMaterial
                 map={fuelTex ?? undefined}
-                emissive="#dcfce7"
+                emissive="#fde68a"
                 emissiveMap={fuelTex ?? undefined}
-                emissiveIntensity={isDriven ? 0.85 : 0.12}
-                roughness={0.2}
+                emissiveIntensity={isDriven ? 0.68 : 0.10}
+                roughness={0.28}
                 polygonOffset
                 polygonOffsetFactor={-1}
               />

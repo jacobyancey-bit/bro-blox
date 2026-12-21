@@ -63,35 +63,35 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     for o in (hub, spoke_h, spoke_v, top_mark, rim):
         o.parent = pivot
 
-    # === SCULPTED ROUNDED GAUGE CLUSTER BINNACLE (elevated cleanly above dash top so 100% of all 3 dials show) ===
-    gz = 2.04
+    # === LOWERED, DOWNWARD-ROUNDED GAUGE CLUSTER BINNACLE (generous road visibility over dash!) ===
+    gz = 1.82
     gy = y - 0.18
-    hood = add_pillowy_box("Interior_GaugeHood", (1.56, 0.50, 0.50), (x - 0.04, gy - 0.18, gz + 0.03), m["dash"], bevel_width=0.14, segments=5)
-    hood_trim = add_pillowy_box("Hardware_GaugeHoodTrim", (1.46, 0.08, 0.44), (x - 0.04, gy + 0.04, gz + 0.01), m["chrome"], bevel_width=0.03, segments=4)
-    hood_back = add_pillowy_box("Interior_GaugePanel", (1.38, 0.06, 0.40), (x - 0.04, gy + 0.06, gz + 0.01), m["dash"], bevel_width=0.02, segments=3)
+    hood = add_pillowy_box("Interior_GaugeHood", (1.52, 0.48, 0.44), (x - 0.04, gy - 0.18, gz + 0.01), m["dash"], bevel_width=0.16, segments=5)
+    hood.rotation_euler = (math.radians(8), 0, 0)
+    hood_trim = add_pillowy_box("Hardware_GaugeHoodTrim", (1.44, 0.07, 0.40), (x - 0.04, gy + 0.04, gz), m["chrome"], bevel_width=0.03, segments=4)
+    hood_back = add_pillowy_box("Interior_GaugePanel", (1.36, 0.06, 0.36), (x - 0.04, gy + 0.06, gz), m["dash"], bevel_width=0.02, segments=3)
 
-    # 3 recessed chrome-ringed gauge bezels + exact flush mount empties (completely unobstructed!)
-    speedo_ring = add_cylinder("Hardware_SpeedoRing", 0.195, 0.05, (x + 0.30, gy + 0.08, gz + 0.01), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    tach_ring = add_cylinder("Hardware_TachRing", 0.165, 0.05, (x - 0.09, gy + 0.08, gz + 0.01), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    fuel_ring = add_cylinder("Hardware_FuelRing", 0.125, 0.05, (x - 0.42, gy + 0.08, gz + 0.01), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    m_speedo = add_empty("Mount_SpeedoFace", (x + 0.30, gy + 0.108, gz + 0.01))
-    m_tach = add_empty("Mount_TachFace", (x - 0.09, gy + 0.108, gz + 0.01))
-    m_fuel = add_empty("Mount_FuelFace", (x - 0.42, gy + 0.108, gz + 0.01))
+    # 3 recessed chrome-ringed gauge bezels + exact flush mount empties (lowered for wide windshield view)
+    speedo_ring = add_cylinder("Hardware_SpeedoRing", 0.18, 0.05, (x + 0.30, gy + 0.08, gz), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    tach_ring = add_cylinder("Hardware_TachRing", 0.15, 0.05, (x - 0.09, gy + 0.08, gz), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    fuel_ring = add_cylinder("Hardware_FuelRing", 0.115, 0.05, (x - 0.42, gy + 0.08, gz), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    m_speedo = add_empty("Mount_SpeedoFace", (x + 0.30, gy + 0.108, gz))
+    m_tach = add_empty("Mount_TachFace", (x - 0.09, gy + 0.108, gz))
+    m_fuel = add_empty("Mount_FuelFace", (x - 0.42, gy + 0.108, gz))
 
-    # === SCULPTED CENTER-DASH RADIO CONSOLE WITH ROUNDED TRIM, FLANKING VENTS & KNOBS ===
-    rz = 1.98
+    # === LOWERED CENTER-DASH RADIO CONSOLE WITH ROUNDED DOWNWARD SLOPE ===
+    rz = 1.76
     ry = y - 0.10
-    radio_pod = add_pillowy_box("Interior_RadioBezel", (1.28, 0.32, 0.52), (0.0, ry - 0.12, rz), m["dash"], bevel_width=0.11, segments=5)
-    radio_trim = add_pillowy_box("Hardware_RadioTrimFrame", (0.94, 0.06, 0.40), (0.0, ry + 0.03, rz + 0.01), m["chrome"], bevel_width=0.025, segments=4)
-    radio_screen = add_pillowy_box("Accent_RadioDisplay", (0.86, 0.04, 0.34), (0.0, ry + 0.05, rz + 0.01), m["screen"], bevel_width=0.012, segments=3)
-    m_radio = add_empty("Mount_RadioFace", (0.0, ry + 0.074, rz + 0.01))
-    # Decorative chrome rotary knobs + sleek side air vents integrated cleanly into the radio pod
-    radio_knob_l = add_cylinder("Hardware_RadioKnob_L", 0.046, 0.06, (0.52, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    radio_knob_r = add_cylinder("Hardware_RadioKnob_R", 0.046, 0.06, (-0.52, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    vent_l = add_pillowy_box("Accent_Vent_L", (0.34, 0.10, 0.22), (x + 0.94, ry - 0.04, 1.78), m["dash"], bevel_width=0.04, segments=4)
-    vent_l_trim = add_pillowy_box("Hardware_VentTrim_L", (0.36, 0.06, 0.24), (x + 0.94, ry - 0.06, 1.78), m["chrome"], bevel_width=0.03, segments=3)
-    vent_r = add_pillowy_box("Accent_Vent_R", (0.34, 0.10, 0.22), (-x - 0.52, ry - 0.04, 1.78), m["dash"], bevel_width=0.04, segments=4)
-    vent_r_trim = add_pillowy_box("Hardware_VentTrim_R", (0.36, 0.06, 0.24), (-x - 0.52, ry - 0.06, 1.78), m["chrome"], bevel_width=0.03, segments=3)
+    radio_pod = add_pillowy_box("Interior_RadioBezel", (1.24, 0.30, 0.46), (0.0, ry - 0.12, rz), m["dash"], bevel_width=0.12, segments=5)
+    radio_trim = add_pillowy_box("Hardware_RadioTrimFrame", (0.92, 0.06, 0.38), (0.0, ry + 0.03, rz), m["chrome"], bevel_width=0.025, segments=4)
+    radio_screen = add_pillowy_box("Accent_RadioDisplay", (0.84, 0.04, 0.32), (0.0, ry + 0.05, rz), m["screen"], bevel_width=0.012, segments=3)
+    m_radio = add_empty("Mount_RadioFace", (0.0, ry + 0.074, rz))
+    radio_knob_l = add_cylinder("Hardware_RadioKnob_L", 0.044, 0.06, (0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    radio_knob_r = add_cylinder("Hardware_RadioKnob_R", 0.044, 0.06, (-0.50, ry + 0.06, rz - 0.04), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
+    vent_l = add_pillowy_box("Accent_Vent_L", (0.34, 0.10, 0.20), (x + 0.94, ry - 0.04, 1.56), m["dash"], bevel_width=0.04, segments=4)
+    vent_l_trim = add_pillowy_box("Hardware_VentTrim_L", (0.36, 0.06, 0.22), (x + 0.94, ry - 0.06, 1.56), m["chrome"], bevel_width=0.03, segments=3)
+    vent_r = add_pillowy_box("Accent_Vent_R", (0.34, 0.10, 0.20), (-x - 0.52, ry - 0.04, 1.56), m["dash"], bevel_width=0.04, segments=4)
+    vent_r_trim = add_pillowy_box("Hardware_VentTrim_R", (0.36, 0.06, 0.22), (-x - 0.52, ry - 0.06, 1.56), m["chrome"], bevel_width=0.03, segments=3)
     # Decorative passenger-side glovebox seam & chrome handle
     glovebox = add_pillowy_box("Interior_Glovebox", (1.35, 0.08, 0.36), (-1.42, ry - 0.02, 1.38), m["dash"], bevel_width=0.04, segments=4)
     glove_latch = add_pillowy_box("Hardware_GloveLatch", (0.28, 0.06, 0.06), (-1.42, ry + 0.03, 1.48), m["chrome"], bevel_width=0.02, segments=3)
@@ -127,15 +127,16 @@ def build_interior_classic_bench():
     reset_scene()
     root = add_empty(aid, (0, 0, 0))
     m = mats()
-    # Full-width cozy bench seat
-    base = add_pillowy_box("Interior_BenchBase", (4.70, 1.55, 0.56), (0, 0.25, 0.36), m["tan"], bevel_width=0.14, segments=4)
-    back = add_pillowy_box("Interior_BenchBack", (4.70, 0.44, 1.55), (0, 0.90, 1.16), m["tan"], bevel_width=0.14, segments=4)
-    back.rotation_euler = (math.radians(10), 0, 0)
-    # Vintage cream + rounded walnut trim dash (cleanly below the elevated gauge & radio binnacles)
-    dash = add_pillowy_box("Interior_Dash", (4.94, 0.80, 0.66), (0, -1.52, 1.48), m["cream"], bevel_width=0.16, segments=5)
-    dash_lip = add_pillowy_box("Interior_DashTopPad", (4.92, 0.82, 0.12), (0, -1.50, 1.78), m["dash"], bevel_width=0.05, segments=4)
-    wood_strip = add_pillowy_box("Interior_DashTrim", (4.76, 0.12, 0.22), (0, -1.12, 1.50), m["walnut"], bevel_width=0.05, segments=4)
-    chrome_strip = add_pillowy_box("Hardware_DashChromeStrip", (4.72, 0.06, 0.05), (0, -1.09, 1.62), m["chrome"], bevel_width=0.02, segments=3)
+    # Full-width cozy bench seat (reclined backward -12° with connected headrests!)
+    base = add_sculpted_seat_bolster_local = add_pillowy_box("Interior_BenchBase", (4.70, 1.55, 0.54), (0, 0.25, 0.35), m["tan"], bevel_width=0.14, segments=4)
+    back = add_pillowy_box("Interior_BenchBack", (4.70, 0.44, 1.52), (0, 0.96, 1.14), m["tan"], bevel_width=0.14, segments=4)
+    back.rotation_euler = (math.radians(-12), 0, 0)
+    # Lowered, rounded downward-sloping cream + walnut dash so driver sees the road clearly
+    dash = add_pillowy_box("Interior_Dash", (4.94, 0.80, 0.58), (0, -1.52, 1.34), m["cream"], bevel_width=0.18, segments=5)
+    dash_lip = add_pillowy_box("Interior_DashTopPad", (4.92, 0.86, 0.14), (0, -1.52, 1.60), m["dash"], bevel_width=0.06, segments=5)
+    dash_lip.rotation_euler = (math.radians(7), 0, 0)
+    wood_strip = add_pillowy_box("Interior_DashTrim", (4.76, 0.12, 0.20), (0, -1.12, 1.36), m["walnut"], bevel_width=0.05, segments=4)
+    chrome_strip = add_pillowy_box("Hardware_DashChromeStrip", (4.72, 0.06, 0.05), (0, -1.09, 1.48), m["chrome"], bevel_width=0.02, segments=3)
     shifter = add_cylinder("Hardware_ColumnShift", 0.03, 0.55, (0.98, -1.10, 1.68), rot_euler=(0, math.radians(-52), 0), mat=m["chrome"])
     for o in (base, back, dash, dash_lip, wood_strip, chrome_strip, shifter):
         parent_to(o, root)
@@ -153,7 +154,7 @@ def build_interior_sport_bucket():
         sx = side * 1.32
         objs.append(add_pillowy_box(f"Interior_BucketBase_{side}", (1.65, 1.58, 0.48), (sx, 0.24, 0.34), m["charcoal"], bevel_width=0.12, segments=4))
         bk = add_pillowy_box(f"Interior_BucketBack_{side}", (1.58, 0.38, 1.72), (sx, 0.90, 1.24), m["charcoal"], bevel_width=0.12, segments=4)
-        bk.rotation_euler = (math.radians(12), 0, 0)
+        bk.rotation_euler = (math.radians(-12), 0, 0)
         objs.append(bk)
         objs.append(add_pillowy_box(f"Accent_Bolster_L_{side}", (0.24, 0.44, 1.35), (sx - 0.72, 0.76, 1.14), m["red"], bevel_width=0.08, segments=3))
         objs.append(add_pillowy_box(f"Accent_Bolster_R_{side}", (0.24, 0.44, 1.35), (sx + 0.72, 0.76, 1.14), m["red"], bevel_width=0.08, segments=3))
@@ -179,9 +180,13 @@ def build_interior_luxury_lounge():
         sx = side * 1.36
         objs.append(add_pillowy_box(f"Interior_CaptBase_{side}", (1.78, 1.65, 0.56), (sx, 0.25, 0.38), m["cream"], bevel_width=0.16, segments=4))
         bk = add_pillowy_box(f"Interior_CaptBack_{side}", (1.72, 0.46, 1.78), (sx, 0.92, 1.28), m["cream"], bevel_width=0.16, segments=4)
-        bk.rotation_euler = (math.radians(10), 0, 0)
+        bk.rotation_euler = (math.radians(-11), 0, 0)
         objs.append(bk)
-        objs.append(add_pillowy_box(f"Interior_Headrest_{side}", (0.76, 0.30, 0.46), (sx, 1.06, 2.24), m["cream"], bevel_width=0.10, segments=4))
+        objs.append(add_cylinder(f"Hardware_CaptPostL_{side}", 0.028, 0.32, (sx - 0.18, 1.12, 1.98), rot_euler=(math.radians(-11), 0, 0), mat=m["chrome"]))
+        objs.append(add_cylinder(f"Hardware_CaptPostR_{side}", 0.028, 0.32, (sx + 0.18, 1.12, 1.98), rot_euler=(math.radians(-11), 0, 0), mat=m["chrome"]))
+        hr = add_pillowy_box(f"Interior_Headrest_{side}", (0.76, 0.30, 0.44), (sx, 1.16, 2.18), m["cream"], bevel_width=0.11, segments=4)
+        hr.rotation_euler = (math.radians(-11), 0, 0)
+        objs.append(hr)
     armrest = add_pillowy_box("Interior_ArmrestConsole", (0.86, 2.25, 0.92), (0, -0.05, 0.50), m["walnut"], bevel_width=0.14, segments=4)
     dash = add_pillowy_box("Interior_LuxuryDash", (4.94, 0.84, 0.78), (0, -1.52, 1.54), m["walnut"], bevel_width=0.16, segments=4)
     screen = add_pillowy_box("Accent_Infotainment", (1.25, 0.08, 0.52), (0, -1.08, 1.72), m["screen"], bevel_width=0.03, segments=3)

@@ -66,7 +66,7 @@ def build_seat_front_bench():
     ]
     base = add_sculpted_seat_bolster("Interior_BenchBase", 4.66, 1.56, 0.48, (0, 0, 0.40), m["tan"], bevel_width=0.14)
     back = add_sculpted_seat_bolster("Interior_BenchBack", 4.66, 0.42, 1.54, (0, 0.64, 1.24), m["tan"], bevel_width=0.14)
-    back.rotation_euler = (math.radians(10), 0, 0)
+    back.rotation_euler = (math.radians(-12), 0, 0)
     trim = add_pillowy_box("Hardware_BenchPiping", (4.58, 0.06, 0.06), (0, -0.76, 0.56), m["cream"], bevel_width=0.02, segments=3)
     for o in (*rails, base, back, trim):
         parent_to(o, root)
@@ -82,10 +82,11 @@ def build_seat_front_bucket_cloth():
     rail_r = add_pillowy_box("Hardware_Rail_R", (0.09, 1.36, 0.16), (0.62, 0, 0.08), m["dash"], bevel_width=0.03, segments=3)
     base = add_sculpted_seat_bolster("Interior_BucketBase", 1.66, 1.54, 0.44, (0, 0, 0.38), m["cloth"], bevel_width=0.14)
     back = add_sculpted_seat_bolster("Interior_BucketBack", 1.56, 0.38, 1.56, (0, 0.62, 1.22), m["cloth"], bevel_width=0.13)
-    back.rotation_euler = (math.radians(11), 0, 0)
-    head = add_sculpted_seat_bolster("Interior_Headrest", 0.72, 0.26, 0.42, (0, 0.78, 2.16), m["cloth"], bevel_width=0.10)
-    post_l = add_cylinder("Hardware_HeadPost_L", 0.024, 0.24, (-0.18, 0.74, 1.96), mat=m["chrome"])
-    post_r = add_cylinder("Hardware_HeadPost_R", 0.024, 0.24, (0.18, 0.74, 1.96), mat=m["chrome"])
+    back.rotation_euler = (math.radians(-12), 0, 0)
+    head = add_sculpted_seat_bolster("Interior_Headrest", 0.72, 0.26, 0.42, (0, 0.84, 2.10), m["cloth"], bevel_width=0.10)
+    head.rotation_euler = (math.radians(-12), 0, 0)
+    post_l = add_cylinder("Hardware_HeadPost_L", 0.026, 0.34, (-0.18, 0.80, 1.90), rot_euler=(math.radians(-12), 0, 0), mat=m["chrome"])
+    post_r = add_cylinder("Hardware_HeadPost_R", 0.026, 0.34, (0.18, 0.80, 1.90), rot_euler=(math.radians(-12), 0, 0), mat=m["chrome"])
     for o in (rail_l, rail_r, base, back, head, post_l, post_r):
         parent_to(o, root)
     finish(root, aid, (1.72, 1.75, 2.40), (0, 0.12, 1.20))
@@ -100,7 +101,7 @@ def build_seat_front_sport_bolster():
     thigh_l = add_sculpted_seat_bolster("Accent_ThighBolster_L", 0.24, 1.48, 0.22, (-0.76, -0.02, 0.50), m["red"], bevel_width=0.08)
     thigh_r = add_sculpted_seat_bolster("Accent_ThighBolster_R", 0.24, 1.48, 0.22, (0.76, -0.02, 0.50), m["red"], bevel_width=0.08)
     back = add_sculpted_seat_bolster("Interior_SportBack", 1.54, 0.36, 1.88, (0, 0.64, 1.34), m["charcoal"], bevel_width=0.13)
-    back.rotation_euler = (math.radians(12), 0, 0)
+    back.rotation_euler = (math.radians(-12), 0, 0)
     wing_l = add_sculpted_seat_bolster("Accent_SideBolster_L", 0.24, 0.44, 1.38, (-0.72, 0.50, 1.20), m["red"], bevel_width=0.09)
     wing_r = add_sculpted_seat_bolster("Accent_SideBolster_R", 0.24, 0.44, 1.38, (0.72, 0.50, 1.20), m["red"], bevel_width=0.09)
     harness_slot = add_pillowy_box("Hardware_HarnessSlot", (0.48, 0.12, 0.14), (0, 0.74, 1.98), m["chrome"], bevel_width=0.03, segments=3)
@@ -117,7 +118,7 @@ def build_seat_front_luxury_leather():
     plinth = add_pillowy_box("Hardware_PowerBase", (1.42, 1.32, 0.22), (0, 0, 0.11), m["dash"], bevel_width=0.06, segments=4)
     base = add_sculpted_seat_bolster("Interior_LuxBase", 1.80, 1.66, 0.52, (0, 0, 0.44), m["cream"], bevel_width=0.17)
     back = add_sculpted_seat_bolster("Interior_LuxBack", 1.72, 0.46, 1.68, (0, 0.66, 1.32), m["cream"], bevel_width=0.17)
-    back.rotation_euler = (math.radians(10), 0, 0)
+    back.rotation_euler = (math.radians(-12), 0, 0)
     head = add_sculpted_seat_bolster("Interior_LuxHeadrest", 0.84, 0.30, 0.46, (0, 0.82, 2.28), m["cream"], bevel_width=0.12)
     arm = add_sculpted_seat_bolster("Interior_SeatArmrest", 0.22, 0.96, 0.18, (-0.96, 0.18, 0.92), m["cream"], bevel_width=0.07)
     for o in (plinth, base, back, head, arm):
@@ -134,11 +135,18 @@ def build_seat_rear_bench():
     root = add_empty(aid, (0, 0, 0))
     m = mats()
     base = add_sculpted_seat_bolster("Interior_RearBenchBase", 4.78, 1.48, 0.50, (0, 0, 0.42), m["tan"], bevel_width=0.14)
-    back = add_sculpted_seat_bolster("Interior_RearBenchBack", 4.78, 0.40, 1.56, (0, 0.60, 1.24), m["tan"], bevel_width=0.14)
-    back.rotation_euler = (math.radians(9), 0, 0)
-    hr_l = add_sculpted_seat_bolster("Interior_RearHead_L", 0.70, 0.24, 0.38, (1.42, 0.72, 2.12), m["tan"], bevel_width=0.09)
-    hr_r = add_sculpted_seat_bolster("Interior_RearHead_R", 0.70, 0.24, 0.38, (-1.42, 0.72, 2.12), m["tan"], bevel_width=0.09)
-    for o in (base, back, hr_l, hr_r):
+    back = add_sculpted_seat_bolster("Interior_RearBenchBack", 4.78, 0.40, 1.56, (0, 0.64, 1.24), m["tan"], bevel_width=0.14)
+    back.rotation_euler = (math.radians(-11), 0, 0)
+    hr_l = add_sculpted_seat_bolster("Interior_RearHead_L", 0.70, 0.24, 0.38, (1.42, 0.82, 2.08), m["tan"], bevel_width=0.09)
+    hr_r = add_sculpted_seat_bolster("Interior_RearHead_R", 0.70, 0.24, 0.38, (-1.42, 0.82, 2.08), m["tan"], bevel_width=0.09)
+    hr_l.rotation_euler = (math.radians(-11), 0, 0)
+    hr_r.rotation_euler = (math.radians(-11), 0, 0)
+    posts = [
+        add_cylinder(f"Hardware_RearPost_{side}_{i}", 0.025, 0.32, (side * 1.42 + dx, 0.78, 1.90), rot_euler=(math.radians(-11), 0, 0), mat=m["chrome"])
+        for side in (-1, 1)
+        for i, dx in enumerate((-0.16, 0.16), 1)
+    ]
+    for o in (base, back, hr_l, hr_r, *posts):
         parent_to(o, root)
     finish(root, aid, (4.82, 1.75, 2.34), (0, 0.12, 1.17))
 
@@ -152,8 +160,8 @@ def build_seat_rear_split_6040():
     base_40 = add_sculpted_seat_bolster("Interior_Rear40Base", 1.86, 1.48, 0.48, (-1.42, 0, 0.40), m["cloth"], bevel_width=0.13)
     back_60 = add_sculpted_seat_bolster("Interior_Rear60Back", 2.82, 0.38, 1.54, (0.94, 0.60, 1.22), m["cloth"], bevel_width=0.13)
     back_40 = add_sculpted_seat_bolster("Interior_Rear40Back", 1.86, 0.38, 1.54, (-1.42, 0.60, 1.22), m["cloth"], bevel_width=0.13)
-    back_60.rotation_euler = (math.radians(9), 0, 0)
-    back_40.rotation_euler = (math.radians(9), 0, 0)
+    back_60.rotation_euler = (math.radians(-11), 0, 0)
+    back_40.rotation_euler = (math.radians(-11), 0, 0)
     arm = add_sculpted_seat_bolster("Interior_RearCenterArm", 0.62, 0.88, 0.20, (0.0, 0.16, 0.88), m["charcoal"], bevel_width=0.07)
     for o in (base_60, base_40, back_60, back_40, arm):
         parent_to(o, root)
@@ -169,10 +177,14 @@ def build_seat_rear_captain_pair():
     for side in (-1, 1):
         sx = side * 1.42
         objs.append(add_sculpted_seat_bolster(f"Interior_RearCaptBase_{side}", 1.72, 1.52, 0.50, (sx, 0, 0.42), m["cream"], bevel_width=0.15))
-        bk = add_sculpted_seat_bolster(f"Interior_RearCaptBack_{side}", 1.64, 0.42, 1.62, (sx, 0.62, 1.28), m["cream"], bevel_width=0.15)
-        bk.rotation_euler = (math.radians(10), 0, 0)
+        bk = add_sculpted_seat_bolster(f"Interior_RearCaptBack_{side}", 1.64, 0.42, 1.62, (sx, 0.68, 1.26), m["cream"], bevel_width=0.15)
+        bk.rotation_euler = (math.radians(-12), 0, 0)
         objs.append(bk)
-        objs.append(add_sculpted_seat_bolster(f"Interior_RearCaptHead_{side}", 0.76, 0.28, 0.42, (sx, 0.76, 2.20), m["cream"], bevel_width=0.10))
+        objs.append(add_cylinder(f"Hardware_RearCaptPostL_{side}", 0.028, 0.34, (sx - 0.18, 0.84, 1.98), rot_euler=(math.radians(-12), 0, 0), mat=m["chrome"]))
+        objs.append(add_cylinder(f"Hardware_RearCaptPostR_{side}", 0.028, 0.34, (sx + 0.18, 0.84, 1.98), rot_euler=(math.radians(-12), 0, 0), mat=m["chrome"]))
+        hr = add_sculpted_seat_bolster(f"Interior_RearCaptHead_{side}", 0.76, 0.28, 0.42, (sx, 0.88, 2.16), m["cream"], bevel_width=0.10)
+        hr.rotation_euler = (math.radians(-12), 0, 0)
+        objs.append(hr)
     console_mid = add_pillowy_box("Interior_RearMiniConsole", (0.76, 1.32, 0.68), (0, 0.08, 0.34), m["walnut"], bevel_width=0.10, segments=4)
     objs.append(console_mid)
     for o in objs:

@@ -41,11 +41,11 @@ def build():
         susp_parts.append(add_cylinder(f"Hardware_Shock_{tag}", 0.14, 1.05, (sx, sy, 1.65), mat=mat_hw))
         susp_parts.append(add_cylinder(f"Hardware_HubSpacer_{tag}", 0.34, 0.28, (math.copysign(3.15, sx), sy, 1.18), rot_euler=(0, math.radians(90), 0), mat=mat_hw))
 
-    # Running boards / side step trim along both sides beneath the cab doors
-    step_l = add_pillowy_box("Accent_RunningBoard_L", (0.52, 5.45, 0.16), (3.12, -1.55, 1.72), mat_grille, bevel_width=0.06, segments=4)
-    step_r = add_pillowy_box("Accent_RunningBoard_R", (0.52, 5.45, 0.16), (-3.12, -1.55, 1.72), mat_grille, bevel_width=0.06, segments=4)
-    step_trim_l = add_pillowy_box("Hardware_StepTrim_L", (0.08, 5.25, 0.08), (3.38, -1.55, 1.72), mat_hw, bevel_width=0.02, segments=3)
-    step_trim_r = add_pillowy_box("Hardware_StepTrim_R", (0.08, 5.25, 0.08), (-3.38, -1.55, 1.72), mat_hw, bevel_width=0.02, segments=3)
+    # Running boards / side step trim centered cleanly between front & rear wheel wells (zero tire overlap!)
+    step_l = add_pillowy_box("Accent_RunningBoard_L", (0.50, 4.55, 0.16), (3.10, -0.72, 1.72), mat_grille, bevel_width=0.06, segments=4)
+    step_r = add_pillowy_box("Accent_RunningBoard_R", (0.50, 4.55, 0.16), (-3.10, -0.72, 1.72), mat_grille, bevel_width=0.06, segments=4)
+    step_trim_l = add_pillowy_box("Hardware_StepTrim_L", (0.08, 4.35, 0.08), (3.35, -0.72, 1.72), mat_hw, bevel_width=0.02, segments=3)
+    step_trim_r = add_pillowy_box("Hardware_StepTrim_R", (0.08, 4.35, 0.08), (-3.35, -0.72, 1.72), mat_hw, bevel_width=0.02, segments=3)
     susp_parts.extend([step_l, step_r, step_trim_l, step_trim_r])
 
     # Nintendo-smooth rounded front & rear bumpers + recessed rounded-glass tail lamp assemblies

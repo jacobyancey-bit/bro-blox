@@ -15,7 +15,52 @@ function makeDialCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingCont
   return { canvas, ctx };
 }
 
-/** Backlit 0–60 MPH automotive speedometer dial face texture. */
+/** Paints a slightly-worn warm analog automotive gauge background with subtle aged patina & glass vignette. */
+function paintWornAnalogDialBase(ctx: CanvasRenderingContext2D, tintInner: string): void {
+  const cx = 128;
+  const cy = 128;
+
+  // Warm charcoal-patina analog face (not flat digital black)
+  const bg = ctx.createRadialGradient(cx - 10, cy - 14, 12, cx, cy, 124);
+  bg.addColorStop(0, tintInner);
+  bg.addColorStop(0.68, '#1b1c1f');
+  bg.addColorStop(0.92, '#121214');
+  bg.addColorStop(1, '#2a2622');
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 124, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Subtle worn grain speckles & aged concentric brush rings
+  ctx.strokeStyle = 'rgba(255, 232, 195, 0.045)';
+  ctx.lineWidth = 1.5;
+  for (let r = 34; r <= 108; r += 18) {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(235, 210, 175, 0.05)';
+  for (let i = 0; i < 42; i++) {
+    const a = i * 2.399;
+    const rad = 22 + ((i * 37) % 90);
+    ctx.fillRect(cx + Math.cos(a) * rad, cy + Math.sin(a) * rad, 2, 2);
+  }
+
+  // Brushed vintage bezel ring + subtle curved glass reflection arc at top-left
+  ctx.strokeStyle = '#9a9286';
+  ctx.lineWidth = 6;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 120, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(255, 245, 225, 0.14)';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 112, Math.PI * 1.12, Math.PI * 1.62);
+  ctx.stroke();
+}
+
+/** Backlit 0–60 MPH warm analog speedometer with contrasting emerald/amber/crimson zones. */
 export function getSpeedometerDialTexture(): THREE.CanvasTexture | null {
   if (cachedSpeedoTex) return cachedSpeedoTex;
   const c = makeDialCanvas();
@@ -24,51 +69,56 @@ export function getSpeedometerDialTexture(): THREE.CanvasTexture | null {
   const cx = 128;
   const cy = 128;
 
-  // Dark matte dial face + metallic bezel ring
-  const bg = ctx.createRadialGradient(cx, cy, 16, cx, cy, 122);
-  bg.addColorStop(0, '#1e242b');
-  bg.addColorStop(0.85, '#111418');
-  bg.addColorStop(1, '#2d333b');
-  ctx.fillStyle = bg;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 124, 0, Math.PI * 2);
-  ctx.fill();
+  paintWornAnalogDialBase(ctx, '#282622');
 
-  ctx.strokeStyle = '#9ca3af';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 120, 0, Math.PI * 2);
-  ctx.stroke();
+  // Contrasting analog speed zones: teal cruise (0–35), warm amber (35–50), crimson high-speed (50–60)
+  const arc = (v0: number, v1: number, color: string) => {
+    const a0 = ((-130 + (v0 / 60) * 260 - 90) * Math.PI) / 180;
+    const a1 = ((-130 + (v1 / 60) * 260 - 90) * Math.PI) / 180;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 108, a0, a1);
+    ctx.stroke();
+  };
+  arc(0, 35, 'rgba(52, 211, 153, 0.55)');
+  arc(35, 50, 'rgba(251, 191, 36, 0.72)');
+  arc(50, 60, 'rgba(239, 68, 68, 0.85)');
 
-  // Ticks from -130° to +130° (0 to 60 MPH)
   for (let mph = 0; mph <= 60; mph += 5) {
     const frac = mph / 60;
-    const deg = -130 + frac * 260 - 90;
-    const rad = (deg * Math.PI) / 180;
+    const rad = ((-130 + frac * 260 - 90) * Math.PI) / 180;
     const major = mph % 10 === 0;
-    const rOuter = 108;
-    const rInner = major ? 88 : 96;
-    ctx.strokeStyle = mph >= 50 ? '#f87171' : '#f8fafc';
+    ctx.strokeStyle = mph >= 50 ? '#f87171' : mph >= 35 ? '#fcd34d' : '#f5ebd6';
     ctx.lineWidth = major ? 4 : 2;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(rad) * rInner, cy + Math.sin(rad) * rInner);
-    ctx.lineTo(cx + Math.cos(rad) * rOuter, cy + Math.sin(rad) * rOuter);
+    ctx.moveTo(cx + Math.cos(rad) * (major ? 84 : 93), cy + Math.sin(rad) * (major ? 84 : 93));
+    ctx.lineTo(cx + Math.cos(rad) * 105, cy + Math.sin(rad) * 105);
     ctx.stroke();
 
     if (major) {
-      const rTxt = 70;
-      ctx.fillStyle = '#f8fafc';
+      ctx.fillStyle = mph >= 50 ? '#fca5a5' : '#f7ead0';
       ctx.font = 'bold 20px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(mph), cx + Math.cos(rad) * rTxt, cy + Math.sin(rad) * rTxt);
+      ctx.fillText(String(mph), cx + Math.cos(rad) * 66, cy + Math.sin(rad) * 66);
     }
   }
 
-  ctx.fillStyle = '#93c5fd';
-  ctx.font = 'bold 18px sans-serif';
+  // Vintage mechanical odometer window + warm amber MPH label
+  ctx.fillStyle = '#0d0e10';
+  ctx.fillRect(cx - 34, 154, 68, 18);
+  ctx.strokeStyle = '#575047';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(cx - 34, 154, 68, 18);
+  ctx.fillStyle = '#e7dec8';
+  ctx.font = 'bold 12px monospace';
   ctx.textAlign = 'center';
-  ctx.fillText('MPH', cx, 184);
+  ctx.fillText('042819', cx, 164);
+
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText('MPH', cx, 192);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -77,7 +127,7 @@ export function getSpeedometerDialTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-/** Backlit 0–7 (x1000 RPM) tachometer dial face texture with redline arc. */
+/** Backlit 0–7 (x1000 RPM) warm analog tachometer with green eco band, amber shift & crimson redline. */
 export function getTachometerDialTexture(): THREE.CanvasTexture | null {
   if (cachedTachTex) return cachedTachTex;
   const c = makeDialCanvas();
@@ -86,47 +136,41 @@ export function getTachometerDialTexture(): THREE.CanvasTexture | null {
   const cx = 128;
   const cy = 128;
 
-  ctx.fillStyle = '#12161b';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 124, 0, Math.PI * 2);
-  ctx.fill();
+  paintWornAnalogDialBase(ctx, '#262421');
 
-  ctx.strokeStyle = '#9ca3af';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 120, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Redline zone (5.5 to 7k)
-  const startRed = ((-130 + (5.5 / 7) * 260 - 90) * Math.PI) / 180;
-  const endRed = ((-130 + 260 - 90) * Math.PI) / 180;
-  ctx.strokeStyle = '#ef4444';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 102, startRed, endRed);
-  ctx.stroke();
+  const arc = (v0: number, v1: number, color: string) => {
+    const a0 = ((-130 + (v0 / 7) * 260 - 90) * Math.PI) / 180;
+    const a1 = ((-130 + (v1 / 7) * 260 - 90) * Math.PI) / 180;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 104, a0, a1);
+    ctx.stroke();
+  };
+  arc(1.0, 3.5, 'rgba(52, 211, 153, 0.55)');
+  arc(4.5, 5.5, 'rgba(251, 191, 36, 0.78)');
+  arc(5.5, 7.0, 'rgba(239, 68, 68, 0.90)');
 
   for (let k = 0; k <= 7; k++) {
-    const frac = k / 7;
-    const rad = ((-130 + frac * 260 - 90) * Math.PI) / 180;
-    ctx.strokeStyle = k >= 6 ? '#f87171' : '#f8fafc';
+    const rad = ((-130 + (k / 7) * 260 - 90) * Math.PI) / 180;
+    ctx.strokeStyle = k >= 6 ? '#f87171' : k >= 5 ? '#fcd34d' : '#f5ebd6';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(rad) * 86, cy + Math.sin(rad) * 86);
-    ctx.lineTo(cx + Math.cos(rad) * 108, cy + Math.sin(rad) * 108);
+    ctx.moveTo(cx + Math.cos(rad) * 84, cy + Math.sin(rad) * 84);
+    ctx.lineTo(cx + Math.cos(rad) * 106, cy + Math.sin(rad) * 106);
     ctx.stroke();
 
-    ctx.fillStyle = k >= 6 ? '#fca5a5' : '#f8fafc';
+    ctx.fillStyle = k >= 6 ? '#fca5a5' : '#f7ead0';
     ctx.font = 'bold 20px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(String(k), cx + Math.cos(rad) * 68, cy + Math.sin(rad) * 68);
+    ctx.fillText(String(k), cx + Math.cos(rad) * 66, cy + Math.sin(rad) * 66);
   }
 
-  ctx.fillStyle = '#fbbf24';
-  ctx.font = 'bold 15px sans-serif';
+  ctx.fillStyle = '#6ee7b7';
+  ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('RPM x1000', cx, 184);
+  ctx.fillText('RPM x1000', cx, 186);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -135,7 +179,7 @@ export function getTachometerDialTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-/** Backlit E — 1/2 — F fuel gauge dial face texture. */
+/** Backlit E — 1/2 — F warm analog fuel gauge with crimson reserve, amber mid & emerald full band. */
 export function getFuelDialTexture(): THREE.CanvasTexture | null {
   if (cachedFuelTex) return cachedFuelTex;
   const c = makeDialCanvas();
@@ -144,25 +188,20 @@ export function getFuelDialTexture(): THREE.CanvasTexture | null {
   const cx = 128;
   const cy = 128;
 
-  ctx.fillStyle = '#12161b';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 124, 0, Math.PI * 2);
-  ctx.fill();
+  paintWornAnalogDialBase(ctx, '#262320');
 
-  ctx.strokeStyle = '#9ca3af';
-  ctx.lineWidth = 6;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 120, 0, Math.PI * 2);
-  ctx.stroke();
-
-  // Reserve red arc near E
-  const eStart = ((-120 - 90) * Math.PI) / 180;
-  const eEnd = ((-120 + 0.18 * 240 - 90) * Math.PI) / 180;
-  ctx.strokeStyle = '#ef4444';
-  ctx.lineWidth = 10;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 102, eStart, eEnd);
-  ctx.stroke();
+  const arc = (f0: number, f1: number, color: string) => {
+    const a0 = ((-120 + f0 * 240 - 90) * Math.PI) / 180;
+    const a1 = ((-120 + f1 * 240 - 90) * Math.PI) / 180;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 102, a0, a1);
+    ctx.stroke();
+  };
+  arc(0, 0.2, 'rgba(239, 68, 68, 0.90)');
+  arc(0.2, 0.5, 'rgba(251, 191, 36, 0.65)');
+  arc(0.5, 1.0, 'rgba(74, 222, 128, 0.62)');
 
   const marks: [number, string][] = [
     [0, 'E'],
@@ -173,23 +212,23 @@ export function getFuelDialTexture(): THREE.CanvasTexture | null {
   ];
   for (const [frac, label] of marks) {
     const rad = ((-120 + frac * 240 - 90) * Math.PI) / 180;
-    ctx.strokeStyle = frac <= 0.18 ? '#f87171' : '#f8fafc';
+    ctx.strokeStyle = frac <= 0.2 ? '#f87171' : '#f5ebd6';
     ctx.lineWidth = label ? 5 : 2.5;
     ctx.beginPath();
-    ctx.moveTo(cx + Math.cos(rad) * 84, cy + Math.sin(rad) * 84);
-    ctx.lineTo(cx + Math.cos(rad) * 108, cy + Math.sin(rad) * 108);
+    ctx.moveTo(cx + Math.cos(rad) * 82, cy + Math.sin(rad) * 82);
+    ctx.lineTo(cx + Math.cos(rad) * 106, cy + Math.sin(rad) * 106);
     ctx.stroke();
     if (label) {
-      ctx.fillStyle = label === 'E' ? '#f87171' : '#86efac';
+      ctx.fillStyle = label === 'E' ? '#fca5a5' : label === 'F' ? '#86efac' : '#fde68a';
       ctx.font = 'bold 26px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(label, cx + Math.cos(rad) * 62, cy + Math.sin(rad) * 62);
+      ctx.fillText(label, cx + Math.cos(rad) * 60, cy + Math.sin(rad) * 60);
     }
   }
 
-  ctx.fillStyle = '#e2e8f0';
-  ctx.font = 'bold 18px sans-serif';
+  ctx.fillStyle = '#fcd34d';
+  ctx.font = 'bold 17px sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('FUEL', cx, 188);
 
@@ -200,7 +239,7 @@ export function getFuelDialTexture(): THREE.CanvasTexture | null {
   return tex;
 }
 
-/** Draws a real backlit DIN car stereo LCD screen onto a reusable canvas. */
+/** Draws a real warm backlit DIN car stereo LCD screen onto a reusable canvas. */
 export function drawRadioFaceplate(
   ctx: CanvasRenderingContext2D,
   stationIndex: number,
@@ -211,69 +250,61 @@ export function drawRadioFaceplate(
   const station = getRadioStation(stationIndex);
   const isOn = station.id !== 'off';
 
-  // Dark DIN stereo housing background
-  ctx.fillStyle = '#0f1318';
+  ctx.fillStyle = '#151413';
   ctx.fillRect(0, 0, w, h);
 
-  // Subtle brushed aluminum inner border
-  ctx.strokeStyle = '#334155';
+  ctx.strokeStyle = '#47423c';
   ctx.lineWidth = 4;
   ctx.strokeRect(4, 4, w - 8, h - 8);
 
-  // LCD screen inset
-  ctx.fillStyle = isOn ? '#082032' : '#0b1117';
+  ctx.fillStyle = isOn ? '#112229' : '#121315';
   ctx.fillRect(14, 12, w - 28, h - 38);
-  ctx.strokeStyle = isOn ? '#38bdf8' : '#1e293b';
+  ctx.strokeStyle = isOn ? '#f59e0b' : '#2c2926';
   ctx.lineWidth = 2;
   ctx.strokeRect(14, 12, w - 28, h - 38);
 
   if (!isOn) {
-    ctx.fillStyle = '#475569';
-    ctx.font = 'bold 24px monospace';
+    ctx.fillStyle = '#6b655d';
+    ctx.font = 'bold 22px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('RADIO OFF', w / 2, h / 2 - 12);
-    ctx.font = '12px sans-serif';
+    ctx.font = '11px sans-serif';
     ctx.fillText('PRESS R OR CLICK TO TUNE', w / 2, h / 2 + 12);
   } else {
-    // Glowing VFD frequency readout
-    ctx.fillStyle = '#38bdf8';
-    ctx.font = 'bold 30px monospace';
+    ctx.fillStyle = '#fcd34d';
+    ctx.font = 'bold 28px monospace';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(station.freq, 26, 40);
 
-    // STEREO badge
-    ctx.fillStyle = '#fbbf24';
+    ctx.fillStyle = '#34d399';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'right';
     ctx.fillText('STEREO · FM', w - 24, 28);
 
-    // Station name
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 15px sans-serif';
+    ctx.fillStyle = '#f5ebd6';
+    ctx.font = 'bold 14px sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(station.name.toUpperCase(), 26, 68);
 
-    // Animated equalizer bars on the right
     const barCount = 7;
     for (let i = 0; i < barCount; i++) {
       const level = 0.25 + 0.75 * Math.abs(Math.sin(animPhase * 4.2 + i * 0.95));
-      const bh = Math.round(level * 30);
+      const bh = Math.round(level * 28);
       const bx = w - 88 + i * 9;
       const by = 78 - bh;
-      ctx.fillStyle = level > 0.78 ? '#fbbf24' : '#38bdf8';
+      ctx.fillStyle = level > 0.78 ? '#ef4444' : level > 0.5 ? '#fbbf24' : '#34d399';
       ctx.fillRect(bx, by, 6, bh);
     }
   }
 
-  // Bottom backlit preset buttons (1 2 3 4)
   for (let i = 1; i <= 4; i++) {
     const bx = 22 + (i - 1) * 56;
     const active = stationIndex === i;
-    ctx.fillStyle = active ? '#0284c7' : '#1e293b';
+    ctx.fillStyle = active ? '#d97706' : '#262320';
     ctx.fillRect(bx, h - 22, 46, 14);
-    ctx.fillStyle = active ? '#ffffff' : '#94a3b8';
+    ctx.fillStyle = active ? '#ffffff' : '#a8a095';
     ctx.font = 'bold 10px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
