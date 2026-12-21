@@ -14,6 +14,7 @@ export { PHASE10_INSTRUMENT_ASSETS } from './phase10_instruments';
 export { PHASE11_GUITARS } from './phase11_guitars';
 export { PHASE12_VEHICLES } from './phase12_vehicles';
 export { PHASE13_WALL_DECOR_ASSETS } from './phase13_wall_decor';
+export { PHASE14_HEARTH_ASSETS } from './phase14_hearth';
 export { avatar_base_blended } from './phase8_avatar';
 export type { AvatarBaseBlendedSpec } from './phase8_avatar';
 
@@ -32,6 +33,7 @@ import { PHASE10_INSTRUMENT_ASSETS } from './phase10_instruments';
 import { PHASE11_GUITARS } from './phase11_guitars';
 import { PHASE12_VEHICLES } from './phase12_vehicles';
 import { PHASE13_WALL_DECOR_ASSETS } from './phase13_wall_decor';
+import { PHASE14_HEARTH_ASSETS } from './phase14_hearth';
 import type { InteractiveAssetSpec } from './types';
 
 export const ALL_INTERACTIVE_ASSETS: readonly InteractiveAssetSpec[] = [

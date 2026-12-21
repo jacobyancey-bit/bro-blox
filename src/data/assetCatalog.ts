@@ -673,6 +673,17 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
     notes: 'Blender-generated wall-mounted paintings, mirrors, shelves, clocks, sconces, guitar hanger, 55" wall TV, and brass switches/outlets.',
   },
   {
+    id: 'pack-hearth-ceramics',
+    name: 'Hearth & Beam Ceramics Pack',
+    kind: 'pack',
+    path: 'models/hearth',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Blender-generated Hearth & Beam ceramic tableware set (mug, saucer, bowl, spoon, plate, pitcher).',
+  },
+  {
     id: 'pack-interactive-guitars',
     name: 'Hearth & Beam Modular Guitars Pack',
     kind: 'pack',
