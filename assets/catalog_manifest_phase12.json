@@ -20820,6 +20820,330 @@
       },
       "qa_report": "assets/built/land_leaf_fan_palm/qa_report.json",
       "size_bytes": 150400
+    },
+    {
+      "asset_id": "golf_car_fleet_2p",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_car_fleet_2p.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f8b4271985cdc612f17276b773cb7df5010f3b987ec552c33c6b0da055e8f8b3",
+      "last_checked_utc": "2026-12-22T13:35:20.894577+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_car_fleet_2p/qa_report.json",
+      "last_stats": {
+        "vertices": 18402,
+        "tris": 35256,
+        "smooth_shaded_ratio": 0.988,
+        "materials": [
+          "Body_Paint",
+          "Canopy_Top",
+          "Seat_Vinyl",
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Trim_Black",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          3.9583,
+          7.6666,
+          5.75
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_car_fleet_2p/qa_report.json",
+      "size_bytes": 537848
+    },
+    {
+      "asset_id": "golf_car_ptv_2p2",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_car_ptv_2p2.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f8b4271985cdc612f17276b773cb7df5010f3b987ec552c33c6b0da055e8f8b3",
+      "last_checked_utc": "2026-12-22T13:35:37.013607+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_car_ptv_2p2/qa_report.json",
+      "last_stats": {
+        "vertices": 24684,
+        "tris": 47732,
+        "smooth_shaded_ratio": 0.9878,
+        "materials": [
+          "Body_Paint",
+          "Canopy_Top",
+          "Lamp_White",
+          "Seat_Vinyl",
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Trim_Black",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          4.05,
+          9.0833,
+          5.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_car_ptv_2p2/qa_report.json",
+      "size_bytes": 701840
+    },
+    {
+      "asset_id": "golf_car_lsv_4p",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_car_lsv_4p.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f8b4271985cdc612f17276b773cb7df5010f3b987ec552c33c6b0da055e8f8b3",
+      "last_checked_utc": "2026-12-22T13:35:55.934595+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_car_lsv_4p/qa_report.json",
+      "last_stats": {
+        "vertices": 28266,
+        "tris": 55092,
+        "smooth_shaded_ratio": 0.9741,
+        "materials": [
+          "Body_Paint",
+          "Canopy_Top",
+          "Glass_AS1",
+          "Lamp_Amber",
+          "Lamp_Red",
+          "Lamp_White",
+          "Reflector_Red",
+          "Seat_Vinyl",
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Trim_Black",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          4.7398,
+          10.6666,
+          6.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_car_lsv_4p/qa_report.json",
+      "size_bytes": 797440
+    },
+    {
+      "asset_id": "golf_car_utility_2p",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_car_utility_2p.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f8b4271985cdc612f17276b773cb7df5010f3b987ec552c33c6b0da055e8f8b3",
+      "last_checked_utc": "2026-12-22T13:36:12.274465+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_car_utility_2p/qa_report.json",
+      "last_stats": {
+        "vertices": 24886,
+        "tris": 48536,
+        "smooth_shaded_ratio": 0.9721,
+        "materials": [
+          "Body_Paint",
+          "Canopy_Top",
+          "Lamp_White",
+          "Seat_Vinyl",
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Trim_Black",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          4.05,
+          9.1666,
+          5.75
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_car_utility_2p/qa_report.json",
+      "size_bytes": 702340
+    },
+    {
+      "asset_id": "golf_battery_gc2_6v",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_battery_gc2_6v.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e4441374684b6445da3db8c296d0f3039576455eee42357dea04674526a1c1a",
+      "last_checked_utc": "2026-12-22T13:28:36.418434+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_battery_gc2_6v/qa_report.json",
+      "last_stats": {
+        "vertices": 1082,
+        "tris": 2136,
+        "smooth_shaded_ratio": 0.843,
+        "materials": [
+          "Case_Black",
+          "Terminal_Lead",
+          "Vent_Cap"
+        ],
+        "bbox_xyz": [
+          0.8669,
+          0.5976,
+          0.9667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_battery_gc2_6v/qa_report.json",
+      "size_bytes": 37448
+    },
+    {
+      "asset_id": "golf_battery_gc8_8v",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_battery_gc8_8v.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e4441374684b6445da3db8c296d0f3039576455eee42357dea04674526a1c1a",
+      "last_checked_utc": "2026-12-22T13:28:51.644955+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_battery_gc8_8v/qa_report.json",
+      "last_stats": {
+        "vertices": 1180,
+        "tris": 2328,
+        "smooth_shaded_ratio": 0.8434,
+        "materials": [
+          "Case_Black",
+          "Terminal_Lead",
+          "Vent_Cap"
+        ],
+        "bbox_xyz": [
+          0.8669,
+          0.5976,
+          0.9833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_battery_gc8_8v/qa_report.json",
+      "size_bytes": 40400
+    },
+    {
+      "asset_id": "golf_battery_lfp_48v",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_battery_lfp_48v.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e4441374684b6445da3db8c296d0f3039576455eee42357dea04674526a1c1a",
+      "last_checked_utc": "2026-12-22T13:29:06.802927+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_battery_lfp_48v/qa_report.json",
+      "last_stats": {
+        "vertices": 1474,
+        "tris": 2520,
+        "smooth_shaded_ratio": 0.9271,
+        "materials": [
+          "Case_LFP",
+          "Display_Glow",
+          "Lid_Black",
+          "Terminal_Lead"
+        ],
+        "bbox_xyz": [
+          1.6667,
+          1.0875,
+          0.925
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_battery_lfp_48v/qa_report.json",
+      "size_bytes": 52292
+    },
+    {
+      "asset_id": "golf_wheel_18x850_8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_wheel_18x850_8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e4441374684b6445da3db8c296d0f3039576455eee42357dea04674526a1c1a",
+      "last_checked_utc": "2026-12-22T13:29:22.112131+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_wheel_18x850_8/qa_report.json",
+      "last_stats": {
+        "vertices": 2830,
+        "tris": 5632,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          0.68,
+          1.5,
+          1.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_wheel_18x850_8/qa_report.json",
+      "size_bytes": 104388
+    },
+    {
+      "asset_id": "golf_wheel_20x10_10",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_wheel_20x10_10.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e4441374684b6445da3db8c296d0f3039576455eee42357dea04674526a1c1a",
+      "last_checked_utc": "2026-12-22T13:29:37.338909+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_wheel_20x10_10/qa_report.json",
+      "last_stats": {
+        "vertices": 4310,
+        "tris": 8572,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          0.8,
+          1.6667,
+          1.6667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_wheel_20x10_10/qa_report.json",
+      "size_bytes": 146908
+    },
+    {
+      "asset_id": "golf_wheel_205_50_10",
+      "script": "blender/scripts/phase12_vehicles/build_factory_golf_car.py",
+      "output_glb": "public/models/phase12_vehicles/golf_wheel_205_50_10.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e4441374684b6445da3db8c296d0f3039576455eee42357dea04674526a1c1a",
+      "last_checked_utc": "2026-12-22T13:29:52.538547+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/golf_wheel_205_50_10/qa_report.json",
+      "last_stats": {
+        "vertices": 4310,
+        "tris": 8572,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Bright",
+          "Tire_Rubber",
+          "Wheel_Rim"
+        ],
+        "bbox_xyz": [
+          0.6457,
+          1.5059,
+          1.5059
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/golf_wheel_205_50_10/qa_report.json",
+      "size_bytes": 146916
     }
   ]
 }

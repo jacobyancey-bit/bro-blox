@@ -204,6 +204,11 @@ The chassis (platform layout) is in progress.
   prolate spheroid from long axis + short circumference) at the nominal mass; hoops put the 18 in ring at 10 ft and
   6 in off the board; goals keep the regulation inside opening. Cords/nets break at corners > 30 deg so tubes never
   fold past the 40 deg coarse limit. 20 products; balls, the portable hoop and small goals stock the sporting aisle.
+- **Industrial (golf cars):** `golf_car` reads `golf_car_standards.json` (ANSI/ILTVA Z130.1 golf cars <= 15 mph,
+  Z135.1 PTVs < 20 mph, FMVSS 500 LSVs 20-25 mph with their required lamps/mirrors/windshield/belts, BCI GC2/GC8 and
+  48 V LiFePO4 batteries, golf tire load ratings). `_shared/golf_car.py` lays out axles, deck, seat rows, fender line and
+  canopy, and reports speed class, bank voltage, range, tire reserve and tip angle. Create materials after
+  `reset_scene()` (it purges datablocks). 10 products.
 - **Municipal (street & town, night shift):** `signage` and `street_furniture` read `street_standards.json` (MUTCD
   11th ed. 2A/2B/2C/2D/7B, NFPA 291 hydrant colours, ADA/ASTM bollards). `_shared/street.py` sizes every sign face,
   border and legend from the standard and mounts its bottom at 7 ft (urban); posts are 2 in perforated square or

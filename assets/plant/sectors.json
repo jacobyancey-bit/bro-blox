@@ -92,6 +92,15 @@
           "products_from": "assets/catalog_manifest_phase12.json",
           "standards": "assets/standards/trailer_standards.json (SAE J684 receiver classes + ball sizes, axle and ST tire load ratings, tongue 10-15%, FMVSS 108 lamps)",
           "notes": "night shift 2026-12-21: 2 utility + 2 boat trailers (sized to the marine hulls) + hitch hardware; axle placed for 12.5% tongue weight"
+        },
+        "golf_cars": {
+          "plant_wired": true,
+          "factories": [
+            "golf_car"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "standards": "assets/standards/golf_car_standards.json (ANSI/ILTVA Z130.1 golf cars, Z135.1 PTV, FMVSS 500 LSV equipment, BCI battery groups, golf tire load ratings)",
+          "notes": "2026-12-22 (user request): 4 vehicles (fleet, PTV 2+2, street LSV, utility) + 3 batteries + 3 tire/wheel sizes; speed class, 48 V bank, range, tire reserve, tip angle, LSV equipment checked"
         }
       }
     },

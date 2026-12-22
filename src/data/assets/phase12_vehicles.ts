@@ -364,6 +364,17 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('street_light_cobra_30ft', 'Light Cobra 30ft', 1.2, 10.7849, 31.6582),
   mkPart('street_light_cobra_twin_30ft', 'Light Cobra Twin 30ft', 1.2, 16.3698, 31.6569),
   mkPart('street_light_post_top_12ft', 'Light Post Top 12ft', 1.56, 1.56, 13.6),
+  // golf car line (night backlog 'trailers' -> golf cart): Z130.1 golf car, Z135 PTV, FMVSS 500 LSV, utility; BCI batteries, golf tires
+  mkPart('golf_car_fleet_2p', 'Car Fleet 2p', 3.9583, 7.6666, 5.75),
+  mkPart('golf_car_ptv_2p2', 'Car Ptv 2p2', 4.05, 9.0833, 5.8333),
+  mkPart('golf_car_lsv_4p', 'Car Lsv 4p', 4.7398, 10.6666, 6.3333),
+  mkPart('golf_car_utility_2p', 'Car Utility 2p', 4.05, 9.1666, 5.75),
+  mkPart('golf_battery_gc2_6v', 'Battery Gc2 6v', 0.8669, 0.5976, 0.9667),
+  mkPart('golf_battery_gc8_8v', 'Battery Gc8 8v', 0.8669, 0.5976, 0.9833),
+  mkPart('golf_battery_lfp_48v', 'Battery Lfp 48v', 1.6667, 1.0875, 0.925),
+  mkPart('golf_wheel_18x850_8', 'Wheel 18x850 8', 0.68, 1.5, 1.5),
+  mkPart('golf_wheel_20x10_10', 'Wheel 20x10 10', 0.8, 1.6667, 1.6667),
+  mkPart('golf_wheel_205_50_10', 'Wheel 205 50 10', 0.6457, 1.5059, 1.5059),
   // trailer line (night backlog 'trailers'): utility + boat trailers, hitch balls, ball mount
   mkPart('trl_utility_5x8', 'Utility Trailer 5x8 ft', 6.735, 11.8958, 4.7125),
   mkPart('trl_utility_6x12', 'Utility Trailer 6x12 ft (tandem)', 7.735, 16.3958, 4.7958),

@@ -2024,6 +2024,28 @@
         "conformance",
         "rules"
       ]
+    },
+    "golf_car": {
+      "prefixes": [
+        "golf_car_",
+        "golf_battery_",
+        "golf_wheel_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_golf_car.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

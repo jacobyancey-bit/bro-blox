@@ -560,6 +560,39 @@ class Plant(unittest.TestCase):
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
         self.assertEqual(total, 70)                                              # 59 + 8 palms + 3 palm leaves
 
+    def test_golf_car_line(self):
+        """Golf cart (user 2026-12-22): every vehicle sits in its speed class (Z130.1 <= 15, Z135.1 < 20, FMVSS 500 20-25 mph),
+        its battery string matches the 48 V system, range and tip angle are inside their bands, four tires carry the GVWR,
+        the seat height and wheel-well clearance hold, an LSV carries every FMVSS 500 item; the factory declares its ids."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import golf_car  # noqa: E402
+        S = golf_car.spec()
+        B = S["bands"]
+        self.assertAlmostEqual(golf_car.tire("205/50-10")["od_in"], 10 + 2 * 205 * 0.5 / 25.4)
+        self.assertEqual(golf_car.tire("18x8.50-8")["rim_in"], 8)
+        for vid in golf_car.VEHICLES:
+            r = golf_car.report(vid)
+            self.assertTrue(r["speed_ok"], vid)
+            self.assertTrue(r["voltage_ok"], f"{vid} bank {r['bank_v']} V")
+            lo, hi = B["range_mi"]
+            self.assertTrue(lo <= r["range_mi"] <= hi, f"{vid} range {r['range_mi']:.1f}")
+            self.assertGreaterEqual(r["tip_deg"], B["tip_angle_min_deg"], vid)
+            self.assertGreaterEqual(r["tire_reserve"], B["tire_reserve_min"], vid)
+            self.assertLessEqual(r["load_lb"], r["gvwr_lb"], vid)
+            lo, hi = B["seat_h_in"]
+            self.assertTrue(lo <= r["seat_h_in"] <= hi, vid)
+            self.assertGreaterEqual(r["wheel_well_clear_in"], B["wheel_well_clearance_in"], vid)
+            if r["class"] == "lsv":
+                self.assertEqual(r["lsv_missing"], [], vid)
+                self.assertLess(r["gvwr_lb"], 3000)                           # FMVSS 500 LSV ceiling
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_golf_car.py").read_text(encoding="utf-8")
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        ids = set(re.findall(r'"(golf_(?:car|battery|wheel)_[a-z0-9_]+)"', src))
+        self.assertEqual(len(ids), 10)
+        for aid in ids:
+            self.assertIn(aid, man)
+            self.assertTrue(batch.script_declares_asset(src, aid), aid)
+
     def test_avatar_body_line(self):
         """Night backlog 'avatar_body' (kids game): proportions in head-heights per class, arm span band, seam rings that
         match on both parts (same centre/radii/vertex count AND skin weights, so bends never open a gap), every weight on a
