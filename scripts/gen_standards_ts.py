@@ -23,6 +23,7 @@ TARGETS = {
                                   "cab_styles", "access", "tread_families", "lamp_packages", "onboard_kit", "bodies", "light_circuits", "headlamp_housings"]),
     "dock_standards.json": ("src/data/dockStandards.ts", "DOCK_STANDARDS",
                             ["brand", "load_centre_std_in", "forklifts", "dock", "procedures", "grade_pct", "pallet"]),
+    "chore_standards.json": ("src/data/choreStandards.ts", "CHORE_STANDARDS", ["handling", "soil", "tools", "chores", "rules"]),
     "warehouse_standards.json": ("src/data/warehouseStandards.ts", "WAREHOUSE_STANDARDS",
                                  ["brand", "building", "clearance", "pallet", "rack", "shelving", "bins", "slotting", "products"]),
 }

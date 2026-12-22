@@ -102,6 +102,16 @@ Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked
 - [ ] Taking an item out and putting it back is animated (hand to the pocket or belt and back)
 - [ ] Stored items add mass (carried weight), and the inventory shows where each one is stored
 
+## 2f. Household chores, strength and weight (SEE + INSPECT) - round 8
+- [ ] Every chore runs end to end with its real tool: sweep + dustpan, vacuum (upright, canister, stick, hand), mop + bucket + wringer, spray + wipe, scrub, dust, wash dishes, laundry (sort, wash, dry, fold, put away), make the bed, take out trash and recycling, yard work (mow, rake, blow, trim, water)
+- [ ] Tools act on the room like the real thing: sweeping moves debris into a pile, vacuuming lifts dust, mopping leaves the floor wet (slippery, it dries), spray mists then wipes, a dirty mop spreads grime, glass streaks if the cloth is dirty; soil layers show and clear per surface
+- [ ] Each tool comes in its real sizes and masses; liquids add weight as a bucket or bottle fills; heavier tools stroke slower
+- [ ] The avatar starts at the strength of an average 16-year-old girl in every category: push, pull, squat (floor lift), raise (waist to shoulder), extend (overhead) and grip (one hand, carry time)
+- [ ] Holding follows mass and size: one hand, two hands, on the shoulder, or "needs help / dolly / drag" (heavier than 2 x squat lift); over the limit there is a slow strain lift, then "too heavy"
+- [ ] Pushing and dragging follow the floor (carpet harder than tile, wheels and furniture pads help, uphill harder); too heavy = shuffle, then won't move
+- [ ] The same weight rules apply to EVERYTHING the player carries (boxes, bags, tools, furniture, groceries), and stamina drains with the work
+- [ ] Strength levels: a debug panel shows each category's level and limit; raising a level visibly lets the avatar lift / push more (up to 1.8x at level 10) - hook for the skill system
+
 ## 2c. Tools in use (SEE + INSPECT)
 - [ ] Shovel: carried, held two-handed, digging animation (foot on the step, push, lever, lift, toss); the ground shows a hole and a spoil pile
 - [ ] Flashlight: a hotkey turns it on and off (in hand or on the belt); a believable beam with a bright centre,
