@@ -984,6 +984,195 @@ class House:
         self._cache["trace"] = out
         return out
 
+    # ------------------------------------------------------------------ room map for the game (cells + portals)
+    def cells(self) -> dict:
+        """Inside/outside streaming map. Cells = rooms (plan rect ft, floor/ceiling z ft from the L1 floor). Portals =
+        every door, window, cased opening, open edge and stair hole, as a rectangle joining two cells or a cell and
+        'exterior'. Each cell lists its items (placements + MEP devices) so the game loads a room's contents as a unit."""
+        cells, portals = [], []
+        for rid, r in self.rooms.items():
+            lv = r["level"]
+            z0 = self.floor_z_in(lv) * IN
+            if r.get("floor_drop_in"):
+                z0 -= r["floor_drop_in"] * IN
+            cells.append({"id": rid, "level": lv, "name": r["name"], "rect": list(self.rect(rid)), "floor_z": round(z0, 4),
+                          "ceil_z": round(self.floor_z_in(lv) * IN + self.ceiling_in(lv) * IN, 4), "items": []})
+        for o in self.openings:
+            if o.get("into") == "closet":
+                continue  # a reach-in closet is part of its room
+            rid, sd = o["room"], o["side"]
+            a, b, sill, head = self.opening_span(o)
+            x0, y0, x1, y1 = self.rect(rid)
+            if sd in ("front", "back"):
+                yy = y0 if sd == "front" else y1
+                p0, p1 = (x0 + a, yy), (x0 + b, yy)
+                probe = ((x0 + o["at"]), yy + (-0.3 if sd == "front" else 0.3))
+            else:
+                xx = x0 if sd == "left" else x1
+                p0, p1 = (xx, y0 + a), (xx, y0 + b)
+                probe = (xx + (-0.3 if sd == "left" else 0.3), y0 + o["at"])
+            lv = self.rooms[rid]["level"]
+            other = self._room_at_strict(lv, *probe) or "exterior"
+            kind = "window" if o["type"].startswith("window") else "open" if o["type"] == "cased_opening" else "door"
+            fz = self.floor_z_in(lv) * IN
+            portals.append({"id": o["id"], "kind": kind, "a": rid, "b": other, "p0": [round(v, 4) for v in p0], "p1": [round(v, 4) for v in p1],
+                            "z0": round(fz + sill * IN, 4), "z1": round(fz + head * IN, 4)})
+        for rid in self.rooms:
+            x0, y0, x1, y1 = self.rect(rid)
+            for sd in self.open_sides(rid):
+                if sd != "back":
+                    continue
+                other = self._room_at_strict(self.rooms[rid]["level"], (x0 + x1) / 2, y1 + 0.3)
+                fz = self.floor_z_in(self.rooms[rid]["level"]) * IN
+                portals.append({"id": f"open-{rid}-{other}", "kind": "open", "a": rid, "b": other, "p0": [x0, y1], "p1": [x1, y1],
+                                "z0": round(fz, 4), "z1": round(fz + self.ceiling_in(self.rooms[rid]["level"]) * IN, 4)})
+        for st in self.stairs():
+            lo = self._room_at(st["from"], sum(st["x"]) / 2, (st["y_bot"] + st["y_top"]) / 2)
+            hi = self._room_at(st["to"], sum(st["x"]) / 2, (st["opening_y"][0] + st["opening_y"][1]) / 2)
+            z = self.floor_z_in(st["to"]) * IN
+            portals.append({"id": st["id"], "kind": "stair", "a": lo, "b": hi, "rect": [st["x"][0], st["opening_y"][0], st["x"][1], st["opening_y"][1]],
+                            "z0": round(z, 4), "z1": round(z, 4)})
+        by = {c["id"]: c for c in cells}
+        for p in self.placements():
+            c = by.get(p["room"])
+            if c is None or p["layer"] in ("group", "none"):
+                continue
+            item = {"k": p["k"], "product": p["product"], "x": p["x"], "y": p["y"], "z": round(c["floor_z"] + p["z_in"] * IN, 4), "rot": p["rot"],
+                    "size_in": [p["w_in"], p["d_in"], p["h_in"]], "layer": p["layer"]}
+            (c["items"] if p["layer"] != "exterior" else c.setdefault("outside", [])).append(item)
+        for d in self.electrical()["devices"]:
+            c = by.get(d["room"])
+            if c and d.get("product"):
+                c["items"].append({"k": d["id"], "product": d["product"], "x": d["x"], "y": d["y"], "z": round(c["floor_z"] + d["z_in"] * IN, 4), "rot": 0, "layer": "mep"})
+        yard = [{"product": y["product"], "lot": list(y["lot"])} for y in self.yard_points()]
+        return {"house": self.d["id"], "units": "ft", "frame": "plan x across the front, y back from the front wall, z up from the L1 floor",
+                "lot_ft": self.d["lot_ft"], "house_origin_on_lot_ft": self.d["house_origin_on_lot_ft"], "footprint": list(self.footprint()),
+                "garage": [list(g) for g in self.garage_rects()], "cells": cells, "portals": portals, "yard": yard}
+
+    def _room_at_strict(self, lv: str, x: float, y: float) -> str | None:
+        for rid, r in self.rooms.items():
+            if r["level"] != lv and not (r.get("outbuilding") and lv == "L1"):
+                continue
+            x0, y0, x1, y1 = self.rect(rid)
+            if x0 + EPS < x < x1 - EPS and y0 + EPS < y < y1 - EPS:
+                return rid
+        return None
+
+    # ------------------------------------------------------------------ fit loop (placement_rules.fit_loop)
+    def _reset(self):
+        self._cache = {k: v for k, v in self._cache.items() if k == "manifest"}
+
+    def _snapshot(self) -> str:
+        return json.dumps({"rooms": [r["rect"] for r in self.d["rooms"]], "at": [o["at"] for o in self.openings]})
+
+    def _restore(self, snap: str):
+        s = json.loads(snap)
+        for r, rect in zip(self.d["rooms"], s["rooms"]):
+            r["rect"] = rect
+        for o, at in zip(self.openings, s["at"]):
+            o["at"] = at
+        self._reset()
+
+    def _edge(self, rid: str, side: str) -> tuple[str, float, float, float]:
+        x0, y0, x1, y1 = self.rect(rid)
+        return {"front": ("y", y0, x0, x1), "back": ("y", y1, x0, x1), "left": ("x", x0, y0, y1), "right": ("x", x1, y0, y1)}[side]
+
+    def move_edge(self, rid: str, side: str, grow_ft: float) -> bool:
+        """Move a room side outward by grow_ft (negative = inward). The whole straight wall it lies on moves with it:
+        every same-level room edge on that line that overlaps the run (transitively) shifts too, so walls stay straight
+        and neighbours give up the space. Exterior walls, garage walls and walls a stair crosses never move here."""
+        lv = self.rooms[rid]["level"]
+        if self.is_exterior(rid, side) or self.rooms[rid].get("outbuilding"):
+            return False
+        axis, line, a, b = self._edge(rid, side)
+        sgn = 1 if side in ("back", "right") else -1
+        dc = sgn * grow_ft
+        group = {(rid, side)}
+        lo, hi = a, b
+        changed = True
+        while changed:
+            changed = False
+            for oid, r in self.rooms.items():
+                if r["level"] != lv:
+                    continue
+                for sd in SIDES:
+                    if (oid, sd) in group:
+                        continue
+                    ax, ln, p, q = self._edge(oid, sd)
+                    if ax == axis and abs(ln - line) < EPS and p < hi - EPS and q > lo + EPS:
+                        if r.get("outbuilding") or self.is_exterior(oid, sd):
+                            return False
+                        group.add((oid, sd))
+                        lo, hi = min(lo, p), max(hi, q)
+                        changed = True
+        for st in self.d["stairs"]:
+            if lv in (st["from"], st["to"]):
+                sx0, sx1 = st["x"]
+                if axis == "x" and sx0 - EPS < line + dc < sx1 + EPS:
+                    return False
+        for oid, sd in group:
+            r = self.rooms[oid]
+            x, y, w, d = r["rect"]
+            if sd == "left":
+                r["rect"] = [x + dc, y, w - dc, d]
+                shift_sides = ("front", "back")
+            elif sd == "right":
+                r["rect"] = [x, y, w + dc, d]
+                shift_sides = ()
+            elif sd == "front":
+                r["rect"] = [x, y + dc, w, d - dc]
+                shift_sides = ("left", "right")
+            else:
+                r["rect"] = [x, y, w, d + dc]
+                shift_sides = ()
+            if r["rect"][2] < 3 or r["rect"][3] < 3:
+                return False
+            for o in self.openings:
+                if o["room"] == oid and o["side"] in shift_sides:
+                    o["at"] = round(o["at"] - dc, 4)  # keep the opening where it is in the world
+        self._reset()
+        return True
+
+    def _issue_rooms(self, iss: list) -> list[str]:
+        out = []
+        oid_room = {o["id"]: o["room"] for o in self.openings}
+        for _, where, _ in iss:
+            rid = where.split(".")[0]
+            rid = rid if rid in self.rooms else oid_room.get(where)
+            if rid and rid not in out:
+                out.append(rid)
+        return out
+
+    def fit(self, max_steps: int = 30) -> dict:
+        """placement_rules.fit_loop: while issues remain, try moving each wall of each room named in an issue by
+        0.5-2 ft; keep the move that removes the most issues without adding any new one; repeat. Returns the moves made
+        and whatever is left (left-overs go to the user - footprint growth and product swaps are their call)."""
+        log = []
+        base = self.issues()
+        for _ in range(max_steps):
+            if not base:
+                break
+            keys = {(r, w) for r, w, _ in base}
+            best = None
+            for rid in self._issue_rooms(base):
+                for side in SIDES:
+                    for k in (1, 2, 3, 4):
+                        for grow in (k * 0.5, -k * 0.5):
+                            snap = self._snapshot()
+                            if self.move_edge(rid, side, grow):
+                                iss = self.issues()
+                                new = {(r, w) for r, w, _ in iss} - keys
+                                if not new and len(iss) < len(base) and (best is None or (len(iss), abs(grow)) < (best[0], abs(best[3]))):
+                                    best = (len(iss), rid, side, grow, iss)
+                            self._restore(snap)
+            if best is None:
+                break
+            _, rid, side, grow, iss = best
+            self.move_edge(rid, side, grow)
+            log.append({"room": rid, "side": side, "grow_ft": grow, "issues_left": len(iss)})
+            base = self.issues()
+        return {"ok": not base, "moves": log, "remaining": base}
+
     # ------------------------------------------------------------------ takeoff
     def takeoff(self) -> dict:
         """Every product the showcase needs -> count; split into catalog (exists) and to_build."""

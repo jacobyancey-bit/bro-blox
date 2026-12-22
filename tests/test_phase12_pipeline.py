@@ -607,6 +607,18 @@ class Plant(unittest.TestCase):
         self.assertEqual((sh.mode, sh.state["lock_front"]["locked"], sh.state["garage_door"]["open"]), ("night", True, False))
         tk = H.takeoff()
         self.assertGreater(len(tk["to_build"]), 100)
+        # the game's room map is exported from this exact house (python -c "import house; ...cells()")
+        import json as _json
+        cells = _json.loads((ROOT / "public/houses/starter_home.cells.json").read_text(encoding="utf-8"))
+        self.assertEqual(cells, _json.loads(_json.dumps(house.load("starter_home").cells())))
+        # fit_loop: squeeze two rooms until they break rules; the loop finds the wall moves that make the house clean
+        F = house.load("starter_home")
+        F.move_edge("l2_bath", "front", -1.5)
+        F.move_edge("l2_primary", "back", -2.0)
+        self.assertTrue(F.issues())
+        res = F.fit()
+        self.assertTrue(res["ok"], res["remaining"])
+        self.assertEqual(F.issues(), [])
 
     def test_golf_car_line(self):
         """Golf cart (user 2026-12-22): every vehicle sits in its speed class (Z130.1 <= 15, Z135.1 < 20, FMVSS 500 20-25 mph),
