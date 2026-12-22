@@ -1,0 +1,470 @@
+"""
+Phase 12 pipeline guard rails.
+
+    python -m unittest tests.test_phase12_pipeline -v
+    $env:P12_SKIP_BLENDER=1; python -m unittest tests.test_phase12_pipeline   # static checks only
+"""
+from __future__ import annotations
+
+import compileall
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import auto_build_loop as loop  # noqa: E402
+import run_catalog_batch as batch  # noqa: E402
+
+BUILDER_DIR = ROOT / "blender/scripts/phase12_vehicles"
+CONTRACT = ROOT / "blender/scripts/_shared/phase12_contract.py"
+MANIFEST = ROOT / "assets/catalog_manifest_phase12.json"
+BLENDER = os.environ.get("BLENDER_BIN", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+BUILDERS = sorted(BUILDER_DIR.glob("build_*.py"))
+QA_KEYS = {"schema_version", "asset_id", "approved", "qa_reason", "attempt", "build", "glb",
+           "thresholds", "framing", "geometry", "renders", "orbit", "vision", "failures", "warnings"}
+
+
+class StaticChecks(unittest.TestCase):
+    def test_builders_present(self):
+        # 9 batch builders + any factories scaffolded by `p12 factory new` (build_factory_*.py)
+        batch = [b for b in BUILDERS if not b.name.startswith("build_factory_")]
+        self.assertEqual(len(batch), 9, [b.name for b in batch])
+
+    def test_compileall(self):
+        for d in ("scripts", "blender/scripts/_shared", "blender/scripts/phase12_vehicles"):
+            self.assertTrue(compileall.compile_dir(str(ROOT / d), quiet=1, maxlevels=0), d)
+
+    def test_no_banned_blender_apis(self):
+        for path in [*BUILDERS, CONTRACT]:
+            src = path.read_text(encoding="utf-8")
+            self.assertEqual(loop.banned_usages(src), [], path.name)
+            if path != CONTRACT:
+                self.assertNotRegex(src, r"nodes\[\s*['\"](Principled BSDF|Material Output)['\"]\s*\]", path.name)
+                self.assertNotIn("AUTO-MANAGED PHASE 12 CONTRACT SHIM", src, path.name)
+
+    def test_builders_wired_to_contract(self):
+        proc = subprocess.run([sys.executable, "scripts/wire_phase12_contracts.py", "--check"],
+                              cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        for b in BUILDERS:
+            src = b.read_text(encoding="utf-8")
+            if re.search(r"^from phase12_contract import .*\bfinish\b", src, re.M):
+                self.assertNotRegex(src, r"(?m)^def finish\(", f"local finish() shadows contract finish in {b.name}")
+            self.assertEqual(len(re.findall(r"^def reset_scene\(", src, re.M)), 0, f"duplicate reset_scene() in {b.name}")
+            self.assertRegex(src, r'if __name__ == "__main__":\n    main\(\)', b.name)
+
+    def test_manifest_ids_declared_by_their_builder(self):
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+        ids = [a["asset_id"] for a in manifest["assets"]]
+        self.assertEqual(len(ids), len(set(ids)), "duplicate asset_id")
+        for a in manifest["assets"]:
+            src = (ROOT / a["script"]).read_text(encoding="utf-8")
+            self.assertTrue(batch.script_declares_asset(src, a["asset_id"]), f"{a['asset_id']} not in {a['script']}")
+
+
+class PureLogic(unittest.TestCase):
+    ORIGINAL = 'def build():\n    aid = "base_chassis_car_sedan"\n' + "    x = 1\n" * 40
+
+    def test_llm_patch_validation(self):
+        self.assertIsNone(loop.validate_llm_patch(self.ORIGINAL, self.ORIGINAL, "base_chassis_car_sedan"))
+        renamed = self.ORIGINAL.replace("base_chassis", "mod_chassis")
+        self.assertIn("asset id", loop.validate_llm_patch(renamed, self.ORIGINAL, "base_chassis_car_sedan"))
+        self.assertIn("shrank", loop.validate_llm_patch('aid = "base_chassis_car_sedan"', self.ORIGINAL, "base_chassis_car_sedan"))
+        banned = self.ORIGINAL + "bpy.ops.export_scene.gltf(filepath='x', export_selected=True)\n"
+        self.assertIn("banned", loop.validate_llm_patch(banned, self.ORIGINAL, "base_chassis_car_sedan"))
+        self.assertIn("syntax", loop.validate_llm_patch(self.ORIGINAL + "def (:\n", self.ORIGINAL, "base_chassis_car_sedan"))
+
+    def test_classify(self):
+        self.assertEqual(loop.classify_failures([]), "approved")
+        self.assertEqual(loop.classify_failures(["Bad framing: object spans at most 40% of the frame"]), "render")
+        self.assertEqual(loop.classify_failures(["geometry: no materials"]), "geometry")
+        self.assertEqual(loop.classify_failures(["vision: Parts detached [corroborated]"]), "vision")
+
+    GEO_OK = {"exists": True, "tris": 1000, "nan_verts": 0, "zero_area_faces": 0, "smooth_ratio": 1.0,
+              "coarse_smooth_edge_ratio": 0.0, "materials": ["Steel"], "detached_unpaired": []}
+
+    def test_geometry_gate(self):
+        self.assertEqual(loop.geometry_checks(self.GEO_OK), ([], []))
+        self.assertTrue(loop.geometry_checks(dict(self.GEO_OK, smooth_ratio=0.5))[0])
+        self.assertTrue(loop.geometry_checks(dict(self.GEO_OK, coarse_smooth_edge_ratio=0.5))[0])
+        self.assertTrue(loop.geometry_checks(dict(self.GEO_OK, materials=[]))[0])
+        self.assertTrue(loop.geometry_checks(dict(self.GEO_OK, tris=0))[0])
+        det = dict(self.GEO_OK, detached_unpaired=[{"center": [0, 0, 0], "size": [1, 1, 1], "gap": 0.2}])
+        fails, warns = loop.geometry_checks(det)
+        self.assertEqual(fails, [])
+        self.assertEqual(len(warns), 1)
+
+    def test_vision_is_advisory_unless_corroborated(self):
+        vis = {"pass": False, "issues": ["Visible low-poly faceting on curved surfaces", "Parts appear detached"], "error": None}
+        fails, warns = loop.vision_checks(vis, self.GEO_OK)
+        self.assertEqual(fails, [])
+        self.assertEqual(len(warns), 2)
+        det = dict(self.GEO_OK, detached_unpaired=[{"center": [0, 0, 0], "size": [1, 1, 1], "gap": 0.2}])
+        fails, _ = loop.vision_checks(vis, det)
+        self.assertEqual(len(fails), 1)
+        self.assertIn("detached", fails[0])
+        fails, _ = loop.vision_checks(vis, dict(self.GEO_OK, smooth_ratio=0.6))
+        self.assertTrue(any("faceting" in f for f in fails))
+        self.assertEqual(loop.vision_checks({"error": "down"}, self.GEO_OK)[0], [])
+
+    def test_materials_gate(self):
+        self.assertTrue(batch.materials_ok(["Body_Frame_Steel"]))
+        self.assertFalse(batch.materials_ok([]))
+        self.assertFalse(batch.materials_ok(["Material"]))
+
+
+# Assets fixed by hand once; they must never regress (detached parts, gaps, stale reports).
+REGRESSION_ASSETS = {
+    "mod_interior_classic_bench": "build_vehicle_interiors.py",
+    "mod_interior_sport_bucket": "build_vehicle_interiors.py",
+    "mod_interior_luxury_lounge": "build_vehicle_interiors.py",
+    "mod_interior_work_utility": "build_vehicle_interiors.py",
+    "mod_pedals_rubber": "build_interior_batch_b.py",
+    "mod_acc_mirror_fuzzy_dice": "build_exterior_lights_batch_de.py",
+    "mod_truck_cab_regular": "build_vehicles_batch2.py",
+    "mod_truck_cab_extended": "build_vehicles_batch2.py",
+    "base_chassis_car_sedan": "build_vehicles_batch1.py",
+    "base_chassis_van": "build_vehicles_batch1.py",
+}
+ASSEMBLIES = sorted((ROOT / "assets/assembly").glob("*.json"))
+SPECS = ROOT / "assets/test_line/part_specs.json"
+
+
+class Regressions(unittest.TestCase):
+    """Fast: reads the promoted QA reports, no Blender."""
+
+    def test_regression_assets_clean_and_fresh(self):
+        for aid, builder in REGRESSION_ASSETS.items():
+            with self.subTest(asset=aid):
+                rep_path = ROOT / "assets/built" / aid / "qa_report.json"
+                self.assertTrue(rep_path.is_file(), f"{aid}: no promoted report; run p12 build {aid}")
+                rep = json.loads(rep_path.read_text(encoding="utf-8"))
+                self.assertTrue(rep.get("approved"), f"{aid}: {rep.get('qa_reason')}")
+                self.assertEqual(rep["geometry"].get("detached_unpaired"), [], f"{aid}: floating parts")
+                self.assertEqual(rep["geometry"].get("zero_area_faces", 0), 0, f"{aid}: degenerate faces")
+                src = BUILDER_DIR / builder
+                self.assertGreaterEqual(rep_path.stat().st_mtime, src.stat().st_mtime - 1,
+                                        f"{aid}: report older than {builder}; run p12 build {aid}")
+
+    def test_ts_sockets_match_glbs(self):
+        proc = subprocess.run([sys.executable, "scripts/sync_sockets.py", "--check"], cwd=ROOT,
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, (proc.stdout + proc.stderr)[-2000:])
+
+    def test_assembly_specs_reference_real_parts(self):
+        ids = {a["asset_id"] for a in json.loads(MANIFEST.read_text(encoding="utf-8"))["assets"]}
+        specs = json.loads(SPECS.read_text(encoding="utf-8"))
+        self.assertTrue(ASSEMBLIES, "no assets/assembly/*.json")
+        for path in ASSEMBLIES:
+            spec = json.loads(path.read_text(encoding="utf-8"))
+            with self.subTest(assembly=path.name):
+                parts = [spec["root"], *(s["part"] for s in spec["steps"])]
+                self.assertEqual([p for p in parts if p not in ids], [], "unknown asset ids")
+                placed = {spec["root"]}
+                for st in spec["steps"]:
+                    parent = st["attach_to"].split(".", 1)[0]
+                    self.assertIn(parent, placed, f"{st['part']} attaches to {parent} before it is placed")
+                    placed.add(st.get("as", st["part"]))
+                self.assertIn(spec["root"], specs["classes"], "no test-line class bands for this chassis")
+
+
+class Plant(unittest.TestCase):
+    """SSOT standards, shared part families/reuse rules, factory registry. Fast, no Blender."""
+
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import standards  # noqa: E402
+        cls.std = standards
+
+    def test_tire_codes_and_interfaces(self):
+        t = self.std.tire("265/70R17")
+        self.assertAlmostEqual(t["diameter_in"], 31.61, places=2)
+        self.assertAlmostEqual(self.std.tire("35x12.50R17")["diameter_in"], 35.0)
+        with self.assertRaises(ValueError):
+            self.std.bolt_pattern("7x150")            # not a real standard -> no fit
+        self.assertGreater(self.std.tube("exhaust_2_5in_16ga")["lb_per_ft"], 1.0)
+
+    def test_every_platform_has_conformance_targets(self):
+        for pid in self.std.vehicle()["platforms"]:
+            with self.subTest(platform=pid):
+                tg = self.std.conformance_targets(pid)
+                self.assertGreater(tg["wheelbase_ft"], 7)
+                self.std.bolt_pattern(self.std.platform(pid)["wheel"]["bolt_pattern"])
+                self.std.tire(self.std.platform(pid)["wheel"]["tire"])
+
+    def test_reuse_rules_and_composed_assemblies(self):
+        for args in (["check"], ["compose", "--check"]):
+            proc = subprocess.run([sys.executable, "scripts/vehicles.py", *args], cwd=ROOT, capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stdout[-2500:] + proc.stderr[-1000:])
+
+    def test_platform_layouts_are_consistent(self):
+        """Chassis factory input: every chassis build's platform layout passes its self-audit and matches the SSOT."""
+        import platform_layout  # noqa: E402
+        for cid in self.std.vehicle()["builds"]:
+            if cid.startswith("_"):
+                continue
+            with self.subTest(chassis=cid):
+                L = platform_layout.layout(cid)
+                self.assertEqual(platform_layout.validate(L), [])
+                tg = self.std.conformance_targets(L["platform"])
+                self.assertAlmostEqual(L["wb"], tg["wheelbase_ft"], places=6)
+                self.assertAlmostEqual(L["rear_face"] - L["front_face"], tg["overall_length_ft"], places=6)
+                self.assertAlmostEqual(2 * L["r"], tg["tire_diameter_ft"], places=2)
+
+    def test_supply_hub_and_queues(self):
+        """W1-W3 + Q1-Q3: every supplier delivers SKUs, every BOM SKU exists, fixed needs a factory-level --where."""
+        import argparse, shutil, tempfile, contextlib, io  # noqa: E401
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import plant  # noqa: E402
+        hub = plant.build_hub()
+        sources = {it["source"] for it in hub["items"].values() if it["kind"] in ("supplied", "retail")}
+        self.assertEqual(sources, set(json.loads(plant.SUPPLIERS.read_text(encoding="utf-8"))["suppliers"]))
+        for aid, it in hub["items"].items():
+            for line in it.get("bom") or []:
+                self.assertIn(line["sku"], hub["items"], f"{aid} consumes {line['sku']} which no supplier delivers (W3)")
+        tmp = Path(tempfile.mkdtemp())
+        old = plant.QUEUES
+        try:
+            plant.QUEUES = tmp / "queues.json"
+            q = plant.queues()
+            q["failed"]["mod_engine_inline4"] = {"source": "test", "detail": "x", "factory": "engine",
+                                                 "first_seen_utc": plant.now(), "last_seen_utc": "2000-01-01T00:00:00+00:00", "attempts": 0}
+            plant.save(plant.QUEUES, q)
+            ns = lambda **kw: argparse.Namespace(**{"action": "fixed", "ids": ["mod_engine_inline4"], "where": None, "note": "n", **kw})  # noqa: E731
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(plant.cmd_queue(ns(where="public/models/phase12_vehicles/mod_engine_inline4.glb")), 1)  # product, not factory
+                self.assertEqual(plant.cmd_queue(ns(where="blender/scripts/phase12_vehicles/build_vehicles_batch1.py")), 0)
+            q = plant.queues()
+            self.assertIn("mod_engine_inline4", q["fixed"])
+            q["fixed"]["mod_engine_inline4"]["rebuilt"] = True
+            passed, back = plant.reconcile(q, {"items": {}})          # no failure any more -> passes out of the queue
+            self.assertEqual((passed, back), (["mod_engine_inline4"], []))
+        finally:
+            plant.QUEUES = old
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_retail_catalog_and_store(self):
+        """RT1-RT5: standards-derived sizes, unique generated SKUs, one geometry per size class, store fill sources."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import standards, retail_catalog, plant  # noqa: E401,E402
+        self.assertEqual(standards.can_code("303x406"), (3.1875, 4.375))
+        self.assertEqual(standards.ansi_diameter_in("A19"), 2.375)
+        self.assertEqual(standards.ansi_diameter_in("PAR38"), 4.75)
+        skus = retail_catalog.skus()
+        self.assertGreater(len(skus), 300)
+        self.assertEqual(len({r["sku"] for r in skus}), len(skus))
+        by = {r["sku"]: r for r in skus}
+        self.assertEqual(by["RTL-VOL-AA-ALKA"]["spec"]["iec"], "LR6")
+        self.assertEqual(by["RTL-VOL-9V-ALKA"]["spec"]["iec"], "6LR61")
+        geo = retail_catalog.geometry_products()
+        self.assertEqual({r["product"] for r in skus}, set(geo))          # every SKU maps to a geometry (RT2)
+        for pid, g in geo.items():
+            self.assertGreaterEqual(len(g["makes"]), 1, pid)
+        self.assertEqual(geo["ret_pkg_can_303x406"]["d_in"], 3.1875)
+        manifest = {a["asset_id"]: a for a in json.loads(plant.MANIFEST.read_text(encoding="utf-8"))["assets"]}
+        for pid, g in geo.items():
+            if pid in manifest:                                            # RT5: catalog factories declare their ids
+                src = (ROOT / manifest[pid]["script"]).read_text(encoding="utf-8")
+                self.assertTrue(batch.script_declares_asset(src, pid), pid)
+                self.assertEqual(manifest[pid]["script"].rsplit("build_factory_", 1)[1], f"{g['factory']}.py")
+        self.assertFalse(batch.script_declares_asset(src, "ret_pkg_not_a_product"))
+        st = plant.stores()[0]
+        self.assertEqual({n["via"] for n in plant.store_needs(st)}, {"hub", "product", "retail"})   # no legacy-line needs left
+        missing = {f"ret_zz_{k}": {"kind": "product", "source": "unassigned", "status": "missing", "consumers": ["store:t"],
+                                   "planned_factory": "zz_goods", "planned_prefix": "ret_zz_"} for k in ("a", "b", "c")}
+        orders = plant.work_orders({"items": missing}, {"failed": {}, "fixed": {}})
+        nf = [o for o in orders if o["type"] == "new_factory"]
+        self.assertEqual(len(nf), 1, "one grouped new_factory order per missing retail factory (RT4)")
+        self.assertEqual(sorted(nf[0]["products"]), sorted(missing))
+        self.assertIn("--prefix ret_zz_", nf[0]["do"])
+        for pid, g in geo.items():                                         # every retail family now has a factory
+            self.assertIn(pid, manifest, f"{pid} ({g['factory']}) not in the manifest")
+
+    def test_tableware_onboarded(self):
+        """X2 onboarding: legacy one-script-per-product builders retired, ids + game URLs kept, saucer fits the mug."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import retail_catalog  # noqa: E402
+        self.assertEqual(sorted(ROOT.glob("blender/scripts/hearth_*.py")), [], "legacy tableware scripts must stay retired")
+        geo = retail_catalog.geometry_products("tableware")
+        mug, saucer = geo["hearth_mug"], geo["hearth_saucer"]
+        self.assertAlmostEqual(saucer["well_d_in"], mug["od_in"] * mug["foot_frac"], places=3)
+        manifest = {a["asset_id"]: a for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        ts = (ROOT / "src/data/assets/phase14_hearth.ts").read_text(encoding="utf-8")
+        for pid in geo:
+            self.assertEqual(manifest[pid]["output_glb"], f"public/models/hearth/{pid}.glb")
+            self.assertIn(f'"/models/hearth/{pid}.glb"', ts)
+
+    def test_every_phase_has_a_factory(self):
+        """X2: every model the game catalogs ship (all phase image sets) belongs to a plant factory and a manifest entry,
+        onboarded legacy factories own exactly their ids, and held factories are excluded from the long run."""
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import factory, plant  # noqa: E401,E402
+        cat = plant.ts_catalog()
+        self.assertGreater(len(cat), 400)
+        manifest = {a["asset_id"]: a for a in json.loads(plant.MANIFEST.read_text(encoding="utf-8"))["assets"]}
+        self.assertEqual(sorted(set(cat) - set(manifest)), [], "game model with no factory: python scripts/p12.py onboard --all")
+        reg = json.loads(factory.REGISTRY.read_text(encoding="utf-8"))
+        self.assertEqual([a for a in manifest if factory.factory_of(a, reg) == "unassigned"], [])
+        for aid, url in cat.items():
+            self.assertEqual(manifest[aid]["output_glb"], "public" + url, aid)
+        sec = json.loads(plant.SECTORS.read_text(encoding="utf-8"))
+        self.assertEqual([f"{s}.{k}" for s, v in sec["sectors"].items() for k, ln in v["lines"].items() if not ln.get("plant_wired")], [])
+        exact = {f: v for f, v in reg["factories"].items() if v.get("exact")}
+        self.assertIn("characters", exact)
+        self.assertTrue(exact["characters"].get("hold"))
+        self.assertEqual(factory.factory_of("base_chassis_truck", reg), "machinery_workshop")
+        self.assertNotEqual(factory.factory_of("base_chassis_truck_zz", reg), "machinery_workshop", "exact ids never claim longer ids")
+        for f in exact.values():                                          # legacy builders declare their ids (run_catalog_batch)
+            for aid in f["prefixes"]:
+                src = (ROOT / manifest[aid]["script"]).read_text(encoding="utf-8", errors="ignore")
+                self.assertTrue(batch.script_declares_asset(src, aid), aid)
+        for py in ROOT.glob("blender/scripts/phase[1-6]_*/*.py"):        # standalone builders route through the plant export
+            src = py.read_text(encoding="utf-8")
+            if "ASSET_ID" in src and "export_scene.gltf" not in src:
+                self.assertIn("_plant_finish()", src, py.name)
+
+    def test_props_decor_onboarded(self):
+        """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import plant  # noqa: E402
+        for name in ("build_factory_home_props.py", "build_factory_decor.py"):
+            src = (ROOT / "blender/scripts/phase12_vehicles" / name).read_text(encoding="utf-8")
+            self.assertIn("run_builders", src)
+        self.assertFalse((ROOT / "blender/scripts/phase7_props").exists())
+        self.assertFalse((ROOT / "blender/scripts/phase13_wall_decor").exists())
+        tot = plant.store_report("hearthway_supercenter")["totals"]
+        self.assertEqual((tot["onboard"], tot["unfilled"]), (0, 0), "store shelves with no source")
+
+    def test_rulebook_and_override_protocol(self):
+        """docs/FACTORY_RULES.md catalogue == rules.json; a rule is replaced only after 3 approved, improving proofs."""
+        import argparse, contextlib, io, shutil, tempfile  # noqa: E401
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import factory  # noqa: E402
+        book = json.loads(factory.RULES.read_text(encoding="utf-8"))
+        self.assertEqual(book["proofs_required"], 3)
+        self.assertIn(factory.render_rules_doc(book), factory.RULES_DOC.read_text(encoding="utf-8"),
+                      "rule catalogue out of date: python scripts/p12.py rules doc")
+        for oid, o in book["overrides"].items():
+            if o["status"] == "adopted":
+                self.assertGreaterEqual(len({p["asset"] for p in o["proofs"]}), 3, oid)
+        tmp = Path(tempfile.mkdtemp())
+        old = factory.RULES, factory.RULES_DOC
+        try:
+            factory.RULES, factory.RULES_DOC = tmp / "rules.json", tmp / "doc.md"
+            shutil.copy(old[0], factory.RULES)
+            shutil.copy(old[1], factory.RULES_DOC)
+            ns = dict(action=None, id=None, rule=None, text=None, metric=None, better=None, why=None, enforced_by=None,
+                      asset=None, note=None, area=None, before=None, after=None)
+            run = lambda **kw: factory.cmd_rules(argparse.Namespace(**{**ns, **kw}))  # noqa: E731
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run(action="propose", rule="L3", text="x", metric="m", better="lower"), 1)   # locked
+                self.assertEqual(run(action="propose", rule="E3", text="NEW", metric="s", better="lower"), 0)
+                oid = max(json.loads(factory.RULES.read_text())["overrides"])
+                self.assertEqual(run(action="prove", id=oid, asset="mod_engine_inline4", before=10, after=12), 1)  # worse
+                self.assertEqual(run(action="prove", id=oid, asset="mod_engine_inline4", before=10, after=5), 0)
+                self.assertEqual(run(action="prove", id=oid, asset="mod_engine_inline4", before=10, after=5), 1)   # repeat
+                self.assertEqual(run(action="disprove", id=oid, asset="mod_trans_manual_6spd"), 0)              # reset
+                for a in ("mod_engine_inline4", "mod_trans_manual_6spd", "mod_wheel_steelie_work"):
+                    self.assertEqual(run(action="prove", id=oid, asset=a, before=10, after=5), 0)
+            b = json.loads(factory.RULES.read_text())
+            self.assertEqual(b["overrides"][oid]["status"], "adopted")
+            self.assertEqual(b["rules"]["E3"]["text"], "NEW")
+            self.assertEqual(b["rules"]["E3"]["history"][0]["text"], book["rules"]["E3"]["text"])
+        finally:
+            factory.RULES, factory.RULES_DOC = old
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_every_asset_has_a_factory(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import factory  # noqa: E402
+        reg = json.loads((ROOT / "assets/factory/factories.json").read_text(encoding="utf-8"))
+        ids = [a["asset_id"] for a in json.loads(MANIFEST.read_text(encoding="utf-8"))["assets"]]
+        orphans = [a for a in ids if factory.factory_of(a, reg) == "unassigned"]
+        self.assertEqual(orphans, [], "new part family -> python scripts/factory.py new <id> --prefix <prefix>")
+        for fid, f in reg["factories"].items():
+            self.assertTrue(f["audits"], f"factory {fid} has no audits")
+
+
+@unittest.skipIf(os.environ.get("P12_SKIP_BLENDER") or not Path(BLENDER).is_file(), "Blender 5.3.1 not available")
+class BlenderSmoke(unittest.TestCase):
+    def test_single_asset_export_and_qa_report(self):
+        asset = "base_chassis_car_sedan"
+        public_glb = ROOT / "public/models/phase12_vehicles" / f"{asset}.glb"
+        before = public_glb.stat().st_mtime_ns if public_glb.exists() else None
+        with tempfile.TemporaryDirectory(prefix="p12_smoke_") as tmp:
+            tmp = Path(tmp)
+            proc = subprocess.run(
+                [sys.executable, "scripts/auto_build_loop.py", "--asset", asset,
+                 "--blender-bin", BLENDER, "--build-script", str(BUILDER_DIR / "build_vehicles_batch1.py"),
+                 "--work-dir", str(tmp / "attempts"), "--built-dir", str(tmp / "built"),
+                 "--max-retries", "1", "--vision", "off", "--llm-fix", "off",
+                 "--report-out", str(tmp / "qa_report.json")],
+                cwd=ROOT, capture_output=True, text=True, timeout=900,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout[-3000:] + proc.stderr[-2000:])
+            report = json.loads((tmp / "qa_report.json").read_text(encoding="utf-8"))
+            self.assertTrue(QA_KEYS <= report.keys(), QA_KEYS - report.keys())
+            self.assertTrue(report["approved"])
+            self.assertEqual(report["build"]["rc"], 0)
+            self.assertEqual(set(report["renders"]), set(loop.ANGLES))
+            for p in report["renders"].values():
+                self.assertTrue(Path(p).is_file(), p)
+            self.assertEqual(report["framing"]["hidden_colliders"], ["Collider_Box_01"])
+            glb = Path(report["glb"]["path"])
+            self.assertGreater(glb.stat().st_size, 10_000)
+
+            build_log = (tmp / "attempts" / asset / "attempt_1" / "build.log").read_text(encoding="utf-8")
+            self.assertNotIn("DeprecationWarning", build_log)
+            self.assertNotIn("Traceback", build_log)
+            self.assertEqual(build_log.count("Exported "), 1, "single-asset mode must export exactly one GLB")
+
+            geo = report["geometry"]
+            self.assertTrue(geo["exists"])
+            self.assertGreaterEqual(geo["verts"], 200)
+            self.assertGreaterEqual(geo["smooth_ratio"], 0.8)
+            self.assertTrue(batch.materials_ok(geo["materials"]), geo["materials"])
+            self.assertEqual(geo["detached_unpaired"], [])
+        after = public_glb.stat().st_mtime_ns if public_glb.exists() else None
+        self.assertEqual(before, after, "smoke test must not touch the game GLB")
+
+
+@unittest.skipIf(os.environ.get("P12_SKIP_BLENDER") or not Path(BLENDER).is_file(), "Blender 5.3.1 not available")
+class AssemblyLine(unittest.TestCase):
+    """Every reference assembly must fit (no gaps/clips at any joint) and pass the factory test line."""
+
+    def _blender(self, script, spec, out):
+        return subprocess.run([BLENDER, "--background", "--factory-startup", "--python-exit-code", "1",
+                               "--python", str(ROOT / "blender/scripts/audit" / script), "--", str(spec), "--out", str(out)],
+                              cwd=ROOT, capture_output=True, text=True, timeout=900)
+
+    def test_assemblies_fit_and_pass_test_line(self):
+        with tempfile.TemporaryDirectory(prefix="p12_asm_") as tmp:
+            for spec in ASSEMBLIES:
+                with self.subTest(assembly=spec.stem):
+                    out = Path(tmp) / f"{spec.stem}_fit.json"
+                    proc = self._blender("assemble.py", spec, out)
+                    rep = json.loads(out.read_text(encoding="utf-8")) if out.is_file() else {}
+                    bad = [(s["part"], j["with"], j["status"], j["penetration_ft"], j["gap_ft"])
+                           for s in rep.get("steps", []) for j in s.get("joints", []) if j["status"] != "ok"]
+                    self.assertTrue(rep.get("ok"), bad or proc.stdout[-2000:] + proc.stderr[-1500:])
+                    out2 = Path(tmp) / f"{spec.stem}_line.json"
+                    proc = self._blender("test_line.py", spec, out2)
+                    rep2 = json.loads(out2.read_text(encoding="utf-8")) if out2.is_file() else {}
+                    fails = {k: v.get("reason", "see report") for k, v in rep2.get("stations", {}).items() if not v.get("ok", True)}
+                    fails.update({f"{cn}:{k}": v.get("reason", "see report") for cn, c in rep2.get("configs", {}).items()
+                                  for k, v in c.items() if isinstance(v, dict) and k != "vehicle" and not v.get("ok", True)})
+                    self.assertTrue(rep2.get("complete"), "reference vehicles must be complete so every band gates")
+                    self.assertTrue(rep2.get("ok"), fails or proc.stdout[-2000:] + proc.stderr[-1500:])
+
+
+if __name__ == "__main__":
+    unittest.main()

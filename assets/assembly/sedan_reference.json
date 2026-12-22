@@ -1,0 +1,88 @@
+{
+  "name": "sedan_reference",
+  "root": "base_chassis_car_sedan",
+  "complete": true,
+  "_generated_by": "scripts/vehicles.py compose from assets/vehicles/sedan_reference.json - edit that file, not this one",
+  "steps": [
+    {
+      "part": "mod_engine_inline4",
+      "attach_to": "base_chassis_car_sedan.Socket_Engine"
+    },
+    {
+      "part": "mod_trans_manual_6spd",
+      "attach_to": "base_chassis_car_sedan.Socket_Transmission",
+      "touches": [
+        "base_chassis_car_sedan",
+        "mod_engine_inline4"
+      ]
+    },
+    {
+      "part": "mod_wheel_steelie_car16",
+      "as": "wheel_FL",
+      "attach_to": "base_chassis_car_sedan.Socket_Wheel_FL"
+    },
+    {
+      "part": "mod_wheel_steelie_car16",
+      "as": "wheel_FR",
+      "attach_to": "base_chassis_car_sedan.Socket_Wheel_FR"
+    },
+    {
+      "part": "mod_wheel_steelie_car16",
+      "as": "wheel_BL",
+      "attach_to": "base_chassis_car_sedan.Socket_Wheel_BL"
+    },
+    {
+      "part": "mod_wheel_steelie_car16",
+      "as": "wheel_BR",
+      "attach_to": "base_chassis_car_sedan.Socket_Wheel_BR"
+    },
+    {
+      "part": "mod_exhaust_stock_single",
+      "attach_to": "base_chassis_car_sedan.Socket_Exhaust"
+    },
+    {
+      "part": "mod_exhaust_downpipe_sedan",
+      "attach_to": "base_chassis_car_sedan.Socket_Exhaust",
+      "touches": [
+        "mod_engine_inline4",
+        "mod_exhaust_stock_single"
+      ],
+      "_doc": "generated port-to-port: engine Socket_ExhaustOutlet -> exhaust Socket_ExhaustInlet"
+    },
+    {
+      "part": "mod_fuel_tank_std",
+      "attach_to": "base_chassis_car_sedan.Socket_FuelTank"
+    },
+    {
+      "part": "mod_truck_cab_regular",
+      "attach_to": "base_chassis_car_sedan.Socket_Cab"
+    },
+    {
+      "part": "mod_interior_classic_bench",
+      "attach_to": "mod_truck_cab_regular.Socket_Interior"
+    },
+    {
+      "part": "mod_body_front_clip_sedan",
+      "attach_to": "base_chassis_car_sedan.Socket_FrontClip"
+    },
+    {
+      "part": "mod_grille_chrome_slat",
+      "attach_to": "mod_body_front_clip_sedan.Socket_Grille"
+    },
+    {
+      "part": "mod_light_truck_halogen_dual",
+      "attach_to": "base_chassis_car_sedan.Socket_Headlights",
+      "touches": [
+        "mod_body_front_clip_sedan"
+      ]
+    },
+    {
+      "part": "mod_body_rear_deck_sedan",
+      "attach_to": "base_chassis_car_sedan.Socket_RearBody"
+    },
+    {
+      "part": "mod_taillight_car_bar",
+      "attach_to": "mod_body_rear_deck_sedan.Socket_Taillights"
+    }
+  ]
+}

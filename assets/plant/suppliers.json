@@ -1,0 +1,111 @@
+{
+  "_doc": "Supplier supply lines: each supplier turns public trade standards into catalog SKUs and delivers them to the supply hub (assets/plant/supply_hub.json). Manufacturers in every sector draw from the hub; nobody keeps a private stock (W1-W3). Generators live in scripts/plant.py (SUPPLIER_GENERATORS).",
+  "suppliers": {
+    "lumber_yard": {
+      "delivers": [
+        "lumber",
+        "sheet_goods"
+      ],
+      "standards": "commodity_standards.json lumber/sheet_goods",
+      "sectors": [
+        "residential",
+        "commercial",
+        "industrial"
+      ]
+    },
+    "steel_service_center": {
+      "delivers": [
+        "tubes",
+        "bars",
+        "channels",
+        "sheet_gauges"
+      ],
+      "standards": "stock.json",
+      "sectors": [
+        "industrial",
+        "commercial",
+        "residential"
+      ]
+    },
+    "fastener_distributor": {
+      "delivers": [
+        "nails",
+        "screws",
+        "bolts"
+      ],
+      "standards": "commodity_standards.json fasteners",
+      "sectors": [
+        "residential",
+        "commercial",
+        "industrial"
+      ]
+    },
+    "plumbing_supply": {
+      "delivers": [
+        "pipe",
+        "fittings"
+      ],
+      "standards": "commodity_standards.json pipe",
+      "sectors": [
+        "residential",
+        "commercial"
+      ]
+    },
+    "electrical_supply": {
+      "delivers": [
+        "boxes",
+        "devices",
+        "plates",
+        "cable"
+      ],
+      "standards": "commodity_standards.json electrical",
+      "sectors": [
+        "residential",
+        "commercial",
+        "industrial"
+      ]
+    },
+    "auto_parts_distributor": {
+      "delivers": [
+        "batteries",
+        "sealed_beams",
+        "hitch_balls",
+        "tires"
+      ],
+      "standards": "vehicle_standards.json interfaces",
+      "sectors": [
+        "industrial"
+      ]
+    },
+    "raw_materials": {
+      "delivers": [
+        "materials"
+      ],
+      "standards": "stock.json materials",
+      "sectors": [
+        "industrial",
+        "commercial",
+        "residential"
+      ]
+    },
+    "hearthway_supercenter": {
+      "kind": "retail_store",
+      "store": "assets/plant/stores/hearthway_supercenter.json",
+      "delivers": [
+        "lighting",
+        "batteries",
+        "grocery",
+        "household",
+        "paint",
+        "hardware"
+      ],
+      "standards": "retail_standards.json (via blender/scripts/_shared/retail_catalog.py)",
+      "sectors": [
+        "commercial",
+        "residential",
+        "industrial"
+      ],
+      "_doc": "Retail supplier (RT1): its shelves are filled by factories and the hub; every SKU it stocks is hub supply for other builds."
+    }
+  }
+}

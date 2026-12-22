@@ -1,0 +1,490 @@
+{
+  "_doc": "Durable plant queues (Q1-Q4). failed: auto-filled by `plant.py workers`. fixed: an agent fixed the cause in a factory/standard and moved it here (`plant.py queue fixed`). The next `plant.py workers --run` rebuilds fixed items: pass -> history, fail -> failed (attempts + 1).",
+  "failed": {},
+  "fixed": {},
+  "history": [
+    {
+      "id": "mod_fuel_tank_std",
+      "event": "failed",
+      "utc": "2026-12-21T22:48:27+00:00",
+      "detail": "gap: sedan_reference: vs base_chassis_car_sedan /"
+    },
+    {
+      "id": "base_chassis_car_sedan",
+      "event": "failed",
+      "utc": "2026-12-21T22:48:27+00:00",
+      "detail": "load_path: sedan_reference: "
+    },
+    {
+      "id": "base_chassis_car_sedan",
+      "event": "fixed",
+      "utc": "2026-12-21T22:49:12+00:00",
+      "where": "blender/scripts/_shared/platform_layout.py",
+      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path"
+    },
+    {
+      "id": "mod_fuel_tank_std",
+      "event": "fixed",
+      "utc": "2026-12-21T22:49:12+00:00",
+      "where": "blender/scripts/_shared/platform_layout.py",
+      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path"
+    },
+    {
+      "id": "base_chassis_car_sedan",
+      "event": "passed",
+      "utc": "2026-12-21T22:50:23+00:00",
+      "where": "blender/scripts/_shared/platform_layout.py",
+      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path",
+      "attempts": 1
+    },
+    {
+      "id": "mod_fuel_tank_std",
+      "event": "passed",
+      "utc": "2026-12-21T22:50:23+00:00",
+      "where": "blender/scripts/_shared/platform_layout.py",
+      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path",
+      "attempts": 1
+    },
+    {
+      "id": "ret_batt_cr2032",
+      "event": "failed",
+      "utc": "2026-12-21T23:16:55+00:00",
+      "detail": "QA render"
+    },
+    {
+      "id": "ret_pkg_box_cereal",
+      "event": "failed",
+      "utc": "2026-12-21T23:16:55+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ret_pkg_box_crackers",
+      "event": "failed",
+      "utc": "2026-12-21T23:16:55+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ret_pkg_box_cereal",
+      "event": "fixed",
+      "utc": "2026-12-21T23:18:28+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
+      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)"
+    },
+    {
+      "id": "ret_pkg_box_crackers",
+      "event": "fixed",
+      "utc": "2026-12-21T23:18:28+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
+      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)"
+    },
+    {
+      "id": "ret_batt_cr2032",
+      "event": "fixed",
+      "utc": "2026-12-21T23:18:28+00:00",
+      "where": "blender/scripts/render_thumbnails.py",
+      "note": "fit framing floored half-extent at 0.05 ft, mis-framing every part under 1.2 in; floor now 0.002 ft (contract fix)"
+    },
+    {
+      "id": "ret_pkg_box_cereal",
+      "event": "passed",
+      "utc": "2026-12-21T23:20:01+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
+      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)",
+      "attempts": 1
+    },
+    {
+      "id": "ret_pkg_box_crackers",
+      "event": "passed",
+      "utc": "2026-12-21T23:20:01+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
+      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)",
+      "attempts": 1
+    },
+    {
+      "id": "ret_batt_cr2032",
+      "event": "passed",
+      "utc": "2026-12-21T23:20:01+00:00",
+      "where": "blender/scripts/render_thumbnails.py",
+      "note": "fit framing floored half-extent at 0.05 ft, mis-framing every part under 1.2 in; floor now 0.002 ft (contract fix)",
+      "attempts": 1
+    },
+    {
+      "id": "decor_clock_pendulum",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_guitar_hanger",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_mirror_arched",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_mirror_full",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_mirror_round",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_outlet_duplex_fancy",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_painting_lg",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_painting_md",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_painting_sm",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_painting_triptych",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_sconce_globe",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_sconce_lantern",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_sconce_picture_light",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_shelf_cubby",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_switch_double_fancy",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_switch_single_fancy",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_tv_wall_55",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "prop_teapot_ceramic",
+      "event": "failed",
+      "utc": "2026-12-21T23:51:37+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "decor_clock_pendulum",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_guitar_hanger",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_mirror_arched",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_mirror_full",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_mirror_round",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_outlet_duplex_fancy",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_painting_lg",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_painting_md",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_painting_sm",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_painting_triptych",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_sconce_globe",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_sconce_lantern",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_sconce_picture_light",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_shelf_cubby",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_switch_double_fancy",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_switch_single_fancy",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "decor_tv_wall_55",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
+    },
+    {
+      "id": "prop_teapot_ceramic",
+      "event": "fixed",
+      "utc": "2026-12-21T23:51:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_home_props.py",
+      "note": "UV-sphere body was never smooth-shaded"
+    },
+    {
+      "id": "decor_clock_pendulum",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_guitar_hanger",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_mirror_arched",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_mirror_full",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_mirror_round",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_outlet_duplex_fancy",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_painting_lg",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_painting_md",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_painting_sm",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_painting_triptych",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_sconce_globe",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_sconce_lantern",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_sconce_picture_light",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_shelf_cubby",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_switch_double_fancy",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_switch_single_fancy",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "decor_tv_wall_55",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/_shared/hb_build_kit.py",
+      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
+      "attempts": 1
+    },
+    {
+      "id": "prop_teapot_ceramic",
+      "event": "passed",
+      "utc": "2026-12-21T23:58:03+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_home_props.py",
+      "note": "UV-sphere body was never smooth-shaded",
+      "attempts": 1
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "id": "starter_ranch_24x32",
+  "_doc": "House = factory products from the residential line, composed like vehicles (golden rule G1). Walls listed per side; `python scripts/plant.py takeoff starter_ranch_24x32` totals the bill of materials from each wall's product sheet.",
+  "class": "starter_ranch",
+  "footprint_ft": [
+    24,
+    32
+  ],
+  "wall_height_ft": 8,
+  "walls": [
+    {
+      "side": "front",
+      "product": "res_wall_2x6_h8_l12_door36",
+      "count": 1
+    },
+    {
+      "side": "front",
+      "product": "res_wall_2x6_h8_l12_win36",
+      "count": 1
+    },
+    {
+      "side": "front",
+      "product": "res_wall_2x6_h8_l8_plain",
+      "count": 1
+    },
+    {
+      "side": "back",
+      "product": "res_wall_2x6_h8_l12_win36",
+      "count": 2
+    },
+    {
+      "side": "back",
+      "product": "res_wall_2x6_h8_l8_plain",
+      "count": 1
+    },
+    {
+      "side": "left",
+      "product": "res_wall_2x6_h8_l12_win36",
+      "count": 1
+    },
+    {
+      "side": "left",
+      "product": "res_wall_2x6_h8_l12_plain",
+      "count": 1
+    },
+    {
+      "side": "right",
+      "product": "res_wall_2x6_h8_l12_win36",
+      "count": 1
+    },
+    {
+      "side": "right",
+      "product": "res_wall_2x6_h8_l12_plain",
+      "count": 1
+    }
+  ],
+  "next_slices": [
+    "floor platform factory (rim/joists/subfloor) with wall sockets so the house assembles like a vehicle",
+    "roof truss factory (6/12)",
+    "sheathing + drywall factories",
+    "door/window factories on the rough openings"
+  ],
+  "complete": false
+}

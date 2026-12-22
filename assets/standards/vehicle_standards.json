@@ -1,0 +1,458 @@
+{
+  "_doc": "SINGLE SOURCE OF TRUTH for vehicle measurements. Platforms are class archetypes: rounded, typical values for a vehicle class (no make/model, no copied spec sheets). Interfaces are public industry standards (bolt circles, tire size codes, hitch classes, lamp sizes, plate size) - they are what lets one universal part fit many vehicles. Lengths in inches (how manufacturers dimension them), wheel interfaces in mm; standards.py converts to game feet. Builders, factories and audits read ONLY from here (via blender/scripts/_shared/standards.py).",
+  "schema_version": 1,
+  "reference_platform": "fullsize_pickup_regcab_longbed",
+  "_reference_why": "Closest real class to the current builds: base_chassis_van + mod_truck_cab_regular + mod_truck_bed_long is a regular-cab 8 ft-bed pickup on a 134 in wheelbase with 31.7 in tyres (= 265/70R17, the class-standard tyre). Deviations are listed by `p12 conform`.",
+  "builds": {
+    "_doc": "Which platform each chassis build claims. Conformance is measured against it; `enforce` turns deviations into failures once the build has been brought into spec.",
+    "base_chassis_van": {
+      "platform": "fullsize_pickup_regcab_longbed",
+      "enforce": true
+    },
+    "base_chassis_car_sedan": {
+      "platform": "compact_sedan",
+      "enforce": false,
+      "_note": "layout in spec (wheelbase/track/length/tyres); width +17%/height +15% come from the shared truck cab -> enforce after the cab factory converts"
+    }
+  },
+  "platforms": {
+    "fullsize_pickup_regcab_longbed": {
+      "class": "full-size pickup, regular cab, 8 ft bed, body-on-frame",
+      "wheelbase_in": 140,
+      "track_front_in": 68.5,
+      "track_rear_in": 68.0,
+      "overall_length_in": 229,
+      "body_width_in": 80.0,
+      "height_in": 75.5,
+      "front_overhang_in": 35,
+      "rear_overhang_in": 54,
+      "ground_clearance_in": 8.8,
+      "cab_floor_height_in": 26,
+      "cab_outer_width_in": 80.0,
+      "cab_length_in": 64,
+      "bed": {
+        "inner_length_in": 98,
+        "inner_width_in": 71.4,
+        "between_wheelwells_in": 50.6,
+        "depth_in": 21.4,
+        "load_floor_height_in": 35
+      },
+      "frame": {
+        "rail_spacing_outside_in": 36,
+        "rail_section_in": [
+          3.0,
+          8.0
+        ]
+      },
+      "wheel": {
+        "tire": "265/70R17",
+        "rim_in": [
+          17,
+          7.5
+        ],
+        "offset_mm": [
+          24,
+          44
+        ],
+        "bolt_pattern": "6x139.7",
+        "hub_bore_mm": 78.1,
+        "lug": "M14x1.5"
+      },
+      "hitch_class": "IV",
+      "mass": {
+        "curb_lb": [
+          4300,
+          4700
+        ],
+        "gvwr_lb": [
+          6800,
+          7100
+        ],
+        "payload_lb": [
+          1800,
+          2200
+        ],
+        "front_weight_pct": [
+          55,
+          60
+        ],
+        "running_gear_lb": 1100,
+        "_running_gear_doc": "axles + differential, IFS, leaf/coil springs, shocks, steering, 4 brakes + hubs (class archetype)"
+      },
+      "suspension": {
+        "front": "independent coil",
+        "rear": "solid axle leaf",
+        "wheel_travel_in": [
+          8,
+          10
+        ]
+      },
+      "tolerance_pct": 6
+    },
+    "midsize_bof_suv": {
+      "class": "midsize body-on-frame SUV",
+      "wheelbase_in": 112,
+      "track_front_in": 63.5,
+      "track_rear_in": 63.5,
+      "overall_length_in": 192,
+      "body_width_in": 76,
+      "height_in": 72,
+      "ground_clearance_in": 9.0,
+      "frame": {
+        "rail_spacing_outside_in": 34,
+        "rail_section_in": [
+          2.5,
+          7.0
+        ]
+      },
+      "wheel": {
+        "tire": "265/65R17",
+        "rim_in": [
+          17,
+          7.5
+        ],
+        "offset_mm": [
+          15,
+          30
+        ],
+        "bolt_pattern": "6x139.7",
+        "hub_bore_mm": 106.1,
+        "lug": "M12x1.5"
+      },
+      "hitch_class": "III",
+      "mass": {
+        "curb_lb": [
+          4400,
+          4800
+        ],
+        "front_weight_pct": [
+          52,
+          56
+        ]
+      },
+      "suspension": {
+        "front": "independent coil",
+        "rear": "solid axle coil",
+        "wheel_travel_in": [
+          8,
+          10
+        ]
+      },
+      "tolerance_pct": 6
+    },
+    "compact_sedan": {
+      "class": "compact front-drive sedan, unibody",
+      "wheelbase_in": 106,
+      "track_front_in": 61.5,
+      "track_rear_in": 61.5,
+      "overall_length_in": 182,
+      "body_width_in": 71,
+      "height_in": 56,
+      "front_overhang_in": 36,
+      "rear_overhang_in": 40,
+      "ground_clearance_in": 5.5,
+      "wheel": {
+        "tire": "205/55R16",
+        "rim_in": [
+          16,
+          6.5
+        ],
+        "offset_mm": [
+          40,
+          50
+        ],
+        "bolt_pattern": "5x114.3",
+        "hub_bore_mm": 64.1,
+        "lug": "M12x1.5"
+      },
+      "hitch_class": "I",
+      "mass": {
+        "curb_lb": [
+          2800,
+          3100
+        ],
+        "front_weight_pct": [
+          60,
+          63
+        ],
+        "running_gear_lb": 450,
+        "_running_gear_doc": "strut front + twist-beam/multilink rear, steering, 4 brakes + hubs (class archetype)"
+      },
+      "suspension": {
+        "front": "strut",
+        "rear": "twist beam or multilink",
+        "wheel_travel_in": [
+          7,
+          8
+        ]
+      },
+      "tolerance_pct": 6
+    },
+    "euro_exec_sedan": {
+      "class": "European executive rear-drive sedan, unibody",
+      "wheelbase_in": 115,
+      "track_front_in": 63.0,
+      "track_rear_in": 63.5,
+      "overall_length_in": 194,
+      "body_width_in": 73,
+      "height_in": 57.5,
+      "ground_clearance_in": 5.3,
+      "wheel": {
+        "tire": "245/45R18",
+        "rim_in": [
+          18,
+          8.0
+        ],
+        "offset_mm": [
+          38,
+          48
+        ],
+        "bolt_pattern": "5x112",
+        "hub_bore_mm": 66.6,
+        "lug": "M14x1.5 bolt"
+      },
+      "hitch_class": "II",
+      "mass": {
+        "curb_lb": [
+          3700,
+          4000
+        ],
+        "front_weight_pct": [
+          50,
+          53
+        ]
+      },
+      "suspension": {
+        "front": "multilink",
+        "rear": "multilink",
+        "wheel_travel_in": [
+          7,
+          8
+        ]
+      },
+      "tolerance_pct": 6
+    },
+    "fullsize_van": {
+      "class": "full-size cargo van, low roof",
+      "wheelbase_in": 136,
+      "track_front_in": 69,
+      "track_rear_in": 68,
+      "overall_length_in": 236,
+      "body_width_in": 80,
+      "height_in": 83,
+      "ground_clearance_in": 6.5,
+      "wheel": {
+        "tire": "245/75R16",
+        "rim_in": [
+          16,
+          7.0
+        ],
+        "offset_mm": [
+          40,
+          60
+        ],
+        "bolt_pattern": "6x139.7",
+        "hub_bore_mm": 78.1,
+        "lug": "M14x1.5"
+      },
+      "hitch_class": "IV",
+      "mass": {
+        "curb_lb": [
+          4900,
+          5400
+        ],
+        "gvwr_lb": [
+          8600,
+          9500
+        ],
+        "front_weight_pct": [
+          53,
+          58
+        ]
+      },
+      "suspension": {
+        "front": "strut or independent coil",
+        "rear": "solid axle leaf",
+        "wheel_travel_in": [
+          7,
+          9
+        ]
+      },
+      "tolerance_pct": 6
+    }
+  },
+  "interfaces": {
+    "_doc": "Universal fit standards. A part declares the interface it provides/needs; fit = same interface code.",
+    "wheel_bolt_patterns": [
+      "4x100",
+      "4x108",
+      "5x100",
+      "5x108",
+      "5x112",
+      "5x114.3",
+      "5x120",
+      "5x127",
+      "5x139.7",
+      "6x114.3",
+      "6x135",
+      "6x139.7",
+      "8x165.1",
+      "8x170"
+    ],
+    "lug_threads": [
+      "M12x1.25",
+      "M12x1.5",
+      "M14x1.5",
+      "M14x2.0",
+      "1/2-20 UNF",
+      "9/16-18 UNF"
+    ],
+    "tire_size_codes": {
+      "_doc": "metric: WIDTH/ASPECTrRIM -> diameter_in = rim + 2*width_mm*aspect/100/25.4, width_in = width_mm/25.4. flotation: DIAxWIDTHrRIM in inches.",
+      "examples": [
+        "205/55R16",
+        "245/45R18",
+        "255/50R20",
+        "245/65R17",
+        "265/70R17",
+        "265/65R17",
+        "245/75R16",
+        "35x12.50R17"
+      ]
+    },
+    "hitch_receivers": {
+      "I": {
+        "receiver_in": 1.25,
+        "max_trailer_lb": 2000
+      },
+      "II": {
+        "receiver_in": 1.25,
+        "max_trailer_lb": 3500
+      },
+      "III": {
+        "receiver_in": 2.0,
+        "max_trailer_lb": 8000
+      },
+      "IV": {
+        "receiver_in": 2.0,
+        "max_trailer_lb": 10000
+      },
+      "V": {
+        "receiver_in": 2.5,
+        "max_trailer_lb": 17000
+      }
+    },
+    "hitch_balls_in": [
+      1.875,
+      2.0,
+      2.3125
+    ],
+    "trailer_connectors": [
+      "4-pin flat",
+      "7-way blade (SAE J2863)"
+    ],
+    "sealed_beam_headlamps_in": {
+      "7 round": [
+        7.0,
+        7.0
+      ],
+      "5.75 round": [
+        5.75,
+        5.75
+      ],
+      "4x6 rect": [
+        6.5,
+        4.0
+      ],
+      "7x6 rect": [
+        7.9,
+        5.6
+      ]
+    },
+    "license_plate_na_in": {
+      "size": [
+        12,
+        6
+      ],
+      "slot_spacing": 7
+    },
+    "battery_groups_mm": {
+      "24F": [
+        260,
+        173,
+        225
+      ],
+      "35": [
+        230,
+        175,
+        225
+      ],
+      "48/H6": [
+        278,
+        175,
+        190
+      ],
+      "65": [
+        306,
+        190,
+        192
+      ],
+      "94R/H7": [
+        315,
+        175,
+        190
+      ]
+    }
+  },
+  "ev": {
+    "_doc": "Electric-vehicle class archetypes and public interface standards (rounded, no make/model). Read via standards.ev().",
+    "pack": {
+      "volumetric_wh_per_l": 220,
+      "gravimetric_wh_per_kg": 160,
+      "nominal_v": 400,
+      "height_in": 6.0,
+      "ground_clearance_margin_in": 0.25,
+      "side_inset_in": 0.6
+    },
+    "drive_units": {
+      "compact": {
+        "class": "compact car e-axle (motor + inverter + reducer)",
+        "peak_kw": 90,
+        "nominal_v": 400,
+        "length_in": 12,
+        "mass_lb": 150
+      },
+      "heavy": {
+        "class": "light-truck e-axle",
+        "peak_kw": 150,
+        "nominal_v": 400,
+        "length_in": 12,
+        "width_in": 14.4,
+        "height_in": 8.4,
+        "mass_lb": 230
+      }
+    },
+    "charge_ports": {
+      "CCS1": {
+        "standard": "SAE J1772 + DC pins (CCS1)",
+        "housing_in": [
+          1.0,
+          5.0,
+          3.8
+        ]
+      },
+      "J3400": {
+        "standard": "SAE J3400",
+        "housing_in": [
+          1.0,
+          4.0,
+          3.0
+        ]
+      }
+    },
+    "hv_cable": {
+      "_doc": "orange HV cable stock for generated pack->drive-unit links (next slice)",
+      "od_in": 0.75
+    }
+  }
+}

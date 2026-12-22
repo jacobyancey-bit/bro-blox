@@ -1,0 +1,365 @@
+{
+  "_doc": "SHARED PART FAMILIES + REUSE RULES (like real manufacturers sharing engines, frames, ignition and fuel systems across brands/models). A family is defined ONCE by the interface that makes it fit; vehicles pick members. Adding a vehicle = a short assets/vehicles/<id>.json that reuses members; `p12 vehicle` composes its assembly and checks these rules.",
+  "schema_version": 1,
+  "rules": {
+    "R1_reuse_first": "Every vehicle takes its chassis platform, engine, transmission, ignition, fuel system, exhaust, wheels and electrical from an existing family member. A new member needs `exception: <reason>` in the vehicle file and is reported until a factory owns it.",
+    "R2_interface_fit": "A member fits a vehicle only when the interfaces match (engine mount pattern <-> chassis mounts, bellhousing pattern <-> engine, bolt pattern <-> hubs, fuel feed/outlet <-> tank, system voltage/connector <-> harness). No interface match = no fit, never a special adapter part.",
+    "R3_no_near_duplicates": "A new part whose family interface matches an existing member and whose size is within the family tolerance is a duplicate: reuse the member (reported by `p12 vehicle` / findings as `duplicate_part`).",
+    "R4_platform_sharing": "Vehicles on the same chassis platform share frame, mounts, engine bay, axles, fuel and exhaust routing; they differ only in top hats (cab, front body, rear body, interior, trim, lamps).",
+    "R5_variants_are_parameters": "Size/trim variants of one part (tank length, tyre size, bed length) are parameters of one factory, not new families.",
+    "EV_doc": "EV rules EV1-EV7 live in assets/factory/rules.json (docs/FACTORY_RULES.md); vehicles.py check enforces EV2/EV5 and the platform fit of packs and drive units."
+  },
+  "families": {
+    "chassis_platform": {
+      "interface": [
+        "engine_mount_pattern",
+        "bellhousing_pattern",
+        "bolt_pattern",
+        "socket_set"
+      ],
+      "members": {
+        "frame_T1": {
+          "assets": [
+            "base_chassis_van"
+          ],
+          "kind": "body-on-frame ladder frame",
+          "engine_mount_pattern": "EM2-0.90",
+          "bellhousing_pattern": "BH-I4",
+          "bolt_pattern": "6x139.7",
+          "socket_set": "truck_v1",
+          "platform_class": "fullsize_pickup_regcab_longbed"
+        },
+        "unibody_U1": {
+          "assets": [
+            "base_chassis_car_sedan"
+          ],
+          "kind": "unibody floorpan",
+          "engine_mount_pattern": "EM2-0.90",
+          "bellhousing_pattern": "BH-I4",
+          "bolt_pattern": "5x114.3",
+          "socket_set": "car_v1",
+          "platform_class": "compact_sedan",
+          "_note": "shares the engine/trans mount pattern with frame_T1, so every engine/trans fits both; car hubs take the compact-sedan 5x114.3 wheels"
+        }
+      }
+    },
+    "engine": {
+      "interface": [
+        "engine_mount_pattern",
+        "bellhousing_pattern",
+        "exhaust_outlet",
+        "ignition",
+        "fuel_feed"
+      ],
+      "members": {
+        "I4T_2.0": {
+          "assets": [
+            "mod_engine_inline4"
+          ],
+          "engine_mount_pattern": "EM2-0.90",
+          "bellhousing_pattern": "BH-I4",
+          "exhaust_outlet": "Socket_ExhaustOutlet",
+          "ignition": "IGN-COP-12V",
+          "fuel_feed": "FUEL-3/8-EFI",
+          "hp": 160
+        },
+        "EV_DUAL": {
+          "assets": [
+            "mod_engine_ev_dual"
+          ],
+          "engine_mount_pattern": "EM2-0.90",
+          "bellhousing_pattern": "BH-EV",
+          "exhaust_outlet": null,
+          "ignition": null,
+          "fuel_feed": null,
+          "_note": "no exhaust/ignition/fuel: vehicles using it drop those systems (rule check enforces)"
+        }
+      }
+    },
+    "transmission": {
+      "interface": [
+        "bellhousing_pattern"
+      ],
+      "members": {
+        "M6": {
+          "assets": [
+            "mod_trans_manual_6spd"
+          ],
+          "bellhousing_pattern": "BH-I4"
+        },
+        "TC_4WD": {
+          "assets": [
+            "mod_trans_transfer_4wd"
+          ],
+          "bellhousing_pattern": "TC-OUT",
+          "_note": "bolts behind a transmission, not to an engine"
+        }
+      }
+    },
+    "ignition_system": {
+      "interface": [
+        "ignition"
+      ],
+      "members": {
+        "IGN-COP-12V": {
+          "assets": [],
+          "kind": "coil-on-plug, 12 V, crank/cam sensors",
+          "ignition": "IGN-COP-12V",
+          "_note": "modelled inside the engine for now; shared by every gasoline engine member"
+        }
+      }
+    },
+    "fuel_system": {
+      "interface": [
+        "fuel_feed"
+      ],
+      "members": {
+        "EFI-RETURNLESS-STD": {
+          "assets": [
+            "mod_fuel_tank_std"
+          ],
+          "fuel_feed": "FUEL-3/8-EFI",
+          "line_stock": "fuel_line_3_8in",
+          "capacity_gal": 15
+        },
+        "EFI-RETURNLESS-EXT": {
+          "assets": [
+            "mod_fuel_tank_extended"
+          ],
+          "fuel_feed": "FUEL-3/8-EFI",
+          "line_stock": "fuel_line_3_8in",
+          "capacity_gal": 24,
+          "_note": "R5: same factory as STD, longer tank parameter",
+          "variant_of": "EFI-RETURNLESS-STD"
+        }
+      }
+    },
+    "exhaust_system": {
+      "interface": [
+        "exhaust_inlet",
+        "tube_stock"
+      ],
+      "members": {
+        "SINGLE-2.5": {
+          "assets": [
+            "mod_exhaust_stock_single"
+          ],
+          "exhaust_inlet": "Socket_ExhaustInlet",
+          "tube_stock": "exhaust_2_5in_16ga",
+          "connector": "downpipe (generated per chassis platform)",
+          "connector_by_chassis": {
+            "base_chassis_car_sedan": "mod_exhaust_downpipe_sedan",
+            "base_chassis_van": "mod_exhaust_downpipe_van"
+          }
+        }
+      }
+    },
+    "wheel": {
+      "interface": [
+        "bolt_pattern",
+        "tire"
+      ],
+      "members": {
+        "STEEL-17": {
+          "assets": [
+            "mod_wheel_steelie_work"
+          ],
+          "bolt_pattern": "6x139.7",
+          "tire": "265/70R17"
+        },
+        "BEADLOCK-17": {
+          "assets": [
+            "mod_wheel_mud_beadlock"
+          ],
+          "bolt_pattern": "6x139.7",
+          "tire": "35x12.50R17",
+          "_note": "fitment: 35 in tyre needs lift (Tier 5.3)"
+        },
+        "SPLIT-20": {
+          "assets": [
+            "mod_wheel_sport_split_y"
+          ],
+          "bolt_pattern": "6x139.7",
+          "tire": "255/50R20"
+        },
+        "MESH-18": {
+          "assets": [
+            "mod_wheel_classic_mesh"
+          ],
+          "bolt_pattern": "6x139.7",
+          "tire": "245/60R18"
+        },
+        "STEEL-16-CAR": {
+          "assets": [
+            "mod_wheel_steelie_car16"
+          ],
+          "bolt_pattern": "5x114.3",
+          "tire": "205/55R16"
+        }
+      }
+    },
+    "electrical": {
+      "interface": [
+        "system_voltage"
+      ],
+      "members": {
+        "12V-STD": {
+          "assets": [
+            "mod_engine_battery"
+          ],
+          "system_voltage": 12,
+          "battery_group": "48/H6"
+        }
+      }
+    },
+    "ev_battery": {
+      "interface": [
+        "hv",
+        "platform"
+      ],
+      "members": {
+        "PACK-U1": {
+          "assets": [
+            "mod_ev_battery_pack_u1"
+          ],
+          "hv": "HV-400V",
+          "platform": "unibody_U1",
+          "_note": "sized by the EV factory from the unibody_U1 floor (platform_layout)"
+        },
+        "PACK-T1": {
+          "assets": [
+            "mod_ev_battery_pack_t1"
+          ],
+          "hv": "HV-400V",
+          "platform": "frame_T1",
+          "_note": "between the frame rails of frame_T1"
+        }
+      }
+    },
+    "ev_drive_unit": {
+      "interface": [
+        "hv",
+        "size_class"
+      ],
+      "members": {
+        "DU-COMPACT": {
+          "assets": [
+            "mod_ev_drive_unit_compact"
+          ],
+          "hv": "HV-400V",
+          "size_class": "compact",
+          "platforms": [
+            "unibody_U1"
+          ]
+        },
+        "DU-HEAVY": {
+          "assets": [
+            "mod_ev_drive_unit_heavy"
+          ],
+          "hv": "HV-400V",
+          "size_class": "heavy",
+          "platforms": [
+            "frame_T1"
+          ]
+        }
+      }
+    },
+    "ev_charge_port": {
+      "interface": [
+        "charge"
+      ],
+      "members": {
+        "CCS1": {
+          "assets": [
+            "mod_ev_charge_port_ccs1"
+          ],
+          "charge": "CCS1"
+        }
+      }
+    }
+  },
+  "top_hats": {
+    "_doc": "Per-vehicle bodies on a shared platform (R4). Listed so the composer knows which sockets they use.",
+    "cab": [
+      "mod_truck_cab_regular",
+      "mod_truck_cab_extended"
+    ],
+    "interior": [
+      "mod_interior_classic_bench",
+      "mod_interior_sport_bucket",
+      "mod_interior_luxury_lounge",
+      "mod_interior_work_utility"
+    ],
+    "front_body": [
+      "mod_body_front_clip_sedan",
+      "mod_body_front_clip_van"
+    ],
+    "rear_body": [
+      "mod_body_rear_deck_sedan",
+      "mod_truck_bed_long",
+      "mod_truck_bed_flatbed"
+    ],
+    "grille": [
+      "mod_grille_chrome_slat",
+      "mod_grille_honeycomb_black"
+    ],
+    "headlights": [
+      "mod_light_truck_halogen_dual",
+      "mod_light_car_sedan_sleek",
+      "mod_light_truck_projector_black",
+      "mod_light_car_round_classic"
+    ],
+    "taillights": [
+      "mod_taillight_car_bar",
+      "mod_taillight_truck_blade",
+      "mod_taillight_suv_wrap"
+    ]
+  },
+  "socket_sets": {
+    "_doc": "Where each family/top hat mounts, per chassis socket set. The composer turns a vehicle file into assembly steps with these.",
+    "truck_v1": {
+      "engine": "Socket_Engine",
+      "transmission": "Socket_Transmission",
+      "wheels": [
+        "Socket_Wheel_FL",
+        "Socket_Wheel_FR",
+        "Socket_Wheel_BL",
+        "Socket_Wheel_BR"
+      ],
+      "exhaust": "Socket_Exhaust",
+      "fuel_system": "Socket_FuelTank",
+      "cab": "Socket_Cab",
+      "front_body": "Socket_FrontClip",
+      "headlights": "Socket_Headlights",
+      "rear_body": "Socket_Bed",
+      "battery": "Socket_Battery",
+      "drive_units": [
+        "Socket_DriveUnit_F",
+        "Socket_DriveUnit_R"
+      ],
+      "charge_port": "Socket_ChargePort"
+    },
+    "car_v1": {
+      "engine": "Socket_Engine",
+      "transmission": "Socket_Transmission",
+      "wheels": [
+        "Socket_Wheel_FL",
+        "Socket_Wheel_FR",
+        "Socket_Wheel_BL",
+        "Socket_Wheel_BR"
+      ],
+      "exhaust": "Socket_Exhaust",
+      "fuel_system": "Socket_FuelTank",
+      "cab": "Socket_Cab",
+      "front_body": "Socket_FrontClip",
+      "headlights": "Socket_Headlights",
+      "rear_body": "Socket_RearBody",
+      "battery": "Socket_Battery",
+      "drive_units": [
+        "Socket_DriveUnit_F",
+        "Socket_DriveUnit_R"
+      ],
+      "charge_port": "Socket_ChargePort"
+    }
+  }
+}

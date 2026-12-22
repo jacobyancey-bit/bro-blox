@@ -20,6 +20,9 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, set_origin_to_point, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, finish, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)
@@ -38,11 +41,6 @@ def mats():
         "red": make_mat("Accent_Stitch_Red", (0.78, 0.18, 0.16, 1.0), roughness=0.45),
         "dome": make_mat("Lamp_Dome_Lens", (0.98, 0.94, 0.84, 1.0), roughness=0.22),
     }
-
-
-def finish(root, aid, size, center):
-    parent_to(add_collider_box("Collider_Box_01", size, center), root)
-    export_glb(os.path.join(OUT, f"{aid}.glb"))
 
 
 # --- 1. Dash Shells (3) — Wrap-around ends blend smoothly into door interior panels ---
@@ -301,8 +299,7 @@ def main():
         build_overhead_dome_console,
         build_sunvisors_pair,
     ]
-    for fn in builders:
-        fn()
+    run_builders(builders)
     print(f"[phase12_vehicles] Built {len(builders)} Batch C cockpit parts.")
 
 

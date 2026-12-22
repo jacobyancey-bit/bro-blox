@@ -20,6 +20,11 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, finish, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
+from phase12_contract import pipe_route, built_socket, write_product_sheet  # noqa: E402  (connector generator helpers)
+import standards  # noqa: E402  (SSOT: stock tubes, materials)
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)
@@ -36,11 +41,6 @@ def mats():
         "rubber": make_mat("Accent_Rubber_Black", (0.12, 0.13, 0.14, 1.0), roughness=0.84),
         "copper": make_mat("Hardware_Exhaust_Heat", (0.64, 0.54, 0.42, 1.0), roughness=0.38, metallic=0.82),
     }
-
-
-def finish(root, aid, size, center):
-    parent_to(add_collider_box("Collider_Box_01", size, center), root)
-    export_glb(os.path.join(OUT, f"{aid}.glb"))
 
 
 # --- 1. Suspension Kits (4) ---
@@ -126,9 +126,65 @@ def build_exhaust_stock_single():
     muffler = add_pillowy_box("Hardware_MufflerBox", (0.72, 2.20, 0.42), (0.75, 0.6, 0.24), m["alu"], bevel_width=0.08, segments=4)
     tail = add_cylinder("Hardware_Tailpipe", 0.11, 5.2, (1.15, 4.2, 0.22), rot_euler=(math.radians(90), 0, 0), mat=m["alu"])
     tip = add_cylinder("Hardware_ExhaustTip", 0.14, 0.55, (1.15, 6.95, 0.22), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
-    for o in (pipe_f, muffler, tail, tip):
+    inlet = add_empty("Socket_ExhaustInlet", (0.65, -4.9, 0.22))   # header pipe front end (pipe runs +Y from here)
+    for o in (pipe_f, muffler, tail, tip, inlet):
         parent_to(o, root)
     finish(root, aid, (1.6, 12.2, 0.55), (0.85, 1.2, 0.26))
+
+
+# Downpipes are generated per chassis: engine Socket_ExhaustOutlet -> exhaust Socket_ExhaustInlet, both read from the
+# promoted audits of the real GLBs, placed through the chassis sockets. Exported with origin = chassis Socket_Exhaust.
+DOWNPIPES = {
+    "mod_exhaust_downpipe_sedan": ("base_chassis_car_sedan", "mod_engine_inline4", "mod_exhaust_stock_single"),
+    "mod_exhaust_downpipe_van": ("base_chassis_van", "mod_engine_inline4", "mod_exhaust_stock_single"),
+}
+DOWNPIPE_STOCK = "exhaust_2_5in_16ga"   # raw material -> stock: 2.5 in OD 16 ga aluminized tube (part_families SINGLE-2.5)
+FLANGE_R = 0.15
+FLANGE_LB = 1.2                          # each 3/8 in steel flange
+
+
+def _build_downpipe(aid):
+    chassis, engine, exhaust = DOWNPIPES[aid]
+    add = lambda a, b: tuple(x + y for x, y in zip(a, b))  # noqa: E731
+    out = add(built_socket(chassis, "Socket_Engine"), built_socket(engine, "Socket_ExhaustOutlet"))
+    ex_origin = built_socket(chassis, "Socket_Exhaust")
+    inl = add(ex_origin, built_socket(exhaust, "Socket_ExhaustInlet"))
+    # route (chassis coords): out of the turbo (+X), drop outboard of the block through the floor pass-through,
+    # turn inboard at header height, then forward-to-back into the header's front end (header runs +Y).
+    drop_x = out[0] + 0.17
+    approach_y = inl[1] - 0.25
+    pts = [out, (drop_x, out[1], out[2]), (drop_x, approach_y, inl[2]), (inl[0], approach_y, inl[2]), inl]
+    if abs(out[1] - approach_y) > 1e-3:      # vertical drop first, then run along Y below the floor
+        pts = [out, (drop_x, out[1], out[2]), (drop_x, out[1], inl[2]), (drop_x, approach_y, inl[2]), (inl[0], approach_y, inl[2]), inl]
+    pts = [p for i, p in enumerate(pts) if i == 0 or any(abs(a - b) > 1e-4 for a, b in zip(p, pts[i - 1]))]
+    local = [tuple(a - b for a, b in zip(p, ex_origin)) for p in pts]
+    tube = standards.tube(DOWNPIPE_STOCK)
+    reset_scene()
+    m = mats()
+    root = add_empty(aid, (0, 0, 0))
+    objs = pipe_route("Hardware_Downpipe", local, tube["radius_ft"], mat=m["copper"])
+    objs.append(add_cylinder("Hardware_DownpipeFlange_Turbo", FLANGE_R, 0.05, (local[0][0] + 0.025, local[0][1], local[0][2]),
+                             rot_euler=(0, math.radians(90), 0), mat=m["steel"]))
+    objs.append(add_cylinder("Hardware_DownpipeFlange_Header", FLANGE_R, 0.05, (local[-1][0], local[-1][1] - 0.025, local[-1][2]),
+                             rot_euler=(math.radians(90), 0, 0), mat=m["steel"]))
+    for o in objs:
+        parent_to(o, root)
+    length = sum(sum((a - b) ** 2 for a, b in zip(p, q)) ** 0.5 for p, q in zip(local, local[1:]))
+    mass = length * tube["lb_per_ft"] + 2 * FLANGE_LB
+    print(f"[downpipe] {aid}: {len(local)} points, {length:.2f} ft of {DOWNPIPE_STOCK}, {mass:.1f} lb")
+    finish(root, aid)
+    write_product_sheet(aid, {"factory": "connector", "mass_lb": round(mass, 2),
+                              "stock": [{"id": DOWNPIPE_STOCK, "length_ft": round(length, 3), "lb": round(length * tube["lb_per_ft"], 2)}],
+                              "interfaces": {"from": f"{engine}.Socket_ExhaustOutlet", "to": f"{exhaust}.Socket_ExhaustInlet"},
+                              "route_points": [[round(c, 4) for c in p] for p in local]})
+
+
+def build_exhaust_downpipe_sedan():
+    _build_downpipe("mod_exhaust_downpipe_sedan")
+
+
+def build_exhaust_downpipe_van():
+    _build_downpipe("mod_exhaust_downpipe_van")
 
 
 def build_exhaust_dual_chrome():
@@ -257,10 +313,12 @@ def _build_fuel_tank(aid, length, mat_key):
     tank = add_pillowy_box("Body_FuelTank", (1.65, length, 0.72), (0, 0, 0.38), m[mat_key], bevel_width=0.12, segments=4)
     strap_f = add_pillowy_box("Hardware_TankStrap_F", (1.72, 0.14, 0.78), (0, -length * 0.28, 0.38), m["steel"], bevel_width=0.02, segments=2)
     strap_r = add_pillowy_box("Hardware_TankStrap_R", (1.72, 0.14, 0.78), (0, length * 0.28, 0.38), m["steel"], bevel_width=0.02, segments=2)
-    filler = add_cylinder("Hardware_FuelFillerNeck", 0.09, 0.95, (0.95, 0.35, 0.85), rot_euler=(0, math.radians(48), 0), mat=m["rubber"])
+    # Filler neck runs sideways out of the tank's left face, below the tank top, so the tank can sit flush under a
+    # floor pan (it used to rise through the floor). The body-side filler door connects to its end.
+    filler = add_cylinder("Hardware_FuelFillerNeck", 0.09, 0.55, (-(0.825 + 0.25), 0.35, 0.55), rot_euler=(0, math.radians(90), 0), mat=m["rubber"])
     for o in (tank, strap_f, strap_r, filler):
         parent_to(o, root)
-    finish(root, aid, (2.2, length + 0.15, 1.25), (0.15, 0, 0.52))
+    finish(root, aid, (2.0, length + 0.15, 0.80), (-0.17, 0, 0.39))
 
 
 def build_fuel_tank_std():
@@ -281,6 +339,8 @@ def main():
         build_brake_slotted_sport,
         build_brake_heavy_caliper,
         build_exhaust_stock_single,
+        build_exhaust_downpipe_sedan,
+        build_exhaust_downpipe_van,
         build_exhaust_dual_chrome,
         build_exhaust_side_exit,
         build_exhaust_offroad_stack,
@@ -292,8 +352,7 @@ def main():
         build_fuel_tank_std,
         build_fuel_tank_extended,
     ]
-    for fn in builders:
-        fn()
+    run_builders(builders)
     print(f"[phase12_vehicles] Built {len(builders)} Batch A underbody & mechanical parts.")
 
 

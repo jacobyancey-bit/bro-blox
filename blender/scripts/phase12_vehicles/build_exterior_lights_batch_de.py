@@ -27,6 +27,9 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, set_origin_to_point, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, finish, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)
@@ -45,11 +48,6 @@ def mats():
         "cyan": make_mat("Lamp_Bulb_Emissive_Cyan", (0.22, 0.88, 1.0, 1.0), roughness=0.16, emission=(0.20, 0.86, 1.0, 1.0), emission_strength=2.6),
         "cream": make_mat("Accent_Dice_Cream", (0.94, 0.92, 0.86, 1.0), roughness=0.50),
     }
-
-
-def finish(root, aid, size, center):
-    parent_to(add_collider_box("Collider_Box_01", size, center), root)
-    export_glb(os.path.join(OUT, f"{aid}.glb"))
 
 
 # ==================== BATCH D: HIGH-DEFINITION MULTI-PART BUMPERS, TRIM & BED ADD-ONS ====================
@@ -439,11 +437,14 @@ def build_acc_mirror_fuzzy_dice():
     reset_scene()
     m = mats()
     root = add_empty(aid, (0, 0, 0))
-    s1 = add_cylinder("Accent_DiceString_L", 0.008, 0.28, (-0.08, 0, -0.14), rot_euler=(0, math.radians(12), 0), mat=m["cream"])
-    s2 = add_cylinder("Accent_DiceString_R", 0.008, 0.34, (0.10, 0, -0.17), rot_euler=(0, math.radians(-14), 0), mat=m["cream"])
+    # Both strings loop over the mirror stem at one knot; each runs from the knot into the top of its die.
+    knot_pt = (0.01, 0.0, 0.0)
     d1 = add_pillowy_box("Accent_FuzzyDie_L", (0.18, 0.18, 0.18), (-0.12, 0, -0.34), m["cream"], bevel_width=0.04, segments=3)
     d2 = add_pillowy_box("Accent_FuzzyDie_R", (0.18, 0.18, 0.18), (0.14, 0.04, -0.42), m["red"], bevel_width=0.04, segments=3)
-    for o in (s1, s2, d1, d2):
+    s1 = connect_between("Accent_DiceString_L", knot_pt, (-0.12, 0.0, -0.25), 0.008, mat=m["cream"], embed=0.012)
+    s2 = connect_between("Accent_DiceString_R", knot_pt, (0.14, 0.04, -0.33), 0.008, mat=m["cream"], embed=0.012)
+    knot = add_cylinder("Accent_DiceKnot", 0.022, 0.05, (0.01, 0.0, 0.004), rot_euler=(math.radians(90), 0, 0), mat=m["cream"])
+    for o in (s1, s2, knot, d1, d2):
         parent_to(o, root)
     finish(root, aid, (0.46, 0.26, 0.56), (0.01, 0, -0.28))
 
@@ -570,8 +571,7 @@ def main():
         build_antenna_whip_thin,
         build_antenna_stubby_thick,
     ]
-    for fn in builders:
-        fn()
+    run_builders(builders)
     print(f"[phase12_vehicles] Built {len(builders)} Batches D & E exterior, lighting & cabin accessory parts.")
 
 

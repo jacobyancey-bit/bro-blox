@@ -1,0 +1,494 @@
+{
+  "_doc": "Factory rulebook: the machine source of truth for docs/FACTORY_RULES.md (its rule catalogue is generated from this file by `python scripts/p12.py rules doc`). Rules change ONLY through the override protocol (K2-K4): `p12 rules propose` -> 3 independent proofs (`p12 rules prove`) -> adopted automatically. Locked rules can never be overridden.",
+  "version": 1,
+  "proofs_required": 3,
+  "areas": {
+    "G": "Golden rule",
+    "L": "Locked invariants (never overridden)",
+    "P": "Process / runlist",
+    "S": "Standards and raw material (SSOT)",
+    "F": "Factories",
+    "A": "Audits and gates",
+    "R": "Reuse across vehicles and objects",
+    "V": "Vehicles and assemblies",
+    "K": "Kaizen and rule overrides",
+    "E": "Efficiency (time and tokens)",
+    "EV": "Electric vehicles",
+    "W": "Supply hub, suppliers and workers",
+    "Q": "Failed / fixed queues",
+    "X": "Sectors (industrial, commercial, residential)",
+    "RT": "Retail supplier and retail goods"
+  },
+  "rules": {
+    "G1": {
+      "area": "G",
+      "locked": true,
+      "enforced_by": "every audit + review",
+      "version": 1,
+      "text": "Factory golden rule: every object is made by a factory from shared standards and stock, reusing shared platforms and family members wherever an interface fits; a fix goes into the factory (never the product) and a new kind of thing gets a new factory (never a one-off). All other rules serve this one."
+    },
+    "L1": {
+      "area": "L",
+      "locked": true,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Privacy and secrets: never send the user's name, email or project details to an external service; never commit secrets (.env, credentials, local settings)."
+    },
+    "L2": {
+      "area": "L",
+      "locked": true,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "No copied designs: standards are rounded vehicle/object CLASS archetypes and public interface standards (bolt circles, tyre codes, lumber sizes). No make/model names, logos, trade dress or copied spec sheets in standards, factories or products."
+    },
+    "L3": {
+      "area": "L",
+      "locked": true,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Never edit a catalog manifest while a batch build is running: the batch rewrites the manifest from memory after every asset and silently drops the edit."
+    },
+    "L4": {
+      "area": "L",
+      "locked": true,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Report truthfully: a pass/fail is quoted from the command or report that produced it. Skipped steps are reported as skipped. Never call something verified without the command output."
+    },
+    "L5": {
+      "area": "L",
+      "locked": true,
+      "enforced_by": "scripts/factory.py rules",
+      "version": 1,
+      "text": "The override protocol (K2-K4) and the locked rules cannot be overridden, by proof count or otherwise."
+    },
+    "P1": {
+      "area": "P",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Run the runlist in docs/FACTORY_RULES.md section 2 for every factory task: state -> classify -> reuse decision -> standards -> factory -> build -> gates -> plant line -> findings/kaizen -> check -> report."
+    },
+    "P2": {
+      "area": "P",
+      "locked": false,
+      "enforced_by": "p12 check (freshness + regression assets)",
+      "version": 1,
+      "text": "Fix the factory, never the product: every fix goes into the factory/builder, a shared helper (phase12_contract, hb_helpers) or a standard, so every future build inherits it. No hand-edited GLBs, no one-off post-processing, no manual copies into public/."
+    },
+    "P3": {
+      "area": "P",
+      "locked": false,
+      "enforced_by": "scripts/run_catalog_batch.py sandbox",
+      "version": 1,
+      "text": "Build through the pipeline only: `p12 build <id>` (sandboxed in .work/attempts, promoted only on pass). Full batches only when many factories changed, in the background, with a log file."
+    },
+    "P4": {
+      "area": "P",
+      "locked": false,
+      "enforced_by": "built_socket() raises on a missing upstream port",
+      "version": 1,
+      "text": "Build in dependency order: standards -> stock -> upstream parts whose ports others read (engine, exhaust, chassis) -> generated connectors -> top hats (bodies, beds, wheels, lamps) -> vehicles/sets."
+    },
+    "P5": {
+      "area": "P",
+      "locked": false,
+      "enforced_by": "p12 check",
+      "version": 1,
+      "text": "Done means: `p12 check` green (`--full` when geometry or sockets changed), `sync_sockets.py --check` clean, and tsc + vitest green (PowerShell) when TypeScript changed."
+    },
+    "P6": {
+      "area": "P",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Close every task with: files changed (one line each), commands run with pass/fail, what is still open, and readiness. Ask before anything outward-facing (push, PR, publish) unless told to proceed."
+    },
+    "S1": {
+      "area": "S",
+      "locked": false,
+      "enforced_by": "p12 conform + findings rule conformance:*",
+      "version": 1,
+      "text": "Every real-world dimension comes from assets/standards/* read through blender/scripts/_shared/standards.py. A factory may only hold named derived constants whose comment states the rule that derives them."
+    },
+    "S2": {
+      "area": "S",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Units: standards are in inches/mm (as manufactured); the game is in feet, +Z up, front = -Y. Convert only through standards.ft / IN / MM."
+    },
+    "S3": {
+      "area": "S",
+      "locked": false,
+      "enforced_by": "product sheet stock[] + test line mass",
+      "version": 1,
+      "text": "Raw material first: shapes are cut from stock (tube, sheet, bar, lumber, rubber) in stock.json; mass = stock amount x density; the product sheet records the stock used."
+    },
+    "S4": {
+      "area": "S",
+      "locked": false,
+      "enforced_by": "Plant tests",
+      "version": 1,
+      "text": "A new standard value is a rounded class archetype with its class named, validated by the Plant tests (tyre codes parse, bolt patterns listed, every platform has conformance targets)."
+    },
+    "F1": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "tests Plant.test_every_asset_has_a_factory",
+      "version": 1,
+      "text": "Every catalog asset is owned by exactly one factory (prefix match in assets/factory/factories.json). `p12 factory init` must report 0 unassigned."
+    },
+    "F2": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "vehicles.py check (R1/R3) + findings rules:*",
+      "version": 1,
+      "text": "New part decision order: reuse an existing member -> add a parameter to the member's factory (R5) -> extend a factory with a new product -> create a new factory. Never a one-off script."
+    },
+    "F3": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "A factory is a parametric function: parameters from the SSOT in, geometry + named sockets (Socket_*, Anchor_Mount) + product sheet out. Same parameters, same product."
+    },
+    "F4": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "assembly gap/warn findings",
+      "version": 1,
+      "text": "Interfaces are typed ports read from audited GLBs (built_socket). A link between two ports is a generated connector (pipe_route etc.), never a hand-placed part."
+    },
+    "F5": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "phase12_contract.run_builders",
+      "version": 1,
+      "text": "Multi-product builders call run_builders(builders): in single-asset mode a failing sibling is logged and skipped; only the target's own failure fails the build."
+    },
+    "F6": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "test line mass priority",
+      "version": 1,
+      "text": "Factories that know their stock write <id>.product.json (mass_lb, stock, interfaces) via write_product_sheet; it is promoted only with a passing GLB."
+    },
+    "F7": {
+      "area": "F",
+      "locked": false,
+      "enforced_by": "p12 check (manifest/TS/socket sync tests)",
+      "version": 1,
+      "text": "Adding a factory: `p12 factory new <id> --prefix <prefix>`, then manifest entry (no batch running), TS catalog entry, family entry in part_families.json when it is a shared system, then `p12 build` each product."
+    },
+    "A1": {
+      "area": "A",
+      "locked": false,
+      "enforced_by": "scripts/factory.py findings",
+      "version": 1,
+      "text": "Every audit reports into the findings bus with one schema: {audit, asset, factory, rule, severity, measured, limit, detail, fix}."
+    },
+    "A2": {
+      "area": "A",
+      "locked": false,
+      "enforced_by": "p12 check",
+      "version": 1,
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate."
+    },
+    "A3": {
+      "area": "A",
+      "locked": false,
+      "enforced_by": "tests/test_phase12_pipeline.py",
+      "version": 1,
+      "text": "Every fixed bug gets a regression check in `p12 check` (test, gate or regression asset) so it cannot come back."
+    },
+    "A4": {
+      "area": "A",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Tolerances live in one place (contract constants such as TOUCH_TOL/CLIP_TOL, standards tolerance_pct, test-line bands), never per call site."
+    },
+    "A5": {
+      "area": "A",
+      "locked": false,
+      "enforced_by": "test line",
+      "version": 1,
+      "text": "When a band disagrees with physics, fix the spec/band once for the class with the reason written next to it; never loosen a gate for one product."
+    },
+    "R1": {
+      "area": "R",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py check",
+      "version": 1,
+      "text": "Reuse first: chassis platform, engine, transmission, ignition, fuel, exhaust, wheels and electrical come from existing family members; a new member needs `exception: <reason>`."
+    },
+    "R2": {
+      "area": "R",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py check",
+      "version": 1,
+      "text": "Interface fit: a member fits only when its interfaces match (mount pattern, bellhousing, bolt pattern, fuel ports, voltage). No adapter parts."
+    },
+    "R3": {
+      "area": "R",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py check",
+      "version": 1,
+      "text": "No near-duplicates: same interface and size within family tolerance = reuse the member (or mark variant_of)."
+    },
+    "R4": {
+      "area": "R",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py compose --check",
+      "version": 1,
+      "text": "Platform sharing: vehicles on one platform share frame, mounts, engine bay, axles, fuel and exhaust routing; they differ only in top hats."
+    },
+    "R5": {
+      "area": "R",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Variants are parameters (length, tyre size, species, gauge, finish) of one factory, not new families."
+    },
+    "V1": {
+      "area": "V",
+      "locked": false,
+      "enforced_by": "vehicles.py compose --check",
+      "version": 1,
+      "text": "A vehicle is a short file in assets/vehicles naming family members + top hats; assembly specs in assets/assembly are generated by `vehicles.py compose` and never hand-edited."
+    },
+    "V2": {
+      "area": "V",
+      "locked": false,
+      "enforced_by": "p12 conform",
+      "version": 1,
+      "text": "Every chassis claims a platform in vehicle_standards.json builds; layout (wheelbase, track, overhangs, ride height, axle height) is derived from it; set enforce=true once conformance passes."
+    },
+    "V3": {
+      "area": "V",
+      "locked": false,
+      "enforced_by": "p12 check --full (AssemblyLine)",
+      "version": 1,
+      "text": "A complete vehicle counts only when step-by-step assembly passes and every test-line configuration (curb, laden) gates."
+    },
+    "K1": {
+      "area": "K",
+      "locked": true,
+      "enforced_by": "scripts/factory.py kaizen",
+      "version": 1,
+      "text": "Kaizen: a finding recurring in one factory becomes that factory's improvement; the same rule in >= 2 factories becomes a contract improvement (shared helper/standard) so the lesson reaches every factory."
+    },
+    "K2": {
+      "area": "K",
+      "locked": true,
+      "enforced_by": "scripts/factory.py rules",
+      "version": 1,
+      "text": "Override: anyone who finds a better way files `p12 rules propose <rule> --text ... --metric ... --better lower|higher`. It replaces the rule automatically after 3 independent proofs."
+    },
+    "K3": {
+      "area": "K",
+      "locked": true,
+      "enforced_by": "scripts/factory.py rules",
+      "version": 1,
+      "text": "A proof is one distinct product built the proposed way whose QA report is approved and whose declared metric beats the current rule's baseline. Rules in areas P/S/F/A/E need proofs from >= 2 factories. One disproof (a regression or failed gate) resets the count to zero."
+    },
+    "K4": {
+      "area": "K",
+      "locked": true,
+      "enforced_by": "scripts/factory.py rules",
+      "version": 1,
+      "text": "On adoption the rule text is replaced, its version increases, the old text is kept in history, and docs/FACTORY_RULES.md is regenerated."
+    },
+    "E1": {
+      "area": "E",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Read reports, not raw output: qa_report.json, .work/findings.json, improvements.json, `p12 status`/`why`. Tail logs only on failure."
+    },
+    "E2": {
+      "area": "E",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Never inspect GLBs or renders by hand to check fit or size; the audits measure them. Look at renders only for appearance questions."
+    },
+    "E3": {
+      "area": "E",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Smallest build that proves the change: one target with `p12 build`, then only the downstream products whose ports or sockets moved."
+    },
+    "E4": {
+      "area": "E",
+      "locked": false,
+      "enforced_by": "review",
+      "version": 1,
+      "text": "Long builds run in the background with a log and are waited on via completion notification, never by polling."
+    },
+    "EV1": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "vehicles.py check (top hats/platform)",
+      "version": 1,
+      "text": "Multi-energy platform: an EV uses the same chassis platform, cab, bodies, wheels and sockets as the ICE vehicles of that platform; only the powertrain differs. A dedicated EV chassis needs an R1 exception."
+    },
+    "EV2": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py check",
+      "version": 1,
+      "text": "An EV vehicle file sets powertrain: ev and names ev_battery, ev_drive_unit and ev_charge_port members; it lists no engine, transmission, ignition, fuel or exhaust system (vehicles.py check)."
+    },
+    "EV3": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "platform_layout.validate + Plant tests",
+      "version": 1,
+      "text": "Battery packs are sized by the EV factory from the platform layout: between the drive units, inset from the floor/rails, bottom above ground clearance; energy = volume x pack Wh/L and mass = energy / pack Wh/kg (standards.ev()). One pack product per platform."
+    },
+    "EV4": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py check",
+      "version": 1,
+      "text": "Drive units are one product per size class, used front AND rear on Socket_DriveUnit_F/R on the axle line; power and mass come from standards.ev().drive_units."
+    },
+    "EV5": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "scripts/vehicles.py check",
+      "version": 1,
+      "text": "HV interfaces must match (pack hv == drive unit hv) and charge ports must be a listed public standard (CCS1, SAE J3400); no adapters (R2)."
+    },
+    "EV6": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "review (next slice)",
+      "version": 1,
+      "text": "HV links between pack and drive units are generated connectors (orange HV cable stock, connector factory), never hand-placed cables."
+    },
+    "EV7": {
+      "area": "EV",
+      "locked": false,
+      "enforced_by": "blender/scripts/audit/test_line.py",
+      "version": 1,
+      "text": "EV test line: mass from the pack/drive-unit product sheets, power summed over drive units, AWD traction with two units; EVs gate on the same class bands as their platform."
+    },
+    "W1": {
+      "area": "W",
+      "locked": false,
+      "enforced_by": "scripts/plant.py hub",
+      "version": 1,
+      "text": "One storage facility: every raw material, stock shape, supplier SKU and finished product lives in the supply hub (assets/plant/supply_hub.json, generated by `p12 hub`). Factories draw inputs from it and deliver products to it; no factory keeps private stock or literal part lists."
+    },
+    "W2": {
+      "area": "W",
+      "locked": false,
+      "enforced_by": "scripts/plant.py (SUPPLIER_GENERATORS) + add_sku work orders",
+      "version": 1,
+      "text": "Supplier supply lines turn public trade standards (commodity/vehicle/stock standards) into catalog SKUs. A missing size is added to the standard (the supplier catalog), never typed into a factory."
+    },
+    "W3": {
+      "area": "W",
+      "locked": false,
+      "enforced_by": "scripts/plant.py workers",
+      "version": 1,
+      "text": "Products declare what they consume: a factory that cuts or fastens commodity parts writes a `bom` of hub SKUs in its product sheet; every SKU must exist in the hub (workers raise add_sku otherwise)."
+    },
+    "W4": {
+      "area": "W",
+      "locked": false,
+      "enforced_by": "scripts/plant.py workers",
+      "version": 1,
+      "text": "Workers run after every line: `p12 workers` compares demand (vehicles, houses, BOMs) with the hub and writes work orders in priority order: rebuild_fixed, fix, build, add_product, add_sku, new_factory, onboard."
+    },
+    "Q1": {
+      "area": "Q",
+      "locked": false,
+      "enforced_by": "scripts/plant.py workers (ingest)",
+      "version": 1,
+      "text": "Every failure enters the FAILED queue automatically (failed builds, assembly and test-line fail findings). Nobody fixes failures outside the queue."
+    },
+    "Q2": {
+      "area": "Q",
+      "locked": false,
+      "enforced_by": "scripts/plant.py queue fixed",
+      "version": 1,
+      "text": "A check-in agent fixes the cause in a factory, shared helper, standard or spec (G1/P2) and moves the item with `p12 queue fixed <id> --where <file> --note ...`; --where must be a factory/standard file, never a product (GLB, assets/built, public)."
+    },
+    "Q3": {
+      "area": "Q",
+      "locked": false,
+      "enforced_by": "scripts/plant.py workers --run",
+      "version": 1,
+      "text": "The next `p12 workers --run` rebuilds the FIXED queue in dependency order and reruns the line: a pass leaves the queue (history), a failure returns to FAILED with attempts + 1 and the last fix attached."
+    },
+    "Q4": {
+      "area": "Q",
+      "locked": false,
+      "enforced_by": "review + p12 kaizen",
+      "version": 1,
+      "text": "An item failing 3 times is a rule question: file a rule override proposal or a kaizen contract fix instead of a 4th product-level attempt."
+    },
+    "X1": {
+      "area": "X",
+      "locked": false,
+      "enforced_by": "scripts/plant.py sectors",
+      "version": 1,
+      "text": "Industrial, commercial and residential lines all run the same plant: standards -> supply hub -> factory -> audits -> queues, under G1. A line is plant_wired only when its products come from factories in the registry (assets/plant/sectors.json)."
+    },
+    "X2": {
+      "area": "X",
+      "locked": false,
+      "enforced_by": "scripts/plant.py workers (onboard orders)",
+      "version": 1,
+      "text": "Onboard legacy lines biggest-first (work order `onboard`): move literals into standards, create the factory, add manifest/TS entries, build through the sandbox, then flip plant_wired."
+    },
+    "RT1": {
+      "area": "RT",
+      "locked": false,
+      "enforced_by": "scripts/plant.py store + workers",
+      "version": 1,
+      "text": "One retail supplier per store file (assets/plant/stores/<id>.json). Its planogram is demand: every shelf need is filled from the supply hub (supplier SKU patterns), an existing factory product, a retail factory geometry, or an onboarded legacy line - in that order of preference. What the store stocks is hub supply for every other build."
+    },
+    "RT2": {
+      "area": "RT",
+      "locked": false,
+      "enforced_by": "blender/scripts/_shared/retail_catalog.py",
+      "version": 1,
+      "text": "Many makes, one geometry: a retail geometry product exists per container / shape class defined by a real standard (ANSI lamp code, IEC base or cell size, can-maker code, packaging size). Makes and models never fork geometry - they are material variants (make palette) and option sets on the shared product, listed in its product sheet `variants`."
+    },
+    "RT3": {
+      "area": "RT",
+      "locked": false,
+      "enforced_by": "retail_catalog.skus() (duplicate check)",
+      "version": 1,
+      "text": "Retail SKUs are generated, never typed: type x make x model options from retail_standards.json. Every model code is unique; names, specs (lumens, watts, mAh, net oz, AWG) and the geometry product id are derived by the catalog."
+    },
+    "RT4": {
+      "area": "RT",
+      "locked": false,
+      "enforced_by": "scripts/plant.py workers (new_factory, grouped)",
+      "version": 1,
+      "text": "A retail type whose factory does not exist yet raises ONE new_factory order per factory (with the shared id prefix), never per product. Its products enter the manifest only once the factory exists."
+    },
+    "RT5": {
+      "area": "RT",
+      "locked": false,
+      "enforced_by": "scripts/run_catalog_batch.py script_declares_asset",
+      "version": 1,
+      "text": "Catalog-driven factories declare FACTORY = \"<id>\" and PRODUCTS = retail_catalog.geometry_products(FACTORY); the batch runner accepts exactly the ids the catalog expands to, and single-asset mode builds only the target."
+    },
+    "RT6": {
+      "area": "RT",
+      "locked": false,
+      "enforced_by": "retail_standards.json review",
+      "version": 1,
+      "text": "Sizes cite their manufacturing standard in the SSOT (`_source`); brands and stores are fictional - never a real trademark, logo or store name."
+    }
+  },
+  "overrides": {}
+}

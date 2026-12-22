@@ -1,0 +1,22 @@
+{
+  "id": "van_reference",
+  "_doc": "Vehicle = shared family members + top hats. `python scripts/vehicles.py compose` writes assets/assembly/<id>.json.",
+  "platform": "frame_T1",
+  "top_hats": {
+    "cab": "mod_truck_cab_regular",
+    "interior": "mod_interior_classic_bench",
+    "front_body": "mod_body_front_clip_van",
+    "grille": "mod_grille_chrome_slat",
+    "headlights": "mod_light_truck_halogen_dual",
+    "rear_body": "mod_truck_bed_long",
+    "taillights": "mod_taillight_truck_blade"
+  },
+  "engine": "I4T_2.0",
+  "transmission": "M6",
+  "ignition_system": "IGN-COP-12V",
+  "fuel_system": "EFI-RETURNLESS-STD",
+  "exhaust_system": "SINGLE-2.5",
+  "wheel": "STEEL-17",
+  "electrical": "12V-STD",
+  "complete": true
+}

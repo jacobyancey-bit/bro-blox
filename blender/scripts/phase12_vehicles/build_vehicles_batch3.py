@@ -11,6 +11,9 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_beveled_box, add_cylinder,
     add_empty, add_collider_box, set_origin_to_point, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, finish, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)
@@ -26,11 +29,6 @@ def mats():
         "led_amber": make_mat("Lamp_Bulb_Emissive_Amber", (1.0, 0.62, 0.14, 1.0), roughness=0.22),
         "led_red": make_mat("Lamp_Bulb_Emissive_Red", (0.92, 0.14, 0.12, 1.0), roughness=0.22),
     }
-
-
-def finish(root, aid, size, center):
-    parent_to(add_collider_box("Collider_Box_01", size, center), root)
-    export_glb(os.path.join(OUT, f"{aid}.glb"))
 
 
 # --- Headlights & Lightbars (8) ---
@@ -232,8 +230,7 @@ def main():
         build_taillight_car_bar,
         build_taillight_suv_wrap,
     ]
-    for b in builders:
-        b()
+    run_builders(builders)
     print(f"[phase12_vehicles] Built {len(builders)} batch-3 lighting modules.")
 
 

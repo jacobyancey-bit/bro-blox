@@ -1,0 +1,21 @@
+{
+  "id": "sedan_ev_reference",
+  "_doc": "EV line: same platform, cab, bodies and wheels as sedan_reference (EV1 multi-energy platform); only the powertrain differs. `python scripts/vehicles.py compose` writes assets/assembly/sedan_ev_reference.json.",
+  "platform": "unibody_U1",
+  "top_hats": {
+    "cab": "mod_truck_cab_regular",
+    "interior": "mod_interior_classic_bench",
+    "front_body": "mod_body_front_clip_sedan",
+    "grille": "mod_grille_chrome_slat",
+    "headlights": "mod_light_truck_halogen_dual",
+    "rear_body": "mod_body_rear_deck_sedan",
+    "taillights": "mod_taillight_car_bar"
+  },
+  "wheel": "STEEL-16-CAR",
+  "electrical": "12V-STD",
+  "complete": true,
+  "powertrain": "ev",
+  "ev_battery": "PACK-U1",
+  "ev_drive_unit": "DU-COMPACT",
+  "ev_charge_port": "CCS1"
+}

@@ -6,6 +6,7 @@ Shared geometry kit for Hearth & Beam architecture / wall-decor builders.
     uv_mode="fit":   every face spans 0..1 (art canvases, screens).
 - extrude_profile: extrude an XZ outline (arches, half-round transoms) along Y.
 - arc_points: points along a circular arc in the XZ plane.
+- Every mesh built here gets eased hard edges + smooth weighted normals (ease_edges), as the plant gates expect.
 
 Conventions: 1 unit = 1 ft, Blender Z-up, wall length along X, thickness along Y,
 front face = -Y (exports to +Z in three.js via export_yup).
@@ -16,6 +17,9 @@ import bmesh
 from mathutils import Matrix, Vector
 
 WORLD_UV_SCALE = 0.25  # 1 UV unit per 4 ft
+EASE_FT = 0.012        # eased (rounded-over) edge on every hard corner, ~1/7 in: real stock is never knife-sharp
+EASE_FRAC = 0.2        # ...but never more than this share of the thinnest part, so thin plates keep their faces
+SHARP_DEG = 30.0       # only edges sharper than this get eased; arcs and curved runs stay as modelled
 
 
 def _face_uv_axes(normal):
@@ -50,8 +54,35 @@ def assign_box_uvs(bm, uv_mode="world"):
                 loop[uv_layer].uv = (loop.vert.co[ua] * WORLD_UV_SCALE, loop.vert.co[va] * WORLD_UV_SCALE)
 
 
-def bm_to_object(bm, name, mat=None, uv_mode="world"):
+def ease_edges(bm, min_dim):
+    """Bevel the hard edges (dihedral > SHARP_DEG) by EASE_FT, capped by EASE_FRAC of the thinnest part.
+    Gives the smooth-normal rounding the plant geometry gate expects (A-rules) without changing silhouettes."""
+    bm.normal_update()
+    sharp = [e for e in bm.edges if len(e.link_faces) == 2
+             and math.degrees(e.link_faces[0].normal.angle(e.link_faces[1].normal, 0.0)) > SHARP_DEG]
+    width = min(EASE_FT, max(min_dim, 1e-4) * EASE_FRAC)
+    if sharp and width > 1e-5:
+        bmesh.ops.bevel(bm, geom=sharp, offset=width, offset_type="OFFSET", segments=2, profile=0.5,
+                        affect="EDGES", clamp_overlap=True)
+
+
+def _smooth_weighted(obj):
+    obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+    mod = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
+    mod.keep_sharp = True
+    prev = bpy.context.view_layer.objects.active
+    bpy.context.view_layer.objects.active = obj
+    try:
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+    except RuntimeError:
+        obj.modifiers.remove(mod)
+    bpy.context.view_layer.objects.active = prev
+
+
+def bm_to_object(bm, name, mat=None, uv_mode="world", min_dim=None):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if min_dim is not None:
+        ease_edges(bm, min_dim)
     assign_box_uvs(bm, uv_mode)
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me)
@@ -60,6 +91,8 @@ def bm_to_object(bm, name, mat=None, uv_mode="world"):
     bpy.context.collection.objects.link(obj)
     if mat is not None:
         obj.data.materials.append(mat)
+    if min_dim is not None:
+        _smooth_weighted(obj)
     return obj
 
 
@@ -72,6 +105,7 @@ class BoxBatch:
         self.uv_mode = uv_mode
         self.bm = bmesh.new()
         self.count = 0
+        self.min_dim = float("inf")
 
     def add(self, size, center, rot=(0.0, 0.0, 0.0)):
         sx, sy, sz = size
@@ -86,6 +120,7 @@ class BoxBatch:
         )
         bmesh.ops.create_cube(self.bm, size=1.0, matrix=m)
         self.count += 1
+        self.min_dim = min(self.min_dim, sx, sy, sz)
         return self
 
     def add_span(self, x0, x1, y0, y1, z0, z1):
@@ -96,7 +131,7 @@ class BoxBatch:
         if self.count == 0:
             self.bm.free()
             return None
-        return bm_to_object(self.bm, self.name, self.mat, self.uv_mode)
+        return bm_to_object(self.bm, self.name, self.mat, self.uv_mode, min_dim=self.min_dim)
 
 
 def arc_points(cx, cz, r, a0, a1, segs):
@@ -118,7 +153,7 @@ def extrude_profile(name, outline_xz, y0, y1, mat=None, uv_mode="world"):
     for i in range(n):
         j = (i + 1) % n
         bm.faces.new((front[i], front[j], back[j], back[i]))
-    return bm_to_object(bm, name, mat, uv_mode)
+    return bm_to_object(bm, name, mat, uv_mode, min_dim=abs(y1 - y0))
 
 
 def wall_infill(batch, opening, width=4.0, height=8.0, thick=0.5):
@@ -152,4 +187,4 @@ def extrude_plan(name, outline_xy, z0, z1, mat=None, uv_mode="world"):
     for i in range(n):
         j = (i + 1) % n
         bm.faces.new((bottom[i], bottom[j], top[j], top[i]))
-    return bm_to_object(bm, name, mat, uv_mode)
+    return bm_to_object(bm, name, mat, uv_mode, min_dim=abs(z1 - z0))
