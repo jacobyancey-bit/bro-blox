@@ -18,6 +18,9 @@ ID TABLE (script_declares_asset needs the literals):
   "elec_fuse_box_e1950" "elec_receptacle_cover_flip_e1950"
   "elec_cord_lamp_spt2" "elec_cord_appliance_5_15" "elec_cord_dryer_14_30" "elec_cord_range_14_50" "elec_cable_usb_c" "elec_cable_usb_a_c"
   "elec_smoke_co" "elec_night_light" "elec_garage_opener" "elec_tv_65"
+  "garage_opener_rail_motor" "garage_opener_remote" "garage_keypad_exterior" "ev_charger_l2_pedestal"
+Garage + EV (wave 2 demo): opener rail/motor (same build as elec_garage_opener), visor remote, exterior keypad (UL 325 5 ft),
+Level 2 pedestal charger (NEC 625, J1772). Sizes: mep_standards.devices garage_remote / garage_keypad / ev_charger_l2_pedestal.
 Home devices (wave 1 demo): smoke + CO alarm (ceiling, hangs from z = h), plug-in night light, ceiling garage door opener
 (rail + photo eyes), 65 in TV (stand + VESA). Sizes: mep_standards.devices smoke_co / night_light / garage_opener / tv_65.
 """
@@ -59,6 +62,7 @@ IDS = [
     "elec_fuse_box_e1950", "elec_receptacle_cover_flip_e1950",
     "elec_cord_lamp_spt2", "elec_cord_appliance_5_15", "elec_cord_dryer_14_30", "elec_cord_range_14_50", "elec_cable_usb_c", "elec_cable_usb_a_c",
     "elec_smoke_co", "elec_night_light", "elec_garage_opener", "elec_tv_65",
+    "garage_opener_rail_motor", "garage_opener_remote", "garage_keypad_exterior", "ev_charger_l2_pedestal",
 ]
 PRODUCTS = {a: a for a in IDS}
 
@@ -519,6 +523,91 @@ def build_garage_opener(aid, k):
             "standards_extra": s["source"]}
 
 
+def build_garage_remote(aid, k):
+    """Visor garage door remote (UL 325 rolling-code transmitter): rounded body, 3 buttons, transmit LED, coin-cell door
+    on the back, spring visor clip. Lies flat on its back; origin bottom centre, buttons up (+Z)."""
+    s = DV["garage_remote"]
+    w, t, h = s["body_in"]
+    grey = _m("Elec_Remote_Grey", (0.2, 0.21, 0.23), 0.45)
+    k.add(IK.rb("Body_Remote", (w, h, t), (0, 0, t / 2), grey, 0.35))
+    for i in range(s["buttons"]):
+        k.add(IK.rb(f"Button_{i}", (w * 0.62, 0.62, 0.14), (0, h / 2 - 0.75 - i * 0.82, t + 0.05), k.grey, 0.4))
+    k.add(disc("LED_Transmit", (0, -h / 2 + 0.35, t), 0.07, 0.05, k.red, facing="z", segs=24))
+    k.add(IK.rb("Battery_Door", (w * 0.6, 1.1, 0.08), (0, -0.4, 0.02), grey, 0.3))
+    cl = s["clip_len_in"]
+    k.add(IK.tube("Visor_Clip", [(-0.35, h / 2 - 0.3, -0.02), (-0.35, h / 2 - 0.3 - cl, -0.15), (0.35, h / 2 - 0.3 - cl, -0.15), (0.35, h / 2 - 0.3, -0.02)],
+                  0.05, k.steel))
+    k.port("Radio", (0, 0, t / 2), "garage_radio", s["radio"])
+    return {"family": "garage_remote", "buttons": s["buttons"], "battery": s["battery"], "standards_extra": s["source"]}
+
+
+def build_garage_keypad(aid, k):
+    """Wireless exterior garage keypad (UL 325: 5 ft min above the floor): wall base on the door jamb, 12 backlit keys,
+    enter bar, flip-up weather cover (shown open), 9 V battery drawer, 2 screws. Wall plane y = 0, face -Y, origin at the
+    base centre (mount it at mount_aff_in)."""
+    s = DV["garage_keypad"]
+    w, d, h = s["body_in"]
+    body = _m("Elec_Keypad_Bronze", (0.25, 0.22, 0.2), 0.45)
+    k.add(ebox("Wall_Base", (0, -0.15, 0), (w - 0.2, 0.3, h - 0.2), body))
+    k.add(IK.rb("Housing", (w, d - 0.3, h), (0, -0.3 - (d - 0.3) / 2, 0), body, 0.3))
+    yf = -d
+    keys = [G.rbox(f"K{i}", (0.62 * IN, 0.14 * IN, 0.42 * IN), ((-0.75 + (i % 3) * 0.75) * IN, (yf - 0.05) * IN, (1.3 - (i // 3) * 0.6) * IN), k.grey,
+                   bevel=0.4, cuts=3) for i in range(s["keys"])]                # 3 cuts: 12 keys inside the 8k device budget
+    k.add(IK.merge("Keypad_Keys", keys))
+    k.add(IK.rb("Enter_Bar", (2.1, 0.14, 0.42), (0, yf - 0.05, -1.25), k.grey, 0.4))
+    cov = IK.rb("Flip_Cover_Open", (w * 0.95, 0.25, h * 0.62), (0, 0, 0), body, 0.3)
+    cov.rotation_euler = (math.radians(-100), 0, 0)
+    cov.location = (0, (yf - h * 0.31 * 0.98) * IN, (h / 2 + 0.2) * IN)
+    k.add(cov)
+    k.add(IK.lx("Cover_Hinge_Pin", IK.cyl_prof(0.1, w * 0.9, 0.02), k.steel, (-w * 0.45, yf - 0.1, h / 2), segs=16))
+    k.add(disc("LED_Backlight", (w / 2 - 0.4, yf, 1.9), 0.07, 0.05, _m("Elec_LED_Green", (0.1, 0.9, 0.2), 0.2, emission=(0.1, 0.9, 0.2, 1), emission_strength=1.5), facing="-y", segs=24))
+    k.add(IK.rb("Battery_Drawer", (w * 0.7, 0.3, 0.9), (0, -0.6, -h / 2 + 0.3), body, 0.3))
+    for i, z in enumerate((h / 2 - 0.5, -h / 2 + 0.5)):
+        screw(k, f"Base_Screw_{i}", 0, z, -0.3, k.steel)
+    k.port("Radio", (0, -d / 2, 0), "garage_radio", "rolling code")
+    return {"family": "garage_keypad", "keys": s["keys"], "mount_aff_in": s["mount_aff_in"], "standards_extra": s["source"]}
+
+
+def build_ev_pedestal(aid, k):
+    """Level 2 EV charger on a pedestal (NEC 625, SAE J1772): concrete pad + anchor nuts, post with the charger head,
+    status light bar + display, J1772 connector in its holster at 44 in (ADA reach), 18 ft cable on the hook, conduit
+    stub from the pad. Origin on the ground at the post centre; screen faces -Y."""
+    s = DV["ev_charger_l2_pedestal"]
+    pw, pd, ph = s["post_in"]
+    aw, ad, at = s["pad_in"]
+    con = _m("Elec_Concrete", (0.68, 0.67, 0.64), 0.9)
+    body = _m("Elec_EVSE_White", (0.92, 0.92, 0.9), 0.35)
+    trim = _m("Elec_EVSE_Charcoal", (0.15, 0.16, 0.17), 0.45)
+    k.add(IK.bx("Concrete_Pad", (aw, ad, at), (0, 0, at / 2), con, 0.4))
+    for i, (x, y) in enumerate(((-pw / 2 - 1.5, -pd / 2 - 1.5), (pw / 2 + 1.5, -pd / 2 - 1.5), (-pw / 2 - 1.5, pd / 2 + 1.5), (pw / 2 + 1.5, pd / 2 + 1.5))):
+        k.add(IK.lz(f"Pad_Anchor_Nut_{i}", [(0, 0), (0.45, 0), (0.45, 0.45), (0, 0.55)], k.steel, (x, y, at), segs=24))
+    k.add(IK.bx("Post_Base_Plate", (pw + 4, pd + 4, 0.5), (0, 0, at + 0.25), trim, 0.12))
+    k.add(IK.rb("Post", (pw, pd, ph), (0, 0, at + 0.5 + ph / 2), body, 0.3))
+    zt = at + 0.5 + ph
+    k.add(IK.rb("Charger_Head", (pw + 1.5, pd + 1.0, 16.0), (0, -0.3, zt - 8.0), body, 0.3))
+    k.add(IK.rb("Display_Bezel", (pw - 2.5, 0.3, 4.0), (0, -pd / 2 - 0.85, zt - 5.5), trim, 0.25))
+    k.add(IK.rb("Display_Screen", (pw - 3.5, 0.1, 3.0), (0, -pd / 2 - 1.02, zt - 5.5), _m("Elec_EVSE_LCD", (0.2, 0.45, 0.6), 0.2, emission=(0.2, 0.45, 0.6, 1), emission_strength=0.8), 0.2))
+    k.add(IK.rb("Status_Light_Bar", (pw - 2.0, 0.25, 0.6), (0, -pd / 2 - 0.85, zt - 10.5), _m("Elec_EVSE_Ring", (0.1, 0.6, 0.95), 0.2, emission=(0.1, 0.6, 0.95, 1), emission_strength=2.0), 0.3))
+    zh = s["holster_h_in"]
+    k.add(IK.rb("Holster", (3.2, 3.0, 4.5), (pw / 2 + 1.0, -1.0, zh), trim, 0.3))
+    k.add(IK.ly("Connector_J1772_Nozzle", [(0, 0), (1.1, 0), (1.1, 1.8), (0.95, 2.2), (0, 2.2)], trim, (pw / 2 + 1.0, -2.0, zh + 0.6), segs=32))
+    k.add(IK.rb("Connector_J1772_Handle", (1.6, 2.2, 6.0), (pw / 2 + 1.0, -2.2, zh + 4.4), trim, 0.35))
+    k.add(IK.bx("Connector_Latch_Button", (0.7, 0.5, 1.0), (pw / 2 + 1.0, -3.4, zh + 5.6), k.grey, 0.12))
+    k.add(IK.rb("Cable_Hook", (2.0, 4.0, 1.2), (-pw / 2 - 1.0, -1.5, zt - 18.0), trim, 0.3))
+    r = 0.35
+    pts = [(pw / 2 + 1.0, -2.2, zh + 7.4), (pw / 2 + 2.5, -3.5, zh + 10)]
+    for i in range(10):                                        # cable loops over the hook: two hanging coils
+        a = 2 * math.pi * i / 9
+        pts.append((-pw / 2 - 1.0 + 3.0 * math.sin(a) * 0.5, -3.0 - 2.5 * math.sin(a), zt - 18.6 - 12.0 * (1 - math.cos(a)) * 0.5))
+    pts.append((-pw / 2 - 0.6, 0.0, zt - 20.0))
+    k.add(IK.tube("Charging_Cable", pts, r, k.black, segs=12))
+    k.add(IK.tube("Supply_Conduit_Stub", [(0, pd / 2 + 2.0, at + 3.0), (0, pd / 2 + 2.0, 1.0), (0, pd / 2 + 3.0, 0.3)], 0.6, k.grey, segs=12))
+    k.port("Supply", (0, pd / 2 + 3.0, 0), "conduit", s["circuit"])
+    k.port("Connector", (pw / 2 + 1.0, -2.0, zh + 0.6), "sae_j1772", f'{s["amps"]} A')
+    return {"family": "evse", "amps": s["amps"], "circuit": s["circuit"], "connector": s["connector"], "cable_ft": s["cable_ft"],
+            "holster_h_in": zh, "standards_extra": s["source"]}
+
+
 def build_tv(aid, k):
     """65 in 16:9 flat-panel TV (CTA-2037 diagonal): thin bezel + glass screen, chassis with the thicker electronics hump,
     rear vent slots, VESA 400 x 300 M6 inserts (wall mount) and a centre pedestal stand (console), side input bay
@@ -566,7 +655,10 @@ def build_tv(aid, k):
 
 def builder_for(aid):
     homedev = {"elec_smoke_co": ("alarm", build_smoke_co), "elec_night_light": ("night_light", build_night_light),
-               "elec_garage_opener": ("garage_opener", build_garage_opener), "elec_tv_65": ("tv", build_tv)}
+               "elec_garage_opener": ("garage_opener", build_garage_opener), "elec_tv_65": ("tv", build_tv),
+               "garage_opener_rail_motor": ("garage_opener", build_garage_opener),        # R1: the same opener build
+               "garage_opener_remote": ("garage_remote", build_garage_remote), "garage_keypad_exterior": ("garage_keypad", build_garage_keypad),
+               "ev_charger_l2_pedestal": ("evse", build_ev_pedestal)}
     if aid in homedev:
         return homedev[aid]
     if aid.startswith("elec_receptacle_") and "cover" not in aid:

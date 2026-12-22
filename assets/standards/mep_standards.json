@@ -1819,6 +1819,48 @@
    ],
    "plug": "nema_1_15p",
    "source": "CTA-2037 diagonal (16:9: w = 0.8716 d, h = 0.4903 d); VESA MIS-F 400x300 M6 inserts; IEC 60320 C7 inlet + NEMA 1-15P"
+  },
+  "garage_remote": {
+   "body_in": [
+    1.6,
+    0.65,
+    3.4
+   ],
+   "buttons": 3,
+   "battery": "CR2032",
+   "clip_len_in": 2.6,
+   "radio": "rolling-code 315/390 MHz",
+   "source": "UL 325 + 16 CFR 1211 rolling-code transmitter; residential visor remote archetype (3 buttons, visor clip, coin cell)"
+  },
+  "garage_keypad": {
+   "body_in": [
+    3.0,
+    1.3,
+    5.5
+   ],
+   "keys": 12,
+   "battery": "9 V",
+   "mount_aff_in": 60,
+   "cover": "flip-up weather cover",
+   "source": "UL 325 30.1.1: user controls at least 5 ft above the floor (out of children's reach); wireless exterior entry keypad on the door jamb"
+  },
+  "ev_charger_l2_pedestal": {
+   "post_in": [
+    10.0,
+    7.0,
+    54.0
+   ],
+   "pad_in": [
+    24,
+    24,
+    4
+   ],
+   "amps": 48,
+   "circuit": "60 A 2-pole on 6 AWG, dedicated (NEC 625.40, 625.41 125%)",
+   "connector": "SAE J1772",
+   "cable_ft": 18,
+   "holster_h_in": 44,
+   "source": "NEC 2023 625 (625.17 cable 25 ft max, 625.40 dedicated branch circuit, 625.41 125% continuous); SAE J1772 Level 2; ADA 308 reach: holster 48 in max"
   }
  },
  "_sources": {}

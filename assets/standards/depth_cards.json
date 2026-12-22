@@ -204,6 +204,773 @@
   ],
   "cards": [
     {
+      "id": "park_backstop",
+      "label": "ballfield backstop",
+      "match": [
+        "^park_ballfield_backstop"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "posts": "post_",
+          "center mesh": "chain_link_center"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wings": "chain_link_wing",
+          "hood": "chain_link_hood",
+          "rails": "rail_",
+          "footings": "post_footing"
+        },
+        "ports": {
+          "home plate": "port_home_plate"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "post_footing"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "post_footing",
+            "min": 4,
+            "why": "4 posts set in concrete"
+          }
+        ]
+      }
+    },
+    {
+      "id": "park_footbridge",
+      "label": "pedestrian footbridge",
+      "match": [
+        "^park_footbridge"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "beams": "glulam_beam",
+          "deck": "deck_boards",
+          "abutments": "abutment"
+        }
+      },
+      "D2": {
+        "parts": {
+          "top rails": "top_rail",
+          "balusters": "balusters",
+          "posts": "rail_posts"
+        },
+        "ports": {
+          "path A": "port_path_a",
+          "path B": "port_path_b"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "balusters",
+            "min": 2,
+            "why": "baluster runs both sides (4 in sphere rule)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "park_pavilion",
+      "label": "24 x 16 ft park pavilion",
+      "match": [
+        "^park_pavilion"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "posts": "post_",
+          "beams": "glulam_beam",
+          "roof": "roof_panel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "slab": "concrete_slab",
+          "rafters": "rafters",
+          "ridge": "ridge",
+          "knee braces": "knee_brace"
+        },
+        "ports": {
+          "shelter": "port_shelter"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "post_base_bracket",
+            "min": 6,
+            "why": "6 posts on base brackets"
+          }
+        ]
+      }
+    },
+    {
+      "id": "park_playground",
+      "label": "composite play structure",
+      "match": [
+        "^park_playground"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "posts": "post_",
+          "deck": "deck_platform",
+          "slide": "slide_bed"
+        }
+      },
+      "D2": {
+        "parts": {
+          "barriers": "barrier_panel",
+          "steps": "step_ladder",
+          "climbing wall": "climbing_wall",
+          "surfacing": "safety_surfacing",
+          "roof": "roof_canopy"
+        },
+        "ports": {
+          "slide exit": "port_slide_exit",
+          "ladder": "port_ladder"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "climbing_holds",
+            "min": 1,
+            "why": "holds on the wall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "town_obelisk",
+      "label": "granite obelisk monument",
+      "match": [
+        "^town_monument_obelisk"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "shaft": "obelisk_shaft",
+          "plinth": "plinth_die"
+        }
+      },
+      "D2": {
+        "parts": {
+          "steps": "plinth_step",
+          "cap": "plinth_cap",
+          "plaque": "bronze_plaque",
+          "inscription": "inscription"
+        },
+        "ports": {
+          "plaza": "port_plaza"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "plinth_step",
+            "min": 2,
+            "why": "stepped plinth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "town_gateway",
+      "label": "town entry gateway monument",
+      "match": [
+        "^town_monument_gateway"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "masonry base": "masonry_base",
+          "piers": "pier_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "name panel": "name_panel",
+          "letters": "name_letters",
+          "cap": "cap_stone",
+          "planter": "planter",
+          "uplights": "uplight"
+        },
+        "ports": {
+          "power": "port_power"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "uplight_lens",
+            "min": 2,
+            "why": "two uplights"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tool_shovel",
+      "label": "round-point shovel",
+      "match": [
+        "^tool_shovel"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "blade": "blade_round_point",
+          "handle": "handle_ash"
+        }
+      },
+      "D2": {
+        "parts": {
+          "step": "turned_step",
+          "socket": "blade_socket",
+          "ferrule": "ferrule"
+        },
+        "ports": {
+          "grip": "port_grip"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "blade_rivet",
+            "min": 2,
+            "why": "socket riveted to the handle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tool_tape",
+      "label": "25 ft tape measure",
+      "match": [
+        "^tool_tape"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "case": "case_shell",
+          "blade": "tape_blade"
+        }
+      },
+      "D2": {
+        "parts": {
+          "lock": "blade_lock",
+          "clip": "belt_clip",
+          "hook": "end_hook",
+          "marks": "graduation"
+        },
+        "ports": {
+          "hook": "port_hook"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "graduation",
+            "min": 1,
+            "why": "blade graduations"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tool_multitool",
+      "label": "folding multitool",
+      "match": [
+        "^tool_multitool"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "handles": "handle_channel",
+          "jaws": "jaw_needle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "pivot": "pivot",
+          "tool stack": "folded_tool_stack",
+          "cutter": "wire_cutter"
+        },
+        "ports": {
+          "grip": "port_grip"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "jaw_needle",
+            "min": 2,
+            "why": "two pliers jaws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tool_gloves",
+      "label": "leather work gloves (pair)",
+      "match": [
+        "^tool_gloves"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "hands": "glove_hand"
+        }
+      },
+      "D2": {
+        "parts": {
+          "palm patch": "palm_reinforcement",
+          "cuff": "knit_cuff",
+          "tab": "pull_tab"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "glove_hand",
+            "min": 2,
+            "why": "a pair"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tech_phone",
+      "label": "smartphone",
+      "match": [
+        "^tech_phone"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "body": "body_frame",
+          "screen": "screen_glass"
+        }
+      },
+      "D2": {
+        "parts": {
+          "camera": "camera_module",
+          "buttons": "button_",
+          "port": "usb_c_port"
+        },
+        "ports": {
+          "USB-C": "port_usb_c"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "button_",
+            "min": 3,
+            "why": "power + volume up/down"
+          }
+        ]
+      }
+    },
+    {
+      "id": "garage_opener_kit",
+      "label": "garage opener rail + motor",
+      "match": [
+        "^garage_opener_rail"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "power head": "power_head",
+          "rail": "rail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "trolley": "trolley",
+          "release": "release",
+          "photo eyes": "photo_eye"
+        },
+        "ports": {
+          "plug": "port_plug"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "hanger|header"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "photo_eye",
+            "min": 2,
+            "why": "two safety-reversing eyes (16 CFR 1211)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "garage_remote",
+      "label": "visor garage remote",
+      "match": [
+        "^garage_opener_remote"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "body": "body_remote"
+        }
+      },
+      "D2": {
+        "parts": {
+          "buttons": "button",
+          "LED": "led",
+          "visor clip": "visor_clip",
+          "battery door": "battery_door"
+        },
+        "ports": {
+          "radio": "port_radio"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "button_",
+            "min": 3,
+            "why": "3 door buttons"
+          }
+        ]
+      }
+    },
+    {
+      "id": "garage_keypad",
+      "label": "exterior garage keypad",
+      "match": [
+        "^garage_keypad"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "housing": "housing",
+          "base": "wall_base"
+        }
+      },
+      "D2": {
+        "parts": {
+          "keys": "keypad_keys",
+          "enter": "enter_bar",
+          "cover": "flip_cover",
+          "battery": "battery_drawer"
+        },
+        "ports": {
+          "radio": "port_radio"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "wall_base"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "base_screw",
+            "min": 2,
+            "why": "2 jamb screws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ev_charger_pedestal",
+      "label": "Level 2 EV charger pedestal",
+      "match": [
+        "^ev_charger_l2"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "post": "post",
+          "head": "charger_head",
+          "pad": "concrete_pad"
+        }
+      },
+      "D2": {
+        "parts": {
+          "display": "display",
+          "status light": "status_light",
+          "connector": "connector_j1772",
+          "holster": "holster",
+          "cable": "charging_cable"
+        },
+        "ports": {
+          "supply": "port_supply",
+          "connector": "port_connector"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "pad_anchor_nut",
+            "min": 4,
+            "why": "post anchored to the pad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "mailbox_cbu",
+      "label": "cluster box unit (16 doors)",
+      "match": [
+        "^ext_mailbox_cbu"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "pedestal": "pedestal_post",
+          "cabinet": "cabinet_body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "doors": "customer_doors",
+          "locks": "customer_locks",
+          "parcel lockers": "parcel_locker",
+          "outgoing slot": "outgoing_mail_slot",
+          "master door": "rear_master"
+        },
+        "ports": {
+          "footing": "port_footing"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "parcel_lock",
+            "min": 2,
+            "why": "2 parcel lockers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site_cone",
+      "label": "28 in traffic cone",
+      "match": [
+        "^site_cone"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "cone": "cone_body",
+          "base": "base_square"
+        }
+      },
+      "D2": {
+        "parts": {
+          "bands": "retroreflective_band"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "retroreflective_band",
+            "min": 2,
+            "why": "6 in + 4 in white bands (MUTCD 6K.02)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site_barricade",
+      "label": "Type III barricade",
+      "match": [
+        "^site_barricade"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "uprights": "upright",
+          "rails": "rail_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "stripes": "rail_stripes",
+          "sandbags": "sandbag",
+          "warning light": "warning_light"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "rail_stripes",
+            "min": 3,
+            "why": "striped rails (MUTCD 6K.04)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site_fence",
+      "label": "temporary chain-link fence panel",
+      "match": [
+        "^site_fence_chainlink"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "frame": "panel_frame",
+          "mesh": "chain_link_mesh"
+        }
+      },
+      "D2": {
+        "parts": {
+          "stands": "stand_base",
+          "clamps": "panel_clamp"
+        },
+        "ports": {
+          "end L": "port_panel_end_l",
+          "end R": "port_panel_end_r"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "chain_link_mesh",
+            "min_verts": 1000,
+            "why": "diamond wire mesh, not a texture"
+          }
+        ]
+      }
+    },
+    {
+      "id": "site_trench_plate",
+      "label": "steel trench plate",
+      "match": [
+        "^site_trench_plate"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "plate": "steel_plate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wedge ramps": "asphalt_wedge",
+          "lifting holes": "lifting_hole",
+          "pins": "pin_head"
+        },
+        "ports": {
+          "trench": "port_trench"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "asphalt_wedge",
+            "min": 4,
+            "why": "ramped on all 4 edges"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sign_road_work_ahead",
+      "label": "W20-1 portable sign stand",
+      "match": [
+        "^sign_road_work"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "sign blank": "sign_face_blank",
+          "stand": "stand_leg"
+        }
+      },
+      "D2": {
+        "parts": {
+          "legend": "sign_legend",
+          "border": "sign_border",
+          "flags": "warning_flag",
+          "spring": "wind_spring"
+        },
+        "ports": {
+          "footprint": "port_footprint"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "sign_legend",
+            "min": 3,
+            "why": "ROAD / WORK / AHEAD"
+          }
+        ]
+      }
+    },
+    {
       "id": "street_bike_rack_u",
       "label": "inverted-U bike rack",
       "match": [

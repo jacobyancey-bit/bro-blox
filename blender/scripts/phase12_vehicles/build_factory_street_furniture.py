@@ -14,7 +14,9 @@ Product ids: "street_hydrant_class_aa", "street_hydrant_class_a", "street_hydran
   "street_bike_rack_u", "street_bin_trash_recycle", "street_fountain_hilo", "street_kiosk_wayfinding", "street_bus_shelter",
   "street_signal_cabinet", "street_signal_mast_arm", "street_signal_ped_head", "street_rrfb_beacon",
   "street_catch_basin_curb", "street_crosswalk_ladder", "street_curb_gutter", "street_curb_ramp", "street_sidewalk_5ft"
-Demo wave 2 (2026-12-22): amenities / signals / civil from street_standards (refs into parking + traffic standards).
+  "ext_mailbox_cbu_16" "site_cone_28in" "site_barricade_type3" "site_fence_chainlink_6ft" "site_trench_plate" "sign_road_work_ahead"
+  "park_ballfield_backstop" "park_footbridge" "park_pavilion_24x16" "park_playground_set" "town_monument_obelisk" "town_monument_gateway"
+Demo wave 2 (2026-12-22): amenities / signals / civil / work zone from street_standards (refs into parking + traffic standards).
 """
 
 import math
@@ -733,11 +735,517 @@ def build_sidewalk_5ft(aid, key):
     return _done(p, {"family": "sidewalk", "w_ft": R["residential_w_ft"], "t_in": t, "joints_ft": R["joints_ft"], "cross_slope": R["cross_slope_max"]})
 
 
+# ------------------------------------------------------------------ mail + work zone (wave 2, asset_id overrides)
+def build_mailbox_cbu_16(aid, key):
+    s = street.item(key)
+    p = _P()
+    body = _m("CBU_Powder_Coat", s["rgb"], 0.45, 0.5)
+    steel = _m("Steel_Galv", (0.7, 0.71, 0.72), 0.35, 0.85)
+    dark = _m("CBU_Slot_Dark", (0.03, 0.03, 0.03), 0.8)
+    W, D, Hc, Hp = s["w_in"], s["d_in"], s["cab_h_in"], s["ped_h_in"]
+    p.add(IK.bx("Pedestal_Base_Flange", (16, 14, 0.75), (0, 0, 0.375), body, 0.2))
+    for i, (x, y) in enumerate(((-6.5, -5.5), (6.5, -5.5), (-6.5, 5.5), (6.5, 5.5))):
+        p.add(IK.lz(f"Flange_Anchor_Nut_{i}", [(0, 0), (0.5, 0), (0.5, 0.5), (0, 0.6)], steel, (x, y, 0.75), segs=24))
+    p.add(IK.rb("Pedestal_Post", (10, 8, Hp - 0.75), (0, 0, 0.75 + (Hp - 0.75) / 2), body, 0.25))
+    p.add(IK.bx("Cabinet_Body", (W, D, Hc), (0, 0, Hp + Hc / 2), body, 0.35))
+    p.add(IK.rb("Roof_Cap_Sloped", (W + 2, D + 2, 3.0), (0, 0, Hp + Hc + 1.5), body, 0.3))
+    yf = -D / 2
+    cols, rows = 4, 4
+    dw, dh = (W - 4) / cols, 4.0
+    doors, locks, labels = [], [], []
+    for i in range(s["doors"]):
+        c, r = i % cols, i // cols
+        x = -W / 2 + 2 + dw / 2 + c * dw
+        z = Hp + Hc - 2.5 - dh / 2 - r * (dh + 0.4)
+        doors.append(IK.rb(f"D{i}", (dw - 0.3, 0.3, dh), (x, yf - 0.15, z), body, 0.12))
+        locks.append(IK.disc(f"L{i}", (x + dw * 0.3, yf - 0.3, z), 0.3, 0.15, steel, axis="-Y", segs=32))
+        labels.append(IK.rb(f"N{i}", (1.0, 0.06, 0.5), (x - dw * 0.25, yf - 0.33, z + 1.0), _m("CBU_Label", (0.92, 0.92, 0.9), 0.4), 0.2))
+    p.add(IK.merge("Customer_Doors", doors))
+    p.add(IK.merge("Customer_Locks", locks))
+    p.add(IK.merge("Door_Number_Labels", labels))
+    zp = Hp + 2.0
+    for i in range(s["parcel"]):
+        x = -W / 4 + i * W / 2
+        p.add(IK.rb(f"Parcel_Locker_Door_{i}", (W / 2 - 2.5, 0.35, 10.0), (x, yf - 0.18, zp + 5.0), body, 0.12))
+        p.add(IK.disc(f"Parcel_Lock_{i}", (x + W / 4 - 3.5, yf - 0.36, zp + 5.0), 0.35, 0.15, steel, axis="-Y", segs=32))
+    p.add(IK.rb("Outgoing_Mail_Slot", (8.0, 0.4, 1.2), (0, yf - 0.2, zp + 12.6), dark, 0.3))
+    p.add(IK.rb("Rear_Master_Door", (W - 3, 0.3, Hc - 3), (0, D / 2 + 0.15, Hp + Hc / 2), body, 0.12))
+    p.add(IK.disc("Rear_Master_Lock", (W / 2 - 3.5, D / 2 + 0.3, Hp + Hc / 2), 0.45, 0.15, steel, axis="Y", segs=32))
+    p.port("Footing", (0, 0, 0), "anchor_bolts", "4 x 1/2 in")
+    p.port("Mail_Slot", (0, yf, zp + 12.6), "outgoing_mail", None)
+    return _done(p, {"family": "cbu", "doors": s["doors"], "parcel_lockers": s["parcel"], "lock_band_in": [28, 67], "usps": "B-1118 Type I"})
+
+
+def build_cone_28in(aid, key):
+    s = street.item(key)
+    p = _P()
+    org = _m("Cone_Orange", tuple(street.spec()["colors"]["orange"]), 0.5)
+    wht = _m("Retroreflective_White", (0.95, 0.95, 0.95), 0.3)
+    blk = _m("Cone_Base_Black", (0.05, 0.05, 0.05), 0.7)
+    H, B = s["h_in"], s["base_in"]
+    p.add(IK.rb("Base_Square", (B, B, 1.6), (0, 0, 0.8), blk, 0.3))
+    rb, rt = 5.6, 1.1
+    p.add(IK.lz("Cone_Body", [(rb, 0), (rt, H - 1.6), (rt * 0.6, H - 1.3), (0, H - 1.3), (0, 0)], org, (0, 0, 1.6), segs=40))
+    def r_at(z):
+        return rb + (rt - rb) * (z - 1.6) / (H - 1.6)
+    for nm, (w, gap) in (("Band_Top_6in", s["band_top_in"]), ("Band_Low_4in", s["band_low_in"])):
+        z1 = H - gap if nm.startswith("Band_Top") else H - s["band_top_in"][1] - s["band_top_in"][0] - gap
+        z0 = z1 - w
+        p.add(IK.lz(f"Retroreflective_{nm}", [(r_at(z0) + 0.02, 0), (r_at(z0) + 0.06, 0.1), (r_at(z1) + 0.06, w - 0.1), (r_at(z1) + 0.02, w)], wht, (0, 0, z0), segs=40))
+    p.port("Stack", (0, 0, H), "cone_nest", "nests on another cone")
+    return _done(p, {"family": "cone", "h_in": H, "bands_in": [s["band_top_in"][0], s["band_low_in"][0]], "mutcd": "6K.02"})
+
+
+def build_barricade_type3(aid, key):
+    s = street.item(key)
+    p = _P()
+    org = _m("Stripe_Orange", tuple(street.spec()["colors"]["orange"]), 0.4)
+    wht = _m("Rail_White", (0.95, 0.95, 0.95), 0.35)
+    steel = _m("Upright_Steel", (0.62, 0.64, 0.66), 0.4, 0.8)
+    bag = _m("Sandbag_Burlap", (0.55, 0.45, 0.3), 0.9)
+    L, rh = s["rail_in"]
+    H = s["h_in"]
+    xs = (-L / 2 + 8, L / 2 - 8)
+    for i, x in enumerate(xs):
+        p.add(IK.bx(f"Upright_{i}", (2, 2, H - 2), (x, 0, 2 + (H - 2) / 2), steel, 0.25))
+        p.add(IK.bx(f"Foot_Skid_{i}", (3, 36, 2), (x, 0, 1), steel, 0.3))
+        p.add(IK.rb(f"Sandbag_{i}", (10, 16, 4.5), (x, 10, 2 + 2.25), bag, 0.45))
+    zs = [H - 2 - rh / 2 - k * (rh + 6) for k in range(s["rails"])]
+    sw = s["stripe_in"] / math.sin(math.radians(45))
+    for r, z in enumerate(zs):
+        p.add(IK.rb(f"Rail_{r}", (L, 1.0, rh), (-0, -1.6, z), wht, 0.12))
+        stripes = []
+        for side, y in (("F", -2.12), ("B", -1.08)):
+            x0 = -L / 2 + 1
+            while x0 + sw + rh < L / 2 - 1:
+                pts = [(x0, -rh / 2 + 0.3), (x0 + sw, -rh / 2 + 0.3), (x0 + sw + rh - 0.6, rh / 2 - 0.3), (x0 + rh - 0.6, rh / 2 - 0.3)]
+                o = IK.prism(f"S{r}{side}{len(stripes)}", pts, 0, 0.06, org, bevel=0.01)
+                o.rotation_euler = (math.radians(90), 0, 0)
+                o.location = (0, (y + (0.06 if side == "F" else 0)) * IN, z * IN)
+                stripes.append(o)
+                x0 += 2 * sw
+        p.add(IK.merge(f"Rail_Stripes_{r}", stripes))
+    p.add(IK.rb("Warning_Light_Housing", (5, 3, 6), (xs[1], -1.6, H + 3), _m("Light_Black", (0.05, 0.05, 0.05), 0.5), 0.3))
+    p.add(IK.disc("Warning_Light_Lens", (xs[1], -3.1, H + 3.5), 2.0, 0.6, _m("Lens_Amber", (1.0, 0.65, 0.05), 0.2, emission=(1, 0.6, 0.05, 1), emission_strength=2.0), axis="-Y", segs=32))
+    return _done(p, {"family": "barricade", "type": "III", "rails": s["rails"], "h_in": H, "mutcd": "6K.04"})
+
+
+def build_fence_chainlink_6ft(aid, key):
+    s = street.item(key)
+    p = _P()
+    galv = _m("Fence_Galv", (0.68, 0.7, 0.71), 0.35, 0.85)
+    con = _concrete()
+    W, H = s["panel_in"]
+    r = s["frame_od_in"] / 2
+    sw, sd, sh = s["stand_in"]
+    z0 = sh + 1.0
+    frame = [(-W / 2, 0, z0), (-W / 2, 0, z0 + H), (W / 2, 0, z0 + H), (W / 2, 0, z0), (-W / 2, 0, z0)]
+    p.add(IK.tube("Panel_Frame", frame[:2] + [(-W / 2 + 0.01, 0, z0 + H)], r, galv, segs=12))
+    p.add(IK.tube("Panel_Frame_Top", [(-W / 2, 0, z0 + H), (W / 2, 0, z0 + H)], r, galv, segs=12))
+    p.add(IK.tube("Panel_Frame_Right", [(W / 2, 0, z0 + H), (W / 2, 0, z0 - 3.0)], r, galv, segs=12))
+    p.add(IK.tube("Panel_Frame_Left", [(-W / 2, 0, z0 + H), (-W / 2, 0, z0 - 3.0)], r, galv, segs=12))
+    p.add(IK.tube("Panel_Frame_Bottom", [(-W / 2, 0, z0), (W / 2, 0, z0)], r, galv, segs=12))
+    p.add(IK.tube("Panel_Mid_Brace", [(-W / 2, 0, z0 + H / 2), (W / 2, 0, z0 + H / 2)], r * 0.8, galv, segs=12))
+    wires = []
+    pitch = s["mesh_in"] * 2.0
+    n = int((W + H) // pitch) + 1
+    x0, x1, zb, zt = -W / 2 + r, W / 2 - r, z0 + r, z0 + H - r
+    for d in (1, -1):
+        for i in range(n):
+            c = x0 - H + i * pitch                                  # line x = c + d (z - zb) for d = 1; clip to the panel
+            pts = []
+            for zz in (zb, zt):
+                xx = c + (zz - zb) if d == 1 else (x1 - (c - x0 + H)) + (zt - zz)
+                pts.append((xx, zz))
+            (xa, za), (xb, zb2) = pts
+            def clip(xa, za, xb, zb2):
+                if xa < x0:
+                    za += (x0 - xa) * (zb2 - za) / (xb - xa); xa = x0
+                if xb > x1:
+                    zb2 -= (xb - x1) * (zb2 - za) / (xb - xa); xb = x1
+                if xa > x1 or xb < x0 or abs(xb - xa) < 1.0:
+                    return None
+                return (xa, za), (xb, zb2)
+            seg = clip(*(pts[0] + pts[1])) if xa <= xb else clip(*(pts[1] + pts[0]))
+            if seg:
+                (a, b), (c2, d2) = seg
+                wires.append(IK.tube(f"W{d}{i}", [(a, 0, b), (c2, 0, d2)], 0.06, galv, segs=12))
+    p.add(IK.merge("Chain_Link_Mesh", wires))
+    for i, x in enumerate((-W / 2, W / 2)):
+        p.add(IK.rb(f"Stand_Base_{i}", (sw, sd, sh), (x, 0, sh / 2), con, 0.3))
+        p.add(IK.lz(f"Panel_Clamp_{i}", [(r + 0.05, 0), (r + 0.35, 0), (r + 0.35, 2.5), (r + 0.05, 2.5)], galv, (x, 0, z0 + H - 8), segs=32))
+    p.port("Panel_End_L", (-W / 2, 0, z0), "fence_clamp", "1-5/8 in frame")
+    p.port("Panel_End_R", (W / 2, 0, z0), "fence_clamp", "1-5/8 in frame")
+    return _done(p, {"family": "temp_fence", "panel_in": s["panel_in"], "mesh_in": s["mesh_in"]})
+
+
+def build_trench_plate(aid, key):
+    s = street.item(key)
+    p = _P()
+    steel = _m("Plate_Steel", (0.32, 0.3, 0.28), 0.6, 0.7)
+    asph = _m("Asphalt_Cold_Mix", (0.12, 0.12, 0.12), 0.95)
+    dark = _m("Hole_Dark", (0.02, 0.02, 0.02), 0.8)
+    W, L, t = s["plate_in"]
+    wd = s["wedge_in"]
+    p.add(IK.rb("Steel_Plate", (W, L, t), (0, 0, t / 2), steel, 0.12))          # superellipse: an eased box this large re-imports flat
+    for i, y in enumerate((-L / 2 + 10, L / 2 - 10)):
+        p.add(IK.disc(f"Lifting_Hole_{i}", (0, y, t), 1.25, 0.03, dark, axis="Z", segs=32))
+    for i, (x, y) in enumerate(((-W / 2 + 3, -L / 2 + 3), (W / 2 - 3, -L / 2 + 3), (-W / 2 + 3, L / 2 - 3), (W / 2 - 3, L / 2 - 3))):
+        p.add(IK.lz(f"Pin_Head_{i}", [(0, 0), (0.6, 0), (0.6, 0.3), (0, 0.4)], steel, (x, y, t), segs=24))
+    e = 0.1
+    sides = [[(-W / 2, -L / 2, t), (W / 2, -L / 2, t), (W / 2 + wd, -L / 2 - wd, e), (-W / 2 - wd, -L / 2 - wd, e)],
+             [(W / 2, L / 2, t), (-W / 2, L / 2, t), (-W / 2 - wd, L / 2 + wd, e), (W / 2 + wd, L / 2 + wd, e)],
+             [(-W / 2, L / 2, t), (-W / 2, -L / 2, t), (-W / 2 - wd, -L / 2 - wd, e), (-W / 2 - wd, L / 2 + wd, e)],
+             [(W / 2, -L / 2, t), (W / 2, L / 2, t), (W / 2 + wd, L / 2 + wd, e), (W / 2 + wd, -L / 2 - wd, e)]]
+    for i, top in enumerate(sides):
+        if i in (0, 3):
+            top = top[::-1]
+        p.add(_wedge(f"Asphalt_Wedge_Ramp_{i}", top, 0.0, asph, bevel=0.05))
+    p.port("Trench", (0, 0, 0), "trench_span", f'{L - 2 * s["bearing_in"]} in max span')
+    return _done(p, {"family": "trench_plate", "plate_in": s["plate_in"], "bearing_in": s["bearing_in"]})
+
+
+def build_sign_road_work_ahead(aid, key):
+    s = street.item(key)
+    p = _P()
+    org = _m("Sign_Orange", tuple(street.spec()["colors"]["orange"]), 0.35)
+    blk = _m("Sign_Black", (0.03, 0.03, 0.03), 0.5)
+    alu = _m("Aluminum_Back", (0.62, 0.64, 0.66), 0.4, 0.8)
+    steel = _m("Stand_Steel", (0.15, 0.15, 0.16), 0.45, 0.6)
+    w = s["w_in"]
+    d = w * math.sqrt(2) / 2
+    outline = [(0, -d), (d, 0), (0, d), (-d, 0)]
+    zc = s["bottom_in"] + d
+    parts = [G.plate("Sign_Face_Blank", outline, 0.08, (org, alu), fillet_in=2.0), G.band("Sign_Border", outline, 1.0, 2.0, -0.06, blk, fillet_in=2.0)]
+    lz = s["letter_in"]
+    for i, line in enumerate(s["legend"]):
+        parts.append(G.text(f"Sign_Legend{i}", line, lz, -0.08, blk, z_in=(1 - i) * lz * 1.5, max_w_in=w * 0.62))
+    for o in parts:
+        o.location.y += -1.2 * IN
+        o.location.z += zc * IN
+    p.add(*parts)
+    sp = s["stand_spread_in"]
+    p.add(IK.tube("Stand_Leg_A", [(-sp / 2, -sp / 2, 0.8), (sp / 2, sp / 2, 0.8)], 0.6, steel, segs=12))
+    p.add(IK.tube("Stand_Leg_B", [(-sp / 2, sp / 2, 0.8), (sp / 2, -sp / 2, 0.8)], 0.6, steel, segs=12))
+    for i, (x, y) in enumerate(((-sp / 2, -sp / 2), (sp / 2, sp / 2), (-sp / 2, sp / 2), (sp / 2, -sp / 2))):
+        p.add(IK.rb(f"Leg_Foot_{i}", (3, 3, 0.8), (x, y, 0.4), _m("Foot_Rubber", (0.05, 0.05, 0.05), 0.8), 0.35))
+    p.add(IK.rb("Stand_Hub", (4, 4, 3), (0, 0, 2.3), steel, 0.3))
+    coil = [(0.9 * math.cos(a), 0.9 * math.sin(a), 3.8 + a * 0.18) for a in [i * math.pi / 6 for i in range(37)]]
+    p.add(IK.tube("Wind_Spring_Coil", coil, 0.18, steel, segs=12))
+    zs = 3.8 + 36 * math.pi / 6 * 0.18
+    p.add(IK.tube("Sign_Mast", [(0, 0, zs), (0, 0, zc - 2)], 0.6, steel, segs=12))
+    p.add(IK.tube("Sign_Cross_Brace", [(-d + 4, -0.6, zc), (d - 4, -0.6, zc)], 0.4, steel, segs=12))
+    for i, x in enumerate((-d + 5, d - 5)):
+        p.add(IK.tube(f"Flag_Staff_{i}", [(x * 0.2, -1.6, zc + d - 3), (x * 0.45, -1.6, zc + d + 14)], 0.2, steel, segs=12))
+        p.add(IK.rb(f"Warning_Flag_{i}", (14, 0.3, 14), (x * 0.45 + (6 if x > 0 else -6), -1.6, zc + d + 7), org, 0.12))
+    p.port("Footprint", (0, 0, 0), "portable_stand", f"{sp} in legs")
+    return _done(p, {"family": "work_zone_sign", "code": s["code"], "w_in": w, "bottom_in": s["bottom_in"], "mutcd": "6F.16"})
+
+
+
+# ------------------------------------------------------------------ parks + monuments (wave 2 town hub)
+def _mesh_panel(name, x0, x1, z0, z1, pitch, r, mat, y=0.0):
+    """Diamond chain-link mesh between x0..x1, z0..z1 in the XZ plane at y: clipped diagonal wires, one merged mesh."""
+    wires = []
+    W, H = x1 - x0, z1 - z0
+    n = int((W + H) // pitch) + 2
+    for d in (1, -1):
+        for i in range(n):
+            c = -H + i * pitch                                     # x offset where the wire leaves the bottom edge
+            xa, za, xb, zb = (x0 + c, z0, x0 + c + H, z1) if d == 1 else (x1 - c, z0, x1 - c - H, z1)
+            if xa > xb:
+                xa, za, xb, zb = xb, zb, xa, za
+            if xa < x0:
+                za += (x0 - xa) * (zb - za) / (xb - xa); xa = x0
+            if xb > x1:
+                zb -= (xb - x1) * (zb - za) / (xb - xa); xb = x1
+            if xb - xa < 1.0:
+                continue
+            wires.append(IK.tube(f"W{d}{i}", [(xa, y, za), (xb, y, zb)], r, mat, segs=12))
+    return IK.merge(name, wires) if wires else None
+
+
+def build_ballfield_backstop(aid, key):
+    s = street.item(key)
+    p = _P()
+    galv = _m("Backstop_Galv", (0.68, 0.7, 0.71), 0.35, 0.85)
+    con = _concrete()
+    H = s["h_ft"] * 12
+    cw, ww = s["center_w_ft"] * 12, s["wing_w_ft"] * 12
+    ro = s["post_od_in"] / 2
+    a = math.radians(s["wing_deg"])
+    pts = [(-cw / 2 - ww * math.cos(a), -ww * math.sin(a)), (-cw / 2, 0), (cw / 2, 0), (cw / 2 + ww * math.cos(a), -ww * math.sin(a))]
+    for i, (x, y) in enumerate(pts):
+        p.add(IK.lz(f"Post_{i}", IK.cyl_prof(ro, H + 6, 0.3), galv, (x, y, 0), segs=32))
+        p.add(IK.lz(f"Post_Footing_{i}", [(0, 0), (ro + 4, 0), (ro + 4, 2), (ro + 1, 3), (0, 3)], con, (x, y, 0), segs=32))
+        p.add(IK.lz(f"Post_Cap_{i}", [(0, 0), (ro + 0.3, 0), (ro + 0.3, 1.0), (0, 2.0)], galv, (x, y, H + 6), segs=32))
+    p.add(IK.tube("Top_Rail_Center", [(-cw / 2, 0, H), (cw / 2, 0, H)], 0.83, galv, segs=12))
+    p.add(IK.tube("Mid_Rail_Center", [(-cw / 2, 0, H / 2), (cw / 2, 0, H / 2)], 0.83, galv, segs=12))
+    p.add(IK.tube("Bottom_Rail_Center", [(-cw / 2, 0, 6), (cw / 2, 0, 6)], 0.83, galv, segs=12))
+    p.add(_mesh_panel("Chain_Link_Center", -cw / 2 + ro, cw / 2 - ro, 6, H, s["mesh_in"] * 3.0, 0.09, galv))
+    for i, sgn in enumerate((-1, 1)):
+        x0, y0 = pts[1 if sgn < 0 else 2]
+        x1, y1 = pts[0 if sgn < 0 else 3]
+        for nm, z in (("Top", H), ("Mid", H / 2), ("Bottom", 6)):
+            p.add(IK.tube(f"{nm}_Rail_Wing_{i}", [(x0, y0, z), (x1, y1, z)], 0.83, galv, segs=12))
+        panel = _mesh_panel(f"Chain_Link_Wing_{i}", 0, ww - 2 * ro, 6, H, s["mesh_in"] * 3.0, 0.09, galv)
+        panel.rotation_euler = (0, 0, math.atan2(y1 - y0, x1 - x0))
+        panel.location = ((x0 + sgn * ro * math.cos(a)) * IN, (y0 - ro * math.sin(a)) * IN, 0)
+        p.add(panel)
+    hd = s["hood_ft"] * 12
+    for i, (x, y) in enumerate(pts[1:3]):
+        p.add(IK.tube(f"Hood_Arm_{i}", [(x, y, H + 4), (x, y + hd * 0.707, H + 4 + hd * 0.707)], 0.83, galv, segs=12))
+    p.add(IK.tube("Hood_Rail", [(-cw / 2, hd * 0.707, H + 4 + hd * 0.707), (cw / 2, hd * 0.707, H + 4 + hd * 0.707)], 0.83, galv, segs=12))
+    hood = _mesh_panel("Chain_Link_Hood", -cw / 2 + ro, cw / 2 - ro, 0, hd, s["mesh_in"] * 3.0, 0.09, galv)
+    hood.rotation_euler = (math.radians(-45), 0, 0)
+    hood.location = (0, 0, (H + 4) * IN)
+    p.add(hood)
+    p.add(IK.rb("Home_Plate_Marker", (17, 17, 0.5), (0, 20 * 12 + 8.5, 0.25), _m("Plate_White", (0.95, 0.95, 0.93), 0.5), 0.2))
+    p.port("Home_Plate", (0, 20 * 12 + 8.5, 0), "ballfield", "20 ft behind the plate")
+    return _done(p, {"family": "backstop", "h_ft": s["h_ft"], "plate_distance_ft": 20})
+
+
+def build_footbridge(aid, key):
+    s = street.item(key)
+    p = _P()
+    glu = _m("Glulam", (0.62, 0.45, 0.28), 0.6)
+    deck = _m("Deck_Boards", (0.55, 0.4, 0.26), 0.7)
+    steel = _m("Rail_Steel_Black", (0.08, 0.08, 0.09), 0.45, 0.6)
+    con = _concrete()
+    L, W = s["span_ft"] * 12, s["w_ft"] * 12
+    bw, bh = s["beam_in"]
+    dw, dt = s["deck_in"]
+    zt = bh + 6
+    for i, x in enumerate((-W / 2 + bw / 2 + 4, W / 2 - bw / 2 - 4)):
+        p.add(IK.bx(f"Glulam_Beam_{i}", (bw, L + 24, bh), (x, 0, 6 + bh / 2), glu, 0.4))
+    for i, y in enumerate((-L / 2 - 6, L / 2 + 6)):
+        p.add(IK.bx(f"Abutment_{i}", (W + 24, 30, 6 + bh), (0, y + (-1 if i == 0 else 1) * 6, (6 + bh) / 2), con, 0.5))
+    n = int((L + 24) // (dw + 0.25))
+    boards = [IK.bx(f"B{i}", (W, dw, dt), (0, -(L + 24) / 2 + dw / 2 + i * (dw + 0.25), zt + dt / 2), deck, 0.2) for i in range(n)]
+    p.add(IK.merge("Deck_Boards", boards))
+    rh = s["rail_in"]
+    gap = s["baluster_gap_in"]
+    for i, x in enumerate((-W / 2 + 2, W / 2 - 2)):
+        p.add(IK.tube(f"Top_Rail_{i}", [(x, -L / 2 - 6, zt + dt + rh), (x, L / 2 + 6, zt + dt + rh)], 1.0, steel, segs=12))
+        p.add(IK.tube(f"Bottom_Rail_{i}", [(x, -L / 2 - 6, zt + dt + 3), (x, L / 2 + 6, zt + dt + 3)], 0.75, steel, segs=12))
+        posts, bal = [], []
+        for k in range(int(L // 72) + 2):
+            y = -L / 2 - 6 + k * min(72, (L + 12) / max(1, int(L // 72) + 1))
+            posts.append(IK.bx(f"P{i}{k}", (2.5, 2.5, rh), (x, y, zt + dt + rh / 2), steel, 0.25))
+        p.add(IK.merge(f"Rail_Posts_{i}", posts))
+        nb = int((L + 12) // (gap + 0.75))
+        for k in range(nb):
+            y = -L / 2 - 6 + 0.75 + k * (gap + 0.75)
+            bal.append(IK.fx(f"Q{i}{k}", (0.75, 0.75, rh - 4), (x, y, zt + dt + 3 + (rh - 4) / 2), steel))    # square bar stock: honest flats, 12 tris
+        p.add(IK.merge(f"Balusters_{i}", bal))
+    p.port("Path_A", (0, -L / 2 - 20, zt + dt), "path", f'{s["w_ft"]} ft')
+    p.port("Path_B", (0, L / 2 + 20, zt + dt), "path", f'{s["w_ft"]} ft')
+    return _done(p, {"family": "footbridge", "span_ft": s["span_ft"], "rail_in": rh, "baluster_gap_in": gap, "aashto": "LRFD ped guide spec"})
+
+
+def build_pavilion_24x16(aid, key):
+    s = street.item(key)
+    p = _P()
+    wood = _m("Pavilion_Timber", (0.6, 0.42, 0.26), 0.65)
+    roof_m = _m("Standing_Seam_Green", (0.18, 0.32, 0.24), 0.45, 0.6)
+    con = _concrete()
+    L, W, E = s["l_ft"] * 12, s["w_ft"] * 12, s["eave_ft"] * 12
+    pt = s["post_in"]
+    bw, bh = s["beam_in"]
+    oh = s["overhang_in"]
+    p.add(IK.bx("Concrete_Slab", (L + 24, W + 24, s["slab_in"]), (0, 0, s["slab_in"] / 2), con, 0.5))
+    z0 = s["slab_in"]
+    xs = (-L / 2, 0, L / 2)
+    for i, x in enumerate(xs):
+        for j, y in enumerate((-W / 2, W / 2)):
+            p.add(IK.bx(f"Post_{i}{j}", (pt, pt, E - z0 - bh), (x, y, z0 + (E - z0 - bh) / 2), wood, 0.4))
+            p.add(IK.bx(f"Post_Base_Bracket_{i}{j}", (pt + 1, pt + 1, 4), (x, y, z0 + 2), _m("Bracket_Steel", (0.1, 0.1, 0.11), 0.4, 0.7), 0.2))
+            for sgn in (-1, 1):
+                kb = IK.bx(f"Knee_Brace_{i}{j}{'a' if sgn < 0 else 'b'}", (3.5, 3.5, 30), (0, 0, 0), wood, 0.3)
+                kb.rotation_euler = (0, sgn * math.radians(45), 0)
+                kb.location = ((x + sgn * 10.5) * IN if abs(x + sgn * 10.5) < L / 2 + 1 else x * IN, y * IN, (E - bh - 10.5) * IN)
+                if abs(x + sgn * 10.5) <= L / 2:
+                    p.add(kb)
+                else:
+                    bpy.data.objects.remove(kb, do_unlink=True)
+    for j, y in enumerate((-W / 2, W / 2)):
+        p.add(IK.bx(f"Glulam_Beam_{j}", (L + 2 * oh, bw, bh), (0, y, E - bh / 2), wood, 0.4))
+    rise = (W / 2 + oh) * s["pitch"]
+    ridge_z = E + rise
+    p.add(IK.bx("Ridge_Beam", (L + 2 * oh, bw, bh), (0, 0, ridge_z - bh / 2), wood, 0.4))
+    raf = []
+    n = int((L + 2 * oh) // 24) + 1
+    run = math.hypot(W / 2 + oh, rise)
+    ang = math.atan2(rise, W / 2 + oh)
+    for k in range(n):
+        x = -L / 2 - oh + k * (L + 2 * oh) / (n - 1)
+        for sgn in (-1, 1):
+            r = IK.bx(f"R{k}{sgn}", (1.5, run, 7.25), (0, 0, 0), wood, 0.2)
+            r.rotation_euler = (sgn * ang, 0, 0)
+            r.location = (x * IN, sgn * (W / 2 + oh) / 2 * IN, (E + rise / 2 + 2) * IN)
+            raf.append(r)
+    p.add(IK.merge("Rafters", raf))
+    for sgn, nm in ((-1, "Roof_Panel_S"), (1, "Roof_Panel_N")):
+        rp = IK.bx(nm, (L + 2 * oh + 4, run + 4, 2.0), (0, 0, 0), roof_m, 0.4)
+        rp.rotation_euler = (sgn * ang, 0, 0)
+        rp.location = (0, sgn * (W / 2 + oh) / 2 * IN, (E + rise / 2 + 7) * IN)
+        p.add(rp)
+    p.add(IK.bx("Ridge_Cap", (L + 2 * oh + 4, 10, 2.5), (0, 0, ridge_z + 5.5), roof_m, 0.6))
+    p.port("Shelter", (0, 0, z0), "picnic_area", f'{s["l_ft"]} x {s["w_ft"]} ft')
+    return _done(p, {"family": "pavilion", "l_ft": s["l_ft"], "w_ft": s["w_ft"], "eave_ft": s["eave_ft"], "ibc": "A-5 open structure"})
+
+
+def build_playground_set(aid, key):
+    s = street.item(key)
+    p = _P()
+    post_m = _m("Play_Post_Green", (0.1, 0.45, 0.25), 0.4, 0.4)
+    deck_m = _m("Play_Deck_Coated", (0.25, 0.27, 0.3), 0.6)
+    slide_m = _m("Play_Slide_Yellow", (0.98, 0.78, 0.1), 0.35)
+    panel_m = _m("Play_Panel_Blue", (0.15, 0.4, 0.8), 0.4)
+    roof_m = _m("Play_Roof_Red", (0.85, 0.2, 0.15), 0.4)
+    surf = _m("Rubber_Mulch", (0.45, 0.25, 0.15), 0.95)
+    D = s["deck_in"]
+    dx, dy = s["deck_ft"][0] * 12, s["deck_ft"][1] * 12
+    pr = s["post_in"] / 2
+    uz = s["use_zone_ft"] * 12
+    sl = s["slide_len_ft"] * 12
+    p.add(IK.rb("Safety_Surfacing_Use_Zone", (dx + 2 * uz + sl, dy + 2 * uz + 40, 3), (sl / 2, 0, 1.5), surf, 0.15))
+    zs = 3
+    top = D + 60 if s["roof"] else D + s["guard_in"] + 4
+    for i, (x, y) in enumerate(((-dx / 2, -dy / 2), (dx / 2, -dy / 2), (-dx / 2, dy / 2), (dx / 2, dy / 2))):
+        p.add(IK.lz(f"Post_{i}", IK.cyl_prof(pr, top - zs, 0.4), post_m, (x, y, zs), segs=32))
+        p.add(IK.lz(f"Post_Cap_{i}", [(0, 0), (pr + 0.4, 0), (pr + 0.4, 1.0), (0, 3.0)], post_m, (x, y, top), segs=32))
+    p.add(IK.bx("Deck_Platform", (dx, dy, 2), (0, 0, zs + D - 1), deck_m, 0.3))
+    for i, (sz, at) in enumerate((((dx - 2 * pr, 1.5, s["guard_in"]), (0, -dy / 2, zs + D + s["guard_in"] / 2)),
+                                  ((1.5, dy - 2 * pr, s["guard_in"]), (-dx / 2, 0, zs + D + s["guard_in"] / 2)))):
+        p.add(IK.rb(f"Barrier_Panel_{i}", sz, at, panel_m, 0.12))
+    p.add(IK.tube("Guardrail_Top_Back", [(-dx / 2, dy / 2, zs + D + s["guard_in"]), (dx / 2 - 30, dy / 2, zs + D + s["guard_in"])], 0.83, post_m, segs=12))
+    if s["roof"]:
+        rf = IK.rb("Roof_Canopy", (dx + 12, dy + 12, 14), (0, 0, top + 6), roof_m, 0.5)
+        p.add(rf)
+    zb = zs + D
+    slide_pts = [(dx / 2, 0, zb), (dx / 2 + 14, 0, zb), (dx / 2 + sl * 0.85, 0, zs + 12), (dx / 2 + sl, 0, zs + 10)]
+    bed = IK.tube("Slide_Bed", slide_pts, 9.0, slide_m, segs=16)
+    bed.scale = (1.0, 1.0, 0.25)
+    p.add(bed)
+    for sgn in (-1, 1):
+        p.add(IK.tube(f"Slide_Side_Wall_{'L' if sgn < 0 else 'R'}", [(x, sgn * 9.5, z + 4) for x, _, z in slide_pts], 1.2, slide_m, segs=12))
+    p.add(IK.bx("Slide_Exit_Support", (3, 16, 10), (dx / 2 + sl - 3, 0, zs + 5), post_m, 0.3))
+    steps = []
+    for k in range(int(D // 9)):
+        z = zs + 9 * (k + 1) - 0.5
+        steps.append(IK.bx(f"S{k}", (24, 10, 1.5), (0, -dy / 2 - 6 - (D - 9 * (k + 1)) * 0.75, z), deck_m, 0.3))
+    p.add(IK.merge("Step_Ladder_Treads", steps))
+    for sgn in (-1, 1):
+        p.add(IK.tube(f"Step_Handrail_{'L' if sgn < 0 else 'R'}", [(sgn * 13, -dy / 2 - 6 - D * 0.75, zs + 36), (sgn * 13, -dy / 2, zb + 36)], 0.83, post_m, segs=12))
+    wall = IK.rb("Climbing_Wall", (dx - 8, 2.0, D), (0, 0, 0), panel_m, 0.12)
+    wall.rotation_euler = (math.radians(15), 0, 0)
+    wall.location = (-0.0, (dy / 2 + 7) * IN, (zs + D / 2) * IN)
+    p.add(wall)
+    holds = [IK.rb(f"H{k}", (3, 2, 2.5), ((-dx / 2 + 10) + (k % 4) * (dx - 20) / 3, dy / 2 + 9.5 - (k // 4) * 2.5, zs + 8 + (k // 4) * 13), slide_m, 0.45) for k in range(12)]
+    p.add(IK.merge("Climbing_Holds", holds))
+    p.port("Slide_Exit", (dx / 2 + sl, 0, zs + 10), "play_exit", "slide")
+    p.port("Ladder", (0, -dy / 2 - 6 - D * 0.75, zs), "play_entry", "steps")
+    return _done(p, {"family": "playground", "deck_in": D, "guard_in": s["guard_in"], "use_zone_ft": s["use_zone_ft"], "astm": "F1487 + F1292"})
+
+
+def build_monument_obelisk(aid, key):
+    s = street.item(key)
+    p = _P()
+    granite = _m("Granite_Grey", (0.55, 0.55, 0.56), 0.35)
+    dark = _m("Granite_Polished_Dark", (0.12, 0.12, 0.13), 0.15)
+    bronze = _m("Bronze_Plaque", (0.55, 0.38, 0.18), 0.35, 0.8)
+    pl = s["plinth_ft"]
+    st, sr = s["step_in"]
+    z = 0
+    for k in range(2):
+        w = pl[0] * 12 - k * 2 * sr
+        p.add(IK.bx(f"Plinth_Step_{k}", (w, w, st), (0, 0, z + st / 2), granite, 0.5))
+        z += st
+    p.add(IK.bx("Plinth_Die", (pl[1] * 12, pl[1] * 12, pl[2] * 12), (0, 0, z + pl[2] * 6), dark, 0.75))
+    p.add(IK.bx("Plinth_Cap", (pl[1] * 12 + 6, pl[1] * 12 + 6, 6), (0, 0, z + pl[2] * 12 + 3), granite, 0.75))
+    z += pl[2] * 12 + 6
+    b = s["base_ft"] * 12
+    H = s["h_ft"] * 12
+    import bmesh
+    bm = bmesh.new()
+    t = b * 0.55
+    hs = H * 0.9
+    lo = [bm.verts.new((x * IN, y * IN, z * IN)) for x, y in ((-b / 2, -b / 2), (b / 2, -b / 2), (b / 2, b / 2), (-b / 2, b / 2))]
+    hi = [bm.verts.new((x * IN, y * IN, (z + hs) * IN)) for x, y in ((-t / 2, -t / 2), (t / 2, -t / 2), (t / 2, t / 2), (-t / 2, t / 2))]
+    apex = bm.verts.new((0, 0, (z + H) * IN))
+    bm.faces.new(lo[::-1])
+    for i in range(4):
+        j = (i + 1) % 4
+        bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+        bm.faces.new((hi[i], hi[j], apex))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new("Obelisk_Shaft")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(granite)
+    ob = bpy.data.objects.new("Obelisk_Shaft", me)
+    bpy.context.collection.objects.link(ob)
+    bv = ob.modifiers.new("Ease", "BEVEL")
+    bv.width = 0.5 * IN
+    bv.segments = 3
+    bv.limit_method = "ANGLE"
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.modifier_apply(modifier=bv.name)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    p.add(ob)
+    zp = st * 2 + pl[2] * 6
+    p.add(IK.rb("Bronze_Plaque", (24, 0.6, 16), (0, -pl[1] * 6 - 0.3, zp), bronze, 0.2))
+    for i, line in enumerate(s["inscription"]):
+        tx = G.text(f"Inscription_{i}", line, 2.2, -pl[1] * 6 - 0.65, dark, z_in=zp + 3.5 - i * 5.0, max_w_in=20)
+        p.add(tx)
+    p.port("Plaza", (0, -pl[0] * 6 - 24, 0), "plaza_path", None)
+    return _done(p, {"family": "monument", "h_ft": s["h_ft"] + (2 * st + pl[2] * 12 + 6) / 12, "inscription": s["inscription"]})
+
+
+def build_monument_gateway(aid, key):
+    s = street.item(key)
+    p = _P()
+    stone = _m("Stone_Veneer", (0.6, 0.55, 0.48), 0.85)
+    cap = _m("Cast_Stone_Cap", (0.82, 0.8, 0.74), 0.55)
+    panel = _m("Sign_Panel_Green", (0.08, 0.3, 0.2), 0.4)
+    gold = _m("Letter_Gold", (0.85, 0.68, 0.3), 0.3, 0.8)
+    soil = _m("Planter_Mulch", (0.3, 0.2, 0.12), 0.95)
+    leaf = _m("Planting_Green", (0.2, 0.45, 0.18), 0.8)
+    W, H, D = s["w_ft"] * 12, s["h_ft"] * 12, s["d_ft"] * 12
+    pw, ph = s["panel_ft"][0] * 12, s["panel_ft"][1] * 12
+    fw, fd = s["planter_ft"][0] * 12, s["planter_ft"][1] * 12
+    p.add(IK.bx("Planter_Curb", (fw, fd, 8), (0, -fd / 2 + D / 2 + 6, 4), cap, 0.6))
+    p.add(IK.bx("Planter_Bed_Mulch", (fw - 8, fd - 8, 2), (0, -fd / 2 + D / 2 + 6, 8.5), soil, 0.4))
+    p.add(IK.bx("Masonry_Base", (W, D, H - s["cap_in"]), (0, 0, (H - s["cap_in"]) / 2 + 9.5), stone, 0.75))
+    for i, x in enumerate((-W / 2 + 9, W / 2 - 9)):
+        p.add(IK.bx(f"Pier_{i}", (20, D + 4, H + 10), (x, 0, (H + 10) / 2 + 9.5), stone, 0.75))
+        p.add(IK.bx(f"Pier_Cap_{i}", (24, D + 8, s["cap_in"]), (x, 0, H + 10 + 9.5 + s["cap_in"] / 2), cap, 0.75))
+    p.add(IK.bx("Cap_Stone", (W - 30, D + 4, s["cap_in"]), (0, 0, H - s["cap_in"] / 2 + 9.5), cap, 0.75))
+    zc = 9.5 + (H - s["cap_in"]) / 2 + 2
+    p.add(IK.rb("Name_Panel", (pw, 1.5, ph), (0, -D / 2 - 0.75, zc), panel, 0.15))
+    p.add(IK.rb("Name_Panel_Border", (pw + 2, 0.8, ph + 2), (0, -D / 2 - 0.4, zc), gold, 0.12))
+    for i, (line, sz) in enumerate(zip(s["name"], (3.0, 5.0))):
+        p.add(G.text(f"Name_Letters_{i}", line, sz, -D / 2 - 1.6, gold, z_in=zc + (5 if i == 0 else -3), max_w_in=pw * 0.9))
+    shrubs = [IK.lz(f"Sh{k}", [(0, 0), (6, 1), (8, 6), (6, 12), (0, 14)], leaf, (-fw / 2 + 12 + k * (fw - 24) / 5, -fd + D / 2 + 22, 9.5), segs=32) for k in range(6)]
+    p.add(IK.merge("Planting_Shrubs", shrubs))
+    for i, x in enumerate((-pw / 3, pw / 3)):
+        p.add(IK.lz(f"Uplight_{i}", [(0, 0), (2.0, 0), (2.0, 4), (1.6, 4.5), (0, 4.5)], _m("Uplight_Bronze", (0.25, 0.2, 0.15), 0.4, 0.7), (x, -fd + D / 2 + 34, 9.5), segs=32))
+        p.add(IK.disc(f"Uplight_Lens_{i}", (x, -fd + D / 2 + 34, 14.0), 1.5, 0.2, _m("Uplight_Lens", (1, 0.95, 0.85), 0.2, emission=(1, 0.9, 0.7, 1), emission_strength=2.0), axis="Z", segs=32))
+    p.port("Power", (0, D / 2, 0), "conduit", "uplights")
+    return _done(p, {"family": "gateway_sign", "w_ft": s["w_ft"], "h_ft": s["h_ft"], "name": s["name"]})
+
+
+
 WAVE2 = {"bike_rack_u": build_bike_rack_u, "bin_trash_recycle": build_bin_trash_recycle, "fountain_hilo": build_fountain_hilo,
          "kiosk_wayfinding": build_kiosk_wayfinding, "bus_shelter": build_bus_shelter, "signal_cabinet": build_signal_cabinet,
          "signal_mast_arm": build_signal_mast_arm, "signal_ped_head": build_signal_ped_head, "rrfb_beacon": build_rrfb_beacon,
          "catch_basin_curb": build_catch_basin_curb, "crosswalk_ladder": build_crosswalk_ladder, "curb_gutter": build_curb_gutter,
-         "curb_ramp": build_curb_ramp, "sidewalk_5ft": build_sidewalk_5ft}
+         "curb_ramp": build_curb_ramp, "sidewalk_5ft": build_sidewalk_5ft, "mailbox_cbu_16": build_mailbox_cbu_16,
+         "cone_28in": build_cone_28in, "barricade_type3": build_barricade_type3, "fence_chainlink_6ft": build_fence_chainlink_6ft,
+         "trench_plate": build_trench_plate, "sign_road_work_ahead": build_sign_road_work_ahead,
+         "ballfield_backstop": build_ballfield_backstop, "footbridge": build_footbridge, "pavilion_24x16": build_pavilion_24x16,
+         "playground_set": build_playground_set, "monument_obelisk": build_monument_obelisk, "monument_gateway": build_monument_gateway}
 
 
 def build(aid):

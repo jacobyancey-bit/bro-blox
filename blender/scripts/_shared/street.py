@@ -95,20 +95,23 @@ def signage_ids() -> dict:
     return out
 
 
+WAVE2_SECTIONS = ("amenities", "signals", "civil", "work_zone", "parks")
+
+
 def furniture_ids() -> dict:
     S = spec()
     out = {f"street_hydrant_{k}": ("hydrant", k) for k in S["hydrants"]}
     out.update({f"street_bollard_{k}": ("bollard", k) for k in S["bollards"]})
     out.update({f"street_light_{k}": ("light", k) for k in S["streetlights"]})
-    for sec in ("amenities", "signals", "civil"):                 # demo wave 2 street line
-        out.update({f"street_{k}": (k, k) for k in S.get(sec, {})})
+    for sec in WAVE2_SECTIONS:                                    # demo wave 2 street / town line (asset_id overrides the street_ name)
+        out.update({v.get("asset_id", f"street_{k}"): (k, k) for k, v in S.get(sec, {}).items()})
     return out
 
 
 def item(key: str) -> dict:
     """An amenities / signals / civil entry with its `ref` section (parking / traffic standards) merged in."""
     S = spec()
-    for sec in ("amenities", "signals", "civil"):
+    for sec in WAVE2_SECTIONS:
         if key in S.get(sec, {}):
             d = dict(S[sec][key], id=key, section=sec)
             break

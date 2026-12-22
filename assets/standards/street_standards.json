@@ -22,7 +22,16 @@
     "MUTCD 3B.18 high-visibility (continental) crosswalk: 24 in bars on 24 in gaps across a 10 ft crosswalk (parking_standards.crossings), 90 mil thermoplastic",
     "Combined curb + gutter (6 in barrier curb, 24 in gutter pan, 1:12 pan slope) cast in 10 ft sections with 1/2 in expansion joints",
     "2010 ADA 406 + 705 / PROWAG R304: perpendicular curb ramp 1:12 max running slope, 2% cross slope, 48 in wide, 1:10 flares, 24 in truncated-dome detectable warning (parking_standards.curb_ramps)",
-    "Residential concrete sidewalk: 5 ft wide x 4 in thick, broom finish, control joints every 5 ft, 2% cross slope (parking_standards.sidewalks)"
+    "Residential concrete sidewalk: 5 ft wide x 4 in thick, broom finish, control joints every 5 ft, 2% cross slope (parking_standards.sidewalks)",
+    "MUTCD 11th ed. Part 6 (temporary traffic control): 6K.02 cones >= 28 in with two retroreflective white bands (6 in band 3-4 in from the top, 4 in band 2 in below); 6K.04 Type 3 barricade, 3 rails 8-12 in wide, >= 4 ft long, alternating orange + white 6 in stripes at 45 deg, >= 5 ft tall; 6F.16 W20-1 ROAD WORK AHEAD 48 in diamond, black on fluorescent orange, portable stand bottom >= 1 ft",
+    "Temporary construction fence: 6 x 10 ft galvanized chain-link panels (2 in mesh, 11.5 ga, 1-5/8 in frame), weighted stands + panel clamps (ASTM F567 practice)",
+    "Steel trench plate: 1 in plate spanning the trench with >= 12 in bearing each side, pinned, asphalt wedge ramp at the edges, 2 lifting holes (DOT temporary trench-plate practice)",
+    "USPS-B-1118 cluster box unit, Type I (16 customer doors, 2 parcel lockers, outgoing slot, rear-load master door) on a pedestal; customer locks 28-67 in AFF, accessible locks <= 48 in (ADA 308)",
+    "Little League / ASBA youth field practice: backstop >= 20 ft behind home plate, 3-panel chain-link backstop with 30 deg wings, 12-16 ft tall with a 45 deg hood, 9 ga mesh, Sch 40 posts",
+    "AASHTO LRFD Guide Specifications for the Design of Pedestrian Bridges (2009): 90 psf live load, 42 in rail (54 in for bikes), openings that reject a 4 in sphere below 34 in; ADA 405 running slope <= 5% (flat deck)",
+    "Open-air timber park pavilion: 8 x 8 posts on concrete piers, glulam beams, 6:12 gable roof with standing-seam metal, 4 in slab, 9 ft eave (IBC 2021 Group A-5, open structure)",
+    "ASTM F1487-21 + CPSC Public Playground Safety Handbook (2010): 5-12 composite structure, platforms > 30 in need guardrails (>= 29 in for 2-5 / 38 in for 5-12), > 48 in protective barriers, 6 ft use zone of impact-attenuating surfacing (ASTM F1292)",
+    "Civic monuments (generic, fictional town): dressed granite obelisk on a stepped plinth; masonry entry gateway sign with stone cap, planter bed and uplights (local sign code: <= 6 ft tall, 12 ft wide in the right-of-way setback)"
   ],
   "colors": {
     "red": [
@@ -59,6 +68,11 @@
       0.62,
       0.64,
       0.66
+    ],
+    "orange": [
+      0.98,
+      0.42,
+      0.05
     ]
   },
   "signs": {
@@ -420,6 +434,20 @@
         0.22,
         0.25
       ]
+    },
+    "mailbox_cbu_16": {
+      "asset_id": "ext_mailbox_cbu_16",
+      "w_in": 30,
+      "d_in": 18,
+      "cab_h_in": 34,
+      "ped_h_in": 28,
+      "doors": 16,
+      "parcel": 2,
+      "rgb": [
+        0.62,
+        0.6,
+        0.55
+      ]
     }
   },
   "signals": {
@@ -527,6 +555,160 @@
       "ref": "parking_standards.sidewalks",
       "len_ft": 20,
       "t_in": 4
+    }
+  },
+  "work_zone": {
+    "cone_28in": {
+      "asset_id": "site_cone_28in",
+      "h_in": 28,
+      "base_in": 14,
+      "band_top_in": [
+        6,
+        3.5
+      ],
+      "band_low_in": [
+        4,
+        2
+      ]
+    },
+    "barricade_type3": {
+      "asset_id": "site_barricade_type3",
+      "rail_in": [
+        72,
+        8
+      ],
+      "rails": 3,
+      "h_in": 60,
+      "stripe_in": 6,
+      "sandbags": 2
+    },
+    "fence_chainlink_6ft": {
+      "asset_id": "site_fence_chainlink_6ft",
+      "panel_in": [
+        120,
+        72
+      ],
+      "frame_od_in": 1.625,
+      "mesh_in": 2,
+      "stand_in": [
+        24,
+        8,
+        4
+      ]
+    },
+    "trench_plate": {
+      "asset_id": "site_trench_plate",
+      "plate_in": [
+        72,
+        120,
+        1.0
+      ],
+      "bearing_in": 12,
+      "wedge_in": 12
+    },
+    "sign_road_work_ahead": {
+      "asset_id": "sign_road_work_ahead",
+      "code": "W20-1",
+      "w_in": 48,
+      "legend": [
+        "ROAD",
+        "WORK",
+        "AHEAD"
+      ],
+      "letter_in": 6,
+      "bottom_in": 12,
+      "stand_spread_in": 40
+    }
+  },
+  "parks": {
+    "ballfield_backstop": {
+      "asset_id": "park_ballfield_backstop",
+      "center_w_ft": 20,
+      "wing_w_ft": 12,
+      "wing_deg": 30,
+      "h_ft": 14,
+      "hood_ft": 4,
+      "post_od_in": 4.0,
+      "mesh_in": 2
+    },
+    "footbridge": {
+      "asset_id": "park_footbridge",
+      "span_ft": 30,
+      "w_ft": 8,
+      "rail_in": 42,
+      "baluster_gap_in": 3.5,
+      "beam_in": [
+        6.75,
+        24
+      ],
+      "deck_in": [
+        5.5,
+        1.5
+      ]
+    },
+    "pavilion_24x16": {
+      "asset_id": "park_pavilion_24x16",
+      "l_ft": 24,
+      "w_ft": 16,
+      "eave_ft": 9,
+      "pitch": 0.5,
+      "post_in": 7.5,
+      "beam_in": [
+        5.5,
+        12
+      ],
+      "slab_in": 4,
+      "overhang_in": 18
+    },
+    "playground_set": {
+      "asset_id": "park_playground_set",
+      "deck_in": 48,
+      "deck_ft": [
+        5,
+        5
+      ],
+      "guard_in": 38,
+      "slide_len_ft": 10,
+      "post_in": 4.5,
+      "use_zone_ft": 6,
+      "roof": true
+    },
+    "monument_obelisk": {
+      "asset_id": "town_monument_obelisk",
+      "h_ft": 16,
+      "base_ft": 2.5,
+      "plinth_ft": [
+        6,
+        4.5,
+        3
+      ],
+      "step_in": [
+        12,
+        8
+      ],
+      "inscription": [
+        "FOUNDERS",
+        "EST. 1912"
+      ]
+    },
+    "monument_gateway": {
+      "asset_id": "town_monument_gateway",
+      "w_ft": 12,
+      "h_ft": 5.5,
+      "d_ft": 2,
+      "cap_in": 6,
+      "panel_ft": [
+        8,
+        2.5
+      ],
+      "name": [
+        "WELCOME TO",
+        "MAPLE HOLLOW"
+      ],
+      "planter_ft": [
+        16,
+        5
+      ]
     }
   }
 }

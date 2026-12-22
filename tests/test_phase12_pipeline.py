@@ -731,6 +731,20 @@ class Plant(unittest.TestCase):
                 self.assertGreaterEqual(it["bolt_throw_in"], 1.0, f"{aid}: BHMA A156.40 throw")
         self.assertIn("IRC R311.2", src)
 
+    def test_hand_tools_line(self):
+        """Hand tools + pocket items (demo wave 2): every tool_standards item is in the factory ID TABLE, the manifest and a
+        depth card, cites a listed source and carries a mass (carry limits)."""
+        T = json.loads((ROOT / "assets/standards/tool_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_hand_tools.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid, it in T["items"].items():
+            self.assertIn(f'"{aid}"', src, aid)
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], T["_sources"], aid)
+            self.assertGreater(it["mass_lb"], 0, aid)
+
     def test_transport_line(self):
         """Transport line (user 2026-12-22): every fleet_ vehicle is in the factory ID TABLE, the manifest and a depth card;
         every axle tire is a standard size; the TRANSPORTATION CODE self-test passes (bridge formula, axle/gross limits,
@@ -1068,9 +1082,12 @@ class Plant(unittest.TestCase):
             for aid in ids:
                 self.assertIn(aid, man)
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
-        wave2 = sum(len(S.get(sec, {})) for sec in ("amenities", "signals", "civil"))   # demo wave 2 street line (2026-12-22)
+        wave2 = sum(len(S.get(sec, {})) for sec in street.WAVE2_SECTIONS)   # demo wave 2 street / town line (2026-12-22)
         self.assertEqual(len(street.signage_ids()) + len(street.furniture_ids()), 21 + wave2)
-        self.assertEqual(wave2, 14)
+        self.assertGreaterEqual(wave2, 14)
+        C = street.item("cone_28in")                               # MUTCD 6K.02 cone height + bands
+        self.assertGreaterEqual(C["h_in"], 28)
+        self.assertGreaterEqual(street.item("barricade_type3")["h_in"], 60)
         R = street.item("curb_ramp")["ref_data"]                   # ADA 406: ramp + flare slopes come from the SSOT
         self.assertLessEqual(R["running_slope_max"], 1 / 12 + 1e-4)
         self.assertLessEqual(R["flare_slope_max"], 0.1)

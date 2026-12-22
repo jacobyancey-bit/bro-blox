@@ -2021,7 +2021,19 @@
         "street_crosswalk_ladder",
         "street_curb_gutter",
         "street_curb_ramp",
-        "street_sidewalk_5ft"
+        "street_sidewalk_5ft",
+        "ext_mailbox_cbu_16",
+        "site_cone_28in",
+        "site_barricade_type3",
+        "site_fence_chainlink_6ft",
+        "site_trench_plate",
+        "sign_road_work_ahead",
+        "park_ballfield_backstop",
+        "park_footbridge",
+        "park_pavilion_24x16",
+        "park_playground_set",
+        "town_monument_obelisk",
+        "town_monument_gateway"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_street_furniture.py"
@@ -2035,7 +2047,9 @@
           "parking.curb_ramps",
           "parking.sidewalks",
           "parking.crossings",
-          "traffic.signals"
+          "traffic.signals",
+          "street.work_zone",
+          "street.parks"
         ],
         "stock": []
       },
@@ -2140,7 +2154,11 @@
     },
     "electrical": {
       "prefixes": [
-        "elec_"
+        "elec_",
+        "garage_opener_rail_motor",
+        "garage_opener_remote",
+        "garage_keypad_exterior",
+        "ev_charger_l2_pedestal"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_electrical.py"
@@ -2149,14 +2167,21 @@
         "elec_garage_opener",
         "elec_night_light",
         "elec_smoke_co",
-        "elec_tv_65"
+        "elec_tv_65",
+        "garage_opener_rail_motor",
+        "garage_opener_remote",
+        "garage_keypad_exterior",
+        "ev_charger_l2_pedestal"
       ],
       "consumes": {
         "standards": [
           "mep.devices",
           "mep.plugs",
           "mep.cords",
-          "era.device_swaps"
+          "era.device_swaps",
+          "mep.devices.garage_remote",
+          "mep.devices.garage_keypad",
+          "mep.devices.ev_charger_l2_pedestal"
         ],
         "stock": []
       },
@@ -2440,6 +2465,38 @@
           "security.items",
           "security.door",
           "mep.devices"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "hand_tools": {
+      "prefixes": [
+        "tool_shovel_round_point",
+        "tool_tape_measure_25",
+        "tool_multitool",
+        "tool_gloves_work",
+        "tech_phone_smart"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_hand_tools.py"
+      ],
+      "products": [
+        "tech_phone_smart",
+        "tool_gloves_work",
+        "tool_multitool",
+        "tool_shovel_round_point",
+        "tool_tape_measure_25"
+      ],
+      "consumes": {
+        "standards": [
+          "tool.items"
         ],
         "stock": []
       },
