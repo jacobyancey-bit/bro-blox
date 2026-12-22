@@ -187,7 +187,7 @@
   },
   {
    "id": "warehouse_line",
-   "status": "in_progress",
+   "status": "done",
    "what": "wh_ factory: GMA pallets, selective pallet rack (uprights, beams, wire decks, row spacers, column guards, load plaques), shelving, bins, stretch wrapper, bollards; warehouse engine: every built product gets a stock location (bin/rack/bay) with capacity, weight + clearance rules (NFPA 13 18 in below sprinklers, aisle widths per truck type) feeding gameplay inventory",
    "sources": "ANSI MH16.1, NFPA 13, GMA pallet"
   },
