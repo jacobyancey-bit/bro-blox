@@ -1,0 +1,489 @@
+{
+ "_doc": "Master Inspector checklists (docs/MASTER_INSPECTOR_PLAN.md). Real final-inspection items (IRC/NEC/IPC residential final, IBC/IFC/ADA commercial final, home-inspector SOP, punch) + the video-game demo walkthrough. auto = evaluated by scripts/master_inspector.py now; vision = camera-station evidence (inspector step 5); bot = the walkthrough bot on the game build (step 4).",
+ "_sources": {
+  "residential": "IRC 2021 R302, R310-R315, R319, R401; NEC 2020 110.26, 210.8, 210.52, 240.24; IPC 504.6",
+  "commercial": "IBC 2021 1006-1013, IFC 2021 503, 906; 2010 ADA Standards 206, 308, 603",
+  "sop": "ASHI Standard of Practice / InterNACHI SOP (roof, exterior, structure, systems, interior)",
+  "game": "standard pre-release QA walkthrough categories (boot, movement, collision, interaction, visual, world, audio, performance, save, softlock, accessibility)"
+ },
+ "severity": {
+  "critical": "safety/code, crash, softlock, missing core beat",
+  "major": "wrong spot, looks wrong, broken interaction",
+  "minor": "polish"
+ },
+ "approval": "0 critical + 0 major at every level, the walkthrough passes end to end; minors listed with sign-off (owner approved 2026-12-22)",
+ "checks": [
+  {
+   "id": "L0.built",
+   "level": "L0",
+   "area": "item",
+   "check": "Every demo product is built and promoted (GLB present, catalog verified)",
+   "source": "plant QA (p12 build)",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "built"
+  },
+  {
+   "id": "L0.depth",
+   "level": "L0",
+   "area": "item",
+   "check": "Every demo product passes depth D1-D5 (identity, connections, support, surface detail, budget)",
+   "source": "assets/standards/depth_cards.json",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "depth"
+  },
+  {
+   "id": "L0.card",
+   "level": "L0",
+   "area": "item",
+   "check": "Every demo product has a depth card (so it is graded at all)",
+   "source": "depth_cards.json",
+   "evidence": "auto",
+   "severity": "minor",
+   "auto": "card"
+  },
+  {
+   "id": "L1.inside",
+   "level": "L1",
+   "area": "placement",
+   "check": "Each placed item sits inside its room's clear interior (no clipping into walls)",
+   "source": "house.py placer geometry",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "inside_room"
+  },
+  {
+   "id": "L1.overlap",
+   "level": "L1",
+   "area": "placement",
+   "check": "Floor items do not overlap each other (rugs excepted)",
+   "source": "house.py placer geometry",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "floor_overlap"
+  },
+  {
+   "id": "L1.support",
+   "level": "L1",
+   "area": "placement",
+   "check": "Items placed ON a surface have a supporting surface under them at the right height (nothing floating)",
+   "source": "depth D3 support rule, applied in the scene",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "on_support"
+  },
+  {
+   "id": "L1.heights",
+   "level": "L1",
+   "area": "placement",
+   "check": "Wall devices and fixtures at trade heights (receptacles, switches, towel bars, mirrors, thermostat, panel)",
+   "source": "house heights table (NEC 210.52 / ADA 308 / trade practice)",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "heights"
+  },
+  {
+   "id": "L1.swing",
+   "level": "L1",
+   "area": "placement",
+   "check": "No furniture inside a door swing",
+   "source": "IRC R311.2 / practice",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "door_swing"
+  },
+  {
+   "id": "L2.path",
+   "level": "L2",
+   "area": "room",
+   "check": "A 36 in clear walking path joins every doorway of the room",
+   "source": "IRC R311.6 hallway width; furniture-layout practice (36 in main paths)",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "circulation"
+  },
+  {
+   "id": "L2.free",
+   "level": "L2",
+   "area": "room",
+   "check": "Free floor is between 30% and 75% of the room (not cramped, not empty)",
+   "source": "interior-design practice",
+   "evidence": "auto",
+   "severity": "minor",
+   "auto": "free_floor"
+  },
+  {
+   "id": "L2.identity",
+   "level": "L2",
+   "area": "room",
+   "check": "The room reads as its type: its signature items are present (bed in a bedroom, toilet in a bath, ...)",
+   "source": "liveliness_standards.json signatures",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "signature"
+  },
+  {
+   "id": "L3.code",
+   "level": "L3",
+   "area": "systems",
+   "check": "house.issues() is empty: framing, stairs, guards, egress, electrical, plumbing, gas, HVAC, energy rules in house.py",
+   "source": "IRC 2021 + NEC 2020 as encoded in house.py",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "house_issues"
+  },
+  {
+   "id": "L3.smoke",
+   "level": "L3",
+   "area": "systems",
+   "check": "Smoke alarm in every sleeping room, outside each sleeping area, every level; CO alarm outside sleeping areas (fuel-burning house)",
+   "source": "IRC 2021 R314 / R315",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "alarms"
+  },
+  {
+   "id": "L3.gfci",
+   "level": "L3",
+   "area": "systems",
+   "check": "GFCI protection in baths, kitchen counters, garage, basement unfinished, outdoors, laundry",
+   "source": "NEC 2020 210.8",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "gfci"
+  },
+  {
+   "id": "L3.panel",
+   "level": "L3",
+   "area": "systems",
+   "check": "Panel: 30 in wide x 36 in deep working space clear, labeled circuits, not in a bathroom or closet",
+   "source": "NEC 2020 110.26, 240.24",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "panel_space"
+  },
+  {
+   "id": "L3.whtp",
+   "level": "L3",
+   "area": "systems",
+   "check": "Water heater T&P discharge piped to within 6 in of the floor; expansion tank on a closed system; gas shutoff + sediment trap",
+   "source": "IPC 504.6 / IRC 2021 G2419",
+   "evidence": "evidence: camera station + plumbing ports",
+   "severity": "major",
+   "auto": "vision"
+  },
+  {
+   "id": "L3.stairs",
+   "level": "L3",
+   "area": "systems",
+   "check": "Stairs: riser <= 7-3/4 in, tread >= 10 in, handrail 34-38 in, guards >= 36 in where drop > 30 in",
+   "source": "IRC 2021 R311.7, R312",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "stairs"
+  },
+  {
+   "id": "L3.egress",
+   "level": "L3",
+   "area": "systems",
+   "check": "Every sleeping room and basement has an emergency escape opening (5.7 sf, 44 in sill max)",
+   "source": "IRC 2021 R310",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "egress"
+  },
+  {
+   "id": "L3.garage",
+   "level": "L3",
+   "area": "systems",
+   "check": "Garage-dwelling separation: 1/2 in gypsum, solid or 20-min door, self-closing",
+   "source": "IRC 2021 R302.5-6",
+   "evidence": "evidence: camera station",
+   "severity": "major",
+   "auto": "vision"
+  },
+  {
+   "id": "L4.lot",
+   "level": "L4",
+   "area": "lot",
+   "check": "Lot checks in the blueprint pass (drive, walks, setbacks, utilities to meters, mail, trash staging)",
+   "source": "scripts/demo_blueprint.py checks",
+   "evidence": "auto",
+   "severity": "major",
+   "auto": "lot_checks"
+  },
+  {
+   "id": "L4.address",
+   "level": "L4",
+   "area": "lot",
+   "check": "Address numbers visible from the street (4 in min, contrasting)",
+   "source": "IRC 2021 R319",
+   "evidence": "evidence: camera station",
+   "severity": "minor",
+   "auto": "vision"
+  },
+  {
+   "id": "L4.grade",
+   "level": "L4",
+   "area": "lot",
+   "check": "Grade falls away from the foundation (6 in in the first 10 ft); downspouts discharge away",
+   "source": "IRC 2021 R401.3",
+   "evidence": "evidence: terrain sample",
+   "severity": "major",
+   "auto": "vision"
+  },
+  {
+   "id": "L4.garagefit",
+   "level": "L4",
+   "area": "lot",
+   "check": "The household vehicles fit the garage (door, width, depth)",
+   "source": "parking_standards garages",
+   "evidence": "auto",
+   "severity": "minor",
+   "auto": "garage_fit"
+  },
+  {
+   "id": "L5.geometry",
+   "level": "L5",
+   "area": "town",
+   "check": "Town geometry + utility audit passes (overlaps, network, turn lanes, sight, drives, utilities, conflicts)",
+   "source": "scripts/town_layout.py",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "town_geo"
+  },
+  {
+   "id": "L5.systems",
+   "level": "L5",
+   "area": "town",
+   "check": "Municipal systems pass (egress, fire lanes, ADA, signals, mobility, service, furniture, zoning, routes)",
+   "source": "scripts/town_systems.py",
+   "evidence": "auto",
+   "severity": "critical",
+   "auto": "town_systems"
+  },
+  {
+   "id": "L5.extinguisher",
+   "level": "L5",
+   "area": "town",
+   "check": "Commercial / civic buildings: extinguishers within 75 ft travel, exit signs + emergency lights at exits",
+   "source": "IFC 2021 906, IBC 2021 1013/1008",
+   "evidence": "evidence: interior camera stations",
+   "severity": "major",
+   "auto": "vision"
+  },
+  {
+   "id": "L5.ada_rest",
+   "level": "L5",
+   "area": "town",
+   "check": "Public buildings: accessible restroom + route from the accessible stall to the entrance",
+   "source": "2010 ADA Standards 206, 603",
+   "evidence": "evidence: interior plans",
+   "severity": "major",
+   "auto": "vision"
+  },
+  {
+   "id": "L3.sop_roof",
+   "level": "L3",
+   "area": "condition",
+   "check": "Roof, flashing, gutters + downspouts present and continuous (home-inspector SOP)",
+   "source": "ASHI / InterNACHI standards of practice",
+   "evidence": "evidence: exterior camera stations",
+   "severity": "minor",
+   "auto": "vision"
+  },
+  {
+   "id": "L2.punch",
+   "level": "L2",
+   "area": "finish",
+   "check": "Punch list: trim joints closed, caulk lines, paint coverage, hardware installed on every door and drawer",
+   "source": "finish-carpentry punch practice",
+   "evidence": "evidence: room camera stations",
+   "severity": "minor",
+   "auto": "vision"
+  }
+ ],
+ "demo_walkthrough": [
+  {
+   "id": "W.boot",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Boot + load: the demo launches to the title / spawn in under the load budget, no console errors",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.spawn",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Spawn at the Starter Home in a valid spot, onboarding prompts readable at 1440p",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.collide",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Collision on every wall, prop and vehicle: a movement sweep finds no walk-through",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.stuck",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Navmesh sweep: no stuck spots, every room + yard + street reachable",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.stairs",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Stairs, ladders and step stools climb correctly both ways",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.doors",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Every door opens/closes; locks + keys + lockbox work; garage door + opener + keypad work",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.interact",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Every interactable shows a prompt and works: drawers, faucets, lights, appliances, TV, chores, tools",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.carry",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Pick-up, carry and lift limits follow the teen strength baseline + skill (strain, refuse, two-hand)",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.visual",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "No floating / sunk objects, z-fighting, stretched UVs, missing textures, LOD pops on the route",
+   "evidence": "vision",
+   "severity": "major"
+  },
+  {
+   "id": "W.light",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Lighting by time of day; interior lights switch; glass + mirrors render correctly",
+   "evidence": "vision",
+   "severity": "major"
+  },
+  {
+   "id": "W.traffic",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Cars obey signals, stops and pockets; walkers use crosswalks and wait for WALK / RRFB; the bus loop runs",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.work",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Work zone: flagger beats, cones, the pole crew cycle",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.trash",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Trash day: carts out, truck route, carts back",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.audio",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Footsteps by surface, doors, appliances, ambience per zone",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.perf",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Frame time and memory stay inside the demo performance targets in every zone",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.save",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Save + load mid-walkthrough restores the exact state",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.softlock",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "No softlocks: every menu and interaction can be exited",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.access",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "Accessibility: subtitles, remappable keys, text scale, colour-blind safe prompts",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.route",
+   "level": "L6",
+   "area": "walkthrough",
+   "check": "The scripted demo route plays beat by beat: Starter Home -> chores -> garage -> street -> town loop -> home",
+   "evidence": "bot",
+   "severity": "critical"
+  }
+ ],
+ "performance": {
+  "_doc": "Demo performance targets, set from the owner's machine (owner 2026-12-22: 'the highest allowed for my machine to operate the game flawlessly'). Measured with the walkthrough bot per zone.",
+  "machine": {
+   "cpu": "AMD Ryzen 7 5800X (8C/16T)",
+   "ram_gb": 32,
+   "gpu": "AMD Radeon RX 6700 XT",
+   "vram_gb": 12,
+   "display": "2560 x 1440, set to 144 Hz (panel reports up to 240 Hz)"
+  },
+  "resolution": [
+   2560,
+   1440
+  ],
+  "target_fps": 144,
+  "frame_ms_avg_max": 6.9,
+  "frame_ms_p99_max": 8.3,
+  "fps_floor": 120,
+  "stretch": "240 fps (4.2 ms) if the display is switched to 240 Hz; graded as advisory only",
+  "vram_gb_max": 9.6,
+  "process_ram_gb_max": 8.0,
+  "js_heap_gb_max": 2.0,
+  "load_s_max": 15,
+  "zone_stream_hitch_ms_max": 16,
+  "draw_calls_max": 2500,
+  "visible_tris_max": 6000000,
+  "texture_budget_gb": 4.0,
+  "why": "144 fps = the current display refresh (no tearing with vsync, every frame shown); p99 8.3 ms keeps 1% lows >= 120 fps; VRAM capped at 80% of 12 GB and RAM well under 32 GB so the OS, browser and recording never page."
+ }
+}

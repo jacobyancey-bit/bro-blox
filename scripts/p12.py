@@ -374,10 +374,11 @@ def main() -> int:
         sp = sub.add_parser(name, help=f"plant: {name} (scripts/plant.py)")
         sp.add_argument("rest", nargs=argparse.REMAINDER)
     sub.add_parser("depth", help="depth audit D1-D5 (scripts/depth_audit.py)").add_argument("rest", nargs=argparse.REMAINDER)
-    passthrough = {"depth": "depth_audit.py", "rules": "factory.py", "hub": "plant.py", "workers": "plant.py", "queue": "plant.py",
+    sub.add_parser("inspect", help="Master Inspector L0-L6 + liveliness advisor (scripts/master_inspector.py)").add_argument("rest", nargs=argparse.REMAINDER)
+    passthrough = {"depth": "depth_audit.py", "inspect": "master_inspector.py", "rules": "factory.py", "hub": "plant.py", "workers": "plant.py", "queue": "plant.py",
                    "sectors": "plant.py", "takeoff": "plant.py", "store": "plant.py", "onboard": "plant.py", "run": "plant.py", "report": "plant.py", "lines": "plant.py"}
     if len(sys.argv) > 1 and sys.argv[1] in passthrough:      # forward every option untouched (argparse REMAINDER drops --x)
-        return _py(passthrough[sys.argv[1]], *([] if sys.argv[1] == "depth" else [sys.argv[1]]), *sys.argv[2:])
+        return _py(passthrough[sys.argv[1]], *([] if sys.argv[1] in ("depth", "inspect") else [sys.argv[1]]), *sys.argv[2:])
     args = ap.parse_args()
     return {"check": cmd_check, "status": cmd_status, "why": cmd_why, "build": cmd_build,
             "assemble": cmd_assemble, "testline": cmd_testline, "vehicle": cmd_vehicle, "conform": cmd_conform,

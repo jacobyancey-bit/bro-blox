@@ -5744,8 +5744,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_md.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:16:24.471286+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:40:38.635595+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_md/qa_report.json",
       "last_stats": {
@@ -5774,8 +5774,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_lg.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:16:34.536636+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:40:48.846818+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_lg/qa_report.json",
       "last_stats": {
@@ -5804,8 +5804,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_triptych.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:16:44.616872+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:40:59.080996+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_triptych/qa_report.json",
       "last_stats": {
@@ -5833,8 +5833,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_mirror_round.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:16:54.995723+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:41:09.286264+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_mirror_round/qa_report.json",
       "last_stats": {
@@ -5864,8 +5864,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_mirror_arched.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:17:04.985457+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:41:19.665347+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_mirror_arched/qa_report.json",
       "last_stats": {
@@ -5893,8 +5893,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_mirror_full.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:17:14.926507+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:41:29.898865+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_mirror_full/qa_report.json",
       "last_stats": {
@@ -5922,8 +5922,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_shelf_floating.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:17:24.585069+00:00",
+      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
+      "last_checked_utc": "2026-12-22T21:41:39.819162+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_shelf_floating/qa_report.json",
       "last_stats": {
@@ -7275,8 +7275,8 @@
       "output_glb": "public/models/workshop/base_tool_chest.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "d40e98b6f9657893b9183730fdfd28e4909949fe9428335d349e66aa493ffe39",
-      "last_checked_utc": "2026-12-22T02:25:02.904937+00:00",
+      "source_sha256": "8080d26e2b2cf493169583397ba0d44a974d64d00823694d24ad51b0a3fbcd7c",
+      "last_checked_utc": "2026-12-22T21:41:49.050381+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_tool_chest/qa_report.json",
       "last_stats": {
@@ -7305,8 +7305,8 @@
       "output_glb": "public/models/workshop/base_workbench.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b5b33e57df7df8a8a9cc87e6ee0a963bd77cd1014d1b761e7bf4d4e37bb80c90",
-      "last_checked_utc": "2026-12-22T02:25:12.170775+00:00",
+      "source_sha256": "2fc285bc7ad5be5dae9596b30a5d12e17d1cbd36f39492ea36fd2446f08e56df",
+      "last_checked_utc": "2026-12-22T21:41:58.252107+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_workbench/qa_report.json",
       "last_stats": {
@@ -13057,8 +13057,8 @@
       "output_glb": "public/models/phase12_vehicles/ret_lin_rug_5x8.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
-      "last_checked_utc": "2026-12-22T03:09:41.296215+00:00",
+      "source_sha256": "8d98d832518db185c214db810c59d5906c7b926d3500e0198817b0c76e8992f7",
+      "last_checked_utc": "2026-12-22T21:45:05.874901+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/ret_lin_rug_5x8/qa_report.json",
       "last_stats": {
@@ -13075,10 +13075,10 @@
           0.0587
         ],
         "qa_approved": true,
-        "warnings": 2
+        "warnings": 0
       },
       "qa_report": "assets/built/ret_lin_rug_5x8/qa_report.json",
-      "size_bytes": 92500
+      "size_bytes": 92504
     },
     {
       "asset_id": "ret_lin_rug_8x10",
@@ -13086,8 +13086,8 @@
       "output_glb": "public/models/phase12_vehicles/ret_lin_rug_8x10.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
-      "last_checked_utc": "2026-12-22T03:09:56.705371+00:00",
+      "source_sha256": "8d98d832518db185c214db810c59d5906c7b926d3500e0198817b0c76e8992f7",
+      "last_checked_utc": "2026-12-22T21:45:14.815653+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/ret_lin_rug_8x10/qa_report.json",
       "last_stats": {
@@ -13104,10 +13104,10 @@
           0.0598
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/ret_lin_rug_8x10/qa_report.json",
-      "size_bytes": 178392
+      "size_bytes": 178396
     },
     {
       "asset_id": "ret_lin_rug_runner_2x8",
@@ -13115,8 +13115,8 @@
       "output_glb": "public/models/phase12_vehicles/ret_lin_rug_runner_2x8.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
-      "last_checked_utc": "2026-12-22T03:10:11.910703+00:00",
+      "source_sha256": "8d98d832518db185c214db810c59d5906c7b926d3500e0198817b0c76e8992f7",
+      "last_checked_utc": "2026-12-22T21:45:23.576567+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/ret_lin_rug_runner_2x8/qa_report.json",
       "last_stats": {
@@ -13133,7 +13133,7 @@
           0.0592
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/ret_lin_rug_runner_2x8/qa_report.json",
       "size_bytes": 49944
@@ -14464,8 +14464,8 @@
       "output_glb": "public/models/phase12_vehicles/bike_kids_20.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
-      "last_checked_utc": "2026-12-22T04:07:35.780604+00:00",
+      "source_sha256": "b510f8bee0a1f6e3beb9f37e7e184ec01994d1f7b8f2f4eac617cf0b5d9253de",
+      "last_checked_utc": "2026-12-22T21:42:34.025850+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_kids_20/qa_report.json",
       "last_stats": {
@@ -15567,13 +15567,13 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_fern_1.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:20:10.065513+00:00",
+      "source_sha256": "afe82aee0d520387026990eefc423eb354c55dfe13d200ba9bd07fb6f13385f4",
+      "last_checked_utc": "2026-12-22T21:45:32.391870+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_fern_1/qa_report.json",
       "last_stats": {
-        "vertices": 660,
-        "tris": 992,
+        "vertices": 786,
+        "tris": 1136,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Foliage_fern_1",
@@ -15588,7 +15588,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_fern_1/qa_report.json",
-      "size_bytes": 25416
+      "size_bytes": 29984
     },
     {
       "asset_id": "land_shrub_flowering_7",
@@ -21308,8 +21308,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bench_bed.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:49:18.370290+00:00",
+      "source_sha256": "57a8505c5e7a7d88fb03cc8512b9c30111239e871fb5b6de5b60be02ce3cd1e3",
+      "last_checked_utc": "2026-12-22T21:45:41.493535+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bench_bed/qa_report.json",
       "last_stats": {
@@ -21329,7 +21329,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_bench_bed/qa_report.json",
-      "size_bytes": 39104
+      "size_bytes": 39112
     },
     {
       "asset_id": "home_beanbag",
@@ -21535,13 +21535,13 @@
       "output_glb": "public/models/phase12_vehicles/home_desk_kid.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:51:11.286785+00:00",
+      "source_sha256": "57a8505c5e7a7d88fb03cc8512b9c30111239e871fb5b6de5b60be02ce3cd1e3",
+      "last_checked_utc": "2026-12-22T21:45:50.714795+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_desk_kid/qa_report.json",
       "last_stats": {
-        "vertices": 1590,
-        "tris": 2852,
+        "vertices": 1938,
+        "tris": 3416,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hardware_SatinNickel",
@@ -21556,7 +21556,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_desk_kid/qa_report.json",
-      "size_bytes": 63244
+      "size_bytes": 77756
     },
     {
       "asset_id": "home_chair_dining",
@@ -22060,13 +22060,13 @@
       "output_glb": "public/models/phase12_vehicles/home_toy_chest.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:55:38.305915+00:00",
+      "source_sha256": "57a8505c5e7a7d88fb03cc8512b9c30111239e871fb5b6de5b60be02ce3cd1e3",
+      "last_checked_utc": "2026-12-22T21:46:00.076636+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_toy_chest/qa_report.json",
       "last_stats": {
-        "vertices": 1936,
-        "tris": 3584,
+        "vertices": 2036,
+        "tris": 3776,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hardware_SatinNickel",
@@ -22081,7 +22081,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_toy_chest/qa_report.json",
-      "size_bytes": 71264
+      "size_bytes": 75440
     },
     {
       "asset_id": "home_vanity_24",
@@ -22242,8 +22242,8 @@
       "output_glb": "public/models/phase12_vehicles/home_shelving_wire_48.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:57:04.524510+00:00",
+      "source_sha256": "28de2d3e67a0caf02d35525803f2cad8973d158a5c6ed961ef02a0f29eddd8fc",
+      "last_checked_utc": "2026-12-22T21:46:29.716548+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_shelving_wire_48/qa_report.json",
       "last_stats": {
@@ -22262,7 +22262,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_shelving_wire_48/qa_report.json",
-      "size_bytes": 78236
+      "size_bytes": 78720
     },
     {
       "asset_id": "home_pantry_shelving",

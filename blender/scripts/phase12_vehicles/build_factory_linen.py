@@ -230,7 +230,7 @@ def build_item(aid):
         border = min(w, l) * 0.06
         field = rug_slab("Body_Field", l - 2 * border, w - 2 * border, pile, cloth, seed)
         field.location.z = 0.02 * IN                          # field pile stands just proud of the binding
-        objs = [field, rug_slab("Accent_Border", l, w, pile * 0.5, accent, seed)]   # binding sits below the pile
+        objs = [field, rug_slab("Binding_Border", l, w, pile * 0.5, accent, seed)]   # binding sits below the pile
         size, center = (l, w, pile + 0.12), (0, 0, (pile + 0.12) / 2)
         sockets = [("Socket_Floor", (0, 0, 0))]
     else:

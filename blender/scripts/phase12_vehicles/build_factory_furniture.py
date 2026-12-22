@@ -213,7 +213,7 @@ def build_upholstered(aid, it, k):
                 knob(k, f"Ottoman_Tuft{i}{j}", -W / 4 + i * W / 4, 0, H - 0.6, k.fabric).rotation_euler = (0, 0, 0)
         return {"seat_h_in": H}
     if aid == "home_bench_bed":
-        box(k, "Bench_Pad", -W / 2, W / 2, -D / 2, D / 2, H - 4, H, k.fabric, bevel=0.35, kind="foam_fabric")
+        box(k, "Seat_Cushion", -W / 2, W / 2, -D / 2, D / 2, H - 4, H, k.fabric, bevel=0.35, kind="foam_fabric")
         box(k, "Bench_Rail", -W / 2 + 1, W / 2 - 1, -D / 2 + 1, D / 2 - 1, H - 6.5, H - 4, k.wood, bevel=0.08)
         for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
             leg(k, f"Bench_Leg{i}", sx * (W / 2 - 2), sy * (D / 2 - 2), 0, H - 6.5, C["leg_dia_in"]["sofa"] * 1.1, k.wood)
@@ -295,6 +295,9 @@ def build_table(aid, it, k):
         box(k, "Drawer", -W / 4, W / 4, -D / 2 - 0.25, -D / 2 + 0.6, za + 0.3, H - tt - 0.3, k.wood, bevel=0.06)
         knob(k, "DrawerKnob", 0, -D / 2 - 0.25, za + ah / 2, k.metal)
         box(k, "Hutch_Back", -W / 2, W / 2, D / 2 - 1, D / 2, H, H + 10, k.wood, bevel=0.05)
+        for s in (-1, 1):   # hutch side panels + a shelf across them (real kids' desk hutch)
+            box(k, f"Hutch_Side{'LR'[s > 0]}", s * W / 2 - (0.75 if s > 0 else 0), s * W / 2 + (0 if s > 0 else 0.75), D / 2 - 8, D / 2 - 1, H, H + 10, k.wood, bevel=0.05)
+        box(k, "Hutch_Shelf", -W / 2 + 0.75, W / 2 - 0.75, D / 2 - 8, D / 2 - 1, H + 9.25, H + 10, k.wood, bevel=0.05)
     if aid == "home_table_game":
         box(k, "Felt", -W / 2 + 3, W / 2 - 3, -D / 2 + 3, D / 2 - 3, H - 0.4, H + 0.1, make_mat("Felt_Green", (0.12, 0.4, 0.22, 1), roughness=0.95), bevel=0.04)
     return {"work_h_in": H, "seats": it.get("seats")}
@@ -458,7 +461,9 @@ def build_case(aid, it, k):
         box(k, "Lid", -W / 2 - 0.5, W / 2 + 0.5, -D / 2 - 0.5, D / 2 + 0.5, H - 1.0, H, k.wood, bevel=0.2)
         for s in (-1, 1):
             box(k, f"Handle{s}", s * W / 2 - 0.6 * (1 if s > 0 else -1) - 0.5, s * W / 2 + 0.5 * (1 if s > 0 else -1), -3, 3, H * 0.6, H * 0.6 + 1.2, k.metal, bevel=0.3)
-        return {"storage": True, "lid_safety": "soft-close hinge (ASTM F834)"}
+        for s in (-1, 1):   # ASTM F834: lid support holds the lid open in any position (no free-fall)
+            rod(k, f"Lid_Support{'LR'[s > 0]}", (s * (W / 2 - st - 0.6), D / 2 - 3, H * 0.55), (s * (W / 2 - st - 0.6), D / 2 - 1.5, H - 1.4), 0.4, k.metal, "steel")
+        return {"storage": True, "lid_safety": "soft-close lid supports (ASTM F834)"}
     if aid == "home_bench_shoe":
         x0, x1, z0, z1, yf = carcass(k, "Case", W, D, H - 2.5, base="plinth", overhang=0.0)
         for i in (1, 2):
@@ -500,12 +505,13 @@ def build_storage(aid, it, k):
         rod(k, f"Post{i}", (sx * (W / 2 - pd / 2), sy * (D / 2 - pd / 2), 0), (sx * (W / 2 - pd / 2), sy * (D / 2 - pd / 2), H), pd, k.wood, "steel")
     for j in range(ws["shelves"]):
         z = 6 + j * (H - 8) / (ws["shelves"] - 1)
+        pre = "Top_Shelf" if j == ws["shelves"] - 1 else "Shelf"
         for s in (-1, 1):
-            rod(k, f"Frame{j}{s}", (-W / 2 + pd, s * (D / 2 - pd / 2), z), (W / 2 - pd, s * (D / 2 - pd / 2), z), 0.4, k.wood, "steel")
+            rod(k, f"{pre}{j}_Frame{s}", (-W / 2 + pd, s * (D / 2 - pd / 2), z), (W / 2 - pd, s * (D / 2 - pd / 2), z), 0.4, k.wood, "steel")
         n = int((D - 2 * pd) / 3)
         for w in range(n + 1):
             y = -D / 2 + pd + w * (D - 2 * pd) / n
-            rod(k, f"Wire{j}_{w}", (-W / 2 + pd, y, z + 0.15), (W / 2 - pd, y, z + 0.15), 0.22, k.wood, "steel")
+            rod(k, f"{pre}{j}_Wire{w}", (-W / 2 + pd, y, z + 0.15), (W / 2 - pd, y, z + 0.15), 0.22, k.wood, "steel")
     return {"shelves": ws["shelves"], "load_lb_per_shelf": 300}
 
 

@@ -122,6 +122,8 @@ def build_shrub(aid):
                 objs.append(flora.blob(f"Flower_{i:02d}", p, (0.22, 0.22, 0.14), fl, seed=seed + 100 + i, subdiv=2, rough=0.08, freq=3.0))
     elif form == "fern":
         objs.append(flora.blades("Foliage_Fronds", (0, 0, z0), 18, plant_h, spread / 2, leaf, seed, width=0.05, curl=0.6, segs=6, fern=True))
+        # new growth: short, tightly curled fiddleheads rising from the crown
+        objs.append(flora.blades("Frond_Fiddleheads", (0, 0, z0), 6, plant_h * 0.35, spread / 8, leaf, seed + 7, width=0.03, curl=1.0, segs=6, fern=True))
     elif form == "grass":
         objs.append(flora.blades("Foliage_Blades", (0, 0, z0), 70, plant_h, spread / 2, leaf, seed, width=0.025, curl=0.45, segs=5))
     elif form == "perennial":

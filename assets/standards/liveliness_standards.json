@@ -1,0 +1,1002 @@
+{
+ "_doc": "Liveliness advisor (Master Inspector section 6): what real homes have per room type, the demo household story and its hobbies, density targets, a clutter budget and the clearance zones suggestions may never use. Suggestions are ADVISORY until the owner approves them; a product id not in the catalog becomes factory demand.",
+ "_sources": {
+  "rooms": "residential interior practice (what occupied US homes contain by room); NKBA kitchen/bath planning guidelines for counter landing + clearances",
+  "clearance": "IRC R311 paths + door swings, NEC 110.26 panel working space, appliance clearances, egress openings"
+ },
+ "household": {
+  "story": "Starter Homes are shared by teenagers (owner 2026-12-22): every resident is a teen who can work anywhere (school, part-time jobs, remote). Mixed hobbies.",
+  "residents": "teens",
+  "hobbies": [
+   "video_games",
+   "music",
+   "sports",
+   "working_out",
+   "board_games",
+   "reading",
+   "crocheting",
+   "work_anywhere"
+  ],
+  "hobby_rooms": {
+   "video_games": [
+    "living",
+    "bedroom"
+   ],
+   "music": [
+    "bedroom",
+    "living"
+   ],
+   "sports": [
+    "garage",
+    "entry"
+   ],
+   "working_out": [
+    "garage",
+    "living"
+   ],
+   "board_games": [
+    "dining",
+    "living"
+   ],
+   "reading": [
+    "bedroom",
+    "living"
+   ],
+   "crocheting": [
+    "living",
+    "bedroom"
+   ],
+   "work_anywhere": [
+    "bedroom",
+    "entry"
+   ]
+  }
+ },
+ "dead_space": {
+  "grid_in": 6,
+  "floor_zone_min_sf": 6,
+  "wall_run_min_ft": 6,
+  "keep_clear_in": {
+   "path": 36,
+   "door_swing": "leaf width",
+   "panel_front": [
+    30,
+    36
+   ],
+   "appliance_front": 36,
+   "egress_window": 24
+  },
+  "wall_zone_in": 30
+ },
+ "clutter_budget": {
+  "max_suggestions_per_room": 6,
+  "max_new_tris_per_room": 150000,
+  "why": "stays inside inspection_standards performance (visible tris 6 M, draw calls 2,500)"
+ },
+ "rooms": {
+  "entry": {
+   "match": [
+    "entry"
+   ],
+   "signature": [],
+   "density_items_per_100sf": 4,
+   "items": [
+    {
+     "label": "shoe bench",
+     "product": "home_bench_shoe",
+     "layer": "floor",
+     "in": [
+      36,
+      15,
+      18
+     ],
+     "place": "wall",
+     "why": "shoes come off at the door"
+    },
+    {
+     "label": "coat hooks with jackets + backpack",
+     "product": "decor_wall_hooks_coats",
+     "layer": "wall",
+     "in": [
+      30,
+      6,
+      12
+     ],
+     "place": "wall@60",
+     "why": "coats + school/work bags land here"
+    },
+    {
+     "label": "door mat",
+     "product": "ret_lin_mat_door",
+     "layer": "rug",
+     "in": [
+      30,
+      20,
+      0.4
+     ],
+     "place": "door",
+     "why": "wipes feet at the entry"
+    },
+    {
+     "label": "key bowl on a console",
+     "product": "decor_key_bowl",
+     "layer": "on",
+     "in": [
+      8,
+      8,
+      3
+     ],
+     "place": "surface",
+     "why": "keys + work badges"
+    },
+    {
+     "label": "umbrella stand",
+     "product": "decor_umbrella_stand",
+     "layer": "floor",
+     "in": [
+      10,
+      10,
+      22
+     ],
+     "place": "corner",
+     "why": "rainy days"
+    }
+   ]
+  },
+  "kitchen": {
+   "match": [
+    "kitchen"
+   ],
+   "signature": [
+    "kit_",
+    "appl_",
+    "fridge",
+    "range"
+   ],
+   "density_items_per_100sf": 6,
+   "items": [
+    {
+     "label": "dish rack",
+     "product": "kit_dish_rack",
+     "layer": "on",
+     "in": [
+      18,
+      12,
+      6
+     ],
+     "place": "counter",
+     "why": "drying dishes"
+    },
+    {
+     "label": "paper towel holder",
+     "product": "ret_pkg_roll_paper_towel",
+     "layer": "on",
+     "in": [
+      6,
+      6,
+      13
+     ],
+     "place": "counter",
+     "why": "spills"
+    },
+    {
+     "label": "utensil crock",
+     "product": "kit_utensil_crock",
+     "layer": "on",
+     "in": [
+      5,
+      5,
+      12
+     ],
+     "place": "counter",
+     "why": "by the range"
+    },
+    {
+     "label": "fruit bowl",
+     "product": "kit_fruit_bowl",
+     "layer": "on",
+     "in": [
+      11,
+      11,
+      5
+     ],
+     "place": "counter",
+     "why": "snacks"
+    },
+    {
+     "label": "fridge magnets + calendar + work schedules",
+     "product": "decor_fridge_magnets",
+     "layer": "wall",
+     "in": [
+      14,
+      1,
+      18
+     ],
+     "place": "fridge",
+     "why": "shift schedules for teens who work"
+    },
+    {
+     "label": "toaster + coffee maker",
+     "product": "appl_small_toaster",
+     "layer": "on",
+     "in": [
+      11,
+      7,
+      8
+     ],
+     "place": "counter",
+     "why": "breakfast"
+    },
+    {
+     "label": "dish towel on the oven bar",
+     "product": "ret_lin_towel_hand",
+     "layer": "wall",
+     "in": [
+      16,
+      1,
+      24
+     ],
+     "place": "range",
+     "why": "lived-in"
+    }
+   ]
+  },
+  "bath": {
+   "match": [
+    "bath",
+    "powder"
+   ],
+   "signature": [
+    "bath_",
+    "plumb_toilet"
+   ],
+   "density_items_per_100sf": 8,
+   "items": [
+    {
+     "label": "towels on the bar",
+     "product": "ret_lin_towel_bath",
+     "layer": "wall",
+     "in": [
+      24,
+      2,
+      30
+     ],
+     "place": "towel_bar",
+     "why": "used daily"
+    },
+    {
+     "label": "bath mat",
+     "product": "ret_lin_mat_bath",
+     "layer": "rug",
+     "in": [
+      34,
+      21,
+      0.4
+     ],
+     "place": "tub",
+     "why": "wet feet"
+    },
+    {
+     "label": "toothbrush cup + soap",
+     "product": "bath_toothbrush_cup",
+     "layer": "on",
+     "in": [
+      3,
+      3,
+      4
+     ],
+     "place": "counter",
+     "why": "morning routine"
+    },
+    {
+     "label": "plunger + brush",
+     "product": "clean_plunger",
+     "layer": "floor",
+     "in": [
+      6,
+      6,
+      20
+     ],
+     "place": "beside_toilet",
+     "why": "every bath has one"
+    },
+    {
+     "label": "small trash can",
+     "product": "clean_trash_bath",
+     "layer": "floor",
+     "in": [
+      9,
+      7,
+      11
+     ],
+     "place": "beside_vanity",
+     "why": "tissue"
+    },
+    {
+     "label": "shower caddy",
+     "product": "bath_shower_caddy",
+     "layer": "wall",
+     "in": [
+      10,
+      5,
+      24
+     ],
+     "place": "shower",
+     "why": "shampoo"
+    }
+   ]
+  },
+  "bedroom": {
+   "match": [
+    "bedroom",
+    "primary",
+    "guest",
+    "kid"
+   ],
+   "signature": [
+    "bed"
+   ],
+   "density_items_per_100sf": 5,
+   "items": [
+    {
+     "label": "nightstand lamp + alarm clock",
+     "product": "liv_lamp_table",
+     "layer": "on",
+     "in": [
+      10,
+      10,
+      20
+     ],
+     "place": "nightstand",
+     "why": "reading in bed"
+    },
+    {
+     "label": "laundry hamper",
+     "product": "home_hamper",
+     "layer": "floor",
+     "in": [
+      16,
+      13,
+      24
+     ],
+     "place": "corner",
+     "why": "clothes"
+    },
+    {
+     "label": "wall art / poster",
+     "product": "liv_frame_art",
+     "layer": "wall",
+     "in": [
+      24,
+      1,
+      36
+     ],
+     "place": "wall@60",
+     "why": "personal taste"
+    },
+    {
+     "label": "book stack",
+     "product": "prop_book_stack",
+     "layer": "on",
+     "in": [
+      9,
+      6,
+      6
+     ],
+     "place": "surface",
+     "why": "reading"
+    },
+    {
+     "label": "phone charger brick on the nightstand",
+     "product": "elec_charger_usb_brick",
+     "layer": "on",
+     "in": [
+      2,
+      1,
+      3
+     ],
+     "place": "nightstand",
+     "why": "phones charge overnight"
+    }
+   ]
+  },
+  "living": {
+   "match": [
+    "living",
+    "family",
+    "rec"
+   ],
+   "signature": [
+    "sofa",
+    "home_sofa",
+    "tv"
+   ],
+   "density_items_per_100sf": 5,
+   "items": [
+    {
+     "label": "throw blanket on the sofa",
+     "product": "ret_lin_throw_blanket",
+     "layer": "on",
+     "in": [
+      50,
+      60,
+      2
+     ],
+     "place": "sofa",
+     "why": "cozy"
+    },
+    {
+     "label": "remote + coasters",
+     "product": "prop_remote_coasters",
+     "layer": "on",
+     "in": [
+      6,
+      4,
+      1
+     ],
+     "place": "coffee_table",
+     "why": "TV night"
+    },
+    {
+     "label": "floor plant",
+     "product": "land_plant_potted_floor",
+     "layer": "floor",
+     "in": [
+      14,
+      14,
+      40
+     ],
+     "place": "corner",
+     "why": "greenery"
+    },
+    {
+     "label": "framed photos",
+     "product": "liv_frame_art",
+     "layer": "wall",
+     "in": [
+      16,
+      1,
+      20
+     ],
+     "place": "wall@60",
+     "why": "family"
+    },
+    {
+     "label": "magazine / book basket",
+     "product": "decor_basket_books",
+     "layer": "floor",
+     "in": [
+      15,
+      12,
+      12
+     ],
+     "place": "beside_seat",
+     "why": "reading"
+    }
+   ]
+  },
+  "dining": {
+   "match": [
+    "dining"
+   ],
+   "signature": [
+    "table",
+    "chair"
+   ],
+   "density_items_per_100sf": 3,
+   "items": [
+    {
+     "label": "centerpiece bowl",
+     "product": "decor_centerpiece",
+     "layer": "on",
+     "in": [
+      12,
+      12,
+      6
+     ],
+     "place": "table",
+     "why": "dining table never bare"
+    },
+    {
+     "label": "board game mid-play on the table",
+     "product": "toy_board_game_open",
+     "layer": "on",
+     "in": [
+      20,
+      20,
+      2
+     ],
+     "place": "table",
+     "why": "board-game nights"
+    },
+    {
+     "label": "sideboard lamp",
+     "product": "liv_lamp_table",
+     "layer": "on",
+     "in": [
+      10,
+      10,
+      20
+     ],
+     "place": "surface",
+     "why": "evening light"
+    }
+   ]
+  },
+  "laundry": {
+   "match": [
+    "laundry",
+    "mech"
+   ],
+   "signature": [
+    "appl_washer",
+    "plumb_water_heater",
+    "elec_panel"
+   ],
+   "density_items_per_100sf": 4,
+   "items": [
+    {
+     "label": "laundry basket",
+     "product": "home_laundry_basket",
+     "layer": "floor",
+     "in": [
+      24,
+      17,
+      11
+     ],
+     "place": "beside_washer",
+     "why": "clean clothes"
+    },
+    {
+     "label": "detergent shelf",
+     "product": "decor_shelf_floating",
+     "layer": "wall",
+     "in": [
+      36,
+      10,
+      1
+     ],
+     "place": "wall@54",
+     "why": "supplies"
+    },
+    {
+     "label": "work uniforms on a rod",
+     "product": "ret_apparel_hanging_uniforms",
+     "layer": "wall",
+     "in": [
+      36,
+      22,
+      40
+     ],
+     "place": "wall@66",
+     "why": "teens heading to work"
+    }
+   ]
+  },
+  "garage": {
+   "match": [
+    "garage"
+   ],
+   "signature": [
+    "veh",
+    "car_",
+    "bike"
+   ],
+   "density_items_per_100sf": 4,
+   "items": [
+    {
+     "label": "pegboard with tools",
+     "product": "base_pegboard_tools",
+     "layer": "wall",
+     "in": [
+      48,
+      2,
+      32
+     ],
+     "place": "wall@48",
+     "why": "tools within reach"
+    },
+    {
+     "label": "wall shelving with bins",
+     "product": "home_shelving_wire_48",
+     "layer": "floor",
+     "in": [
+      48,
+      18,
+      72
+     ],
+     "place": "wall",
+     "why": "storage"
+    },
+    {
+     "label": "bikes on hooks",
+     "product": "bike_kids_20",
+     "layer": "wall",
+     "in": [
+      60,
+      24,
+      40
+     ],
+     "place": "wall@72",
+     "why": "bikes off the floor"
+    },
+    {
+     "label": "trash + recycling carts",
+     "product": "street_bin_trash_recycle",
+     "layer": "floor",
+     "in": [
+      28,
+      30,
+      42
+     ],
+     "place": "beside_door",
+     "why": "staged for trash day"
+    },
+    {
+     "label": "weight bench + dumbbells",
+     "product": "sport_weight_bench",
+     "layer": "floor",
+     "in": [
+      48,
+      20,
+      18
+     ],
+     "place": "open",
+     "why": "working out"
+    }
+   ]
+  },
+  "storage": {
+   "match": [
+    "storage",
+    "linen",
+    "wic",
+    "pantry"
+   ],
+   "signature": [],
+   "density_items_per_100sf": 6,
+   "items": [
+    {
+     "label": "labeled storage bins",
+     "product": "home_storage_bins",
+     "layer": "floor",
+     "in": [
+      24,
+      16,
+      12
+     ],
+     "place": "wall",
+     "why": "seasonal stuff"
+    },
+    {
+     "label": "holiday boxes",
+     "product": "prop_boxes_stack",
+     "layer": "floor",
+     "in": [
+      20,
+      20,
+      30
+     ],
+     "place": "corner",
+     "why": "holidays"
+    }
+   ]
+  },
+  "hall": {
+   "match": [
+    "hall",
+    "passage"
+   ],
+   "signature": [],
+   "density_items_per_100sf": 2,
+   "items": [
+    {
+     "label": "runner rug",
+     "product": "ret_lin_rug_runner_2x8",
+     "layer": "rug",
+     "in": [
+      24,
+      96,
+      0.4
+     ],
+     "place": "center",
+     "why": "hallways get runners"
+    },
+    {
+     "label": "framed art",
+     "product": "liv_frame_art",
+     "layer": "wall",
+     "in": [
+      16,
+      1,
+      20
+     ],
+     "place": "wall@60",
+     "why": "walls rarely bare"
+    },
+    {
+     "label": "night light",
+     "product": "elec_night_light",
+     "layer": "wall",
+     "in": [
+      3,
+      2,
+      4
+     ],
+     "place": "receptacle",
+     "why": "night trips"
+    }
+   ]
+  }
+ },
+ "hobbies": {
+  "video_games": [
+   {
+    "label": "game console + controller by the TV",
+    "product": "tech_game_console",
+    "layer": "on",
+    "in": [
+     12,
+     10,
+     3
+    ],
+    "place": "tv_stand",
+    "why": "video games"
+   },
+   {
+    "label": "gaming chair",
+    "product": "home_chair_gaming",
+    "layer": "floor",
+    "in": [
+     27,
+     27,
+     50
+    ],
+    "place": "desk",
+    "why": "long sessions"
+   },
+   {
+    "label": "headset on a stand",
+    "product": "tech_headset_stand",
+    "layer": "on",
+    "in": [
+     6,
+     6,
+     11
+    ],
+    "place": "desk",
+    "why": "online play"
+   }
+  ],
+  "music": [
+   {
+    "label": "guitar on a stand",
+    "product": "decor_guitar_stand_acoustic",
+    "layer": "floor",
+    "in": [
+     20,
+     18,
+     40
+    ],
+    "place": "corner",
+    "why": "practice"
+   },
+   {
+    "label": "keyboard on a stand",
+    "product": "tech_keyboard_61",
+    "layer": "floor",
+    "in": [
+     38,
+     14,
+     32
+    ],
+    "place": "wall",
+    "why": "music"
+   },
+   {
+    "label": "practice amp",
+    "product": "part_inst_amp_vintage",
+    "layer": "floor",
+    "in": [
+     16,
+     9,
+     15
+    ],
+    "place": "beside_guitar",
+    "why": "plugged in"
+   }
+  ],
+  "sports": [
+   {
+    "label": "ball bin",
+    "product": "sport_ball_bin",
+    "layer": "floor",
+    "in": [
+     18,
+     18,
+     30
+    ],
+    "place": "corner",
+    "why": "balls for the park"
+   },
+   {
+    "label": "skateboard against the wall",
+    "product": "sport_skateboard",
+    "layer": "floor",
+    "in": [
+     32,
+     9,
+     4
+    ],
+    "place": "wall",
+    "why": "skate park"
+   },
+   {
+    "label": "basketball",
+    "product": "sport_ball_basketball_7",
+    "layer": "floor",
+    "in": [
+     10,
+     10,
+     10
+    ],
+    "place": "corner",
+    "why": "hoop on the drive"
+   }
+  ],
+  "working_out": [
+   {
+    "label": "dumbbell rack",
+    "product": "sport_dumbbell_rack",
+    "layer": "floor",
+    "in": [
+     30,
+     14,
+     24
+    ],
+    "place": "wall",
+    "why": "home workouts"
+   },
+   {
+    "label": "yoga mat rolled out",
+    "product": "sport_yoga_mat",
+    "layer": "rug",
+    "in": [
+     68,
+     24,
+     0.25
+    ],
+    "place": "open",
+    "why": "stretching"
+   },
+   {
+    "label": "water bottle",
+    "product": "prop_water_bottle",
+    "layer": "on",
+    "in": [
+     3,
+     3,
+     10
+    ],
+    "place": "surface",
+    "why": "hydration"
+   }
+  ],
+  "board_games": [
+   {
+    "label": "board game shelf",
+    "product": "home_bookcase_36",
+    "layer": "floor",
+    "in": [
+     36,
+     12,
+     72
+    ],
+    "place": "wall",
+    "why": "the family game collection"
+   },
+   {
+    "label": "puzzle in progress",
+    "product": "toy_puzzle_open",
+    "layer": "on",
+    "in": [
+     24,
+     18,
+     1
+    ],
+    "place": "table",
+    "why": "rainy-day puzzle"
+   }
+  ],
+  "reading": [
+   {
+    "label": "reading chair + lamp",
+    "product": "home_armchair",
+    "layer": "floor",
+    "in": [
+     33,
+     35,
+     34
+    ],
+    "place": "corner",
+    "why": "reading nook"
+   },
+   {
+    "label": "bookshelf",
+    "product": "liv_bookshelf_tall",
+    "layer": "floor",
+    "in": [
+     32,
+     12,
+     78
+    ],
+    "place": "wall",
+    "why": "books"
+   },
+   {
+    "label": "book stack",
+    "product": "prop_book_stack",
+    "layer": "on",
+    "in": [
+     9,
+     6,
+     6
+    ],
+    "place": "surface",
+    "why": "current reads"
+   }
+  ],
+  "crocheting": [
+   {
+    "label": "yarn basket",
+    "product": "decor_yarn_basket",
+    "layer": "floor",
+    "in": [
+     14,
+     14,
+     12
+    ],
+    "place": "beside_seat",
+    "why": "crochet supplies"
+   },
+   {
+    "label": "blanket in progress on the sofa arm",
+    "product": "ret_lin_crochet_wip",
+    "layer": "on",
+    "in": [
+     30,
+     20,
+     2
+    ],
+    "place": "sofa",
+    "why": "work in progress"
+   }
+  ],
+  "work_anywhere": [
+   {
+    "label": "laptop on the desk",
+    "product": "prop_laptop_desk",
+    "layer": "on",
+    "in": [
+     13,
+     9,
+     1
+    ],
+    "place": "desk",
+    "why": "teens who work remotely"
+   },
+   {
+    "label": "work lanyard + shoes by the door",
+    "product": "prop_work_lanyard_shoes",
+    "layer": "floor",
+    "in": [
+     14,
+     12,
+     6
+    ],
+    "place": "door",
+    "why": "heading to a shift"
+   }
+  ]
+ }
+}
