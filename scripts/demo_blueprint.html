@@ -281,7 +281,10 @@ function openAudit(on){$('audit').hidden=!on;$('audbtn').setAttribute('aria-expa
 $('audbtn').addEventListener('click',()=>openAudit($('audit').hidden));$('audclose').addEventListener('click',()=>openAudit(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('audit').hidden)openAudit(false)});
 // export
-function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+let DLNS=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(n=>{DLNS=n}).catch(()=>{});
+async function download(name,text,type){if(window.claude){if(!DLNS){$('tinfo').innerHTML='<h3>Export</h3><p class="note">Downloads are not available in this view yet; try again in a moment.</p>';return}
+  try{await DLNS.save({filename:name,data:text})}catch(err){$('tinfo').innerHTML='<h3>Export</h3><p class="note">The save was cancelled or refused.</p>'}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('expsvg').addEventListener('click',()=>download('town_hub_blueprint.svg','<?xml version="1.0" encoding="UTF-8"?>\n'+townSVG(true),'image/svg+xml'));
 $('expjson').addEventListener('click',()=>download('town_hub_layout.json',JSON.stringify({layoutSpec:T.layoutSpec,derived:{size_ft:T.size_ft,streets:T.streets,intersections:T.intersections,pockets:T.pockets,parcels:T.parcels,lots:T.lots,houses:T.houses,sites:T.sites,shops:T.shops,alleys:T.alleys,driveways:T.driveways,sight_triangles:T.sight_triangles,bioswales:T.bioswales,trees:T.trees,utilities:T.utilities},audit:{dimensions:T.audit.dimensions,checks:geoChecks}},null,1),'application/json'));
 
