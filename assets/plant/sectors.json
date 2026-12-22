@@ -1,0 +1,250 @@
+{
+  "_doc": "Sectors -> product lines -> factories. Every line runs the same plant (standards -> hub -> factory -> audits -> queues) under the golden rule G1. plant_wired=false lines still build with legacy phase scripts; workers raise 'onboard' work orders for them (biggest first).",
+  "sectors": {
+    "industrial": {
+      "lines": {
+        "automotive": {
+          "plant_wired": true,
+          "factories": [
+            "chassis",
+            "cab",
+            "front_body",
+            "rear_body",
+            "interior",
+            "seat",
+            "engine",
+            "transmission",
+            "wheel",
+            "steering",
+            "suspension",
+            "brake",
+            "exhaust",
+            "connector",
+            "fuel_system",
+            "ev_powertrain",
+            "lighting",
+            "grille",
+            "bumper",
+            "cockpit",
+            "accessory",
+            "underbody"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "assemblies": "assets/vehicles"
+        },
+        "machinery_workshop": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase9_workshop"
+          ],
+          "planned_factories": [
+            "metal_fab",
+            "tool"
+          ],
+          "factories": [
+            "machinery_workshop"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 23 assets from 23 legacy scripts (ids + URLs kept)"
+        },
+        "structural_steel": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase9_structural"
+          ],
+          "planned_factories": [
+            "metal_fab",
+            "outdoor"
+          ],
+          "factories": [
+            "structural_steel"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 31 assets from 1 legacy scripts (ids + URLs kept)"
+        }
+      }
+    },
+    "commercial": {
+      "lines": {
+        "retail_goods": {
+          "plant_wired": true,
+          "factories": [
+            "consumer_lighting",
+            "batteries",
+            "packaged_goods",
+            "hardware_goods"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "stores": "assets/plant/stores",
+          "standards": "assets/standards/retail_standards.json"
+        },
+        "consumer_goods_instruments": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase10_instruments",
+            "blender/scripts/phase11_guitars"
+          ],
+          "planned_factories": [
+            "instrument"
+          ],
+          "factories": [
+            "consumer_goods_instruments"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 45 assets from 5 legacy scripts (ids + URLs kept)"
+        },
+        "tableware": {
+          "plant_wired": true,
+          "factories": [
+            "tableware"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: legacy hearth_*.py retired; ids and /models/hearth/ URLs kept"
+        },
+        "props_decor": {
+          "plant_wired": true,
+          "factories": [
+            "prop",
+            "decor"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: phase7_props + phase13_wall_decor builders moved into the plant and wired to the contract; ids and URLs kept; SSOT conversion pending"
+        },
+        "site_furnishings": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase6_outdoor"
+          ],
+          "planned_factories": [
+            "outdoor"
+          ],
+          "factories": [
+            "site_furnishings"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 11 assets from 4 legacy scripts (ids + URLs kept)"
+        },
+        "characters": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase8_avatar"
+          ],
+          "planned_factories": [
+            "avatar"
+          ],
+          "factories": [
+            "characters"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 1 assets from 1 legacy scripts (ids + URLs kept)"
+        }
+      }
+    },
+    "residential": {
+      "lines": {
+        "house_framing": {
+          "plant_wired": true,
+          "factories": [
+            "wall_framing"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "assemblies": "assets/houses"
+        },
+        "architecture": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase1_arch",
+            "blender/scripts/phase10_architecture"
+          ],
+          "planned_factories": [
+            "wall_system",
+            "lumber"
+          ],
+          "factories": [
+            "architecture"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 51 assets from 8 legacy scripts (ids + URLs kept)"
+        },
+        "kitchen": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase2_kitchen"
+          ],
+          "planned_factories": [
+            "cabinet",
+            "appliance"
+          ],
+          "factories": [
+            "kitchen"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 7 assets from 4 legacy scripts (ids + URLs kept)"
+        },
+        "living": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase3_living"
+          ],
+          "planned_factories": [
+            "furniture"
+          ],
+          "factories": [
+            "living"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 11 assets from 4 legacy scripts (ids + URLs kept)"
+        },
+        "bedroom": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase4_bedroom"
+          ],
+          "planned_factories": [
+            "furniture"
+          ],
+          "factories": [
+            "bedroom"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 5 assets from 4 legacy scripts (ids + URLs kept)"
+        },
+        "bathroom": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase5_bathroom"
+          ],
+          "planned_factories": [
+            "plumbing"
+          ],
+          "factories": [
+            "bathroom"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 6 assets from 4 legacy scripts (ids + URLs kept)"
+        },
+        "garage_storage": {
+          "plant_wired": true,
+          "legacy": [
+            "blender/scripts/phase9_structural/build_cabinet_system.py",
+            "blender/scripts/phase9_structural/build_garage_doors.py"
+          ],
+          "planned_factories": [
+            "cabinet",
+            "outdoor"
+          ],
+          "factories": [
+            "garage_storage"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "onboarded": "2026-12-21: 29 assets from 2 legacy scripts (ids + URLs kept)"
+        }
+      }
+    }
+  },
+  "not_manufacturing": {
+    "avatar": [
+      "blender/scripts/phase8_avatar"
+    ]
+  }
+}

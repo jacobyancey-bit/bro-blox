@@ -1,11 +1,32 @@
-import json
-def _mc(aid):
- d = json.loads(Path('assets/catalog_manifest.json').read_text(encoding='utf-8'))
- return str(next((x.get('min_coverage', 8.0) for x in d.get('assets', []) if x.get('asset_id') == aid), 8.0))
 #!/usr/bin/env python3
-import argparse, hashlib, json, subprocess, sys, tempfile
+"""
+run_catalog_batch.py — drive auto_build_loop.py over a catalog manifest.
+
+Per asset:
+  1. Static aid check: the builder script must contain the manifest asset_id as a
+     string literal (catches LLM renames like mod_chassis_car_sedan).
+  2. auto_build_loop.py runs in single-asset sandbox mode, writes a fresh report to
+     .work/attempts/<asset_id>/qa_report.json and, only on approval, copies the GLB
+     to the manifest output_glb (game path) and the evidence to assets/built/<asset_id>/.
+  3. Topology gate (vertices, smooth ratio, materials) reads the geometry audit that the
+     loop already recorded in qa_report.json (no extra Blender launch).
+  4. The manifest entry is updated and the manifest is saved after EVERY asset.
+Grading thresholds live in auto_build_loop.GATES (no per-asset coverage tuning).
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
+
+DEFAULT_BLENDER = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+BLENDER_DEFAULT_MATERIAL_NAMES = {"Material", "Material.001", "DefaultMaterial"}
+
 
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -14,94 +35,176 @@ def sha256_file(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
-def inspect_glb(blender_bin: str, inspect_script: Path, glb_path: Path, work_dir: Path) -> dict:
-    out_json = work_dir / "inspect_out.json"
-    proc = subprocess.run([blender_bin, "--background", "--python", str(inspect_script), "--", str(glb_path), "--out", str(out_json)], capture_output=True, text=True)
-    if proc.returncode != 0:
-        return {"ok": False, "error": (proc.stderr or proc.stdout)[-600:]}
-    target = out_json if out_json.is_file() else Path("final_check.json")
-    if not target.is_file():
-        return {"ok": False, "error": "inspect_glb.py produced no JSON report"}
-    rows = json.loads(target.read_text(encoding="utf-8"))
-    if not rows:
-        return {"ok": False, "error": "Empty inspection output"}
-    row = rows[0]
-    row["ok"] = bool(row.get("exists"))
-    return row
+
+# Shared code every build depends on: a change to any of these invalidates "already verified".
+SHARED_DEPS = (
+    "blender/scripts/_shared/hb_helpers.py",
+    "blender/scripts/_shared/phase12_contract.py",
+    "blender/scripts/render_thumbnails.py",
+    "blender/scripts/audit/geometry_audit.py",
+    "scripts/auto_build_loop.py",
+)
+
+
+def build_hash(repo_root: Path, script_path: Path) -> str:
+    """sha256 over the builder script plus every shared dependency (Tier 2 step 6)."""
+    h = hashlib.sha256()
+    for p in (script_path, *(repo_root / d for d in SHARED_DEPS)):
+        h.update(p.as_posix().encode())
+        if p.is_file():
+            h.update(sha256_file(p).encode())
+    return h.hexdigest()
+
+
+_FACTORY_DECL = re.compile(r"""^FACTORY = ["'](\w+)["']""", re.M)
+_CATALOG_DECL = "retail_catalog.geometry_products(FACTORY)"
+
+
+def script_declares_asset(script_text: str, asset_id: str) -> bool:
+    """A builder declares an id literally, or - for a catalog-driven factory (FACTORY = "x" and
+    PRODUCTS = retail_catalog.geometry_products(FACTORY)) - when the SSOT catalog expands that factory to the id."""
+    if re.search(rf"""["']{re.escape(asset_id)}(\.glb)?["']""", script_text):   # "id" or legacy export_glb("id.glb", dir)
+        return True
+    m = _FACTORY_DECL.search(script_text)
+    if m and _CATALOG_DECL in script_text:
+        shared = str(Path(__file__).resolve().parents[1] / "blender/scripts/_shared")
+        if shared not in sys.path:
+            sys.path.insert(0, shared)
+        import retail_catalog
+        return asset_id in retail_catalog.geometry_products(m.group(1))
+    return False
+
+
+def materials_ok(mats: list[str]) -> bool:
+    return bool(mats) and not any(m in BLENDER_DEFAULT_MATERIAL_NAMES for m in mats)
+
+
+def rel(repo_root: Path, p: Path) -> str:
+    try:
+        return p.resolve().relative_to(repo_root).as_posix()
+    except ValueError:
+        return str(p)
+
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="assets/catalog_manifest.json")
     parser.add_argument("--loop-script", default="scripts/auto_build_loop.py")
-    parser.add_argument("--inspect-script", default="scripts/inspect_glb.py")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--only", nargs="*", default=None)
+    parser.add_argument("--vision", choices=("on", "off"), default="on")
+    parser.add_argument("--llm-fix", choices=("on", "off"), default="on")
+    parser.add_argument("--max-retries", type=int, default=None)
     args = parser.parse_args()
+
+    repo_root = Path.cwd().resolve()
     manifest_path = Path(args.manifest).resolve()
-    repo_root = Path.cwd()
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    blender_bin = manifest.get("blender_bin", r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe")
+    blender_bin = manifest.get("blender_bin", DEFAULT_BLENDER)
     defaults = manifest.get("defaults", {})
     vision_model = defaults.get("ollama_model", "qwen2.5vl:7b")
     coder_model = defaults.get("coder_model", "qwen2.5-coder:7b")
-    max_retries = int(defaults.get("max_retries", 3))
-    required_mat = defaults.get("material")
+    max_retries = args.max_retries or int(defaults.get("max_retries", 3))
     min_verts = int(defaults.get("min_vertices", 1))
     min_smooth = float(defaults.get("min_smooth_ratio", 0.0))
+
+    def save_manifest() -> None:
+        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
     seen_ids, seen_outputs = set(), set()
     only_set = set(args.only) if args.only else None
-    summary = {"skipped": [], "promoted": [], "failed": [], "missing_scripts": []}
+    summary: dict[str, list[str]] = {"skipped": [], "promoted": [], "failed": [], "missing_scripts": [], "aid_mismatch": []}
+
     for asset in manifest.get("assets", []):
         asset_id = asset["asset_id"]
         script_path = (repo_root / asset["script"]).resolve()
         glb_path = (repo_root / asset["output_glb"]).resolve()
-        qa_path = (repo_root / asset.get("qa_report", "")).resolve() if asset.get("qa_report") else None
         if asset_id in seen_ids or str(glb_path) in seen_outputs:
             print(f"[DEDUPE] Skipping duplicate entry: {asset_id}")
             continue
-        seen_ids.add(asset_id); seen_outputs.add(str(glb_path))
+        seen_ids.add(asset_id)
+        seen_outputs.add(str(glb_path))
         if only_set and asset_id not in only_set:
             continue
+
         if not script_path.is_file():
             asset["status"] = "missing_script"
             summary["missing_scripts"].append(asset_id)
-            print(f"[SKIP] {asset_id}: missing script {asset["script"]}")
+            print(f"[SKIP] {asset_id}: missing script {asset['script']}")
+            save_manifest()
             continue
-        current_hash = sha256_file(script_path)
-        if asset.get("status") == "verified" and asset.get("source_sha256") == current_hash and glb_path.is_file() and not args.force:
+        if not script_declares_asset(script_path.read_text(encoding="utf-8"), asset_id):
+            asset["status"] = "aid_mismatch"
+            summary["aid_mismatch"].append(asset_id)
+            print(f"[AID] {asset_id}: {asset['script']} never declares this asset id; not building")
+            save_manifest()
+            continue
+
+        current_hash = build_hash(repo_root, script_path)
+        if (asset.get("status") == "verified" and asset.get("source_sha256") == current_hash
+                and glb_path.is_file() and not args.force):
             summary["skipped"].append(asset_id)
             print(f"[SKIP] {asset_id}: already verified for current script hash")
             continue
-        print(f"[BUILD] Running auto_build_loop for {asset_id}...")
-        loop_proc = subprocess.run([sys.executable, str((repo_root / args.loop_script).resolve()), "--asset", asset_id, "--blender-bin", blender_bin, "--build-script", str(script_path), "--min-coverage", _mc(asset_id), "--max-retries", str(max_retries), "--ollama-model", vision_model, "--coder-model", coder_model], capture_output=True, text=True)
-        qa_approved = False
-        if qa_path and qa_path.is_file():
+
+        report_out = repo_root / ".work" / "attempts" / asset_id / "qa_report.json"
+        report_out.unlink(missing_ok=True)
+
+        print(f"[BUILD] {asset_id}", flush=True)
+        loop_proc = subprocess.run(
+            [sys.executable, str((repo_root / args.loop_script).resolve()),
+             "--asset", asset_id, "--blender-bin", blender_bin, "--build-script", str(script_path),
+             "--max-retries", str(max_retries),
+             "--ollama-model", vision_model, "--coder-model", coder_model,
+             "--vision", args.vision, "--llm-fix", args.llm_fix,
+             "--promote-glb", str(glb_path), "--report-out", str(report_out)],
+            capture_output=True, text=True,
+        )
+        for line in (loop_proc.stdout or "").splitlines():
+            print(f"    {line}")
+        if loop_proc.returncode not in (0, 1):
+            print(f"[LOOP_ERR] {asset_id} rc={loop_proc.returncode}\n{(loop_proc.stderr or '')[-1200:]}")
+
+        qa: dict = {}
+        if report_out.is_file():
             try:
-                qa_data = json.loads(qa_path.read_text(encoding="utf-8"))
-                qa_approved = bool(qa_data.get("approved")) and not qa_data.get("failures")
+                qa = json.loads(report_out.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
-                qa_approved = False
-        with tempfile.TemporaryDirectory(prefix=f"inspect_{asset_id}_") as tmp:
-            stats = inspect_glb(blender_bin, (repo_root / args.inspect_script).resolve(), glb_path, Path(tmp))
-        mats = stats.get("materials", [])
-        verts = int(stats.get("vertices", 0))
-        smooth_ratio = float(stats.get("smooth_shaded_ratio", 0.0))
-        mat_ok = (not required_mat) or (required_mat in mats)
-        topo_ok = stats.get("ok", False) and verts >= min_verts and smooth_ratio >= min_smooth and mat_ok
-        passed = (loop_proc.returncode == 0) and glb_path.is_file() and qa_approved and topo_ok
+                qa = {}
+        qa_approved = bool(qa.get("approved")) and not qa.get("failures")
+
+        geo = qa.get("geometry") or {}
+        mats = geo.get("materials", [])
+        verts = int(geo.get("verts", 0))
+        smooth_ratio = float(geo.get("smooth_ratio", 0.0))
+        topo_ok = bool(geo.get("exists")) and verts >= min_verts and smooth_ratio >= min_smooth and materials_ok(mats)
+        passed = loop_proc.returncode == 0 and qa_approved and topo_ok
+
         asset["source_sha256"] = current_hash
         asset["last_checked_utc"] = datetime.now(timezone.utc).isoformat()
-        asset["last_stats"] = {"vertices": verts, "polygons": stats.get("polygons", 0), "smooth_shaded_ratio": smooth_ratio, "materials": mats, "qa_approved": qa_approved}
+        asset["last_qa_reason"] = qa.get("qa_reason")
+        asset["last_qa_report"] = rel(repo_root, report_out) if report_out.is_file() else None
+        asset["last_stats"] = {
+            "vertices": verts, "tris": geo.get("tris", 0), "smooth_shaded_ratio": smooth_ratio,
+            "materials": mats, "bbox_xyz": geo.get("bbox_size"), "qa_approved": qa_approved,
+            "warnings": len(qa.get("warnings", [])),
+        }
         if passed:
             asset["status"] = "verified"
+            asset["qa_report"] = rel(repo_root, repo_root / "assets" / "built" / asset_id / "qa_report.json")
+            asset["size_bytes"] = glb_path.stat().st_size
             summary["promoted"].append(asset_id)
-            print(f"[PASS] {asset_id}: promoted ({verts} verts, smooth={smooth_ratio}, mats={mats})")
+            print(f"[PASS] {asset_id}: promoted ({verts} verts, smooth={smooth_ratio}, mats={len(mats)})", flush=True)
         else:
             asset["status"] = "needs_review"
             summary["failed"].append(asset_id)
-            print(f"[FAIL] {asset_id}: rc={loop_proc.returncode} qa={qa_approved} verts={verts} smooth={smooth_ratio} mats={mats}")
-    manifest_path.write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    print(f"\nBatch complete -> {summary}")
+            why = qa.get("qa_reason") if not qa_approved else "topology/material gate"
+            print(f"[FAIL] {asset_id}: rc={loop_proc.returncode} qa={qa_approved} reason={why} "
+                  f"verts={verts} smooth={smooth_ratio} mats={mats} report={asset['last_qa_report']}", flush=True)
+        save_manifest()
+
+    print(f"\nBatch complete -> {json.dumps(summary)}")
+
 
 if __name__ == "__main__":
     main()

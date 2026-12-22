@@ -1,0 +1,181 @@
+{
+  "_doc": "RAW MATERIAL -> STOCK SHAPES. Factories cut parts from these; mass and strength come from the stock, not guesses. Real standard sizes (US). Lengths in inches.",
+  "materials": {
+    "_doc": "Raw materials: keyword in a Blender material name -> density lb/ft3, allowable stress psi, fill = solid fraction of a modelled solid. Every factory, the test line and stock mass calculations read this table.",
+    "rubber": {
+      "density": 75,
+      "allow_psi": 250,
+      "fill": 0.9
+    },
+    "tire": {
+      "density": 75,
+      "allow_psi": 250,
+      "fill": 0.25
+    },
+    "glass": {
+      "density": 156,
+      "allow_psi": 3000,
+      "fill": 1.0
+    },
+    "alumin": {
+      "density": 169,
+      "allow_psi": 30000,
+      "fill": 0.5
+    },
+    "chrome": {
+      "density": 490,
+      "allow_psi": 36000,
+      "fill": 0.5
+    },
+    "steel": {
+      "density": 490,
+      "allow_psi": 36000,
+      "fill": 0.12
+    },
+    "frame": {
+      "density": 490,
+      "allow_psi": 36000,
+      "fill": 0.12
+    },
+    "iron": {
+      "density": 450,
+      "allow_psi": 30000,
+      "fill": 0.35
+    },
+    "paint": {
+      "density": 490,
+      "allow_psi": 30000,
+      "fill": 0.06
+    },
+    "walnut": {
+      "density": 40,
+      "allow_psi": 1500,
+      "fill": 0.8
+    },
+    "wood": {
+      "density": 40,
+      "allow_psi": 1500,
+      "fill": 0.8
+    },
+    "fabric": {
+      "density": 30,
+      "allow_psi": 400,
+      "fill": 0.4
+    },
+    "vinyl": {
+      "density": 40,
+      "allow_psi": 500,
+      "fill": 0.4
+    },
+    "cream": {
+      "density": 40,
+      "allow_psi": 500,
+      "fill": 0.4
+    },
+    "leather": {
+      "density": 45,
+      "allow_psi": 500,
+      "fill": 0.4
+    },
+    "trim": {
+      "density": 75,
+      "allow_psi": 4000,
+      "fill": 0.15
+    },
+    "dash": {
+      "density": 75,
+      "allow_psi": 4000,
+      "fill": 0.2
+    },
+    "_default": {
+      "density": 100,
+      "allow_psi": 4000,
+      "fill": 0.2
+    }
+  },
+  "sheet_gauges_in": {
+    "_doc": "Manufacturers' standard gauge, steel",
+    "10": 0.1345,
+    "11": 0.1196,
+    "12": 0.1046,
+    "14": 0.0747,
+    "16": 0.0598,
+    "18": 0.0478,
+    "20": 0.0359,
+    "22": 0.0299
+  },
+  "tubes": {
+    "_doc": "round tube: od_in, wall_in, material key",
+    "exhaust_2_25in_16ga": {
+      "od_in": 2.25,
+      "wall_in": 0.065,
+      "material": "steel",
+      "finish": "aluminized"
+    },
+    "exhaust_2_5in_16ga": {
+      "od_in": 2.5,
+      "wall_in": 0.065,
+      "material": "steel",
+      "finish": "aluminized"
+    },
+    "exhaust_3in_16ga": {
+      "od_in": 3.0,
+      "wall_in": 0.065,
+      "material": "steel",
+      "finish": "aluminized"
+    },
+    "fuel_line_3_8in": {
+      "od_in": 0.375,
+      "wall_in": 0.028,
+      "material": "steel",
+      "finish": "nylon-coated"
+    },
+    "brake_line_3_16in": {
+      "od_in": 0.1875,
+      "wall_in": 0.028,
+      "material": "steel",
+      "finish": "copper-nickel"
+    },
+    "frame_rect_2x4_120": {
+      "section_in": [
+        2.0,
+        4.0
+      ],
+      "wall_in": 0.12,
+      "material": "steel",
+      "finish": "black"
+    }
+  },
+  "bars": {
+    "round_1in": {
+      "od_in": 1.0,
+      "material": "steel"
+    },
+    "flat_2x0_25": {
+      "section_in": [
+        2.0,
+        0.25
+      ],
+      "material": "steel"
+    }
+  },
+  "rubber": {
+    "mount_isolator_60A": {
+      "durometer": "60A",
+      "material": "rubber"
+    },
+    "exhaust_hanger_70A": {
+      "durometer": "70A",
+      "material": "rubber"
+    }
+  },
+  "channels": {
+    "_doc": "Structural C-channel stock: depth x flange x wall (in). Mass/ft from section area x material density.",
+    "frame_c_3x8_0_25": {
+      "depth_in": 8.0,
+      "flange_in": 3.0,
+      "wall_in": 0.25,
+      "material": "steel"
+    }
+  }
+}

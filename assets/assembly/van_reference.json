@@ -1,0 +1,88 @@
+{
+  "name": "van_reference",
+  "root": "base_chassis_van",
+  "complete": true,
+  "_generated_by": "scripts/vehicles.py compose from assets/vehicles/van_reference.json - edit that file, not this one",
+  "steps": [
+    {
+      "part": "mod_engine_inline4",
+      "attach_to": "base_chassis_van.Socket_Engine"
+    },
+    {
+      "part": "mod_trans_manual_6spd",
+      "attach_to": "base_chassis_van.Socket_Transmission",
+      "touches": [
+        "base_chassis_van",
+        "mod_engine_inline4"
+      ]
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_FL",
+      "attach_to": "base_chassis_van.Socket_Wheel_FL"
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_FR",
+      "attach_to": "base_chassis_van.Socket_Wheel_FR"
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_BL",
+      "attach_to": "base_chassis_van.Socket_Wheel_BL"
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_BR",
+      "attach_to": "base_chassis_van.Socket_Wheel_BR"
+    },
+    {
+      "part": "mod_exhaust_stock_single",
+      "attach_to": "base_chassis_van.Socket_Exhaust"
+    },
+    {
+      "part": "mod_exhaust_downpipe_van",
+      "attach_to": "base_chassis_van.Socket_Exhaust",
+      "touches": [
+        "mod_engine_inline4",
+        "mod_exhaust_stock_single"
+      ],
+      "_doc": "generated port-to-port: engine Socket_ExhaustOutlet -> exhaust Socket_ExhaustInlet"
+    },
+    {
+      "part": "mod_fuel_tank_std",
+      "attach_to": "base_chassis_van.Socket_FuelTank"
+    },
+    {
+      "part": "mod_truck_cab_regular",
+      "attach_to": "base_chassis_van.Socket_Cab"
+    },
+    {
+      "part": "mod_interior_classic_bench",
+      "attach_to": "mod_truck_cab_regular.Socket_Interior"
+    },
+    {
+      "part": "mod_body_front_clip_van",
+      "attach_to": "base_chassis_van.Socket_FrontClip"
+    },
+    {
+      "part": "mod_grille_chrome_slat",
+      "attach_to": "mod_body_front_clip_van.Socket_Grille"
+    },
+    {
+      "part": "mod_light_truck_halogen_dual",
+      "attach_to": "base_chassis_van.Socket_Headlights",
+      "touches": [
+        "mod_body_front_clip_van"
+      ]
+    },
+    {
+      "part": "mod_truck_bed_long",
+      "attach_to": "base_chassis_van.Socket_Bed"
+    },
+    {
+      "part": "mod_taillight_truck_blade",
+      "attach_to": "mod_truck_bed_long.Socket_Taillights"
+    }
+  ]
+}

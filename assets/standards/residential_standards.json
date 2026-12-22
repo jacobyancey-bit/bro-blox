@@ -1,0 +1,75 @@
+{
+  "_doc": "Residential construction archetypes (common North American practice, rounded). Read via standards.residential().",
+  "framing": {
+    "stud_spacing_in": 16,
+    "top_plates": 2,
+    "bottom_plates": 1,
+    "stud": "2x4",
+    "exterior_stud": "2x6",
+    "species": "SPF",
+    "precut_for_wall_height_ft": {
+      "8": 92.625,
+      "9": 104.625,
+      "10": 116.625
+    },
+    "header_by_span_in": [
+      [
+        48,
+        "2x6"
+      ],
+      [
+        60,
+        "2x8"
+      ],
+      [
+        78,
+        "2x10"
+      ],
+      [
+        96,
+        "2x12"
+      ]
+    ],
+    "header_plies": 2,
+    "header_spacer": "PLY_1_2",
+    "window_sill_height_in": 36
+  },
+  "rough_openings_in": {
+    "doors": {
+      "32x80": [
+        34,
+        82.5
+      ],
+      "36x80": [
+        38,
+        82.5
+      ]
+    },
+    "windows": {
+      "24x36": [
+        24.5,
+        36.5
+      ],
+      "36x48": [
+        36.5,
+        48.5
+      ],
+      "48x48": [
+        48.5,
+        48.5
+      ]
+    }
+  },
+  "houses": {
+    "starter_ranch": {
+      "class": "one-story starter ranch",
+      "footprint_ft": [
+        24,
+        32
+      ],
+      "wall_height_ft": 8,
+      "roof_pitch": "6/12",
+      "stories": 1
+    }
+  }
+}

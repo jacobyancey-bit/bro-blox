@@ -8,6 +8,9 @@ from hb_helpers import (
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)

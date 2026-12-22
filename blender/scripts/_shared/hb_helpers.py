@@ -48,7 +48,8 @@ def add_beveled_box(name, size, center, mat, bevel_width=0.025, segments=3):
     obj.scale = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     bev = obj.modifiers.new(name="Bevel", type='BEVEL')
-    bev.width = bevel_width
+    # A bevel >= half the thinnest side collapses faces (zero-area polys); cap it like add_pillowy_box does.
+    bev.width = min(bevel_width, min(size) * 0.42)
     bev.segments = max(segments, 3)
     bev.limit_method = 'ANGLE'
     bpy.ops.object.modifier_apply(modifier=bev.name)
@@ -421,9 +422,72 @@ def parent_to(child, parent):
     child.matrix_parent_inverse = parent.matrix_world.inverted()
 
 
+def _ease_hard_edges(obj, hard_deg=60.0, coarse_deg=40.0, ease_ft=0.012, frac=0.2):
+    """Geometry-gate easing: true hard edges (> hard_deg, unbeveled box corners) get a 2-segment eased bevel; single
+    chamfers (coarse_deg..hard_deg) are split in two so no smooth edge exceeds the coarse-curvature limit."""
+    import bmesh
+    import math
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    # bevel clamp pattern: a builder bevel >= half a part's thickness meets itself -> coincident verts / zero-area faces
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
+    hard = [e for e in bm.edges if e.is_manifold and e.calc_face_angle(0.0) > math.radians(hard_deg)]
+    if hard:
+        dims = sorted(d for d in obj.dimensions if d > 1e-6) or [ease_ft / frac]
+        bmesh.ops.bevel(bm, geom=hard, offset=min(ease_ft, dims[0] * frac), segments=2, profile=0.5,
+                        affect='EDGES', clamp_overlap=True)
+    bm.normal_update()
+    soft = [e for e in bm.edges if e.is_manifold and math.radians(coarse_deg) < e.calc_face_angle(0.0) <= math.radians(hard_deg)]
+    if soft:   # single-segment chamfers: split each in two, sized from its own chamfer faces (no slivers)
+        bmesh.ops.bevel(bm, geom=soft, offset=25.0, offset_type='PERCENT', segments=1, affect='EDGES', clamp_overlap=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def finish_smooth():
+    """Kit finishing pass for standalone legacy builders (private helper copies that never smooth-shade): every visible
+    mesh gets smooth faces + an applied WeightedNormal (keep_sharp), so beveled boxes read as eased solids and flat
+    faces stay flat. Colliders (hide_render) are left alone. Same finish as hb_build_kit._smooth_weighted."""
+    prev = bpy.context.view_layer.objects.active
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != 'MESH' or obj.hide_render or obj.name.lower().startswith("collider"):
+            continue
+        _ease_hard_edges(obj)
+        obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+        mod = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
+        mod.keep_sharp = True
+        bpy.context.view_layer.objects.active = obj
+        try:
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        except RuntimeError:
+            obj.modifiers.remove(mod)
+    bpy.context.view_layer.objects.active = prev
+
+
+def _plant_target():
+    """(asset_id, output_path) from `blender ... -- --asset X --output Y` (the plant's single-asset build), else (None, None)."""
+    import sys
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    val = lambda flag: argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None  # noqa: E731
+    out = val("--output")
+    asset = val("--asset") or (os.path.splitext(os.path.basename(out))[0] if out and out.lower().endswith(".glb") else None)
+    return asset, out
+
+
 def export_glb(filepath, phase_folder=None):
+    """Export the scene as GLB. Under a plant build (--asset/--output) every legacy builder behaves like the contract:
+    only the target asset is written, to the sandbox --output path; sibling products are skipped (P4)."""
     if phase_folder is not None and not os.path.isabs(filepath):
         filepath = os.path.join(REPO_ROOT, "public", "models", phase_folder, filepath)
+    want, out = _plant_target()
+    if want is not None:
+        aid = os.path.splitext(os.path.basename(filepath))[0]
+        if aid != want:
+            print(f"[hb_helpers] skip export {aid} (target is {want})")
+            return None
+        if out:
+            filepath = out if os.path.isabs(out) else os.path.join(REPO_ROOT, out)
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=filepath,

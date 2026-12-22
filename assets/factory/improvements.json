@@ -1,0 +1,266 @@
+{
+  "_doc": "Improvement backlog written by `factory.py kaizen`. Scope 'factory' = fix once in that factory; scope 'contract' = the same rule fires in >= 2 factories, fix the shared helper/standard. Status: open | done (set by hand) | resolved (no longer found).",
+  "items": {
+    "contract|geometry:vision": {
+      "status": "open",
+      "first_seen_utc": "2026-12-21T22:29:07.784741+00:00",
+      "scope": "contract",
+      "rule": "geometry:vision",
+      "factories": [
+        "decor",
+        "engine",
+        "ev_powertrain",
+        "exhaust",
+        "interior",
+        "suspension"
+      ],
+      "assets": [
+        "decor_guitar_hanger",
+        "decor_mirror_full",
+        "decor_painting_lg",
+        "decor_painting_md",
+        "decor_painting_sm",
+        "decor_painting_triptych",
+        "mod_engine_battery",
+        "mod_engine_cold_air_intake",
+        "mod_engine_supercharger",
+        "mod_ev_drive_unit_heavy",
+        "mod_exhaust_dual_chrome",
+        "mod_exhaust_stock_single",
+        "mod_interior_classic_bench",
+        "mod_susp_heavy_leaf"
+      ],
+      "occurrences": 1,
+      "severity": "warn",
+      "fix": "tighten the factory primitive so the geometry gate passes by construction",
+      "example": "vision: Visible low-poly faceting on the curved surfaces of the leaf. [not corroborated: smooth/curvature metrics OK]",
+      "last_seen_utc": "2026-12-22T00:17:07.861400+00:00"
+    },
+    "cockpit|geometry:geometry": {
+      "status": "open",
+      "first_seen_utc": "2026-12-21T22:29:07.784781+00:00",
+      "scope": "factory",
+      "rule": "geometry:geometry",
+      "factories": [
+        "cockpit"
+      ],
+      "assets": [
+        "mod_radio_cb_trucker"
+      ],
+      "occurrences": 1,
+      "severity": "warn",
+      "fix": "tighten the factory primitive so the geometry gate passes by construction",
+      "example": "geometry: detached Accent_CBMic -> nearest Interior_CBUnit gap 0.02 ft",
+      "last_seen_utc": "2026-12-22T00:17:07.861388+00:00"
+    },
+    "cockpit|geometry:detached_unpaired": {
+      "status": "open",
+      "first_seen_utc": "2026-12-21T22:29:07.784787+00:00",
+      "scope": "factory",
+      "rule": "geometry:detached_unpaired",
+      "factories": [
+        "cockpit"
+      ],
+      "assets": [
+        "mod_radio_cb_trucker"
+      ],
+      "occurrences": 1,
+      "severity": "fail",
+      "fix": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
+      "example": "floating ['Accent_CBMic']",
+      "last_seen_utc": "2026-12-22T00:17:07.861393+00:00"
+    },
+    "interior|assembly:clip": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:29:07.784800+00:00",
+      "scope": "factory",
+      "rule": "assembly:clip",
+      "factories": [
+        "interior"
+      ],
+      "assets": [
+        "mod_interior_classic_bench"
+      ],
+      "occurrences": 1,
+      "severity": "fail",
+      "fix": "derive the clearance from the mating part's measured geometry or the SSOT and make it a factory constraint",
+      "example": "van_reference: vs mod_truck_cab_regular Body_TransTunnel_Step/Interior_DashTrim",
+      "last_seen_utc": "2026-12-21T22:29:07.784803+00:00"
+    },
+    "chassis|test_line:suspension": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:29:07.784805+00:00",
+      "scope": "factory",
+      "rule": "test_line:suspension",
+      "factories": [
+        "chassis"
+      ],
+      "assets": [
+        "base_chassis_car_sedan"
+      ],
+      "occurrences": 2,
+      "severity": "fail",
+      "fix": "take the spec (mass, springs, travel, tyre) from the SSOT/stock instead of a literal in the factory",
+      "example": "sedan_ev_reference[curb]: ",
+      "last_seen_utc": "2026-12-21T22:42:47.551771+00:00"
+    },
+    "chassis|test_line:tilt_table": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:29:07.784810+00:00",
+      "scope": "factory",
+      "rule": "test_line:tilt_table",
+      "factories": [
+        "chassis"
+      ],
+      "assets": [
+        "base_chassis_van"
+      ],
+      "occurrences": 2,
+      "severity": "fail",
+      "fix": "take the spec (mass, springs, travel, tyre) from the SSOT/stock instead of a literal in the factory",
+      "example": "van_reference[curb]: SSF 0.99 outside 1.0-1.6",
+      "last_seen_utc": "2026-12-21T22:42:47.551776+00:00"
+    },
+    "chassis|test_line:test_track": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:29:07.784817+00:00",
+      "scope": "factory",
+      "rule": "test_line:test_track",
+      "factories": [
+        "chassis"
+      ],
+      "assets": [
+        "base_chassis_van"
+      ],
+      "occurrences": 2,
+      "severity": "fail",
+      "fix": "take the spec (mass, springs, travel, tyre) from the SSOT/stock instead of a literal in the factory",
+      "example": "pickup_ev_reference[curb]: zero_60_s 3.63 outside 5.5-18.0",
+      "last_seen_utc": "2026-12-21T22:42:47.551761+00:00"
+    },
+    "chassis|conformance:body_width_ft": {
+      "status": "open",
+      "first_seen_utc": "2026-12-21T22:29:07.784822+00:00",
+      "scope": "factory",
+      "rule": "conformance:body_width_ft",
+      "factories": [
+        "chassis"
+      ],
+      "assets": [
+        "base_chassis_car_sedan"
+      ],
+      "occurrences": 2,
+      "severity": "warn",
+      "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
+      "example": "sedan_ev_reference vs compact_sedan: 16.6%",
+      "last_seen_utc": "2026-12-22T00:17:07.861405+00:00"
+    },
+    "chassis|conformance:height_ft": {
+      "status": "open",
+      "first_seen_utc": "2026-12-21T22:29:07.784826+00:00",
+      "scope": "factory",
+      "rule": "conformance:height_ft",
+      "factories": [
+        "chassis"
+      ],
+      "assets": [
+        "base_chassis_car_sedan"
+      ],
+      "occurrences": 2,
+      "severity": "warn",
+      "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
+      "example": "sedan_ev_reference vs compact_sedan: 14.7%",
+      "last_seen_utc": "2026-12-22T00:17:07.861410+00:00"
+    },
+    "contract|assembly:gap": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:42:47.551733+00:00",
+      "scope": "contract",
+      "rule": "assembly:gap",
+      "factories": [
+        "rear_body",
+        "unassigned"
+      ],
+      "assets": [
+        "drive_unit_F",
+        "drive_unit_R",
+        "mod_truck_bed_long"
+      ],
+      "occurrences": 2,
+      "severity": "fail",
+      "fix": "generate a connector between the two ports (pipe_route) or move the socket to the measured contact",
+      "example": "pickup_ev_reference: vs base_chassis_van /",
+      "last_seen_utc": "2026-12-21T22:42:47.551751+00:00"
+    },
+    "contract|assembly:clip": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:42:47.551739+00:00",
+      "scope": "contract",
+      "rule": "assembly:clip",
+      "factories": [
+        "fuel_system",
+        "interior"
+      ],
+      "assets": [
+        "mod_fuel_tank_std",
+        "mod_interior_classic_bench"
+      ],
+      "occurrences": 1,
+      "severity": "fail",
+      "fix": "derive the clearance from the mating part's measured geometry or the SSOT and make it a factory constraint",
+      "example": "sedan_reference: vs base_chassis_car_sedan Body_Floorpan_04/Body_FuelTank",
+      "last_seen_utc": "2026-12-21T22:42:47.551756+00:00"
+    },
+    "chassis|test_line:load_path": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:42:47.551764+00:00",
+      "scope": "factory",
+      "rule": "test_line:load_path",
+      "factories": [
+        "chassis"
+      ],
+      "assets": [
+        "base_chassis_car_sedan"
+      ],
+      "occurrences": 1,
+      "severity": "fail",
+      "fix": "take the spec (mass, springs, travel, tyre) from the SSOT/stock instead of a literal in the factory",
+      "example": "sedan_reference: ",
+      "last_seen_utc": "2026-12-21T22:48:26.909844+00:00"
+    },
+    "fuel_system|assembly:gap": {
+      "status": "resolved",
+      "first_seen_utc": "2026-12-21T22:48:26.909836+00:00",
+      "scope": "factory",
+      "rule": "assembly:gap",
+      "factories": [
+        "fuel_system"
+      ],
+      "assets": [
+        "mod_fuel_tank_std"
+      ],
+      "occurrences": 1,
+      "severity": "fail",
+      "fix": "generate a connector between the two ports (pipe_route) or move the socket to the measured contact",
+      "example": "sedan_reference: vs base_chassis_car_sedan /",
+      "last_seen_utc": "2026-12-21T22:48:26.909839+00:00"
+    },
+    "machinery_workshop|rules:R1": {
+      "status": "open",
+      "first_seen_utc": "2026-12-22T00:17:07.861413+00:00",
+      "scope": "factory",
+      "rule": "rules:R1",
+      "factories": [
+        "machinery_workshop"
+      ],
+      "assets": [
+        "base_chassis_truck"
+      ],
+      "occurrences": 1,
+      "severity": "warn",
+      "fix": "reuse an existing family member (part_families.json) or add the part to a family",
+      "example": "R1 unowned_part: base_chassis_truck looks like a chassis_platform part but belongs to no family member",
+      "last_seen_utc": "2026-12-22T00:17:07.861415+00:00"
+    }
+  }
+}

@@ -1,6 +1,24 @@
 #!/usr/bin/env python3
+"""
+Idempotently wire every blender/scripts/phase12_vehicles/build_*.py to the shared
+phase12_contract (blender/scripts/_shared/phase12_contract.py).
+
+For each builder it:
+  1. Inserts a managed import block right after the `from hb_helpers import (...)`
+     block, rebinding export_glb / make_mat (and finish, when the builder used the
+     standard one) to the contract versions.
+  2. Deletes the builder's local standard `finish(root, aid, size, center)` so only
+     the contract copy exists.
+
+It refuses to touch files that still carry the legacy auto-patch artefacts
+(AUTO-MANAGED shim, per-export strip/resolve wrappers): restore those from git first.
+
+    python scripts/wire_phase12_contracts.py           # apply
+    python scripts/wire_phase12_contracts.py --check   # exit 1 if anything is unwired
+"""
 from __future__ import annotations
 
+import argparse
 import re
 import sys
 from pathlib import Path
@@ -8,60 +26,77 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS_DIR = ROOT / "blender/scripts/phase12_vehicles"
 
-IMPORT_BLOCK = """
-import sys as _sys
-_SHARED_DIR = str(Path(__file__).resolve().parents[1] / "_shared")
-if _SHARED_DIR not in _sys.path:
-    _sys.path.insert(0, _SHARED_DIR)
-from phase12_contract import strip_chassis_shells, resolve_cli_output
-""".strip()
+BEGIN = "# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---"
+END = "# --- END PHASE12 CONTRACT ---"
 
-def patch_file(path: Path) -> bool:
-    src = path.read_text(encoding="utf-8")
-    orig = src
+LEGACY_MARKERS = (
+    "AUTO-MANAGED PHASE 12 CONTRACT SHIM",
+    "_stripped = strip_chassis_shells(",
+    "resolve_cli_output(",
+)
 
-    if "from phase12_contract import" not in src:
-        # Insert after existing blender/pathlib imports if present, else top
-        m = re.search(r"^(?:from __future__ import[^\n]+\n)?(?:import [^\n]+\n|from [^\n]+ import [^\n]+\n)+", src, re.M)
-        if m:
-            src = src[: m.end()] + "\n" + IMPORT_BLOCK + "\n" + src[m.end() :]
-        else:
-            src = IMPORT_BLOCK + "\n\n" + src
+STD_FINISH = re.compile(
+    r"^def finish\(root, aid, size, center\):\n"
+    r"    parent_to\(add_collider_box\(\"Collider_Box_01\", size, center\), root\)\n"
+    r"    export_glb\(os\.path\.join\(OUT, f\"\{aid\}\.glb\"\)\)\n\n*",
+    re.M,
+)
+CONTRACT_IMPORTS = ["export_glb", "make_mat", "connect_between", "add_mount", "run_builders"]  # + finish when the builder used the standard one
+MANAGED = re.compile(re.escape(BEGIN) + r"\n(.*?)\n" + re.escape(END), re.S)
+HB_BLOCK = re.compile(r"^from hb_helpers import \((?:.|\n)*?^\)[^\n]*\n", re.M)
 
-    # Ensure every export_glb(os.path.join(OUT, f"{aid}.glb")) goes through strip + resolve_cli_output
-    pattern = re.compile(
-        r'([ \t]+)export_glb\(os\.path\.join\(OUT,\s*f"\{aid\}\.glb"\)\)'
-    )
-    def repl(match: re.Match) -> str:
-        pad = match.group(1)
-        snippet = (
-            f'{pad}_stripped = strip_chassis_shells(aid)\n'
-            f'{pad}if _stripped:\n'
-            f'{pad}    print(f"[{aid}] stripped shells: {{_stripped}}")\n'
-            f'{pad}_out = str(resolve_cli_output(os.path.join(OUT, f"{{aid}}.glb")))\n'
-            f'{pad}export_glb(_out)'
-        )
-        # Avoid double-wrapping if already preceded by _stripped
-        start = max(0, match.start() - 220)
-        if "_stripped = strip_chassis_shells(aid)" in src[start:match.start()]:
-            return match.group(0)
-        return snippet
 
-    src = pattern.sub(repl, src)
+def wire(src: str) -> tuple[str, str]:
+    """Return (new_src, status)."""
+    src = src.replace("\r\n", "\n")
+    if BEGIN in src:
+        body = MANAGED.search(src).group(1)
+        names = list(CONTRACT_IMPORTS)
+        if re.search(r"\bfinish\b", body):
+            names.insert(1, "finish")
+        want = f"from phase12_contract import {', '.join(names)}  # noqa: E402,F811"
+        if body.strip() == want:
+            return src, "already wired"
+        return MANAGED.sub(lambda _m: f"{BEGIN}\n{want}\n{END}", src), f"updated ({', '.join(names)})"
+    for marker in LEGACY_MARKERS:
+        if marker in src:
+            return src, f"REFUSED: legacy artefact {marker!r} present (git restore the file first)"
+    m = HB_BLOCK.search(src)
+    if not m:
+        return src, "REFUSED: no `from hb_helpers import (...)` block found"
 
-    if src != orig:
-        path.write_text(src, encoding="utf-8")
-        return True
-    return False
+    names = list(CONTRACT_IMPORTS)
+    src_wo_finish, n_finish = STD_FINISH.subn("", src)
+    if n_finish:
+        names.insert(1, "finish")
+        src = src_wo_finish
+        m = HB_BLOCK.search(src)
+
+    block = f"{BEGIN}\nfrom phase12_contract import {', '.join(names)}  # noqa: E402,F811\n{END}\n"
+    return src[: m.end()] + block + src[m.end() :], f"wired ({', '.join(names)})"
+
 
 def main() -> None:
-    changed = []
-    for p in sorted(SCRIPTS_DIR.glob("build_*.py")):
-        if patch_file(p):
-            changed.append(p.relative_to(ROOT))
-    print(f"Patched {len(changed)} script(s):")
-    for c in changed:
-        print(" -", c)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="report only; exit 1 if any builder is not wired")
+    args = ap.parse_args()
+
+    bad = False
+    for path in sorted(SCRIPTS_DIR.glob("build_*.py")):
+        original = path.read_text(encoding="utf-8")
+        new, status = wire(original)
+        rel = path.relative_to(ROOT)
+        if status.startswith("REFUSED"):
+            bad = True
+        elif status != "already wired":
+            if args.check:
+                bad = True
+                status = "NOT WIRED"
+            else:
+                path.write_text(new, encoding="utf-8", newline="\n")
+        print(f"{status:<40} {rel}")
+    sys.exit(1 if bad else 0)
+
 
 if __name__ == "__main__":
     main()
