@@ -138,18 +138,25 @@ const ty=y=>TH-y;
 const SP=T.layoutSpec;
 $('townhead').textContent=`Town plan: ${T.grid} town hub, ${TW} x ${TH} ft`;
 const LAYERS=[['roads','Roads + lanes',1],['pockets','Turn pockets',1],['verges','Verges + landscape',1],['parcels','Parcels + lots',1],['sites','Buildings + sites',1],['drives','Driveways',1],
- ['sight','Sight triangles',0],['water','Water',0],['sanitary','Sanitary',0],['storm','Storm',0],['power','Electric + fibre',0],['transit','Signals, signs, bus, mail',1],['work','Work zone + vehicles',1],['labels','Labels',1]];
+ ['sight','Sight triangles',0],['water','Water',0],['sanitary','Sanitary',0],['storm','Storm',0],['power','Electric + fibre',0],['transit','Signals, signs, bus, mail',1],['work','Work zone + vehicles',1],
+ ['egress','Egress walks + muster',0],['fire','Fire lanes + red curbs',1],['ada','ADA ramps + stalls',0],['markings','Pavement markings',1],['signals','Signal hardware',0],
+ ['mobility','Multi-use path + bikes',1],['service','Service: dumpsters, loading',1],['gas','Gas',0],['telecom','Telecom',0],['meters','Meters + backflow',0],
+ ['furniture','Street furniture + EV + CBU',0],['lighting','Light cones',0],['zoning','Zoning setbacks',0],['routes','Active routes',0],['labels','Labels',1]];
 const lyr={};LAYERS.forEach(([k,,on])=>lyr[k]=!!on);
 $('layers').innerHTML=LAYERS.map(([k,l])=>`<label class="chip"><input type="checkbox" data-l="${k}" ${lyr[k]?'checked':''}> ${esc(l)}</label>`).join('');
-const NETC={water:'#4fa3ff',sanitary:'#d29b5b',storm:'#3fd0c9',electric_fiber:'#ff8a3d'};
+const NETC={water:'#4fa3ff',sanitary:'#d29b5b',storm:'#3fd0c9',electric_fiber:'#ff8a3d',gas:'#f2d14b',telecom:'#e07ad8'};
+const SY=T.systems||{};
 const KC={signal:'#7ee0a1',rrfb:'#ffd23f',stop_sign:'#ff6b5b',street_name:'#7ee0a1',school_sign:'#ffd23f',bus_shelter:'#c58cff',mailbox:'#9db8e0',hydrant:'#ffd23f',street_light:'#ffffff',
  transformer:'#ff8a3d',utility_pole:'#c9a06b',monument:'#ffd23f',bench:'#9db8e0',path:'#7ee0a1',vehicle:'#ffb547',cones:'#ff8a3d',work_sign:'#ff8a3d',flagger:'#ff8a3d',staging:'#ff8a3d',
- fuel_island:'#ffb547',utility_corridor:'#ff8a3d',driveway:'#9db8e0'};
+ fuel_island:'#ffb547',utility_corridor:'#ff8a3d',driveway:'#9db8e0',ped_signal:'#7ee0a1',signal_cabinet:'#c9d6ea',bike_rack:'#7ee0a1',pedestal:'#e07ad8',meter_bank:'#f2d14b',
+ backflow:'#4fa3ff',trash_bin:'#9db8e0',fountain:'#4fa3ff',kiosk:'#ffd23f',bollard:'#ffb547',ev_charger:'#7ee0a1',cbu:'#9db8e0'};
 const ITEM_LAYER={signal:'transit',rrfb:'transit',stop_sign:'transit',street_name:'transit',school_sign:'transit',bus_shelter:'transit',mailbox:'transit',hydrant:'water',street_light:'power',
- transformer:'power',utility_pole:'power',monument:'verges',bench:'verges',path:'verges',vehicle:'work',cones:'work',work_sign:'work',flagger:'work',staging:'work',fuel_island:'sites',utility_corridor:'power'};
+ transformer:'power',utility_pole:'power',monument:'verges',bench:'verges',path:'verges',vehicle:'work',cones:'work',work_sign:'work',flagger:'work',staging:'work',fuel_island:'sites',utility_corridor:'power',ped_signal:'signals',signal_cabinet:'signals',bike_rack:'mobility',pedestal:'telecom',meter_bank:'meters',backflow:'meters',
+ trash_bin:'furniture',fountain:'furniture',kiosk:'furniture',bollard:'furniture',ev_charger:'furniture',cbu:'furniture'};
+ITEM_LAYER.bench='furniture';
 const SC={residential:'rgba(233,241,255,.04)',park:'rgba(126,224,161,.18)',water:'rgba(79,163,255,.35)',civic:'rgba(197,140,255,.30)',commercial:'rgba(233,241,255,.22)',industrial:'rgba(201,160,107,.30)',
  utility:'rgba(255,138,61,.20)',parking:'rgba(157,184,224,.10)',garage:'rgba(157,184,224,.26)',paved:'rgba(157,184,224,.16)',service_drive:'rgba(157,184,224,.16)',alley:'rgba(157,184,224,.14)',
- canopy:'rgba(255,181,71,.20)',yard:'rgba(255,138,61,.10)',building:'rgba(233,241,255,.24)'};
+ canopy:'rgba(255,181,71,.20)',loading:'url(#loadhatch)',yard:'rgba(255,138,61,.10)',building:'rgba(233,241,255,.24)'};
 const by=Object.fromEntries(T.streets.map(s=>[s.id,s]));
 // along/offset -> world rect / point (same convention as the engine)
 const RR=(st,a0,a1,o0,o1)=>{const A0=Math.min(a0,a1),A1=Math.max(a0,a1),O0=Math.min(o0,o1),O1=Math.max(o0,o1);return st.axis==='ew'?[A0,st.c+O0,A1-A0,O1-O0]:[st.c+O0,A0,O1-O0,A1-A0]};
@@ -165,6 +172,31 @@ let sel=null;
 function arcPath(K,sx,sy,r){const C=[K[0]+sx*r,K[1]+sy*r],P1=[K[0],K[1]+sy*r],P2=[K[0]+sx*r,K[1]];
  const s=p=>[p[0],ty(p[1])],c=s(C),p1=s(P1),p2=s(P2);let d=Math.atan2(p2[1]-c[1],p2[0]-c[0])-Math.atan2(p1[1]-c[1],p1[0]-c[0]);while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
  const k=s(K);return `M${p1[0]},${p1[1]} L${k[0]},${k[1]} L${p2[0]},${p2[1]} A${r},${r} 0 0 ${d>0?0:1} ${p1[0]},${p1[1]} Z`}
+function drawSystems(g,pk){const sk=(k,i)=>`data-t="sys" data-k="${k}" data-i="${i}" style="cursor:pointer"`;const pl=pts=>pts.map(p=>`${p[0]},${ty(p[1])}`).join(' ');
+ (SY.zoning_dummy||[]);
+ Object.entries(SY.envelopes||{}).forEach(([pid,e])=>g.zoning.push(`<rect ${sk('envelopes',pid)} ${rect(e.rect,'none','#ffd23f','stroke-width=".7" stroke-dasharray="6 3"').slice(5)}`));
+ Object.entries(SY.lot_envelopes||{}).forEach(([lid,e])=>g.zoning.push(`<rect ${sk('lot_envelopes',lid)} ${rect(e.rect,'none','#ffd23f','stroke-width=".4" stroke-dasharray="3 2"').slice(5)}`));
+ (SY.muster_zones||[]).forEach((z,i)=>{g.egress.push(`<rect ${sk('muster_zones',i)} ${rect(z.rect,'url(#hatch)','#7ee0a1','stroke-width="1"').slice(5)}`);
+  g.egress.push(`<text x="${z.rect[0]+z.rect[2]/2}" y="${ty(z.rect[1]+z.rect[3]/2)+2}" font-size="5.5" font-weight="700" text-anchor="middle" fill="#7ee0a1" pointer-events="none">MUSTER ${z.capacity}</text>`)});
+ (SY.walkways||[]).forEach((w,i)=>g.egress.push(`<polyline ${sk('walkways',i)} points="${pl(w.pts)}" fill="none" stroke="rgba(233,241,255,.7)" stroke-width="${w.w}" stroke-linejoin="miter"/>`));
+ (SY.exits||[]).forEach((e,i)=>g.egress.push(`<circle ${sk('exits',i)} cx="${e.x}" cy="${ty(e.y)}" r="1.8" fill="${e.ok?'#7ee0a1':'#ff6b5b'}" stroke="#0a2f61" stroke-width=".4"/>`));
+ (SY.fire_lanes||[]).forEach((l,i)=>{g.fire.push(`<rect ${sk('fire_lanes',i)} ${rect(l.rect,'rgba(255,107,91,.14)','#ff6b5b','stroke-width=".6" stroke-dasharray="4 2"').slice(5)}`);
+  const v=l.rect[3]>l.rect[2],cx=l.rect[0]+l.rect[2]/2,cy=ty(l.rect[1]+l.rect[3]/2);g.fire.push(`<text x="${cx}" y="${cy+1.6}" font-size="4.5" font-weight="700" fill="#ff6b5b" text-anchor="middle" pointer-events="none" ${v?`transform="rotate(-90 ${cx} ${cy})"`:''}>FIRE LANE</text>`)});
+ (SY.red_curbs||[]).forEach(c=>g.fire.push(line(c[0],c[1],'#ff3b30',1.3,'','pointer-events="none"')));
+ (SY.tactile||[]).forEach(t=>g.ada.push(rect(t.rect,'#ffd23f','#0a2f61','stroke-width=".2"')));
+ (SY.ada_stalls||[]).forEach((a,i)=>g.ada.push(`<rect ${sk('ada_stalls',i)} ${rect(a.rect,a.kind.includes('aisle')?'url(#adahatch)':'rgba(79,163,255,.45)','#4fa3ff','stroke-width=".4"').slice(5)}`));
+ (SY.arrows||[]).forEach(a=>{const st=by[T.streets.find(s=>s.name===a.street)?.id];const ang={S:0,N:180,W:90,E:-90}[a.approach]??0;   /* approach = the leg a car arrives from; the arrow points along its travel */
+  g.markings.push(`<text x="${a.x}" y="${ty(a.y)+2}" font-size="6" fill="#ffffff" text-anchor="middle" pointer-events="none" transform="rotate(${ang} ${a.x} ${ty(a.y)})">${a.turn==='left'?'&#8624;':'&#8625;'}</text>`)});
+ (SY.paths||[]).forEach((p,i)=>g.mobility.push(`<rect ${sk('paths',i)} ${rect(p.rect,'rgba(126,224,161,.42)','#7ee0a1','stroke-width=".5"').slice(5)}`));
+ (SY.crossings||[]).forEach((c,i)=>{g.mobility.push(`<rect ${sk('crossings',i)} ${rect(c.rect,c.rect[2]>c.rect[3]?'url(#ladder)':'url(#ladderH)','#7ee0a1','stroke-width=".5"').slice(5)}`);
+  if(c.refuge)g.mobility.push(rect(c.refuge,'rgba(126,224,161,.8)','#e9f1ff','stroke-width=".4"'))});
+ (SY.dumpsters||[]).forEach((d,i)=>g.service.push(`<rect ${sk('dumpsters',i)} ${rect(d.rect,'rgba(201,160,107,.65)','#e9f1ff','stroke-width=".8"').slice(5)}`));
+ (SY.bus_pads||[]).forEach(b=>g.transit.push(rect(b.rect,'rgba(197,140,255,.35)','#c58cff','stroke-width=".4"')));
+ (SY.ev_stalls||[]).forEach(e=>g.furniture.push(rect(e.rect,'rgba(126,224,161,.30)','#7ee0a1','stroke-width=".4"')));
+ const cone=SY.light_cone_ft||60;T.items.forEach(it=>{if(it.kind==='street_light')g.lighting.push(`<circle cx="${it.x}" cy="${ty(it.y)}" r="${cone}" fill="rgba(255,244,180,.07)" stroke="rgba(255,244,180,.35)" stroke-width=".4" pointer-events="none"/>`)});
+ Object.entries(SY.routes||{}).forEach(([k,r],j)=>{const off=(j-1.5)*2.2;g.routes.push(`<polyline ${sk('routes',k)} points="${r.pts.map(p=>`${p[0]+off},${ty(p[1])+off}`).join(' ')}" fill="none" stroke="${r.color}" stroke-width="2.4" stroke-linejoin="round" opacity=".9"/>`);
+  g.routes.push(`<g pointer-events="none"><rect x="${TW-150}" y="${8+j*11}" width="8" height="4" fill="${r.color}"/><text x="${TW-138}" y="${12.5+j*11}" font-size="6.5" fill="#e9f1ff">${esc(r.name)} (${r.len_ft} ft)</text></g>`)});
+}
 function townSVG(forExport){
  const g={};LAYERS.forEach(([k])=>g[k]=[]);const pk=(t,i)=>`data-t="${t}" data-i="${i}" style="cursor:pointer"`;
  // ROW (walk colour) + verges + pavement
@@ -218,13 +250,14 @@ function townSVG(forExport){
   if(it.kind==='transformer'&&it.pad){g.power.push(`<rect ${pk('item',i)} ${rect(it.pad,c,'#0a2f61','stroke-width=".4"').slice(5)}`);return}
   const r=it.kind==='vehicle'?3.6:it.kind==='cones'?3.2:['street_light','mailbox','bench'].includes(it.kind)?1.5:2.1;
   g[lay].push(`<circle ${pk('item',i)} cx="${it.x}" cy="${ty(it.y)}" r="${r}" fill="${c}" stroke="#0a2f61" stroke-width=".4"><title>${esc(it.kind)} ${esc(it.product||it.missing_product||'')}</title></circle>`)});
+ drawSystems(g,pk);
  const z=T.zone;g.work.push(`<rect x="${z.activity[0]}" y="${ty(z.y+2)}" width="${z.activity[1]-z.activity[0]}" height="10" fill="none" stroke="#ff8a3d" stroke-width="1.2"/>`);
  // labels: street names + parcels
  for(const st of T.streets){const [a,b]=streetRange(st),m=(Math.max(a,0)+Math.min(b,st.axis==='ew'?TW:TH))/2;const p=PT(st,m+60,0);
   g.labels.push(st.axis==='ew'?`<text x="${p[0]}" y="${ty(p[1])+2.5}" font-size="7" text-anchor="middle" fill="#ffd23f">${esc(st.name)}</text>`:`<text x="${p[0]+2.5}" y="${ty(p[1])}" font-size="7" text-anchor="middle" fill="#ffd23f" transform="rotate(-90 ${p[0]+2.5} ${ty(p[1])})">${esc(st.name)}</text>`)}
  Object.values(T.parcels).forEach(p=>g.labels.push(`<text x="${p.x+5}" y="${ty(p.y+p.d)+13}" font-size="12" font-weight="700" fill="#ffd23f" pointer-events="none">${esc(p.id)} <tspan font-size="7" font-weight="600">${esc(p.district)}</tspan></text>`));
- const defs=`<defs><pattern id="ladder" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="2" fill="rgba(255,255,255,.85)"/></pattern><pattern id="ladderH" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="rgba(255,255,255,.85)"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="rgba(126,224,161,.5)" stroke-width="1"/></pattern></defs>`;
- const order=['roads','verges','parcels','drives','pockets','sites','sight','water','sanitary','storm','power','work','transit','labels'];
+ const defs=`<defs><pattern id="ladder" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="2" fill="rgba(255,255,255,.85)"/></pattern><pattern id="ladderH" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="rgba(255,255,255,.85)"/></pattern><pattern id="loadhatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="rgba(255,210,63,.08)"/><line x1="0" y1="0" x2="0" y2="5" stroke="rgba(255,210,63,.8)" stroke-width="1"/></pattern><pattern id="adahatch" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#4fa3ff" stroke-width=".8"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="rgba(126,224,161,.5)" stroke-width="1"/></pattern></defs>`;
+ const order=['roads','markings','verges','parcels','zoning','drives','pockets','sites','service','fire','ada','mobility','egress','sight','water','sanitary','storm','gas','telecom','power','lighting','meters','furniture','signals','work','transit','routes','labels'];
  const body=order.map(k=>`<g data-layer="${k}" ${lyr[k]?'':'style="display:none"'}>${g[k].join('')}</g>`).join('');
  const sty=forExport?`<style>text{font-family:Barlow,Arial,sans-serif;fill:#e9f1ff}</style><rect x="-20" y="-20" width="${TW+40}" height="${TH+40}" fill="#0d3b78"/>`:'';
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 ${TW+40} ${TH+40}" ${forExport?`width="${TW+40}" height="${TH+40}"`:'id="townsvg" role="img" aria-label="Site plan of the demo town hub"'}>${defs}${sty}${forExport?body:`<g id="vp">${body}</g>`}<rect x="0" y="0" width="${TW}" height="${TH}" fill="none" stroke="#ffd23f" stroke-width=".8" stroke-dasharray="8 4" pointer-events="none"/></svg>`;
@@ -247,16 +280,26 @@ $('svgbox').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomAt(1.
 $('layers').addEventListener('change',e=>{const k=e.target.dataset.l;if(!k)return;lyr[k]=e.target.checked;const gEl=document.querySelector(`#townsvg g[data-layer="${k}"]`);if(gEl)gEl.style.display=lyr[k]?'':'none'});
 const dl=o=>'<dl>'+Object.entries(o).filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>';
 const f1=v=>Math.round(v*10)/10;
+const OCC=SY.occupancy||{},COV=SY.coverage||{},LOTE=SY.lot_envelopes||{};
+const occDl=id=>{const r=OCC[id];return r?{occupancy:`IBC ${r.group}, ${r.olf||'-'} sq ft / occupant`,'occupant load':r.occupant_load,exits:`${r.exits_provided} provided / ${r.exits_required} required`,
+ 'egress width':`${r.egress_width_in} in (needs ${r.egress_width_req_in} in)`,'exit separation':r.exit_separation_ft?`${r.exit_separation_ft} ft`:undefined,muster:r.muster}:{}};
+const SYSNAME={walkways:'Accessible walkway',exits:'Exit',muster_zones:'Muster zone',fire_lanes:'Fire lane',ada_stalls:'Accessible stall',paths:'Multi-use path',crossings:'Mid-block crossing',
+ dumpsters:'Dumpster enclosure',routes:'Active route',envelopes:'Setback envelope',lot_envelopes:'Lot setback envelope'};
+function sysDl(o){const out={};for(const [k,v] of Object.entries(o)){if(k==='pts'||k==='visited')continue;out[k.replace(/_/g,' ')]=Array.isArray(v)?(typeof v[0]==='object'?JSON.stringify(v):v.join(', ')):(v&&typeof v==='object'?Object.entries(v).map(([a,b])=>`${a} ${b}`).join(', '):v)}return out}
 function townClick(e){const el=e.target&&e.target.closest?e.target.closest('[data-t]'):null;if(!el)return;const t=el.dataset.t,i=el.dataset.i;let o,h='';
+ if(t==='sys'){const k=el.dataset.k;o=(SY[k]||{})[i];if(!o)return;$('tinfo').innerHTML=`<h3>${esc(SYSNAME[k]||k)}${o.name?': '+esc(o.name):''}</h3>`+dl(sysDl(o));return}
  if(t==='item'){o=T.items[+i];h=dl({product:o.product||(o.missing_product&&o.missing_product+' (to build)'),asset:o.asset,position:`x ${o.x}, y ${o.y} ft`,rule:o.rule,why:o.why,where:o.intersection||o.lot||o.parcel||o.store||o.gateway,timing:o.timing,count:o.count});$('tinfo').innerHTML=`<h3>${esc(o.kind.replace(/_/g,' '))}</h3>`+h}
  else if(t==='street'){o=T.streets[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({class:o.kind,'right of way':`${o.row} ft`,'curb to curb':`${o.c2c} ft`,bands:o.bands.map(b=>`${b.kind} ${f1(b.o1-b.o0)}`).join(' | '),'verge / walk':`${o.verge} ft / ${o.walk} ft`+(o.easement?` (${o.easement} ft of the walk in an easement)`:''),speed:`${o.mph} mph`,centreline:`${o.axis==='ew'?'y':'x'} = ${o.c} ft`})}
  else if(t==='pocket'){o=T.pockets[+i];$('tinfo').innerHTML=`<h3>${esc(o.street_name)}: ${esc(o.kind.replace(/_/g,' '))}</h3>`+dl({into:o.intersection,approach:'from the '+o.approach,storage:`${o.storage} ft`,taper:`${o.taper} ft`,width:`${o.w} ft (band ${o.band_w} ft)`,from:`${Math.min(o.from,o.to)} to ${Math.max(o.from,o.to)} ft along`,rule:'AASHTO 9.7.3 storage + bay taper'})}
  else if(t==='cross'){o=T.intersections[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({shape:o.shape,control:o.control,'corner radius':`${o.r} ft`,'stop bars':Object.entries(o.S).map(([d,v])=>`${d} ${f1(v)} ft`).join(', '),crosswalks:o.crosswalks.map(c=>`${c.leg}: ${c.style}, ${c.control}`).join('; '),gateway:o.entry.join(', ')||'no',rule:o.why})}
- else if(t==='parcel'){o=T.parcels[i];$('tinfo').innerHTML=`<h3>Parcel ${esc(o.id)}: ${esc(o.district)}</h3>`+dl({size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,frontage:[o.west,o.east,o.south,o.north].map(s=>by[s].name).join(', '),use:o.use,why:o.why,buffer:o.buffer.length?`${o.buffer.length} perimeter buffer strip(s), 10 ft`:'',rule:'derived from the street centreline offsets (ROW lines)'})}
- else if(t==='house'){o=T.houses[+i];$('tinfo').innerHTML=`<h3>House on ${esc(o.lot)}</h3>`+dl({plan:o.plan+(o.mirror?' (mirrored)':''),palette:o.palette,footprint:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.facing,furnished:o.furnished?'yes, every floor':'exterior',rule:o.rule,why:o.why})}
+ else if(t==='parcel'){o=T.parcels[i];$('tinfo').innerHTML=`<h3>Parcel ${esc(o.id)}: ${esc(o.district)}</h3>`+dl({size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,frontage:[o.west,o.east,o.south,o.north].map(s=>by[s].name).join(', '),use:o.use,why:o.why,buffer:o.buffer.length?`${o.buffer.length} perimeter buffer strip(s), 10 ft`:'',rule:'derived from the street centreline offsets (ROW lines)',
+  'lot coverage':COV[o.id]&&COV[o.id].coverage!=null?`${(COV[o.id].coverage*100).toFixed(1)}% (max ${COV[o.id].max*100}%)`:undefined,'parking stalls':COV[o.id]?COV[o.id].stalls:undefined,
+  setbacks:SY.envelopes&&SY.envelopes[o.id]?Object.entries(SY.envelopes[o.id].setbacks).map(([a,b])=>`${a} ${b} ft`).join(', '):undefined})}
+ else if(t==='house'){o=T.houses[+i];$('tinfo').innerHTML=`<h3>House on ${esc(o.lot)}</h3>`+dl({plan:o.plan+(o.mirror?' (mirrored)':''),palette:o.palette,footprint:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.facing,furnished:o.furnished?'yes, every floor':'exterior',rule:o.rule,why:o.why,
+  'lot coverage':LOTE[o.lot]?`${(LOTE[o.lot].coverage*100).toFixed(1)}% (max ${LOTE[o.lot].max*100}%)`:undefined,setbacks:LOTE[o.lot]?Object.entries(LOTE[o.lot].setbacks).map(([a,b])=>`${a} ${b} ft`).join(', '):undefined,...occDl(o.lot)})}
  else if(t==='lot'){o=T.lots[+i];$('tinfo').innerHTML=`<h3>Lot ${esc(o.id)}</h3>`+dl({size:`${o.w} x ${o.d} ft`,faces:o.facing,use:o.use,why:o.why})}
- else if(t==='shop'){o=T.shops[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({store:o.id,size:`${o.w} x ${o.d} ft`,rule:o.rule,why:o.why})}
- else if(t==='site'){o=T.sites[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({parcel:o.parcel,kind:o.kind,size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.faces,stalls:o.stalls!=null?`${o.stalls} (${o.levels} level${o.levels>1?'s':''}), ${o.ada} accessible`:undefined,spec:o.spec,rule:o.rule,why:o.why})}
+ else if(t==='shop'){o=T.shops[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({store:o.id,size:`${o.w} x ${o.d} ft`,rule:o.rule,why:o.why,...occDl(o.id)})}
+ else if(t==='site'){o=T.sites[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({parcel:o.parcel,kind:o.kind,size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.faces,stalls:o.stalls!=null?`${o.stalls} (${o.levels} level${o.levels>1?'s':''}), ${o.ada} accessible`:undefined,spec:o.spec,rule:o.rule,why:o.why,...occDl(o.id)})}
  else if(t==='alley'){o=T.alleys[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({width:o.d+' ft',rule:o.rule,why:o.why})}
  else if(t==='drive'){o=T.driveways[+i];$('tinfo').innerHTML=`<h3>Driveway: ${esc(o.owner)}</h3>`+dl({street:o.street_name,kind:o.kind,width:`${o.w} ft`,'corner clearance':`${o.corner_clear_ft} ft (needs ${SP.corner_clearance_ft[by[o.street].kind]} ft)`,at:`${o.along} ft along`})}
  else if(t==='tri'){o=T.sight_triangles[+i];$('tinfo').innerHTML=`<h3>Sight triangle</h3>`+dl({at:o.intersection,legs:`${o.leg_ft} ft from the curb-line corner`,rule:`nothing over ${SP.sight_triangle_legs_ft.max_height_in} in tall inside`})}
@@ -266,13 +309,13 @@ function townClick(e){const el=e.target&&e.target.closest?e.target.closest('[dat
 }
 townDraw();
 // audit drawer
-const GEO=new Set(['geometry','cross-section','network','turn lanes','overlaps','sight','driveways','utilities','conflicts','transit','buffers','sites','parking','lots','houses','work zone','commercial']);
+const GEO=new Set(['geometry','cross-section','network','turn lanes','overlaps','sight','driveways','utilities','conflicts','transit','buffers','sites','parking','lots','houses','work zone','commercial','egress','fire','ada','signals','markings','mobility','service','furniture','zoning','routes']);
 const geoChecks=D.checks.filter(c=>GEO.has(c.area));const warn=geoChecks.filter(c=>c.status!=='PASS');
 $('audcount').textContent=`(${warn.length})`;
 let av='warn';
 function audit(){const b=$('audbody');
  if(av==='warn')b.innerHTML=(warn.length?'':'<p class="a-ok">No geometry or utility warnings.</p>')+`<table class="stack"><thead><tr><th>Status</th><th>Area</th><th>Check</th><th>Measured</th><th>Limit</th><th>Fix</th></tr></thead><tbody>${warn.map(c=>`<tr><td class="st ${c.status}">${c.status}</td><td>${esc(c.area)}</td><td>${esc(c.what)}</td><td>${esc(c.measured)}</td><td>${esc(c.limit)}</td><td>${esc(c.fix)}</td></tr>`).join('')}</tbody></table>`+
-  `<p class="note">${geoChecks.length-warn.length} of ${geoChecks.length} geometry + utility checks pass. Areas checked: overlaps, network, turn lanes, sight triangles, driveways, utilities, conflicts.</p>`;
+  `<p class="note">${geoChecks.length-warn.length} of ${geoChecks.length} geometry + utility checks pass. Areas checked: overlaps, network, turn lanes, sight triangles, driveways, utilities, conflicts, egress, fire lanes, ADA, signals, mobility, service, furniture, zoning, routes.</p>`;
  else if(av==='dims'){const grp={};T.audit.dimensions.forEach(d=>(grp[d.group]=grp[d.group]||[]).push(d));b.innerHTML=Object.entries(grp).map(([gname,rows])=>`<h4>${esc(gname)}</h4><table class="stack"><thead><tr><th>What</th><th>Value</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.what)}</td><td>${esc(r.value)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table>`).join('')}
  else if(av==='pockets')b.innerHTML=`<table class="stack"><thead><tr><th>Street</th><th>Pocket</th><th>Into</th><th>From</th><th>Storage</th><th>Taper</th><th>Width</th><th>Along</th></tr></thead><tbody>${T.pockets.map(p=>`<tr><td>${esc(p.street_name)}</td><td>${esc(p.kind.replace(/_/g,' '))}</td><td>${esc(p.intersection)}</td><td>${p.approach}</td><td>${p.storage} ft</td><td>${p.taper} ft</td><td>${p.w} ft</td><td>${Math.min(p.from,p.to)}-${Math.max(p.from,p.to)}</td></tr>`).join('')}</tbody></table>`;
  else b.innerHTML=`<table class="stack"><thead><tr><th>Status</th><th>Area</th><th>Check</th><th>Measured</th><th>Limit</th></tr></thead><tbody>${geoChecks.map(c=>`<tr><td class="st ${c.status}">${c.status}</td><td>${esc(c.area)}</td><td>${esc(c.what)}</td><td>${esc(c.measured)}</td><td>${esc(c.limit)}</td></tr>`).join('')}</tbody></table>`}

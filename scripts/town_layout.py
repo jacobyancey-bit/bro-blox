@@ -469,9 +469,11 @@ class Town:
                 side = 1 if p["south"] == st["id"] or p["west"] == st["id"] else -1
                 drives.append(self._drive(st, along, a["w"], owner=a["to"], kind="emergency apron" if a.get("emergency") else "commercial access", side=side))
             # overlaps inside the parcel
-            own = [(s["x"], s["y"], s["w"], s["d"], s["name"]) for s in sites if s["parcel"] == pid] + [(a["x"], a["y"], a["w"], a["d"], a["name"]) for a in alleys if a["parcel"] == pid] + \
-                  [(l["x"], l["y"], l["w"], l["d"], f"lot {l['id']}") for l in lots if l["parcel"] == pid]
-            bad = [(u[4], v[4]) for k, u in enumerate(own) for v in own[k + 1:] if rect_overlap(u, v)]
+            own = [(s["x"], s["y"], s["w"], s["d"], s["name"], s["kind"]) for s in sites if s["parcel"] == pid] + [(a["x"], a["y"], a["w"], a["d"], a["name"], "alley") for a in alleys if a["parcel"] == pid] + \
+                  [(l["x"], l["y"], l["w"], l["d"], f"lot {l['id']}", "lot") for l in lots if l["parcel"] == pid]
+            # intended layering: a loading bay is striped on a lot / service drive; a canopy stands over its paved forecourt
+            layer_ok = {frozenset(p_) for p_ in (("loading", "parking"), ("loading", "service_drive"), ("canopy", "paved"))}
+            bad = [(u[4], v[4]) for k, u in enumerate(own) for v in own[k + 1:] if rect_overlap(u[:4], v[:4]) and frozenset((u[5], v[5])) not in layer_ok]
             self.check("overlaps", f"{pid}: sites, lots and alleys do not overlap", not bad, f"{len(bad)}", "0", "; ".join(f"{a} x {b}" for a, b in bad[:4]))
             front = [e for e in ("west", "east", "south", "north")]
             self.check("network", f"parcel {pid} has street frontage", bool(front), ", ".join(self.by[p[e]]["name"] for e in front), ">= 1 street", "")
@@ -640,7 +642,9 @@ class Town:
                 lx, ly = K2[0] + q2["sx"] * (I["r"] + 4), K2[1] + q2["sy"] * (b["curb"] + O["light_from_curb"])
                 self.add("street_light", "street_light_cobra_30ft", lx, ly, "ANSI/IES RP-8: light every intersection", "night visibility of the crossing", intersection=I["name"])
                 node("electric_fiber", "street_light", lx, ly, "street_light_cobra_30ft", intersection=I["name"])
-                q3 = sorted([q for q in I["quads"] if q["inside"]], key=lambda q: (q["sx"], -q["sy"]))[-1]      # a second head on the cross street's verge
+                W_, H_ = self.L["extent_ft"]
+                q3 = sorted([q for q in I["quads"] if q["inside"] and 0 <= q["K"][0] + q["sx"] * (a["curb"] + O["light_from_curb"]) <= W_
+                             and 0 <= q["K"][1] + q["sy"] * (I["r"] + 4) <= H_], key=lambda q: (q["sx"], -q["sy"]))[-1]      # a second head on the cross street's verge
                 K3 = q3["K"]
                 lx2, ly2 = K3[0] + q3["sx"] * (a["curb"] + O["light_from_curb"]), K3[1] + q3["sy"] * (I["r"] + 4)
                 self.add("street_light", "street_light_cobra_30ft", lx2, ly2, "ANSI/IES RP-8: light every intersection (second head on the cross street)", "lights both approaches", intersection=I["name"])
@@ -724,7 +728,7 @@ class Town:
     def mailboxes_and_conflicts(self):
         U = self.L["utilities"]
         for dv in self.drives:
-            if dv["kind"] != "residential":
+            if dv["kind"] != "residential" or self.L.get("cbus"):
                 continue
             st = self.by[dv["street"]]
             pt = self.P(st, dv["along"] + dv["w"] / 2 + 3, dv["side"] * (st["c2c"] / 2 + 0.6))
@@ -914,9 +918,13 @@ class Town:
         self.lots_sites()
         self.landscape()
         self.utilities()
+        from town_systems import Systems
+        sysm = Systems(self)
+        sysm.run_pre()
         self.mailboxes_and_conflicts()
         self.connectivity()
         self.operations()
+        systems = sysm.run_post()
         W, H = self.L["extent_ft"]
         strip = lambda s: {k: v for k, v in s.items() if k not in ("length_total",)}
         inter = [{k: v for k, v in I.items() if k not in ("ns", "ew", "legs")} | {"legs": list(I["legs"]), "ns": I["ns"]["id"], "ew": I["ew"]["id"]} for I in self.I]
@@ -924,7 +932,7 @@ class Town:
                 "pockets": self.pk, "parcels": self.parc, "blocks": self.parc, "lots": self.lots, "houses": self.houses, "sites": self.sites, "shops": self.shops,
                 "alleys": self.alleys, "driveways": self.drives, "sight_triangles": self.tri, "trees": self.trees, "bioswales": self.swales,
                 "utilities": {"lines": self.lines, "nodes": self.nodes}, "items": self.items, "zone": self.zone, "loops": self.loops, "walkers": self.walkers,
-                "ties": self.T.get("ties"), "audit": {"dimensions": self.audit_dims}}
+                "ties": self.T.get("ties"), "systems": systems, "audit": {"dimensions": self.audit_dims}}
 
 
 def build(town: dict, plan, asset_state, check) -> dict:
