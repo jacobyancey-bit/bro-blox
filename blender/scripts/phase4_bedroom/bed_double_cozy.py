@@ -93,7 +93,10 @@ blanket = add_beveled_box("Blanket_Fold_Toggle", (4.78, 4.35, 0.22), (0.0, -0.82
 pil_l = add_beveled_box("Bed_Pillow_L", (1.85, 1.15, 0.38), (-1.10, 2.25, 1.84), mat_pillow, 0.12, 3)
 pil_r = add_beveled_box("Bed_Pillow_R", (1.85, 1.15, 0.38), (1.10, 2.25, 1.84), mat_pillow, 0.12, 3)
 
-for o in (frame, headboard, footboard, mattress, blanket, pil_l, pil_r):
+# Side rails (bolted between headboard and footboard posts, slightly proud of the slat deck)
+rails = [add_beveled_box(f"Bed_Side_Rail_{t}", (0.12, 5.9, 0.56), (sx * 2.5, 0.0, 0.80), mat_wood, 0.03, 3)
+         for t, sx in (("L", -1), ("R", 1))]
+for o in rails + [frame, headboard, footboard, mattress, blanket, pil_l, pil_r]:
     parent_to(o, root)
 
 # Lie sockets

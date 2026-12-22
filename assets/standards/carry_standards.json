@@ -1,0 +1,69 @@
+{
+  "_doc": "What an avatar can carry, following real life, so players choose what to take into the world (no unlimited inventory). One SSOT for the `carry` factory (bags, belts, pouches, holsters, clips, toolboxes), the outfit pockets (wardrobe) and the game rules (src/engine/carryInventory.ts). Every container has an interior (in), a volume (L), a load rating (kg), how it is worn (avatar socket or a hand), how fast it is to reach into, and what it offers for attaching (belt loops, PALS/MOLLE columns, D-rings, clips). Items fit by their real bounding box. Fictional make only (L2): the plant's own 'HB TRAILKIT' line.",
+  "_sources": {
+    "pals": "MOLLE / PALS (US Army Natick Soldier Center): 1 in (25 mm) nylon webbing rows spaced 1 in apart, bar-tacked every 1.5 in (38 mm); pouches weave through rows/columns.",
+    "belts": "Dress / casual belts 1.25-1.5 in (32-38 mm) fit standard 1.5 in trouser loops; tool/utility web belts 1.75-2 in; duty belts 2.25 in (57 mm).",
+    "load": "Child backpack load at most 10-15 % of body weight (AAP / AOTA guidance); adult hiking packs ~20 % of body weight comfortable, ~25-30 % heavy (common outdoor guidance).",
+    "packs": "Typical volumes: school 18-25 L, daypack 20-35 L, multi-day hiking 40-70 L (with frame + hip belt); drawstring bag ~10 L; laptop bags sized to the screen (13/15/17 in); crossbody purse 2-4 L, shoulder bag 6-10 L, tote 15-25 L, hip pack 1-3 L.",
+    "pockets": "Garment pocket depths vary widely: jeans front ~6-7 in deep (often shallower in womenswear), back ~5.5 x 6 in, cargo ~8 x 7 x 2 in bellows, jacket hand pocket ~7 x 6 in, shirt chest ~5 x 4.5 in (pocket studies / pattern blocks, rounded).",
+    "toolboxes": "Hand-carry toolboxes are sold by length: 14, 16, 19, 22 in; a 19 in box is about 19 x 8.5 x 8.5 in."
+  },
+  "brand": "HB TRAILKIT",
+  "rules": {
+    "hands": 2,
+    "fit": "an item fits a container when its sorted bounding box (L >= W >= H, inches) fits inside the container's sorted interior, and the packed volume stays under volume_l * packing_eff",
+    "packing_eff": 0.8,
+    "attach": "belt attachments use belt length (in); MOLLE pouches use PALS columns x rows; clips need a free clip spot (pocket edge, strap, webbing, D-ring); carabiners hang from D-rings / loops",
+    "slots": {"BACK": 1, "HIP_BELT": 1, "HIP_FRONT": 1, "CROSSBODY": 1, "SHOULDER": 2, "HEAD_TOP": 1, "HAND": 2, "WRIST": 2},
+    "slot_conflicts": [["HIP_BELT", "HIP_FRONT", "a hip pack and a belt can both be worn; only one of each"], ["CROSSBODY", "SHOULDER", "a crossbody strap and shoulder straps can stack"]],
+    "access_s": {"hand": 0.0, "clip": 0.5, "holster": 0.5, "pocket": 1.0, "belt_pouch": 1.0, "crossbody": 1.5, "shoulder_bag": 2.0, "hand_bag": 1.5, "backpack": 4.0, "toolbox": 3.0},
+    "load_limit_pct_body": {"comfortable": 0.15, "heavy": 0.25, "max": 0.35},
+    "speed": "carried mass <= comfortable: normal speed; <= heavy: 85 %; <= max: 65 % and no running; above max the avatar cannot pick up more",
+    "body_mass_kg_default": 60,
+    "nesting": "containers nest (item in a pouch on a belt; a pouch inside a backpack) - mass always counts toward the wearer, volume toward the parent container",
+    "empty_hands_for": ["climbing", "swimming", "carrying furniture"]
+  },
+  "pockets": {
+    "jeans_front": {"interior_in": [6.5, 5.0, 1.2], "volume_l": 0.35, "load_kg": 0.6, "access": "pocket", "clip_edge": true},
+    "jeans_back": {"interior_in": [6.0, 5.5, 0.8], "volume_l": 0.25, "load_kg": 0.4, "access": "pocket"},
+    "cargo": {"interior_in": [8.0, 7.0, 2.0], "volume_l": 1.2, "load_kg": 1.5, "access": "pocket", "flap": true},
+    "jacket_hand": {"interior_in": [7.0, 6.0, 1.5], "volume_l": 0.5, "load_kg": 0.8, "access": "pocket"},
+    "shirt_chest": {"interior_in": [5.0, 4.5, 0.6], "volume_l": 0.12, "load_kg": 0.2, "access": "pocket", "clip_edge": true},
+    "hoodie_kangaroo": {"interior_in": [10.0, 7.0, 2.0], "volume_l": 1.0, "load_kg": 1.0, "access": "pocket"},
+    "dress_skirt_side": {"interior_in": [5.0, 4.0, 0.8], "volume_l": 0.15, "load_kg": 0.25, "access": "pocket"}
+  },
+  "garment_pockets": {
+    "jeans": ["jeans_front", "jeans_front", "jeans_back", "jeans_back"],
+    "cargo_pants": ["jeans_front", "jeans_front", "jeans_back", "jeans_back", "cargo", "cargo"],
+    "shorts": ["jeans_front", "jeans_front", "jeans_back"],
+    "jacket": ["jacket_hand", "jacket_hand"],
+    "hoodie": ["hoodie_kangaroo"],
+    "button_shirt": ["shirt_chest"],
+    "dress": ["dress_skirt_side", "dress_skirt_side"],
+    "leggings": []
+  },
+  "products": {
+    "carry_belt_leather_casual": {"kind": "belt", "label": "casual leather belt (1.5 in, roller buckle)", "width_in": 1.5, "length_in": 40, "usable_in": 22, "slot": "HIP_BELT", "load_kg": 3, "mass_g": 180, "attach": ["clip", "holster", "belt_pouch"]},
+    "carry_belt_utility_web": {"kind": "belt", "label": "utility web belt (1.75 in, cam buckle, D-rings)", "width_in": 1.75, "length_in": 44, "usable_in": 26, "d_rings": 2, "slot": "HIP_BELT", "load_kg": 6, "mass_g": 160, "attach": ["clip", "holster", "belt_pouch", "carabiner"]},
+    "carry_belt_duty_molle": {"kind": "belt", "label": "duty belt with PALS sleeve (2.25 in)", "width_in": 2.25, "length_in": 44, "usable_in": 28, "pals": {"cols": 16, "rows": 1}, "slot": "HIP_BELT", "load_kg": 10, "mass_g": 420, "attach": ["clip", "holster", "belt_pouch", "molle", "carabiner"]},
+    "carry_pouch_molle_small": {"kind": "pouch", "label": "small MOLLE pouch (2 x 3 PALS, flap)", "interior_in": [5.0, 3.0, 1.5], "volume_l": 0.35, "load_kg": 1, "pals_use": {"cols": 2, "rows": 3}, "belt_in": 3.0, "access": "belt_pouch", "mass_g": 70},
+    "carry_pouch_molle_medium": {"kind": "pouch", "label": "medium MOLLE utility pouch (3 x 5 PALS, zip)", "interior_in": [7.0, 5.0, 3.0], "volume_l": 1.5, "load_kg": 2.5, "pals_use": {"cols": 3, "rows": 5}, "belt_in": 4.5, "access": "belt_pouch", "mass_g": 150, "pals": {"cols": 3, "rows": 3}},
+    "carry_holster_flashlight": {"kind": "holster", "label": "flashlight holster (open top, fits 25-42 mm bodies)", "fits_dia_mm": [22, 42], "max_len_mm": 160, "belt_in": 2.0, "load_kg": 0.5, "access": "holster", "mass_g": 60},
+    "carry_clip_carabiner": {"kind": "clip", "label": "accessory carabiner (aluminium, wire gate)", "load_kg": 5, "access": "clip", "mass_g": 30, "hangs_from": ["d_ring", "loop", "strap"], "holds": ["lanyard", "hook", "loop"]},
+    "carry_lanyard_wrist": {"kind": "clip", "label": "wrist lanyard (paracord, cord lock)", "load_kg": 1, "slot": "WRIST", "access": "clip", "mass_g": 10, "holds": ["lanyard"]},
+    "carry_sack_drawstring": {"kind": "bag", "label": "drawstring sack (cord shoulder straps)", "interior_in": [13.0, 17.0, 3.0], "volume_l": 10, "load_kg": 5, "slot": "BACK", "access": "backpack", "mass_g": 120},
+    "carry_sack_burlap": {"kind": "bag", "label": "burlap sack (woven jute, tie neck)", "interior_in": [24.0, 36.0, 8.0], "volume_l": 60, "load_kg": 25, "slot": "HAND", "hands": 2, "access": "hand_bag", "mass_g": 450},
+    "carry_backpack_school_20l": {"kind": "bag", "label": "school backpack (20 L, two zip compartments)", "interior_in": [16.0, 11.0, 6.0], "volume_l": 20, "load_kg": 9, "slot": "BACK", "access": "backpack", "mass_g": 550, "fits_laptop_in": 15, "side_pockets": 2, "attach": ["clip", "carabiner"], "d_rings": 1},
+    "carry_backpack_day_28l": {"kind": "bag", "label": "daypack (28 L, sternum strap, PALS panel)", "interior_in": [19.0, 11.0, 7.5], "volume_l": 28, "load_kg": 12, "slot": "BACK", "access": "backpack", "mass_g": 850, "fits_laptop_in": 15, "side_pockets": 2, "pals": {"cols": 6, "rows": 4}, "attach": ["clip", "carabiner", "molle"], "d_rings": 2},
+    "carry_backpack_hiking_55l": {"kind": "bag", "label": "hiking pack (55 L, internal frame, padded hip belt)", "interior_in": [26.0, 13.0, 10.0], "volume_l": 55, "load_kg": 20, "slot": "BACK", "access": "backpack", "mass_g": 1700, "hip_belt_pockets": 2, "side_pockets": 2, "attach": ["clip", "carabiner"], "d_rings": 4},
+    "carry_bag_laptop_messenger_15": {"kind": "bag", "label": "laptop messenger bag (15 in sleeve, flap, crossbody strap)", "interior_in": [15.5, 11.5, 4.0], "volume_l": 12, "load_kg": 7, "slot": "CROSSBODY", "access": "crossbody", "mass_g": 900, "fits_laptop_in": 15},
+    "carry_purse_crossbody": {"kind": "bag", "label": "crossbody purse (zip top, adjustable strap)", "interior_in": [9.0, 6.5, 2.5], "volume_l": 2.5, "load_kg": 2, "slot": "CROSSBODY", "access": "crossbody", "mass_g": 300},
+    "carry_purse_shoulder": {"kind": "bag", "label": "shoulder bag (top handles, magnetic snap)", "interior_in": [12.0, 9.0, 4.5], "volume_l": 8, "load_kg": 4, "slot": "SHOULDER", "access": "shoulder_bag", "mass_g": 500},
+    "carry_tote_canvas": {"kind": "bag", "label": "canvas tote (open top, gusseted base)", "interior_in": [15.0, 14.0, 5.0], "volume_l": 18, "load_kg": 10, "slot": "SHOULDER", "access": "shoulder_bag", "mass_g": 350},
+    "carry_pack_hip": {"kind": "bag", "label": "hip pack (2 L, buckle strap)", "interior_in": [9.5, 5.0, 2.5], "volume_l": 2, "load_kg": 2, "slot": "HIP_FRONT", "access": "belt_pouch", "mass_g": 180},
+    "carry_tool_belt_carpenter": {"kind": "belt", "label": "carpenter's tool belt (two nail pouches, hammer loop, tape clip)", "width_in": 2.0, "length_in": 46, "usable_in": 20, "slot": "HIP_BELT", "load_kg": 8, "mass_g": 900, "pouches": [{"interior_in": [7.0, 6.0, 3.0], "volume_l": 1.6}, {"interior_in": [7.0, 6.0, 3.0], "volume_l": 1.6}], "attach": ["clip", "holster", "hammer_loop"]},
+    "carry_tool_bag_open_16": {"kind": "box", "label": "open-mouth tool bag (16 in, wire frame, outer pockets)", "interior_in": [16.0, 9.0, 10.0], "volume_l": 22, "load_kg": 18, "slot": "HAND", "hands": 1, "access": "toolbox", "mass_g": 1300, "outer_pockets": 8},
+    "carry_toolbox_plastic_19": {"kind": "box", "label": "19 in plastic toolbox (lift-out tray, metal latches)", "interior_in": [18.0, 8.0, 8.0], "volume_l": 19, "load_kg": 20, "slot": "HAND", "hands": 1, "access": "toolbox", "mass_g": 1800, "tray": true},
+    "carry_toolbox_steel_14": {"kind": "box", "label": "14 in steel toolbox (hip roof, folding handle, hasp)", "interior_in": [13.5, 6.0, 6.0], "volume_l": 8, "load_kg": 15, "slot": "HAND", "hands": 1, "access": "toolbox", "mass_g": 2300, "tray": true, "magnetic": true}
+  }
+}

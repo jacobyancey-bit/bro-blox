@@ -134,6 +134,20 @@ def build_light(aid, lid):
             pts = [(0, 0, top - 0.6), (dx * A * 0.25, dy * A * 0.25, top + 0.15), (dx * A * 0.6, dy * A * 0.6, top + 0.35), (dx * A, dy * A, Hm + 0.25)]
             objs.append(sweep(f"Arm_{i}", pts, 0.11, alu, segs=20))
             objs += cobra_head(f"Luminaire_{i}", (dx * A, dy * A, Hm), (dx, dy), alu, lens)
+        # photocell (NEMA twist-lock on the housing), handhole cover, base plate + 4 anchor bolts with nuts
+        for i, (dx, dy) in enumerate(dirs):
+            A = s["arm_ft"]
+            cx, cy = dx * (A + 2.3 * 0.45), dy * (A + 2.3 * 0.45)
+            objs.append(lathe(f"Photocell_{i}", [(0, Hm + 0.25), (0.14, Hm + 0.25), (0.14, Hm + 0.42), (0.12, Hm + 0.5), (0, Hm + 0.53)],
+                              lens, segs=32, location=(cx, cy, 0)))
+        objs.append(G.rbox("Handhole_Cover", (0.32, 0.05, 0.55), (0, -0.3, 2.3), alu, bevel=0.3))
+        objs.append(lathe("Base_Plate", [(0, 0), (0.8, 0), (0.8, 0.1), (0, 0.1)], alu, segs=40))
+        for i in range(4):
+            a = math.pi / 4 + i * math.pi / 2
+            bx, by = 0.68 * math.cos(a), 0.68 * math.sin(a)
+            objs.append(lathe(f"Foundation_Anchor_Bolt_{i}", [(0, 0.1), (0.05, 0.1), (0.05, 0.42), (0, 0.42)], alu, segs=32, location=(bx, by, 0)))
+            objs.append(G.prism(f"Foundation_Anchor_Bolt_Nut_{i}", [(bx + 0.075 * math.cos(k * math.pi / 3), by + 0.075 * math.sin(k * math.pi / 3)) for k in range(6)],
+                                0.1, 0.2, alu, round_ft=0.01))
         reach = s["arm_ft"] + 2.3
         size = (1.3, reach * (2 if s["arms"] == 2 else 1) + 0.6, top + 0.5)
         center = (0, 0 if s["arms"] == 2 else -reach / 2 + 0.3, (top + 0.5) / 2)
@@ -144,6 +158,9 @@ def build_light(aid, lid):
                                    (0.2, Hm - 1.2), (0.2, Hm - 1.05), (0, Hm - 1.05)], iron, segs=40))
         objs.append(lathe("Lantern_Glass", [(0, Hm - 1.05), (0.42, Hm - 0.95), (0.62, Hm - 0.2), (0.62, Hm + 0.2), (0.5, Hm + 0.6), (0, Hm + 0.6)], glass, segs=40))
         objs.append(lathe("Lantern_Roof", [(0, Hm + 0.55), (0.78, Hm + 0.55), (0.75, Hm + 0.7), (0.3, Hm + 1.1), (0.08, Hm + 1.25), (0.1, Hm + 1.45), (0, Hm + 1.6)], iron, segs=40))
+        objs.append(lathe("Base_Collar", [(0, 0), (0.62, 0), (0.62, 0.12), (0, 0.12)], iron, segs=40))
+        objs.append(G.rbox("Switch_Photocell_Access", (0.22, 0.05, 0.35), (0, -0.29, 1.9), iron, bevel=0.3))
+        objs.append(lathe("Photocell_Eye", [(0, Hm + 1.45), (0.07, Hm + 1.45), (0.07, Hm + 1.55), (0, Hm + 1.58)], glass, segs=32))
         size, center = (1.6, 1.6, Hm + 1.6), (0, 0, (Hm + 1.6) / 2)
     return objs, size, center, {"streetlight": lid, "mount_ft": Hm, "arms": s["arms"]}
 

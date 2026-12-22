@@ -36,6 +36,7 @@ from phase12_contract import export_glb, finish, make_mat, connect_between, add_
 from phase12_contract import write_product_sheet, cli_target  # noqa: E402
 from lathe import lathe, sweep  # noqa: E402
 import sport  # noqa: E402
+import patterns  # noqa: E402  (packed base-colour + normal-map skins: pebble / felt / leather)
 
 FACTORY = "sporting_goods"
 PRODUCTS = sport.product_ids()
@@ -54,6 +55,16 @@ def _obj(name, bm, mats):
         me.materials.append(m)
     me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     return ob
+
+
+def _ico_faces():
+    """The 20 icosahedron faces (unit radius): hexagon-panel centres of a truncated-icosahedron soccer ball."""
+    ico = bmesh.new()
+    bmesh.ops.create_icosphere(ico, subdivisions=1, radius=1.0)
+    ico.normal_update()
+    faces = [type("F", (), {"normal": f.normal.copy()})() for f in ico.faces]
+    ico.free()
+    return faces
 
 
 def sphere_bm(r, subdiv=5):
@@ -128,6 +139,65 @@ def rbox(name, size, center, mat, bevel=0.15):
 
 
 # ---------------------------------------------------------------------------- balls
+def skin(name, pat, rgb, rough):
+    """Ball cover with a real surface: pebble (basketball/kickball), felt nap (tennis), leather grain (others)."""
+    return patterns.img_material(name, pat, [rgb], res=512, rough=rough, normal_strength=3.0)
+
+
+def valve(r, direction, mat):
+    """Inflation valve: rubber boss with a needle hole, seated flush in the cover at `direction`."""
+    v = lathe("Ball_Valve", [(0.0, 0.0), (0.012 * r, 0.0), (0.03 * r, 0.004 * r), (0.032 * r, 0.012 * r),
+                             (0.012 * r, 0.014 * r), (0.006 * r, 0.006 * r), (0.0, 0.006 * r)], mat, segs=32)
+    d = Vector(direction).normalized()
+    v.rotation_mode = "QUATERNION"
+    v.rotation_quaternion = Vector((0, 0, 1)).rotation_difference(d)
+    v.location = d * (r * 0.996)
+    return v
+
+
+def seam_ribbon(name, bm, panel_of, r, mat, w=None):
+    """Seams where panels meet: boundary edges (faces with different panel ids) chained into polylines and laid as a
+    shallow V ribbon on the cover (3 verts across: cheap, and no facet turns > 40 deg)."""
+    w = w or r * 0.012
+    adj = {}
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and panel_of(e.link_faces[0]) != panel_of(e.link_faces[1]):
+            a, b = e.verts[0].index, e.verts[1].index
+            adj.setdefault(a, set()).add(b)
+            adj.setdefault(b, set()).add(a)
+    bm.verts.ensure_lookup_table()
+    co = {i: bm.verts[i].co.copy() for i in adj}
+    seen, chains = set(), []
+    for a in adj:
+        for b in adj[a]:
+            if (a, b) in seen:
+                continue
+            chain = [a, b]
+            seen |= {(a, b), (b, a)}
+            while len(adj[chain[-1]]) == 2:
+                nxt = [n for n in adj[chain[-1]] if (chain[-1], n) not in seen]
+                if not nxt:
+                    break
+                seen |= {(chain[-1], nxt[0]), (nxt[0], chain[-1])}
+                chain.append(nxt[0])
+            chains.append(chain)
+    out = bmesh.new()
+    for chain in chains:
+        pts = [co[i] for i in chain]
+        rows = []
+        for k, p in enumerate(pts):
+            t = (pts[min(k + 1, len(pts) - 1)] - pts[max(k - 1, 0)]).normalized()
+            n = p.normalized()
+            side = t.cross(n).normalized()
+            rows.append([out.verts.new(n * r * 1.0015 + side * w), out.verts.new(n * r * 1.0004),
+                         out.verts.new(n * r * 1.0015 - side * w)])
+        for r0, r1 in zip(rows, rows[1:]):
+            for j in range(2):
+                out.faces.new((r0[j], r0[j + 1], r1[j + 1], r1[j]))
+    return _obj(name, out, [mat])
+
+
+
 def build_ball(aid, bid):
     b = sport.ball(bid)
     r = b["dia_in"] / 2 * IN
@@ -136,9 +206,11 @@ def build_ball(aid, bid):
     black = make_mat("Panel_Black", (0.05, 0.05, 0.05, 1), roughness=0.5)
     white = make_mat("Panel_White", (0.92, 0.92, 0.9, 1), roughness=0.45)
     if kind in ("basketball", "kickball"):
-        skin = make_mat(f"Rubber_{kind}", (*b.get("color", (0.85, 0.38, 0.12)), 1), roughness=0.75)
+        cover = skin(f"Rubber_{kind}", "pebble", b.get("color", (0.85, 0.38, 0.12)), 0.75)
         bm = sphere_bm(r, 5)
-        objs.append(_obj("Ball_Body", bm, [skin]))
+        objs.append(_obj("Ball_Body", bm, [cover]))
+        patterns.sphere_uv(objs[-1])
+        objs.append(valve(r, (0.5, 0.0, 0.866), black))
         if kind == "basketball":                                   # channels: two great circles + two curved lines
             runs = [great_circle(r * 1.004, (0, 0, 1)), great_circle(r * 1.004, (1, 0, 0))]
             for sgn in (1, -1):
@@ -172,7 +244,16 @@ def build_ball(aid, bid):
         for f in bm.faces:
             c = f.calc_center_median().normalized()
             f.material_index = 1 if pent_val(c)[0] < T else 0
+        hexes = [f.normal.normalized() for f in _ico_faces()]
+
+        def panel(f):
+            c = f.calc_center_median().normalized()
+            if pent_val(c)[0] < T:
+                return ("p", max(range(12), key=lambda i: c.dot(centres[i])))
+            return ("h", max(range(20), key=lambda i: c.dot(hexes[i])))
+        seams = seam_ribbon("Ball_Seams", bm, panel, r, make_mat("Seam_Gray", (0.35, 0.35, 0.35, 1), roughness=0.6))
         objs.append(_obj("Ball_Panels", bm, [white, black]))
+        objs += [seams, valve(r, (0.0, 0.0, 1.0), black)]
     elif kind == "volleyball":
         blue = make_mat("Panel_Blue", (0.12, 0.3, 0.7, 1), roughness=0.5)
         yel = make_mat("Panel_Yellow", (0.95, 0.8, 0.2, 1), roughness=0.5)
@@ -183,11 +264,20 @@ def build_ball(aid, bid):
             other = c[(ax + 1) % 3] / r
             strip = 0 if other < -0.25 else (1 if other < 0.25 else 2)
             f.material_index = (strip + ax) % 3
+
+        def panel(f):
+            c = f.calc_center_median()
+            ax = max(range(3), key=lambda i: abs(c[i]))
+            other = c[(ax + 1) % 3] / r
+            return (ax, c[ax] > 0, 0 if other < -0.25 else (1 if other < 0.25 else 2))
+        seams = seam_ribbon("Ball_Seams", bm, panel, r, make_mat("Seam_Gray", (0.35, 0.35, 0.35, 1), roughness=0.6))
         objs.append(_obj("Ball_Panels", bm, [white, blue, yel]))
+        objs += [seams, valve(r, (0.3, 0.3, 0.9), black)]
     elif kind in ("tennis", "baseball", "softball"):
         col = {"tennis": (0.8, 0.9, 0.25), "baseball": (0.93, 0.92, 0.88), "softball": (0.92, 0.88, 0.25)}[kind]
-        skin = make_mat(f"Cover_{kind}", (*col, 1), roughness=0.85 if kind == "tennis" else 0.6)
-        objs.append(_obj("Ball_Body", sphere_bm(r, 5), [skin]))
+        cover = skin(f"Cover_{kind}", "felt" if kind == "tennis" else "leather", col, 0.85 if kind == "tennis" else 0.6)
+        objs.append(_obj("Ball_Body", sphere_bm(r, 5), [cover]))
+        patterns.sphere_uv(objs[-1])
         seam = seam_curve(r * 1.002)
         if kind == "tennis":
             objs.append(cords("Ball_Seam", [seam], r * 0.035, white, sides=10))
@@ -205,13 +295,14 @@ def build_ball(aid, bid):
                     runs.append([tuple(a.normalized() * r * 1.004), tuple(c.normalized() * r * 1.004)])
             objs.append(cords("Ball_Stitches", runs, r * 0.012, red, sides=10))
     elif kind == "football":
-        leather = make_mat("Leather_Brown", (0.42, 0.2, 0.1, 1), roughness=0.7)
+        leather = skin("Leather_Brown", "leather", (0.42, 0.2, 0.1), 0.7)
         a = b["long_in"] / 2 * IN
         c = b["dia_in"] / 2 * IN
         prof = [(0.0, -a)] + [(c * math.sin(math.acos(z / a)) ** 0.9, z) for z in (a * (-1 + 2 * i / 40) for i in range(1, 40))] + [(0.0, a)]
         body = lathe("Ball_Body", prof, leather, segs=64)
         body.rotation_euler = (0, math.pi / 2, 0)
         body.location = (0, 0, 0)
+        patterns.sphere_uv(body)
         objs.append(body)
         laces = [[(x, 0.0, c * 1.01 + 0.002), (x, 0.0, c * 1.01 + 0.002)] for x in ()]
         runs = [[(-a * 0.35, 0, c * 1.02), (a * 0.35, 0, c * 1.02)]]

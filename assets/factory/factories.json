@@ -2092,6 +2092,193 @@
         "conformance",
         "rules"
       ]
+    },
+    "patterns": {
+      "prefixes": [
+        "pat_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_patterns.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "era.decades",
+          "era.pattern_map"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "electrical": {
+      "prefixes": [
+        "elec_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_electrical.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "mep.devices",
+          "mep.plugs",
+          "mep.cords",
+          "era.device_swaps"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "plumbing": {
+      "prefixes": [
+        "plumb_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_plumbing.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "mep.pipe",
+          "mep.fixture_products",
+          "mep.fixtures_rules",
+          "mep.plumbing"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "tires": {
+      "prefixes": [
+        "tire_",
+        "rim_",
+        "wheel_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_tires.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "tire.tread_classes",
+          "tire.valves",
+          "tire.rim_styles",
+          "tire.fitment",
+          "tire.tires",
+          "tire.rims",
+          "tire.wheels",
+          "interfaces.wheel_bolt_patterns"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "lights": {
+      "prefixes": [
+        "light_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_lights.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "light.products",
+          "light.cells",
+          "light.mounts",
+          "light.rules",
+          "retail.batteries.sizes"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "carry": {
+      "prefixes": [
+        "carry_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_carry.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "carry.products",
+          "carry.pockets",
+          "carry.rules"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "utility": {
+      "prefixes": [
+        "util_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_utility.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "utility.poles",
+          "utility.transformers",
+          "utility.conductors",
+          "utility.reels",
+          "utility.pipes",
+          "utility.structures",
+          "utility.limits"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "utility_code"
+      ]
     }
   },
   "unassigned": []

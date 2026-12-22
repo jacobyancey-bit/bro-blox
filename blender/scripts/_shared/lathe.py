@@ -140,3 +140,18 @@ def profile_volume(profile) -> float:
     for (r0, z0), (r1, z1) in zip(pts, pts[1:] + pts[:1]):
         acc += (r0 + r1) * (r0 * z1 - r1 * z0)
     return abs(2 * math.pi * acc / 6.0)
+
+
+def welt_loop(name: str, center, w: float, d: float, radius: float, mat=None, corner: float = 0.1, n: int = 5):
+    """Piping / welt cord: a rounded-rectangle loop (w x d, corner radius) at center=(x, y, z), cord radius `radius`.
+    Units are the caller's (Blender units). 12-sided so no facet turns > 40 deg (QA coarse-edge gate)."""
+    import math as _m
+    cx, cy, z = center
+    pts = []
+    for ox, oy, a0 in ((w / 2 - corner, -d / 2 + corner, -90), (w / 2 - corner, d / 2 - corner, 0),
+                       (-w / 2 + corner, d / 2 - corner, 90), (-w / 2 + corner, -d / 2 + corner, 180)):
+        for i in range(n):
+            a = _m.radians(a0 + 90 * i / (n - 1))
+            pts.append((cx + ox + corner * _m.cos(a), cy + oy + corner * _m.sin(a), z))
+    pts.append(pts[0])
+    return sweep(name, pts, radius, mat, segs=12)

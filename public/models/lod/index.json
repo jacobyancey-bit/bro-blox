@@ -1,0 +1,146 @@
+{
+ "land_tree_birch_mature": {
+  "lod1": "/models/lod/land_tree_birch_mature_lod1.glb",
+  "tris_full": 513896,
+  "tris_lod1": 134794,
+  "budget": 150000
+ },
+ "land_tree_birch_old": {
+  "lod1": "/models/lod/land_tree_birch_old_lod1.glb",
+  "tris_full": 566660,
+  "tris_lod1": 134862,
+  "budget": 150000
+ },
+ "land_tree_birch_sapling": {
+  "lod1": "/models/lod/land_tree_birch_sapling_lod1.glb",
+  "tris_full": 171112,
+  "tris_lod1": 134926,
+  "budget": 150000
+ },
+ "land_tree_birch_young": {
+  "lod1": "/models/lod/land_tree_birch_young_lod1.glb",
+  "tris_full": 250176,
+  "tris_lod1": 134914,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_mature": {
+  "lod1": "/models/lod/land_tree_coconut_palm_mature_lod1.glb",
+  "tris_full": 337000,
+  "tris_lod1": 134974,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_old": {
+  "lod1": "/models/lod/land_tree_coconut_palm_old_lod1.glb",
+  "tris_full": 344360,
+  "tris_lod1": 134982,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_sapling": {
+  "lod1": "/models/lod/land_tree_coconut_palm_sapling_lod1.glb",
+  "tris_full": 237080,
+  "tris_lod1": 134982,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_young": {
+  "lod1": "/models/lod/land_tree_coconut_palm_young_lod1.glb",
+  "tris_full": 296520,
+  "tris_lod1": 134975,
+  "budget": 150000
+ },
+ "land_tree_maple_mature": {
+  "lod1": "/models/lod/land_tree_maple_mature_lod1.glb",
+  "tris_full": 569548,
+  "tris_lod1": 134620,
+  "budget": 150000
+ },
+ "land_tree_maple_old": {
+  "lod1": "/models/lod/land_tree_maple_old_lod1.glb",
+  "tris_full": 663860,
+  "tris_lod1": 134922,
+  "budget": 150000
+ },
+ "land_tree_maple_sapling": {
+  "lod1": "/models/lod/land_tree_maple_sapling_lod1.glb",
+  "tris_full": 188696,
+  "tris_lod1": 134912,
+  "budget": 150000
+ },
+ "land_tree_maple_young": {
+  "lod1": "/models/lod/land_tree_maple_young_lod1.glb",
+  "tris_full": 304920,
+  "tris_lod1": 134838,
+  "budget": 150000
+ },
+ "land_tree_oak_mature": {
+  "lod1": "/models/lod/land_tree_oak_mature_lod1.glb",
+  "tris_full": 486172,
+  "tris_lod1": 134867,
+  "budget": 150000
+ },
+ "land_tree_oak_old": {
+  "lod1": "/models/lod/land_tree_oak_old_lod1.glb",
+  "tris_full": 566660,
+  "tris_lod1": 134862,
+  "budget": 150000
+ },
+ "land_tree_oak_sapling": {
+  "lod1": "/models/lod/land_tree_oak_sapling_lod1.glb",
+  "tris_full": 161048,
+  "tris_lod1": 134962,
+  "budget": 150000
+ },
+ "land_tree_oak_young": {
+  "lod1": "/models/lod/land_tree_oak_young_lod1.glb",
+  "tris_full": 279872,
+  "tris_lod1": 134924,
+  "budget": 150000
+ },
+ "land_tree_pine_mature": {
+  "lod1": "/models/lod/land_tree_pine_mature_lod1.glb",
+  "tris_full": 202260,
+  "tris_lod1": 134808,
+  "budget": 150000
+ },
+ "land_tree_pine_old": {
+  "lod1": "/models/lod/land_tree_pine_old_lod1.glb",
+  "tris_full": 322984,
+  "tris_lod1": 134774,
+  "budget": 150000
+ },
+ "land_tree_pine_sapling": {
+  "lod1": "/models/lod/land_tree_pine_sapling_lod1.glb",
+  "tris_full": 265960,
+  "tris_lod1": 134956,
+  "budget": 150000
+ },
+ "land_tree_pine_young": {
+  "lod1": "/models/lod/land_tree_pine_young_lod1.glb",
+  "tris_full": 291288,
+  "tris_lod1": 134857,
+  "budget": 150000
+ },
+ "land_tree_spruce_mature": {
+  "lod1": "/models/lod/land_tree_spruce_mature_lod1.glb",
+  "tris_full": 283128,
+  "tris_lod1": 134804,
+  "budget": 150000
+ },
+ "land_tree_spruce_old": {
+  "lod1": "/models/lod/land_tree_spruce_old_lod1.glb",
+  "tris_full": 251216,
+  "tris_lod1": 134860,
+  "budget": 150000
+ },
+ "land_tree_spruce_sapling": {
+  "lod1": "/models/lod/land_tree_spruce_sapling_lod1.glb",
+  "tris_full": 259072,
+  "tris_lod1": 134844,
+  "budget": 150000
+ },
+ "land_tree_spruce_young": {
+  "lod1": "/models/lod/land_tree_spruce_young_lod1.glb",
+  "tris_full": 283728,
+  "tris_lod1": 134934,
+  "budget": 150000
+ }
+}

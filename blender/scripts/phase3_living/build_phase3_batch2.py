@@ -1,4 +1,4 @@
-import sys, os
+import sys, os, math
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "_shared"))
 from hb_helpers import *
 
@@ -16,6 +16,8 @@ def build_armchair():
     parent_to(add_beveled_box("Armchair_R", (0.55, 2.75, 1.55), (1.12, 0, 1.425), mf, 0.10, 3), root)
     parent_to(add_beveled_box("Armchair_Back", (1.8, 0.65, 1.85), (0, 1.05, 1.875), mf, 0.12, 3), root)
     parent_to(add_beveled_box("Armchair_Cushion", (1.72, 2.05, 0.55), (0, -0.32, 1.275), mf, 0.12, 3), root)
+    from lathe import welt_loop
+    parent_to(welt_loop("Armchair_Cushion_Welt", (0, -0.32, 1.275 + 0.275 - 0.07), 1.64, 1.97, 0.02, mf, corner=0.16), root)
     parent_to(add_empty("Socket_Seat_01", (0, -0.32, 1.55)), root)
     parent_to(add_collider_box("Collider_Box_01", (2.8, 2.8, 2.9), (0, 0, 1.45)), root)
     export_glb("liv_armchair_cozy.glb", "living")
@@ -81,8 +83,26 @@ def build_floor_lamp():
     ml = make_mat("Mat_Bulb", (1.0, 0.92, 0.70, 1.0), 0.25, emission=(1.0, 0.88, 0.60, 1.0), emission_strength=2.2)
     parent_to(add_cylinder("Lamp_Base", 0.55, 0.14, (0, 0, 0.07), (0, 0, 0), mb), root)
     parent_to(add_cylinder("Lamp_Pole", 0.06, 4.4, (0, 0, 2.27), (0, 0, 0), mb), root)
-    bpy.ops.mesh.primitive_cone_add(vertices=24, radius1=0.60, radius2=0.38, depth=0.90, location=(0, 0, 4.75))
-    shade = bpy.context.active_object; shade.name = "Lamp_Shade"; shade.data.materials.append(ms); parent_to(shade, root)
+    # Depth (floor_lamp card): socket shell + harp + finial, rolled-hem lathe shade with seam, shared cord kit
+    from lathe import lathe, sweep
+    import cords as K
+    mc = make_mat("Mat_Cord_Cream", (0.88, 0.85, 0.78, 1.0), 0.6)
+    mm = make_mat("Mat_Blade_Nickel", (0.75, 0.75, 0.73, 1.0), 0.3, 0.9)
+    parent_to(lathe("Socket_Shell", [(0.0, 4.45), (0.05, 4.45), (0.07, 4.47), (0.072, 4.6), (0.058, 4.62), (0.0, 4.62)],
+                    mb, segs=32), root)
+    for sx in (-1, 1):
+        parent_to(sweep(f"Harp_Wire_{'L' if sx < 0 else 'R'}",
+                        [(sx * 0.07, 0, 4.48), (sx * 0.2, 0, 4.58), (sx * 0.23, 0, 4.85), (sx * 0.16, 0, 5.1),
+                         (sx * 0.04, 0, 5.2), (0, 0, 5.21)], 0.01, mb, segs=8), root)
+    parent_to(lathe("Finial_Knob", [(0.0, 5.2), (0.025, 5.2), (0.035, 5.24), (0.055, 5.29), (0.035, 5.34), (0.0, 5.35)],
+                    mb, segs=32), root)
+    shade = lathe("Lamp_Shade", [(0.602, 4.292), (0.614, 4.302), (0.606, 4.32), (0.39, 5.18), (0.395, 5.192),
+                                 (0.383, 5.2), (0.377, 5.188), (0.59, 4.315), (0.592, 4.298)], ms, segs=64, closed=True)
+    parent_to(shade, root)
+    seam = add_cylinder("Shade_Seam", 0.005, 0.89, (0, 0.497, 4.75), (-0.24, 0, 0), ms)
+    parent_to(seam, root)
+    for o in K.corded((0.0, 0.55 * 12 - 0.1, 0.8), "y", "nema_1_15p", {"cord": mc, "metal": mm, "plug": mc}, floor_z=0.0):
+        parent_to(o, root)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.14, location=(0, 0, 4.55))
     bulb = bpy.context.active_object; bulb.name = "Lamp_Bulb_Emissive"; bulb.data.materials.append(ml); parent_to(bulb, root)
     parent_to(add_cylinder("Switch_Toggle", 0.035, 0.18, (0.14, -0.02, 4.20), (0, 0, 0), mb), root)
@@ -98,6 +118,9 @@ def build_wall_switch():
     parent_to(add_beveled_box("Switch_Plate", (0.25, 0.05, 0.40), (0, -0.025, 0), mp, 0.01, 1), root)
     tog = add_beveled_box("Switch_Toggle", (0.06, 0.08, 0.14), (0, -0.06, 0), mp, 0.01, 1)
     set_origin_to_point(tog, (0, -0.04, 0)); parent_to(tog, root)
+    # two #6-32 oval-head plate screws on the 3-9/32 in strap centres (depth card wall_switch)
+    for i, z in enumerate((-0.137, 0.137)):
+        parent_to(add_cylinder(f"Plate_Screw_{i}", 0.012, 0.01, (0, -0.053, z), (math.pi / 2, 0, 0), mp, 32), root)
     export_glb("liv_switch_wall.glb", "living")
 
 

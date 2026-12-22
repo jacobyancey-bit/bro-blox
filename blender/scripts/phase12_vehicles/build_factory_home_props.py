@@ -150,6 +150,26 @@ def build_retro_radio():
     parent_to(add_beveled_box("Radio_Dial_Emissive", (0.42, 0.04, 0.16), (-0.18, -0.24, 0.38), md, 0.01, 1), root)
     parent_to(add_cylinder("Knob_Vol", 0.07, 0.08, (0.28, -0.25, 0.36), (math.pi / 2, 0, 0), mb, 16), root)
     parent_to(add_cylinder("Knob_Tune", 0.07, 0.08, (0.28, -0.25, 0.18), (math.pi / 2, 0, 0), mb, 16), root)
+    # Depth (radio_tabletop card): slatted speaker grille over grille cloth, turned feet, rear wire antenna lead,
+    # and the shared cord kit (SPT-2 cord to a 2-prong NEMA 1-15P plug).
+    from lathe import sweep
+    import cords as K
+    mcl = make_mat("Mat_Grille_Cloth", (0.72, 0.62, 0.44, 1.0), 0.9)
+    mc = make_mat("Mat_Cord_Brown", (0.25, 0.16, 0.1, 1.0), 0.6)
+    mm = make_mat("Mat_Blade_Nickel", (0.75, 0.75, 0.73, 1.0), 0.3, 0.9)
+    parent_to(add_beveled_box("Speaker_Cloth", (0.44, 0.012, 0.17), (-0.17, -0.243, 0.17), mcl, 0.004, 3), root)
+    for i in range(9):
+        parent_to(add_beveled_box(f"Speaker_Grille_Slat_{i}", (0.018, 0.02, 0.17), (-0.37 + i * 0.05, -0.252, 0.17),
+                                  mb, 0.006, 3), root)
+    parent_to(add_beveled_box("Speaker_Grille_Frame", (0.47, 0.016, 0.2), (-0.17, -0.247, 0.17), mw, 0.006, 3), root)
+    for i, (fx, fy) in enumerate([(-0.4, -0.18), (0.4, -0.18), (-0.4, 0.18), (0.4, 0.18)]):
+        parent_to(add_cylinder(f"Radio_Foot_{i}", 0.03, 0.02, (fx, fy, -0.01), (0, 0, 0), mb, 16), root)
+    parent_to(sweep("Antenna_Wire", [(0.3, 0.245, 0.45), (0.33, 0.29, 0.4), (0.34, 0.32, 0.25), (0.35, 0.34, 0.03)],
+                    0.006, mc, segs=12), root)
+    for o in K.corded((-0.3 * 12, 0.24 * 12 + 0.1, 0.12 * 12), "y", "nema_1_15p", {"cord": mc, "metal": mm, "plug": mc},
+                      floor_z=-0.02 * 12):
+        parent_to(o, root)
+    root.location.z = 0.02          # the cabinet stands on its feet
     export_glb("prop_retro_radio.glb", "props")
 
 
@@ -163,6 +183,27 @@ def build_laptop():
     lid = add_beveled_box("Laptop_Lid", (1.10, 0.05, 0.74), (0, 0.37, 0.42), ma, 0.015, 2)
     set_origin_to_point(lid, (0, 0.37, 0.06)); parent_to(lid, root)
     parent_to(add_beveled_box("Laptop_Screen_Emissive", (0.98, 0.02, 0.62), (0, 0.34, 0.42), ms, 0.005, 1), lid)
+    # Depth (laptop card): individual keys, touchpad, hinge barrel, rubber feet, side ports (USB-C, USB-A, audio).
+    mk = make_mat("Mat_Key_Charcoal", (0.16, 0.17, 0.18, 1.0), 0.55)
+    mr = make_mat("Mat_Rubber_Foot", (0.1, 0.1, 0.1, 1.0), 0.85)
+    rows = [14, 14, 13, 12, 11]
+    for r, n in enumerate(rows):
+        kw = 0.92 / 14 - 0.008
+        y = 0.27 - r * 0.068
+        x0 = -0.46 + (14 - n) * (0.92 / 14) / 2
+        for c in range(n):
+            parent_to(add_beveled_box(f"Key_{r}_{c}", (kw, 0.058, 0.008), (x0 + kw / 2 + c * 0.92 / 14, y, 0.064), mk, 0.002, 3), root)
+    parent_to(add_beveled_box("Key_Space", (0.36, 0.058, 0.008), (0, 0.27 - 5 * 0.068, 0.064), mk, 0.002, 3), root)
+    parent_to(add_beveled_box("Touchpad", (0.36, 0.22, 0.004), (0, -0.25, 0.061), ma, 0.004, 3), root)
+    parent_to(add_cylinder("Laptop_Hinge", 0.022, 0.9, (0, 0.37, 0.06), (0, math.pi / 2, 0), ma, 24), root)
+    for i, (fx, fy) in enumerate([(-0.48, -0.32), (0.48, -0.32), (-0.48, 0.32), (0.48, 0.32)]):
+        parent_to(add_cylinder(f"Laptop_Foot_{i}", 0.03, 0.01, (fx, fy, -0.005), (0, 0, 0), mr, 16), root)
+    for name, x, y, z, sz in (("USB_C_L", -0.551, 0.1, 0.03, (0.004, 0.035, 0.012)),
+                              ("USB_A_R", 0.551, 0.08, 0.03, (0.004, 0.05, 0.02)),
+                              ("Headphone_R", 0.551, -0.05, 0.03, (0.004, 0.012, 0.012))):
+        parent_to(add_beveled_box(f"Jack_{name}", sz, (x, y, z), mk, 0.001, 3), root)
+        parent_to(add_empty(f"Port_{name}", (x, y, z)), root)
+    root.location.z = 0.01          # the base stands on its rubber feet
     export_glb("prop_laptop_desk.glb", "props")
 
 

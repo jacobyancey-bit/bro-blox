@@ -580,6 +580,148 @@ class Plant(unittest.TestCase):
         self.assertGreaterEqual(b["h"] - b["upper_top_h"], H["construction"]["bunk"]["rail_h_in"] - 0.01)
         self.assertLess(H["construction"]["bunk"]["guard_gap_max_in"], 3.51)
 
+    def test_brand_guard(self):
+        """L2 (locked): no real make or product name in asset ids, factory scripts, standards or the TS catalog -
+        era items (decades work, 2026-12-22) are generic class archetypes under fictional makes."""
+        terms = [ln.strip() for ln in (ROOT / "tests/data/brand_denylist.txt").read_text(encoding="utf-8").splitlines()
+                 if ln.strip() and not ln.startswith("#")]
+        files = [ROOT / "assets/catalog_manifest_phase12.json", ROOT / "src/data/assets/phase12_vehicles.ts"]
+        files += sorted((ROOT / "assets/standards").glob("*.json"))
+        files += sorted((ROOT / "blender/scripts/phase12_vehicles").glob("build_factory_*.py"))
+        hits = []
+        for f in files:
+            toks = re.findall(r"[a-z]+", f.read_text(encoding="utf-8").lower())
+            text = " " + " ".join(toks) + " "
+            hits += [f"{f.name}: {t}" for t in terms if f" {t} " in text]
+        self.assertEqual(hits, [])
+
+    def test_era_layer(self):
+        """Houses through the decades (2026-12-22): an as-built house checks only the code of its year, swaps devices
+        for their era equivalents and flags anything newer than its decade (ERA1); every era finish has a pattern."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import copy
+        import house  # noqa: E402
+        base = json.loads((ROOT / "assets/houses/starter_home.json").read_text(encoding="utf-8"))
+        E = json.loads((ROOT / "assets/standards/era_standards.json").read_text(encoding="utf-8"))
+        d = copy.deepcopy(base); d["era"] = {"decade": 1950}
+        H = house.House(d)
+        self.assertEqual(H.issues(), [])
+        prods = {x["product"] for x in H.electrical()["devices"]}
+        self.assertIn("elec_receptacle_2prong_e1950", prods)
+        self.assertFalse({"elec_receptacle_gfci", "elec_smoke_alarm", "elec_receptacle_duplex_15"} & prods)
+        d["era"] = {"decade": 1920}
+        keys = {(i[0], i[1]) for i in house.House(d).issues()}
+        self.assertIn(("ERA1", "home_dishwasher_24"), keys)                  # dishwashers postdate the 1920s
+        d["era"] = {"decade": 1950, "code_mode": "renovated"}
+        self.assertIn("elec_receptacle_gfci", {x["product"] for x in house.House(d).electrical()["devices"]})
+        for dec in E["decades"].values():
+            for n in dec["wall_patterns"] + dec["floor_patterns"] + [dec["bath_tile"]]:
+                self.assertIn(n, E["pattern_map"], n)
+        src = (ROOT / "blender/scripts/_shared/patterns.py").read_text(encoding="utf-8")
+        for n, spec in E["pattern_map"].items():
+            if not n.startswith("_"):
+                self.assertIn(f"def {spec['fn']}(", src, n)
+
+    def test_tire_line(self):
+        """Tires with real treads (user 2026-12-22): every tread class's reference print sits inside its void band, every
+        wheel's rim fits its tire (bead diameter, 70-92 % rim width) on a standard bolt pattern, and the tread image gate
+        fails a bald tire."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import tread_layout as TL  # noqa: E402
+        import tire_refs  # noqa: E402
+        S = json.loads((ROOT / "assets/standards/tire_standards.json").read_text(encoding="utf-8"))
+        V = json.loads((ROOT / "assets/standards/vehicle_standards.json").read_text(encoding="utf-8"))
+        refs = tire_refs.refs(write=False)["classes"]
+        for name, cls in S["tread_classes"].items():
+            self.assertTrue(refs[name]["in_band"], f"{name} reference void {refs[name]['void']} outside {cls['void']}")
+            self.assertTrue((ROOT / "assets/standards/tire_treads" / f"{name}.png").exists(), name)
+            self.assertGreater(refs[name]["edge_density"], 0.05, f"{name} tread is plain")
+        lo, hi = S["fitment"]["rim_width_of_section"]
+        for wid, w in S["wheels"].items():
+            r, t = S["rims"][w["rim"]], S["tires"][w["tire"]]
+            dia, width = tire_refs.tire_size(t["code"])
+            self.assertEqual(r["dia"], int(t["code"][-2:]), wid)
+            self.assertTrue(lo * width <= r["width"] <= hi * width, f"{wid}: rim {r['width']} vs section {width:.2f}")
+            self.assertIn(r["bolts"], V["interfaces"]["wheel_bolt_patterns"], wid)
+        for tid, t in S["tires"].items():
+            self.assertIn(t["tread"], S["tread_classes"], tid)
+            self.assertIn(t["valve"], S["valves"], tid)
+        bald = TL.metrics(TL.raster_triangles([], 64, 16))
+        self.assertEqual(bald["edge_density"], 0.0)                       # a bald band has no tread edges to match
+
+    def test_lights_and_carry(self):
+        """Lights + carry (user 2026-12-22): every light and carry product has a factory id, sane real ratings (FL1 beam
+        distance, pointers class 2 / 3R at most 5 mW), every container a volume + load + interior, the game module is
+        generated from the JSON (not hand-edited) and the game rules cover pockets of every garment listed."""
+        L = json.loads((ROOT / "assets/standards/light_standards.json").read_text(encoding="utf-8"))
+        C = json.loads((ROOT / "assets/standards/carry_standards.json").read_text(encoding="utf-8"))
+        for fac, std in (("build_factory_lights.py", L), ("build_factory_carry.py", C)):
+            src = (ROOT / "blender/scripts/phase12_vehicles" / fac).read_text(encoding="utf-8")
+            for aid in std["products"]:
+                self.assertIn(f'"{aid}"', src, f"{aid} missing from {fac} ID TABLE")
+        for aid, s in L["products"].items():
+            self.assertIn(s["source"], ("flame", "incandescent", "led", "laser"), aid)
+            self.assertTrue(set(s["mounts"]) <= set(L["mounts"]), aid)
+            if s["source"] == "laser":
+                self.assertIn(s["laser_class"], ("2", "3R"), aid)
+                self.assertLessEqual(s["mw"], 5, aid)
+            elif s["source"] != "flame" and not s.get("omni"):
+                self.assertGreater(s["candela"], 0, aid)
+            if s.get("cells", {}).get("n"):
+                self.assertIn(s["cells"]["size"], L["cells"], aid)
+        for aid, s in C["products"].items():
+            self.assertGreater(s["load_kg"], 0, aid)
+            if s["kind"] in ("bag", "box", "pouch"):
+                self.assertTrue(s.get("interior_in") and s.get("volume_l"), aid)
+            if s.get("slot"):
+                self.assertIn(s["slot"], C["rules"]["slots"], aid)
+        for g, pk in C["garment_pockets"].items():
+            for p in pk:
+                self.assertIn(p, C["pockets"], g)
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/gen_light_carry_ts.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_utility_line(self):
+        """Utility services (user 2026-12-22): every util_ product is in the factory ID TABLE, the manifest and a depth
+        card; the UTILITY CODE self-test passes (ampacity, voltage drop, clearances, cover, separation, slope, APWA); the
+        conductor tables are complete and monotonic; the game module is generated from the JSON."""
+        U = json.loads((ROOT / "assets/standards/utility_standards.json").read_text(encoding="utf-8"))
+        ids = [*U["poles"], *U["transformers"], *U["reels"], *U["pipes"], *U["structures"]]
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_utility.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid in ids:
+            self.assertIn(f'"{aid}"', src, f"{aid} missing from the utility ID TABLE")
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+        C = U["conductors"]
+        for metal in ("cu", "al"):
+            col = [C["ampacity"][metal][s][1] for s in C["sizes"] if s in C["ampacity"][metal]]
+            self.assertEqual(col, sorted(col), f"{metal} 75 C ampacity must rise with size")
+            self.assertTrue(all(s in C["ohm_per_kft"][metal] for s in C["ampacity"][metal]), metal)
+        for r in U["reels"].values():
+            self.assertIn(r["type"], C["types"])
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/utility_code.py"), "--selftest"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/gen_standards_ts.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_parallel_lines(self):
+        """Rule W5 / OVR-004 (user 2026-12-22): a QA-approved factory gets 3 more lines on the SAME script and gates; held
+        factories never get lines; builders save the manifest by lock + merge so side-by-side lines never erase entries."""
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import plant  # noqa: E402
+        fac = plant.staffed_factories()
+        reg = json.loads((ROOT / "assets/factory/factories.json").read_text(encoding="utf-8"))["factories"]
+        for name, f in reg.items():
+            if f.get("hold"):
+                self.assertNotIn(name, fac, f"held factory {name} must not be staffed")
+        self.assertEqual([r for _, r in plant.LINE_ROLES], ["build", "build", "qa", "improve"])
+        src = (ROOT / "scripts/run_catalog_batch.py").read_text(encoding="utf-8")
+        self.assertIn("O_EXCL", src)                                       # the manifest lock
+        self.assertIn('disk["assets"] = [entry if a["asset_id"] == entry["asset_id"] else a', src)   # merge, not overwrite
+
     def test_starter_home(self):
         """Starter Home (user 2026-12-22): the house file passes every rule the plant and game share - uniform rooms (U1-U4),
         building code (egress, garage separation, alarms, stairs, exterior equipment), NKBA kitchen, placement clearances,

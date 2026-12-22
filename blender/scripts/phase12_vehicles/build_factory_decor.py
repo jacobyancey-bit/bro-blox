@@ -413,6 +413,13 @@ def build_shelf_cubby():
 # ---------------------------------------------------------------------------
 # 4. Wall Clocks (2 items)
 # ---------------------------------------------------------------------------
+def wall_screws(root, m, pts, y, mat_key="brass", r=0.022):
+    """Domed mounting screw heads on a backplate (front faces -Y); the depth card counts them (screw|finial|cap)."""
+    for i, (x, z) in enumerate(pts):
+        attach(root, add_cylinder(f"Hardware_Screw_{i}", r, 0.012, (x, y - 0.006, z), rot_euler=(math.pi / 2.0, 0.0, 0.0),
+                                  mat=m[mat_key], verts=32))
+
+
 def build_clock_modern():
     aid = "decor_clock_modern"
     root = new_root(aid)
@@ -480,6 +487,10 @@ def build_clock_modern():
         ),
     )
 
+    # Keyhole hanger plate recessed in the back (hangs on one nail/screw at Y = 0)
+    attach(root, add_beveled_box("Hardware_Keyhole_Hanger", (0.12, 0.012, 0.16), (0.0, -0.006, r - 0.2), m["iron"], 0.004, 3))
+    attach(root, add_empty("Mount_Keyhole", (0.0, 0.0, r - 0.17)))
+
     finish(root, aid, [((r * 2.0, depth + 0.03, r * 2.0), (0.0, -depth / 2.0, 0.0))])
 
 
@@ -529,6 +540,15 @@ def build_clock_pendulum():
             verts=28,
         ),
     )
+    ticks = BoxBatch("Accent_Ticks", m["frame_black"])
+    for h_idx in range(12):
+        ang = math.radians(h_idx * 30.0)
+        t_len = 0.06 if h_idx % 3 == 0 else 0.035
+        ticks.add((0.016 if h_idx % 3 == 0 else 0.01, 0.01, t_len),
+                  (0.29 * math.sin(ang), -d - 0.034, dial_z + 0.29 * math.cos(ang)), rot=(0.0, ang, 0.0))
+    attach(root, ticks.build())
+    attach(root, add_cylinder("Hardware_Center_Pin_Arbor", 0.022, 0.03, (0.0, -d - 0.045, dial_z),
+                              rot_euler=(math.pi / 2.0, 0.0, 0.0), mat=m["brass"], verts=32))
     hands = BoxBatch("Hardware_Hands", m["frame_black"])
     hands.add((0.022, 0.015, 0.20), (-0.06, -d - 0.035, dial_z + 0.05), rot=(0.0, math.radians(-45.0), 0.0))
     hands.add((0.016, 0.015, 0.28), (0.09, -d - 0.042, dial_z + 0.07), rot=(0.0, math.radians(52.0), 0.0))
@@ -636,6 +656,8 @@ def build_sconce_globe():
     bulb.data.materials.append(m["bulb"])
     attach(root, bulb)
 
+    wall_screws(root, m, [(-0.14, -0.18), (0.14, -0.18)], -0.06)
+
     finish(root, aid, [((0.52, 0.65, 1.05), (0.0, -0.32, 0.12))])
 
 
@@ -684,6 +706,10 @@ def build_sconce_lantern():
         ),
     )
 
+    # Candelabra socket cup under the bulb + backplate screws
+    attach(root, add_cylinder("Hardware_Socket_Cup", 0.05, 0.12, (0.0, lc_y, -0.39), mat=m["iron"], verts=32))
+    wall_screws(root, m, [(0.0, 0.24), (0.0, -0.24)], -0.05, "iron")
+
     finish(root, aid, [((0.50, 0.66, 0.90), (0.0, -0.33, -0.14))])
 
 
@@ -694,8 +720,11 @@ def build_sconce_picture_light():
     bar_w = 1.65
 
     # Backplate + twin arms
+    attach(root, BoxBatch("Hardware_Backplate", m["brass"]).add_span(-0.32, 0.32, -0.05, 0.0, -0.10, 0.10).build())
+    wall_screws(root, m, [(-0.24, 0.0), (0.24, 0.0)], -0.05)
+    for i, lx in enumerate((-0.45, 0.45)):
+        attach(root, add_cylinder(f"Hardware_Lampholder_{i}", 0.03, 0.1, (lx, -0.56, -0.03), mat=m["brass"], verts=32))
     hw = BoxBatch("Hardware_Arm", m["brass"])
-    hw.add_span(-0.32, 0.32, -0.05, 0.0, -0.10, 0.10)
     for sx in (-0.22, 0.22):
         hw.add_span(sx - 0.025, sx + 0.025, -0.54, -0.05, -0.025, 0.025)
     attach(root, hw.build())
@@ -808,6 +837,39 @@ def build_tv_wall_55():
         .build()
     )
     attach(root, screen)
+
+    # Depth (tv_wall card): rear I/O panel with HDMI x3 / USB / AC inlet jacks + Port_ empties, rear vent slots,
+    # power button + IR window in the chin, and the shared cord kit (cord drops behind the set to a wall outlet).
+    rear = -0.08
+    io = BoxBatch("Chassis_IO_Panel", m["frame_black"])
+    io.add_span(1.2, 1.75, rear, rear + 0.003, -0.75, -0.35)
+    attach(root, io.build())
+    jacks = BoxBatch("Jack_HDMI_USB", m["iron"])
+    for i in range(3):
+        x = 1.28 + i * 0.12
+        jacks.add_span(x, x + 0.06, rear + 0.003, rear + 0.005, -0.52, -0.5)
+        attach(root, add_empty(f"Port_HDMI_{i + 1}", (x + 0.03, rear + 0.005, -0.51)))
+    jacks.add_span(1.3, 1.35, rear + 0.003, rear + 0.005, -0.66, -0.645)
+    attach(root, add_empty("Port_USB_A", (1.325, rear + 0.005, -0.652)))
+    jacks.add_span(1.55, 1.66, rear + 0.003, rear + 0.005, -0.7, -0.64)
+    attach(root, add_empty("Port_AC_In", (1.605, rear + 0.005, -0.67)))
+    attach(root, jacks.build())
+    vents = BoxBatch("Chassis_Vent_Slots", m["frame_black"])
+    for i in range(14):
+        x = -1.3 + i * 0.2
+        vents.add_span(x, x + 0.1, rear, rear + 0.003, 0.62, 0.9)
+    attach(root, vents.build())
+    attach(root, add_beveled_box("Button_Power", (0.06, 0.03, 0.02), (0.0, -0.12, -hh - 0.035), m["iron"], 0.008, 3))
+    attach(root, add_beveled_box("IR_Window", (0.1, 0.006, 0.03), (0.12, -d - 0.016, -hh - 0.012),
+                                 m["tv_screen"], 0.002, 3))
+    import cords as K
+    km = {"cord": make_mat("Mat_TV_Cord", (0.05, 0.05, 0.05, 1.0), 0.55),
+          "metal": make_mat("Mat_TV_Blade", (0.75, 0.75, 0.73, 1.0), 0.3, 0.9)}
+    zin = -0.67 * 12
+    for o in K.corded((1.605 * 12, rear * 12 + 0.2, zin - 0.4), "-z", "nema_1_15p", km,
+                      run=[(1.605 * 12, -0.7, zin - 6), (1.9 * 12, -0.7, -26.0), (1.9 * 12, -0.35, -26.0)],
+                      floor_z=-26.0 - 0.6):
+        attach(root, o)
 
     finish(root, aid, [((w, d + 0.02, h), (0.0, -(d + 0.02) / 2.0, 0.0))])
 

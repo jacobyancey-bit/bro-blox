@@ -173,6 +173,23 @@ export function exteriorTier(distFt: number): ExteriorTier {
   return 'none';
 }
 
+/** public/models/lod/index.json (written by scripts/lod.py): products over their depth-card triangle budget. */
+export interface LodEntry {
+  lod1: string;
+  tris_full: number;
+  tris_lod1: number;
+  budget: number;
+}
+export type LodIndex = Record<string, LodEntry>;
+
+/** Which file to load for a product at a tier: the LOD1 in the mid ring when one exists, else the full model; nothing
+ *  beyond the far ring. */
+export function assetUrlForTier(product: string, fullUrl: string, tier: ExteriorTier, lods: LodIndex): string | null {
+  if (tier === 'none') return null;
+  if (tier === 'lod' && lods[product]) return lods[product].lod1;
+  return fullUrl;
+}
+
 export type ZoneMode = 'outside' | 'approach' | 'inside';
 export interface ZoneState {
   mode: ZoneMode;

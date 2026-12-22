@@ -84,7 +84,7 @@
     "elec_panel_100a"
    ]
   ],
-  "elec_switch_single": [
+  "elec_switch_single_pole": [
    [
     1940,
     "elec_switch_pushbutton_e1920"
@@ -1231,6 +1231,828 @@
      ]
     }
    ]
+  }
+ },
+ "pattern_map": {
+  "_doc": "era finish name -> pattern function (blender/scripts/_shared/patterns.py), colours (RGB or a decade palette token wall/trim/accent), tile size in feet, optional kwargs and a trim note for the house builder (picture rail, chair rail, border band). The pattern factory builds pat_<wall|floor|bath>_<name>_e<decade> swatches from this map.",
+  "plain_paint": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4
+  },
+  "accent_paint": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "accent"
+   ],
+   "tile_ft": 4
+  },
+  "mauve_paint": {
+   "fn": "plaster_smooth",
+   "colors": [
+    [
+     0.72,
+     0.56,
+     0.6
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "tuscan_paint": {
+   "fn": "sponge_paint",
+   "colors": [
+    [
+     0.8,
+     0.62,
+     0.4
+    ],
+    [
+     0.7,
+     0.5,
+     0.3
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "faux_finish": {
+   "fn": "sponge_paint",
+   "colors": [
+    "wall",
+    [
+     0.75,
+     0.68,
+     0.55
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "sponge_paint": {
+   "fn": "sponge_paint",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 4
+  },
+  "limewash": {
+   "fn": "sponge_paint",
+   "colors": [
+    "wall",
+    [
+     0.84,
+     0.82,
+     0.78
+    ]
+   ],
+   "tile_ft": 6
+  },
+  "plaster_smooth": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4
+  },
+  "plaster_picture_rail": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4,
+   "trim": "picture_rail"
+  },
+  "damask": {
+   "fn": "damask",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 2
+  },
+  "flocked_wallpaper": {
+   "fn": "damask",
+   "colors": [
+    "accent",
+    [
+     0.9,
+     0.85,
+     0.6
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "floral_wallpaper": {
+   "fn": "floral_wallpaper",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.9,
+     0.75,
+     0.2
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "floral_border": {
+   "fn": "floral_wallpaper",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.6,
+     0.2,
+     0.3
+    ]
+   ],
+   "tile_ft": 1,
+   "trim": "border_band"
+  },
+  "wallpaper_border": {
+   "fn": "country_plaid",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 1,
+   "trim": "border_band"
+  },
+  "arts_crafts_frieze": {
+   "fn": "floral_wallpaper",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.55,
+     0.35,
+     0.15
+    ]
+   ],
+   "tile_ft": 1.5,
+   "trim": "frieze_band"
+  },
+  "atomic": {
+   "fn": "atomic",
+   "colors": [
+    "wall",
+    [
+     0.2,
+     0.2,
+     0.22
+    ],
+    [
+     0.9,
+     0.55,
+     0.2
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "geometric_mod": {
+   "fn": "geometric_supergraphic",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.95,
+     0.9,
+     0.75
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "geometric_supergraphic": {
+   "fn": "geometric_supergraphic",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.5,
+     0.3,
+     0.12
+    ]
+   ],
+   "tile_ft": 6
+  },
+  "country_plaid": {
+   "fn": "country_plaid",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 2
+  },
+  "grasscloth": {
+   "fn": "felt",
+   "colors": [
+    [
+     0.75,
+     0.68,
+     0.5
+    ],
+    [
+     0.6,
+     0.52,
+     0.36
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "knotty_pine": {
+   "fn": "knotty_pine",
+   "colors": [
+    [
+     0.8,
+     0.62,
+     0.4
+    ],
+    [
+     0.66,
+     0.48,
+     0.28
+    ],
+    [
+     0.3,
+     0.17,
+     0.08
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "wood_paneling": {
+   "fn": "wood_paneling",
+   "colors": [
+    [
+     0.42,
+     0.28,
+     0.17
+    ],
+    [
+     0.3,
+     0.2,
+     0.12
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "wainscot_panel": {
+   "fn": "beadboard",
+   "colors": [
+    "trim"
+   ],
+   "tile_ft": 3,
+   "trim": "chair_rail"
+  },
+  "beadboard": {
+   "fn": "beadboard",
+   "colors": [
+    "trim"
+   ],
+   "tile_ft": 2
+  },
+  "shiplap": {
+   "fn": "shiplap",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4
+  },
+  "fluted_panel": {
+   "fn": "beadboard",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "beads": 6
+   }
+  },
+  "tile_wainscot": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.92,
+     0.92,
+     0.88
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 2,
+   "trim": "tile_cap"
+  },
+  "subway": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.95,
+     0.95,
+     0.93
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "subway_backsplash": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.96,
+     0.96,
+     0.95
+    ],
+    [
+     0.6,
+     0.6,
+     0.6
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "zellige": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.55,
+     0.68,
+     0.62
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 1.5,
+   "kw": {
+    "rows": 12,
+    "ratio": 1
+   }
+  },
+  "pink_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.93,
+     0.72,
+     0.74
+    ],
+    [
+     0.93,
+     0.72,
+     0.74
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "turquoise_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.45,
+     0.78,
+     0.78
+    ],
+    [
+     0.45,
+     0.78,
+     0.78
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "avocado_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.55,
+     0.58,
+     0.25
+    ],
+    [
+     0.55,
+     0.58,
+     0.25
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "almond_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.9,
+     0.85,
+     0.75
+    ],
+    [
+     0.9,
+     0.85,
+     0.75
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "ceramic_tile_beige": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.85,
+     0.78,
+     0.66
+    ],
+    [
+     0.85,
+     0.78,
+     0.66
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 2
+   }
+  },
+  "travertine": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.85,
+     0.76,
+     0.62
+    ],
+    [
+     0.75,
+     0.66,
+     0.52
+    ]
+   ],
+   "tile_ft": 3,
+   "kw": {
+    "rows": 3,
+    "ratio": 1.5
+   }
+  },
+  "hex_tile": {
+   "fn": "hex_tile",
+   "colors": [
+    [
+     0.96,
+     0.96,
+     0.94
+    ],
+    [
+     0.15,
+     0.15,
+     0.16
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 1
+  },
+  "checkerboard": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.95,
+     0.94,
+     0.9
+    ],
+    [
+     0.12,
+     0.12,
+     0.13
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 2
+   }
+  },
+  "linoleum_inlaid": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.55,
+     0.25,
+     0.18
+    ],
+    [
+     0.85,
+     0.78,
+     0.6
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 4
+   }
+  },
+  "linoleum_marbled": {
+   "fn": "sponge_paint",
+   "colors": [
+    [
+     0.6,
+     0.55,
+     0.45
+    ],
+    [
+     0.4,
+     0.35,
+     0.28
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "sheet_vinyl": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.88,
+     0.85,
+     0.78
+    ],
+    [
+     0.8,
+     0.76,
+     0.68
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 4
+   }
+  },
+  "sheet_vinyl_brick": {
+   "fn": "brick",
+   "colors": [
+    [
+     0.62,
+     0.3,
+     0.2
+    ],
+    [
+     0.75,
+     0.72,
+     0.66
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "boomerang_laminate": {
+   "fn": "atomic",
+   "colors": [
+    [
+     0.9,
+     0.88,
+     0.82
+    ],
+    [
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     0.85,
+     0.4,
+     0.3
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "terrazzo": {
+   "fn": "terrazzo",
+   "colors": [
+    [
+     0.88,
+     0.86,
+     0.82
+    ],
+    [
+     0.45,
+     0.45,
+     0.45
+    ],
+    [
+     0.75,
+     0.5,
+     0.45
+    ],
+    [
+     0.3,
+     0.35,
+     0.3
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "terrazzo_modern": {
+   "fn": "terrazzo",
+   "colors": [
+    [
+     0.93,
+     0.92,
+     0.9
+    ],
+    [
+     0.85,
+     0.55,
+     0.45
+    ],
+    [
+     0.5,
+     0.6,
+     0.55
+    ],
+    [
+     0.2,
+     0.2,
+     0.2
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "shag": {
+   "fn": "shag",
+   "colors": [
+    "accent",
+    [
+     0.3,
+     0.25,
+     0.12
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "berber_carpet": {
+   "fn": "berber_carpet",
+   "colors": [
+    [
+     0.78,
+     0.72,
+     0.62
+    ],
+    [
+     0.5,
+     0.44,
+     0.36
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "oak_strip": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.62,
+     0.45,
+     0.28
+    ],
+    [
+     0.48,
+     0.33,
+     0.19
+    ]
+   ],
+   "tile_ft": 4,
+   "kw": {
+    "boards": 9
+   }
+  },
+  "maple_strip": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.86,
+     0.72,
+     0.52
+    ],
+    [
+     0.76,
+     0.6,
+     0.4
+    ]
+   ],
+   "tile_ft": 4,
+   "kw": {
+    "boards": 9
+   }
+  },
+  "parquet": {
+   "fn": "parquet",
+   "colors": [
+    [
+     0.62,
+     0.45,
+     0.28
+    ],
+    [
+     0.48,
+     0.33,
+     0.19
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "laminate": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.7,
+     0.55,
+     0.38
+    ],
+    [
+     0.6,
+     0.46,
+     0.3
+    ]
+   ],
+   "tile_ft": 4,
+   "kw": {
+    "boards": 6
+   }
+  },
+  "lvp_oak": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.68,
+     0.6,
+     0.5
+    ],
+    [
+     0.58,
+     0.5,
+     0.4
+    ]
+   ],
+   "tile_ft": 6,
+   "kw": {
+    "boards": 7
+   }
+  },
+  "white_oak_wide": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.78,
+     0.66,
+     0.5
+    ],
+    [
+     0.66,
+     0.54,
+     0.38
+    ]
+   ],
+   "tile_ft": 6,
+   "kw": {
+    "boards": 5
+   }
+  },
+  "porcelain_wood_look": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.6,
+     0.55,
+     0.5
+    ],
+    [
+     0.5,
+     0.45,
+     0.4
+    ]
+   ],
+   "tile_ft": 6,
+   "kw": {
+    "boards": 6
+   }
   }
  }
 }

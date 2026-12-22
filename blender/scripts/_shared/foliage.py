@@ -30,6 +30,22 @@ LEAF = {
 }
 
 
+PART_BLADE, PART_STALK, PART_RIB = 0, 1, 2        # face attribute "part": products split on it; trees ignore it
+
+
+def _tag_from(bm, n_before, code):
+    """Tag every face created after the first n_before faces with `code` (face int layer 'part')."""
+    lay = bm.faces.layers.int.get("part") or bm.faces.layers.int.new("part")
+    bm.faces.ensure_lookup_table()
+    for f in list(bm.faces)[n_before:]:
+        f[lay] = code
+
+
+def _tag(face, code, bm):
+    """Tag one face (the 'part' layer must already exist: adding a layer invalidates live BMFace references)."""
+    face[bm.faces.layers.int["part"]] = code
+
+
 def _mesh_from_bm(name, bm):
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
     me = bpy.data.meshes.new(name)
@@ -51,37 +67,37 @@ def _outline(kind, t):
     return base
 
 
-def leaf_bm(kind, nu=None, nv=None):
-    """One leaf at true size in a bmesh: blade along +Y from the petiole, width along X, fold/cup along Z."""
+def leaf_point(kind, u, t):
+    """Point on the leaf surface at u (-1 left margin .. 1 right) and t (0 petiole .. 1 tip), feet."""
     L = LEAF[kind]
     ln, wd = L["len_in"] * IN, L["wid_in"] * IN
+    if L.get("palmate"):                                          # maple: pointed radial lobes from the petiole
+        ang = u * math.pi * 0.66
+        ph = (ang / (2 * math.pi * 0.66 / L["lobes"]) + 0.5) % 1.0   # 0..1 across each lobe
+        tri = 1 - 2 * abs(ph - 0.5)                                  # triangle wave: 1 at the lobe tip
+        lobe = (1 - L["depth"]) + L["depth"] * tri ** 0.75           # V sinuses, pointed tips
+        tph = (ph * (2 * L["teeth"] + 1)) % 1.0
+        tooth = 1 - 0.06 * abs(tph - 0.5) * 2                        # small marginal teeth
+        rr = (ln * 0.95) * lobe * tooth * t * (1.0 - 0.18 * abs(u) ** 2)
+        x, y = rr * math.sin(ang) * (wd / ln), rr * math.cos(ang)
+    else:
+        hw = wd / 2 * _outline(kind, t)
+        x, y = u * hw, ln * t
+    fold = 0.10 * wd * abs(u) ** 1.2                              # midrib V-fold
+    cup = -0.06 * wd * (1 - u * u)                                # blade cups
+    curl = 0.12 * ln * t ** 2.2                                   # tip curls down
+    vein = 0.008 * wd * math.cos(6 * math.pi * u) * math.sin(math.pi * t)
+    return Vector((x, y, fold + cup - curl + vein))
+
+
+def leaf_bm(kind, nu=None, nv=None):
+    """One leaf at true size in a bmesh: blade along +Y from the petiole, width along X, fold/cup along Z.
+    The petiole faces carry part=PART_STALK."""
+    L = LEAF[kind]
     if nu is None:                                                        # master leaf: fine enough for the lobes/teeth
-        nu, nv = (72, 16) if L.get("palmate") else (28, 40)
+        nu, nv = (96, 24) if L.get("palmate") else (40, 56)
     bm = bmesh.new()
-    grid = []
-    for j in range(nv + 1):
-        t = j / nv
-        row = []
-        for i in range(nu + 1):
-            u = -1 + 2 * i / nu                                           # -1 left margin .. 1 right margin
-            if L.get("palmate"):                                          # maple: pointed radial lobes from the petiole
-                ang = u * math.pi * 0.66
-                ph = (ang / (2 * math.pi * 0.66 / L["lobes"]) + 0.5) % 1.0   # 0..1 across each lobe
-                tri = 1 - 2 * abs(ph - 0.5)                                  # triangle wave: 1 at the lobe tip
-                lobe = (1 - L["depth"]) + L["depth"] * tri ** 0.75           # V sinuses, pointed tips
-                tph = (ph * (2 * L["teeth"] + 1)) % 1.0
-                tooth = 1 - 0.06 * abs(tph - 0.5) * 2                        # small marginal teeth
-                rr = (ln * 0.95) * lobe * tooth * t * (1.0 - 0.18 * abs(u) ** 2)
-                x, y = rr * math.sin(ang) * (wd / ln), rr * math.cos(ang)
-            else:
-                hw = wd / 2 * _outline(kind, t)
-                x, y = u * hw, ln * t
-            fold = 0.10 * wd * abs(u) ** 1.2                              # midrib V-fold
-            cup = -0.06 * wd * (1 - u * u)                                # blade cups
-            curl = 0.12 * ln * t ** 2.2                                   # tip curls down
-            vein = 0.008 * wd * math.cos(6 * math.pi * u) * math.sin(math.pi * t)
-            row.append(bm.verts.new((x, y, fold + cup - curl + vein)))
-        grid.append(row)
+    grid = [[bm.verts.new(leaf_point(kind, -1 + 2 * i / nu, j / nv)) for i in range(nu + 1)] for j in range(nv + 1)]
     for j in range(nv):
         for i in range(nu):
             q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
@@ -89,6 +105,7 @@ def leaf_bm(kind, nu=None, nv=None):
                 bm.faces.new(q)
     bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-6)
     # petiole: short tapered stalk behind the blade
+    n0 = len(bm.faces)
     pl = L["petiole_in"] * IN
     pet = []
     for k in range(10):
@@ -98,6 +115,7 @@ def leaf_bm(kind, nu=None, nv=None):
     for k in range(10):
         a, b = pet[k], pet[(k + 1) % 10]
         bm.faces.new([a[0], b[0], b[1], a[1]])
+    _tag_from(bm, n0, PART_STALK)
     return bm
 
 
@@ -131,6 +149,7 @@ def needle_fascicle_bm(n=2, length_in=4.0, segs=6, ring=12):
     for k in range(n):
         a = 2 * math.pi * k / n
         _needle_strip(bm, (0, 0, 0), (math.cos(a) * 0.12, 1.0, math.sin(a) * 0.12), ln, 0.06 * IN, segs=segs)
+    n0 = len(bm.faces)
     sheath = []
     rings = 3 if ring <= 12 else 6
     for s in range(rings):
@@ -139,6 +158,7 @@ def needle_fascicle_bm(n=2, length_in=4.0, segs=6, ring=12):
     for ra, rb in zip(sheath, sheath[1:]):
         for q in range(ring):
             bm.faces.new([ra[q], ra[(q + 1) % ring], rb[(q + 1) % ring], rb[q]])
+    _tag_from(bm, n0, PART_STALK)
     return bm
 
 
@@ -153,6 +173,7 @@ def spruce_shoot_bm(length_in=5.0, needles=36):
         d = (math.cos(a) * 0.8, 0.55, math.sin(a) * 0.8)
         nl = 0.7 * IN * (0.8 + 0.4 * R()) * (1 - 0.4 * t)
         _needle_strip(bm, (0, ln * t, 0), d, nl, 0.05 * IN, segs=3)
+    n0 = len(bm.faces)
     stem = []
     for s in range(5):
         stem.append([bm.verts.new((0.05 * IN * math.cos(2 * math.pi * q / 12) * (1 - 0.5 * s / 4), ln * s / 4, 0.05 * IN * math.sin(2 * math.pi * q / 12) * (1 - 0.5 * s / 4)))
@@ -160,15 +181,16 @@ def spruce_shoot_bm(length_in=5.0, needles=36):
     for ra, rb in zip(stem, stem[1:]):
         for q in range(12):
             bm.faces.new([ra[q], ra[(q + 1) % 12], rb[(q + 1) % 12], rb[q]])
+    _tag_from(bm, n0, PART_STALK)
     return bm
 
 
 def unit_bm(kind, res="high"):
     """res='high' = the master leaf (product / close-up); 'mid' = the copy shrunk onto sprigs (vertex budget)."""
     if kind == "pine":
-        return needle_fascicle_bm(segs=24, ring=24) if res == "high" else needle_fascicle_bm()
+        return needle_fascicle_bm(segs=104, ring=24) if res == "high" else needle_fascicle_bm()
     if kind == "spruce":
-        return spruce_shoot_bm(needles=36 if res == "high" else 16)
+        return spruce_shoot_bm(needles=56 if res == "high" else 16)
     if res == "high":
         return leaf_bm(kind)
     return leaf_bm(kind, nu=24, nv=6) if LEAF[kind].get("palmate") else leaf_bm(kind, nu=10, nv=12)
@@ -357,6 +379,7 @@ def pinna_bm(length_in=30.0, width_in=1.6, res="high"):
     nu, nv = (48, 9) if res == "high" else (10, 3)
     L, W = length_in * IN, width_in * IN
     bm = bmesh.new()
+    bm.faces.layers.int.new("part")                                   # before any face: new layers invalidate refs
     grid = []
     for j in range(nu + 1):
         t = j / nu
@@ -365,9 +388,20 @@ def pinna_bm(length_in=30.0, width_in=1.6, res="high"):
         for i in range(nv + 1):
             u = -1 + 2 * i / nv
             z = 0.22 * W * u * u - 0.10 * L * t ** 2                  # cup + droop
+            if abs(u) < 1.5 / nv:                                     # raised midrib along the fold
+                z += 0.03 * W * (1 - t)
             row.append(bm.verts.new((u * hw, L * t, z)))
         grid.append(row)
-    _grid_faces(bm, grid)
+    mid = nv // 2
+    for j in range(len(grid) - 1):
+        for i in range(nv):
+            q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+            if len({tuple(round(c, 7) for c in v.co) for v in q}) == 4:
+                f = bm.faces.new(q)
+                if j < max(1, nu // 24):                              # pulvinus: the leaflet's stalk on the rachis
+                    _tag(f, PART_STALK, bm)
+                elif i == mid:
+                    _tag(f, PART_RIB, bm)
     return bm
 
 
@@ -382,9 +416,11 @@ def fan_leaf_bm(petiole_ft=3.0, blade_dia_ft=4.0, segments=60, res="high", sprea
     dth = 2 * th / segments
     amp = 0.07 if sps == 4 else 0.03                                  # adjacent faces stay < 40 deg apart
     bm = bmesh.new()
+    bm.faces.layers.int.new("part")
     pts = [(0, petiole_ft * s / 8, 0.04 * petiole_ft * math.sin(math.pi * s / 8)) for s in range(9)]
     rp = 0.045 * petiole_ft / 3
     _tube_rings(bm, pts, [rp * (1 - 0.35 * s / 8) for s in range(9)], sides=10)
+    _tag_from(bm, 0, PART_STALK)
     cy = petiole_ft
     grid = []
     for j in range(nr + 1):
@@ -401,7 +437,13 @@ def fan_leaf_bm(petiole_ft=3.0, blade_dia_ft=4.0, segments=60, res="high", sprea
             costa = -0.18 * r * abs(math.sin(a))                      # blade bends down along the costa
             row.append(bm.verts.new((r * math.sin(a), cy + 0.25 * R0 * s + r * math.cos(a) * 0.85, pleat + droop + costa)))
         grid.append(row)
-    _grid_faces(bm, grid)
+    for j in range(len(grid) - 1):                                    # pleat ridges = the ribs of each segment
+        for i in range(na - 1):
+            q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+            if len({tuple(round(c, 7) for c in v.co) for v in q}) == 4:
+                f = bm.faces.new(q)
+                if i % sps == 0:
+                    _tag(f, PART_RIB, bm)
     return bm
 
 
@@ -424,6 +466,8 @@ def frond_mesh(length_ft, pinnae_per_side, pinna_len_in, pinna_wid_in, scale=1.0
     pts = [rach(i / 30) for i in range(31)]
     r0 = 0.055 * L / 16 * 1.0
     _tube_rings(bm, pts, [r0 * (1.6 - 1.4 * (i / 30) ** 0.7) if i < 3 else r0 * (1.1 - 0.95 * (i / 30)) for i in range(31)], sides=12)
+    _tag_from(bm, 0, PART_STALK)
+    src_lay = src.faces.layers.int.get("part")
     for k in range(pinnae_per_side):
         t = 0.1 + 0.88 * (k + 0.5) / pinnae_per_side
         p = rach(t)
@@ -438,6 +482,8 @@ def frond_mesh(length_ft, pinnae_per_side, pinna_len_in, pinna_wid_in, scale=1.0
                  @ Matrix.Scale(lk, 4))
             vmap = {v: bm.verts.new(m @ v.co) for v in src.verts}
             for f in src.faces:
-                bm.faces.new([vmap[v] for v in f.verts])
+                nf = bm.faces.new([vmap[v] for v in f.verts])
+                if src_lay is not None:
+                    _tag(nf, f[src_lay], bm)
     src.free()
     return _mesh_from_bm(name or "Frond", bm)

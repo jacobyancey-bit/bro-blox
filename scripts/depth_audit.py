@@ -6,7 +6,10 @@ Steps (assets/standards/depth_cards.json holds the per-class cards and the reaso
   D2 connections   cords + plugs (with a matching receptacle product in the catalog), ports (USB-A/C, barrel), hoses,
                    handles, hinges, switches - whatever the card lists for using the item
   D3 support       stands / feet / mounts present; resting items sit on z=0 and their centre of mass is over the footprint
-  D4 detail        surface detail the card asks for: part vertex floors, feature counts, normal maps (pebbles, veins, grain)
+  D4 detail        surface detail the card asks for: part vertex floors, feature counts, normal maps (pebbles, veins, grain);
+                   tires: the TREAD IMAGE gate - the built tread is unrolled into a 'tread print' and its void ratio +
+                   edge density must match the class reference image (assets/standards/tire_treads, tire_standards.json);
+                   rims: lug nut count = the standard bolt pattern's lug count
   D5 final look    triangle budget (or an LOD file) + the vision critique of the QA renders. Per rule A2 the critique is
                    advisory: it lists missing features as work-order notes and never fails an item by itself.
 
@@ -53,6 +56,117 @@ def glb_json(path: Path) -> dict:
         head = fh.read(20)
         n = struct.unpack("<I", head[12:16])[0]
         return json.loads(fh.read(n))
+
+
+def glb_mesh(path: Path, node_rx: str):
+    """(positions, triangles) of the first mesh node matching node_rx, in the mesh's local frame (BIN chunk read)."""
+    raw = path.read_bytes()
+    n = struct.unpack("<I", raw[12:16])[0]
+    g = json.loads(raw[20:20 + n])
+    b0 = 20 + n
+    bin_ = raw[b0 + 8:b0 + 8 + struct.unpack("<I", raw[b0:b0 + 4])[0]]
+    acc, views = g["accessors"], g["bufferViews"]
+
+    def read(ai, comps):
+        a = acc[ai]
+        v = views[a["bufferView"]]
+        fmt = {5126: "f", 5125: "I", 5123: "H", 5121: "B"}[a["componentType"]]
+        size = struct.calcsize(fmt)
+        stride = v.get("byteStride") or size * comps
+        off = v.get("byteOffset", 0) + a.get("byteOffset", 0)
+        return [struct.unpack_from("<" + fmt * comps, bin_, off + i * stride) for i in range(a["count"])]
+
+    rx = re.compile(node_rx, re.I)
+    for nd in g.get("nodes", []):
+        if "mesh" in nd and rx.search(nd.get("name", "")):
+            pos, tris = [], []
+            for prim in g["meshes"][nd["mesh"]]["primitives"]:
+                base = len(pos)
+                pos += read(prim["attributes"]["POSITION"], 3)
+                idx = [i[0] for i in read(prim["indices"], 1)] if "indices" in prim else list(range(len(pos) - base))
+                tris += [(base + idx[i], base + idx[i + 1], base + idx[i + 2]) for i in range(0, len(idx) - 2, 3)]
+            return pos, tris
+    return None, None
+
+
+def tread_image(aid: str, glb: Path) -> str | None:
+    """Unroll the built tread (contact faces of Tread_Blocks) into a tread print and compare it with the class
+    reference (same rasteriser, same grid). Numeric gate per A2; the PNG pair is written for review and vision."""
+    sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+    import tread_layout as TL
+    std = load(ROOT / "assets/standards/tire_standards.json", {})
+    tid = aid if aid in std.get("tires", {}) else (std.get("wheels", {}).get(aid) or {}).get("tire")
+    if not tid:
+        return f"no tire spec for {aid} in tire_standards.json"
+    spec = std["tires"][tid]
+    cls = std["tread_classes"][spec["tread"]]
+    pos, tris = glb_mesh(glb, r"^Tread_Blocks")
+    if not pos:
+        return "no Tread_Blocks mesh - the tire is bald"
+    ext = [max(p[k] for p in pos) - min(p[k] for p in pos) for k in range(3)]
+    ax = ext.index(min(ext))                                  # the axle is the narrow direction
+    o = [k for k in range(3) if k != ax]
+    rad = [math.hypot(p[o[0]], p[o[1]]) for p in pos]
+    r_top, r_base = max(rad), min(rad)
+    cut = r_base + 0.6 * (r_top - r_base)
+    keep = []
+    for t in tris:
+        if min(rad[i] for i in t) < cut:
+            continue
+        a, b, c = (pos[i] for i in t)
+        nx = [(b[1] - a[1]) * (c[2] - a[2]) - (b[2] - a[2]) * (c[1] - a[1]),
+              (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]),
+              (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])]
+        ln = math.sqrt(sum(x * x for x in nx)) or 1
+        cen = [(a[k] + b[k] + c[k]) / 3 for k in range(3)]
+        rc = math.hypot(cen[o[0]], cen[o[1]]) or 1
+        radial = abs((nx[o[0]] * cen[o[0]] + nx[o[1]] * cen[o[1]]) / (ln * rc))
+        if radial > 0.2:                                      # top + the rounded edge bands, not the walls
+            keep.append(t)
+    if not keep:
+        return "Tread_Blocks has no contact faces"
+    us = [pos[i][ax] for t in keep for i in t]
+    u0, u1 = min(us), max(us)
+    tw_ft = u1 - u0
+    m = re.match(r"^(\d{3})/(\d{2})R(\d{2})$", spec["code"])
+    width_in = int(m[1]) / 25.4 if m else float(re.match(r"^[\d.]+x([\d.]+)R", spec["code"])[1])
+    d = TL.dims(2 * r_top * 12, tw_ft * 12 / std["fitment"]["tread_width_of_section"], cls, std["fitment"]["tread_width_of_section"])
+    P = int(cls["pitches"])
+    cols, rows = P * d["px_per_pitch"], d["rows"]
+    flat = []
+    for t in keep:
+        tri = []
+        for i in t:
+            p = pos[i]
+            th = math.atan2(p[o[1]], p[o[0]]) % (2 * math.pi)
+            tri.append((th / (2 * math.pi) * cols, (p[ax] - u0) / max(tw_ft, 1e-6) * rows))
+        flat.append(tri)
+    got = TL.metrics(TL.raster_triangles(flat, cols, rows))
+    ref_grid = TL.raster_layout(TL.layout(cls), P, d["px_per_pitch"], rows)
+    ref = TL.metrics(ref_grid)
+    OUT.mkdir(parents=True, exist_ok=True)
+    TL.png(OUT / f"{aid}_tread.png", TL.raster_triangles(flat, cols, rows), crop_cols=8 * d["px_per_pitch"], scale=3)
+    lo, hi = cls["void"]
+    bad = []
+    if not lo <= got["void"] <= hi:
+        bad.append(f"void {got['void']:.2f} outside the {cls['label']} band [{lo}, {hi}]")
+    if abs(got["void"] - ref["void"]) > 0.07:
+        bad.append(f"void {got['void']:.2f} vs reference {ref['void']:.2f}")
+    if got["edge_density"] < 0.7 * ref["edge_density"]:
+        bad.append(f"edge density {got['edge_density']:.3f} < 70% of reference {ref['edge_density']:.3f} (tread too plain)")
+    if width_in and abs(tw_ft * 12 - width_in * std["fitment"]["tread_width_of_section"]) > 0.6:
+        bad.append(f"tread width {tw_ft * 12:.2f} in vs {width_in * std['fitment']['tread_width_of_section']:.2f} in standard")
+    return ("tread image: " + "; ".join(bad) + f" (see .work/depth/{aid}_tread.png vs assets/standards/tire_treads/{spec['tread']}.png)") if bad else None
+
+
+def lugs_match(aid: str, names: list[str], rx: str) -> str | None:
+    std = load(ROOT / "assets/standards/tire_standards.json", {})
+    rid = aid if aid in std.get("rims", {}) else (std.get("wheels", {}).get(aid) or {}).get("rim")
+    if not rid:
+        return None
+    want = int(std["rims"][rid]["bolts"].split("x")[0])
+    got = len(_has(names, rx))
+    return None if got == want else f"{got} lug nuts but bolt pattern {std['rims'][rid]['bolts']} needs {want}"
 
 
 def _mat(node: dict) -> list[list[float]]:
@@ -124,6 +238,9 @@ def _has(names, rx) -> list[str]:
     return [n for n in names if r.search(n)]
 
 
+LOOSE_PART = re.compile(r"^(Cord_|Plug_|Cable_|Hose_)", re.I)
+
+
 def _bbox(parts):
     lo = [min(p["lo"][k] for p in parts) for k in range(3)]
     hi = [max(p["hi"][k] for p in parts) for k in range(3)]
@@ -137,7 +254,8 @@ def check_parts(spec: dict, names: list[str]) -> list[str]:
 def d1(card, P, names) -> list[str]:
     s = card.get("D1", {})
     miss = check_parts(s.get("parts"), names)
-    lo, hi = _bbox(P)
+    body = [p for p in P if not LOOSE_PART.match(p["name"])] or P     # proportion = the product, not its draped cord
+    lo, hi = _bbox(body)
     w, d, h = (hi[0] - lo[0]), (hi[1] - lo[1]), (hi[2] - lo[2])
     for key, (a, b) in (s.get("ratio") or {}).items():          # e.g. "h/w": [1.2, 3.0]
         num, den = key.split("/")
@@ -168,7 +286,8 @@ def d3(card, P, names) -> list[str]:
         if abs(lo[2]) > 0.5 * IN:
             miss.append(f"rests at z={lo[2] * 12:.2f} in (must sit on z=0 within 0.5 in)")
         foot = [p for p in P if p["lo"][2] - lo[2] < 1.0 * IN]
-        if foot and s.get("stable", True):
+        anchored = s.get("anchored") and _has(names, s["anchored"])   # bolted to a foundation: it cannot tip
+        if foot and s.get("stable", True) and not anchored:
             flo, fhi = _bbox(foot)
             vol = [max(1e-9, (p["hi"][0] - p["lo"][0]) * (p["hi"][1] - p["lo"][1]) * (p["hi"][2] - p["lo"][2])) for p in P]
             cx = sum(v * (p["lo"][0] + p["hi"][0]) / 2 for v, p in zip(vol, P)) / sum(vol)
@@ -182,10 +301,14 @@ def d3(card, P, names) -> list[str]:
     return miss
 
 
-def d4(card, P, names) -> list[str]:
+def d4(card, P, names, aid: str = "", glb: Path | None = None) -> list[str]:
     miss = []
 
     def one(e) -> str | None:
+        if "tread_image" in e:
+            return tread_image(aid, glb) if glb else "tread image: no GLB"
+        if "lugs_match" in e:
+            return lugs_match(aid, names, e["lugs_match"])
         if "part" in e:
             got = sum(p["verts"] for p in P if re.search(e["part"], p["name"], re.I))
             return None if got >= e["min_verts"] else f"/{e['part']}/ has {got} verts < {e['min_verts']} ({e.get('why', 'detail')})"
@@ -211,8 +334,14 @@ def d5(card, P, aid, cards, vision: bool) -> tuple[list[str], list[str]]:
     budget = card.get("D5", {}).get("max_tris") or cards["budgets"].get(card.get("budget", "prop"), 30000)
     tris = sum(p["tris"] for p in P)
     miss = []
-    if tris > budget and not (ROOT / "public/models/lod" / f"{aid}_lod1.glb").exists():
-        miss.append(f"{tris} tris > budget {budget} and no LOD1 file")
+    lod = ROOT / "public/models/lod" / f"{aid}_lod1.glb"
+    if tris > budget:
+        if not lod.exists():
+            miss.append(f"{tris} tris > budget {budget} and no LOD1 file")
+        else:                                   # the far-ring file must itself fit the budget (scripts/lod.py)
+            lt = sum(p["tris"] for p in parts_of(lod)["parts"])
+            if lt > budget:
+                miss.append(f"LOD1 has {lt} tris > budget {budget}")
     advice = vision_advice(aid, card, cards) if vision else []
     return miss, advice
 
@@ -258,7 +387,7 @@ def audit(aid: str, glb: Path, card: dict, cards: dict, catalog: dict, vision=Fa
     info = parts_of(glb)
     P, names = info["parts"], [p["name"] for p in info["parts"]]
     steps = {"D1": d1(card, P, names), "D2": d2(card, P, names, info["all_names"], catalog, cards),
-             "D3": d3(card, P, names), "D4": d4(card, P, names)}
+             "D3": d3(card, P, names), "D4": d4(card, P, names, aid, glb)}
     steps["D5"], advice = d5(card, P, aid, cards, vision)
     total = sum(len(card.get(k, {}).get("parts", {}) or {}) + len(card.get(k, {}).get("detail", []) or []) for k in steps) + 5
     bad = sum(len(v) for v in steps.values())

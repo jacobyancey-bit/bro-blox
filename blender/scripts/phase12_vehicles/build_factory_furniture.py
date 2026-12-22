@@ -133,8 +133,9 @@ def rod(k, name, p0, p1, dia, mat, kind=None):
 
 
 # ------------------------------------------------------------------ casework pieces
-def drawer_bank(k, prefix, x0, x1, z0, z1, rows, cols, y_front, pulls="knob"):
-    """Drawer fronts with even reveals over the opening x0..x1, z0..z1 (inches); knobs or bar pulls centred."""
+def drawer_bank(k, prefix, x0, x1, z0, z1, rows, cols, y_front, pulls="knob", box_depth=14.0):
+    """Drawer fronts with even reveals over the opening x0..x1, z0..z1 (inches); knobs or bar pulls centred. Behind each
+    front a DrawerBox (sides + bottom, open top, 1/2 in walls) runs box_depth back on its slides: the drawer opens."""
     rv = C["drawer_reveal_in"]
     t = C["drawer_front_t_in"]
     w = (x1 - x0 - rv * (cols + 1)) / cols
@@ -144,12 +145,33 @@ def drawer_bank(k, prefix, x0, x1, z0, z1, rows, cols, y_front, pulls="knob"):
             a = x0 + rv + c * (w + rv)
             b = z0 + rv + r * (h + rv)
             box(k, f"{prefix}_Front_{r}_{c}", a, a + w, y_front - t, y_front, b, b + h, k.wood, bevel=0.08)
+            drawer_box(k, f"{prefix}_DrawerBox_{r}_{c}", a + 1.5, a + w - 1.5, y_front, y_front + box_depth, b + 0.75, b + h - 1.0)
             if pulls == "bar" and w > 14:
                 bar_pull(k, f"{prefix}_Pull_{r}_{c}", a + w / 2, y_front - t, b + h * 0.55, min(8.0, w * 0.4), k.metal)
             else:
                 n = 2 if w > 24 else 1
                 for i in range(n):
                     knob(k, f"{prefix}_Knob_{r}_{c}_{i}", a + w * (i + 1) / (n + 1), y_front - t, b + h * 0.55, k.metal)
+
+
+def drawer_box(k, name, x0, x1, y0, y1, z0, z1, wall=0.5):
+    """Open-top drawer box: bottom, two sides, back (the front is the drawer face)."""
+    box(k, f"{name}_Bottom", x0, x1, y0, y1, z0, z0 + wall, k.wood, bevel=0.04)
+    box(k, f"{name}_SideL", x0, x0 + wall, y0, y1, z0 + wall, z1, k.wood, bevel=0.04)
+    box(k, f"{name}_SideR", x1 - wall, x1, y0, y1, z0 + wall, z1, k.wood, bevel=0.04)
+    box(k, f"{name}_Back", x0 + wall, x1 - wall, y1 - wall, y1, z0 + wall, z1, k.wood, bevel=0.04)
+
+
+def welt(k, name, x0, x1, y0, y1, z, r=0.22, corner=1.6):
+    """Piping (welt cord) around a cushion's top edge: a rounded-rectangle loop, inches."""
+    pts = []
+    for cx, cy, a0 in ((x1 - corner, y0 + corner, -90), (x1 - corner, y1 - corner, 0), (x0 + corner, y1 - corner, 90),
+                       (x0 + corner, y0 + corner, 180)):
+        for i in range(5):
+            a = math.radians(a0 + 90 * i / 4)
+            pts.append(((cx + corner * math.cos(a)) * IN, (cy + corner * math.sin(a)) * IN, z * IN))
+    pts.append(pts[0])
+    return k.add(sweep(name, pts, r * IN, k.fabric, segs=12), 0.0)
 
 
 def carcass(k, prefix, W, D, H, base="plinth", top_mat=None, top_t=None, overhang=None):
@@ -217,6 +239,7 @@ def build_upholstered(aid, it, k):
             for i in range(n):
                 a = seat_x0 + i * cw
                 box(k, f"SeatCushion_{tag}{i}", a + 0.3, a + cw - 0.3, y0 + 1, back_y1 - bt, deck, sh, k.fabric, bevel=0.45, kind="foam_fabric")
+                welt(k, f"SeatCushion_{tag}{i}_Welt", a + 0.9, a + cw - 0.9, y0 + 1.6, back_y1 - bt - 0.6, sh - 1.0, corner=3.2)
                 box(k, f"BackCushion_{tag}{i}", a + 0.5, a + cw - 0.5, back_y1 - bt, back_y1 - 1, deck, H - 1, k.fabric, bevel=0.5, kind="foam_fabric")
             box(k, f"BackFrame_{tag}", x0 + 1, x1 - 1, y1 - 3, y1, deck, H - 3, k.fabric, bevel=0.25, kind="foam_fabric", fill=0.6)
         else:
@@ -333,6 +356,9 @@ def build_bed(aid, it, k):
                 box(k, f"SideRail{di}{s}", s * W / 2 - 1.5, s * W / 2 + 1.5, -D / 2 + post, D / 2 - post, zd - rail_h, zd, k.wood, bevel=0.08)
                 box(k, f"EndRail{di}{s}", -W / 2 + post, W / 2 - post, s * D / 2 - 1.5, s * D / 2 + 1.5, zd - rail_h, zd, k.wood, bevel=0.08)
             mattress_set(k, f"Deck{di}", -mw / 2, mw / 2, -ml / 2, ml / 2, zd, mt, pillows=1)
+            # head + foot panels between the posts (the head end carries the pillow; upper panels double as end guards)
+            box(k, f"Headboard{di}", -W / 2 + post, W / 2 - post, D / 2 - 1.5, D / 2, zd, min(H - 1, zd + mt + B["rail_h_in"] + 1), k.wood, bevel=0.1)
+            box(k, f"Footboard{di}", -W / 2 + post, W / 2 - post, -D / 2, -D / 2 + 1.5, zd, min(H - 1, zd + mt + B["rail_h_in"] - 2), k.wood, bevel=0.1)
         # upper guard rails: top >= 5 in above the mattress, gaps < 3.5 in; the ladder opening on the front side
         top = decks[1] + mt + B["rail_h_in"] + 1
         gap = B["guard_gap_max_in"]
@@ -442,7 +468,8 @@ def build_case(aid, it, k):
     # drawer pieces: nightstands, dressers, chest
     rows_cols = {1: (1, 1), 2: (2, 1), 4: (4, 1), 5: (5, 1), 6: (3, 2)}[it.get("drawers", 2)]
     x0, x1, z0, z1, yf = carcass(k, "Case", W, D, H, base="feet" if it.get("drawers", 2) <= 2 else "plinth")
-    drawer_bank(k, "Drawers", x0 - st + 0.25, x1 + st - 0.25, z0, z1, rows_cols[0], rows_cols[1], yf, pulls="knob")
+    drawer_bank(k, "Drawers", x0 - st + 0.25, x1 + st - 0.25, z0, z1, rows_cols[0], rows_cols[1], yf, pulls="knob",
+                box_depth=D - C["back_t_in"] - 1.5)
     return {"top_h_in": H, "drawers": it.get("drawers")}
 
 

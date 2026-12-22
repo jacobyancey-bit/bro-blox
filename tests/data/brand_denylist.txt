@@ -1,0 +1,54 @@
+# L2 guard: real makes / product names that must never appear in ids, factories, standards or the TS catalog.
+# One lowercase term per line; multi-word terms match consecutive tokens (ids split on _ and non-letters).
+nintendo
+gameboy
+game boy
+playstation
+xbox
+sega
+atari
+dreamcast
+gamecube
+walkman
+ipod
+iphone
+macintosh
+commodore
+polaroid
+motorola
+zenith
+philco
+ford
+chevrolet
+chevy
+cadillac
+buick
+pontiac
+dodge
+plymouth
+chrysler
+oldsmobile
+mustang
+corvette
+camaro
+thunderbird
+volkswagen
+toyota
+honda
+nissan
+tesla
+jeep
+hummer
+ferrari
+porsche
+bmw
+mercedes
+model t
+frigidaire
+kenmore
+maytag
+pyrex
+tupperware
+eames
+harley
+schwinn

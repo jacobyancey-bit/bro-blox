@@ -569,6 +569,18 @@
       "proofs": [],
       "disproofs": [],
       "created_utc": "2026-12-22T14:51:44+00:00"
+    },
+    "OVR-004": {
+      "rule": "W4",
+      "text": "Workers run after every line: `p12 workers` compares demand (vehicles, houses, BOMs) with the hub and writes work orders in priority order: rebuild_fixed, fix, build, add_product, add_sku, new_factory, onboard. Parallel lines (W5): once a factory's QA is approved (every product it owns verified, nothing in the failed queue) it is staffed with 3 more lines - a second build line, a QA line (depth + vision audits on what it has made) and an improvement line (findings -> kaizen -> factory fixes) - all running the SAME factory script, standards, gates and golden rules, never a copied factory. Every line reads and writes one shared system (findings bus, improvements, queues, the manifest via lock + merge save), so a fix or finding from any line reaches every line on its next job. A line whose output fails a gate stops its factory back to one line until the queue is clear (`p12 lines`, `p12 lines --run`).",
+      "metric": "products_per_hour",
+      "better": "higher",
+      "why": "User request 2026-12-22: once a factory's QA is approved, staff it with 3 more lines on the same QA and golden rules for more output at the same quality; extra lines run QA and improvements while others build; QA shares everything through one system. Enabled by the lock + merge manifest save in run_catalog_batch.py.",
+      "enforced_by": "scripts/plant.py lines + scripts/run_catalog_batch.py save_manifest lock",
+      "status": "open",
+      "proofs": [],
+      "disproofs": [],
+      "created_utc": "2026-12-22T15:22:54+00:00"
     }
   }
 }

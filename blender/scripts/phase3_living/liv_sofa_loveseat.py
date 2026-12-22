@@ -88,6 +88,11 @@ back = add_beveled_box("Sofa_Back", (4.35, 0.70, 1.85), (0.0, 1.02, 1.875), mat_
 # 2 Plush seat cushions (top surface at Z = 1.55 ft)
 cush_l = add_beveled_box("Sofa_Cushion_L", (2.10, 2.05, 0.55), (-1.06, -0.32, 1.275), mat_fabric, 0.12, 3)
 cush_r = add_beveled_box("Sofa_Cushion_R", (2.10, 2.05, 0.55), (1.06, -0.32, 1.275), mat_fabric, 0.12, 3)
+import sys as _s1  # noqa: E402
+_s1.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from lathe import welt_loop  # noqa: E402
+for _t, _x in (("L", -1.06), ("R", 1.06)):          # piping round each seat cushion's top edge
+    parent_to(welt_loop(f"Sofa_Cushion_{_t}_Welt", (_x, -0.32, 1.275 + 0.275 - 0.07), 2.02, 1.97, 0.02, mat_fabric, corner=0.16), root)
 
 # Throw pillow accents
 pil_l = add_beveled_box("Sofa_Pillow_L", (0.95, 0.36, 0.95), (-1.55, 0.45, 1.98), mat_pillow, 0.10, 2)

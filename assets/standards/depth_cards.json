@@ -8,140 +8,2418 @@
     "leaf": "botanical leaf anatomy: blade, midrib, secondary veins, serrated/lobed margin, petiole",
     "street_light": "ANSI C136.10 twist-lock photocell receptacle on cobra heads; handhole cover on the pole base",
     "drawers": "a drawer is a box (front, sides, back, bottom) on slides - a front alone cannot open",
-    "appliances": "UL 250 refrigerators (door gasket, toe grille, leveling feet), UL 858 ranges (14-50 cord set, anti-tip bracket)"
+    "appliances": "UL 250 refrigerators (door gasket, toe grille, leveling feet), UL 858 ranges (14-50 cord set, anti-tip bracket)",
+    "era_connectors": "300-ohm twin-lead + screw terminals (TV antenna input 1940s-80s), RF switch box / F-type coax (1970s-90s game consoles and VCRs), RCA composite (1980s-90s), HDMI (2003+); non-polarized NEMA 1-15P before polarized plugs became common (1960s)",
+    "tires": "tire_standards.json _sources (tread depths, void ratios, pitches, TRA rim widths, valve types, FMVSS 139 wear bars); reference tread prints assets/standards/tire_treads/<class>.png",
+    "lights": "light_standards.json _sources (ANSI/PLATO FL1, IEC 60529, IEC 60825-1 / 21 CFR 1040)",
+    "carry": "carry_standards.json _sources (PALS/MOLLE, belt widths, pack volumes, load guidance)",
+    "utility": "utility_standards.json (NESC, NEC 310.16, AWWA C151/C900, ASTM D3034, 49 CFR 192, Ten States)"
   },
   "vision_model": "qwen2.5vl:7b",
-  "budgets": {"prop": 30000, "small_prop": 12000, "electrical_device": 8000, "furniture": 40000, "appliance": 40000,
-              "light": 25000, "ball": 30000, "leaf_master": 200000, "tree": 150000, "street": 40000},
-  "plug_receptacles": {
-    "nema_1_15p": ["decor_outlet_duplex_fancy", "elec_receptacle_duplex_15a", "elec_receptacle_duplex_20a", "elec_receptacle_gfci_15a", "elec_receptacle_gfci_20a", "elec_receptacle_usb_ac"],
-    "nema_5_15p": ["decor_outlet_duplex_fancy", "elec_receptacle_duplex_15a", "elec_receptacle_duplex_20a", "elec_receptacle_gfci_15a", "elec_receptacle_gfci_20a", "elec_receptacle_usb_ac"],
-    "nema_5_20p": ["elec_receptacle_duplex_20a", "elec_receptacle_gfci_20a"],
-    "nema_14_30p": ["elec_receptacle_14_30r"],
-    "nema_14_50p": ["elec_receptacle_14_50r"],
-    "usb_a": ["elec_receptacle_usb_ac", "elec_charger_usb_brick"],
-    "usb_c": ["elec_receptacle_usb_ac", "elec_charger_usb_brick"]
+  "budgets": {
+    "prop": 30000,
+    "small_prop": 12000,
+    "electrical_device": 8000,
+    "furniture": 40000,
+    "appliance": 40000,
+    "light": 25000,
+    "ball": 30000,
+    "leaf_master": 200000,
+    "tree": 150000,
+    "street": 40000,
+    "tire": 60000,
+    "wheel": 110000,
+    "hand_light": 30000,
+    "lantern": 40000,
+    "carry_bag": 40000,
+    "utility": 60000
   },
-  "priority": ["table_lamp", "floor_lamp", "tv_wall", "laptop", "radio_tabletop", "fridge", "range", "bulb", "wall_receptacle",
-               "wall_switch", "sconce", "basketball", "soccer_volleyball", "tennis_ball", "stitched_ball", "leaf_broad",
-               "leaf_palm", "leaf_needle", "casegoods_drawers", "sofa", "bed", "street_light_cobra", "post_lantern",
-               "wall_clock", "tree"],
+  "plug_receptacles": {
+    "nema_1_15p": [
+      "decor_outlet_duplex_fancy",
+      "elec_receptacle_duplex_15",
+      "elec_receptacle_duplex_20",
+      "elec_receptacle_gfci",
+      "elec_receptacle_usb",
+      "elec_receptacle_2prong_e1950"
+    ],
+    "nema_5_15p": [
+      "decor_outlet_duplex_fancy",
+      "elec_receptacle_duplex_15",
+      "elec_receptacle_duplex_20",
+      "elec_receptacle_gfci",
+      "elec_receptacle_usb"
+    ],
+    "nema_5_20p": [
+      "elec_receptacle_duplex_20"
+    ],
+    "nema_14_30p": [
+      "elec_receptacle_240_dryer"
+    ],
+    "nema_14_50p": [
+      "elec_receptacle_240_range"
+    ],
+    "usb_a": [
+      "elec_receptacle_usb",
+      "elec_charger_usb_brick"
+    ],
+    "usb_c": [
+      "elec_receptacle_usb",
+      "elec_charger_usb_brick"
+    ],
+    "nema_1_15p_np": [
+      "elec_receptacle_2prong_e1920",
+      "elec_receptacle_2prong_e1950",
+      "decor_outlet_duplex_fancy",
+      "elec_receptacle_duplex_15",
+      "elec_receptacle_duplex_20",
+      "elec_receptacle_gfci",
+      "elec_receptacle_usb"
+    ],
+    "twin_lead_300ohm": [
+      "tech_tv_console_bw_e1950",
+      "tech_tv_console_color_e1960",
+      "tech_tv_crt_color_dials_e1970",
+      "tech_tv_crt_vhf_uhf_e1980"
+    ],
+    "rf_coax_f": [
+      "tech_tv_crt_vhf_uhf_e1980",
+      "tech_tv_crt_rca_e1990"
+    ],
+    "rca_av": [
+      "tech_tv_crt_rca_e1990",
+      "tech_vcr_e1980",
+      "tech_vcr_e1990"
+    ],
+    "hdmi": [
+      "tech_tv_flat_plasma_e2000",
+      "tech_tv_flat_led_e2010",
+      "tech_tv_flat_led_e2020",
+      "decor_tv_wall_55"
+    ]
+  },
+  "priority": [
+    "util_pole",
+    "util_transformer",
+    "util_reel",
+    "util_pipe",
+    "util_structure",
+    "receptacle_cover",
+    "charger_brick",
+    "cordset",
+    "breaker",
+    "panel",
+    "table_lamp",
+    "floor_lamp",
+    "tv_wall",
+    "laptop",
+    "radio_tabletop",
+    "fridge",
+    "range",
+    "bulb",
+    "wall_receptacle",
+    "wall_switch",
+    "sconce",
+    "basketball",
+    "soccer_volleyball",
+    "tennis_ball",
+    "stitched_ball",
+    "leaf_broad",
+    "leaf_palm",
+    "leaf_needle",
+    "casegoods_drawers",
+    "sofa",
+    "bed",
+    "street_light_cobra",
+    "post_lantern",
+    "wall_clock",
+    "tree",
+    "tv_console",
+    "tv_flat",
+    "game_console",
+    "game_handheld",
+    "turntable",
+    "phone_era",
+    "radio_era",
+    "receptacle_era",
+    "fridge_era",
+    "range_era",
+    "era_vehicle"
+  ],
   "cards": [
-    {"id": "table_lamp", "label": "table lamp", "match": ["^liv_lamp_table", "^light_lamp_table", "^home_lamp_table"], "budget": "light",
-     "D1": {"parts": {"base": "base", "stem": "stem|body|column", "shade": "shade", "bulb": "bulb", "socket": "socket_shell|lampholder|harp"}},
-     "D2": {"parts": {"cord": "cord", "plug": "plug", "strain relief": "strain|grommet|bushing", "switch": "switch|toggle|knob"}, "plug": "nema_1_15p"},
-     "D3": {"support": "surface", "parts": {"felt pad / foot": "foot|feet|pad|felt"}},
-     "D4": {"detail": [{"part": "shade", "min_verts": 400, "why": "shade rolled hem + fabric seam"}, {"part": "cord", "min_verts": 300, "why": "cord drapes in a curve, not a stick"}, {"count": "finial", "min": 1, "why": "finial caps the harp"}]}},
-    {"id": "floor_lamp", "label": "floor lamp", "match": ["^liv_lamp_floor", "^light_lamp_floor", "^home_lamp_floor"], "budget": "light",
-     "D1": {"parts": {"base": "base", "pole": "pole|stem|column", "shade": "shade", "bulb": "bulb", "socket": "socket_shell|lampholder|harp"}, "ratio": {"h/w": [2.5, 8.0]}},
-     "D2": {"parts": {"cord": "cord", "plug": "plug", "switch": "switch|toggle|knob|footswitch"}, "plug": "nema_1_15p"},
-     "D3": {"support": "floor"},
-     "D4": {"detail": [{"part": "shade", "min_verts": 400, "why": "shade hem + seam"}, {"part": "cord", "min_verts": 300, "why": "draped cord"}]}},
-    {"id": "tv_wall", "label": "wall-mounted flat-screen TV", "match": ["^decor_tv_", "^elec_tv_", "^home_tv_"], "budget": "appliance",
-     "D1": {"parts": {"chassis": "chassis|body", "screen": "screen", "bezel": "bezel"}},
-     "D2": {"parts": {"power cord": "cord", "plug": "plug"}, "ports": {"HDMI": "hdmi", "USB": "usb", "power inlet": "inlet|power_port|ac_in"}, "plug": "nema_1_15p"},
-     "D3": {"support": "wall", "mount": "vesa|mount|bracket"},
-     "D4": {"detail": [{"count": "vent", "min": 1, "why": "rear vent slots"}, {"count": "button|ir_window|led", "min": 1, "why": "power button / IR window"}]}},
-    {"id": "laptop", "label": "laptop computer", "match": ["^prop_laptop", "^elec_laptop"], "budget": "prop",
-     "D1": {"parts": {"base": "base", "lid": "lid", "screen": "screen", "keyboard": "key", "touchpad": "touchpad|trackpad"}},
-     "D2": {"ports": {"USB-C": "usb_?c", "USB-A or headphone": "usb_?a|headphone|audio"}, "parts": {"hinge": "hinge"}},
-     "D3": {"support": "surface", "parts": {"rubber feet": "foot|feet"}},
-     "D4": {"detail": [{"any": [{"count": "^key", "min": 60}, {"part": "keyboard", "min_verts": 2000}], "why": "individual keys"}]}},
-    {"id": "radio_tabletop", "label": "tabletop radio", "match": ["^prop_retro_radio", "^elec_radio_"], "budget": "prop",
-     "D1": {"parts": {"cabinet": "body|cabinet", "dial": "dial", "knobs": "knob", "speaker grille": "grille|speaker"}},
-     "D2": {"parts": {"cord": "cord", "plug": "plug", "antenna": "antenna"}, "plug": "nema_1_15p"},
-     "D3": {"support": "surface", "parts": {"feet": "foot|feet"}},
-     "D4": {"detail": [{"part": "grille|speaker", "min_verts": 600, "why": "perforated/woven speaker grille"}]}},
-    {"id": "fridge", "label": "refrigerator", "match": ["^kit_fridge", "^home_fridge", "^appl_fridge"], "budget": "appliance",
-     "D1": {"parts": {"cabinet": "body|cabinet", "doors": "door", "handles": "handle", "shelves": "shelf"}},
-     "D2": {"parts": {"cord": "cord", "plug": "plug", "door gasket": "gasket|seal"}, "plug": "nema_5_15p"},
-     "D3": {"support": "floor", "parts": {"toe grille / leveling feet": "grille|kick|level|foot"}},
-     "D4": {"detail": [{"count": "bin|crisper|door_shelf", "min": 1, "why": "door bins / crisper drawers"}]}},
-    {"id": "range", "label": "kitchen range", "match": ["^kit_stove", "^home_range", "^appl_range"], "budget": "appliance",
-     "D1": {"parts": {"body": "body", "cooktop": "cooktop", "burners": "burner|element", "knobs": "knob", "oven door": "oven_door$|oven_door\\b|door", "handle": "handle", "window": "window"}},
-     "D2": {"parts": {"cord": "cord", "plug": "plug", "anti-tip bracket": "anti_?tip"}, "plug": "nema_14_50p"},
-     "D3": {"support": "floor", "parts": {"leveling feet / kick": "level|foot|kick|drawer"}},
-     "D4": {"detail": [{"count": "grate|drip|bowl", "min": 1, "why": "grates or drip bowls"}, {"count": "rack", "min": 1, "why": "oven racks"}]}},
-    {"id": "bulb", "label": "light bulb", "match": ["^ret_bulb_"], "budget": "small_prop",
-     "D1": {"parts": {"glass": "glass", "base (screw shell or pins)": "shell|pin", "contact": "contact|pin", "emitter": "filament|led|emitter|stem"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"any": [{"part": "shell", "min_verts": 900}, {"count": "pin", "min": 2}], "why": "screw threads (E-base) or two pins (GU10 / G13)"}]}},
-    {"id": "wall_receptacle", "label": "wall receptacle (outlet)", "match": ["^decor_outlet_", "^elec_receptacle_"], "budget": "electrical_device",
-     "D1": {"parts": {"receptacle body": "receptacle|body", "wall plate": "plate", "screw": "screw"}},
-     "D2": {"parts": {"slots": "slot", "ground hole": "ground|slot"}},
-     "D3": {"support": "wall", "mount": "plate|screw|yoke|strap"},
-     "D4": {"detail": [{"part": "slot", "min_verts": 300, "why": "recessed slots, not painted"}]}},
-    {"id": "wall_switch", "label": "wall light switch", "match": ["^decor_switch_", "^liv_switch_", "^elec_switch_"], "budget": "electrical_device",
-     "D1": {"parts": {"toggle or rocker": "toggle|rocker|paddle", "wall plate": "plate", "screws": "screw"}},
-     "D3": {"support": "wall", "mount": "plate|screw|yoke|strap"},
-     "D4": {"detail": [{"count": "screw", "min": 2, "why": "two plate screws"}]}},
-    {"id": "sconce", "label": "wall sconce", "match": ["^decor_sconce_", "^light_sconce_"], "budget": "light",
-     "D1": {"parts": {"backplate or mount": "backplate|mount|canopy", "bulb": "bulb", "shade or glass": "shade|globe|glass|pane"}},
-     "D2": {"parts": {"socket": "socket_shell|lampholder|cup|socket"}},
-     "D3": {"support": "wall"},
-     "D4": {"detail": [{"count": "screw|finial|cap", "min": 1, "why": "mounting screws / finial"}]}},
-    {"id": "basketball", "label": "basketball", "match": ["^sport_ball_basketball"], "budget": "ball",
-     "D1": {"parts": {"cover": "ball_body|cover", "channels": "channel"}},
-     "D2": {"parts": {"inflation valve": "valve"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"any": [{"normal_map": "ball_body|cover"}, {"count": "pebble", "min": 500}], "why": "pebbled grip cover (~4 mm pebbles)"}]}},
-    {"id": "soccer_volleyball", "label": "panelled ball (soccer / volleyball)", "match": ["^sport_ball_soccer", "^sport_ball_volleyball"], "budget": "ball",
-     "D1": {"parts": {"panels": "panel"}},
-     "D2": {"parts": {"inflation valve": "valve"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"count": "seam|stitch", "min": 1, "why": "stitched seams between panels"}]}},
-    {"id": "tennis_ball", "label": "tennis ball", "match": ["^sport_ball_tennis"], "budget": "ball",
-     "D1": {"parts": {"felt cover": "ball_body|felt", "seam": "seam"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"normal_map": "ball_body|felt", "why": "fuzzy felt nap"}]}},
-    {"id": "stitched_ball", "label": "stitched ball (baseball / softball / football / kickball)", "match": ["^sport_ball_baseball", "^sport_ball_softball", "^sport_ball_football", "^sport_ball_kickball"], "budget": "ball",
-     "D1": {"parts": {"cover": "ball_body|cover"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"count": "stitch|seam|lace", "min": 1, "why": "stitches / laces / seams"}, {"normal_map": "ball_body|cover", "why": "leather / rubber grain"}]}},
-    {"id": "leaf_broad", "label": "broadleaf leaf (birch / maple / oak)", "match": ["^land_leaf_(birch|maple|oak)"], "budget": "leaf_master",
-     "D1": {"parts": {"blade": "leaf|blade"}},
-     "D2": {"parts": {"petiole (stalk)": "petiole"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"count": "midrib|vein", "min": 1, "why": "raised midrib + secondary veins"}, {"part": "leaf|blade", "min_verts": 1800, "why": "serrated / lobed margin and vein relief"}]}},
-    {"id": "leaf_palm", "label": "palm leaf (pinna / frond / fan)", "match": ["^land_leaf_(coconut|fan_palm)"], "budget": "leaf_master",
-     "D1": {"parts": {"blade": "leaf|blade|pinna"}},
-     "D2": {"parts": {"rachis / petiole": "rachis|petiole|stalk"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"count": "midrib|vein|rib", "min": 1, "why": "midrib on each pinna / fan ribs"}]}},
-    {"id": "leaf_needle", "label": "conifer needles (pine fascicle / spruce shoot)", "match": ["^land_leaf_(pine|spruce)"], "budget": "leaf_master",
-     "D1": {"parts": {"needles": "leaf|needle"}},
-     "D2": {"parts": {"sheath or twig": "sheath|twig|stem"}},
-     "D3": {"support": "none"},
-     "D4": {"detail": [{"part": "leaf|needle", "min_verts": 600, "why": "individual needles with a 3-sided section"}]}},
-    {"id": "casegoods_drawers", "label": "dresser / nightstand / chest with drawers", "match": ["^home_(dresser|nightstand|chest)_", "^home_nightstand", "^bed_dresser", "^bed_nightstand"], "budget": "furniture",
-     "D1": {"parts": {"case sides": "side", "top": "top", "drawer fronts": "front"}},
-     "D2": {"parts": {"pulls / knobs": "knob|pull", "drawer boxes (openable)": "drawer_box|drawerbox|box_"}},
-     "D3": {"support": "floor"},
-     "D4": {"detail": [{"count": "front", "min": 2, "why": "drawer fronts with even reveals"}]}},
-    {"id": "sofa", "label": "sofa / sectional / armchair", "match": ["^home_(sofa|sectional|armchair)", "^liv_sofa", "^liv_armchair"], "budget": "furniture",
-     "D1": {"parts": {"seat cushions": "seat|cushion", "back": "back", "arms": "arm"}},
-     "D3": {"support": "floor", "parts": {"legs": "leg|foot|plinth"}},
-     "D4": {"detail": [{"count": "piping|welt|seam|tuft|button", "min": 1, "why": "piping / welt seams on cushions"}]}},
-    {"id": "bed", "label": "bed", "match": ["^home_bed_", "^bed_(single|double)"], "budget": "furniture",
-     "D1": {"parts": {"headboard": "head", "rails": "rail", "mattress": "mattress"}},
-     "D3": {"support": "floor", "parts": {"legs / posts": "leg|post|foot"}},
-     "D4": {"detail": [{"count": "pillow|sheet|duvet|blanket|quilt", "min": 1, "why": "bedding"}]}},
-    {"id": "street_light_cobra", "label": "cobra-head street light", "match": ["^street_light_cobra"], "budget": "street",
-     "D1": {"parts": {"pole": "pole", "arm": "arm", "luminaire": "housing", "lens": "lens"}},
-     "D2": {"parts": {"photocell": "photo", "handhole cover": "handhole|access"}},
-     "D3": {"support": "ground", "parts": {"base / anchor bolts": "base|anchor"}},
-     "D4": {"detail": [{"count": "bolt|nut", "min": 1, "why": "anchor bolts / nuts at the base"}]}},
-    {"id": "post_lantern", "label": "post lantern", "match": ["^ext_lantern_post", "^street_light_post_top"], "budget": "street",
-     "D1": {"parts": {"post": "post|pole", "lantern": "lantern|cage", "glass": "glass|pane|lens"}},
-     "D2": {"parts": {"photocell or switch": "photo|switch|toggle"}},
-     "D3": {"support": "ground", "parts": {"base": "base"}}},
-    {"id": "wall_clock", "label": "wall clock", "match": ["^decor_clock_"], "budget": "prop",
-     "D1": {"parts": {"face": "face", "hands": "hand", "bezel or case": "bezel|case"}},
-     "D2": {"parts": {"center pin": "pin|arbor"}},
-     "D3": {"support": "wall", "mount": "hanger|keyhole|mount|nail|case"},
-     "D4": {"detail": [{"count": "tick|numeral|index", "min": 1, "why": "hour markers"}]}},
-    {"id": "tree", "label": "tree", "match": ["^land_tree_"], "budget": "tree",
-     "D1": {"parts": {"foliage": "foliage|leaf|sprig"}},
-     "D3": {"support": "none"}}
+    {
+      "id": "util_pole",
+      "label": "wood utility pole",
+      "match": [
+        "^util_pole_"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "shaft": "shaft",
+          "crossarm": "crossarm",
+          "insulators": "insulator"
+        },
+        "ratio": {
+          "h/w": [
+            4.0,
+            20.0
+          ]
+        }
+      },
+      "D2": {
+        "parts": {
+          "ground wire": "ground",
+          "pole brand / tag": "brand"
+        },
+        "ports": {
+          "service drop": "servicedrop",
+          "transformer mount": "mount_transformer"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "brand tag (10 ft from butt: checks setting depth)": "brand_tag"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "insulator",
+            "min": 4,
+            "why": "pin + spool insulators"
+          },
+          {
+            "count": "brace",
+            "min": 2,
+            "why": "crossarm braces"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_transformer",
+      "label": "distribution transformer",
+      "match": [
+        "^util_xfmr_"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "tank / cabinet": "tank|cabinet",
+          "bushings": "bushing"
+        }
+      },
+      "D2": {
+        "parts": {
+          "label": "label"
+        },
+        "ports": {
+          "primary": "port_primary",
+          "secondary": "port_secondary"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "hanger or pad": "hanger|pad"
+        },
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bushing",
+            "min": 2,
+            "why": "primary + secondary bushings"
+          },
+          {
+            "count": "label",
+            "min": 1,
+            "why": "kVA stencil / warning label"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_reel",
+      "label": "wire / cable reel",
+      "match": [
+        "^util_reel_"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "flanges": "flange",
+          "drum": "drum",
+          "wound cable": "cable_wound"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cable tail": "cable_tail",
+          "conductor end": "conductor"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "cable_wound",
+            "min_verts": 1500,
+            "why": "each turn of cable visible on the outer layer"
+          },
+          {
+            "count": "label",
+            "min": 1,
+            "why": "reel tag: type, size, length"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_pipe",
+      "label": "water / sewer / gas pipe",
+      "match": [
+        "^util_pipe_"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "barrel": "barrel"
+        }
+      },
+      "D2": {
+        "ports": {
+          "spigot": "spigot",
+          "bell or fusion end": "bell"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "marking|stripe",
+            "min": 1,
+            "why": "print line / APWA colour stripe"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_structure",
+      "label": "utility structure",
+      "match": [
+        "^util_manhole",
+        "^util_valve",
+        "^util_handhole",
+        "^util_meter"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "body": "body|barrel|riser|wall|case"
+        }
+      },
+      "D2": {
+        "ports": {
+          "connection": "port_"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "lid|cover|bolt|nut|valve|meter|step|frame",
+            "min": 2,
+            "why": "lids, frames, bolts, valves, meters"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_usb",
+      "label": "rechargeable light (USB-C)",
+      "match": [
+        "^light_flashlight_(rechargeable_usbc|21700_high_output)$",
+        "^light_worklight_magnetic_usbc$"
+      ],
+      "budget": "hand_light",
+      "D1": {
+        "parts": {
+          "body": "Body_|Housing",
+          "lens": "Lens",
+          "emitter": "LED_|Flood_Panel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "switch": "Switch_",
+          "charge port": "Charge_Port"
+        },
+        "ports": {
+          "beam": "Port_Beam",
+          "USB-C port": "Port_USB_C"
+        },
+        "plug": "usb_c"
+      },
+      "D3": {
+        "support": "surface",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Reflector|Flood_Panel",
+            "min": 1,
+            "why": "reflector or flood panel"
+          },
+          {
+            "count": "Clip_|Lanyard_|Headband|Magnet_|Hook_|Handle_",
+            "min": 1,
+            "why": "a way to carry/mount it (clip, lanyard, magnet, hook)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_hand",
+      "label": "flashlight / headlamp / spotlight",
+      "match": [
+        "^light_flashlight_",
+        "^light_headlamp_",
+        "^light_spotlight_"
+      ],
+      "budget": "hand_light",
+      "D1": {
+        "parts": {
+          "body": "Body_|Housing|Battery",
+          "head": "Head_",
+          "lens": "Lens",
+          "emitter": "LED_|Bulb_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "switch": "Switch_"
+        },
+        "ports": {
+          "beam": "Port_Beam"
+        }
+      },
+      "D3": {
+        "support": "surface",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Reflector",
+            "min": 1,
+            "why": "reflector behind the emitter"
+          },
+          {
+            "count": "Bezel",
+            "min": 1,
+            "why": "bezel ring"
+          },
+          {
+            "count": "Clip_|Lanyard_|Headband|Magnet_|Hook_|Handle_",
+            "min": 1,
+            "why": "clip / lanyard / band / holster point"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_lantern",
+      "label": "lantern / candle",
+      "match": [
+        "^light_lantern_",
+        "^light_candle_"
+      ],
+      "budget": "lantern",
+      "D1": {
+        "parts": {
+          "light source": "Flame_|LED_|Mantle_|Holes_",
+          "housing": "Globe|Body_|Base_|Candle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "carry handle": "Handle_|Hook_"
+        },
+        "ports": {
+          "light": "Port_Beam"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Globe|Holes_|Candle",
+            "min": 1,
+            "why": "globe, punched shade or candle"
+          },
+          {
+            "count": "Knob|Dial|Wick|Valve|Candle",
+            "min": 1,
+            "why": "a control (wick knob, valve, dial) or the candle itself"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_torch",
+      "label": "torch",
+      "match": [
+        "^light_torch_"
+      ],
+      "budget": "hand_light",
+      "D1": {
+        "parts": {
+          "handle": "Handle_",
+          "head": "Head_",
+          "flame": "Flame_"
+        }
+      },
+      "D2": {
+        "ports": {
+          "light": "Port_Beam"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Head_",
+            "min": 2,
+            "why": "wrapped head + binding/cup"
+          }
+        ]
+      }
+    },
+    {
+      "id": "light_laser",
+      "label": "laser pointer (class 2 / 3R)",
+      "match": [
+        "^light_laser_"
+      ],
+      "budget": "hand_light",
+      "D1": {
+        "parts": {
+          "body": "Body_",
+          "aperture": "Aperture"
+        }
+      },
+      "D2": {
+        "parts": {
+          "momentary switch": "Switch_Momentary"
+        },
+        "ports": {
+          "beam": "Port_Beam"
+        }
+      },
+      "D3": {
+        "support": "surface",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Label_ClassWarning",
+            "min": 1,
+            "why": "laser class warning label (21 CFR 1040.10)"
+          },
+          {
+            "count": "Clip_",
+            "min": 1,
+            "why": "pocket clip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tire",
+      "label": "tire (tread, sidewall, bead)",
+      "match": [
+        "^tire_"
+      ],
+      "budget": "tire",
+      "D1": {
+        "parts": {
+          "carcass": "Tire_Carcass",
+          "tread": "Tread_Blocks"
+        },
+        "ratio": {
+          "d/h": [
+            0.15,
+            0.6
+          ]
+        }
+      },
+      "D2": {
+        "parts": {
+          "bead seat (fits a rim)": "Tire_Carcass"
+        },
+        "ports": {
+          "axle/bead port": "Port_Axle"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "tread_image": true,
+            "why": "tread print matches the class reference image"
+          },
+          {
+            "part": "Tread_Blocks",
+            "min_verts": 1500,
+            "why": "real raised tread blocks, not a bald band"
+          },
+          {
+            "count": "Tread_WearBars|Sidewall_Sidebiters",
+            "min": 1,
+            "why": "wear bars (or M/T sidebiters)"
+          },
+          {
+            "count": "Sidewall_Lettering",
+            "min": 1,
+            "why": "raised sidewall lettering (size code)"
+          },
+          {
+            "count": "Sidewall_RimProtector",
+            "min": 2,
+            "why": "rim protector ribs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rim",
+      "label": "wheel rim (barrel, face, lugs, valve)",
+      "match": [
+        "^rim_"
+      ],
+      "budget": "wheel",
+      "D1": {
+        "parts": {
+          "barrel": "Rim_Barrel",
+          "hub": "Rim_Hub",
+          "face or spokes": "Rim_Spoke|Rim_Face|Rim_WireSpoke"
+        }
+      },
+      "D2": {
+        "parts": {
+          "valve stem": "Valve_Stem",
+          "valve cap": "Valve_Cap",
+          "lug nuts": "Lug_Nut"
+        },
+        "ports": {
+          "hub / bolt pattern": "Port_Axle"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "lugs_match": "^Lug_Nut",
+            "why": "one lug nut per stud of the bolt pattern"
+          },
+          {
+            "part": "Rim_Barrel",
+            "min_verts": 2000,
+            "why": "barrel with drop centre, bead seats and flanges (depth)"
+          },
+          {
+            "count": "Rim_CenterCap|Rim_Hubcap|Rim_Spinner",
+            "min": 1,
+            "why": "centre cap / hubcap / spinner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wheel",
+      "label": "fitted wheel (rim + tire)",
+      "match": [
+        "^wheel_"
+      ],
+      "budget": "wheel",
+      "D1": {
+        "parts": {
+          "carcass": "Tire_Carcass",
+          "tread": "Tread_Blocks",
+          "barrel": "Rim_Barrel",
+          "hub": "Rim_Hub"
+        },
+        "ratio": {
+          "d/h": [
+            0.15,
+            0.6
+          ]
+        }
+      },
+      "D2": {
+        "parts": {
+          "valve stem": "Valve_Stem",
+          "valve cap": "Valve_Cap",
+          "lug nuts": "Lug_Nut"
+        },
+        "ports": {
+          "hub / bolt pattern": "Port_Axle"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "tread_image": true,
+            "why": "tread print matches the class reference image"
+          },
+          {
+            "lugs_match": "^Lug_Nut",
+            "why": "one lug nut per stud of the bolt pattern"
+          },
+          {
+            "part": "Tread_Blocks",
+            "min_verts": 1500,
+            "why": "real raised tread blocks"
+          },
+          {
+            "count": "Sidewall_Lettering",
+            "min": 1,
+            "why": "raised sidewall lettering"
+          },
+          {
+            "count": "Rim_CenterCap|Rim_Hubcap|Rim_Spinner",
+            "min": 1,
+            "why": "centre cap / hubcap / spinner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "carry_pack",
+      "label": "backpack / sack",
+      "match": [
+        "^carry_backpack_",
+        "^carry_sack_"
+      ],
+      "budget": "carry_bag",
+      "D1": {
+        "parts": {
+          "body": "Body_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "straps or tie": "Strap_|Tie_Cord|Neck_"
+        },
+        "ports": {
+          "opening": "Port_Opening"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Zipper_|Channel_|Tie_|Neck_",
+            "min": 1,
+            "why": "a closure (zipper, drawstring channel, tie)"
+          },
+          {
+            "count": "Strap_|Handle_|Neck_",
+            "min": 1,
+            "why": "a way to carry it"
+          }
+        ]
+      }
+    },
+    {
+      "id": "carry_bag",
+      "label": "bag / purse / tote",
+      "match": [
+        "^carry_bag_",
+        "^carry_purse_",
+        "^carry_tote_",
+        "^carry_pack_hip"
+      ],
+      "budget": "carry_bag",
+      "D1": {
+        "parts": {
+          "body": "Body_|Panel_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "strap or handles": "Strap_|Handle_"
+        },
+        "ports": {
+          "opening": "Port_Opening"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Zipper_|Flap_|Snap_|Hem_|Buckle_",
+            "min": 1,
+            "why": "closure or finished hem"
+          }
+        ]
+      }
+    },
+    {
+      "id": "carry_belt",
+      "label": "belt",
+      "match": [
+        "^carry_belt_",
+        "^carry_tool_belt_"
+      ],
+      "budget": "carry_bag",
+      "D1": {
+        "parts": {
+          "strap": "Body_Strap",
+          "buckle": "Buckle_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "keeper": "Keeper_Loop"
+        },
+        "ports": {
+          "worn slot": "Mount_Slot_HIP_BELT"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Belt_Hole|Buckle_Cam|PALS_Tack",
+            "min": 1,
+            "why": "holes / cam / PALS for adjustment and attachment"
+          }
+        ]
+      }
+    },
+    {
+      "id": "carry_attach",
+      "label": "pouch / holster / clip",
+      "match": [
+        "^carry_pouch_",
+        "^carry_holster_",
+        "^carry_clip_",
+        "^carry_lanyard_"
+      ],
+      "budget": "carry_bag",
+      "D1": {
+        "parts": {
+          "body": "Body_"
+        }
+      },
+      "D2": {
+        "ports": {
+          "attach point": "Mount_"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Strap_|Band_|Gate_|Lock_|Snap_|Flap_|Zipper_",
+            "min": 1,
+            "why": "retention (strap, band, gate, cord lock, flap)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "carry_box",
+      "label": "toolbox / tool bag",
+      "match": [
+        "^carry_toolbox_",
+        "^carry_tool_bag_"
+      ],
+      "budget": "carry_bag",
+      "D1": {
+        "parts": {
+          "body": "Body_|Panel_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "handle": "Handle_"
+        },
+        "ports": {
+          "opening": "Port_Opening",
+          "carried in hand": "Mount_Slot_HAND"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "Latch_|Hasp_|Frame_WireMouth",
+            "min": 1,
+            "why": "latches / hasp / wire mouth"
+          },
+          {
+            "count": "Tray_|Pocket_",
+            "min": 1,
+            "why": "tray or outer pockets"
+          }
+        ]
+      }
+    },
+    {
+      "id": "receptacle_cover",
+      "label": "weatherproof / flip receptacle cover",
+      "match": [
+        "^elec_receptacle_(weatherproof|cover)"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "lid": "lid|bubble",
+          "plate": "plate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hinge": "hinge",
+          "gasket": "gasket"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plate|screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "latch|spring|notch",
+            "min": 1,
+            "why": "latch / spring / cord notch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "charger_brick",
+      "label": "USB wall charger",
+      "match": [
+        "^elec_charger_"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "body": "body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "blades": "blade"
+        },
+        "ports": {
+          "USB-C port": "usb_c"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "led|slot",
+            "min": 1,
+            "why": "port / LED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cordset",
+      "label": "cord set / cable",
+      "match": [
+        "^elec_cord_",
+        "^elec_cable_"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "cord": "cord"
+        }
+      },
+      "D2": {
+        "parts": {
+          "plug": "plug"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "cord",
+            "min_verts": 1500,
+            "why": "loosely coiled cord, not a stick"
+          }
+        ]
+      }
+    },
+    {
+      "id": "breaker",
+      "label": "circuit breaker",
+      "match": [
+        "^elec_breaker_"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "handle": "handle"
+        }
+      },
+      "D2": {
+        "ports": {
+          "bus stab": "port_bus",
+          "load terminal": "port_load"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "rating|clip",
+            "min": 1,
+            "why": "amp rating + bus clip"
+          }
+        ]
+      }
+    },
+    {
+      "id": "panel",
+      "label": "load centre / fuse box",
+      "match": [
+        "^elec_panel_",
+        "^elec_fuse_box"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "tub / box": "tub|box",
+          "main": "main"
+        }
+      },
+      "D2": {
+        "parts": {
+          "door or cover": "door|cover"
+        },
+        "ports": {
+          "service entrance": "port_service"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "tub|box"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "knockout",
+            "min": 1,
+            "why": "conduit knockouts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "table_lamp",
+      "label": "table lamp",
+      "match": [
+        "^liv_lamp_table",
+        "^light_lamp_table",
+        "^home_lamp_table"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "base": "base",
+          "stem": "stem|body|column",
+          "shade": "shade",
+          "bulb": "bulb",
+          "socket": "socket_shell|lampholder|harp"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord": "cord",
+          "plug": "plug",
+          "strain relief": "strain|grommet|bushing",
+          "switch": "switch|toggle|knob"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "felt pad / foot": "foot|feet|pad|felt"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "shade",
+            "min_verts": 400,
+            "why": "shade rolled hem + fabric seam"
+          },
+          {
+            "part": "cord",
+            "min_verts": 300,
+            "why": "cord drapes in a curve, not a stick"
+          },
+          {
+            "count": "finial",
+            "min": 1,
+            "why": "finial caps the harp"
+          }
+        ]
+      }
+    },
+    {
+      "id": "floor_lamp",
+      "label": "floor lamp",
+      "match": [
+        "^liv_lamp_floor",
+        "^light_lamp_floor",
+        "^home_lamp_floor"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "base": "base",
+          "pole": "pole|stem|column",
+          "shade": "shade",
+          "bulb": "bulb",
+          "socket": "socket_shell|lampholder|harp"
+        },
+        "ratio": {
+          "h/w": [
+            2.5,
+            8.0
+          ]
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord": "cord",
+          "plug": "plug",
+          "switch": "switch|toggle|knob|footswitch"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "shade",
+            "min_verts": 400,
+            "why": "shade hem + seam"
+          },
+          {
+            "part": "cord",
+            "min_verts": 300,
+            "why": "draped cord"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv_wall",
+      "label": "wall-mounted flat-screen TV",
+      "match": [
+        "^decor_tv_",
+        "^elec_tv_",
+        "^home_tv_"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "chassis": "chassis|body",
+          "screen": "screen",
+          "bezel": "bezel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "power cord": "cord",
+          "plug": "plug"
+        },
+        "ports": {
+          "HDMI": "hdmi",
+          "USB": "usb",
+          "power inlet": "inlet|power_port|ac_in"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "vesa|mount|bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "vent",
+            "min": 1,
+            "why": "rear vent slots"
+          },
+          {
+            "count": "button|ir_window|led",
+            "min": 1,
+            "why": "power button / IR window"
+          }
+        ]
+      }
+    },
+    {
+      "id": "laptop",
+      "label": "laptop computer",
+      "match": [
+        "^prop_laptop",
+        "^elec_laptop"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "base": "base",
+          "lid": "lid",
+          "screen": "screen",
+          "keyboard": "key",
+          "touchpad": "touchpad|trackpad"
+        }
+      },
+      "D2": {
+        "ports": {
+          "USB-C": "usb_?c",
+          "USB-A or headphone": "usb_?a|headphone|audio"
+        },
+        "parts": {
+          "hinge": "hinge"
+        }
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "rubber feet": "foot|feet"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "any": [
+              {
+                "count": "^key",
+                "min": 60
+              },
+              {
+                "part": "keyboard",
+                "min_verts": 2000
+              }
+            ],
+            "why": "individual keys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "radio_tabletop",
+      "label": "tabletop radio",
+      "match": [
+        "^prop_retro_radio"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "cabinet": "body|cabinet",
+          "dial": "dial",
+          "knobs": "knob",
+          "speaker grille": "grille|speaker"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord": "cord",
+          "plug": "plug",
+          "antenna": "antenna"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "feet": "foot|feet"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "grille|speaker",
+            "min_verts": 600,
+            "why": "perforated/woven speaker grille"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fridge",
+      "label": "refrigerator",
+      "match": [
+        "^kit_fridge",
+        "^home_fridge"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cabinet": "body|cabinet",
+          "doors": "door",
+          "handles": "handle",
+          "shelves": "shelf"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord": "cord",
+          "plug": "plug",
+          "door gasket": "gasket|seal"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "toe grille / leveling feet": "grille|kick|level|foot"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bin|crisper|door_shelf",
+            "min": 1,
+            "why": "door bins / crisper drawers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "range",
+      "label": "kitchen range",
+      "match": [
+        "^kit_stove",
+        "^home_range"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "cooktop": "cooktop",
+          "burners": "burner|element",
+          "knobs": "knob",
+          "oven door": "oven_door$|oven_door\\b|door",
+          "handle": "handle",
+          "window": "window"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord": "cord",
+          "plug": "plug",
+          "anti-tip bracket": "anti_?tip"
+        },
+        "plug": "nema_14_50p"
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "leveling feet / kick": "level|foot|kick|drawer"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "grate|drip|bowl",
+            "min": 1,
+            "why": "grates or drip bowls"
+          },
+          {
+            "count": "rack",
+            "min": 1,
+            "why": "oven racks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bulb",
+      "label": "light bulb",
+      "match": [
+        "^ret_bulb_"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "glass": "glass",
+          "base (screw shell or pins)": "shell|pin",
+          "contact": "contact|pin",
+          "emitter": "filament|led|emitter|stem"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "any": [
+              {
+                "part": "shell",
+                "min_verts": 900
+              },
+              {
+                "count": "pin",
+                "min": 2
+              }
+            ],
+            "why": "screw threads (E-base) or two pins (GU10 / G13)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wall_receptacle",
+      "label": "wall receptacle (outlet)",
+      "match": [
+        "^decor_outlet_",
+        "^elec_receptacle_"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "receptacle body": "receptacle|body",
+          "wall plate": "plate",
+          "screw": "screw"
+        }
+      },
+      "D2": {
+        "parts": {
+          "slots": "slot",
+          "ground hole": "ground|slot"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plate|screw|yoke|strap"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "slot",
+            "min_verts": 300,
+            "why": "recessed slots, not painted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wall_switch",
+      "label": "wall light switch",
+      "match": [
+        "^decor_switch_",
+        "^liv_switch_",
+        "^elec_switch_"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "toggle, rocker, paddle or pushbuttons (pre-1930 push-button switches)": "toggle|rocker|paddle|switch_button",
+          "wall plate": "plate",
+          "screws": "screw"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plate|screw|yoke|strap"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "screw",
+            "min": 2,
+            "why": "two plate screws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sconce",
+      "label": "wall sconce",
+      "match": [
+        "^decor_sconce_",
+        "^light_sconce_"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "backplate or mount": "backplate|mount|canopy",
+          "bulb": "bulb",
+          "shade or glass": "shade|globe|glass|pane"
+        }
+      },
+      "D2": {
+        "parts": {
+          "socket": "socket_shell|lampholder|cup|socket"
+        }
+      },
+      "D3": {
+        "support": "wall"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "screw|finial|cap",
+            "min": 1,
+            "why": "mounting screws / finial"
+          }
+        ]
+      }
+    },
+    {
+      "id": "basketball",
+      "label": "basketball",
+      "match": [
+        "^sport_ball_basketball"
+      ],
+      "budget": "ball",
+      "D1": {
+        "parts": {
+          "cover": "ball_body|cover",
+          "channels": "channel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "inflation valve": "valve"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "any": [
+              {
+                "normal_map": "ball_body|cover"
+              },
+              {
+                "count": "pebble",
+                "min": 500
+              }
+            ],
+            "why": "pebbled grip cover (~4 mm pebbles)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "soccer_volleyball",
+      "label": "panelled ball (soccer / volleyball)",
+      "match": [
+        "^sport_ball_soccer",
+        "^sport_ball_volleyball"
+      ],
+      "budget": "ball",
+      "D1": {
+        "parts": {
+          "panels": "panel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "inflation valve": "valve"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "seam|stitch",
+            "min": 1,
+            "why": "stitched seams between panels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tennis_ball",
+      "label": "tennis ball",
+      "match": [
+        "^sport_ball_tennis"
+      ],
+      "budget": "ball",
+      "D1": {
+        "parts": {
+          "felt cover": "ball_body|felt",
+          "seam": "seam"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "normal_map": "ball_body|felt",
+            "why": "fuzzy felt nap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stitched_ball",
+      "label": "stitched ball (baseball / softball / football / kickball)",
+      "match": [
+        "^sport_ball_baseball",
+        "^sport_ball_softball",
+        "^sport_ball_football",
+        "^sport_ball_kickball"
+      ],
+      "budget": "ball",
+      "D1": {
+        "parts": {
+          "cover": "ball_body|cover"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "stitch|seam|lace",
+            "min": 1,
+            "why": "stitches / laces / seams"
+          },
+          {
+            "normal_map": "ball_body|cover",
+            "why": "leather / rubber grain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leaf_broad",
+      "label": "broadleaf leaf (birch / maple / oak)",
+      "match": [
+        "^land_leaf_(birch|maple|oak)"
+      ],
+      "budget": "leaf_master",
+      "D1": {
+        "parts": {
+          "blade": "leaf|blade"
+        }
+      },
+      "D2": {
+        "parts": {
+          "petiole (stalk)": "petiole"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "midrib|vein",
+            "min": 1,
+            "why": "raised midrib + secondary veins"
+          },
+          {
+            "part": "leaf|blade",
+            "min_verts": 1800,
+            "why": "serrated / lobed margin and vein relief"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leaf_palm",
+      "label": "palm leaf (pinna / frond / fan)",
+      "match": [
+        "^land_leaf_(coconut|fan_palm)"
+      ],
+      "budget": "leaf_master",
+      "D1": {
+        "parts": {
+          "blade": "leaf|blade|pinna"
+        }
+      },
+      "D2": {
+        "parts": {
+          "rachis / petiole": "rachis|petiole|stalk"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "midrib|vein|rib",
+            "min": 1,
+            "why": "midrib on each pinna / fan ribs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "leaf_needle",
+      "label": "conifer needles (pine fascicle / spruce shoot)",
+      "match": [
+        "^land_leaf_(pine|spruce)"
+      ],
+      "budget": "leaf_master",
+      "D1": {
+        "parts": {
+          "needles": "leaf|needle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "sheath or twig": "sheath|twig|stem"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "leaf|needle",
+            "min_verts": 600,
+            "why": "individual needles with a 3-sided section"
+          }
+        ]
+      }
+    },
+    {
+      "id": "casegoods_drawers",
+      "label": "dresser / nightstand / chest with drawers",
+      "match": [
+        "^home_(dresser|nightstand|chest)_",
+        "^home_nightstand",
+        "^bed_dresser",
+        "^bed_nightstand"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "case sides": "side",
+          "top": "top",
+          "drawer fronts": "front"
+        }
+      },
+      "D2": {
+        "parts": {
+          "pulls / knobs": "knob|pull",
+          "drawer boxes (openable)": "drawer_box|drawerbox|box_"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "front",
+            "min": 2,
+            "why": "drawer fronts with even reveals"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sofa",
+      "label": "sofa / sectional / armchair",
+      "match": [
+        "^home_(sofa|sectional|armchair)",
+        "^liv_sofa",
+        "^liv_armchair"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "seat cushions": "seat|cushion",
+          "back": "back",
+          "arms": "arm"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "legs": "leg|foot|plinth"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "piping|welt|seam|tuft|button",
+            "min": 1,
+            "why": "piping / welt seams on cushions"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bed",
+      "label": "bed",
+      "match": [
+        "^home_bed_",
+        "^bed_(single|double)"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "headboard": "head",
+          "rails": "rail",
+          "mattress": "mattress"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "legs / posts": "leg|post|foot"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "pillow|sheet|duvet|blanket|quilt",
+            "min": 1,
+            "why": "bedding"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_light_cobra",
+      "label": "cobra-head street light",
+      "match": [
+        "^street_light_cobra"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "pole": "pole",
+          "arm": "arm",
+          "luminaire": "housing",
+          "lens": "lens"
+        }
+      },
+      "D2": {
+        "parts": {
+          "photocell": "photo",
+          "handhole cover": "handhole|access"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "anchor_bolt",
+        "parts": {
+          "base / anchor bolts": "base|anchor"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bolt|nut",
+            "min": 1,
+            "why": "anchor bolts / nuts at the base"
+          }
+        ]
+      }
+    },
+    {
+      "id": "post_lantern",
+      "label": "post lantern",
+      "match": [
+        "^ext_lantern_post",
+        "^street_light_post_top"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "post": "post|pole",
+          "lantern": "lantern|cage",
+          "glass": "glass|pane|lens"
+        }
+      },
+      "D2": {
+        "parts": {
+          "photocell or switch": "photo|switch|toggle"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "base": "base"
+        }
+      }
+    },
+    {
+      "id": "wall_clock",
+      "label": "wall clock",
+      "match": [
+        "^decor_clock_"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "face": "face",
+          "hands": "hand",
+          "bezel or case": "bezel|case"
+        }
+      },
+      "D2": {
+        "parts": {
+          "center pin": "pin|arbor"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "hanger|keyhole|mount|nail|case"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "tick|numeral|index",
+            "min": 1,
+            "why": "hour markers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tree",
+      "label": "tree",
+      "match": [
+        "^land_tree_"
+      ],
+      "budget": "tree",
+      "D1": {
+        "parts": {
+          "foliage": "foliage|leaf|sprig"
+        }
+      },
+      "D3": {
+        "support": "none"
+      }
+    },
+    {
+      "id": "tv_console",
+      "label": "console / tube TV (era)",
+      "match": [
+        "^tech_tv_(console|crt|mirror)"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cabinet": "cabinet|body",
+          "picture tube / screen": "screen|tube|crt",
+          "tuning knobs": "knob|dial"
+        }
+      },
+      "D2": {
+        "parts": {
+          "power cord": "cord",
+          "plug": "plug"
+        },
+        "ports": {
+          "antenna terminals or jacks": "terminal|antenna|coax|rca|jack"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "legs or base": "leg|foot|base|plinth"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "grille|speaker",
+            "min": 1,
+            "why": "speaker grille cloth"
+          },
+          {
+            "count": "vent",
+            "min": 1,
+            "why": "rear vent slots on the back panel"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tv_flat",
+      "label": "flat-panel TV on a stand",
+      "match": [
+        "^tech_tv_flat"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "panel": "chassis|body|panel",
+          "screen": "screen",
+          "bezel": "bezel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "power cord": "cord",
+          "plug": "plug"
+        },
+        "ports": {
+          "HDMI": "hdmi",
+          "USB": "usb"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "stand or feet": "stand|foot|feet|vesa"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "vent",
+            "min": 1,
+            "why": "rear vents"
+          }
+        ]
+      }
+    },
+    {
+      "id": "game_console",
+      "label": "home game console (era archetype, fictional make)",
+      "match": [
+        "^tech_game_console",
+        "^tech_game_cart",
+        "^tech_game_disc"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "console body": "body|shell|case",
+          "power button": "power|switch",
+          "media slot or tray": "slot|cartridge|tray|disc"
+        }
+      },
+      "D2": {
+        "parts": {
+          "controller": "controller|pad|joystick",
+          "controller cord": "cord|cable",
+          "AC adapter or cord": "adapter|brick|cord",
+          "AV cable": "av|rf|hdmi|cable"
+        },
+        "ports": {
+          "controller ports": "port|socket|jack"
+        }
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "feet": "foot|feet"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "button",
+            "min": 2,
+            "why": "face buttons on the controller"
+          },
+          {
+            "count": "vent",
+            "min": 1,
+            "why": "vent slots"
+          }
+        ]
+      }
+    },
+    {
+      "id": "game_handheld",
+      "label": "handheld game system (era archetype, fictional make)",
+      "match": [
+        "^tech_game_handheld",
+        "^tech_game_hybrid"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "shell": "body|shell|case",
+          "screen": "screen",
+          "d-pad": "dpad|d_pad|cross",
+          "face buttons": "button"
+        }
+      },
+      "D2": {
+        "parts": {
+          "battery door or charge port": "battery|charge|usb"
+        },
+        "ports": {
+          "headphone or link port": "headphone|audio|link|port"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "button",
+            "min": 2,
+            "why": "A/B buttons"
+          },
+          {
+            "count": "speaker|grille",
+            "min": 1,
+            "why": "speaker holes"
+          }
+        ]
+      }
+    },
+    {
+      "id": "turntable",
+      "label": "record player / hi-fi",
+      "match": [
+        "^tech_turntable",
+        "^tech_hifi"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "plinth / cabinet": "plinth|body|cabinet",
+          "platter": "platter",
+          "tonearm": "tonearm|arm"
+        }
+      },
+      "D2": {
+        "parts": {
+          "power cord": "cord",
+          "plug": "plug",
+          "cartridge / stylus": "cartridge|stylus|needle"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "feet": "foot|feet|leg"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "record|mat",
+            "min": 1,
+            "why": "record or platter mat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "phone_era",
+      "label": "telephone (rotary / push-button / cordless)",
+      "match": [
+        "^tech_phone_(rotary|pushbutton|candlestick|cordless)"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "base": "base|body",
+          "handset": "handset|receiver",
+          "dial or keypad": "dial|key|button"
+        }
+      },
+      "D2": {
+        "parts": {
+          "coiled handset cord": "coil|cord",
+          "line cord": "line|cord"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "any": [
+              {
+                "count": "finger|hole",
+                "min": 10
+              },
+              {
+                "count": "key|button",
+                "min": 10
+              }
+            ],
+            "why": "10 finger holes or 10+ keys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "radio_era",
+      "label": "radio (cathedral / tube / transistor / boombox)",
+      "match": [
+        "^tech_radio_",
+        "^tech_boombox"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "cabinet": "body|cabinet|case",
+          "dial": "dial",
+          "knobs": "knob",
+          "speaker grille": "grille|speaker"
+        }
+      },
+      "D2": {
+        "parts": {
+          "power (cord or battery door)": "cord|battery",
+          "antenna": "antenna"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "grille|speaker",
+            "min_verts": 400,
+            "why": "grille cloth or perforations"
+          }
+        ]
+      }
+    },
+    {
+      "id": "receptacle_era",
+      "label": "era receptacle / switch (2-prong, push-button, toggle)",
+      "match": [
+        "^elec_receptacle_2prong",
+        "^elec_switch_(pushbutton|toggle)"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "device body": "body|receptacle|switch",
+          "plate": "plate",
+          "screws": "screw"
+        }
+      },
+      "D2": {
+        "parts": {
+          "slots or buttons": "slot|button|toggle"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plate|screw|yoke|strap"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "screw",
+            "min": 1,
+            "why": "plate screw(s)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fridge_era",
+      "label": "refrigerator (era)",
+      "match": [
+        "^appl_fridge",
+        "^appl_icebox"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cabinet": "body|cabinet",
+          "doors": "door",
+          "handles": "handle|latch",
+          "shelves": "shelf"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord (none for an icebox)": "cord|ice_compartment",
+          "door gasket": "gasket|seal"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "feet / toe grille": "grille|kick|level|foot|leg"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bin|crisper|tray|rack",
+            "min": 1,
+            "why": "bins / trays inside"
+          }
+        ]
+      }
+    },
+    {
+      "id": "range_era",
+      "label": "kitchen range (era)",
+      "match": [
+        "^appl_range"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "cooktop": "cooktop|top",
+          "burners": "burner|element",
+          "knobs": "knob",
+          "oven door": "door",
+          "handle": "handle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord or gas connector": "cord|gas"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "legs / feet / kick": "leg|foot|level|kick|drawer"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "grate|drip|bowl",
+            "min": 1,
+            "why": "grates or drip bowls"
+          },
+          {
+            "count": "rack",
+            "min": 1,
+            "why": "oven racks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "era_vehicle",
+      "label": "era car (fictional make)",
+      "match": [
+        "^veh_era_",
+        "^era_car_"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "wheels": "wheel",
+          "tires": "tire|tyre",
+          "glass": "glass|windshield",
+          "headlamps": "headlamp|headlight",
+          "taillamps": "tail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "steering wheel": "steering",
+          "seats": "seat",
+          "door handles": "handle",
+          "plate mount": "plate"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "mirror",
+            "min": 1,
+            "why": "mirror(s)"
+          },
+          {
+            "count": "bumper",
+            "min": 1,
+            "why": "bumpers"
+          },
+          {
+            "count": "wiper",
+            "min": 1,
+            "why": "wipers"
+          }
+        ]
+      }
+    }
   ]
 }

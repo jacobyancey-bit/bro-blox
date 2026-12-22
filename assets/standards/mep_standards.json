@@ -1401,5 +1401,351 @@
    "pipe": 3,
    "flange": 14
   }
+ },
+ "plugs": {
+  "_doc": "Plug geometry (inches) for _shared/cords.py: NEMA WD 6 configurations and USB-IF connector envelopes, rounded. u runs across the plug face width, v across its thickness, blades/pins extend along the plug axis. cord = default cord kind.",
+  "nema_1_15p_np": {
+   "body_w_in": 0.95,
+   "body_t_in": 0.55,
+   "body_len_in": 0.9,
+   "cord": "spt2_lamp",
+   "blades": [
+    {
+     "name": "A",
+     "u": -0.25,
+     "v": 0,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.625,
+     "rot90": true
+    },
+    {
+     "name": "B",
+     "u": 0.25,
+     "v": 0,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.625,
+     "rot90": true
+    }
+   ]
+  },
+  "nema_1_15p": {
+   "body_w_in": 0.95,
+   "body_t_in": 0.55,
+   "body_len_in": 0.9,
+   "cord": "spt2_lamp",
+   "blades": [
+    {
+     "name": "Hot",
+     "u": -0.25,
+     "v": 0,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.625,
+     "rot90": true
+    },
+    {
+     "name": "Neutral",
+     "u": 0.25,
+     "v": 0,
+     "w": 0.31,
+     "t": 0.06,
+     "len": 0.625,
+     "rot90": true
+    }
+   ]
+  },
+  "nema_5_15p": {
+   "body_w_in": 1.2,
+   "body_t_in": 1.15,
+   "body_len_in": 1.2,
+   "cord": "sjt_appliance",
+   "blades": [
+    {
+     "name": "Hot",
+     "u": -0.25,
+     "v": 0.2,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.625,
+     "rot90": true
+    },
+    {
+     "name": "Neutral",
+     "u": 0.25,
+     "v": 0.2,
+     "w": 0.31,
+     "t": 0.06,
+     "len": 0.625,
+     "rot90": true
+    }
+   ],
+   "pins": [
+    {
+     "name": "Ground",
+     "u": 0,
+     "v": -0.28,
+     "dia": 0.19,
+     "len": 0.73
+    }
+   ]
+  },
+  "nema_14_30p": {
+   "round_body": true,
+   "body_dia_in": 2.0,
+   "body_len_in": 1.6,
+   "cord": "srdt_dryer",
+   "blades": [
+    {
+     "name": "X",
+     "u": -0.5,
+     "v": 0.15,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.75,
+     "rot90": true
+    },
+    {
+     "name": "Y",
+     "u": 0.5,
+     "v": 0.15,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.75,
+     "rot90": true
+    },
+    {
+     "name": "Neutral",
+     "u": 0,
+     "v": 0.55,
+     "w": 0.31,
+     "t": 0.06,
+     "len": 0.75,
+     "rot90": false
+    }
+   ],
+   "pins": [
+    {
+     "name": "Ground",
+     "u": 0,
+     "v": -0.55,
+     "dia": 0.25,
+     "len": 0.8
+    }
+   ]
+  },
+  "nema_14_50p": {
+   "round_body": true,
+   "body_dia_in": 2.1,
+   "body_len_in": 1.7,
+   "cord": "srdt_range",
+   "blades": [
+    {
+     "name": "X",
+     "u": -0.55,
+     "v": 0.1,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.75,
+     "rot90": true
+    },
+    {
+     "name": "Y",
+     "u": 0.55,
+     "v": 0.1,
+     "w": 0.25,
+     "t": 0.06,
+     "len": 0.75,
+     "rot90": true
+    },
+    {
+     "name": "Neutral",
+     "u": 0,
+     "v": 0.6,
+     "w": 0.5,
+     "t": 0.06,
+     "len": 0.75,
+     "rot90": false
+    }
+   ],
+   "pins": [
+    {
+     "name": "Ground",
+     "u": 0,
+     "v": -0.55,
+     "dia": 0.25,
+     "len": 0.8
+    }
+   ]
+  },
+  "usb_a": {
+   "body_w_in": 0.62,
+   "body_t_in": 0.3,
+   "body_len_in": 1.0,
+   "cord": "usb",
+   "shell": {
+    "w": 0.47,
+    "t": 0.18,
+    "len": 0.47
+   }
+  },
+  "usb_c": {
+   "body_w_in": 0.5,
+   "body_t_in": 0.25,
+   "body_len_in": 0.9,
+   "cord": "usb",
+   "shell": {
+    "w": 0.33,
+    "t": 0.1,
+    "len": 0.26
+   }
+  }
+ },
+ "cords": {
+  "_doc": "Cord diameters (inches): UL 62 / NEC 400 flexible cords - SPT-2 zip lamp cord (oval, flat 0.5), SJT appliance, SRDT 3/4-conductor dryer/range, USB cable.",
+  "spt2_lamp": {
+   "dia_in": 0.25,
+   "flat": 0.5
+  },
+  "sjt_appliance": {
+   "dia_in": 0.33,
+   "flat": 1.0
+  },
+  "srdt_dryer": {
+   "dia_in": 0.55,
+   "flat": 0.75
+  },
+  "srdt_range": {
+   "dia_in": 0.62,
+   "flat": 0.75
+  },
+  "usb": {
+   "dia_in": 0.16,
+   "flat": 1.0
+  }
+ },
+ "devices": {
+  "_doc": "Wiring device + panel envelopes (inches): NEMA WD 6 / WD 1 device faces, standard + decorator wall plates (2.75 x 4.5), single-pole breakers 3/4 in wide, 200A load centre tub. Era devices: bakelite 2-slot receptacles, push-button switches (mother-of-pearl top button), toggles, Edison-base plug fuse boxes.",
+  "plate": {
+   "w": 2.75,
+   "h": 4.5,
+   "t": 0.22
+  },
+  "plate_weatherproof": {
+   "w": 3.5,
+   "h": 5.5,
+   "t": 2.8
+  },
+  "duplex": {
+   "face_w": 1.31,
+   "face_h": 1.12,
+   "pitch": 1.5,
+   "proud": 0.18,
+   "slot_t": 0.07,
+   "hot_h": 0.25,
+   "neutral_h": 0.31,
+   "slot_gap": 0.5,
+   "ground_dia": 0.19,
+   "ground_drop": 0.36
+  },
+  "decora": {
+   "w": 1.31,
+   "h": 2.63,
+   "proud": 0.12
+  },
+  "toggle": {
+   "w": 0.33,
+   "l": 0.95,
+   "collar_w": 0.55,
+   "collar_h": 1.0
+  },
+  "round_240": {
+   "dia": 2.1,
+   "proud": 0.3
+  },
+  "usb_port": {
+   "a": [
+    0.52,
+    0.22
+   ],
+   "c": [
+    0.36,
+    0.13
+   ]
+  },
+  "breaker": {
+   "w": 0.75,
+   "h": 3.2,
+   "d": 2.8,
+   "handle": [
+    0.35,
+    0.5,
+    0.45
+   ]
+  },
+  "panel": {
+   "200a": {
+    "w": 14.25,
+    "h": 30,
+    "d": 3.75,
+    "spaces": 40
+   },
+   "100a": {
+    "w": 14.25,
+    "h": 22,
+    "d": 3.75,
+    "spaces": 20
+   }
+  },
+  "fuse_box": {
+   "w": 8,
+   "h": 12,
+   "d": 3.5,
+   "plug_fuses": 4,
+   "fuse_dia": 1.15
+  },
+  "colors": {
+   "ivory": [
+    0.92,
+    0.88,
+    0.78
+   ],
+   "white": [
+    0.96,
+    0.96,
+    0.95
+   ],
+   "bakelite": [
+    0.25,
+    0.13,
+    0.07
+   ],
+   "brass": [
+    0.78,
+    0.62,
+    0.3
+   ],
+   "steel": [
+    0.62,
+    0.63,
+    0.65
+   ],
+   "black": [
+    0.05,
+    0.05,
+    0.055
+   ],
+   "panel_grey": [
+    0.7,
+    0.71,
+    0.72
+   ],
+   "pearl": [
+    0.94,
+    0.92,
+    0.86
+   ]
+  }
  }
 }

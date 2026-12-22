@@ -18,6 +18,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import time
+import os
 import re
 import subprocess
 import sys
@@ -120,8 +122,28 @@ def main() -> None:
     min_verts = int(defaults.get("min_vertices", 1))
     min_smooth = float(defaults.get("min_smooth_ratio", 0.0))
 
-    def save_manifest() -> None:
-        manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    lock_path = manifest_path.with_suffix(".lock")
+
+    def save_manifest(entry: dict | None = None) -> None:
+        """Merge-save under a lock (parallel lines, rule W5): re-read the manifest from disk and replace only this
+        entry, so builders running side by side never erase each other's results or entries added meanwhile."""
+        t0 = time.time()
+        while True:
+            try:
+                fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                break
+            except FileExistsError:
+                if time.time() - t0 > 60:                  # stale lock from a killed process
+                    lock_path.unlink(missing_ok=True)
+                time.sleep(0.05)
+        try:
+            disk = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if entry is not None:
+                disk["assets"] = [entry if a["asset_id"] == entry["asset_id"] else a for a in disk["assets"]]
+            manifest_path.write_text(json.dumps(disk, indent=2) + "\n", encoding="utf-8")
+        finally:
+            os.close(fd)
+            lock_path.unlink(missing_ok=True)
 
     seen_ids, seen_outputs = set(), set()
     only_set = set(args.only) if args.only else None
@@ -143,13 +165,13 @@ def main() -> None:
             asset["status"] = "missing_script"
             summary["missing_scripts"].append(asset_id)
             print(f"[SKIP] {asset_id}: missing script {asset['script']}")
-            save_manifest()
+            save_manifest(asset)
             continue
         if not script_declares_asset(script_path.read_text(encoding="utf-8"), asset_id):
             asset["status"] = "aid_mismatch"
             summary["aid_mismatch"].append(asset_id)
             print(f"[AID] {asset_id}: {asset['script']} never declares this asset id; not building")
-            save_manifest()
+            save_manifest(asset)
             continue
 
         current_hash = build_hash(repo_root, script_path)
@@ -214,7 +236,7 @@ def main() -> None:
             why = qa.get("qa_reason") if not qa_approved else "topology/material gate"
             print(f"[FAIL] {asset_id}: rc={loop_proc.returncode} qa={qa_approved} reason={why} "
                   f"verts={verts} smooth={smooth_ratio} mats={mats} report={asset['last_qa_report']}", flush=True)
-        save_manifest()
+        save_manifest(asset)
 
     print(f"\nBatch complete -> {json.dumps(summary)}")
 

@@ -20,7 +20,7 @@ from hb_helpers import reset_scene, add_cylinder, add_empty, parent_to  # noqa: 
 from phase12_contract import export_glb, finish, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
 # --- END PHASE12 CONTRACT ---
 from phase12_contract import write_product_sheet, cli_target  # noqa: E402
-from lathe import lathe, threads  # noqa: E402
+from lathe import lathe, threads, sweep  # noqa: E402
 import retail_catalog  # noqa: E402
 
 FACTORY = "consumer_lighting"
@@ -112,6 +112,29 @@ def reflector(m, R, z0, neck_r, mol):
     return [house, lens]
 
 
+def emitter_filament(m, board_r, z0, z1):
+    """LED-filament engine: driver board on the collar, glass stem, 4 filament strips in a cage (inches)."""
+    out = [lathe("Emitter_LED_Board", _scale([(0, z0 - 0.02), (board_r, z0 - 0.02), (board_r, z0 + 0.02), (0, z0 + 0.02)]), m["metal"]),
+           lathe("Emitter_Stem", _scale([(0, z0), (0.12, z0), (0.07, z1 - 0.1), (0.1, z1), (0, z1 + 0.04)]), m["glass"])]
+    rr = min(0.45, board_r * 0.8)
+    for i in range(4):
+        a = i * math.pi / 2 + math.pi / 4
+        pts = [(0.08 * math.cos(a), 0.08 * math.sin(a), z1), (rr * math.cos(a), rr * math.sin(a), (z0 + z1) / 2 + 0.05),
+               (rr * 0.8 * math.cos(a), rr * 0.8 * math.sin(a), z0 + 0.15)]
+        out.append(sweep(f"Emitter_Filament_{i}", [tuple(v * IN for v in q) for q in pts], 0.025 * IN, m["metal"], segs=12))
+    return out
+
+
+def emitter_array(m, R, z):
+    """LED array (COB disc + 6 diodes) seated at the reflector's focal plane."""
+    out = [lathe("Emitter_LED_Array", _scale([(0, z - 0.03), (0.32 * R, z - 0.03), (0.32 * R, z + 0.03), (0, z + 0.03)]), m["metal"])]
+    for i in range(6):
+        a = i * math.pi / 3
+        out.append(add_cylinder(f"Emitter_LED_{i}", 0.06 * R * IN, 0.04 * IN,
+                                (0.2 * R * math.cos(a) * IN, 0.2 * R * math.sin(a) * IN, (z + 0.05) * IN), mat=m["ins"]))
+    return out
+
+
 def build_bulb(aid):
     p = PRODUCTS[aid]
     reset_scene()
@@ -133,6 +156,9 @@ def build_bulb(aid):
                 objs.append(add_cylinder(f"Hardware_Pin_{tag}{'a' if py < 0 else 'b'}", pd / 2 * IN, (ln + 0.05) * IN,
                                          (py * IN, 0, sz * (L / 2 - ln / 2 + 0.025) * IN), mat=m["metal"]))
             sockets.append(add_empty(f"Socket_Pins_{tag}", (0, 0, sz * L / 2 * IN)))
+        # emitter: LED strip on an aluminium carrier down the tube (LED T8 retrofit)
+        objs.append(lathe("Emitter_LED_Strip", _scale([(0, -L / 2 + cap + 0.1), (0.18 * R, -L / 2 + cap + 0.1),
+                                                        (0.18 * R, L / 2 - cap - 0.1), (0, L / 2 - cap - 0.1)]), m["metal"]))
         for o in objs + sockets:                    # rotate +90 deg about Y (x' = z, z' = -x), resting on z = 0
             o.location = (o.location[2], o.location[1], -o.location[0] + R * IN)
             o.rotation_euler = (0.0, math.pi / 2, 0.0)
@@ -146,16 +172,19 @@ def build_bulb(aid):
             objs += base_objs
             if p["profile"] == "parabolic_reflector":
                 objs += reflector(m, R, top - 0.02, tr * 1.05, mol)
+                objs += emitter_array(m, R, top + 0.2 * (mol - top))
             else:
                 cl = 0.25 * p["d_in"] if p["d_in"] > 2 else 0.2 * p["d_in"]       # LED driver collar
                 neck = min(tr * 1.25, R * 0.8)
                 objs.append(lathe("Body_Collar", _scale([(tr * 0.98, top - 0.03)] + _taper(tr * 1.02, top - 0.03, neck, top + cl, n=6)), m["body"]))
                 objs.append(lathe("Glass_Bulb", _scale(glass_profile(p, R, top + cl - 0.02, neck * 0.97, mol)), m["glass"]))
+                objs += emitter_filament(m, neck * 0.9, top + cl, top + cl + 0.55 * (mol - top - cl))
         else:                                                          # GU10 pins under an MR reflector
             base_objs, top = pin_base(m, b)
             objs += base_objs
             objs.append(lathe("Body_Base_Puck", _scale([(0, top - 0.04), (0.33 * R, top - 0.04), (0.35 * R, top + 0.12), (0, top + 0.12)]), m["body"]))
             objs += reflector(m, R, top + 0.10, 0.34 * R, mol)
+            objs += emitter_array(m, R * 0.8, top + 0.16)
         sockets.append(add_empty("Socket_Base", (0.0, 0.0, 0.0)))
         size, center = (2 * R * IN, 2 * R * IN, mol * IN), (0.0, 0.0, mol / 2 * IN)
     for o in objs + sockets:

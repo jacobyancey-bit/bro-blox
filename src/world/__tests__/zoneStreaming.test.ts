@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   AssetCache,
+  assetUrlForTier,
   ZoneTracker,
   cellAt,
   exteriorTier,
@@ -126,5 +127,16 @@ describe('asset cache', () => {
     expect(cache.tick(35_000)).toEqual(['sofa']);
     expect(disposed).toEqual(['sofa']);
     expect(cache.size).toBe(0);
+  });
+});
+
+describe('LOD tier', () => {
+  const lods = { land_tree_oak_old: { lod1: '/models/lod/land_tree_oak_old_lod1.glb', tris_full: 566660, tris_lod1: 134862, budget: 150000 } };
+  it('serves the LOD1 in the mid ring, the full model near, nothing far', () => {
+    const full = '/models/phase12_vehicles/land_tree_oak_old.glb';
+    expect(assetUrlForTier('land_tree_oak_old', full, 'full', lods)).toBe(full);
+    expect(assetUrlForTier('land_tree_oak_old', full, 'lod', lods)).toBe('/models/lod/land_tree_oak_old_lod1.glb');
+    expect(assetUrlForTier('land_tree_oak_old', full, 'none', lods)).toBeNull();
+    expect(assetUrlForTier('sport_ball_tennis', '/x.glb', 'lod', lods)).toBe('/x.glb');
   });
 });

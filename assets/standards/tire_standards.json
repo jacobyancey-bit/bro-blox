@@ -1,0 +1,85 @@
+{
+  "_doc": "Tires, valves and rims (user 2026-12-22: 'tires are bald and plain - add treads, air valves, rims with depth that fit'). One shared kit (blender/scripts/_shared/tires.py) builds every tire from a tread CLASS: real tread blocks on the crown (depth = new tread depth), circumferential grooves, shoulder blocks, sipes, tread-wear bars, sidewall rim protector + lettering band, bead seat; valve stems by kind; rims by style with barrel depth (drop centre, bead seats, flanges), spokes/windows, lug nuts on a standard bolt pattern, centre cap. The tread reference image of each class (assets/standards/tire_treads/<class>.png, generated from the class layout by `python scripts/tire_refs.py`) is the image approval standard: the depth audit measures the QA render's tread void ratio and edge density against the class band (numeric, rule A2) and the vision critique compares render vs reference (advisory). Fictional makes only (L2): sidewall text is the plant's own brand.",
+  "_sources": {
+    "tread_depth": "New tread depth: passenger 10/32 in, touring/performance 9-10/32, winter 11-12/32, light-truck A/T 12-15/32, M/T 18-20/32, trailer ST 8-9/32; legal minimum 2/32 (wear bars molded at 2/32 in the main grooves - FMVSS 139 / UTQG practice).",
+    "void_ratio": "Typical void (groove) ratios: highway rib 25-30 %, all-season 28-34 %, winter 33-38 %, A/T 35-42 %, M/T 45-55 %, slick 0 % (tread design literature, rounded).",
+    "pitch": "Tread pitches around a passenger tire: 60-80, varied pitch lengths for noise; truck M/T 28-36 lugs.",
+    "rims": "Tire & Rim Association approved rim width ~ 70-90 % of section width; bolt patterns from vehicle_standards.interfaces.wheel_bolt_patterns; valve hole 0.453 in (TR413) / 0.625 in (TPMS clamp-in).",
+    "valves": "TR413 snap-in rubber valve (1.25 in), TR418 longer, metal clamp-in TPMS valve with sensor, Schrader core; bias-ply era tires used tube valves."
+  },
+  "tread_classes": {
+    "highway_rib": {"label": "highway rib", "depth_32": 10, "grooves": 4, "groove_w": 0.045, "pitches": 64, "void": [0.22, 0.32],
+                    "blocks": "ribs", "lateral": "sipe", "shoulder": "solid", "sipes_per_pitch": 2},
+    "all_season": {"sipe": 0.03, "lat": 0.13, "label": "all-season", "depth_32": 10, "grooves": 4, "groove_w": 0.045, "pitches": 68, "void": [0.26, 0.36],
+                   "blocks": "staggered", "lateral": "slant", "shoulder": "blocks", "sipes_per_pitch": 2},
+    "touring_directional": {"lat": 0.19, "label": "directional touring", "depth_32": 10, "grooves": 3, "groove_w": 0.05, "pitches": 60, "void": [0.26, 0.36],
+                            "blocks": "chevron", "lateral": "v", "shoulder": "blocks", "sipes_per_pitch": 1},
+    "performance_asym": {"lat": 0.15, "label": "asymmetric performance", "depth_32": 9, "grooves": 3, "groove_w": 0.06, "pitches": 56, "void": [0.22, 0.32],
+                         "blocks": "asym", "lateral": "slant_outer", "shoulder": "solid_outer", "sipes_per_pitch": 1},
+    "winter": {"sipe": 0.03, "lat": 0.13, "label": "winter", "depth_32": 12, "grooves": 4, "groove_w": 0.045, "pitches": 66, "void": [0.3, 0.4],
+               "blocks": "staggered", "lateral": "zigzag", "shoulder": "blocks", "sipes_per_pitch": 3},
+    "lt_all_terrain": {"lat": 0.1, "label": "light-truck all-terrain", "depth_32": 14, "grooves": 3, "groove_w": 0.07, "pitches": 44, "void": [0.33, 0.44],
+                       "blocks": "interlock", "lateral": "wide", "shoulder": "lugs", "sipes_per_pitch": 2, "stone_ejectors": true},
+    "lt_mud_terrain": {"label": "light-truck mud-terrain", "depth_32": 19, "grooves": 2, "groove_w": 0.14, "pitches": 32, "void": [0.42, 0.58],
+                       "blocks": "lugs", "lateral": "open", "shoulder": "sidebiters", "sipes_per_pitch": 0, "stone_ejectors": true},
+    "vintage_bias": {"lat": 0.05, "label": "vintage bias-ply (whitewall)", "depth_32": 11, "grooves": 5, "groove_w": 0.05, "pitches": 70, "void": [0.2, 0.32],
+                     "blocks": "zigzag_ribs", "lateral": "zigzag", "shoulder": "solid", "sipes_per_pitch": 0, "whitewall_in": 2.5},
+    "trailer_st": {"label": "special-trailer rib", "depth_32": 8, "grooves": 4, "groove_w": 0.06, "pitches": 60, "void": [0.2, 0.3],
+                   "blocks": "ribs", "lateral": "none", "shoulder": "solid", "sipes_per_pitch": 0}
+  },
+  "valves": {
+    "tr413": {"label": "TR413 snap-in rubber", "len_in": 1.25, "dia_in": 0.6, "cap_dia_in": 0.34, "body": "rubber"},
+    "tpms_clamp": {"label": "metal clamp-in TPMS", "len_in": 1.5, "dia_in": 0.42, "cap_dia_in": 0.34, "body": "aluminum", "nut": true},
+    "tube_valve": {"label": "inner-tube valve (bias-ply era)", "len_in": 1.5, "dia_in": 0.35, "cap_dia_in": 0.32, "body": "brass"}
+  },
+  "rim_styles": {
+    "steel_vent": {"label": "stamped steel, vent holes", "windows": 8, "finish": "steel_black"},
+    "steel_hubcap": {"label": "steel with full wheel cover", "windows": 0, "cover": true, "finish": "silver"},
+    "alloy_5spoke": {"label": "alloy 5-spoke", "spokes": 5, "spoke_w": 0.26, "finish": "silver"},
+    "alloy_split5": {"label": "alloy split 5-spoke", "spokes": 10, "spoke_w": 0.12, "paired": true, "finish": "gunmetal"},
+    "alloy_mesh": {"label": "alloy mesh / cross-spoke", "spokes": 20, "spoke_w": 0.06, "cross": true, "finish": "silver"},
+    "alloy_turbine": {"label": "alloy turbine", "spokes": 14, "spoke_w": 0.085, "twist_deg": 25, "finish": "silver"},
+    "truck_6lug": {"label": "truck alloy 6-spoke", "spokes": 6, "spoke_w": 0.24, "finish": "machined"},
+    "beadlock": {"label": "off-road beadlock", "spokes": 8, "spoke_w": 0.16, "beadlock_bolts": 24, "finish": "matte_black"},
+    "wire_vintage": {"label": "chrome wire (vintage)", "wire_spokes": 56, "spinner": true, "finish": "chrome"},
+    "trailer_modular": {"label": "modular trailer steel", "windows": 5, "finish": "white"}
+  },
+  "rim_finishes": {"steel_black": [0.08, 0.08, 0.085], "silver": [0.78, 0.79, 0.8], "gunmetal": [0.3, 0.31, 0.33], "machined": [0.72, 0.72, 0.72],
+                   "matte_black": [0.06, 0.06, 0.06], "chrome": [0.9, 0.9, 0.92], "white": [0.92, 0.92, 0.9]},
+  "fitment": {"tread_width_of_section": 0.8, "rim_width_of_section": [0.7, 0.92], "bead_seat_drop_in": 0.6, "flange_h_in": 0.7, "barrel_wall_in": 0.2, "valve_hole_in": {"tr413": 0.453, "tpms_clamp": 0.625, "tube_valve": 0.453}},
+  "tires": {
+    "tire_highway_rib_205_55r16": {"code": "205/55R16", "tread": "highway_rib", "valve": "tr413"},
+    "tire_all_season_215_55r17": {"code": "215/55R17", "tread": "all_season", "valve": "tpms_clamp"},
+    "tire_touring_directional_225_45r17": {"code": "225/45R17", "tread": "touring_directional", "valve": "tpms_clamp"},
+    "tire_performance_asym_245_40r18": {"code": "245/40R18", "tread": "performance_asym", "valve": "tpms_clamp"},
+    "tire_winter_205_55r16": {"code": "205/55R16", "tread": "winter", "valve": "tr413"},
+    "tire_lt_all_terrain_265_70r17": {"code": "265/70R17", "tread": "lt_all_terrain", "valve": "tr413"},
+    "tire_lt_mud_terrain_35x12_50r17": {"code": "35x12.50R17", "tread": "lt_mud_terrain", "valve": "tr413"},
+    "tire_vintage_whitewall_215_75r14_e1950": {"code": "215/75R14", "tread": "vintage_bias", "valve": "tube_valve"},
+    "tire_trailer_st_205_75r15": {"code": "205/75R15", "tread": "trailer_st", "valve": "tr413"}
+  },
+  "rims": {
+    "rim_steel_vent_16x6_5x114": {"dia": 16, "width": 6.0, "bolts": "5x114.3", "style": "steel_vent", "offset_mm": 40},
+    "rim_steel_hubcap_16x6_5x114": {"dia": 16, "width": 6.0, "bolts": "5x114.3", "style": "steel_hubcap", "offset_mm": 40},
+    "rim_alloy_5spoke_17x7_5x114": {"dia": 17, "width": 7.0, "bolts": "5x114.3", "style": "alloy_5spoke", "offset_mm": 45},
+    "rim_alloy_split5_18x8_5x120": {"dia": 18, "width": 8.0, "bolts": "5x120", "style": "alloy_split5", "offset_mm": 35},
+    "rim_alloy_mesh_17x7_5x112": {"dia": 17, "width": 7.0, "bolts": "5x112", "style": "alloy_mesh", "offset_mm": 42},
+    "rim_alloy_turbine_17x7_5x100": {"dia": 17, "width": 7.0, "bolts": "5x100", "style": "alloy_turbine", "offset_mm": 45},
+    "rim_truck_6lug_17x8_6x139": {"dia": 17, "width": 8.0, "bolts": "6x139.7", "style": "truck_6lug", "offset_mm": 18},
+    "rim_beadlock_17x9_6x139": {"dia": 17, "width": 9.0, "bolts": "6x139.7", "style": "beadlock", "offset_mm": -12},
+    "rim_wire_vintage_14x6_5x114_e1950": {"dia": 14, "width": 6.0, "bolts": "5x114.3", "style": "wire_vintage", "offset_mm": 0},
+    "rim_trailer_modular_15x6_5x114": {"dia": 15, "width": 6.0, "bolts": "5x114.3", "style": "trailer_modular", "offset_mm": 0}
+  },
+  "wheels": {
+    "wheel_sedan_highway_16": {"rim": "rim_steel_hubcap_16x6_5x114", "tire": "tire_highway_rib_205_55r16"},
+    "wheel_winter_steel_16": {"rim": "rim_steel_vent_16x6_5x114", "tire": "tire_winter_205_55r16"},
+    "wheel_mesh_all_season_17": {"rim": "rim_alloy_mesh_17x7_5x112", "tire": "tire_all_season_215_55r17"},
+    "wheel_sport_directional_17": {"rim": "rim_alloy_5spoke_17x7_5x114", "tire": "tire_touring_directional_225_45r17"},
+    "wheel_turbine_touring_17": {"rim": "rim_alloy_turbine_17x7_5x100", "tire": "tire_touring_directional_225_45r17"},
+    "wheel_performance_18": {"rim": "rim_alloy_split5_18x8_5x120", "tire": "tire_performance_asym_245_40r18"},
+    "wheel_truck_all_terrain_17": {"rim": "rim_truck_6lug_17x8_6x139", "tire": "tire_lt_all_terrain_265_70r17"},
+    "wheel_offroad_mud_17": {"rim": "rim_beadlock_17x9_6x139", "tire": "tire_lt_mud_terrain_35x12_50r17"},
+    "wheel_vintage_whitewall_14_e1950": {"rim": "rim_wire_vintage_14x6_5x114_e1950", "tire": "tire_vintage_whitewall_215_75r14_e1950"},
+    "wheel_trailer_15": {"rim": "rim_trailer_modular_15x6_5x114", "tire": "tire_trailer_st_205_75r15"}
+  }
+}

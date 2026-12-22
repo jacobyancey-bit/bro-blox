@@ -32,6 +32,8 @@ import foliage  # noqa: E402
 import landscape  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
+IN = 1 / 12.0
+
 FACTORY = "trees"
 PRODUCTS = {f"land_tree_{sp}_{st}": (sp, st) for sp, st in landscape.TREES}
 LEAVES = {"land_leaf_oak": "oak", "land_leaf_maple": "maple", "land_leaf_birch": "birch",
@@ -53,6 +55,65 @@ PRODUCTS.update({k: ("palm_leaf", v) for k, v in PALM_LEAVES.items()})
 # "land_leaf_coconut_pinna" "land_leaf_coconut_frond" "land_leaf_fan_palm"
 
 
+PART_NAMES = {"oak": ("Leaf_Blade", "Leaf_Petiole"), "maple": ("Leaf_Blade", "Leaf_Petiole"), "birch": ("Leaf_Blade", "Leaf_Petiole"),
+              "pine": ("Leaf_Needles", "Fascicle_Sheath"), "spruce": ("Leaf_Needles", "Shoot_Twig_Stem"),
+              "fan": ("Leaf_Fan_Blade", "Leaf_Petiole", "Leaf_Fan_Ribs"), "pinna": ("Leaf_Pinna_Blade", "Pinna_Stalk", "Pinna_Midrib"),
+              "frond": ("Frond_Pinna_Blades", "Frond_Rachis", "Frond_Pinna_Midribs")}
+
+
+def split_parts(me, names, mat):
+    """Split a master-unit mesh on its 'part' face attribute (foliage kit: 0 blade, 1 stalk, 2 rib) into named objects."""
+    import bmesh as _bm
+    src = _bm.new()
+    src.from_mesh(me)
+    lay = src.faces.layers.int.get("part")
+    objs = []
+    for code, name in enumerate(names):
+        bm = src.copy()
+        ly = bm.faces.layers.int.get("part")
+        drop = [f for f in bm.faces if (f[ly] if ly is not None else 0) != code]
+        _bm.ops.delete(bm, geom=drop, context="FACES")
+        if not bm.faces:
+            bm.free()
+            continue
+        m2 = bpy.data.meshes.new(name)
+        bm.to_mesh(m2)
+        bm.free()
+        m2.polygons.foreach_set("use_smooth", [True] * len(m2.polygons))
+        m2.materials.append(mat)
+        ob = bpy.data.objects.new(name, m2)
+        bpy.context.collection.objects.link(ob)
+        objs.append(ob)
+    src.free()
+    return objs
+
+
+def leaf_veins(kind, mat):
+    """Raised midrib + secondary veins laid on the leaf surface (foliage.leaf_point): pinnate for oak/birch,
+    palmate (one main vein per lobe) for maple."""
+    L = foliage.LEAF[kind]
+    up = Vector((0, 0, 0.012 * IN))
+    objs = []
+
+    def vein(name, uts, r):
+        pts = [tuple(foliage.leaf_point(kind, u, t) + up) for u, t in uts]
+        objs.append(sweep(name, pts, r, mat, segs=12))
+    if L.get("palmate"):
+        n = L["lobes"]
+        for k in range(n):
+            u = max(-0.95, min(0.95, (k - (n - 1) / 2) * 2 / n))
+            nm = "Leaf_Midrib" if k == n // 2 else f"Leaf_Vein_{k}"
+            vein(nm, [(u, 0.02 + 0.85 * i / 11) for i in range(12)], (0.03 if k == n // 2 else 0.02) * IN)
+    else:
+        vein("Leaf_Midrib", [(0.0, 0.0 + 0.95 * i / 15) for i in range(16)], 0.03 * IN)
+        pairs = max(4, (L["lobes"] or 8) // 1)
+        for k in range(pairs):
+            t0 = 0.12 + 0.72 * k / max(1, pairs - 1)
+            for side in (-1, 1):
+                vein(f"Leaf_Vein_{k}{'L' if side < 0 else 'R'}", [(side * 0.85 * i / 7, min(0.97, t0 + 0.14 * i / 7)) for i in range(8)], 0.015 * IN)
+    return objs
+
+
 def build_leaf(aid):
     """The high-detail master leaf the trees multiply, at true size (the large image of the leaf)."""
     kind = PRODUCTS[aid][1]
@@ -61,14 +122,17 @@ def build_leaf(aid):
     root = add_empty(aid, (0, 0, 0))
     leaf = make_mat(f"Foliage_{kind}", (*spec["leaf"], 1), roughness=0.6)
     me = foliage.leaf_mesh(kind, name=f"Leaf_{kind}")
-    me.materials.append(leaf)
-    ob = bpy.data.objects.new("Foliage_Leaf", me)
-    bpy.context.collection.objects.link(ob)
-    objs = [ob, add_empty("Socket_Petiole", (0, 0, 0))]
+    parts = split_parts(me, PART_NAMES[kind], leaf)
+    if kind in foliage.LEAF:
+        parts += leaf_veins(kind, make_mat(f"Foliage_{kind}_Vein", tuple(min(1.0, c * 1.25) for c in spec["leaf"]) + (1,), roughness=0.55))
+    objs = parts + [add_empty("Socket_Petiole", (0, 0, 0))]
     for o in objs:
         parent_to(o, root)
-    dims = ob.dimensions
-    finish(root, aid, (max(dims.x, 0.02), max(dims.y, 0.02), max(dims.z, 0.01)), tuple(ob.location))
+    bpy.context.view_layer.update()
+    vs = [o.matrix_world @ v.co for o in parts for v in o.data.vertices]
+    lo = [min(v[i] for v in vs) for i in range(3)]
+    hi = [max(v[i] for v in vs) for i in range(3)]
+    finish(root, aid, tuple(max(hi[i] - lo[i], 0.01) for i in range(3)), tuple((hi[i] + lo[i]) / 2 for i in range(3)))
     info = foliage.LEAF.get(kind, {})
     write_product_sheet(aid, {"factory": FACTORY, "leaf": kind, "mass_lb": 0.001,
                               "size_in": {"length": info.get("len_in"), "width": info.get("wid_in")},
@@ -151,10 +215,8 @@ def build_palm_leaf(aid):
         else:
             me = foliage.frond_mesh(sp["frond_len_ft"], sp["pinnae_per_side"], sp["pinna_len_in"], sp["pinna_wid_in"], arch=0.3, seed=7, name="Frond_coconut", res="high")
             mass, size = sp["frond_mass_lb"], {"length_ft": sp["frond_len_ft"], "pinnae": 2 * sp["pinnae_per_side"]}
-    me.materials.append(make_mat(f"Foliage_{'fan_palm' if kind == 'fan' else 'coconut_palm'}", (*rgb, 1), roughness=0.6))
-    ob = bpy.data.objects.new("Foliage_Leaf", me)
-    bpy.context.collection.objects.link(ob)
-    objs = [ob, add_empty("Socket_Petiole", (0, 0, 0))]
+    parts = split_parts(me, PART_NAMES[kind], make_mat(f"Foliage_{'fan_palm' if kind == 'fan' else 'coconut_palm'}", (*rgb, 1), roughness=0.6))
+    objs = parts + [add_empty("Socket_Petiole", (0, 0, 0))]
     for o in objs:
         parent_to(o, root)
     bpy.context.view_layer.update()

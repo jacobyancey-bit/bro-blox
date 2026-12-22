@@ -138,6 +138,33 @@ parent_to(oven_win, oven_door)
 oven_handle = add_beveled_box("Oven_Door_Handle", (1.76, 0.14, 0.09), (0.0, -1.16, 2.12), mat_brass, 0.02, 2)
 parent_to(oven_handle, oven_door)
 
+# Depth (range card): chrome drip bowls under the coil elements, two wire oven racks behind the door, a storage
+# drawer in the kick space, an anti-tip bracket at the rear foot, and the shared cord kit (SRDT range cord ->
+# NEMA 14-50P on the floor behind the range).
+import sys as _s0  # noqa: E402
+_s0.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+import cords as _K  # noqa: E402
+mat_chrome = make_mat("Mat_Chrome_Drip", (0.85, 0.86, 0.87, 1.0), roughness=0.25, metallic=0.85)
+mat_cord = make_mat("Mat_Cord_Gray", (0.32, 0.33, 0.34, 1.0), roughness=0.6)
+for idx, bx, by in burner_positions:
+    bowl = add_cylinder(f"Drip_Bowl_{idx}", 0.34, 0.03, (bx, by, 3.035), (0.0, 0.0, 0.0), mat_chrome, verts=40)
+    parent_to(bowl, root)
+for r, rz in enumerate([0.95, 1.55]):
+    parts = [add_beveled_box(f"Oven_Rack_{r}_Frame", (2.0, 1.6, 0.03), (0.0, 0.05, rz), mat_chrome, 0.012, 3)]
+    for i in range(9):
+        parts.append(add_beveled_box(f"Oven_Rack_{r}_Wire_{i}", (0.025, 1.6, 0.025), (-0.88 + i * 0.22, 0.05, rz + 0.025),
+                                     mat_chrome, 0.01, 3))
+    for o in parts:
+        parent_to(o, root)
+drawer = add_beveled_box("Storage_Drawer", (2.2, 0.06, 0.3), (0.0, -1.02, 0.22), mat_cream, 0.02, 3)
+parent_to(drawer, root)
+parent_to(add_beveled_box("Storage_Drawer_Pull", (1.0, 0.06, 0.05), (0.0, -1.07, 0.27), mat_brass, 0.02, 3), root)
+parent_to(add_beveled_box("Kick_Plate", (2.3, 0.04, 0.06), (0.0, -0.98, 0.03), mat_iron, 0.012, 3), root)
+parent_to(add_beveled_box("Anti_Tip_Bracket", (0.25, 0.25, 0.12), (-1.0, 0.94, 0.06), mat_iron, 0.015, 3), root)
+for o in _K.corded((0.5 * 12, 1.0 * 12 + 0.1, 0.45 * 12), "y", "nema_14_50p",
+                   {"cord": mat_cord, "metal": mat_chrome}, floor_z=0.0):
+    parent_to(o, root)
+
 # Stand-use socket & collider
 parent_to(add_empty("Socket_StandUse", (0.0, -2.2, 0.0)), root)
 parent_to(add_collider_box("Collider_Box_01", (2.5, 2.1, 3.6), (0.0, 0.0, 1.8)), root)

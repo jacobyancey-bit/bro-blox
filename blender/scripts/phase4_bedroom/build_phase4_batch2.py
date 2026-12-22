@@ -11,6 +11,10 @@ def build_single_bed():
     ms = make_mat("Mat_Sheet", (0.95, 0.92, 0.87, 1.0), 0.88)
     mq = make_mat("Mat_Quilt_Blue", (0.48, 0.62, 0.74, 1.0), 0.86)
     parent_to(add_beveled_box("Bed_Frame", (3.5, 6.5, 0.50), (0, 0, 0.80), mw, 0.04, 2), root)
+    for t, sx in (("L", -1), ("R", 1)):                       # side rails + legs: the frame stands on the floor
+        parent_to(add_beveled_box(f"Bed_Side_Rail_{t}", (0.12, 5.9, 0.56), (sx * 1.75, 0, 0.80), mw, 0.03, 3), root)
+    for i, (lx, ly) in enumerate([(-1.55, -3.05), (1.55, -3.05), (-1.55, 3.05), (1.55, 3.05)]):
+        parent_to(add_beveled_box(f"Bed_Leg_{i}", (0.28, 0.28, 0.56), (lx, ly, 0.28), mw, 0.03, 3), root)
     parent_to(add_beveled_box("Bed_Headboard", (3.5, 0.30, 2.65), (0, 3.10, 1.875), mw, 0.05, 2), root)
     parent_to(add_beveled_box("Bed_Mattress", (3.2, 5.95, 0.60), (0, 0, 1.35), ms, 0.08, 3), root)
     parent_to(add_beveled_box("Blanket_Fold_Toggle", (3.32, 4.25, 0.22), (0, -0.85, 1.72), mq, 0.08, 3), root)

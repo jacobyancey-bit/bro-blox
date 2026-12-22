@@ -68,7 +68,15 @@ def build_lantern_post():
     ml = make_mat("Mat_Bulb", (1.0, 0.88, 0.58, 1.0), 0.25, emission=(1.0, 0.82, 0.48, 1.0), emission_strength=2.5)
     parent_to(add_cylinder("Post_Base", 0.36, 0.6, (0, 0, 0.3), (0, 0, 0), mi), root)
     parent_to(add_cylinder("Post_Pole", 0.12, 6.2, (0, 0, 3.4), (0, 0, 0), mi), root)
-    parent_to(add_beveled_box("Lantern_Cage", (0.76, 0.76, 0.95), (0, 0, 6.85), mi, 0.04, 2), root)
+    # Lantern: cap + pan + 4 corner posts framing 4 seeded-glass panes around the bulb
+    mg = make_mat("Mat_Lantern_Glass", (0.95, 0.92, 0.82, 1.0), 0.08, emission=(1.0, 0.85, 0.55, 1.0), emission_strength=0.6)
+    parent_to(add_beveled_box("Lantern_Cage_Cap", (0.86, 0.86, 0.14), (0, 0, 7.26), mi, 0.03, 3), root)
+    parent_to(add_cylinder("Lantern_Cage_Finial", 0.05, 0.22, (0, 0, 7.44), (0, 0, 0), mi), root)
+    parent_to(add_beveled_box("Lantern_Cage_Pan", (0.78, 0.78, 0.1), (0, 0, 6.43), mi, 0.03, 3), root)
+    for i, (px, py) in enumerate([(-0.36, -0.36), (0.36, -0.36), (-0.36, 0.36), (0.36, 0.36)]):
+        parent_to(add_beveled_box(f"Lantern_Cage_Post_{i}", (0.06, 0.06, 0.76), (px, py, 6.85), mi, 0.015, 3), root)
+    for i, (cx, cy, sx, sy) in enumerate([(0, -0.355, 0.66, 0.02), (0, 0.355, 0.66, 0.02), (-0.355, 0, 0.02, 0.66), (0.355, 0, 0.02, 0.66)]):
+        parent_to(add_beveled_box(f"Lantern_Glass_Pane_{i}", (sx, sy, 0.72), (cx, cy, 6.85), mg, 0.005, 3), root)
     bpy.ops.mesh.primitive_uv_sphere_add(radius=0.24, location=(0, 0, 6.85))
     b = bpy.context.active_object; b.name = "Lamp_Bulb_Emissive"; b.data.materials.append(ml); parent_to(b, root)
     parent_to(add_beveled_box("Switch_Toggle", (0.10, 0.10, 0.20), (0, -0.18, 4.0), mi, 0.01, 1), root)

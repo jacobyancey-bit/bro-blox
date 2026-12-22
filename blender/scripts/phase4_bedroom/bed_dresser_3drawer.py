@@ -72,6 +72,24 @@ def parent_to(child, parent):
     child.matrix_parent_inverse = parent.matrix_world.inverted()
 
 
+def build_drawer(name, w, h, depth, front_y, cz, mat_front, mat_box, pulls, mat_pull):
+    """Drawer = overlay front + open-top box (bottom, sides, back) parented to the front; pivot on the front face so it
+    slides along -Y. pulls: x offsets of the pulls."""
+    front = add_beveled_box(f"{name}_Front", (w, 0.06, h), (0.0, front_y - 0.03, cz), mat_front, 0.02, 3)
+    set_origin_to_point(front, (0.0, front_y, cz))
+    parent_to(front, root)
+    bw, bh, t = w - 0.3, h - 0.16, 0.04
+    y0, y1 = front_y, front_y + depth
+    for part, size, c in (("Bottom", (bw, depth, t), (0.0, (y0 + y1) / 2, cz - bh / 2 + t / 2)),
+                          ("SideL", (t, depth, bh), (-bw / 2 + t / 2, (y0 + y1) / 2, cz)),
+                          ("SideR", (t, depth, bh), (bw / 2 - t / 2, (y0 + y1) / 2, cz)),
+                          ("Back", (bw, t, bh), (0.0, y1 - t / 2, cz))):
+        parent_to(add_beveled_box(f"{name}_DrawerBox_{part}", size, c, mat_box, 0.01, 3), front)
+    for i, kx in enumerate(pulls):
+        parent_to(add_beveled_box(f"{name}_Pull_{i}", (0.14, 0.10, 0.12), (kx, front_y - 0.11, cz), mat_pull, 0.02, 3), front)
+    return front
+
+
 # ---------------------------------------------------------------------------
 # Build Asset
 # ---------------------------------------------------------------------------
@@ -93,14 +111,11 @@ top = add_beveled_box("Dresser_Top", (3.55, 1.62, 0.17), (0.0, 0.0, 2.915), mat_
 parent_to(carcass, root)
 parent_to(top, root)
 
-# 3 Sliding Drawers
+# Case side panels (proud of the painted body) + 3 drawers: overlay fronts with even reveals, open boxes behind
+for t, sx in (("L", -1), ("R", 1)):
+    parent_to(add_beveled_box(f"Dresser_Side_{t}", (0.06, 1.52, 2.48), (sx * 1.70, 0.0, 1.59), mat_body, 0.02, 3), root)
 for idx, dz in enumerate([0.82, 1.62, 2.42], start=1):
-    drw = add_beveled_box(f"Drawer_0{idx}", (3.10, 1.25, 0.66), (0.0, -0.18, dz), mat_body, 0.025, 2)
-    set_origin_to_point(drw, (0.0, -0.78, dz))
-    parent_to(drw, root)
-    for side, kx in (("L", -0.85), ("R", 0.85)):
-        pull = add_beveled_box(f"Drawer_0{idx}_Pull_{side}", (0.14, 0.10, 0.14), (kx, -0.86, dz), mat_brass, 0.02, 2)
-        parent_to(pull, drw)
+    build_drawer(f"Drawer_0{idx}", 3.18, 0.72, 1.25, -0.75, dz, mat_body, mat_wood, (-0.85, 0.85), mat_brass)
 
 # Sockets & Collider
 parent_to(add_empty("Socket_StandUse", (0.0, -1.8, 0.0)), root)
