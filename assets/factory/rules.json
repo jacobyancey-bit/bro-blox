@@ -613,6 +613,27 @@
       "proofs": [],
       "disproofs": [],
       "created_utc": "2026-12-22T15:22:54+00:00"
+    },
+    "OVR-005": {
+      "rule": "A2",
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). Depth approvals: a product with a depth card (assets/standards/depth_cards.json) must also pass D1 identity (every real part, named), D2 connections (cords + plugs with a verified matching receptacle, ports, valves, handles), D3 support (feet/stand/mount; rests on z=0 with the centre of mass over the footprint), D4 surface detail (vertex floors, feature counts, normal maps) and D5 budget (triangle budget or an LOD1); the vision critique of the renders lists missing features as advisory work orders. A failing item is rebuilt from its factory (G1) until all five pass; after 3 failed attempts the fix moves to a shared helper (Q4/K1), after 5 it is parked with the reason. A D4 feature count that the product's spec declares (drawers, doors, shelves, seats, burners in assets/standards/*_standards.json) is gated at the spec count (never below 1) instead of the card minimum, so a real 1-drawer product is not a false reject; the card minimum still applies when the spec is silent.",
+      "metric": "false_rejects",
+      "better": "lower",
+      "why": "night shift 2026-12-22: home_nightstand_kid passes D1-D3+D5 and builds exactly its spec (drawers: 1), but casegoods_drawers D4 demands >= 2 fronts; adding a fake front would misrepresent the product (G1), so parked at round 1 pending this proposal",
+      "enforced_by": "scripts/depth_audit.py D4 detail",
+      "status": "open",
+      "proofs": [
+        {
+          "asset": "home_nightstand_kid",
+          "factory": "furniture",
+          "before": 1.0,
+          "after": 0.0,
+          "note": "spec drawers=1, built 1 front + DrawerBox; card D4 min 2 -> spec-gated min 1 passes; D1-D3,D5 already pass; no geometry change",
+          "utc": "2026-12-22T17:44:37+00:00"
+        }
+      ],
+      "disproofs": [],
+      "created_utc": "2026-12-22T17:44:32+00:00"
     }
   }
 }
