@@ -19,7 +19,7 @@
     {
       "id": "marine",
       "sector": "industrial",
-      "status": "in_progress",
+      "status": "done",
       "factories": [
         "hull",
         "outboard",
@@ -28,12 +28,12 @@
       "standards": "hull class ratios (LOA/beam, deadrise 12-24 deg), outboard shaft 15/20/25 in, prop dia/pitch by HP class, cleat sizes",
       "products": "12 ft jon boat, 16 ft aluminum fishing boat, 20 ft center console, canoe, kayak, sailing dinghy",
       "test": "buoyancy: displaced volume >= loaded mass; freeboard band; transom height == shaft length",
-      "progress": "SSOT + hull hydrostatics prepped (marine_standards.json, _shared/marine.py); next: hull/outboard/marine_hardware factories"
+      "progress": "17 products (6 boats, 4 outboards, 7 hardware) verified except mar_boat_jon_12 parked x3 on OVR-002 (vision-faceting corroboration); outdoors_marine aisle 9/9"
     },
     {
       "id": "aerospace",
       "sector": "industrial",
-      "status": "todo",
+      "status": "in_progress",
       "factories": [
         "airframe",
         "aero_engine",

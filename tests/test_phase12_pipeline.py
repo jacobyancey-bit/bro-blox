@@ -361,6 +361,32 @@ class Plant(unittest.TestCase):
         makes = {r["make"] for r in retail_catalog.skus() if r["type"] == "linen"}
         self.assertEqual(makes, {"willowmere", "cloudnest", "hearthway_basics"})
 
+    def test_marine_line(self):
+        """Night backlog 'marine': hulls float with freeboard (Archimedes on the same lines the factory lofts), USCG
+        persons capacity, every motor's shaft = its hull's transom class, factories declare their ids."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import marine  # noqa: E402
+        S = marine.spec()
+        self.assertEqual(marine.persons_capacity(marine.hull("fishing_16")), round(16 * 6.0 / 15))   # 33 CFR 183.35
+        for hid, h in S["hulls"].items():
+            r = marine.report(hid)
+            self.assertGreaterEqual(r["freeboard_ft"], r["min_freeboard_ft"], f"{hid} rides too low loaded")
+            vol = marine.displaced_ft3(marine.hull(hid), r["draft_ft"]) * S["water_lb_ft3"]["fresh"]
+            self.assertAlmostEqual(vol, r["loaded_lb"]["total"], delta=r["loaded_lb"]["total"] * 0.01)   # Archimedes
+            if h.get("motor"):
+                self.assertIn(h["motor"], S["outboards"])
+                self.assertIn(h["transom_shaft"], S["shaft_in"])
+        self.assertTrue(80 <= marine.hull_mass_lb(marine.hull("jon_12")) <= 140, "12 ft aluminum jon ~ 100-120 lb")
+        self.assertTrue(55 <= marine.hull_mass_lb(marine.hull("canoe_16")) <= 90, "16 ft aluminum canoe ~ 70 lb")
+        man = {a["asset_id"]: a for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        for script in ("build_factory_marine_hull.py", "build_factory_outboard.py", "build_factory_marine_hardware.py"):
+            src = (ROOT / "blender/scripts/phase12_vehicles" / script).read_text(encoding="utf-8")
+            ids = re.findall(r'"(mar_[a-z0-9_]+)":', src)
+            self.assertGreater(len(ids), 3, script)
+            for aid in ids:
+                self.assertIn(aid, man, f"{aid} missing from the manifest")
+                self.assertTrue(batch.script_declares_asset(src, aid), aid)
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))

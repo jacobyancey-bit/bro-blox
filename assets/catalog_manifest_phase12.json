@@ -13446,6 +13446,505 @@
       },
       "qa_report": "assets/built/ret_lin_towel_washcloth/qa_report.json",
       "size_bytes": 53096
+    },
+    {
+      "asset_id": "mar_boat_jon_12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "output_glb": "public/models/phase12_vehicles/mar_boat_jon_12.glb",
+      "status": "needs_review",
+      "material": "VehicleStandard",
+      "source_sha256": "19ab1dff49072533b4b7296be641414180062e88b14b975262c9928bb95117e1",
+      "last_checked_utc": "2026-12-22T03:19:47.325256+00:00",
+      "last_qa_reason": "vision",
+      "last_qa_report": ".work/attempts/mar_boat_jon_12/qa_report.json",
+      "last_stats": {
+        "vertices": 9759,
+        "tris": 18004,
+        "smooth_shaded_ratio": 0.9388,
+        "materials": [
+          "Hull_aluminum_5052",
+          "Trim_Vinyl_Black"
+        ],
+        "bbox_xyz": [
+          4.5895,
+          12.0455,
+          1.6447
+        ],
+        "qa_approved": false,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_boat_jon_12/qa_report.json",
+      "size_bytes": 253236
+    },
+    {
+      "asset_id": "mar_boat_fishing_16",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "output_glb": "public/models/phase12_vehicles/mar_boat_fishing_16.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
+      "last_checked_utc": "2026-12-22T03:14:53.775112+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_boat_fishing_16/qa_report.json",
+      "last_stats": {
+        "vertices": 4682,
+        "tris": 8548,
+        "smooth_shaded_ratio": 0.8583,
+        "materials": [
+          "Hull_aluminum_5052",
+          "Trim_Vinyl_Black"
+        ],
+        "bbox_xyz": [
+          6.0886,
+          16.0549,
+          2.7445
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/mar_boat_fishing_16/qa_report.json",
+      "size_bytes": 161628
+    },
+    {
+      "asset_id": "mar_boat_center_console_20",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "output_glb": "public/models/phase12_vehicles/mar_boat_center_console_20.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7e331210953d4ae08d92325d022102197189bcceedb8b12769a104933cbd02f4",
+      "last_checked_utc": "2026-12-22T03:17:31.792131+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_boat_center_console_20/qa_report.json",
+      "last_stats": {
+        "vertices": 8410,
+        "tris": 15092,
+        "smooth_shaded_ratio": 0.8374,
+        "materials": [
+          "Hull_fiberglass",
+          "Seat_Vinyl_White",
+          "Trim_Vinyl_Black"
+        ],
+        "bbox_xyz": [
+          8.0882,
+          20.0744,
+          5.75
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/mar_boat_center_console_20/qa_report.json",
+      "size_bytes": 299952
+    },
+    {
+      "asset_id": "mar_boat_canoe_16",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "output_glb": "public/models/phase12_vehicles/mar_boat_canoe_16.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
+      "last_checked_utc": "2026-12-22T03:15:12.295159+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_boat_canoe_16/qa_report.json",
+      "last_stats": {
+        "vertices": 4503,
+        "tris": 8372,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hull_aluminum_5052",
+          "Seat_Marine_Ply",
+          "Trim_Vinyl_Black"
+        ],
+        "bbox_xyz": [
+          2.94,
+          16.0,
+          1.7502
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_boat_canoe_16/qa_report.json",
+      "size_bytes": 156776
+    },
+    {
+      "asset_id": "mar_boat_kayak_12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "output_glb": "public/models/phase12_vehicles/mar_boat_kayak_12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
+      "last_checked_utc": "2026-12-22T03:15:21.225602+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_boat_kayak_12/qa_report.json",
+      "last_stats": {
+        "vertices": 3582,
+        "tris": 6708,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hull_polyethylene",
+          "Trim_Vinyl_Black"
+        ],
+        "bbox_xyz": [
+          2.54,
+          12.0,
+          1.5296
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_boat_kayak_12/qa_report.json",
+      "size_bytes": 125940
+    },
+    {
+      "asset_id": "mar_boat_dinghy_12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "output_glb": "public/models/phase12_vehicles/mar_boat_dinghy_12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
+      "last_checked_utc": "2026-12-22T03:15:30.953651+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_boat_dinghy_12/qa_report.json",
+      "last_stats": {
+        "vertices": 5562,
+        "tris": 9764,
+        "smooth_shaded_ratio": 0.9715,
+        "materials": [
+          "Hull_fiberglass",
+          "Sail_Dacron",
+          "Seat_Marine_Ply",
+          "Spar_Aluminum",
+          "Trim_Vinyl_Black"
+        ],
+        "bbox_xyz": [
+          4.8889,
+          13.1332,
+          20.1571
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_boat_dinghy_12/qa_report.json",
+      "size_bytes": 197016
+    },
+    {
+      "asset_id": "mar_ob_9_9",
+      "script": "blender/scripts/phase12_vehicles/build_factory_outboard.py",
+      "output_glb": "public/models/phase12_vehicles/mar_ob_9_9.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "379ccbc89ab5871ef888050f697d522e3bac8b490bca909c67e99e1793c97cbd",
+      "last_checked_utc": "2026-12-22T03:22:41.692741+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_ob_9_9/qa_report.json",
+      "last_stats": {
+        "vertices": 2660,
+        "tris": 4020,
+        "smooth_shaded_ratio": 0.9937,
+        "materials": [
+          "Alloy_Gearcase",
+          "Grip_Rubber",
+          "Paint_Outboard_Graphite",
+          "Steel_Prop"
+        ],
+        "bbox_xyz": [
+          1.0,
+          3.2022,
+          3.6477
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_ob_9_9/qa_report.json",
+      "size_bytes": 108684
+    },
+    {
+      "asset_id": "mar_ob_25",
+      "script": "blender/scripts/phase12_vehicles/build_factory_outboard.py",
+      "output_glb": "public/models/phase12_vehicles/mar_ob_25.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "379ccbc89ab5871ef888050f697d522e3bac8b490bca909c67e99e1793c97cbd",
+      "last_checked_utc": "2026-12-22T03:22:51.264569+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_ob_25/qa_report.json",
+      "last_stats": {
+        "vertices": 2660,
+        "tris": 4020,
+        "smooth_shaded_ratio": 0.9936,
+        "materials": [
+          "Alloy_Gearcase",
+          "Grip_Rubber",
+          "Paint_Outboard_Graphite",
+          "Steel_Prop"
+        ],
+        "bbox_xyz": [
+          1.1667,
+          3.9556,
+          4.4362
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_ob_25/qa_report.json",
+      "size_bytes": 108740
+    },
+    {
+      "asset_id": "mar_ob_90",
+      "script": "blender/scripts/phase12_vehicles/build_factory_outboard.py",
+      "output_glb": "public/models/phase12_vehicles/mar_ob_90.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "379ccbc89ab5871ef888050f697d522e3bac8b490bca909c67e99e1793c97cbd",
+      "last_checked_utc": "2026-12-22T03:23:00.945687+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_ob_90/qa_report.json",
+      "last_stats": {
+        "vertices": 2400,
+        "tris": 3772,
+        "smooth_shaded_ratio": 0.993,
+        "materials": [
+          "Alloy_Gearcase",
+          "Paint_Outboard_Graphite",
+          "Steel_Prop"
+        ],
+        "bbox_xyz": [
+          1.5833,
+          2.777,
+          5.3241
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_ob_90/qa_report.json",
+      "size_bytes": 98780
+    },
+    {
+      "asset_id": "mar_ob_150",
+      "script": "blender/scripts/phase12_vehicles/build_factory_outboard.py",
+      "output_glb": "public/models/phase12_vehicles/mar_ob_150.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "379ccbc89ab5871ef888050f697d522e3bac8b490bca909c67e99e1793c97cbd",
+      "last_checked_utc": "2026-12-22T03:23:10.263012+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_ob_150/qa_report.json",
+      "last_stats": {
+        "vertices": 2400,
+        "tris": 3772,
+        "smooth_shaded_ratio": 0.993,
+        "materials": [
+          "Alloy_Gearcase",
+          "Paint_Outboard_Graphite",
+          "Steel_Prop"
+        ],
+        "bbox_xyz": [
+          1.75,
+          3.0315,
+          6.1126
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_ob_150/qa_report.json",
+      "size_bytes": 98736
+    },
+    {
+      "asset_id": "mar_hw_cleat_4_5",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_cleat_4_5.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99b873fd23ea69625453f9f35ee144f745b94e9717982215098b4da5fa526736",
+      "last_checked_utc": "2026-12-22T03:23:19.699547+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_cleat_4_5/qa_report.json",
+      "last_stats": {
+        "vertices": 608,
+        "tris": 884,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cast_Aluminum_Cleat"
+        ],
+        "bbox_xyz": [
+          0.3815,
+          0.0825,
+          0.1096
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_cleat_4_5/qa_report.json",
+      "size_bytes": 28040
+    },
+    {
+      "asset_id": "mar_hw_cleat_6",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_cleat_6.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99b873fd23ea69625453f9f35ee144f745b94e9717982215098b4da5fa526736",
+      "last_checked_utc": "2026-12-22T03:23:28.857498+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_cleat_6/qa_report.json",
+      "last_stats": {
+        "vertices": 608,
+        "tris": 884,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cast_Aluminum_Cleat"
+        ],
+        "bbox_xyz": [
+          0.5086,
+          0.11,
+          0.1462
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_cleat_6/qa_report.json",
+      "size_bytes": 28024
+    },
+    {
+      "asset_id": "mar_hw_cleat_8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_cleat_8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99b873fd23ea69625453f9f35ee144f745b94e9717982215098b4da5fa526736",
+      "last_checked_utc": "2026-12-22T03:23:38.029505+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_cleat_8/qa_report.json",
+      "last_stats": {
+        "vertices": 608,
+        "tris": 884,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cast_Aluminum_Cleat"
+        ],
+        "bbox_xyz": [
+          0.6782,
+          0.1467,
+          0.1949
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_cleat_8/qa_report.json",
+      "size_bytes": 28044
+    },
+    {
+      "asset_id": "mar_hw_anchor_8lb",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_anchor_8lb.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8571e3ad860d0000efab5d219b57f9f9f461ea2908a185be6e87ca0fae7bc9a4",
+      "last_checked_utc": "2026-12-22T03:25:13.348170+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_anchor_8lb/qa_report.json",
+      "last_stats": {
+        "vertices": 496,
+        "tris": 668,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Galvanized_Steel"
+        ],
+        "bbox_xyz": [
+          1.5,
+          1.5502,
+          0.5287
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_anchor_8lb/qa_report.json",
+      "size_bytes": 24492
+    },
+    {
+      "asset_id": "mar_hw_anchor_13lb",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_anchor_13lb.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8571e3ad860d0000efab5d219b57f9f9f461ea2908a185be6e87ca0fae7bc9a4",
+      "last_checked_utc": "2026-12-22T03:25:22.547013+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_anchor_13lb/qa_report.json",
+      "last_stats": {
+        "vertices": 496,
+        "tris": 668,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Galvanized_Steel"
+        ],
+        "bbox_xyz": [
+          1.7635,
+          1.8225,
+          0.6216
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_anchor_13lb/qa_report.json",
+      "size_bytes": 24608
+    },
+    {
+      "asset_id": "mar_hw_paddle_canoe",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_paddle_canoe.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99b873fd23ea69625453f9f35ee144f745b94e9717982215098b4da5fa526736",
+      "last_checked_utc": "2026-12-22T03:24:05.785485+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_paddle_canoe/qa_report.json",
+      "last_stats": {
+        "vertices": 790,
+        "tris": 1168,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Blade_Polymer",
+          "Shaft_Aluminum_Anodized"
+        ],
+        "bbox_xyz": [
+          0.667,
+          4.4507,
+          0.1
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_paddle_canoe/qa_report.json",
+      "size_bytes": 33308
+    },
+    {
+      "asset_id": "mar_hw_paddle_kayak",
+      "script": "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py",
+      "output_glb": "public/models/phase12_vehicles/mar_hw_paddle_kayak.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99b873fd23ea69625453f9f35ee144f745b94e9717982215098b4da5fa526736",
+      "last_checked_utc": "2026-12-22T03:24:14.924196+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/mar_hw_paddle_kayak/qa_report.json",
+      "last_stats": {
+        "vertices": 1094,
+        "tris": 1612,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Blade_Polymer",
+          "Shaft_Aluminum_Anodized"
+        ],
+        "bbox_xyz": [
+          0.5837,
+          7.5013,
+          0.5135
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/mar_hw_paddle_kayak/qa_report.json",
+      "size_bytes": 41636
     }
   ]
 }

@@ -1,0 +1,236 @@
+{
+  "_doc": "Marine SSOT (night backlog 'marine'). Hull CLASS archetypes (rounded, no copied designs, L2), outboard classes, public rules. Units: ft for hulls, in for shafts/props, lb for weights.",
+  "_source": {
+    "shaft": "outboard shaft length classes S/L/XL = 15/20/25 in, matched to transom height (industry + ABYC transom guidance)",
+    "uscg": "33 CFR 183 (boats < 20 ft): persons capacity = L x B / 15 (ft); max HP factor F = L x transom width; persons weight uses 150 lb/person here (simplified class figure)",
+    "water": "fresh water 62.4 lb/ft^3, sea water 64.0 lb/ft^3",
+    "props": "typical prop diameter/pitch by outboard HP class",
+    "materials": "5052 marine aluminum 0.0975 lb/in^3; hand-laid fiberglass laminate ~0.058 lb/in^3; rotomolded polyethylene 0.034 lb/in^3",
+    "structure": "structure_factor = hull mass / bare skin mass: ribs, gunwales, seats (aluminum ~1.8); liner, deck, stringers (fiberglass ~3); rotomolded shell (PE ~1.2) - class estimates checked against typical published hull weights",
+    "ribs": "aluminum jon bottoms are pressed with longitudinal strakes/ribs for stiffness (class feature)"
+  },
+  "water_lb_ft3": {
+    "fresh": 62.4,
+    "salt": 64.0
+  },
+  "person_lb": 150,
+  "materials": {
+    "aluminum_5052": {
+      "lb_in3": 0.0975,
+      "rgba": [
+        0.74,
+        0.76,
+        0.78,
+        1
+      ],
+      "metallic": 0.85,
+      "roughness": 0.38,
+      "structure_factor": 1.8
+    },
+    "fiberglass": {
+      "lb_in3": 0.058,
+      "rgba": [
+        0.95,
+        0.95,
+        0.93,
+        1
+      ],
+      "metallic": 0.0,
+      "roughness": 0.22,
+      "structure_factor": 3.0
+    },
+    "polyethylene": {
+      "lb_in3": 0.034,
+      "rgba": [
+        0.86,
+        0.42,
+        0.18,
+        1
+      ],
+      "metallic": 0.0,
+      "roughness": 0.5,
+      "structure_factor": 1.2
+    }
+  },
+  "shaft_in": {
+    "short": 15,
+    "long": 20,
+    "xlong": 25
+  },
+  "hulls": {
+    "jon_12": {
+      "name": "12 ft jon boat",
+      "length_ft": 12,
+      "beam_ft": 4.5,
+      "bottom_ft": 3.25,
+      "depth_ft": 1.25,
+      "shape": "hard_chine",
+      "deadrise_deg": 0,
+      "bow": "pram",
+      "bow_width_frac": 0.55,
+      "bow_rise_ft": 0.35,
+      "material": "aluminum_5052",
+      "skin_in": 0.05,
+      "transom_shaft": "short",
+      "motor": "ob_9_9",
+      "bottom_ribs": {
+        "per_side": 2,
+        "depth_in": 0.5
+      }
+    },
+    "fishing_16": {
+      "name": "16 ft aluminum fishing boat",
+      "length_ft": 16,
+      "beam_ft": 6.0,
+      "bottom_ft": 4.2,
+      "depth_ft": 2.0,
+      "shape": "hard_chine",
+      "deadrise_deg": 12,
+      "bow": "pointed",
+      "bow_rise_ft": 0.7,
+      "material": "aluminum_5052",
+      "skin_in": 0.08,
+      "transom_shaft": "long",
+      "motor": "ob_25"
+    },
+    "center_console_20": {
+      "name": "20 ft center console",
+      "length_ft": 20,
+      "beam_ft": 8.0,
+      "bottom_ft": 5.6,
+      "depth_ft": 3.2,
+      "shape": "hard_chine",
+      "deadrise_deg": 20,
+      "bow": "pointed",
+      "bow_rise_ft": 1.0,
+      "material": "fiberglass",
+      "skin_in": 0.3,
+      "transom_shaft": "xlong",
+      "motor": "ob_150",
+      "console": true,
+      "sole_crown_in": 1.0
+    },
+    "canoe_16": {
+      "name": "16 ft canoe",
+      "length_ft": 16,
+      "beam_ft": 2.85,
+      "depth_ft": 1.1,
+      "shape": "round",
+      "bow": "double",
+      "bow_rise_ft": 0.65,
+      "material": "aluminum_5052",
+      "skin_in": 0.05,
+      "paddles": 2
+    },
+    "kayak_12": {
+      "name": "12 ft sit-on-top kayak",
+      "length_ft": 12,
+      "beam_ft": 2.45,
+      "depth_ft": 1.05,
+      "shape": "round",
+      "bow": "double",
+      "bow_rise_ft": 0.4,
+      "material": "polyethylene",
+      "skin_in": 0.2,
+      "decked": true,
+      "paddles": 1
+    },
+    "dinghy_12": {
+      "name": "12 ft sailing dinghy",
+      "length_ft": 12,
+      "beam_ft": 4.8,
+      "depth_ft": 1.6,
+      "shape": "round",
+      "bow": "pointed",
+      "bow_rise_ft": 0.45,
+      "material": "fiberglass",
+      "skin_in": 0.18,
+      "rig": {
+        "mast_ft": 18.5,
+        "boom_ft": 9.5,
+        "sail_area_ft2": 90
+      }
+    }
+  },
+  "outboards": {
+    "ob_9_9": {
+      "hp": 9.9,
+      "dry_lb": 90,
+      "prop_in": [
+        9.25,
+        10
+      ],
+      "cowl_in": [
+        12,
+        18,
+        16
+      ]
+    },
+    "ob_25": {
+      "hp": 25,
+      "dry_lb": 135,
+      "prop_in": [
+        10.25,
+        13
+      ],
+      "cowl_in": [
+        14,
+        21,
+        19
+      ]
+    },
+    "ob_90": {
+      "hp": 90,
+      "dry_lb": 360,
+      "prop_in": [
+        13.75,
+        17
+      ],
+      "cowl_in": [
+        19,
+        28,
+        26
+      ]
+    },
+    "ob_150": {
+      "hp": 150,
+      "dry_lb": 480,
+      "prop_in": [
+        14.5,
+        19
+      ],
+      "cowl_in": [
+        21,
+        31,
+        29
+      ]
+    }
+  },
+  "hardware": {
+    "cleat_in": {
+      "_rule": "about 1 in of cleat length per 1/16 of boat length in ft (6 in cleat for boats to 20 ft)",
+      "small": 4.5,
+      "medium": 6,
+      "large": 8
+    },
+    "anchor_lb": {
+      "_rule": "fluke anchor class by boat length",
+      "to_16ft": 8,
+      "to_22ft": 13
+    },
+    "paddle_in": {
+      "canoe": 57,
+      "kayak": 90
+    }
+  },
+  "bands": {
+    "min_freeboard_ft": {
+      "under_16": 0.5,
+      "16_to_20": 0.75,
+      "20_plus": 1.0,
+      "paddle_craft": 0.5
+    },
+    "_doc": "loaded = hull + motor + persons capacity x person_lb + 10% gear; freeboard = depth - loaded draft (fresh water)",
+    "_paddle_doc": "paddle craft (canoe, kayak) are rated by loaded freeboard ~6 in (common tripping guideline), not by the powerboat length bands (A5)"
+  }
+}

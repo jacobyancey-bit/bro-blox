@@ -117,6 +117,19 @@
       "retail_types": [
         "linen"
       ]
+    },
+    "outdoors_marine": {
+      "products": [
+        "mar_boat_kayak_12",
+        "mar_boat_canoe_16",
+        "mar_hw_paddle_canoe",
+        "mar_hw_paddle_kayak",
+        "mar_hw_anchor_8lb",
+        "mar_hw_anchor_13lb",
+        "mar_hw_cleat_4_5",
+        "mar_hw_cleat_6",
+        "mar_hw_cleat_8"
+      ]
     }
   }
 }

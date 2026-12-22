@@ -6,7 +6,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "arch_trim_foundation_4": {
@@ -14,7 +14,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "base_beam_box": {
@@ -22,7 +22,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "base_beam_round_log": {
@@ -30,7 +30,7 @@
       "detail": "QA topology gate (130 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "bath_trim_tile_4": {
@@ -38,7 +38,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "bathroom",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "liv_rug_woven_6x4": {
@@ -46,7 +46,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "living",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "mod_guitar_pickup_active": {
@@ -54,7 +54,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "consumer_goods_instruments",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "mod_trim_baseboard_modern": {
@@ -62,7 +62,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "mod_trim_casing_minimal": {
@@ -70,7 +70,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "mod_trim_chair_rail_bevel": {
@@ -78,7 +78,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "mod_trim_chair_rail_bullnose": {
@@ -86,7 +86,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "mod_trim_chair_rail_flat": {
@@ -94,7 +94,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "architecture",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "part_chest_lid_flat": {
@@ -102,7 +102,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "structural_steel",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "part_counter_butcher": {
@@ -110,7 +110,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "garage_storage",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "part_door_slab": {
@@ -118,7 +118,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "garage_storage",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "part_glass_clear": {
@@ -126,7 +126,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "garage_storage",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "part_glass_frosted": {
@@ -134,7 +134,7 @@
       "detail": "QA topology gate (116 verts)",
       "factory": "garage_storage",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "part_veh_roof_solid": {
@@ -142,7 +142,7 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "structural_steel",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
     },
     "town_awning_stripe_4": {
@@ -150,8 +150,20 @@
       "detail": "QA topology gate (115 verts)",
       "factory": "site_furnishings",
       "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:10:49+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
       "attempts": 0
+    },
+    "mar_boat_jon_12": {
+      "source": "build",
+      "detail": "QA vision",
+      "factory": "marine_hull",
+      "first_seen_utc": "2026-12-22T03:16:10+00:00",
+      "last_seen_utc": "2026-12-22T03:25:35+00:00",
+      "attempts": 3,
+      "last_fix": {
+        "where": "assets/standards/marine_standards.json",
+        "note": "fewer, broader pressed strakes (2/side, 0.5 in): striping read as faceting by vision"
+      }
     }
   },
   "fixed": {},
@@ -1025,6 +1037,75 @@
       "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
       "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile",
       "attempts": 1
+    },
+    {
+      "id": "mar_boat_center_console_20",
+      "event": "failed",
+      "utc": "2026-12-22T03:16:10+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "failed",
+      "utc": "2026-12-22T03:16:10+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fixed",
+      "utc": "2026-12-22T03:16:52+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "note": "jon: pressed bottom strakes (bottom_ribs SSOT, marine.section); CC: crowned drain sole, molded console at helm height"
+    },
+    {
+      "id": "mar_boat_center_console_20",
+      "event": "fixed",
+      "utc": "2026-12-22T03:16:52+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "note": "jon: pressed bottom strakes (bottom_ribs SSOT, marine.section); CC: crowned drain sole, molded console at helm height"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fix_failed",
+      "utc": "2026-12-22T03:18:09+00:00",
+      "attempts": 1,
+      "detail": "QA vision"
+    },
+    {
+      "id": "mar_boat_center_console_20",
+      "event": "passed",
+      "utc": "2026-12-22T03:18:09+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "note": "jon: pressed bottom strakes (bottom_ribs SSOT, marine.section); CC: crowned drain sole, molded console at helm height",
+      "attempts": 1
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fixed",
+      "utc": "2026-12-22T03:18:20+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
+      "note": "vision: rib faceting -> half-section resolution 36 (>= 6 points per rib)"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fix_failed",
+      "utc": "2026-12-22T03:19:14+00:00",
+      "attempts": 2,
+      "detail": "QA vision"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fixed",
+      "utc": "2026-12-22T03:19:30+00:00",
+      "where": "assets/standards/marine_standards.json",
+      "note": "fewer, broader pressed strakes (2/side, 0.5 in): striping read as faceting by vision"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fix_failed",
+      "utc": "2026-12-22T03:20:24+00:00",
+      "attempts": 3,
+      "detail": "QA vision"
     }
   ]
 }

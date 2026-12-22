@@ -1680,6 +1680,66 @@
         "conformance",
         "rules"
       ]
+    },
+    "marine_hull": {
+      "prefixes": [
+        "mar_boat_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_marine_hull.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "outboard": {
+      "prefixes": [
+        "mar_ob_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_outboard.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "marine_hardware": {
+      "prefixes": [
+        "mar_hw_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

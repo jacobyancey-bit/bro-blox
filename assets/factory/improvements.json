@@ -34,7 +34,7 @@
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "vision: Visible low-poly faceting on the bottom surface [not corroborated: smooth/curvature metrics OK]",
-      "last_seen_utc": "2026-12-22T03:10:48.870124+00:00"
+      "last_seen_utc": "2026-12-22T03:20:24.283428+00:00"
     },
     "cockpit|geometry:geometry": {
       "status": "resolved",
@@ -68,7 +68,7 @@
       "severity": "fail",
       "fix": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
       "example": "floating ['Accent_CBMic']",
-      "last_seen_utc": "2026-12-22T03:10:48.870112+00:00"
+      "last_seen_utc": "2026-12-22T03:20:24.283417+00:00"
     },
     "interior|assembly:clip": {
       "status": "resolved",
@@ -153,7 +153,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 16.6%",
-      "last_seen_utc": "2026-12-22T03:10:48.870131+00:00"
+      "last_seen_utc": "2026-12-22T03:20:24.283434+00:00"
     },
     "chassis|conformance:height_ft": {
       "status": "open",
@@ -170,7 +170,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 14.7%",
-      "last_seen_utc": "2026-12-22T03:10:48.870136+00:00"
+      "last_seen_utc": "2026-12-22T03:20:24.283439+00:00"
     },
     "contract|assembly:gap": {
       "status": "resolved",
@@ -260,7 +260,7 @@
       "severity": "warn",
       "fix": "reuse an existing family member (part_families.json) or add the part to a family",
       "example": "R1 unowned_part: base_chassis_truck looks like a chassis_platform part but belongs to no family member",
-      "last_seen_utc": "2026-12-22T03:10:48.870141+00:00"
+      "last_seen_utc": "2026-12-22T03:20:24.283445+00:00"
     },
     "contract|geometry:geometry": {
       "status": "open",
@@ -269,20 +269,24 @@
       "rule": "geometry:geometry",
       "factories": [
         "cockpit",
-        "consumer_goods_instruments"
+        "consumer_goods_instruments",
+        "marine_hull"
       ],
       "assets": [
         "base_guitar_body",
         "base_guitar_body_lp",
         "base_guitar_body_offset",
         "base_guitar_body_superstrat",
+        "mar_boat_center_console_20",
+        "mar_boat_fishing_16",
+        "mar_boat_jon_12",
         "mod_radio_cb_trucker"
       ],
       "occurrences": 1,
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "geometry: detached Accent_CBMic -> nearest Interior_CBUnit gap 0.02 ft",
-      "last_seen_utc": "2026-12-22T03:10:48.870106+00:00"
+      "last_seen_utc": "2026-12-22T03:20:24.283411+00:00"
     },
     "architecture|geometry:vision": {
       "status": "resolved",

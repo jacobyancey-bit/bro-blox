@@ -502,6 +502,18 @@
       "proofs": [],
       "disproofs": [],
       "created_utc": "2026-12-22T01:44:02+00:00"
+    },
+    "OVR-002": {
+      "rule": "A2",
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.",
+      "metric": "false_rejects",
+      "better": "lower",
+      "why": "night shift 2026-12-21: mar_boat_jon_12 passes every numeric gate (smooth 0.93 > 0.8, coarse 0.001) but its flat transom, pram bow and seat tops keep smooth_ratio < 0.95, so any VLM 'faceting' remark is auto-corroborated; 3 attempts, parked (Q4)",
+      "enforced_by": "scripts/auto_build_loop.py vision_checks",
+      "status": "open",
+      "proofs": [],
+      "disproofs": [],
+      "created_utc": "2026-12-22T03:20:49+00:00"
     }
   }
 }

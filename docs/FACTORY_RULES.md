@@ -164,6 +164,11 @@ The chassis (platform layout) is in progress.
   `retail_standards.json` "linen" (US mattress, pillow, towel, curtain, rug and tablecloth classes). Sheets and duvets
   are sized from the mattress they fit (queen flat sheet 90 x 102 in); mass is fabric GSM x area. 26 geometries,
   196 SKUs from 3 fictional makes; the store's bed & bath aisle is fully stocked.
+- **Industrial (marine, night shift):** `marine_hull`, `outboard` and `marine_hardware` read
+  `marine_standards.json` (hull class archetypes, outboard HP classes, shaft 15/20/25 in, 33 CFR 183 capacity).
+  Boats are lofted from the same lines `_shared/marine.py` uses for hydrostatics, so the test line checks the
+  loaded draft (Archimedes) and freeboard of the hull you see. Each motor's shaft is the transom class of the hull
+  that carries it. 17 products; the store has an outdoors/marine aisle.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),
@@ -425,6 +430,7 @@ rule stands.
 ### Open override proposals
 
 - **OVR-001** -> A2: 0/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).
+- **OVR-002** -> A2: 0/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.
 <!-- RULES:END -->
 
 ## 8. Quick reference
