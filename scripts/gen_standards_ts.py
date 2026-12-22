@@ -20,6 +20,10 @@ TARGETS = {
                                ["brand", "colors", "conductors", "limits", "poles", "transformers", "kva_ratings", "home_demand_kva", "reels", "pipes", "structures"]),
     "transport_standards.json": ("src/data/transportStandards.ts", "TRANSPORT_STANDARDS",
                                  ["brand", "limits", "securement", "tires", "wheel_bolts", "lift_gates", "dock", "vehicles"]),
+    "dock_standards.json": ("src/data/dockStandards.ts", "DOCK_STANDARDS",
+                            ["brand", "load_centre_std_in", "forklifts", "dock", "procedures", "grade_pct", "pallet"]),
+    "warehouse_standards.json": ("src/data/warehouseStandards.ts", "WAREHOUSE_STANDARDS",
+                                 ["brand", "building", "clearance", "pallet", "rack", "shelving", "bins", "slotting", "products"]),
 }
 
 

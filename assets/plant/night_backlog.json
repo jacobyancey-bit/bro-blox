@@ -175,19 +175,19 @@
   },
   {
    "id": "transport_line",
-   "status": "in_progress",
+   "status": "done",
    "what": "Work + freight vehicles through the vehicle line (fictional makes): utility bucket truck, digger derrick, electrician + plumber service-body trucks, asphalt paver, tandem roller, dump truck, drywall boom truck, flatbed straight truck, box truck with lift gate, day-cab + sleeper tractors, 53 ft dry van, 48 ft flatbed, lowboy; TRANSPORTATION CODE audit (FMCSA/FHWA width 102 in, height, length, 80,000 lb gross, axle + bridge formula, load securement 49 CFR 393 tie-down counts, lift gate ratings) as engine + depth cards",
    "sources": "23 CFR 658, 49 CFR 393, FMCSA"
   },
   {
    "id": "forklift_dock",
-   "status": "todo",
+   "status": "done",
    "what": "Operational forklifts (counterbalance LPG, electric 3-wheel, reach truck, pallet jack) with capacity plate derating by load centre + lift height (OSHA 1910.178), dock equipment (leveler, bumpers, dock lock, wheel chocks, dock door, seal, edge-of-dock), loading/unloading procedure state machine (chock -> restraint -> leveler -> load -> secure -> release) in TS with tests",
    "sources": "OSHA 1910.178, ANSI MH30.1, ANSI B56.1"
   },
   {
    "id": "warehouse_line",
-   "status": "todo",
+   "status": "in_progress",
    "what": "wh_ factory: GMA pallets, selective pallet rack (uprights, beams, wire decks, row spacers, column guards, load plaques), shelving, bins, stretch wrapper, bollards; warehouse engine: every built product gets a stock location (bin/rack/bay) with capacity, weight + clearance rules (NFPA 13 18 in below sprinklers, aisle widths per truck type) feeding gameplay inventory",
    "sources": "ANSI MH16.1, NFPA 13, GMA pallet"
   },

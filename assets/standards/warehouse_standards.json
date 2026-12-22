@@ -1,0 +1,258 @@
+{
+ "_doc": "WAREHOUSE SSOT: storage equipment (fictional make HB STOREWORKS, L2) and the slotting + safety rules every built product follows when it is stocked. The game's inventory (src/engine/warehouse.ts) and the plant's stock report (scripts/warehouse_code.py --stock) both read this file, so a product sits in the same kind of slot in the plant and in gameplay. Units: inches, pounds.",
+ "_sources": {
+  "rack": "ANSI MH16.1 (RMI) design of industrial steel storage racks: load application + rack configuration plaque required, anchors at every column, column protection at aisle ends",
+  "clearances": "RMI / MH16.1 commentary + industry practice: 3-4 in horizontal clearance pallet-to-upright and pallet-to-pallet, 6 in vertical lift-off above the load, 3 in pallet overhang front and back",
+  "fire": "NFPA 13 (2022): 18 in clear below standard spray sprinkler deflectors (36 in for ESFR), 6 in longitudinal flue between back-to-back rows, 3 in transverse flue between loads",
+  "pallet": "GMA 48 x 40 in 4-way stringer pallet; racked capacity across the 48 in span",
+  "shelving": "steel boltless shelving, manufacturer shelf ratings",
+  "aisles": "aisle width from the truck's right-angle stacking aisle (dock_standards.json ra_aisle_in) + 12 in operating clearance"
+ },
+ "brand": "HB STOREWORKS",
+ "building": {
+  "clear_height_in": 360,
+  "sprinkler": "standard",
+  "deflector_below_roof_in": 12,
+  "slab_psi": 4000
+ },
+ "clearance": {
+  "side_in": 4,
+  "lift_off_in": 6,
+  "overhang_in": 3,
+  "sprinkler_in": {
+   "standard": 18,
+   "esfr": 36
+  },
+  "flue_longitudinal_in": 6,
+  "flue_transverse_in": 3,
+  "aisle_operating_in": 12
+ },
+ "pallet": {
+  "id": "wh_pallet_gma_48x40",
+  "l_in": 48,
+  "w_in": 40,
+  "h_in": 5.5,
+  "racked_lb": 2800,
+  "floor_stack_lb": 30000,
+  "tare_lb": 37
+ },
+ "rack": {
+  "upright_depth_in": 42,
+  "upright_heights_in": [
+   144,
+   192,
+   240
+  ],
+  "upright_capacity_lb": 20000,
+  "beams": {
+   "96": {
+    "face_in": 4.0,
+    "pair_lb": 4800
+   },
+   "108": {
+    "face_in": 4.5,
+    "pair_lb": 5000
+   },
+   "144": {
+    "face_in": 5.0,
+    "pair_lb": 4200
+   }
+  },
+  "first_beam_in": 54,
+  "level_pitch_in": 60,
+  "row_spacer_in": 12,
+  "column_guard_h_in": 12,
+  "plaque": true,
+  "anchor_per_column": 1
+ },
+ "shelving": {
+  "id": "wh_shelving_boltless_48x24",
+  "w_in": 48,
+  "d_in": 24,
+  "h_in": 72,
+  "shelves": 5,
+  "shelf_lb": 800,
+  "unit_lb": 4000
+ },
+ "bins": {
+  "wh_bin_small": {
+   "l_in": 11.75,
+   "w_in": 7.5,
+   "h_in": 5,
+   "lb": 25
+  },
+  "wh_bin_medium": {
+   "l_in": 15.75,
+   "w_in": 11,
+   "h_in": 7,
+   "lb": 50
+  },
+  "wh_bin_large": {
+   "l_in": 18,
+   "w_in": 16.5,
+   "h_in": 11,
+   "lb": 75
+  }
+ },
+ "slotting": {
+  "_doc": "Every product picks the first storage class that fits (dims + weight). Heavy pallets go low; fast movers at the pick face (levels 1-2); vehicles + equipment go to the yard, aircraft to the hangar (never in racks).",
+  "classes": [
+   {
+    "id": "bin",
+    "max_in": [
+     17,
+     15.5,
+     10
+    ],
+    "max_lb": 75,
+    "store": "shelving"
+   },
+   {
+    "id": "shelf",
+    "max_in": [
+     46,
+     22,
+     13
+    ],
+    "max_lb": 200,
+    "store": "shelving"
+   },
+   {
+    "id": "pallet",
+    "max_in": [
+     51,
+     43,
+     60
+    ],
+    "max_lb": 2800,
+    "store": "rack"
+   },
+   {
+    "id": "long",
+    "max_in": [
+     144,
+     48,
+     48
+    ],
+    "max_lb": 4200,
+    "store": "cantilever"
+   },
+   {
+    "id": "floor",
+    "max_in": [
+     120,
+     96,
+     96
+    ],
+    "max_lb": 10000,
+    "store": "floor"
+   },
+   {
+    "id": "yard",
+    "max_in": [
+     960,
+     120,
+     168
+    ],
+    "max_lb": 100000,
+    "store": "yard"
+   },
+   {
+    "id": "hangar",
+    "max_in": [
+     960,
+     600,
+     240
+    ],
+    "max_lb": 100000,
+    "store": "hangar"
+   }
+  ],
+  "heavy_low_lb": 2000,
+  "density_lb_ft3": {
+   "default": 12,
+   "util_": 40,
+   "fleet_": 45,
+   "forklift_": 120,
+   "dock_": 60,
+   "elec_": 20,
+   "plumb_": 25,
+   "tire_": 18,
+   "wheel_": 30,
+   "rim_": 35,
+   "home_": 10,
+   "land_": 25,
+   "sport_": 6,
+   "carry_": 5,
+   "light_": 15,
+   "ret_": 15,
+   "mod_": 30
+  },
+  "known_weight_sources": [
+   "dock_standards.json forklifts.*.weight_lb",
+   "transport_standards.json vehicles.*.tare_lb"
+  ],
+  "site_not_stocked": {
+   "_doc": "placed / grown on site, never stocked: mature trees (nurseries ship young B&B or container stock, landscape_standards.json)",
+   "match": [
+    "^land_tree_.*_(mature|old)$"
+   ]
+  }
+ },
+ "products": {
+  "wh_pallet_gma_48x40": {
+   "kind": "pallet"
+  },
+  "wh_rack_bay_96_192": {
+   "kind": "rack_bay",
+   "beam": "96",
+   "upright_h_in": 192,
+   "levels": 3
+  },
+  "wh_rack_bay_108_240": {
+   "kind": "rack_bay",
+   "beam": "108",
+   "upright_h_in": 240,
+   "levels": 4
+  },
+  "wh_rack_row_spacer": {
+   "kind": "row_spacer"
+  },
+  "wh_rack_column_guard": {
+   "kind": "column_guard"
+  },
+  "wh_rack_end_guard_rail": {
+   "kind": "end_guard"
+  },
+  "wh_rack_load_plaque": {
+   "kind": "plaque"
+  },
+  "wh_shelving_boltless_48x24": {
+   "kind": "shelving"
+  },
+  "wh_bin_small": {
+   "kind": "bin"
+  },
+  "wh_bin_medium": {
+   "kind": "bin"
+  },
+  "wh_bin_large": {
+   "kind": "bin"
+  },
+  "wh_stretch_wrapper_turntable": {
+   "kind": "wrapper",
+   "turntable_in": 65,
+   "mast_h_in": 98
+  },
+  "wh_bollard_6in": {
+   "kind": "bollard",
+   "dia_in": 6.625,
+   "h_in": 42,
+   "embed_in": 36
+  },
+  "wh_pallet_stack_10": {
+   "kind": "pallet_stack",
+   "count": 10
+  }
+ }
+}

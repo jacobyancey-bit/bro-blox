@@ -2279,6 +2279,92 @@
         "depth",
         "utility_code"
       ]
+    },
+    "transport": {
+      "prefixes": [
+        "fleet_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_transport.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "transport.vehicles",
+          "transport.tires",
+          "transport.wheel_bolts",
+          "transport.lift_gates",
+          "transport.limits",
+          "transport.securement"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "transport_code"
+      ]
+    },
+    "dock": {
+      "prefixes": [
+        "forklift_",
+        "dock_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_dock.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "dock.forklifts",
+          "dock.dock",
+          "dock.procedures",
+          "dock.grade_pct"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "dock_code"
+      ]
+    },
+    "warehouse": {
+      "prefixes": [
+        "wh_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_warehouse.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "warehouse.rack",
+          "warehouse.pallet",
+          "warehouse.shelving",
+          "warehouse.bins",
+          "warehouse.clearance",
+          "warehouse.slotting"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "warehouse_code"
+      ]
     }
   },
   "unassigned": []

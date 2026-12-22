@@ -707,6 +707,70 @@ class Plant(unittest.TestCase):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/gen_standards_ts.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_transport_line(self):
+        """Transport line (user 2026-12-22): every fleet_ vehicle is in the factory ID TABLE, the manifest and a depth card;
+        every axle tire is a standard size; the TRANSPORTATION CODE self-test passes (bridge formula, axle/gross limits,
+        393.110/393.130 tiedowns, lift-gate derate, CDL class, legal payload per straight truck); TS module generated."""
+        Tr = json.loads((ROOT / "assets/standards/transport_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_transport.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid, v in Tr["vehicles"].items():
+            self.assertIn(f'"{aid}"', src, f"{aid} missing from the transport ID TABLE")
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            for a in v.get("axles", []):
+                self.assertIn(a["tire"], Tr["tires"], f"{aid}: {a['tire']}")
+            if v["unit"] != "equipment":
+                self.assertLessEqual(v["width_in"], Tr["limits"]["width_in"], f"{aid} wider than 102 in")
+        for script in ("transport_code.py",):
+            r = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--selftest"], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/gen_standards_ts.py"), "--check"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_dock_line(self):
+        """Forklift + dock line (user 2026-12-22): every forklift / dock product is in the ID TABLE, the manifest and a depth
+        card; forklifts expose the operational parts (mast, carriage, forks) the game animates; every procedure step's
+        requirements are set by an earlier step; the DOCK CODE self-test passes; the TS module is generated."""
+        Dk = json.loads((ROOT / "assets/standards/dock_standards.json").read_text(encoding="utf-8"))
+        ids = [*Dk["forklifts"], *[v["id"] for v in Dk["dock"].values() if isinstance(v, dict) and "id" in v]]
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_dock.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid in ids:
+            self.assertIn(f'"{aid}"', src, f"{aid} missing from the dock ID TABLE")
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+        for part in ("Mount_Carriage", "Mount_Mast_Pivot", "Mast_Outer", "Carriage_Plate", "Fork_"):
+            self.assertIn(part, src, f"operational forklift part {part}")
+        for f in Dk["forklifts"].values():
+            self.assertIn(f["power"], Dk["grade_pct"])
+            self.assertLessEqual(f["cap_at_max_lift_lb"], f["capacity_lb"])
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/dock_code.py"), "--selftest"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_warehouse_line(self):
+        """Warehouse line (user 2026-12-22): every wh_ product is in the ID TABLE, the manifest and a depth card; the
+        WAREHOUSE rules self-test passes (classes, beam plaque rating, lift-off, NFPA 13 clearance, aisles, heavy-low);
+        EVERY verified catalog product gets a stock location with no rule issue (the rules the game inventory uses)."""
+        Wh = json.loads((ROOT / "assets/standards/warehouse_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_warehouse.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid in Wh["products"]:
+            self.assertIn(f'"{aid}"', src, f"{aid} missing from the warehouse ID TABLE")
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/warehouse_code.py"), "--selftest"], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import warehouse_code  # noqa: E402
+        prods = warehouse_code.catalog_products()
+        res = warehouse_code.slot_catalog(prods)
+        self.assertEqual(res["issues"], [])
+        self.assertEqual(len(res["locations"]), len(prods), "every verified product needs a stock location")
+
     def test_parallel_lines(self):
         """Rule W5 / OVR-004 (user 2026-12-22): a QA-approved factory gets 3 more lines on the SAME script and gates; held
         factories never get lines; builders save the manifest by lock + merge so side-by-side lines never erase entries."""

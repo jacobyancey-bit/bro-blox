@@ -1,6 +1,6 @@
 {
   "_doc": "Factory rulebook: the machine source of truth for docs/FACTORY_RULES.md (its rule catalogue is generated from this file by `python scripts/p12.py rules doc`). Rules change ONLY through the override protocol (K2-K4): `p12 rules propose` -> 3 independent proofs (`p12 rules prove`) -> adopted automatically. Locked rules can never be overridden.",
-  "version": 2,
+  "version": 3,
   "proofs_required": 3,
   "areas": {
     "G": "Golden rule",
@@ -191,15 +191,21 @@
     "A2": {
       "area": "A",
       "locked": false,
-      "enforced_by": "scripts/run_catalog_batch.py topology gate",
-      "version": 2,
-      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).",
+      "enforced_by": "scripts/depth_audit.py + scripts/factory.py findings",
+      "version": 3,
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). Depth approvals: a product with a depth card (assets/standards/depth_cards.json) must also pass D1 identity (every real part, named), D2 connections (cords + plugs with a verified matching receptacle, ports, valves, handles), D3 support (feet/stand/mount; rests on z=0 with the centre of mass over the footprint), D4 surface detail (vertex floors, feature counts, normal maps) and D5 budget (triangle budget or an LOD1); the vision critique of the renders lists missing features as advisory work orders. A failing item is rebuilt from its factory (G1) until all five pass; after 3 failed attempts the fix moves to a shared helper (Q4/K1), after 5 it is parked with the reason.",
       "history": [
         {
           "version": 1,
           "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate.",
           "replaced_utc": "2026-12-22T04:28:19+00:00",
           "by": "OVR-001"
+        },
+        {
+          "version": 2,
+          "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).",
+          "replaced_utc": "2026-12-22T17:27:55+00:00",
+          "by": "OVR-003"
         }
       ]
     },
@@ -565,10 +571,36 @@
       "better": "higher",
       "why": "User-requested stricter item approvals (2026-12-22): the numeric geometry gates pass items that are missing real parts (lamps without cords/plugs, balls without valves or pebble grip, leaves without veins/petiole, drawers without boxes). depth_audit.py measures this deterministically, so A2's numeric-gate principle holds.",
       "enforced_by": "scripts/depth_audit.py + scripts/factory.py findings",
-      "status": "open",
-      "proofs": [],
+      "status": "adopted",
+      "proofs": [
+        {
+          "asset": "liv_lamp_table",
+          "factory": "living",
+          "before": 50.0,
+          "after": 94.4,
+          "note": "living factory: depth fixes (cord kit, socket/harp/finial, shade seam); same scratch auditor on HEAD ef432f6 GLB vs rebuilt; official p12 depth passes D1-D5, QA approved",
+          "utc": "2026-12-22T17:27:54+00:00"
+        },
+        {
+          "asset": "kit_fridge_retro_2_5",
+          "factory": "kitchen",
+          "before": 50.0,
+          "after": 92.9,
+          "note": "kitchen factory: feet, toe grille, gaskets, bins, crispers, 5-15P cord; HEAD ef432f6 GLB vs rebuilt, same auditor; official p12 depth passes, QA approved",
+          "utc": "2026-12-22T17:27:55+00:00"
+        },
+        {
+          "asset": "bed_nightstand",
+          "factory": "bedroom",
+          "before": 63.6,
+          "after": 100.0,
+          "note": "bedroom factory: drawer boxes + side panels via build_drawer; HEAD ef432f6 GLB vs rebuilt; official p12 depth passes, QA approved",
+          "utc": "2026-12-22T17:27:55+00:00"
+        }
+      ],
       "disproofs": [],
-      "created_utc": "2026-12-22T14:51:44+00:00"
+      "created_utc": "2026-12-22T14:51:44+00:00",
+      "adopted_utc": "2026-12-22T17:27:55+00:00"
     },
     "OVR-004": {
       "rule": "W4",

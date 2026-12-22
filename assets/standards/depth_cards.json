@@ -13,7 +13,10 @@
     "tires": "tire_standards.json _sources (tread depths, void ratios, pitches, TRA rim widths, valve types, FMVSS 139 wear bars); reference tread prints assets/standards/tire_treads/<class>.png",
     "lights": "light_standards.json _sources (ANSI/PLATO FL1, IEC 60529, IEC 60825-1 / 21 CFR 1040)",
     "carry": "carry_standards.json _sources (PALS/MOLLE, belt widths, pack volumes, load guidance)",
-    "utility": "utility_standards.json (NESC, NEC 310.16, AWWA C151/C900, ASTM D3034, 49 CFR 192, Ten States)"
+    "utility": "utility_standards.json (NESC, NEC 310.16, AWWA C151/C900, ASTM D3034, 49 CFR 192, Ten States)",
+    "transport": "23 CFR 658, 49 CFR 393 (rear guard 393.86, conspicuity 393.11, lamps FMVSS 108), ANSI A92.2, A10.31, ASME B30.22",
+    "dock": "OSHA 1910.178, ANSI B56.1 capacity plate, ANSI MH30.1 levelers, MH30.3 restraints",
+    "warehouse": "ANSI MH16.1 (RMI) racks + plaques, NFPA 13 clearances, GMA pallet"
   },
   "vision_model": "qwen2.5vl:7b",
   "budgets": {
@@ -32,7 +35,11 @@
     "hand_light": 30000,
     "lantern": 40000,
     "carry_bag": 40000,
-    "utility": 60000
+    "utility": 60000,
+    "fleet": 120000,
+    "forklift": 40000,
+    "dock_item": 20000,
+    "warehouse": 40000
   },
   "plug_receptacles": {
     "nema_1_15p": [
@@ -99,6 +106,15 @@
     ]
   },
   "priority": [
+    "wh_rack",
+    "wh_pallet",
+    "wh_item",
+    "forklift_counterbalance",
+    "forklift_pallet_jack",
+    "dock_item",
+    "fleet_truck",
+    "fleet_trailer",
+    "fleet_equipment",
     "util_pole",
     "util_transformer",
     "util_reel",
@@ -147,6 +163,365 @@
     "era_vehicle"
   ],
   "cards": [
+    {
+      "id": "wh_rack",
+      "label": "selective pallet rack bay",
+      "match": [
+        "^wh_rack_bay_"
+      ],
+      "budget": "warehouse",
+      "D1": {
+        "parts": {
+          "upright columns": "upright_.*_column",
+          "beams": "^beam_l\\d+_(front|rear)$",
+          "wire decks": "wiredeck"
+        }
+      },
+      "D2": {
+        "parts": {
+          "load plaque (MH16.1)": "load_plaque",
+          "safety locks": "safetylock",
+          "anchors": "anchor"
+        },
+        "ports": {
+          "levels": "mount_level_",
+          "pallet positions": "mount_position_"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "base plates": "baseplate"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "_bracing",
+            "min": 2,
+            "why": "frame bracing both uprights"
+          },
+          {
+            "count": "^beam_l\\d+_(front|rear)$",
+            "min": 4,
+            "why": "beam pairs per level"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wh_pallet",
+      "label": "GMA pallet",
+      "match": [
+        "^wh_pallet_"
+      ],
+      "budget": "warehouse",
+      "D1": {
+        "parts": {
+          "stringers": "stringers",
+          "top deck": "top_deck",
+          "bottom deck": "bottom_deck"
+        }
+      },
+      "D2": {
+        "parts": {
+          "nails": "nails"
+        },
+        "ports": {}
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": []
+      }
+    },
+    {
+      "id": "wh_item",
+      "label": "warehouse storage item",
+      "match": [
+        "^wh_"
+      ],
+      "budget": "warehouse",
+      "D1": {
+        "parts": {}
+      },
+      "D2": {
+        "parts": {},
+        "ports": {}
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": []
+      }
+    },
+    {
+      "id": "forklift_counterbalance",
+      "label": "counterbalance / reach forklift",
+      "match": [
+        "^forklift_lpg_",
+        "^forklift_electric_",
+        "^forklift_reach_"
+      ],
+      "budget": "forklift",
+      "D1": {
+        "parts": {
+          "mast": "mast_outer",
+          "forks": "^fork_[lr]$",
+          "overhead guard": "overhead_guard",
+          "tires": "^tire_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "capacity plate": "capacity_plate",
+          "lift chains": "lift_chain",
+          "seat belt / operator": "seat_belt|operator_backrest"
+        },
+        "ports": {
+          "carriage (lift)": "mount_carriage",
+          "mast pivot (tilt)": "mount_mast_pivot",
+          "operator": "mount_operator"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "^fork_[lr]$",
+            "min": 2,
+            "why": "two forks"
+          },
+          {
+            "count": "^tire_",
+            "min": 3,
+            "why": "drive + steer wheels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "forklift_pallet_jack",
+      "label": "pallet jack",
+      "match": [
+        "^forklift_pallet_jack_"
+      ],
+      "budget": "forklift",
+      "D1": {
+        "parts": {
+          "forks": "^fork_[lr]$",
+          "load rollers": "load_roller"
+        }
+      },
+      "D2": {
+        "parts": {
+          "capacity plate": "capacity_plate",
+          "handle / tiller": "tiller|handle"
+        },
+        "ports": {
+          "forks": "mount_forks",
+          "operator": "mount_operator"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "load_roller",
+            "min": 2,
+            "why": "tandem load rollers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dock_item",
+      "label": "loading dock equipment",
+      "match": [
+        "^dock_"
+      ],
+      "budget": "dock_item",
+      "D1": {
+        "parts": {}
+      },
+      "D2": {
+        "parts": {},
+        "ports": {
+          "mount point": "^mount_"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": []
+      }
+    },
+    {
+      "id": "fleet_truck",
+      "label": "heavy work truck / tractor",
+      "match": [
+        "^fleet_truck_",
+        "^fleet_tractor_"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "cab": "cab_shell",
+          "hood": "hood_body",
+          "tires": "^tire_",
+          "mirrors": "mirror_head",
+          "headlamps": "lamp_head"
+        }
+      },
+      "D2": {
+        "parts": {
+          "fuel tank": "fuel_tank",
+          "mud flaps": "mudflap",
+          "steps": "step_",
+          "grab handle": "grab_handle"
+        },
+        "ports": {
+          "driver seat": "mount_driver",
+          "doors": "mount_door"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "axles": "axle_.*_beam",
+          "suspension": "suspension"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "^tire_.*\\d",
+            "min": 6,
+            "why": "steer + dual drive tires"
+          },
+          {
+            "count": "lamp_clearance_f",
+            "min": 5,
+            "why": "FMVSS 108 clearance + ID lamps (80 in or wider)"
+          },
+          {
+            "count": "lugnuts",
+            "min": 2,
+            "why": "wheel lug nuts"
+          },
+          {
+            "count": "drivelugs",
+            "min": 2,
+            "why": "drive tire lug blocks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fleet_trailer",
+      "label": "semitrailer",
+      "match": [
+        "^fleet_trailer_"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "tires": "^tire_",
+          "kingpin": "kingpin",
+          "landing gear": "landinggear_leg"
+        }
+      },
+      "D2": {
+        "parts": {
+          "rear impact guard": "rear_impact_guard",
+          "conspicuity tape": "conspicuity",
+          "mud flaps": "mudflap"
+        },
+        "ports": {
+          "kingpin": "mount_kingpin",
+          "gladhands": "port_gladhand",
+          "7-way": "port_7way"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "sand shoes": "sandshoe",
+          "axles": "axle_.*_beam"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "^tire_.*\\d",
+            "min": 8,
+            "why": "tandem duals"
+          },
+          {
+            "count": "lamp_tail",
+            "min": 2,
+            "why": "stop/tail lamps"
+          },
+          {
+            "count": "lugnuts",
+            "min": 2,
+            "why": "lug nuts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fleet_equipment",
+      "label": "paving equipment",
+      "match": [
+        "^fleet_paver_",
+        "^fleet_roller_"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "operator seat": "operator_seat",
+          "canopy": "canopy|rops"
+        }
+      },
+      "D2": {
+        "parts": {
+          "beacon": "beacon",
+          "exhaust": "exhaust"
+        },
+        "ports": {
+          "tiedown points": "mount_tiedown",
+          "operator": "mount_operator"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "tracks or drums": "track_|drum_"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "track_.*_pads|drum_.*_steel",
+            "min": 2,
+            "why": "two tracks / two drums"
+          },
+          {
+            "count": "mount_tiedown",
+            "min": 0,
+            "why": "393.130 tiedown points (ports)"
+          }
+        ]
+      }
+    },
     {
       "id": "util_pole",
       "label": "wood utility pole",
