@@ -1157,6 +1157,12 @@ def lamp_package(k, g, s, y_rear, z_rear):
         k.add(merge("Lightbar_Amber_Lenses", [bx(f"Lab{i}", (10.5, 8, 3.2), (-18 + i * 12, yb, g.roof + 3.6), k.amber, 1.2) for i in range(4)]))
         for sx in (-1, 1):
             k.add(bx(f"Lightbar_Bracket_{'L' if sx < 0 else 'R'}", (2, 8, 3), (sx * 25, yb, g.roof + 0.6), k.black, 0.4))
+    if "red_lightbar" in pk:                                         # fire apparatus: red / white LED bar (NFPA 1900 zone A)
+        yb = g.y_cab0 + (g.roof - g.cowl) * math.tan(g.rake) + 16
+        k.add(bx("Lightbar_Red_Base", (60, 10, 2.2), (0, yb, g.roof + 1.2), k.black, 0.6))
+        k.add(merge("Lightbar_Red_Lenses", [bx(f"Lrb{i}", (10.5, 9, 3.4), (-24 + i * 12, yb, g.roof + 3.7), k.red if i % 2 == 0 else k.white, 1.2) for i in range(5)]))
+        for sx in (-1, 1):
+            k.add(bx(f"Lightbar_Red_Bracket_{'L' if sx < 0 else 'R'}", (2, 9, 3), (sx * 31, yb, g.roof + 0.6), k.black, 0.4))
     if "work_lamps" in pk:
         for sx in (-1, 1):
             lamp(k, f"Lamp_Work_Rear_{'L' if sx < 0 else 'R'}", (sx * (s["width_in"] / 2 - 6), y_rear + 0.25, z_rear), "Y", (5, 3.6), k.lamp, k.black, 3.0)

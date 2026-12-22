@@ -90,6 +90,11 @@
   "util_valve_gate_8": {"system": "water", "nominal_in": 8, "standard": "AWWA C515 resilient-wedge"},
   "util_handhole_urd": {"system": "electric", "w_in": 17, "d_in": 30, "h_in": 18, "lid": "polymer concrete Tier 15"},
   "util_meter_set_gas": {"system": "gas", "regulator": true, "meter": "diaphragm 250 cfh"},
-  "util_meter_pit_water": {"system": "water", "dia_in": 18, "depth_in": 36}
+  "util_meter_pit_water": {"system": "water", "dia_in": 18, "depth_in": 36},
+  "util_backflow_rpz_hotbox": {"system": "water", "nominal_in": 4, "assembly": "reduced-pressure-zone (ASSE 1013 / AWWA C511), 2 OS&Y shutoffs, 4 test cocks", "enclosure_in": [66, 26, 40], "pad_in": [78, 36, 6], "heater_w": 1500, "drain_open_in": [16, 4], "riser_h_in": 14, "source": "ASSE 1013 / AWWA C511 RPZ; ASSE 1060 Class I freeze-protected enclosure (heated to 40 F at -30 F); relief port 12 in min above grade with flood drain openings sized for the relief discharge"},
+  "util_corridor_hatch": {"system": "comms", "clear_in": [48, 48], "leaves": 2, "frame_in": 4, "leaf_t_in": 0.25, "load": "AASHTO H-20 (traffic)", "vault_depth_in": 30, "source": "AASHTO H-20 rated double-leaf aluminium access hatch; 1.5 in drain coupling in the channel frame; hold-open arms lock at 90 deg (OSHA 1910.23 floor-hole guarding when open); ladder up-post 42 in (OSHA 1910.23(d)(12))"},
+  "util_meter_bank": {"system": "electric+gas", "positions": 6, "stack_in": [40, 6, 48], "socket": "6-position meter stack, 125 A per position, 600 A main", "gas_meters": 3, "mount_h_in": [36, 66], "source": "NEC 230.71/230.72 grouped service disconnects + 230.66 listed meter sockets; EUSERC 300-series meter centre; meters 4-5.5 ft to glass (utility service manual); 49 CFR 192.353 gas meters protected, manifold above grade"},
+  "util_meter_set_residential": {"system": "electric+gas", "socket": "200 A ringless, 4-jaw", "meter_h_in": 60, "gas": "diaphragm 250 cfh + regulator", "source": "NEC 230.66 listed meter socket; utility service manual: meter centre 5 ft (4-6 ft) above grade; 49 CFR 192.353/192.355 regulator vent turned down, IFGC 410.3 3 ft clear of openings"},
+  "util_telecom_pedestal": {"system": "comms", "w_in": 10, "d_in": 10, "h_in": 36, "bury_in": 12, "drops": 4, "source": "Telcordia GR-13-CORE above-grade pedestal closure; NESC 384 bond to a driven ground rod; 10 ft front utility easement on the lot line; APWA orange"}
  }
 }

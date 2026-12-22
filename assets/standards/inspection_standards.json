@@ -456,6 +456,62 @@
    "check": "The scripted demo route plays beat by beat: Starter Home -> chores -> garage -> street -> town loop -> home",
    "evidence": "bot",
    "severity": "critical"
+  },
+  {
+   "id": "W.voice_prox",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Proximity voice: the player's mic speech reaches NPCs only within earshot - level falls about 6 dB per doubling of distance (inverse-square), walls and closed doors block or muffle it, open windows let it through with a low-pass muffle",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.voice_hear",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Hearing on headphones follows the same physics: NPC talk past normal earshot is silent, through a closed wall it is muffled, through an open window it is clearer but still muffled; voices come from their direction (stereo / HRTF)",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.voice_level",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Mic loudness maps to in-game sound level: a whisper reaches only someone next to you, normal talk fills a room, a shout carries across the yard; NPCs react to how loud you are",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.npc_talk",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Free mic conversation with any NPC (speech-to-text, then the NPC answers in character with its own voice): ask, give commands (butler chores, gas-station clerk), or just talk and let out stress",
+   "evidence": "bot",
+   "severity": "critical"
+  },
+  {
+   "id": "W.npc_family",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Family and neighbours (parents, grandparents, siblings, neighbours) can be talked to and vented to; they listen, stay in character and remember what was said earlier in the session",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.npc_types",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Every NPC's personality is a blend from the owner-approved character-type set; the blend drives honesty, helpfulness and trust, nothing labels it on screen, and the player works out who to trust through play",
+   "evidence": "bot",
+   "severity": "major"
+  },
+  {
+   "id": "W.npc_safe",
+   "level": "L6",
+   "area": "voice_npc",
+   "check": "Teen-safe: no sexual content, drives, romance or flirting from any NPC (they deflect and change the subject); signs of real distress get a caring answer plus real-world help info; mic audio is processed on the machine and not stored; a parent setting covers voice chat",
+   "evidence": "bot",
+   "severity": "critical"
   }
  ],
  "performance": {

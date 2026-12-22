@@ -204,6 +204,455 @@
   ],
   "cards": [
     {
+      "id": "smoke_co_alarm",
+      "label": "hardwired smoke + CO alarm",
+      "match": [
+        "^elec_smoke"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "mounting plate": "mounting_plate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "test / silence button": "test_button",
+          "LEDs": "led",
+          "sounder grille": "sounder"
+        },
+        "ports": {
+          "AC harness (hot, neutral, interconnect)": "port_harness"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "mounting_plate|mount_screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "vent",
+            "min_verts": 180,
+            "why": "24 smoke-chamber slots round the skirt (UL 217 entry), 8 verts each"
+          },
+          {
+            "count": "battery",
+            "min": 1,
+            "why": "backup battery drawer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "night_light",
+      "label": "plug-in night light",
+      "match": [
+        "^elec_night_light"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "shade / lens": "shade|lens"
+        }
+      },
+      "D2": {
+        "parts": {
+          "blades": "blade",
+          "photocell (dusk-to-dawn)": "photocell"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "led|switch",
+            "min": 2,
+            "why": "LED + on/auto switch"
+          }
+        ]
+      }
+    },
+    {
+      "id": "garage_opener",
+      "label": "ceiling garage door opener",
+      "match": [
+        "^elec_garage_opener"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "power head": "power_head|motor_housing",
+          "rail": "rail",
+          "trolley": "trolley",
+          "light lens": "light_lens"
+        }
+      },
+      "D2": {
+        "parts": {
+          "door arm": "door_arm",
+          "header bracket": "header_bracket",
+          "emergency release (red T-handle)": "release_handle",
+          "power cord": "cord",
+          "plug": "plug",
+          "safety reversing photo eyes": "photo_eye"
+        },
+        "ports": {
+          "door bracket": "mount_door",
+          "joist hangers": "mount_hanger",
+          "photo eye leads": "port_photo"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "hanger|bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "belt|chain",
+            "min_verts": 1500,
+            "why": "drive belt runs the full rail over sprocket + idler"
+          },
+          {
+            "count": "sprocket|pulley|idler",
+            "min": 2,
+            "why": "drive sprocket + idler pulley"
+          },
+          {
+            "count": "photo_eye_.*_lens",
+            "min": 2,
+            "why": "two facing photo eyes (16 CFR 1211)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_meter_service",
+      "label": "service meter set / meter bank",
+      "match": [
+        "^util_meter_(bank|set_residential)"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "meter socket enclosure": "socket_enclosure",
+          "meters": "meter_glass"
+        }
+      },
+      "D2": {
+        "parts": {
+          "seal rings": "seal_ring",
+          "gas regulator": "regulator",
+          "shutoff valve": "valve",
+          "service disconnect or main": "disconnect|main"
+        },
+        "ports": {
+          "service entrance": "port_service",
+          "house / tenant load": "port_load|port_house"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "meter_glass",
+            "min": 1,
+            "why": "glass-dome watthour meter(s)"
+          },
+          {
+            "count": "label|tag",
+            "min": 1,
+            "why": "unit / address tags"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_backflow",
+      "label": "RPZ backflow preventer in a heated enclosure",
+      "match": [
+        "^util_backflow"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "enclosure (hot box)": "enclosure",
+          "concrete pad": "pad",
+          "RPZ body": "rpz_body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "relief valve": "relief_valve",
+          "test cocks": "test_cock",
+          "shutoff valves": "shutoff",
+          "heater": "heater",
+          "drain opening": "drain"
+        },
+        "ports": {
+          "supply in": "port_inlet",
+          "supply out": "port_outlet",
+          "relief drain": "port_drain"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "anchor bolts": "anchor_bolt"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "test_cock",
+            "min": 4,
+            "why": "4 test cocks (ASSE 1013)"
+          },
+          {
+            "count": "check",
+            "min": 2,
+            "why": "two independent check modules"
+          },
+          {
+            "count": "hinge|latch|hasp",
+            "min": 2,
+            "why": "lift-up / access door hardware"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_hatch",
+      "label": "utility corridor access hatch",
+      "match": [
+        "^util_corridor_hatch"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "channel frame": "frame",
+          "door leaves": "door_leaf"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hold-open arms": "hold_open",
+          "lift handle": "handle",
+          "padlock hasp": "hasp",
+          "ladder up-post": "ladder"
+        },
+        "ports": {
+          "vault access": "port_"
+        }
+      },
+      "D3": {
+        "support": "slab",
+        "rim": "frame|rim"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "door_leaf",
+            "min": 2,
+            "why": "double-leaf (H-20 traffic rated)"
+          },
+          {
+            "count": "hinge",
+            "min": 2,
+            "why": "leaf hinges"
+          },
+          {
+            "count": "drain",
+            "min": 1,
+            "why": "channel frame drain coupling"
+          }
+        ]
+      }
+    },
+    {
+      "id": "util_pedestal",
+      "label": "telecom / CATV pedestal",
+      "match": [
+        "^util_telecom_pedestal"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "base": "base",
+          "cover": "cover"
+        }
+      },
+      "D2": {
+        "parts": {
+          "pentahead bolt": "bolt",
+          "label": "label",
+          "ground bond": "ground"
+        },
+        "ports": {
+          "conduit entry": "port_conduit",
+          "service drops": "port_drop"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "ground stake / anchor": "stake|anchor"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "vent|louver",
+            "min": 1,
+            "why": "vented cover"
+          },
+          {
+            "count": "terminal|tap",
+            "min": 2,
+            "why": "drop taps / terminal block inside"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fleet_bus",
+      "label": "school / transit bus",
+      "match": [
+        "^fleet_bus_"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "body shell": "body_shell",
+          "tires": "^tire_",
+          "windshield": "glass_windshield",
+          "side windows": "glass_side",
+          "entrance door": "door_entrance",
+          "headlamps": "lamp_head",
+          "mirrors": "mirror"
+        }
+      },
+      "D2": {
+        "parts": {
+          "emergency exit (FMVSS 217)": "emergency_exit",
+          "roof hatches": "roof_hatch",
+          "driver seat": "seat_driver",
+          "passenger seats": "seat_row",
+          "bumpers": "bumper",
+          "stop arm or destination sign": "stop_arm|destination_sign",
+          "rub rails or ADA ramp": "rub_rail|ramp"
+        },
+        "ports": {
+          "driver": "mount_driver",
+          "doors": "mount_door",
+          "fuel": "port_fuel"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "parts": {
+          "axles": "axle_.*_beam"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "^tire_.*\\d",
+            "min": 6,
+            "why": "steer + dual drive tires"
+          },
+          {
+            "count": "seat_row",
+            "min": 8,
+            "why": "passenger seat rows"
+          },
+          {
+            "count": "^lamp_",
+            "min": 10,
+            "why": "FMVSS 108 lamps (+ 8-lamp warning system on school buses)"
+          },
+          {
+            "count": "lugnuts",
+            "min": 2,
+            "why": "wheel lug nuts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "fleet_cruiser",
+      "label": "police patrol sedan (fictional make)",
+      "match": [
+        "^fleet_truck_police_cruiser"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "body": "body_shell",
+          "tires": "^tire_",
+          "wheels": "wheel_",
+          "windshield": "glass_windshield",
+          "headlamps": "lamp_head",
+          "taillamps": "lamp_tail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "lightbar": "lightbar",
+          "push bumper": "push_bumper",
+          "spotlight": "spotlight",
+          "prisoner partition": "partition",
+          "steering wheel": "steering",
+          "seats": "seat",
+          "door handles": "handle",
+          "plate mount": "plate",
+          "antennas": "antenna"
+        },
+        "ports": {
+          "driver": "mount_driver",
+          "doors": "mount_door",
+          "fuel": "port_fuel"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "mirror",
+            "min": 2,
+            "why": "two side mirrors"
+          },
+          {
+            "count": "^tire_.*\\d",
+            "min": 4,
+            "why": "four tires"
+          },
+          {
+            "count": "wiper",
+            "min": 1,
+            "why": "wipers"
+          },
+          {
+            "count": "door_.*_shell",
+            "min": 4,
+            "why": "four doors"
+          }
+        ]
+      }
+    },
+    {
       "id": "wh_rack",
       "label": "selective pallet rack bay",
       "match": [

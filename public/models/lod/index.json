@@ -1,4 +1,16 @@
 {
+ "fleet_bus_school": {
+  "lod1": "/models/lod/fleet_bus_school_lod1.glb",
+  "tris_full": 187840,
+  "tris_lod1": 107762,
+  "budget": 120000
+ },
+ "fleet_bus_transit_35": {
+  "lod1": "/models/lod/fleet_bus_transit_35_lod1.glb",
+  "tris_full": 159872,
+  "tris_lod1": 107811,
+  "budget": 120000
+ },
  "fleet_tractor_daycab": {
   "lod1": "/models/lod/fleet_tractor_daycab_lod1.glb",
   "tris_full": 276292,
@@ -59,6 +71,12 @@
   "tris_lod1": 107772,
   "budget": 120000
  },
+ "fleet_truck_fire_engine": {
+  "lod1": "/models/lod/fleet_truck_fire_engine_lod1.glb",
+  "tris_full": 275160,
+  "tris_lod1": 107697,
+  "budget": 120000
+ },
  "fleet_truck_flatbed_26": {
   "lod1": "/models/lod/fleet_truck_flatbed_26_lod1.glb",
   "tris_full": 207540,
@@ -74,6 +92,12 @@
  "fleet_truck_service_plumb": {
   "lod1": "/models/lod/fleet_truck_service_plumb_lod1.glb",
   "tris_full": 259788,
+  "tris_lod1": 107667,
+  "budget": 120000
+ },
+ "fleet_truck_tow_wrecker": {
+  "lod1": "/models/lod/fleet_truck_tow_wrecker_lod1.glb",
+  "tris_full": 223204,
   "tris_lod1": 107667,
   "budget": 120000
  },

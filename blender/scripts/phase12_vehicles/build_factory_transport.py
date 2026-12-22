@@ -23,6 +23,9 @@ ID TABLE (script_declares_asset needs the literals):
   "fleet_truck_dump_tandem" "fleet_truck_drywall_boom" "fleet_truck_flatbed_26" "fleet_truck_box_26_liftgate"
   "fleet_tractor_daycab" "fleet_tractor_sleeper" "fleet_trailer_van_53" "fleet_trailer_flatbed_48"
   "fleet_trailer_lowboy" "fleet_paver_asphalt" "fleet_roller_tandem"
+  "fleet_truck_fire_engine" "fleet_truck_tow_wrecker" "fleet_truck_police_cruiser" "fleet_bus_school" "fleet_bus_transit_35"
+Wave 1 demo: pumper (NFPA 1900) + wrecker bodies on the straight-truck chassis; buses (unit "bus": Type C school with the
+school-conventional cowl, 35 ft low-floor transit) and the police sedan (unit "car") have their own builders.
 """
 
 import json
@@ -229,7 +232,7 @@ def wheel(k, tag, tire_code, y_in, x_in, outboard, family, inner=False, rim_mat=
     parts.append(tires.revolve(f"Wheel_{tag}_Disc", rim, rim_mat or k.alu, segs=48 if not inner else 32, fillet_in=0.25))
     if inner:                                                         # inner dual: hidden face, no nuts / cap
         return _place(parts, x_in, y_in, R, outboard), R
-    nb, pcd = T["wheel_bolts"]["22.5" if t["rim_in"] > 20 else "19.5"]
+    nb, pcd = T["wheel_bolts"]["22.5" if t["rim_in"] > 20 else ("19.5" if t["rim_in"] > 19 else "18")]
     nuts = tires.lug_nuts(k.T, nb, pcd / 2 / 25.4, hw * 0.9, nut_in=1.3, mat=k.chrome)
     parts.append(merge(f"Wheel_{tag}_LugNuts", nuts))
     parts.append(tires.revolve(f"Wheel_{tag}_HubCap", [(rr * 0.24, hw * 0.88), (rr * 0.22, hw * 1.25), (rr * 0.12, hw * 1.4), (0.0, hw * 1.45)],
@@ -353,7 +356,7 @@ def cab(k, s, aid):
         y_end = y_cab1 + 72
     # switches for every light circuit this truck has + the dome lamp
     sw = ["Switch_Headlamp", "Switch_Hazard"] + (["Switch_Fog"] if "fog" in s.get("lights", []) else []) \
-        + (["Switch_Beacon"] if "amber_lightbar" in s.get("lights", []) else []) + (["Switch_Work"] if "work_lamps" in s.get("lights", []) else []) + ["Switch_Dome"]
+        + (["Switch_Beacon"] if "amber_lightbar" in s.get("lights", []) else []) + (["Switch_Warning"] if "red_lightbar" in s.get("lights", []) else []) + (["Switch_Work"] if "work_lamps" in s.get("lights", []) else []) + ["Switch_Dome"]
     TB.dash_switches(k, (-W / 4 + 14, y_cab0 + 13.2, roof - 49), sw, "Y")
     shell = [o for o in k.parts if o.name == "Cab_Shell"]
     def _roof(y):
@@ -733,6 +736,31 @@ def straight_truck(aid, k, s):
         else:
             winches(k, y0, dl, z, Wb, 6)
             k.add(merge("Cargo_Straps", [bx(f"St{i}", (Wb + 2, 2, 0.4), (0, y0 + 30 + i * (dl - 60) / 3, z + 0.4), k.orange, 0.15) for i in range(4)]))
+    elif body == "fire":                                             # NFPA 1900 pumper: pump module, compartments, tank, hose bed
+        fb = T["bodies"]["fire"]
+        y0p = y_cab1 + 4
+        y0b = y_cab1 + fb["pump_module_in"]
+        y_max = L - fb["end_before_rear_in"]
+        z0 = zf - fb["bottom_below_frame_in"]
+        storage, ztop, y_end = comp_body(k, s, y0b, y_max, z0, Wb, "utility", "FireBody")
+        info["pump"] = fire_pump_module(k, s, y0p, y0b - 2, z0, ztop, Wb)
+        y_face, z_rear = fire_body_top(k, s, y0b, y_max, z0, ztop, Wb, L)
+        access["rear"] = TB.body_step(k, "Step_Tailboard", 0, L - 7, zf - 9, zf + 2, ACC, "grate", w=Wb - 16, d=12,
+                                      grab=(-(Wb / 2 + 1.2), y_max - 3, zf + 8, zf + 44))
+        tail_lamps(k, y_face, Wb / 2, z0 + 10, mat=k.paint)
+        body_tape(k, y0b + 4, y_max - 4, z0 + 3, Wb, y_face + 0.3)
+    elif body == "wrecker":                                          # boom + winches + wheel-lift (393.86(b)(3) wheels-back)
+        wb = T["bodies"]["wrecker"]
+        y0b = y_cab1 + wb["start_after_cab_in"]
+        ra = axles[-1]["x_ft"] * 12
+        Rr = TIRE[axles[-1]["tire"]]["od_in"] / 2
+        z0 = zf - 4
+        storage, ztop, y_end = comp_body(k, s, y0b, ra - Rr - 6, z0, Wb, "utility", "WreckerBody")
+        y_face, z_rear = wrecker_gear(k, s, y_end, ra, Rr, zf, ztop, Wb, L)
+        tail_lamps(k, y_face, Wb / 2 - 4, zf - 6, mat=k.steel)
+        access["rear"] = TB.body_step(k, "Step_Deck_Rear", Wb / 2 - 12, y_face - 3, zf - 6, zf + 3, ACC, "diamond", w=12, d=6,
+                                      grab=(Wb / 2 - 3, y_face - 4, zf + 6, zf + 34))
+        body_tape(k, y0b + 4, y_end - 4, z0 + 3, Wb, y_face + 0.3)
     elif body in ("bucket", "derrick"):
         ub = T["bodies"]["utility"]
         y0b = y_cab1 + ub["start_after_cab_in"][body]
@@ -757,7 +785,9 @@ def straight_truck(aid, k, s):
             outriggers(k, y_cab1 + 14, zf - 6, Wb, 1, "Front")
             outriggers(k, L - 22, zf - 6, Wb, 1, "Rear")
     TB.lamp_package(k, g, s, y_face, z_rear)
-    if body in ("service", "bucket", "derrick", "box"):                # markers on the body side; flatbed / dump on the rub rail / body
+    if body in ("fire", "wrecker"):
+        TB.side_markers(k, y0b + 10, y_end - 2, zf + 6, Wb / 2 + 0.9, s["length_ft"], k.white)
+    elif body in ("service", "bucket", "derrick", "box"):                # markers on the body side; flatbed / dump on the rub rail / body
         y_mk0 = (y_cab1 + T["bodies"]["utility"]["start_after_cab_in"][body] + 4) if body in ("bucket", "derrick") else y0 + 10
         y_mk1 = (y_end - 2) if body in ("bucket", "derrick") else y_face
         TB.side_markers(k, y_mk0, y_mk1, (zf + 6) if body != "box" else s["floor_h_in"] + 6, Wb / 2 + (0.9 if body != "box" else 0.0), s["length_ft"], k.white)
@@ -766,7 +796,8 @@ def straight_truck(aid, k, s):
     else:
         TB.side_markers(k, y0 + 10, y_face - 3, zf + 20, Wb / 2 - 2, s["length_ft"], k.paint)
     mud_flaps(k, axles[-1]["x_ft"] * 12 + R + 6, Wb / 2, R)
-    rear_guard_truck(k, L - 6, Wb, zf)
+    if body not in ("fire", "wrecker"):                               # tailboard / wheel-lift take the guard's place
+        rear_guard_truck(k, L - 6, Wb, zf)
     info.update({"kind": "straight_truck", "body": body, "storage": storage, "access": access,
                  "tires": {"front": axles[0]["tire"], "rear": axles[-1]["tire"], "tread": fam, "positions": [pos_tag("straight", i) for i in range(len(axles))]}})
     return info
@@ -1107,6 +1138,439 @@ def equip_extras(k, s, fill_at, deck, box_at, work, switches_at):
     k.extra = {"storage": recs, "access": {"operator": acc}, "fuel": [{"side": "body", "type": "diesel"}]}
 
 
+# --------------------------------------------------------------------------- emergency + tow bodies (wave 1 demo)
+def fire_pump_module(k, s, y0, y1, z0, ztop, W):
+    """Side-mount pump module behind the cab: pump panels (gauges, discharge valves + handles, 6 in steamer intake with
+    its cap) on both sides, 2 crosslay hose beds across the top (NFPA 1900 pre-connects)."""
+    ln = y1 - y0
+    hose = make_mat("Fleet_Hose_Jacket", (0.92, 0.86, 0.72, 1), roughness=0.8)
+    k.add(bx("Pump_Module_Enclosure", (W - 6, ln, ztop - z0), (0, y0 + ln / 2, (z0 + ztop) / 2), k.paint, 1.0))
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        xf = sx * (W / 2 - 3)
+        k.add(bx(f"Pump_Panel_{sd}", (1.0, ln - 4, ztop - z0 - 8), (xf + sx * 0.5, y0 + ln / 2, (z0 + ztop) / 2 + 2), k.alu, 0.3))
+        ax = "X" if sx > 0 else "-X"
+        for i in range(4):
+            k.add(disc(f"Pump_Gauge_{sd}_{i + 1}", (xf + sx * 1.0, y0 + 9 + i * (ln - 18) / 3, ztop - 10), 2.0, 0.8, k.white, axis=ax))
+        for i in range(2):
+            yy = y0 + 14 + i * (ln - 28)
+            k.add(lx(f"Pump_Discharge_{sd}_{i + 1}", cyl_prof(1.6, 5), k.chrome, (xf + (0.6 if sx > 0 else -5.6), yy, z0 + 14), segs=24))
+            k.add(bx(f"Pump_Discharge_Handle_{sd}_{i + 1}", (1.0, 1.2, 6.0), (xf + sx * 1.6, yy, z0 + 22), k.chrome, 0.3))
+        k.add(lx(f"Pump_Intake_Steamer_{sd}", cyl_prof(3.6, 6), k.chrome, (xf + (0.6 if sx > 0 else -6.6), y0 + ln / 2, z0 + 8), segs=32))
+        k.add(lx(f"Pump_Intake_Steamer_{sd}_Cap", cyl_prof(4.2, 1.5), k.chrome, (xf + (6.6 if sx > 0 else -8.1), y0 + ln / 2, z0 + 8), segs=32))
+    for i in range(2):                                                # crosslays: folded 1-3/4 in hose across the module
+        yc = y0 + ln * (0.3 + 0.4 * i)
+        k.add(merge(f"Hose_Crosslay_{i + 1}", [bx(f"Hc{i}{j}", (W - 10, 9, 2.4), (0, yc, ztop + 1.4 + j * 2.5), hose, 1.0) for j in range(4)]))
+    k.add(bx("Hose_Crosslay_Divider", (W - 8, 0.5, 12), (0, y0 + ln / 2, ztop + 6), k.alu, 0.15))
+    return {"gpm": s["pump"]["gpm"], "crosslays": 2, "intakes": ["steamer L", "steamer R"], "discharges": 4}
+
+
+def fire_body_top(k, s, y0, y1, z0, ztop, W, L):
+    """Water tank between the compartment rows, hose bed with the supply load over it, ground ladders on the right
+    rack, rear wall with corner warning lamps + chevrons. Returns (rear face y, z for the rear work lamps)."""
+    fb = T["bodies"]["fire"]
+    d = max(c["d_in"] for c in s["storage"])
+    hose = make_mat("Fleet_Hose_Jacket", (0.92, 0.86, 0.72, 1), roughness=0.8)
+    poly = make_mat("Fleet_Tank_Poly", (0.12, 0.12, 0.13, 1), roughness=0.6)
+    k.add(bx(f"Water_Tank_{fb['tank_gal']}gal", (W - 2 * d - 2, y1 - y0 - 4, ztop - z0 - 6), (0, (y0 + y1) / 2, (z0 + ztop) / 2), poly, 1.0))
+    k.add(bx("Hose_Bed_Floor", (W - 4, y1 - y0, 1.5), (0, (y0 + y1) / 2, ztop + 0.75), k.alu, 0.3))
+    bw = W - 30                                                       # hose bed left of the ladder rack
+    k.add(merge("Hose_Bed_Supply_LDH", [bx(f"Hs{j}", (bw / 2 - 2, y1 - y0 - 8, 4.2), (-W / 2 + 4 + bw / 4, (y0 + y1) / 2, ztop + 3.6 + j * 4.4), hose, 1.6) for j in range(3)]))
+    k.add(merge("Hose_Bed_Attack_Preconnect", [bx(f"Ha{j}", (bw / 2 - 2, y1 - y0 - 8, 2.4), (-W / 2 + 4 + 3 * bw / 4, (y0 + y1) / 2, ztop + 2.7 + j * 2.6), hose, 1.0) for j in range(4)]))
+    k.add(bx("Hose_Bed_Divider", (0.5, y1 - y0 - 4, 12), (-W / 2 + 4 + bw / 2, (y0 + y1) / 2, ztop + 7.5), k.alu, 0.15))
+    for i, (ln, tag) in enumerate(((168, "24ft_Extension"), (168, "14ft_Roof"), (120, "10ft_Attic"))):   # bedded lengths
+        x0 = W / 2 - 22 + i * 6.5
+        rails = [bx(f"R{i}a", (1.2, ln, 3.0), (x0 - 2.4, y0 + 8 + ln / 2, ztop + 4 + i * 0.2), k.alu, 0.3),
+                 bx(f"R{i}b", (1.2, ln, 3.0), (x0 + 2.4, y0 + 8 + ln / 2, ztop + 4 + i * 0.2), k.alu, 0.3)]
+        rails += [bx(f"G{i}{j}", (4.0, 1.1, 1.1), (x0, y0 + 14 + j * 12, ztop + 4), k.alu, 0.3) for j in range(int((ln - 12) / 12) + 1)]
+        k.add(merge(f"Ground_Ladder_{tag}", rails))
+    for j, yy in enumerate((y0 + 20, (y0 + y1) / 2, y1 - 20)):
+        k.add(bx(f"Ladder_Rack_Bracket_{j + 1}", (22, 3, 2.4), (W / 2 - 15.5, yy, ztop + 2.2), k.alu, 0.3))
+    k.add(bx("FireBody_Rear_Wall", (W, 2, ztop - z0), (0, y1 + 1, (z0 + ztop) / 2), k.paint, 0.4))
+    yr = y1 + 2
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        TB.lamp(k, f"Lamp_Warning_Red_Rear_{sd}", (sx * (W / 2 - 6), yr, ztop - 6), "Y", 2.6, k.red, k.paint, 1.4)
+        TB.lamp(k, f"Lamp_Warning_Amber_Rear_{sd}", (sx * (W / 2 - 14), yr, ztop - 6), "Y", 2.6, k.amber, k.paint, 1.4)
+    hz = ztop - z0 - 34
+    segs = [((6.0, 0.3, hz), (-W / 2 + 26 + i * 7.5, yr + 0.3, z0 + 18 + hz / 2), i % 2 == 0) for i in range(int((W - 52) / 7.5) + 1)]
+    TB.reflective_tape(k, "Conspicuity_Tape_Chevron_Rear", segs)
+    return yr, ztop - 16
+
+
+def wrecker_gear(k, s, y_end, ra, R, zf, ztop, W, L):
+    """Deck over the rear frame, wheel-well fenders, boom tower (base, 2-stage boom, lift cylinders), 2 planetary winches
+    with cable to the boom-tip sheave and hooks, folded wheel-lift (boom, crossbar, L-arm wheel grids, tilt cylinder),
+    safety chains, stowed tow light bar, rear sill with the tail lamps. Returns (rear sill face y, work lamp z)."""
+    k.add(bx("WreckerBody_Deck", (W - 16, L - y_end - 22, 3), (0, (y_end + L - 22) / 2, zf + 1.5), k.steel, 0.5))
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        k.add(bx(f"WreckerBody_Fender_{sd}", (16, 2 * R + 14, 2), (sx * (W / 2 - 8), ra, 2 * R + 4), k.steel, 0.4))
+    yb = ra - 4
+    k.add(bx("Wrecker_Boom_Base", (30, 26, 22), (0, yb, zf + 14), k.paint, 1.0))
+    a = math.radians(16)
+    piv = (0, yb + 8, zf + 24)
+    for nm, (w, ln, h), off in (("Wrecker_Boom", (14, 80, 14), 40), ("Wrecker_Boom_Extension", (10, 46, 10), 86)):
+        ob = bx(nm, (w, ln, h), (0, 0, 0), k.paint if nm == "Wrecker_Boom" else k.steel, 1.0)
+        ob.rotation_euler = (a, 0, 0)
+        ob.location = (0, (piv[1] + off * math.cos(a)) * IN, (piv[2] + 8 + off * math.sin(a)) * IN)
+        k.add(ob)
+    tip = (0, piv[1] + 106 * math.cos(a), piv[2] + 8 + 106 * math.sin(a))
+    k.add(lx("Boom_Sheave_Tip", cyl_prof(4.5, 10), k.steel, (-5, tip[1], tip[2]), segs=32))
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        k.add(tube(f"Boom_Lift_Cylinder_{sd}", [(sx * 9, yb + 6, zf + 22), (sx * 9, yb + 34, zf + 38)], 2.2, k.chrome))
+        xd = sx * 12
+        k.add(lx(f"Winch_Drum_{sd}", cyl_prof(5.5, 9), k.steel, (xd - 4.5, yb + 6, zf + 32), segs=32))
+        k.add(bx(f"Winch_Motor_{sd}", (6, 8, 8), (xd + sx * 8, yb + 6, zf + 32), k.black, 0.8))
+        k.add(tube(f"Winch_Cable_{sd}", [(xd, yb + 6, zf + 37.5), (sx * 2, tip[1] - 6, tip[2] + 4), (sx * 2, tip[1] + 2, tip[2] - 2), (sx * 3, tip[1] + 4, tip[2] - 40)], 0.28, k.steel))
+        k.add(merge(f"Wrecker_Hook_{sd}", [lz(f"Hk{sx}", cyl_prof(1.2, 5), k.yellow, (sx * 3, tip[1] + 4, tip[2] - 46), segs=16),
+                                           tube(f"Hb{sx}", [(sx * 3, tip[1] + 4, tip[2] - 46), (sx * 3, tip[1] + 1, tip[2] - 50), (sx * 3, tip[1] + 4, tip[2] - 53), (sx * 3, tip[1] + 7, tip[2] - 50)], 0.55, k.yellow)]))
+    yl = L - 4                                                        # wheel-lift folded up under the rear
+    k.add(bx("WheelLift_Boom", (10, 36, 8), (0, yl - 20, 18), k.paint, 0.8))
+    k.add(ly("WheelLift_Tilt_Cylinder", cyl_prof(2.0, 26), k.chrome, (0, yl - 46, 24), segs=24))
+    k.add(bx("WheelLift_Crossbar", (64, 6, 6), (0, yl, 16), k.steel, 0.6))
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        k.add(merge(f"WheelLift_Grid_{sd}", [bx(f"Wg{sx}a", (4, 22, 3), (sx * 30, yl + 11, 15), k.yellow, 0.4),
+                                             bx(f"Wg{sx}b", (14, 4, 3), (sx * 24, yl + 20, 15), k.yellow, 0.4)]))
+        links = []
+        for j in range(5):                                            # safety chain hanging from the crossbar
+            zc = 12 - j * 1.6
+            ex, ey = (0.9, 0.0) if j % 2 == 0 else (0.0, 0.9)
+            ring = [(sx * 20 + ex * math.cos(t * math.pi / 6), yl + 3.2 + ey * math.cos(t * math.pi / 6), zc + 1.1 * math.sin(t * math.pi / 6)) for t in range(13)]
+            links.append(tube(f"Sc{sx}{j}", ring, 0.22, k.steel))
+        k.add(merge(f"Safety_Chain_{sd}", links))
+    k.add(bx("Tow_Light_Bar_Stored", (56, 4, 4), (0, y_end + 10, zf + 5), k.black, 0.6))
+    k.add(bx("WreckerBody_Rear_Sill", (W - 8, 6, 12), (0, L - 17, zf - 3.5), k.steel, 0.6))
+    k.add(bx("WreckerBody_Rear_Light_Panel", (W - 8, 2, 10), (0, L - 15, zf + 10), k.steel, 0.4))
+    return L - 14, zf + 10
+
+
+# --------------------------------------------------------------------------- buses + police car (wave 1 demo)
+def skirt(k, name, y0, y1, zs, ztop, x, sx, arches, mat, t=0.9):
+    """Side skirt panel in the YZ plane with a wheel-arch cut for every (yc, r, zc) wholly inside [y0, y1]."""
+    pts = [(y0, zs)]
+    for yc, r, zc in sorted(arches):
+        if yc - r < y0 + 0.5 or yc + r > y1 - 0.5:
+            continue
+        pts += [(yc - r, zs)] + TB.arc(yc, zc, r, 180, 0, 18) + [(yc + r, zs)]
+    pts += [(y1, zs), (y1, ztop), (y0, ztop)]
+    k.add(TB.slab(name, pts, [], t, mat, "YZ", x, sx, 0.3))
+
+
+def segments(y0, y1, gaps):
+    out, y = [], y0
+    for a, b in sorted(gaps):
+        if a > y:
+            out.append((y, a))
+        y = max(y, b)
+    if y < y1:
+        out.append((y, y1))
+    return out
+
+
+def seat_bench(k, name, x, y, w, floor, back_h, mat, frame):
+    k.add(merge(name, [bx(f"{name}c", (w, 16, 5), (x, y, floor + 15.5), mat, 1.5),
+                       bx(f"{name}b", (w, 4, back_h), (x, y + 9, floor + 18 + back_h / 2), mat, 1.5),
+                       bx(f"{name}l", (2, 2, 13), (x - w / 2 + 3, y, floor + 6.5), frame, 0.3),
+                       bx(f"{name}m", (2, 2, 13), (x + w / 2 - 3, y, floor + 6.5), frame, 0.3)]))
+
+
+def bus(aid, k, s):
+    """School (Type C conventional, NSTSP) or 35 ft low-floor transit bus (ADA). Lower body loft to the belt line, a
+    roof loft over the window band, window pillars + glass (the interior reads through it: floor, seat rows, driver
+    station), skirts with wheel-arch cuts, doors, emergency exits, roof hatches, lamps per FMVSS 108 (+ the 8-lamp
+    school system and stop arm), mirrors, bumpers, fuel filler."""
+    L, W = s["length_ft"] * 12, s["width_in"]
+    hw = W / 2
+    school = s["body"] == "school"
+    bd = T["bodies"][s["body"]]
+    fam = s["tread"]
+    R, arches = 0, []
+    for i, a in enumerate(s["axles"]):
+        r = axle(k, pos_tag("straight", i), a, a["x_ft"] * 12, W, fam)
+        R = max(R, r)
+        arches.append((a["x_ft"] * 12, r + 3.0, r))
+    arch_top = max(r + zc for _, r, zc in arches)
+    seat_m = make_mat("Fleet_Seat_Vinyl", (0.08, 0.16, 0.3, 1) if not school else (0.12, 0.2, 0.12, 1), roughness=0.6)
+    stop_red = make_mat("Fleet_StopArm_Red", (0.78, 0.05, 0.04, 1), roughness=0.4)
+    sign = make_mat("Fleet_LED_Sign_Amber", (1.0, 0.6, 0.05, 1), roughness=0.3, emission=(1.0, 0.55, 0.05, 1), emission_strength=1.5)
+    info = {"kind": "bus", "body": s["body"]}
+    st = STYLES.get(s.get("cab_style", ""), {})
+    if school:
+        g = TB.front_end(k, s, st, T, None)
+        y0 = g.y_cab0 - 0.5
+        cowl, rake = g.cowl, g.rake
+        zb, floor = arch_top + 1.0, arch_top + 3.0
+        z_belt, z_wtop, roof = floor + 27, floor + 53, st["roof_in"]
+        doors = [(y0 + 6, y0 + 6 + bd["door_w_in"])]
+    else:
+        y0, cowl, rake = 0.0, 40.0, math.radians(3)
+        zb, floor = arch_top + 1.0, bd["floor_in"]
+        z_belt, z_wtop, roof = zb + 6, zb + 50, s["height_ft"] * 12 - 11
+        ra = s["axles"][-1]["x_ft"] * 12
+        doors = [(10, 10 + bd["door_w_in"]), (ra - 112, ra - 112 + bd["door_w_in"])]
+    run = (z_wtop - cowl) * math.tan(rake)
+    yw = y0 + run                                                    # windshield top line (front of the roof)
+    secs = [(y0, hw - 3, cowl + 1), (y0 + 3, hw - 0.8, min(z_belt, cowl + 8)), (yw + 2, hw, z_belt), (L - 4, hw, z_belt), (L - 1, hw - 1, z_belt - 0.5), (L, hw - 3, z_belt - 1.5)]
+    k.add(TB.skin("Body_Shell_Lower", [TB.se_ring(y, 0, (zb + t) / 2, w, (t - zb) / 2, 10.0, 48) for y, w, t in secs], k.paint))
+    zr0 = z_wtop - 1
+    rs = [(yw - 0.5, hw - 4, roof - 4), (yw + 2, hw - 1, roof - 1), (yw + 6, hw, roof), (L - 6, hw, roof), (L - 1.5, hw - 1, roof - 1), (L, hw - 3, roof - 3)]
+    k.add(TB.skin("Body_Shell_Roof", [TB.se_ring(y, 0, (zr0 + t) / 2, w, (t - zr0) / 2, 5.0, 48) for y, w, t in rs], k.paint))
+    roof_objs = [k.parts[-1]]
+    zb_g, zt_g = cowl + 2, z_wtop - 1
+    gl_h = math.hypot((zt_g - zb_g) * math.tan(rake), zt_g - zb_g)
+    for part, poly, holes, th, mat in (("Glass_Windshield", TB.rrect(W - 10, gl_h, 4.0), [], 0.35, k.glass),
+                                       ("Glass_Windshield_Gasket", TB.rrect(W - 8.4, gl_h + 1.6, 4.6), [TB.rrect(W - 10.6, gl_h - 0.6, 3.8)], 0.5, k.black)):
+        ob = TB.slab(part, poly, holes, th, mat, "XZ", 0.0, -1, 0.15)
+        ob.location = (0, (y0 + run / 2 + 0.6) * IN, ((zb_g + zt_g) / 2) * IN)
+        ob.rotation_euler = (-rake, 0, 0)
+        k.add(ob)
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        p = bx(f"Pillar_Front_{sd}", (4, 3, gl_h), (0, 0, 0), k.paint, 0.8)
+        p.location = (sx * (hw - 2.5) * IN, (y0 + run / 2 + 1.5) * IN, ((zb_g + zt_g) / 2) * IN)
+        p.rotation_euler = (-rake, 0, 0)
+        k.add(p)
+        k.add(bx(f"Wiper_Arm_{sd}", (18, 0.8, 0.8), (sx * W / 5, y0 - 0.4, cowl + 3.5), k.black, 0.3))
+    if not school:
+        k.add(bx("Body_Front_Lower", (W - 6, 4, zb - 10), (0, 2, (zb + 10) / 2), k.paint, 1.0))
+        k.add(bx("Bumper_Front", (W - 8, 8, 10), (0, -2, 15), k.black, 1.2))
+        k.add(merge("Bike_Rack_Front", [tube("Bk0", [(-16, -7, 12), (-16, -8, 32), (16, -8, 32), (16, -7, 12)], 0.6, k.steel),
+                                         tube("Bk1", [(-16, -7.5, 22), (16, -7.5, 22)], 0.5, k.steel)]))
+        k.add(bx("Destination_Sign_Front", (W - 30, 0.6, 7), (0, yw - 0.6, z_wtop + 13), sign, 0.2))
+        for sx in (-1, 1):
+            sd = "L" if sx < 0 else "R"
+            TB.lamp(k, f"Lamp_Head_{sd}", (sx * (hw - 11), 0.0, 32), "-Y", (9, 4), k.lamp, k.paint, 1.6)
+            TB.lamp(k, f"Lamp_Turn_Front_{sd}", (sx * (hw - 24), 0.0, 32), "-Y", 2.0, k.amber, k.paint, 1.2)
+    pitch = bd["seat_pitch_in"] if school else 50
+    ww = bd["window_w_in"] if school else 44
+    zc = (z_belt + z_wtop) / 2
+    hwin = z_wtop - z_belt - 3
+    ystart = yw + (34 if school else 46)
+    yend = L - (24 if school else 70)
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        glass, pillars = [], []
+        y = ystart
+        blocked = doors if sx > 0 else []
+        while y + pitch < yend:
+            if not any(a - 2 < y + pitch and b + 2 > y for a, b in blocked):
+                glass.append(TB.slab(f"G{sd}{y:.0f}", TB.rrect(ww, hwin, 2.5, y + pitch / 2, zc), [], 0.3, k.glass, "YZ", sx * (hw - 0.8), sx, 0.1))
+            pillars.append(bx(f"P{sd}{y:.0f}", (1.6, pitch - ww, z_wtop - z_belt), (sx * (hw - 0.8), y + (pitch - ww) / 4, zc), k.paint, 0.3))
+            y += pitch
+        if not any(a < ystart and b > yw for a, b in blocked):        # driver / front side window
+            glass.append(TB.slab(f"Gd{sd}", TB.rrect(ystart - yw - 8, hwin, 2.5, (yw + ystart) / 2 + 1, zc), [], 0.3, k.glass, "YZ", sx * (hw - 0.8), sx, 0.1))
+        pillars.append(bx(f"Pe{sd}", (1.6, max(4.0, L - y - 2), z_wtop - z_belt), (sx * (hw - 0.8), (y + L) / 2 - 1, zc), k.paint, 0.3))
+        k.add(merge(f"Glass_Side_{sd}", glass))
+        k.add(merge(f"Window_Pillars_{sd}", pillars))
+        for i, z in enumerate((zb + 4, z_belt - 4) if school else (z_belt - 3,)):
+            k.add(bx(f"Rub_Rail_{sd}_{i + 1}", (1.4, L - yw - 14, 2.6), (sx * (hw + 0.4), (yw + L) / 2 + 2, z), k.black, 0.4))
+        for j, (a, b) in enumerate(segments(yw + 1 if school else 1.0, L - 1, blocked)):
+            skirt(k, f"Body_Skirt_{sd}_{j + 1}", a, b, 18 if school else 10, zb + 1, sx * (hw - 0.9), sx, arches, k.paint)
+    for j, (a, b) in enumerate(doors):                                # door leaves on the right (curb) side
+        nm = "Entrance" if j == 0 else "Rear"
+        zd0 = 18 if school else 12
+        for i, (u0, u1) in enumerate(((a, (a + b) / 2), ((a + b) / 2, b))):
+            k.add(TB.slab(f"Door_{nm}_Leaf_{i + 1}", TB.rrect(u1 - u0 - 0.6, z_wtop - zd0 - 1, 1.2, (u0 + u1) / 2, (z_wtop + zd0) / 2), [], 1.0, k.black, "YZ", hw - 0.9, 1, 0.3))
+            k.add(TB.slab(f"Glass_Door_{nm}_{i + 1}", TB.rrect(u1 - u0 - 4.5, z_wtop - zd0 - 12, 1.5, (u0 + u1) / 2, (z_wtop + zd0) / 2 + 2), [], 0.3, k.glass, "YZ", hw + 0.15, 1, 0.1))
+        k.add(tube(f"Grab_Handle_Door_{nm}", [(hw - 3, a + 2, floor + 4), (hw - 3, a + 2, floor + 34)], 0.6, k.chrome))
+        for i in range(2 if school else 0):
+            k.add(bx(f"Step_{nm}_{i + 1}", (12, b - a - 2, 1.5), (hw - 7 - i * 6, (a + b) / 2, 18 + (floor - 18) * (i + 1) / 3), k.black, 0.3))
+        k.mark(f"Mount_Door_{nm}", (hw, (a + b) / 2, floor))
+    if not school:
+        a, b = doors[0]
+        k.add(bx("ADA_Ramp_Front_Door", (36, b - a - 2, 1.0), (hw - 20, (a + b) / 2, floor + 0.5), k.alu, 0.2))
+        k.add(ly("ADA_Ramp_Hinge", cyl_prof(0.6, b - a - 4), k.steel, (hw - 2, a + 2, floor), segs=16))
+        info["ada"] = {"ramp_slope": bd["ramp_slope"], "kneel_in": 3, "door_clear_in": bd["door_w_in"]}
+        k.add(bx("Body_Rear_Lower", (W - 6, 4, zb - 10), (0, L - 2, (zb + 10) / 2), k.paint, 1.0))
+        k.add(bx("Engine_Access_Door", (48, 1.0, zb - 18), (0, L + 0.5, (zb + 14) / 2), k.paint, 0.4))
+        k.add(merge("Engine_Radiator_Grille", [bx(f"Eg{i}", (0.6, 30, 1.2), (-(hw + 0.2), L - 40, 20 + i * 3), k.black, 0.2) for i in range(7)]))
+        k.add(bx("Destination_Sign_Rear", (24, 0.6, 6), (0, L + 0.3, z_wtop + 13), sign, 0.2))
+        k.add(TB.slab("Glass_Rear", TB.rrect(W - 24, z_wtop - z_belt - 6, 3, 0, zc), [], 0.3, k.glass, "XZ", L - 0.6, 1, 0.1))
+        k.add(merge("Rear_Pillars", [bx(f"Rp{sx}", (10, 1.6, z_wtop - z_belt), (sx * (hw - 6), L - 0.8, zc), k.paint, 0.3) for sx in (-1, 1)]))
+        for i in range(2):
+            k.add(bx(f"Emergency_Exit_Window_L_{i + 1}", (0.6, 20, 1.2), (-(hw + 0.1), ystart + pitch * (1.5 + 2 * i), z_belt + 2), k.red, 0.2))
+        tail_lamps(k, L, hw - 2, 30, mat=k.paint)
+    else:
+        k.add(TB.slab("Emergency_Exit_Rear_Door", TB.rrect(26, z_wtop - floor, 1.5, 0, (z_wtop + floor) / 2), [], 1.0, k.paint, "XZ", L - 0.6, 1, 0.3))
+        k.add(TB.slab("Glass_Emergency_Exit_Door", TB.rrect(20, 24, 1.5, 0, z_wtop - 15), [], 0.3, k.glass, "XZ", L + 0.45, 1, 0.1))
+        k.add(bx("Emergency_Exit_Handle", (6, 1.2, 1.6), (8, L + 1.0, floor + 22), k.chrome, 0.3))
+        k.add(TB.slab("Glass_Rear_L", TB.rrect(hw - 22, hwin, 2.5, -(hw + 12) / 2 - 2, zc), [], 0.3, k.glass, "XZ", L - 0.6, 1, 0.1))
+        k.add(TB.slab("Glass_Rear_R", TB.rrect(hw - 22, hwin, 2.5, (hw + 12) / 2 + 2, zc), [], 0.3, k.glass, "XZ", L - 0.6, 1, 0.1))
+        k.add(merge("Rear_Pillars", [bx(f"Rp{i}", (4, 1.6, z_wtop - z_belt), (x, L - 0.8, zc), k.paint, 0.3) for i, x in enumerate((-hw + 2, hw - 2))]))
+        tail_lamps(k, L, hw - 2, zb + 10, mat=k.paint)
+        k.mark("Mount_Door_Emergency", (0, L, floor))
+    k.add(bx("Bumper_Rear", (W - 4, 6, 9), (0, L + 3, 20 if school else 14), k.black, 1.0))
+    k.add(bx("Plate_Mount_Rear", (12, 0.6, 6), (hw - 20, L + 6.3, 20 if school else 14), k.steel, 0.2))
+    for i, yy in enumerate((L * 0.35, L * 0.72)):                     # FMVSS 217 roof hatches
+        k.add(bx(f"Roof_Hatch_{i + 1}", (24, 24, 2.4), (0, yy, roof + 0.6), k.white, 0.6))
+        k.add(bx(f"Roof_Hatch_{i + 1}_Vent", (16, 1.0, 1.2), (0, yy - 12.2, roof + 1.2), k.black, 0.2))
+    if not school:
+        k.add(bx("Roof_HVAC_Pod", (72, 110, 10), (0, L * 0.55, roof + 4.5), k.white, 2.0))
+
+    def cap(face, ycap):                                              # roof-cap lamps: ID / clearance + school 8-lamp
+        sgn = -1 if face == "-Y" else 1
+        for i, x in enumerate((-hw + 6, -8, 0, 8, hw - 6)):
+            p = TB.surface_point(roof_objs, (x, ycap + sgn * 30, z_wtop + 4), face, 0.0, required=False)
+            if p:
+                TB.lamp(k, f"Lamp_Clearance_{'F' if sgn < 0 else 'R'}_{i + 1}", p, face, 1.2, k.amber if sgn < 0 else k.red, k.paint, 1.2)
+        if school:
+            for sx in (-1, 1):
+                for col, x in (("Amber", hw - 18), ("Red", hw - 9)):
+                    p = TB.surface_point(roof_objs, (sx * x, ycap + sgn * 30, roof - 9), face, 0.0, required=False)
+                    if p:
+                        TB.lamp(k, f"Lamp_Warning_{col}_{'F' if sgn < 0 else 'R'}_{'L' if sx < 0 else 'R'}", p, face, 3.2,
+                                k.amber if col == "Amber" else k.red, k.black, 1.4)
+    cap("-Y", yw)
+    cap("Y", L)
+    TB.side_markers(k, yw + 10, L, z_belt - 8, hw, s["length_ft"], k.paint)
+    if school:                                                       # FMVSS 131 stop arm + crossing arm
+        ysa = yw + 40
+        octo = [(ysa + 9.2 * math.cos(math.radians(22.5 + 45 * i)), z_belt - 8 + 9.2 * math.sin(math.radians(22.5 + 45 * i))) for i in range(8)]
+        k.add(TB.slab("Stop_Arm_Octagon", octo, [], 0.5, stop_red, "YZ", -(hw + 1.6), -1, 0.15))
+        k.add(bx("Stop_Arm_Bracket", (1.8, 4, 6), (-(hw + 0.8), ysa - 10, z_belt - 8), k.black, 0.3))
+        for tag, dz in (("Upper", 5.5), ("Lower", -5.5)):
+            TB.lamp(k, f"Lamp_StopArm_{tag}", (-(hw + 2.1), ysa, z_belt - 8 + dz), "-X", 1.3, k.red, stop_red, 0.5)
+        k.add(bx("Crossing_Arm_Folded", (26, 2, 2), (hw - 20, -3.5, 22), k.yellow, 0.4))
+        k.add(bx("Crossing_Arm_Pivot", (3, 3, 4), (hw - 6, -2.5, 22), k.black, 0.4))
+    for sx in (-1, 1):                                                # FMVSS 111 mirrors (+ cross-view on school buses)
+        sd = "L" if sx < 0 else "R"
+        ym = y0 + (2 if school else 4)
+        k.add(tube(f"Mirror_Arm_{sd}", [(sx * (hw - 1), ym + 3, z_belt + 6), (sx * (hw + 9), ym - 2, z_belt + 12), (sx * (hw + 9), ym - 2, z_belt + 22)], 0.7, k.black))
+        k.add(bx(f"Mirror_Head_{sd}", (2.2, 7, 15), (sx * (hw + 9), ym - 3, z_belt + 22), k.black, 0.8))
+        k.add(bx(f"Mirror_Head_{sd}_Glass", (0.3, 6, 13.6), (sx * (hw + 9), ym - 6.6, z_belt + 22), k.mirror, 0.1))
+        if school:
+            cx = st["cowl_hw_in"]
+            k.add(lz(f"Mirror_Crossview_{sd}", [(0, 0), (4.0, 0), (3.6, 1.4), (2.2, 2.4), (0, 2.6)], k.mirror, (sx * (cx + 6), y0 - 34, cowl + 10), segs=32))
+            k.add(tube(f"Mirror_Crossview_{sd}_Stalk", [(sx * (cx - 1), y0 - 30, cowl - 4), (sx * (cx + 6), y0 - 34, cowl + 9)], 0.5, k.black))
+    if school:
+        k.add(bx("Floor_Interior", (W - 4, L - yw - 6, 2), (0, (yw + L) / 2, floor - 1), k.black, 0.3))
+    else:
+        ry = s["axles"][-1]["x_ft"] * 12 - 40
+        k.add(bx("Floor_Interior_Low", (W - 4, ry - 6, 2), (0, (ry + 6) / 2, floor - 1), k.black, 0.3))
+        k.add(bx("Floor_Interior_Raised", (W - 4, L - ry - 4, 2), (0, (ry + L - 4) / 2, floor + 13), k.black, 0.3))
+        for a in s["axles"]:
+            for sx in (-1, 1):
+                k.add(bx(f"Wheel_Housing_{'F' if a['kind'] == 'steer' else 'R'}_{'L' if sx < 0 else 'R'}", (14, 2 * R + 8, zb - floor + 1), (sx * (hw - 9), a["x_ft"] * 12, (zb + floor) / 2), k.black, 0.6))
+    yd = yw + 14
+    zdash = cowl - 4 if school else floor + 26
+    k.add(bx("Seat_Driver", (20, 20, 22), (-hw + 18, yd + 10, floor + 12), k.black, 3.0))
+    k.add(lz("Steering_Wheel", [(8.2, -0.6), (9.6, -0.6), (9.6, 0.6), (8.2, 0.6)], k.black, (-hw + 18, yd - 6, floor + 30), segs=32))
+    k.add(bx("Dash", (W - 14, 10, 8), (0, yw + 6, zdash), k.black, 2.0))
+    TB.dash_switches(k, (-hw + 34, yw + 11.2, zdash), ["Switch_Headlamp", "Switch_Hazard"] + (["Switch_Warning"] if school else []) + ["Switch_Dome"], "Y")
+    k.mark("Mount_Driver", (-hw + 18, yd + 10, floor + 24))
+    if not school:
+        k.add(bx("Fare_Box", (10, 10, 30), (-hw + 34, yd + 4, floor + 15), k.steel, 1.0))
+    rows, back = 0, 24 if school else 18
+    y = ystart + 10
+    end = L - (18 if school else 36)
+    while y + pitch * 0.8 < end:
+        zf_ = floor if school or y < s["axles"][-1]["x_ft"] * 12 - 40 else floor + 14
+        for sx in (-1, 1):
+            if not school and sx > 0 and any(a - 4 < y + 18 and b + 30 > y for a, b in doors):
+                continue
+            seat_bench(k, f"Seat_Row_{'L' if sx < 0 else 'R'}_{rows + 1:02d}", sx * (hw - 4 - 19.5), y + 8, 39 if school else 35, zf_, back, seat_m, k.steel)
+        rows += 1
+        y += pitch if school else 31
+    if not school:
+        k.add(merge("Stanchions_Grab_Rails", [tube(f"St{i}", [(sx * 10, yy, floor), (sx * 10, yy, z_wtop + 2)], 0.7, k.yellow) for i, (sx, yy) in enumerate(((-1, 60), (1, 60), (-1, 160), (1, 160), (-1, 260), (1, 260)))]
+                                             + [tube(f"Gr{sx}", [(sx * 14, 40, z_wtop - 4), (sx * 14, L - 50, z_wtop - 4)], 0.6, k.yellow) for sx in (-1, 1)]))
+        for i in range(2):
+            k.add(bx(f"Seat_Row_R_Flip_{i + 1}", (16, 30, 4), (hw - 12, 120 + i * 34, floor + 17), seat_m, 1.0))
+    yfuel = s["axles"][0]["x_ft"] * 12 + R + 14
+    k.add(disc("Fuel_Filler_Cap", (-(hw - 0.1), yfuel, zb - 8), 2.0, 0.8, k.black, axis="-X"))
+    k.mark("Port_Fuel", (-(hw + 1), yfuel, zb - 8))
+    info.update({"rows_per_side": rows, "doors": [list(d) for d in doors], "floor_in": round(floor, 1), "passengers": s.get("passengers"),
+                 "tires": {"front": s["axles"][0]["tire"], "rear": s["axles"][-1]["tire"], "tread": fam}})
+    return info
+
+
+def cruiser(aid, k, s):
+    """Full-size police-package sedan (fictional make): lower body loft (hood, beltline, deck lid), skirts with wheel
+    arches, a tinted glass greenhouse with roof panel and A/B/C pillars, 4 door shells (white) with handles + generic
+    star decals, fascias with lamps, push bumper on brackets, roof lightbar (red / blue), A-pillar spotlight, prisoner
+    partition, front buckets + molded rear bench, dash with the switch panel, mirrors, wipers, antennas, plates."""
+    L, W = s["length_ft"] * 12, s["width_in"]
+    hw = W / 2
+    fam = s["tread"]
+    R, arches = 0, []
+    for i, a in enumerate(s["axles"]):
+        r = axle(k, pos_tag("straight", i), a, a["x_ft"] * 12, W, fam)
+        R = max(R, r)
+        arches.append((a["x_ft"] * 12, r + 2.2, r))
+    zb = max(r + zc for _, r, zc in arches) + 0.6
+    belt = 38.0
+    blue = make_mat("Fleet_Lamp_Blue", (0.05, 0.2, 0.9, 1), roughness=0.3, emission=(0.05, 0.2, 1.0, 1), emission_strength=1.5)
+    k.add(TB.skin("Body_Shell", [TB.se_ring(y, 0, (zb + t) / 2, w, (t - zb) / 2, 6.0, 48) for y, w, t in
+                                 ((0, hw - 7, zb + 1.5), (3, hw - 2.5, 34.0), (12, hw - 0.5, 35.5), (70, hw, belt), (150, hw, belt + 1), (194, hw, belt + 0.5), (200, hw - 2, belt - 1.5), (L, hw - 7, zb + 3))], k.paint))
+    for sx in (-1, 1):
+        skirt(k, f"Body_Skirt_{'L' if sx < 0 else 'R'}", 1.0, L - 1.0, 8.0, zb + 1.0, sx * (hw - 0.9), sx, arches, k.paint)
+    k.add(bx("Body_Front_Fascia", (W - 8, 5, zb - 8), (0, 2.5, (zb + 8) / 2), k.paint, 1.2))
+    k.add(bx("Body_Rear_Fascia", (W - 8, 5, zb - 8), (0, L - 2.5, (zb + 8) / 2), k.paint, 1.2))
+    k.add(bx("Body_Underfloor", (W - 6, 80, 2), (0, (arches[0][0] + arches[1][0]) / 2, 9), k.black, 0.4))
+    k.add(merge("Grille_Mesh", [bx(f"Gm{i}", (30, 0.6, 0.8), (0, -0.2, 20 + i * 1.6), k.black, 0.2) for i in range(5)]))
+    gh = [(70, hw - 4, belt + 0.5), (82, hw - 6.5, 50), (94, hw - 8, 57.5), (128, hw - 8, 57.5), (140, hw - 7, 51), (152, hw - 5, belt + 1.5)]
+    rings = [TB.se_ring(y, 0, (belt - 2 + t) / 2, w, (t - belt + 2) / 2, 4.0, 48) for y, w, t in gh]
+    k.add(TB.skin("Glass_Windshield", rings[0:3], k.glass))
+    k.add(TB.skin("Glass_Side_Windows", rings[2:4], k.glass))
+    k.add(TB.skin("Glass_Rear_Window", rings[3:6], k.glass))
+    k.add(bx("Body_Roof_Panel", (W - 18, 36, 1.2), (0, 111, 57.9), k.paint, 0.5))
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        k.add(tube(f"Pillar_A_{sd}", [(sx * (hw - 4), 70, belt + 0.5), (sx * (hw - 6.5), 82, 50), (sx * (hw - 8), 94, 57.5)], 1.1, k.paint))
+        k.add(tube(f"Pillar_C_{sd}", [(sx * (hw - 8), 128, 57.5), (sx * (hw - 7), 140, 51), (sx * (hw - 5), 152, belt + 1.5)], 1.4, k.paint))
+        k.add(bx(f"Pillar_B_{sd}", (1.4, 4, 57.5 - belt), (sx * (hw - 6.6), 111, (57.5 + belt) / 2), k.paint, 0.4))
+        for j, (ya, yb) in enumerate(((70, 111), (111, 150))):
+            nm = f"Door_{'F' if j == 0 else 'R'}{sd}"
+            k.add(TB.slab(f"{nm}_Shell", TB.rrect(yb - ya - 0.6, belt - 13, 2.0, (ya + yb) / 2, (belt + 13) / 2), [], 0.8, k.white, "YZ", sx * (hw - 0.2), sx, 0.3))
+            k.add(bx(f"{nm}_Handle", (0.8, 5, 1.2), (sx * (hw + 0.9), yb - 8, belt - 4), k.black, 0.3))
+            k.mark(f"Mount_{nm}", (sx * hw, (ya + yb) / 2, 20))
+        star = [(91 + (4.5 if i % 2 == 0 else 1.9) * math.cos(math.radians(90 + 36 * i)), 26 + (4.5 if i % 2 == 0 else 1.9) * math.sin(math.radians(90 + 36 * i))) for i in range(10)]
+        k.add(TB.slab(f"Decal_Door_Star_{sd}", star, [], 0.15, k.yellow, "YZ", sx * (hw + 0.6), sx, 0.05))
+        k.add(tube(f"Mirror_Arm_{sd}", [(sx * (hw - 1), 74, belt + 1), (sx * (hw + 4), 73, belt + 3)], 0.5, k.paint))
+        k.add(bx(f"Mirror_{sd}", (3.0, 3.5, 5.5), (sx * (hw + 5.5), 73, belt + 4), k.paint, 1.0))
+        k.add(bx(f"Wiper_{sd}", (18, 0.6, 0.6), (sx * 10, 69, belt + 1.2), k.black, 0.2))
+        TB.lamp(k, f"Lamp_Head_{sd}", (sx * (hw - 12), 0.0, zb - 4), "-Y", (10, 4), k.lamp, k.paint, 1.4)
+        TB.lamp(k, f"Lamp_Turn_Front_{sd}", (sx * (hw - 4.5), 0.0, zb - 4), "-Y", 1.4, k.amber, k.paint, 1.0)
+        TB.lamp(k, f"Lamp_Warning_Grille_{sd}", (sx * 20, 0.0, zb - 12), "-Y", (4, 1.4), k.red if sx < 0 else blue, k.black, 1.0)
+        TB.lamp(k, f"Lamp_Tail_Stop_{sd}", (sx * (hw - 10), L, zb - 4), "Y", (9, 4), k.red, k.paint, 1.4)
+        TB.lamp(k, f"Lamp_Turn_Rear_{sd}", (sx * (hw - 20), L, zb - 4), "Y", 1.6, k.amber, k.paint, 1.0)
+    TB.side_markers(k, 10, L - 2, zb - 6, hw, s["length_ft"], k.paint)
+    k.add(bx("Lightbar_Police_Base", (48, 11, 2.4), (0, 104, 59.7), k.black, 0.6))
+    k.add(merge("Lightbar_Police_Red", [bx(f"Lr{i}", (10.5, 10, 3.0), (-18 + i * 11, 104, 62.4), k.red, 1.0) for i in range(2)]))
+    k.add(merge("Lightbar_Police_Blue", [bx(f"Lb{i}", (10.5, 10, 3.0), (7 + i * 11, 104, 62.4), blue, 1.0) for i in range(2)]))
+    k.add(merge("Lightbar_Feet", [bx(f"Lf{sx}", (3, 8, 1.4), (sx * 21, 104, 58.6), k.black, 0.3) for sx in (-1, 1)]))
+    sp = lz("Spotlight_A_Pillar_L", [(0, 0), (2.4, 0), (2.8, 3), (2.4, 4.2), (0, 4.2)], k.chrome, (0, 0, 0), segs=32)
+    sp.rotation_euler = (math.radians(90), 0, 0)
+    sp.location = (-(hw - 2) * IN, 74 * IN, (belt + 5) * IN)
+    k.add(sp)
+    k.add(tube("Spotlight_Handle_Shaft", [(-(hw - 2), 76, belt + 4), (-(hw - 6), 80, belt + 2)], 0.35, k.chrome))
+    k.add(merge("Push_Bumper", [tube("Pb0", [(-14, -3, 10), (-14, -5, 30)], 1.1, k.black), tube("Pb1", [(14, -3, 10), (14, -5, 30)], 1.1, k.black),
+                                tube("Pb2", [(-14, -4, 17), (14, -4, 17)], 1.0, k.black), tube("Pb3", [(-14, -5, 27), (14, -5, 27)], 1.0, k.black)]))
+    k.add(merge("Push_Bumper_Brackets", [bx(f"Pbb{sx}", (3, 6, 3), (sx * 14, 0.5, 13), k.black, 0.4) for sx in (-1, 1)]))
+    k.add(bx("Plate_Mount_Rear", (12, 0.6, 6), (0, L + 0.3, zb - 12), k.steel, 0.2))
+    k.add(bx("Plate_Mount_Front", (12, 0.6, 6), (0, -0.3, 12), k.steel, 0.2))
+    for i, (x, y, z, h) in enumerate(((0, 120, 58.5, 30), (-10, 128, 58.0, 10), (0, 186, belt + 1.2, 28))):
+        k.add(merge(f"Antenna_{i + 1}", [lz(f"Ab{i}", cyl_prof(0.7, 1.2), k.black, (x, y, z), segs=16), lz(f"Aw{i}", cyl_prof(0.12, h, 0.04), k.black, (x, y, z + 1.2), segs=8)]))
+    seat = make_mat("Fleet_Seat_Cloth", (0.1, 0.1, 0.11, 1), roughness=0.8)
+    for sx, nm in ((-1, "Seat_Driver"), (1, "Seat_Passenger")):
+        k.add(merge(nm, [bx(f"{nm}c", (21, 20, 5), (sx * 15, 112, 19), seat, 1.5), bx(f"{nm}b", (20, 5, 26), (sx * 15, 122, 34), seat, 1.5)]))
+    k.add(merge("Seat_Rear_Bench_Molded", [bx("Rbc", (W - 22, 18, 4), (0, 142, 17), k.black, 1.0), bx("Rbb", (W - 22, 5, 22), (0, 149, 30), k.black, 1.0)]))
+    k.add(merge("Partition_Prisoner", [bx("Pt0", (W - 20, 1.2, 14), (0, 128, 22), k.steel, 0.3), bx("Pt1", (W - 20, 0.6, 20), (0, 128, 40), k.glass, 0.2)]))
+    k.add(bx("Dash", (W - 14, 12, 7), (0, 78, 32), k.black, 2.0))
+    k.add(lz("Steering_Wheel", [(6.2, -0.5), (7.3, -0.5), (7.3, 0.5), (6.2, 0.5)], k.black, (-15, 88, 31), segs=32))
+    k.add(bx("Console_Laptop_Mount", (10, 10, 1.0), (0, 96, 30), k.steel, 0.3))
+    TB.dash_switches(k, (0, 84.2, 30), ["Switch_Headlamp", "Switch_Hazard", "Switch_Warning", "Switch_Dome"], "Y")
+    k.mark("Mount_Driver", (-15, 112, 26))
+    k.add(disc("Fuel_Filler_Door", (hw - 0.3, 168, belt - 6), 2.4, 0.4, k.paint, axis="X"))
+    k.mark("Port_Fuel", (hw + 1, 168, belt - 6))
+    k.mark("Mount_Storage_TRUNK", (0, 180, zb))
+    return {"kind": "car", "body": "sedan", "lightbar": "red / blue LED", "partition": True, "push_bumper": True,
+            "storage": [{"id": "TRUNK", "mount": "Mount_Storage_TRUNK"}], "tires": {"front": s["axles"][0]["tire"], "rear": s["axles"][-1]["tire"], "tread": fam}}
+
+
 def build(aid):
     from mathutils import Vector
     reset_scene()
@@ -1119,6 +1583,10 @@ def build(aid):
         info = tractor(aid, k, s)
     elif unit == "semitrailer":
         info = semitrailer(aid, k, s)
+    elif unit == "bus":
+        info = bus(aid, k, s)
+    elif unit == "car":
+        info = cruiser(aid, k, s)
     elif aid == "fleet_paver_asphalt":
         info = paver(aid, k, s)
     else:

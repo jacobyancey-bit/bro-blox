@@ -17,6 +17,9 @@ ID TABLE (script_declares_asset needs the literals):
   "elec_receptacle_2prong_e1920" "elec_receptacle_2prong_e1950" "elec_switch_pushbutton_e1920" "elec_switch_toggle_e1950"
   "elec_fuse_box_e1950" "elec_receptacle_cover_flip_e1950"
   "elec_cord_lamp_spt2" "elec_cord_appliance_5_15" "elec_cord_dryer_14_30" "elec_cord_range_14_50" "elec_cable_usb_c" "elec_cable_usb_a_c"
+  "elec_smoke_co" "elec_night_light" "elec_garage_opener" "elec_tv_65"
+Home devices (wave 1 demo): smoke + CO alarm (ceiling, hangs from z = h), plug-in night light, ceiling garage door opener
+(rail + photo eyes), 65 in TV (stand + VESA). Sizes: mep_standards.devices smoke_co / night_light / garage_opener / tv_65.
 """
 
 import json
@@ -37,6 +40,7 @@ from phase12_contract import write_product_sheet, cli_target  # noqa: E402
 from lathe import lathe, sweep  # noqa: E402
 import street_geo as G  # noqa: E402
 import cords as K  # noqa: E402
+import inch_kit as IK  # noqa: E402
 
 FACTORY = "electrical"
 IN = 1 / 12.0
@@ -54,6 +58,7 @@ IDS = [
     "elec_receptacle_2prong_e1920", "elec_receptacle_2prong_e1950", "elec_switch_pushbutton_e1920", "elec_switch_toggle_e1950",
     "elec_fuse_box_e1950", "elec_receptacle_cover_flip_e1950",
     "elec_cord_lamp_spt2", "elec_cord_appliance_5_15", "elec_cord_dryer_14_30", "elec_cord_range_14_50", "elec_cable_usb_c", "elec_cable_usb_a_c",
+    "elec_smoke_co", "elec_night_light", "elec_garage_opener", "elec_tv_65",
 ]
 PRODUCTS = {a: a for a in IDS}
 
@@ -390,7 +395,180 @@ def build_cordset(aid, k):
     return {"plug": plug_kind, "cord": ck, "length_ft": 6 if "lamp" in aid or "usb" in aid else (4 if "dryer" in aid or "range" in aid else 6)}
 
 
+# ------------------------------------------------------------------ home devices (wave 1 demo)
+def _m(name, rgb, r=0.4, metal=0.0, **kw):
+    return make_mat(name, (*rgb, 1), roughness=r, metallic=metal, **kw)
+
+
+def build_smoke_co(aid, k):
+    """Hardwired smoke + CO combination alarm (UL 217 / UL 2034, NFPA 72 29.8.3): ceiling twist-lock mounting plate on
+    a 4 in box, domed body with a sounder grille, 24 smoke-chamber vent slots, test / silence button, power + alarm
+    LEDs, side battery drawer (backup), 3-wire harness port (hot, neutral, red interconnect). Hangs from z = h (ceiling)."""
+    s = DV["smoke_co"]
+    R, H = s["dia_in"] / 2, s["h_in"]
+    pr, pt = s["plate_dia_in"] / 2, s["plate_t_in"]
+    k.add(IK.lz("Mounting_Plate", [(0, 0), (pr, 0), (pr, pt), (0, pt)], k.white, (0, 0, H - pt), segs=48))
+    for i, a in enumerate((0, math.pi)):                      # box screws through the keyhole slots
+        k.add(disc(f"Mount_Screw_{i}", (1.75 * math.cos(a), 1.75 * math.sin(a), H - pt - 0.02), 0.14, 0.06, k.steel, facing="-z", segs=24))
+    hb = H - pt                                                 # body: flat top against the plate, domed face down
+    k.add(IK.lz("Body_Alarm", [(0, 0.0), (R * 0.55, 0.05), (R * 0.85, 0.22), (R * 0.97, 0.5), (R, 0.9), (R, hb), (0, hb)], k.white, segs=64))
+    k.add(IK.lz("Sounder_Grille", [(0, -0.04), (0.95, -0.04), (0.95, 0.06), (0, 0.06)], k.dark, (0, 0, 0.02), segs=40))
+    k.add(IK.lz("Test_Button", [(0, -0.12), (s["test_button_dia_in"] / 2, -0.1), (s["test_button_dia_in"] / 2, 0.06), (0, 0.06)], k.white,
+                (1.75, 0, 0.18), segs=40))
+    k.add(disc("LED_Power_Green", (-1.5, 0.55, 0.14), 0.08, 0.05, _m("Elec_LED_Green", (0.1, 0.9, 0.2), 0.2, emission=(0.1, 0.9, 0.2, 1), emission_strength=1.5), facing="-z", segs=24))
+    k.add(disc("LED_Alarm_Red", (-1.5, -0.55, 0.14), 0.08, 0.05, k.red, facing="-z", segs=24))
+    vents = []
+    for i in range(s["vents"]):                                 # smoke-chamber slots round the skirt
+        a = 2 * math.pi * i / s["vents"]
+        v = IK.fx(f"V{i}", (0.12, 0.55, 0.5), (0, 0, 0), k.dark)          # flat slot plate: 24 of them stay in budget
+        v.rotation_euler = (0, 0, a)
+        v.location = ((R - 0.02) * math.cos(a) * IN, (R - 0.02) * math.sin(a) * IN, 0.75 * IN)
+        vents.append(v)
+    k.add(IK.merge("Vent_Slots_Smoke_Chamber", vents))
+    k.add(IK.bx("Vent_CO_Sensor", (1.2, 0.5, 0.05), (0.0, -1.2, 0.08), k.dark, 0.02))
+    k.add(IK.bx("Battery_Drawer", (1.6, 0.25, 0.55), (0, R - 0.08, 0.95), k.white, 0.06))
+    k.port("Harness", (0, 0, H), "alarm_harness_3w", "120V + interconnect")
+    k.port("Ceiling_Box", (0, 0, H), "ceiling_box_4in")
+    return {"mount": "ceiling, 4 in octagon box", "power": "120 V hardwired + 9 V / 10-yr backup", "interconnect": True,
+            "sensors": ["photoelectric smoke", "electrochemical CO"], "standards_extra": s["source"]}
+
+
+def build_night_light(aid, k):
+    """Plug-in LED night light (UL 1786): polarized 1-15P blades on the back, frosted shade over a warm LED, dusk-to-dawn
+    photocell window, on / auto slide switch. Lies on its back blades-out; origin bottom centre, face -Y."""
+    s = DV["night_light"]
+    W, D, Hh = s["w_in"], s["d_in"], s["h_in"]
+    k.add(ebox("Body_Base", (0, D * 0.25, Hh / 2), (W, D * 0.5, Hh), k.white))
+    warm = _m("Elec_LED_Warm", (1.0, 0.85, 0.6), 0.3, emission=(1.0, 0.8, 0.5, 1), emission_strength=1.2)
+    frost = make_mat("Elec_Shade_Frosted", (0.97, 0.95, 0.9, 1), roughness=0.35, alpha=0.85)
+    k.add(IK.rb("Shade_Lens", (W - 0.3, D * 0.55, Hh * 0.62), (0, -D * 0.22, Hh * 0.42), frost, 0.35))
+    k.add(disc("LED_Warm", (0, -0.05, Hh * 0.42), 0.18, 0.12, warm, facing="-y", segs=24))
+    k.add(disc("Photocell_Window", (0, -D * 0.12, Hh * 0.86), 0.16, 0.06, k.dark, facing="-y", segs=24))
+    k.add(IK.bx("Switch_Slide_Auto", (0.35, 0.1, 0.18), (W / 2 - 0.45, -0.02, Hh * 0.88), k.grey, 0.03))
+    zb = Hh * 0.62
+    for o in K.plug("nema_1_15p", (0, D * 0.5 + 0.0, zb), "y", {"body": k.white, "metal": k.brass}):
+        k.add(o)
+    k.port("Plug", (0, D * 0.5 + 0.625, zb), "nema_1_15p")
+    return {"plug": "NEMA 1-15P (polarized)", "lamp": "0.5 W warm LED", "control": "dusk-to-dawn photocell", "standards_extra": s["source"]}
+
+
+def build_garage_opener(aid, k):
+    """Ceiling-mount belt-drive garage door opener (UL 325 / 16 CFR 1211): power head with motor housing + light lens,
+    10 ft T-rail on a header bracket, trolley + release, steel-reinforced belt over the drive sprocket and idler pulley,
+    curved + straight door arm to the door bracket, perforated hanging angles to the joists, red emergency release
+    T-handle on its cord, corded 5-15P to the ceiling receptacle, two safety-reversing photo eyes (6 in max, shipped on the
+    rail end). Frame: rail along +Y from the header (y = 0) to the head; origin bottom centre of the hung unit; top = h."""
+    s = DV["garage_opener"]
+    hw, hd, hh = s["head_in"]
+    L = s["rail_len_in"]
+    H = 12.0                                                   # home_standards h: head top at the joists
+    blue = _m("Elec_Opener_Grey", (0.55, 0.57, 0.6), 0.45)
+    y0, y1 = -L / 2, L / 2 - hd                                # header end, power-head front face
+    zr = H - hh / 2 - 0.5                                      # rail sits at the head's drive shaft height
+    k.add(ebox("Power_Head_Motor_Housing", (0, y1 + hd / 2, H - hh / 2), (hw, hd, hh), blue))
+    k.add(IK.bx("Light_Lens_Cover", (hw - 3.0, 4.0, hh * 0.55), (0, y1 + hd - 1.2, H - hh * 0.55), make_mat("Elec_Opener_Lens", (0.95, 0.95, 0.9, 1), roughness=0.3, alpha=0.75), 0.4))
+    k.add(IK.bx("Power_Head_Vent_Grille", (hw * 0.6, 0.2, 2.0), (0, y1 + hd + 0.05, H - 3.0), k.dark, 0.08))
+    k.add(IK.bx("Learn_Button_Panel", (2.0, 0.4, 1.0), (hw / 2 - 2.0, y1 + hd + 0.1, H - hh + 1.2), k.dark, 0.1))
+    rail = [IK.bx("Rail_Top", (1.0, L - hd, 0.1), (0, (y0 + y1) / 2, zr + 0.5), k.steel, 0.03),
+            IK.bx("Rail_Web", (0.1, L - hd, 1.0), (0, (y0 + y1) / 2, zr), k.steel, 0.03)]
+    k.add(IK.merge("Rail_T_Section", rail))
+    k.add(IK.bx("Header_Bracket", (6.0, 1.0, 4.0), (0, y0 - 0.5, zr + 1.0), k.steel, 0.12))
+    k.add(IK.ly("Idler_Pulley", IK.cyl_prof(1.1, 0.6), k.steel, (0, y0 + 1.5, zr - 1.2), segs=32))
+    k.add(IK.lz("Drive_Sprocket", IK.cyl_prof(1.2, 0.8), k.black, (0, y1 - 0.5, zr - 1.6), segs=32))
+    belt = [(0, y0 + 1.5, zr - 0.2), (0, y1 - 0.5, zr - 0.2), (0, y1 + 0.5, zr - 1.2), (0, y1 - 0.5, zr - 2.4),
+            (0, y0 + 1.5, zr - 2.4), (0, y0 + 0.5, zr - 1.2), (0, y0 + 1.5, zr - 0.2)]
+    pts = []
+    for (a, b) in zip(belt, belt[1:]):                         # dense belt path so it reads as a continuous band
+        n = max(2, int(abs(b[1] - a[1]) / 1.0))
+        pts += [tuple(a[i] + (b[i] - a[i]) * t / n for i in range(3)) for t in range(n)]
+    k.add(sweep("Drive_Belt", [tuple(v * IN for v in p) for p in pts], 0.18 * IN, k.black, segs=12, flat=0.35))
+    yt = y0 + 18                                                # trolley parked at the closed position
+    k.add(IK.bx("Trolley_Carriage", (2.2, 5.0, 2.0), (0, yt, zr - 1.4), k.steel, 0.2))
+    k.add(IK.bx("Trolley_Release_Lever", (0.4, 2.0, 1.2), (0, yt + 1.5, zr - 2.9), k.red, 0.1))
+    red = _m("Elec_Release_Red", (0.85, 0.08, 0.06), 0.35)
+    k.add(sweep("Release_Cord", [(0, (yt + 2.0) * IN, (zr - 3.4) * IN), (0, (yt + 2.0) * IN, 0.9 * IN)], 0.06 * IN, red, segs=12))
+    k.add(IK.lz("Release_Handle_T", IK.cyl_prof(0.45, 0.9), red, (0, yt + 2.0, 0.0), segs=24))
+    ax0, az0 = yt, zr - 2.6                                     # curved arm from the trolley to the straight arm
+    arm = [(1.0, ax0, az0), (1.0, ax0 - 5, az0 - 1.4), (1.0, y0 + 7.0, 3.5)]
+    k.add(sweep("Door_Arm_Curved", [tuple(v * IN for v in p) for p in arm], 0.35 * IN, k.steel, segs=12, flat=0.3))
+    k.add(IK.bx("Door_Arm_Straight", (0.2, 1.2, 3.0), (1.0, y0 + 6.5, 2.0), k.steel, 0.05))
+    k.add(IK.bx("Door_Bracket", (3.0, 0.4, 2.0), (1.0, y0 + 5.5, 1.0), k.steel, 0.1))
+    k.parts.append(add_mount("Mount_Door_Bracket", (1.0 * IN, (y0 + 5.3) * IN, 1.0 * IN)))
+    for i, yy in enumerate((y1 + 2.0, y1 + hd - 2.0)):          # perforated hanging angles up to the joists
+        for sx in (-1, 1):
+            ang = [IK.bx("A", (1.25, 1.25, 0.08), (sx * (hw / 2 + 0.6), yy, H - 0.04), k.steel, 0.02),
+                   IK.bx("B", (0.08, 1.25, 4.0), (sx * (hw / 2 + 0.6), yy, H - 2.0), k.steel, 0.02)]
+            k.add(IK.merge(f"Hanger_Angle_{i}_{'L' if sx < 0 else 'R'}", ang))
+            k.parts.append(add_mount(f"Mount_Hanger_{i}_{'L' if sx < 0 else 'R'}", (sx * (hw / 2 + 0.6) * IN, yy * IN, H * IN)))
+    k.add(IK.bx("Hanger_Rail_Strap", (0.08, 1.25, H - zr), (0, (y0 + y1) / 2, (H + zr) / 2), k.steel, 0.02))
+    for sx in (-1, 1):                                          # safety-reversing sensors on their mounting brackets
+        nm = "L" if sx < 0 else "R"
+        k.add(IK.bx(f"Photo_Eye_{nm}_Housing", (1.0, 1.6, 1.4), (sx * 3.0, y0 + 2.0, 0.7), k.black, 0.2))
+        k.add(IK.disc(f"Photo_Eye_{nm}_Lens", (sx * 3.0 - sx * 0.5, y0 + 2.0, 0.7), 0.3, 0.1, k.dark, axis="-X" if sx > 0 else "X", segs=24))
+        k.add(IK.bx(f"Photo_Eye_{nm}_Bracket", (0.1, 2.0, 1.8), (sx * 3.6, y0 + 2.0, 0.9), k.steel, 0.03))
+    cx, cy = -hw / 2 - 0.2, y1 + hd - 2.0                        # cord leaves the head side, runs up to the ceiling box
+    bl = K.PLUGS["nema_5_15p"]["body_len_in"]
+    k.add(K.strain_relief("Cord_StrainRelief", (cx, cy, H - hh + 1.0), "-x", "sjt_appliance", k.black))
+    k.add(K.cord("Cord_Power", [(cx - 0.6, cy, H - hh + 1.0), (cx - 2.5, cy, H - hh + 3.0), (cx - 3.0, cy + 4, H - bl - 0.4)], "sjt_appliance", k.black, sag_in=0.6))
+    for o in K.plug("nema_5_15p", (cx - 3.0, cy + 4, H - bl), "z", {"body": k.black, "metal": k.brass}):
+        k.add(o)
+    k.port("Plug", (cx - 3.0, cy + 4, H), "nema_5_15p")
+    k.port("Photo_Eyes", (0, y0 + 2.0, 0.7), "low_voltage_2w", "6 in max above floor at install")
+    k.port("Wall_Console", (hw / 2, y1 + hd / 2, H - hh / 2), "low_voltage_2w")
+    return {"drive": s["drive"], "rail_len_in": L, "door": "7 ft sectional", "plug": "NEMA 5-15P", "safety": "UL 325 photo eyes + force reverse",
+            "standards_extra": s["source"]}
+
+
+def build_tv(aid, k):
+    """65 in 16:9 flat-panel TV (CTA-2037 diagonal): thin bezel + glass screen, chassis with the thicker electronics hump,
+    rear vent slots, VESA 400 x 300 M6 inserts (wall mount) and a centre pedestal stand (console), side input bay
+    (3 HDMI, USB, Ethernet), IEC C7 AC inlet + corded 1-15P, IR window, power LED and joystick button under the logo
+    strip. Origin bottom centre of the stand, front -Y."""
+    s = DV["tv_65"]
+    W, D, Hp = s["panel_in"]
+    b = s["bezel_in"]
+    sw, sd, sh = s["stand_in"]
+    z0 = sh + 0.6                                               # panel bottom above the console top
+    zc = z0 + Hp / 2
+    k.add(ebox("Bezel_Frame", (0, -D / 2 + 0.2, zc), (W, 0.4, Hp), k.black))
+    k.add(ebox("Screen_Glass", (0, -D / 2 + 0.05, zc), (W - 2 * b, 0.4, Hp - 2 * b - 0.4), make_mat("Elec_TV_Screen", (0.02, 0.025, 0.03, 1), roughness=0.08, metallic=0.2)))
+    k.add(ebox("Chassis_Back", (0, -D / 2 + 0.4 + D * 0.175, zc), (W - 1.0, D * 0.35, Hp - 1.0), k.black))
+    k.add(ebox("Chassis_Electronics_Hump", (0, D * 0.12, zc - Hp * 0.08), (W * 0.62, D * 0.55, Hp * 0.62), k.black))
+    k.add(IK.bx("IR_Window", (1.2, 0.12, 0.25), (0, -D / 2 - 0.02, z0 + 0.22), k.dark, 0.04))
+    k.add(disc("LED_Power", (0.9, -D / 2 - 0.02, z0 + 0.22), 0.05, 0.04, k.red, facing="-y", segs=24))
+    k.add(IK.bx("Button_Joystick", (0.4, 0.4, 0.2), (0, -D / 2 + 0.6, z0 - 0.08), k.dark, 0.05))
+    yb = D * 0.12 + D * 0.275                                   # back face of the hump
+    k.add(IK.merge("Rear_Vent_Slots", [IK.bx(f"Rv{i}", (W * 0.5, 0.06, 0.18), (0, yb + 0.02, zc + Hp * 0.18 + i * 0.6), k.dark, 0.02) for i in range(6)]))
+    vx, vz = s["vesa_mm"][0] / 25.4 / 2, s["vesa_mm"][1] / 25.4 / 2
+    k.add(IK.merge("VESA_Mount_Inserts", [IK.ly(f"Vi{i}", IK.cyl_prof(0.32, 0.25), k.steel, (sx * vx, yb - 0.1, zc - 0.08 * Hp + sz * vz), segs=24)
+                                           for i, (sx, sz) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1)))]))
+    k.parts.append(add_mount("Mount_VESA", (0, yb * IN, (zc - 0.08 * Hp) * IN)))
+    k.add(ebox("Stand_Pedestal_Base", (0, 0.6, 0.3), (sw, sd, 0.6), k.grey))
+    k.add(IK.bx("Stand_Neck", (3.0, 1.0, z0 + 2.0 - 0.6), (0, yb - 1.2, 0.6 + (z0 + 2.0 - 0.6) / 2), k.grey, 0.2))
+    bay_x = W * 0.31 - 3.0                                      # side input bay on the hump, ports face +X
+    names = ("HDMI_1", "HDMI_2", "HDMI_3", "USB", "Ethernet")
+    jacks = []
+    for i, nm in enumerate(names):
+        z = zc - Hp * 0.25 + i * 0.9
+        jacks.append(IK.bx(f"J{i}", (0.1, 0.6 if "HDMI" in nm else 0.5, 0.25 if nm != "Ethernet" else 0.45), (bay_x + 0.02, D * 0.12, z), k.dark, 0.03))
+        k.port(nm, (bay_x, D * 0.12, z), nm.split("_")[0].lower())
+    k.add(IK.merge("Input_Jacks", jacks))
+    ix, iz = -W * 0.22, zc - Hp * 0.2
+    k.add(IK.bx("AC_Inlet_C7", (0.6, 0.12, 0.3), (ix, yb + 0.02, iz), k.dark, 0.05))
+    k.port("Power_Inlet", (ix, yb, iz), "iec_c7")
+    for o in K.corded((ix, yb + 0.1, iz), "y", "nema_1_15p", {"cord": k.black, "metal": k.brass, "plug": k.black},
+                      run=[(ix, yb + 2.0, iz - 6), (ix + 3, yb + 2.5, 0.12), (ix + 10, yb + 4.0, 0.12)], floor_z=0.0):
+        k.add(o)
+    k.port("Plug", (ix + 10.9, yb + 4.0, 0.3), "nema_1_15p")
+    return {"diag_in": s["diag_in"], "panel_in": [W, D, Hp], "vesa": "400x300 M6", "inputs": list(names), "plug": "NEMA 1-15P",
+            "mounts": ["Mount_VESA (wall)", "stand (console)"], "standards_extra": s["source"]}
+
+
 def builder_for(aid):
+    homedev = {"elec_smoke_co": ("alarm", build_smoke_co), "elec_night_light": ("night_light", build_night_light),
+               "elec_garage_opener": ("garage_opener", build_garage_opener), "elec_tv_65": ("tv", build_tv)}
+    if aid in homedev:
+        return homedev[aid]
     if aid.startswith("elec_receptacle_") and "cover" not in aid:
         return "receptacle", build_receptacle
     if "cover" in aid:

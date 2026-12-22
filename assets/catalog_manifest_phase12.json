@@ -31938,6 +31938,530 @@
       },
       "qa_report": "assets/built/wh_pallet_stack_10/qa_report.json",
       "size_bytes": 1183568
+    },
+    {
+      "asset_id": "elec_garage_opener",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_garage_opener.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d5078680948f294962672a33fbcc1de5358d897151dded4026ae94bc25f73966",
+      "last_checked_utc": "2026-12-22T22:30:49.927790+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_garage_opener/qa_report.json",
+      "last_stats": {
+        "vertices": 8494,
+        "tris": 15884,
+        "smooth_shaded_ratio": 0.9999,
+        "materials": [
+          "Elec_Opener_Grey",
+          "Elec_Opener_Lens",
+          "Elec_Release_Red",
+          "Elec_SlotShadow",
+          "Elec_TestRed",
+          "Elec_black",
+          "Elec_brass",
+          "Elec_steel"
+        ],
+        "bbox_xyz": [
+          1.7104,
+          10.2979,
+          1.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_garage_opener/qa_report.json",
+      "size_bytes": 318348
+    },
+    {
+      "asset_id": "elec_night_light",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_night_light.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "03a6b17caad89871f88c9f974a21fd1f31e3060671f9e075ce666bf7dddac962",
+      "last_checked_utc": "2026-12-22T22:26:49.848235+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_night_light/qa_report.json",
+      "last_stats": {
+        "vertices": 1612,
+        "tris": 3112,
+        "smooth_shaded_ratio": 0.9963,
+        "materials": [
+          "Elec_LED_Warm",
+          "Elec_Shade_Frosted",
+          "Elec_SlotShadow",
+          "Elec_brass",
+          "Elec_panel_grey",
+          "Elec_white.001"
+        ],
+        "bbox_xyz": [
+          0.2167,
+          0.1599,
+          0.3167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_night_light/qa_report.json",
+      "size_bytes": 56512
+    },
+    {
+      "asset_id": "elec_smoke_co",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_smoke_co.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "456fd5d03f97ff27f09875684ef4f6be2b4179bbfce2f54417ea2c76e2018ebf",
+      "last_checked_utc": "2026-12-22T22:33:06.365715+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_smoke_co/qa_report.json",
+      "last_stats": {
+        "vertices": 2936,
+        "tris": 4888,
+        "smooth_shaded_ratio": 0.8723,
+        "materials": [
+          "Elec_LED_Green",
+          "Elec_SlotShadow",
+          "Elec_TestRed",
+          "Elec_steel",
+          "Elec_white.001"
+        ],
+        "bbox_xyz": [
+          0.4983,
+          0.4988,
+          0.16
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_smoke_co/qa_report.json",
+      "size_bytes": 105504
+    },
+    {
+      "asset_id": "elec_tv_65",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_tv_65.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d5078680948f294962672a33fbcc1de5358d897151dded4026ae94bc25f73966",
+      "last_checked_utc": "2026-12-22T22:30:59.457806+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_tv_65/qa_report.json",
+      "last_stats": {
+        "vertices": 6037,
+        "tris": 11156,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Elec_SlotShadow",
+          "Elec_TV_Screen",
+          "Elec_TestRed",
+          "Elec_black",
+          "Elec_brass",
+          "Elec_panel_grey",
+          "Elec_steel"
+        ],
+        "bbox_xyz": [
+          4.75,
+          0.7802,
+          2.95
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_tv_65/qa_report.json",
+      "size_bytes": 237688
+    },
+    {
+      "asset_id": "fleet_bus_school",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/fleet_bus_school.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "67366eb0b22f7bfd0f5d8533ff77a69573e2a05547ab10efcacda4ace0a8e6c1",
+      "last_checked_utc": "2026-12-22T22:27:31.415403+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/fleet_bus_school/qa_report.json",
+      "last_stats": {
+        "vertices": 102890,
+        "tris": 187840,
+        "smooth_shaded_ratio": 0.9833,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Mirror",
+          "Fleet_Paint",
+          "Fleet_SafetyYellow",
+          "Fleet_Seat_Vinyl",
+          "Fleet_Steel",
+          "Fleet_StopArm_Red",
+          "Fleet_White",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          9.6833,
+          37.925,
+          10.65
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/fleet_bus_school/qa_report.json",
+      "size_bytes": 3083940
+    },
+    {
+      "asset_id": "fleet_bus_transit_35",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/fleet_bus_transit_35.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
+      "last_checked_utc": "2026-12-22T22:31:21.660350+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/fleet_bus_transit_35/qa_report.json",
+      "last_stats": {
+        "vertices": 87694,
+        "tris": 159872,
+        "smooth_shaded_ratio": 0.9919,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_LED_Sign_Amber",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Mirror",
+          "Fleet_Paint",
+          "Fleet_SafetyYellow",
+          "Fleet_Seat_Vinyl",
+          "Fleet_Steel",
+          "Fleet_White",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          10.1833,
+          36.2666,
+          10.775
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/fleet_bus_transit_35/qa_report.json",
+      "size_bytes": 2603360
+    },
+    {
+      "asset_id": "fleet_truck_fire_engine",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/fleet_truck_fire_engine.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
+      "last_checked_utc": "2026-12-22T22:33:43.981659+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/fleet_truck_fire_engine/qa_report.json",
+      "last_stats": {
+        "vertices": 153139,
+        "tris": 275160,
+        "smooth_shaded_ratio": 0.9805,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Hose_Jacket",
+          "Fleet_Hose_Jacket.001",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Mirror",
+          "Fleet_Paint",
+          "Fleet_SafetyYellow",
+          "Fleet_Steel",
+          "Fleet_Tank_Poly",
+          "Fleet_White",
+          "Tire_Rubber",
+          "Valve_Cap"
+        ],
+        "bbox_xyz": [
+          9.8833,
+          32.2333,
+          10.625
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/fleet_truck_fire_engine/qa_report.json",
+      "size_bytes": 4915308
+    },
+    {
+      "asset_id": "fleet_truck_police_cruiser",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/fleet_truck_police_cruiser.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
+      "last_checked_utc": "2026-12-22T22:32:02.559979+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/fleet_truck_police_cruiser/qa_report.json",
+      "last_stats": {
+        "vertices": 54569,
+        "tris": 100848,
+        "smooth_shaded_ratio": 0.9531,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Blue",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Paint",
+          "Fleet_SafetyYellow",
+          "Fleet_Seat_Cloth",
+          "Fleet_Steel",
+          "Fleet_White",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.6667,
+          17.5579,
+          7.475
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/fleet_truck_police_cruiser/qa_report.json",
+      "size_bytes": 1636348
+    },
+    {
+      "asset_id": "fleet_truck_tow_wrecker",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/fleet_truck_tow_wrecker.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
+      "last_checked_utc": "2026-12-22T22:32:27.603765+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/fleet_truck_tow_wrecker/qa_report.json",
+      "last_stats": {
+        "vertices": 122831,
+        "tris": 223204,
+        "smooth_shaded_ratio": 0.972,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Mirror",
+          "Fleet_Paint",
+          "Fleet_SafetyYellow",
+          "Fleet_Steel",
+          "Fleet_White",
+          "Tire_Rubber",
+          "Valve_Cap"
+        ],
+        "bbox_xyz": [
+          9.3833,
+          31.3167,
+          9.875
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/fleet_truck_tow_wrecker/qa_report.json",
+      "size_bytes": 3803868
+    },
+    {
+      "asset_id": "util_backflow_rpz_hotbox",
+      "script": "blender/scripts/phase12_vehicles/build_factory_utility.py",
+      "output_glb": "public/models/phase12_vehicles/util_backflow_rpz_hotbox.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e7a7064839976a80397c129d959545e6e7035374bdaab56a9e467bf44e7bcb28",
+      "last_checked_utc": "2026-12-22T22:33:53.951479+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/util_backflow_rpz_hotbox/qa_report.json",
+      "last_stats": {
+        "vertices": 6790,
+        "tris": 12280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Util_APWA_water",
+          "Util_Aluminium",
+          "Util_Black",
+          "Util_CastIron",
+          "Util_Concrete",
+          "Util_GalvSteel",
+          "Util_LabelWhite",
+          "Util_TankGray",
+          "Util_WarningYellow"
+        ],
+        "bbox_xyz": [
+          6.5,
+          4.2999,
+          4.9069
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/util_backflow_rpz_hotbox/qa_report.json",
+      "size_bytes": 264228
+    },
+    {
+      "asset_id": "util_corridor_hatch",
+      "script": "blender/scripts/phase12_vehicles/build_factory_utility.py",
+      "output_glb": "public/models/phase12_vehicles/util_corridor_hatch.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e991dd2a146c15d211123aa3f0fbce16c1982f809402f6a49ba9673268e39330",
+      "last_checked_utc": "2026-12-22T22:29:12.624422+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/util_corridor_hatch/qa_report.json",
+      "last_stats": {
+        "vertices": 13044,
+        "tris": 21304,
+        "smooth_shaded_ratio": 0.8455,
+        "materials": [
+          "Util_APWA_comms",
+          "Util_Aluminium",
+          "Util_Concrete",
+          "Util_GalvSteel",
+          "Util_WarningYellow"
+        ],
+        "bbox_xyz": [
+          6.0,
+          6.0,
+          6.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/util_corridor_hatch/qa_report.json",
+      "size_bytes": 550676
+    },
+    {
+      "asset_id": "util_meter_bank",
+      "script": "blender/scripts/phase12_vehicles/build_factory_utility.py",
+      "output_glb": "public/models/phase12_vehicles/util_meter_bank.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e991dd2a146c15d211123aa3f0fbce16c1982f809402f6a49ba9673268e39330",
+      "last_checked_utc": "2026-12-22T22:29:22.480700+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/util_meter_bank/qa_report.json",
+      "last_stats": {
+        "vertices": 4938,
+        "tris": 8972,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Util_APWA_gas",
+          "Util_Aluminium",
+          "Util_Black",
+          "Util_GalvSteel",
+          "Util_LabelWhite",
+          "Util_PolymerGray",
+          "Util_TankGray",
+          "Util_WarningYellow"
+        ],
+        "bbox_xyz": [
+          8.7917,
+          1.025,
+          7.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/util_meter_bank/qa_report.json",
+      "size_bytes": 182188
+    },
+    {
+      "asset_id": "util_meter_set_residential",
+      "script": "blender/scripts/phase12_vehicles/build_factory_utility.py",
+      "output_glb": "public/models/phase12_vehicles/util_meter_set_residential.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e991dd2a146c15d211123aa3f0fbce16c1982f809402f6a49ba9673268e39330",
+      "last_checked_utc": "2026-12-22T22:29:31.788200+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/util_meter_set_residential/qa_report.json",
+      "last_stats": {
+        "vertices": 1641,
+        "tris": 2904,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Util_APWA_gas",
+          "Util_Aluminium",
+          "Util_Black",
+          "Util_GalvSteel",
+          "Util_LabelWhite",
+          "Util_PolymerGray",
+          "Util_TankGray",
+          "Util_WarningYellow"
+        ],
+        "bbox_xyz": [
+          3.5833,
+          1.0292,
+          5.625
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/util_meter_set_residential/qa_report.json",
+      "size_bytes": 79500
+    },
+    {
+      "asset_id": "util_telecom_pedestal",
+      "script": "blender/scripts/phase12_vehicles/build_factory_utility.py",
+      "output_glb": "public/models/phase12_vehicles/util_telecom_pedestal.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e7a7064839976a80397c129d959545e6e7035374bdaab56a9e467bf44e7bcb28",
+      "last_checked_utc": "2026-12-22T22:34:03.464410+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/util_telecom_pedestal/qa_report.json",
+      "last_stats": {
+        "vertices": 2426,
+        "tris": 4120,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Util_APWA_comms",
+          "Util_Aluminium",
+          "Util_Black",
+          "Util_Copper",
+          "Util_GalvSteel",
+          "Util_Pedestal_Green"
+        ],
+        "bbox_xyz": [
+          1.375,
+          1.3417,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/util_telecom_pedestal/qa_report.json",
+      "size_bytes": 101864
     }
   ]
 }

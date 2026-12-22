@@ -56,6 +56,11 @@ def cord(name, pts, kind, mat, sag_in=1.5, floor_z=None):
     if floor_z is not None:
         rest = floor_z + spec["dia_in"] / 2
         path = [(x, y, max(z, rest)) for x, y, z in path]
+    dedup = [path[0]]
+    for p in path[1:]:                                   # clamped / coincident points would collapse sweep faces
+        if sum((p[i] - dedup[-1][i]) ** 2 for i in range(3)) > 1e-6:
+            dedup.append(p)
+    path = dedup if len(dedup) >= 2 else path
     flat = spec.get("flat", 1.0)
     return sweep(name, [_f(p) for p in path], spec["dia_in"] / 2 * IN, mat, segs=16, flat=flat)
 

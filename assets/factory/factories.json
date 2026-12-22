@@ -2123,7 +2123,12 @@
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_electrical.py"
       ],
-      "products": [],
+      "products": [
+        "elec_garage_opener",
+        "elec_night_light",
+        "elec_smoke_co",
+        "elec_tv_65"
+      ],
       "consumes": {
         "standards": [
           "mep.devices",
@@ -2257,7 +2262,13 @@
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_utility.py"
       ],
-      "products": [],
+      "products": [
+        "util_backflow_rpz_hotbox",
+        "util_corridor_hatch",
+        "util_meter_bank",
+        "util_meter_set_residential",
+        "util_telecom_pedestal"
+      ],
       "consumes": {
         "standards": [
           "utility.poles",
@@ -2287,7 +2298,13 @@
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_transport.py"
       ],
-      "products": [],
+      "products": [
+        "fleet_bus_school",
+        "fleet_bus_transit_35",
+        "fleet_truck_fire_engine",
+        "fleet_truck_police_cruiser",
+        "fleet_truck_tow_wrecker"
+      ],
       "consumes": {
         "standards": [
           "transport.vehicles",

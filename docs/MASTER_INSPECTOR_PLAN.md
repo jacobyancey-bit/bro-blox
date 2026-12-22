@@ -73,6 +73,14 @@ Items are stored in the same file under `demo_walkthrough`.
   - memory.
 - **Reliability:** save/load mid-walkthrough, no softlocks, no console errors, accessibility settings.
 - **The scripted demo route:** each beat is checked in order, from Starter Home to the town loop and back.
+- **Voice and NPC social layer (owner addition, 2026-12-22):**
+  - proximity mic: what the player says reaches NPCs only within earshot, about -6 dB per doubling of distance, blocked or muffled by walls and doors, and passing open windows with a low-pass muffle;
+  - the player hears NPCs by the same physics on headphones (silent past earshot, muffled through walls, clearer but still muffled through open windows, with direction);
+  - mic loudness sets the in-game level (a whisper reaches the next person, a shout carries across the yard) and NPCs react to it;
+  - free mic conversation with every NPC: questions, commands (butler, gas-station clerk), venting to family and neighbours, all answered in character with memory of the session;
+  - every NPC is a hidden blend of the approved character types, and the player discovers who is trustworthy and helpful;
+  - teen-safe (critical): no sexual content, drives, romance or flirting; caring answers plus real-world help info when someone sounds truly distressed; mic audio stays on the machine and is not stored; a parent setting covers voice.
+  Checklist items: W.voice_prox, W.voice_hear, W.voice_level, W.npc_talk, W.npc_family, W.npc_types, W.npc_safe.
 
 ## 4. Grades, denials, rework
 
@@ -142,6 +150,8 @@ MI applies its knowledge of homes and buildings to find dead space and suggest w
 6. A dry run on the Starter Home (L0-L4), then the town (L5), then the full walkthrough (L6) once the demo assembly exists.
 
 ## 8. Owner decisions needed
+- Character-type set for the NPC personalities. Psychology has no settled list of 14 types. Recommended: blend the well-researched Big Five traits (openness, conscientiousness, extraversion, agreeableness, emotional stability) plus an honesty/trust trait, and expose about 14 named presets for the writers (for example mentor, helper, joker, worrier, gossip, grump, schemer, loner, leader, peacemaker, rule-follower, rebel, dreamer, caretaker). Each NPC gets a hidden mix.
+- Voice tech: on-device speech-to-text and a local dialogue model, so mic audio never leaves the machine (recommended for a teen player). Budget: the game's VRAM cap is 9.6 GB of the RX 6700 XT's 12 GB, which leaves about 2.4 GB. That fits speech-to-text plus a small (about 3B, quantized) dialogue model, but not a 7-8B one, so model size needs a budget check or the dialogue model runs on the CPU.
 - Approve this plan, and the severity rule (0 critical + 0 major to approve).
 - The demo household story: who lives in the Starter Home. This drives the liveliness suggestions.
 - Performance targets for the demo machine (frame time, memory).

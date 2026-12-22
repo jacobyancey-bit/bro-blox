@@ -111,6 +111,14 @@ export const TRANSPORT_STANDARDS = {
    "single_lb": 3640,
    "dual_lb": 3415,
    "use": "class 4-5"
+  },
+  "245/55R18": {
+   "od_in": 28.6,
+   "w_in": 9.6,
+   "rim_in": 18.0,
+   "single_lb": 1929,
+   "dual_lb": 1929,
+   "use": "police pursuit sedan (car)"
   }
  },
  "wheel_bolts": {
@@ -121,6 +129,10 @@ export const TRANSPORT_STANDARDS = {
   "19.5": [
    8,
    275.0
+  ],
+  "18": [
+   5,
+   114.3
   ]
  },
  "lift_gates": {
@@ -1509,6 +1521,437 @@ export const TRANSPORT_STANDARDS = {
     ],
     "def_tank": true
    }
+  },
+  "fleet_truck_fire_engine": {
+   "label": "commercial-chassis pumper (Type 1 engine): 1500 gpm pump, 750 gal tank",
+   "unit": "straight",
+   "class": 8,
+   "fhwa_class": 6,
+   "gvwr_lb": 40000,
+   "tare_lb": 30500,
+   "length_ft": 32.0,
+   "width_in": 96,
+   "height_ft": 10.4,
+   "cab": "conventional",
+   "axles": [
+    {
+     "x_ft": 3.2,
+     "kind": "steer",
+     "tire": "315/80R22.5",
+     "dual": false
+    },
+    {
+     "x_ft": 20.5,
+     "kind": "drive",
+     "tire": "11R22.5",
+     "dual": true
+    }
+   ],
+   "tare_cg_ft": 12.0,
+   "body": "fire",
+   "pump": {
+    "gpm": 1500,
+    "tank_gal": 750,
+    "foam_gal": 20,
+    "crosslays": 2,
+    "ladders": [
+     "24 ft extension",
+     "14 ft roof",
+     "10 ft attic"
+    ]
+   },
+   "payload_cg_ft": 14.0,
+   "color": [
+    0.72,
+    0.05,
+    0.04
+   ],
+   "cab_style": "vocational",
+   "tread": "regional_block",
+   "lights": [
+    "roof_id",
+    "red_lightbar",
+    "work_lamps"
+   ],
+   "storage": [
+    {
+     "id": "L1",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 40,
+     "d_in": 24,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 400
+    },
+    {
+     "id": "L2",
+     "side": "L",
+     "w_in": 62,
+     "h_in": 18,
+     "d_in": 24,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 300
+    },
+    {
+     "id": "L3",
+     "side": "L",
+     "w_in": 34,
+     "h_in": 40,
+     "d_in": 24,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 400
+    },
+    {
+     "id": "L4",
+     "side": "L",
+     "w_in": 26,
+     "h_in": 40,
+     "d_in": 24,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R1",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 40,
+     "d_in": 24,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 400
+    },
+    {
+     "id": "R2",
+     "side": "R",
+     "w_in": 62,
+     "h_in": 18,
+     "d_in": 24,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 300
+    },
+    {
+     "id": "R3",
+     "side": "R",
+     "w_in": 34,
+     "h_in": 40,
+     "d_in": 24,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 400
+    },
+    {
+     "id": "R4",
+     "side": "R",
+     "w_in": 26,
+     "h_in": 40,
+     "d_in": 24,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    }
+   ],
+   "step_tread": "grate",
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
+  },
+  "fleet_truck_tow_wrecker": {
+   "label": "medium-duty wrecker: 16 ton boom, 2 winches, wheel-lift",
+   "unit": "straight",
+   "class": 7,
+   "fhwa_class": 6,
+   "gvwr_lb": 26000,
+   "tare_lb": 17500,
+   "length_ft": 30.0,
+   "width_in": 96,
+   "height_ft": 10.0,
+   "cab": "medium",
+   "axles": [
+    {
+     "x_ft": 3.2,
+     "kind": "steer",
+     "tire": "295/75R22.5",
+     "dual": false
+    },
+    {
+     "x_ft": 19.0,
+     "kind": "drive",
+     "tire": "11R22.5",
+     "dual": true
+    }
+   ],
+   "tare_cg_ft": 14.0,
+   "body": "wrecker",
+   "boom": {
+    "rating_ton": 16,
+    "winches": 2,
+    "wheel_lift_lb": 4000
+   },
+   "payload_cg_ft": 31.0,
+   "color": [
+    0.1,
+    0.2,
+    0.45
+   ],
+   "cab_style": "medium",
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "work_lamps"
+   ],
+   "storage": [
+    {
+     "id": "L1",
+     "side": "L",
+     "w_in": 30,
+     "h_in": 36,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 250
+    },
+    {
+     "id": "L2",
+     "side": "L",
+     "w_in": 30,
+     "h_in": 36,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 250
+    },
+    {
+     "id": "R1",
+     "side": "R",
+     "w_in": 30,
+     "h_in": 36,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 250
+    },
+    {
+     "id": "R2",
+     "side": "R",
+     "w_in": 30,
+     "h_in": 36,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 250
+    }
+   ],
+   "step_tread": "diamond",
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
+  },
+  "fleet_bus_school": {
+   "label": "Type C school bus, 71 passengers (conventional)",
+   "unit": "bus",
+   "class": 7,
+   "fhwa_class": 4,
+   "gvwr_lb": 33000,
+   "tare_lb": 24000,
+   "length_ft": 37.0,
+   "width_in": 96,
+   "height_ft": 10.6,
+   "cab": "school",
+   "axles": [
+    {
+     "x_ft": 3.3,
+     "kind": "steer",
+     "tire": "11R22.5",
+     "dual": false
+    },
+    {
+     "x_ft": 22.5,
+     "kind": "drive",
+     "tire": "11R22.5",
+     "dual": true
+    }
+   ],
+   "tare_cg_ft": 13.5,
+   "body": "school",
+   "passengers": 71,
+   "color": [
+    0.98,
+    0.66,
+    0.0
+   ],
+   "cab_style": "school_conventional",
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id",
+    "school_8lamp"
+   ],
+   "storage": [
+    {
+     "id": "FA",
+     "side": "L",
+     "w_in": 18,
+     "h_in": 18,
+     "d_in": 8,
+     "door": "vertical",
+     "shelves": 1,
+     "max_lb": 40
+    },
+    {
+     "id": "EXT",
+     "side": "R",
+     "w_in": 8,
+     "h_in": 20,
+     "d_in": 8,
+     "door": "vertical",
+     "shelves": 0,
+     "max_lb": 20
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
+  },
+  "fleet_bus_transit_35": {
+   "label": "35 ft low-floor transit bus (ADA ramp, kneeling)",
+   "unit": "bus",
+   "class": 8,
+   "fhwa_class": 4,
+   "gvwr_lb": 39600,
+   "tare_lb": 27500,
+   "length_ft": 35.0,
+   "width_in": 102,
+   "height_ft": 10.9,
+   "cab": "transit",
+   "axles": [
+    {
+     "x_ft": 7.2,
+     "kind": "steer",
+     "tire": "315/80R22.5",
+     "dual": false
+    },
+    {
+     "x_ft": 26.6,
+     "kind": "drive",
+     "tire": "11R22.5",
+     "dual": true
+    }
+   ],
+   "tare_cg_ft": 19.0,
+   "body": "transit",
+   "passengers": 32,
+   "standees": 30,
+   "color": [
+    0.93,
+    0.94,
+    0.95
+   ],
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id"
+   ],
+   "storage": [
+    {
+     "id": "FA",
+     "side": "R",
+     "w_in": 14,
+     "h_in": 12,
+     "d_in": 8,
+     "door": "vertical",
+     "shelves": 1,
+     "max_lb": 40
+    },
+    {
+     "id": "EXT",
+     "side": "L",
+     "w_in": 8,
+     "h_in": 20,
+     "d_in": 8,
+     "door": "vertical",
+     "shelves": 0,
+     "max_lb": 20
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
+  },
+  "fleet_truck_police_cruiser": {
+   "label": "police patrol sedan (police package, fictional make)",
+   "unit": "car",
+   "class": 1,
+   "fhwa_class": 2,
+   "gvwr_lb": 6300,
+   "tare_lb": 4400,
+   "length_ft": 17.0,
+   "width_in": 78,
+   "height_ft": 5.2,
+   "cab": "sedan",
+   "axles": [
+    {
+     "x_ft": 3.3,
+     "kind": "steer",
+     "tire": "245/55R18",
+     "dual": false
+    },
+    {
+     "x_ft": 13.1,
+     "kind": "drive",
+     "tire": "245/55R18",
+     "dual": false
+    }
+   ],
+   "tare_cg_ft": 7.8,
+   "body": "sedan",
+   "color": [
+    0.05,
+    0.05,
+    0.06
+   ],
+   "tread": "highway_rib",
+   "lights": [
+    "police_lightbar"
+   ],
+   "storage": [
+    {
+     "id": "TRUNK",
+     "side": "R",
+     "w_in": 40,
+     "h_in": 16,
+     "d_in": 30,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 300
+    }
+   ],
+   "fuel": {
+    "type": "gasoline",
+    "tanks": [
+     "R"
+    ],
+    "def_tank": false
+   }
   }
  },
  "cab_styles": {
@@ -1639,6 +2082,38 @@ export const TRANSPORT_STANDARDS = {
    "rake_deg": 16,
    "step_tread": "diamond",
    "hood_latches": false
+  },
+  "school_conventional": {
+   "label": "school-bus conventional cowl (Type C): hood ahead of a full-width body",
+   "hood_len_in": 46,
+   "cab_len_in": 54,
+   "cab_w_in": 96,
+   "frame_top_in": 34,
+   "roof_in": 126,
+   "cab_floor_in": 36,
+   "nose_hw_in": 25,
+   "cowl_hw_in": 29,
+   "nose_top_in": 50,
+   "cowl_top_in": 58,
+   "hood_p": 3.0,
+   "profile": "short_slope",
+   "grille_setback_in": 6,
+   "fender": "flare",
+   "grille": {
+    "shape": "bezel",
+    "w_in": 34,
+    "h_in": 20,
+    "bars": "bezel_slats",
+    "finish": "black"
+   },
+   "headlamp": "composite_wrap",
+   "bumper": "wrap_painted",
+   "door": "medium_round",
+   "window_op": "power",
+   "windshield": "one_piece",
+   "rake_deg": 10,
+   "step_tread": "diamond",
+   "hood_latches": false
   }
  },
  "access": {
@@ -1683,7 +2158,10 @@ export const TRANSPORT_STANDARDS = {
   "amber_lightbar": "amber LED warning light bar on the cab roof (utility work zones)",
   "work_lamps": "rectangular LED flood lamps on the body corners",
   "fog": "fog lamps in the bumper",
-  "mid_markers": "intermediate side marker lamps + reflex reflectors (30 ft or longer)"
+  "mid_markers": "intermediate side marker lamps + reflex reflectors (30 ft or longer)",
+  "red_lightbar": "red LED warning light bar on the cab roof + red warning lamps at each body corner (NFPA 1900 zones A-D)",
+  "school_8lamp": "8-lamp school bus warning system: amber + red pairs high on the front and rear caps (NSTSP), stop-arm lamps",
+  "police_lightbar": "red / blue LED roof lightbar + grille / rear-deck warning lamps"
  },
  "onboard_kit": {
   "required": [
@@ -1797,6 +2275,38 @@ export const TRANSPORT_STANDARDS = {
     "bucket": 46,
     "derrick": 30
    }
+  },
+  "fire": {
+   "note": "pumper body: pump module right behind the cab (pump panel each side, crosslay hose beds over it), compartment rows to the tailboard, water tank + hose bed above the rows, ladders on the right-side rack",
+   "pump_module_in": 54,
+   "end_before_rear_in": 14,
+   "bottom_below_frame_in": 4,
+   "tank_gal": 750,
+   "hose_bed_ft3": 60
+  },
+  "wrecker": {
+   "note": "wrecker body: side toolboxes behind the cab, boom tower over the rear axle (2 winches), wheel-lift under the rear",
+   "start_after_cab_in": 2,
+   "boom_ton": 16,
+   "wheel_lift_retracted_lb": 4000,
+   "wheel_lift_reach_in": 96
+  },
+  "school": {
+   "note": "Type C school bus body: cowl to rear, 13 seat rows each side, entrance door right side behind the front axle, rear emergency door, 2 roof hatches",
+   "seat_rows": 13,
+   "seat_pitch_in": 28.5,
+   "window_w_in": 26.5,
+   "window_h_in": 24,
+   "door_w_in": 30,
+   "aisle_in": 12
+  },
+  "transit": {
+   "note": "35 ft low-floor transit bus: front door ahead of the front axle (ADA ramp), rear door between the axles, rear engine, roof HVAC pod",
+   "floor_in": 15.5,
+   "door_w_in": 34,
+   "front_overhang_in": 86,
+   "ramp_slope": 0.167,
+   "seat_rows": 9
   }
  },
  "light_circuits": {
@@ -1846,6 +2356,11 @@ export const TRANSPORT_STANDARDS = {
    "match": "^Lamp_Dome",
    "switch": "Switch_Dome",
    "door_open": true
+  },
+  "warning": {
+   "match": "^(Lamp_Warning|Lamp_StopArm|Lightbar_Red|Lightbar_Police)",
+   "switch": "Switch_Warning",
+   "flash_hz": 2.5
   }
  },
  "headlamp_housings": {
@@ -2198,6 +2713,38 @@ export const TRANSPORT_STANDARDS = {
      "h_in": 2.2
     }
    ]
+  },
+  "fleet_truck_fire_engine": {
+   "mount": "fender_top",
+   "shape": "oval",
+   "w_in": 15,
+   "h_in": 8,
+   "z_in": 0,
+   "wrap_in": 7,
+   "taper": 0.2,
+   "pod": "body",
+   "face": "chrome",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": -0.42,
+     "v": 0.0,
+     "r_in": 2.7
+    },
+    {
+     "fn": "high",
+     "shape": "round",
+     "u": 0.38,
+     "v": 0.0,
+     "r_in": 2.7
+    }
+   ],
+   "turn_side": {
+    "t": 0.5,
+    "w_in": 3.6,
+    "h_in": 1.8
+   }
   }
  }
 } as const;

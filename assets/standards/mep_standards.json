@@ -1746,6 +1746,80 @@
     0.92,
     0.86
    ]
+  },
+  "smoke_co": {
+   "dia_in": 5.9,
+   "h_in": 1.9,
+   "plate_dia_in": 5.2,
+   "plate_t_in": 0.18,
+   "test_button_dia_in": 1.1,
+   "vents": 24,
+   "harness": "3-wire quick-connect (black hot, white neutral, red interconnect) behind the mounting plate",
+   "source": "UL 217 (smoke) + UL 2034 (CO) combination alarm; NFPA 72 (2022) 29.8.3 ceiling mounting, 29.5.2.1 interconnection; IRC R314.4 / R315.5 hardwired with battery backup + interconnect"
+  },
+  "night_light": {
+   "w_in": 2.6,
+   "d_in": 1.3,
+   "h_in": 3.8,
+   "plug": "nema_1_15p",
+   "led_w": 0.5,
+   "photocell": true,
+   "source": "UL 1786 nightlights (plug-in, blades per NEMA WD 6 1-15P, polarized wide neutral); dusk-to-dawn photocell"
+  },
+  "garage_opener": {
+   "head_in": [
+    15.5,
+    18.0,
+    7.5
+   ],
+   "rail_len_in": 120,
+   "rail_t_in": [
+    1.0,
+    1.0
+   ],
+   "drive": "belt",
+   "door_arm_in": [
+    22,
+    14
+   ],
+   "hang_angle_in": [
+    1.25,
+    1.25,
+    0.08
+   ],
+   "release_handle": "red T-handle, 72 in max above floor",
+   "plug": "nema_5_15p",
+   "photo_eye_h_in": 5,
+   "source": "UL 325 (2018) + 16 CFR 1211 entrapment protection: non-contact photo eyes no higher than 6 in above the floor; emergency release red handle (UL 325 30.1.3); NEC 210.52(G)(1) ceiling receptacle for the opener; rail length for a 7 ft door"
+  },
+  "tv_65": {
+   "diag_in": 65,
+   "panel_in": [
+    57.0,
+    2.5,
+    32.6
+   ],
+   "bezel_in": 0.35,
+   "vesa_mm": [
+    400,
+    300
+   ],
+   "stand_in": [
+    15,
+    9,
+    2.2
+   ],
+   "ports": [
+    "HDMI 1",
+    "HDMI 2",
+    "HDMI 3",
+    "USB",
+    "Ethernet",
+    "AC inlet IEC C7"
+   ],
+   "plug": "nema_1_15p",
+   "source": "CTA-2037 diagonal (16:9: w = 0.8716 d, h = 0.4903 d); VESA MIS-F 400x300 M6 inserts; IEC 60320 C7 inlet + NEMA 1-15P"
   }
- }
+ },
+ "_sources": {}
 }
