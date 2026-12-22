@@ -38,6 +38,7 @@ from phase12_contract import export_glb, finish, make_mat, connect_between, add_
 from phase12_contract import write_product_sheet, cli_target  # noqa: E402
 import tires  # noqa: E402
 from inch_kit import IN, bx, fx, rb, lz, lx, ly, cyl_prof, tube, disc, merge, wheel  # noqa: E402
+from truck_body import lamp  # noqa: E402  - housed lamps (lamp inspection: no floating lights)
 
 FACTORY = "dock"
 ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
@@ -163,11 +164,14 @@ def counterbalance(aid, k, s):
     operator_station(k, 12, zb + 24, W)
     overhead_guard(k, y_face + 14, L / 2 - 16, W - 6, s["overhead_guard_in"])
     k.add(lz("Horn_Button", cyl_prof(1.2, 0.6), k.black, (0, -4, zb + 40), segs=16))
-    for sx in (-1, 1):
-        k.add(disc(f"Lamp_Work_Front_{'L' if sx < 0 else 'R'}", (sx * (W / 2 - 4), y_face + 12, s["overhead_guard_in"] - 4), 2.0, 2.0, k.lamp))
-        k.add(disc(f"Lamp_Rear_{'L' if sx < 0 else 'R'}", (sx * (W / 2 - 3), L / 2 - 14.2, s["overhead_guard_in"] - 6), 1.6, 1.5, k.amber, "Y"))   # on the rear guard posts
-    k.add(disc("Lamp_Beacon_Amber", (0, L / 2 - 16, s["overhead_guard_in"] + 1), 2.2, 3.5, k.amber, "Z"))
-    k.add(disc("Lamp_BlueSpot_Rear", (0, L / 2 - 0.5, zb + 24), 1.4, 1.2, k.blue, "Y"))
+    h = s["overhead_guard_in"]
+    y0g, y1g = y_face + 14, L / 2 - 16
+    for sx in (-1, 1):                                                # housed lamps clamped to the guard posts / canopy / counterweight
+        xp = sx * (W - 6) / 2
+        lamp(k, f"Lamp_Work_Front_{'L' if sx < 0 else 'R'}", (xp, y0g - 2.74 - 1.6, h - 4), "-Y", 2.0, k.lamp, k.black, 2.8)
+        lamp(k, f"Lamp_Rear_{'L' if sx < 0 else 'R'}", (xp, y1g + 1.6, h - 6), "Y", 1.6, k.amber, k.black, 1.8)
+    lamp(k, "Lamp_Beacon_Amber", (0, y1g, h + 1.2), "Z", 2.2, k.amber, k.black, 2.6)
+    lamp(k, "Lamp_BlueSpot_Rear", (0, L / 2 + 1.0, zb + 18), "Y", 1.4, k.blue, k.paint, 1.4)
     capacity_plate(k, (W / 2 - 14, y_face + 10, zb + 30))
     if s["power"] == "lpg":                                           # 33.5 lb LPG cylinder on its swing bracket
         k.add(lx("LPG_Cylinder_33lb", [(0, 0), (5.6, 0.3), (6.0, 2), (6.0, 24), (5.6, 25.7), (0, 26)], k.lpg, (-13, L / 2 - 8, s["overhead_guard_in"] - 46), segs=40))
@@ -175,23 +179,25 @@ def counterbalance(aid, k, s):
         k.add(merge("LPG_Bracket", [bx(f"Lpb{i}", (1.2, 2, 14), (-10 + i * 20, L / 2 - 8, s["overhead_guard_in"] - 46), k.black, 0.3) for i in range(2)]))
         k.add(tube("Exhaust_Pipe", [(W / 2 - 6, L / 2 - 14, zb + 2), (W / 2 - 6, L / 2 + 1, zb + 4)], 1.2, k.black))
         k.mark("Mount_LPG_Tank", (0, L / 2 - 8, s["overhead_guard_in"] - 40))
+        k.mark("Port_Fuel_LPG", (13.5, L / 2 - 8, s["overhead_guard_in"] - 37.5))
     else:
         k.add(bx("Battery_Compartment_Lid", (W - 14, 24, 1.5), (0, 8, zb + 21.5), k.black, 0.5))
         k.add(bx("Battery_Connector", (6, 3, 4), (W / 2 - 8, 20, zb + 18), k.red, 0.5))
         k.mark("Mount_Battery_Charge", (W / 2 - 8, 20, zb + 18))
+        k.mark("Port_Charge", (W / 2 - 8, 21.5, zb + 18))
     # wheels: front drive (dual cushion / pneumatic lug), rear steer
     fr, fw = (14.0, 7.0) if s["power"] == "lpg" else (9.0, 6.0)
     od_f = 28.0 if s["power"] == "lpg" else 18.0
     od_r = 22.0 if s["power"] == "lpg" else 15.0
     tread = "lug" if s["power"] == "lpg" else "smooth"
     for sx in (-1, 1):
-        k.add(wheel(k.T, f"Drive_{'L' if sx < 0 else 'R'}", od_f, fw, fr if s["power"] == "lpg" else 12.0, sx * (W / 2 - fw / 2), y_face + 9 + od_f / 2, sx, tread))   # drive axle just behind the mast
+        k.add(wheel(k.T, f"Front_Drive_{'L' if sx < 0 else 'R'}", od_f, fw, fr if s["power"] == "lpg" else 12.0, sx * (W / 2 - fw / 2), y_face + 9 + od_f / 2, sx, tread))   # drive axle just behind the mast
     if three:                                                         # single dual-tire steer wheel at the centre
         for sx in (-1, 1):
-            k.add(wheel(k.T, f"Steer_C{'L' if sx < 0 else 'R'}", od_r, 5.0, 8.0, sx * 2.8, L / 2 - 14, sx, "smooth"))
+            k.add(wheel(k.T, f"Rear_Steer_C{'L' if sx < 0 else 'R'}", od_r, 5.0, 8.0, sx * 2.8, L / 2 - 14, sx, "smooth"))
     else:
         for sx in (-1, 1):
-            k.add(wheel(k.T, f"Steer_{'L' if sx < 0 else 'R'}", od_r, 6.0, 10.0, sx * (W / 2 - 6), L / 2 - 14, sx, tread))
+            k.add(wheel(k.T, f"Rear_Steer_{'L' if sx < 0 else 'R'}", od_r, 6.0, 10.0, sx * (W / 2 - 6), L / 2 - 14, sx, tread))
     mast(k, s, y_face, s["mast_lowered_in"])
     return {"kind": "counterbalance", "class": s["class"]}
 
@@ -210,9 +216,9 @@ def reach_truck(aid, k, s):
     for sx in (-1, 1):                                                # baselegs (outriggers) with load wheels
         sd = "L" if sx < 0 else "R"
         k.add(bx(f"Baseleg_{sd}", (5, 48, 6), (sx * (W / 2 - 3), -36, 4), k.paint, 0.8))
-        k.add(wheel(k.T, f"Load_{sd}", 6.0, 3.5, 3.0, sx * (W / 2 - 3), -54, sx, "smooth", rubber=k.poly))
-    k.add(wheel(k.T, "Drive", 13.0, 5.5, 7.0, -10, 22, -1, "smooth", rubber=k.poly))
-    k.add(wheel(k.T, "Caster", 8.0, 3.5, 4.0, 10, 22, 1, "smooth", rubber=k.poly))
+        k.add(wheel(k.T, f"Front_Load_{sd}", 6.0, 3.5, 3.0, sx * (W / 2 - 3), -54, sx, "smooth", rubber=k.poly))
+    k.add(wheel(k.T, "Rear_Drive", 13.0, 5.5, 7.0, -10, 22, -1, "smooth", rubber=k.poly))
+    k.add(wheel(k.T, "Rear_Caster", 8.0, 3.5, 4.0, 10, 22, 1, "smooth", rubber=k.poly))
     # reach pantograph in its retracted position
     for sx in (-1, 1):
         for j in (0, 1):
@@ -220,7 +226,8 @@ def reach_truck(aid, k, s):
     k.add(ly("Reach_Cylinder", cyl_prof(1.6, 6), k.chrome, (0, -19, 18), segs=24))
     mast(k, {**s, "paint_mast": True}, y_face, s["mast_lowered_in"], width=30)
     capacity_plate(k, (W / 2 - 4.3, 12, 40))
-    k.add(disc("Lamp_BlueSpot_Rear", (0, 26.5, 30), 1.4, 1.2, k.blue, "Y"))
+    lamp(k, "Lamp_BlueSpot_Rear", (0, 26.25, 30), "Y", 1.4, k.blue, k.paint, 1.4)
+    k.mark("Port_Charge", (-W / 2 + 1, 5, 30))
     k.add(merge("Battery_Rollout_Handle", [tube("Bh", [(-W / 2 + 4, 10, 30), (-W / 2 + 1, 10, 30), (-W / 2 + 1, 0, 30), (-W / 2 + 4, 0, 30)], 0.6, k.black)]))
     return {"kind": "reach", "class": s["class"], "reach_in": s.get("reach_in")}
 
@@ -251,6 +258,7 @@ def pallet_jack(aid, k, s):
         k.add(lz("Belly_Button_Reverse", cyl_prof(1.4, 0.8), k.red, (0, body_y + 24.5, 47), segs=16))
         capacity_plate(k, (0, body_y - 9.2, 24))
         k.mark("Mount_Battery_Charge", (W / 2 - 1, body_y, 30))
+        k.mark("Port_Charge", (W / 2 - 1, body_y, 30))
     else:
         k.add(lz("Hydraulic_Pump_Body", cyl_prof(3.2, 12), k.paint, (0, body_y, 4), segs=32))
         k.add(lz("Pump_Ram", cyl_prof(1.3, 6), k.chrome, (0, body_y, 16), segs=24))

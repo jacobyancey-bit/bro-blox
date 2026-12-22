@@ -1,26 +1,86 @@
 {
+ "fleet_tractor_daycab": {
+  "lod1": "/models/lod/fleet_tractor_daycab_lod1.glb",
+  "tris_full": 276292,
+  "tris_lod1": 107785,
+  "budget": 120000
+ },
+ "fleet_tractor_sleeper": {
+  "lod1": "/models/lod/fleet_tractor_sleeper_lod1.glb",
+  "tris_full": 274808,
+  "tris_lod1": 107768,
+  "budget": 120000
+ },
+ "fleet_trailer_flatbed_48": {
+  "lod1": "/models/lod/fleet_trailer_flatbed_48_lod1.glb",
+  "tris_full": 175396,
+  "tris_lod1": 107918,
+  "budget": 120000
+ },
  "fleet_trailer_lowboy": {
   "lod1": "/models/lod/fleet_trailer_lowboy_lod1.glb",
-  "tris_full": 134752,
-  "tris_lod1": 107892,
+  "tris_full": 231212,
+  "tris_lod1": 107839,
+  "budget": 120000
+ },
+ "fleet_trailer_van_53": {
+  "lod1": "/models/lod/fleet_trailer_van_53_lod1.glb",
+  "tris_full": 180232,
+  "tris_lod1": 107849,
+  "budget": 120000
+ },
+ "fleet_truck_box_26_liftgate": {
+  "lod1": "/models/lod/fleet_truck_box_26_liftgate_lod1.glb",
+  "tris_full": 220880,
+  "tris_lod1": 107751,
+  "budget": 120000
+ },
+ "fleet_truck_bucket_55": {
+  "lod1": "/models/lod/fleet_truck_bucket_55_lod1.glb",
+  "tris_full": 256224,
+  "tris_lod1": 107717,
   "budget": 120000
  },
  "fleet_truck_digger_derrick": {
   "lod1": "/models/lod/fleet_truck_digger_derrick_lod1.glb",
-  "tris_full": 128676,
-  "tris_lod1": 107816,
+  "tris_full": 315480,
+  "tris_lod1": 107675,
   "budget": 120000
  },
  "fleet_truck_drywall_boom": {
   "lod1": "/models/lod/fleet_truck_drywall_boom_lod1.glb",
-  "tris_full": 127992,
-  "tris_lod1": 107930,
+  "tris_full": 290320,
+  "tris_lod1": 107677,
+  "budget": 120000
+ },
+ "fleet_truck_dump_tandem": {
+  "lod1": "/models/lod/fleet_truck_dump_tandem_lod1.glb",
+  "tris_full": 249920,
+  "tris_lod1": 107772,
+  "budget": 120000
+ },
+ "fleet_truck_flatbed_26": {
+  "lod1": "/models/lod/fleet_truck_flatbed_26_lod1.glb",
+  "tris_full": 207540,
+  "tris_lod1": 107778,
+  "budget": 120000
+ },
+ "fleet_truck_service_electric": {
+  "lod1": "/models/lod/fleet_truck_service_electric_lod1.glb",
+  "tris_full": 243484,
+  "tris_lod1": 107777,
+  "budget": 120000
+ },
+ "fleet_truck_service_plumb": {
+  "lod1": "/models/lod/fleet_truck_service_plumb_lod1.glb",
+  "tris_full": 259788,
+  "tris_lod1": 107667,
   "budget": 120000
  },
  "forklift_lpg_5000": {
   "lod1": "/models/lod/forklift_lpg_5000_lod1.glb",
-  "tris_full": 40628,
-  "tris_lod1": 35949,
+  "tris_full": 45236,
+  "tris_lod1": 35934,
   "budget": 40000
  },
  "land_tree_birch_mature": {

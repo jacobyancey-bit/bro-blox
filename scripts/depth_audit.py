@@ -301,6 +301,37 @@ def d3(card, P, names) -> list[str]:
     return miss
 
 
+_SPECS: dict | None = None
+
+
+def _ovr_adopted(oid: str) -> bool:
+    try:
+        return json.loads((ROOT / "assets/factory/rules.json").read_text(encoding="utf-8"))["overrides"][oid]["status"] == "adopted"
+    except Exception:
+        return False
+
+
+def _spec_count(aid: str, key: str | None) -> int | None:
+    """The product's own declared count (drawers, doors, shelves, seats, burners) from assets/standards/*_standards.json
+    items, or None when the spec is silent."""
+    global _SPECS
+    if not key or not aid or not _ovr_adopted("OVR-005"):   # K2/K3: the spec gate is live only once OVR-005 has 3 proofs
+        return None
+    if _SPECS is None:
+        _SPECS = {}
+        for f in sorted((ROOT / "assets/standards").glob("*_standards.json")):
+            try:
+                items = json.loads(f.read_text(encoding="utf-8")).get("items")
+            except Exception:
+                continue
+            if isinstance(items, dict):
+                for k, v in items.items():
+                    if isinstance(v, dict):
+                        _SPECS.setdefault(k, v)
+    v = _SPECS.get(aid, {}).get(key)
+    return int(v) if isinstance(v, (int, float)) else None
+
+
 def d4(card, P, names, aid: str = "", glb: Path | None = None) -> list[str]:
     miss = []
 
@@ -314,7 +345,11 @@ def d4(card, P, names, aid: str = "", glb: Path | None = None) -> list[str]:
             return None if got >= e["min_verts"] else f"/{e['part']}/ has {got} verts < {e['min_verts']} ({e.get('why', 'detail')})"
         if "count" in e:
             got = len(_has(names, e["count"]))
-            return None if got >= e["min"] else f"{got} parts /{e['count']}/ < {e['min']} ({e.get('why', 'detail')})"
+            need = e["min"]
+            sv = _spec_count(aid, e.get("spec_key"))   # A2 (OVR-005): a count the product spec declares gates at that count
+            if sv is not None:
+                need = max(1, sv)
+            return None if got >= need else f"{got} parts /{e['count']}/ < {need} ({e.get('why', 'detail')})"
         if "normal_map" in e:
             ok = any(p["normal_map"] for p in P if re.search(e["normal_map"], p["name"], re.I))
             return None if ok else f"/{e['normal_map']}/ has no normal map ({e.get('why', 'fine surface detail')})"

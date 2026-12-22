@@ -1,0 +1,160 @@
+# Demo checklist - APPROVED
+
+Status: APPROVED by the owner 2026-12-22 (round 4; all formerly optional items made required). Round 5 (owner request, 2026-12-22):
+parking / walkways / carts (1a), ladders (2d), vehicle fit + ladder storage (4a), master blueprints (10). This is the acceptance list for the demo build.
+
+Decisions so far (owner, 2026-12-22):
+- Town: 2x2 blocks. Block A = Starter Home + neighbour houses, Block B = more houses, Block C = main street shops,
+  Block D = utility work site.
+- First build includes: traffic loops, walking NPCs, player parkour, working house interior lights.
+- Population: light - 8 NPCs (walkers) + 4 moving cars, plus parked / work-site vehicles.
+- Starter Home: fully furnished and enterable on all floors, basement and garage included.
+- Grading: overlay key + note key writing a grading file that becomes factory work orders.
+- Lighting: start in daylight, a key toggles night.
+- Performance: hold 60 fps on this PC.
+
+Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked while playing (pass / fail + note).
+
+## 1. Town layout (SEE)
+- [ ] 2x2 blocks on the tile floor: streets around and between them, curbs, sidewalks, crosswalks, corner ramps, one 4-way intersection in the middle
+- [ ] Street signs at every corner (stop, street name, speed limit, one way, school / ped crossing where used)
+- [ ] Street lights and utility poles with wires overhead; manholes, meters and hydrants where code places them
+- [ ] Starter Home on its lot: driveway, garage, yard, fence, mailbox, meters on the back wall
+- [ ] Blocks A + B: neighbour houses from the home factory with yards, driveways, fences, mailboxes
+- [ ] Block C: main street shop row, fictional brands only, with awnings, hanging signs, counters, stocked shelves, enterable
+- [ ] Block D: utility work site with bucket + derrick trucks, paver + roller, cones, barricades, open trench / manhole
+- [ ] 4 moving cars on traffic loops; parked trucks (service, box, flatbed, tractor-trailer) along the curbs
+
+## 1a. Parking, walkways and crossings (SEE + INSPECT) - round 5
+- [ ] Main street surface lot behind / beside the shops: 9 x 18 ft stalls, 24 ft two-way aisles, 4 in painted stripes, wheel stops, light poles, landscaped islands
+- [ ] Accessible stalls by count (ADA 208.2): 96 in stall + 60 in aisle, one van stall with a 96 in aisle, blue symbol painted, R7-8 sign with VAN ACCESSIBLE plaque at 60 in min to the sign bottom, nearest the shop entrances on an accessible route
+- [ ] A small parking garage (2 levels): 7 ft min clear height posted at the entry with a clearance bar, 98 in at the van stall (ADA 502.5), ramp slope signed, columns, stall paint, level signs, stair + elevator core
+- [ ] Other lot types: angled street parking on main street, parallel parking on local streets (curb paint: red no parking at hydrants, yellow loading, blue accessible), loading zone behind shops, a large-vehicle lot at the work site
+- [ ] Painted walkways through the lots (hatched crossing to the shop doors), fire lane paint, arrows, STOP bars, EV stalls with charger
+- [ ] Shopping carts: pushable by the player and NPCs, hold items (basket + bottom rack), nest together, return to cart corrals in the lot and a cart bay inside the store
+- [ ] Cart and wheelchair access everywhere: curb ramps at every crossing and at lot-to-sidewalk edges (1:12 max, 36 in min, flared sides, 24 in truncated-dome warning strip), flush entries at the shop doors
+- [ ] Sidewalks on both sides of every street (5 ft residential, 10 ft main street), driveway aprons that keep the walk level, a continuous route from every house door to every shop door
+- [ ] Crossings marked: high-visibility crosswalks at the 4-way and main street, stop bars 4 ft before the crosswalk, ped crossing signs, walk signals where used
+- [ ] NPC and player pathfinding follows the walks: NPCs use sidewalks and crosswalks, never cut across lawns or lots except on painted walkways; carts follow ramps
+
+## 2. Player (SEE + INSPECT)
+- [ ] Keyboard + mouse: WASD move, mouse look, Shift run, Space jump, E interact, F enter / exit vehicle
+- [ ] Solid collision everywhere: walls, furniture, vehicles, fences, poles (never walk through)
+- [ ] Jump, vault low fences, grab and climb flat ledges
+- [ ] Walk / run speed and strength of a 16-year-old; accel / decel and sudden stop feel natural
+- [ ] Carried weight slows the player; accessories have mass
+- [ ] Camera never clips into walls or shows the inside of meshes
+- [ ] Both views: third person and first person, switchable by a key, same rules in each
+- [ ] Stairs: feet land on every tread going up and down, at walk and run, no sliding or floating over the nosings
+- [ ] Movement set: walk, run, sprint, roll, slide; double press while sprinting does a flip roll
+- [ ] Every move blends into the next with no snapping, and the character never clips through walls, furniture or props
+
+## 2a. Picking up and handling objects (SEE + INSPECT)
+- [ ] In third and first person, only objects marked interactive can be grabbed and moved; everything else stays put
+- [ ] Pick up is one fluid, believable action from start to finish: look at, reach out, hand closes on the grip, lift,
+      bring back to the body, carry, then reach out, set down level on the surface, hand opens and pulls back
+- [ ] Hands touch the object's real grip point (handle, edge, strap); no floating hands or objects passing through the body
+- [ ] Heavier objects use two hands and slow the player; objects too heavy for her cannot be lifted
+- [ ] Placed objects sit on the surface (no floating, sinking or overlap) and stay where they were put
+
+## 2b. Belt, pockets and gear on the body (SEE + INSPECT)
+- [ ] Utility objects (flashlight, tape measure, multitool, phone, keys, gloves, small tools) go onto belt loops,
+      holsters, clips and pockets that fit them
+- [ ] Stored items sit on the body at the right place and size, move with the body, and never clip into it
+- [ ] Taking an item out and putting it back is animated (hand to the pocket or belt and back)
+- [ ] Stored items add mass (carried weight), and the inventory shows where each one is stored
+
+## 2c. Tools in use (SEE + INSPECT)
+- [ ] Shovel: carried, held two-handed, digging animation (foot on the step, push, lever, lift, toss); the ground shows a hole and a spoil pile
+- [ ] Flashlight: a hotkey turns it on and off (in hand or on the belt); a believable beam with a bright centre,
+      soft edge and falloff that lights and shadows what it hits; lens glows when on; works best at night
+
+## 2d. Ladders and step stools (SEE + INSPECT) - round 5
+- [ ] Every ladder kind in the game as a tool: 1-, 2- and 3-step stools, step ladders 4-12 ft, platform ladder, twin step, multi-position, telescoping, extension 16-40 ft, attic pull-down, rolling warehouse ladder
+- [ ] Carried properly (shoulder carry for long ladders, one hand for a stool), set up with a real animation (open, lock spreaders; extension: foot, raise, fly section up, 4:1 angle, 3 ft past the landing)
+- [ ] Climbable: the player climbs rung by rung, can work at the top (reach a ceiling light, a shelf, the gutter, a pole), and can't stand on the top cap or the top two steps (warning labels shown)
+- [ ] Ladders reach places you can't otherwise: attic hatch, top shelves in the store, the garage storage rack, a roof edge
+- [ ] Duty ratings shown on the label (Type III 200 lb to IAA 375 lb); fibreglass rails on the utility trucks (electrical work), aluminium for general use
+
+## 3. House walkthrough (SEE + INSPECT)
+- [ ] Every room on every floor reachable, basement and garage included: doors open, stairs climbable at code rise / run
+- [ ] Every room furnished; garage holds a vehicle; basement shows the utilities (panel, water heater, meters)
+- [ ] Furniture placed by the placement rules, no overlaps, nothing floating or sunk into floors
+- [ ] Lights work by their wall switches; outlets / devices at code heights
+- [ ] Materials and colours read correctly (wood, tile, fabric, metal) with no stretched or missing textures
+- [ ] Windows show the outside; glass slightly translucent
+- [ ] Night toggle: street lights, house lights, shop signs and vehicle lamps all light up correctly
+
+## 3a. House lock-up and security, end to end (SEE + INSPECT)
+Walk the full sequence: arrive, unlock, enter, disarm, live in the house, then arm, lock up and leave; then try to get in the wrong ways.
+- [ ] Keys are real items on a key ring (stored on the belt / pocket); each key has its own cut and only opens the locks keyed to it
+- [ ] Wrong key: goes in but will not turn (animated try, then a "doesn't fit" response); right key turns the cylinder
+- [ ] Every form of entry, each with the right hardware:
+  - [ ] Front door: keyed entry knob or lever plus a single-cylinder deadbolt (key outside, thumb turn inside)
+  - [ ] Back / side door: deadbolt; plus one double-cylinder deadbolt (key both sides) on a door that is NOT the required
+        egress door (IRC R311.2 keeps the egress door openable from inside without a key), e.g. the side utility door
+  - [ ] Garage: overhead door with its opener (wall button, remote, keypad) and manual release; garage-to-house door with lock
+  - [ ] Sliding patio door: latch plus a security bar / pin; windows: sash locks on every operable window
+  - [ ] Interior privacy locks (bath, bedroom) open with the emergency key; storm / screen door latch
+  - [ ] Smart lock with a keypad code and app (phone) unlock
+  - [ ] Lockbox and a hidden spare key
+- [ ] Deadbolts: the bolt visibly throws into the strike and retracts; a locked deadbolt holds the door shut even with the knob unlocked
+- [ ] Door hardware animates believably: the hand on the key, turn, knob turn, latch retract, door swing, close, and the latch catching
+- [ ] Alarm system:
+  - [ ] Keypad at the main entry; arm Away / Stay and disarm with a code; wrong code is refused
+  - [ ] Door contacts on every exterior door, window contacts, motion sensors inside; the keypad shows which zone is open
+  - [ ] Entry delay countdown with beeps when entering armed; exit delay when leaving
+  - [ ] Opening a door or window while armed (or forcing entry) trips the siren, flashes the zone, and is logged
+  - [ ] Smoke / CO detectors are on the same panel and sound their own alarm
+- [ ] The house state persists: locks, alarm armed state and which doors are open survive save / reload
+- [ ] NPCs respect it: walkers do not enter locked houses; the owner key ring opens only this house
+
+## 4. Vehicles (SEE + INSPECT)
+- [ ] Getting in and out is one fluid, realistic action: walk to the door, open it, use the grab handle and step,
+      turn and sit, close the door, hands to the wheel; the reverse to get out
+- [ ] No clipping through the door, seat, steering wheel or cab while entering, seated or exiting; seated pose fits the avatar
+- [ ] Headlamps, markers, turn / hazard, brake work from the cab switches
+- [ ] Every lamp in a housing made for that vehicle; nothing floating or buried
+- [ ] Tyres share a tread family; front and rear distinct; wheels on the ground
+- [ ] Doors, steps, bumpers, fuel ports attached; compartments open and hold transport items
+- [ ] Drives at believable speed, turns at its real steer geometry, stops
+
+## 4a. Vehicle fit and ladder storage (SEE + INSPECT) - round 5
+- [ ] Garage door width/height and garage ceiling decide what can drive in: single (9x7 or 10x8 door), double (16x7 or 16x8), triple (16 + 9 doors); a tall RV/truck bay (12x14 door) on one house
+- [ ] Vehicles too big for a house garage park in the driveway, at the curb or in a lot sized for them; the game refuses to drive them in, with the reason (door height, width or bay depth)
+- [ ] A fleet service shop on the work-site block with 14x14 and 16x16 bay doors, a pit / lift, and parking for the bucket truck, derrick, box truck and tractor-trailer
+- [ ] Utility and service trucks carry ladders on purpose-built racks (overhead rack, drop-down rack, side rack) with tie-downs / ladder clamps; pickups get a headache-rack or bed rack; ladders can be taken off and put back
+- [ ] Smaller tools and step stools stow in the service-body compartments
+
+## 5. Traffic and NPCs (SEE + INSPECT)
+- [ ] Vehicles follow lane loops, stop at stop signs, yield to pedestrians and the player
+- [ ] 8 unique walkers on sidewalks and in shops; 4 drivers seated properly in the moving cars
+- [ ] NPCs react to the player (step aside, wave, stop the car)
+- [ ] No NPC walks through walls, cars or each other
+
+## 6. Architect mode (SEE + INSPECT)
+- [ ] Every part that appears in the demo as a model is also a separate, selectable, editable part in architect mode
+      (move, rotate, swap material / colour, delete, duplicate)
+- [ ] Assemblies (vehicles, furniture, house parts) can be opened and edited down to each named part
+- [ ] Edits made in architect mode show up the same way in third and first person play
+
+## 7. Asset quality grading (INSPECT on every model seen)
+- [ ] Grade overlay key shows: model id, factory, depth D1-D5 result, QA smooth / coarse ratios, tris, LOD in use
+- [ ] Scale fits the world (doors vs avatar height, cars vs lanes, furniture vs rooms)
+- [ ] No floating or sunk objects, no z-fighting, no gaps where parts should connect
+- [ ] Low detail versions swap in at distance without popping
+- [ ] Notes captured in-game (key) to a grading file so fixes go back to the factory (G1)
+
+## 8. Performance and stability (INSPECT)
+- [ ] Holds 60 fps on this PC while walking and driving all four blocks, in day and in night
+- [ ] Streaming in / out of squares without hitching or missing tiles
+- [ ] No console errors; save / reload keeps the world state
+
+## 10. Master blueprints (INSPECT) - round 5
+- [ ] Every house has a full sheet set drawn from the house model: cover + notes, standard heights, vehicle fit, site plan, floor plans per level, interior elevations of every wall, door / window / room finish schedules, furniture plans, electrical plans + panel schedule, plumbing + gas plans + fixture schedule, HVAC plans + register schedule
+- [ ] Floor plans show door openings with swings, window openings with tags, stairs, room sizes and areas, on a 1 ft grid with 4 ft grid bubbles and dimension strings
+- [ ] Elevations show receptacle, switch, counter, cabinet and fixture heights with a height chain, and the sheet's heights match the built house
+- [ ] Electrical plans show every device, circuit runs and home runs; plumbing plans show hot, cold, drain/vent and gas routing to the stack, manifold and meter
+
+## 9. Sign-off
+- [ ] Owner walkthrough completed; every failed INSPECT item filed as a factory work order

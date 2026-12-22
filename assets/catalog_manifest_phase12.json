@@ -30359,41 +30359,45 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_bucket_55.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:08:55.411404+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:38:49.611129+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_bucket_55/qa_report.json",
       "last_stats": {
-        "vertices": 52121,
-        "tris": 93488,
-        "smooth_shaded_ratio": 0.9723,
+        "vertices": 141499,
+        "tris": 256224,
+        "smooth_shaded_ratio": 0.9739,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_Fiberglass_Insulated",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
           "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_StrapOrange",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          31.5,
-          12.2374
+          9.8833,
+          31.6917,
+          12.2
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_bucket_55/qa_report.json",
-      "size_bytes": 1649160
+      "size_bytes": 4496404
     },
     {
       "asset_id": "fleet_truck_digger_derrick",
@@ -30401,40 +30405,44 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_digger_derrick.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:09:17.584165+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:39:31.580236+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_digger_derrick/qa_report.json",
       "last_stats": {
-        "vertices": 71656,
-        "tris": 128676,
-        "smooth_shaded_ratio": 0.9743,
+        "vertices": 173955,
+        "tris": 315480,
+        "smooth_shaded_ratio": 0.9769,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_Fiberglass_Insulated",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
           "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          44.2783,
-          12.6374
+          9.8833,
+          45.4558,
+          12.6
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_digger_derrick/qa_report.json",
-      "size_bytes": 2147944
+      "size_bytes": 5370548
     },
     {
       "asset_id": "fleet_truck_service_electric",
@@ -30442,39 +30450,43 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_service_electric.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:09:36.978624+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:40:05.595470+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_service_electric/qa_report.json",
       "last_stats": {
-        "vertices": 45249,
-        "tris": 80992,
-        "smooth_shaded_ratio": 0.9667,
+        "vertices": 133426,
+        "tris": 243484,
+        "smooth_shaded_ratio": 0.9742,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
           "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          8.7083,
-          23.0833,
-          8.8292
+          9.3833,
+          22.8167,
+          9.875
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_service_electric/qa_report.json",
-      "size_bytes": 1460312
+      "size_bytes": 4181360
     },
     {
       "asset_id": "fleet_truck_service_plumb",
@@ -30482,40 +30494,45 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_service_plumb.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:09:57.135369+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:40:40.132437+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_service_plumb/qa_report.json",
       "last_stats": {
-        "vertices": 52016,
-        "tris": 94524,
-        "smooth_shaded_ratio": 0.9685,
+        "vertices": 141639,
+        "tris": 259788,
+        "smooth_shaded_ratio": 0.9752,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_Decal_Navy",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
+          "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_White",
           "Tire_Rubber",
-          "Valve_Brass"
+          "Valve_Brass",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          8.7083,
-          23.0833,
-          8.5792
+          9.3833,
+          22.8167,
+          9.875
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_service_plumb/qa_report.json",
-      "size_bytes": 1719148
+      "size_bytes": 4488244
     },
     {
       "asset_id": "fleet_truck_dump_tandem",
@@ -30523,38 +30540,43 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_dump_tandem.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:10:18.821647+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:41:13.970872+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_dump_tandem/qa_report.json",
       "last_stats": {
-        "vertices": 63636,
-        "tris": 113432,
-        "smooth_shaded_ratio": 0.9082,
+        "vertices": 138006,
+        "tris": 249920,
+        "smooth_shaded_ratio": 0.9145,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
+          "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          29.75,
-          11.2374
+          9.8833,
+          29.9708,
+          11.2
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_dump_tandem/qa_report.json",
-      "size_bytes": 1888828
+      "size_bytes": 4192816
     },
     {
       "asset_id": "fleet_truck_drywall_boom",
@@ -30562,42 +30584,46 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_drywall_boom.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:10:44.285961+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:41:52.594031+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_drywall_boom/qa_report.json",
       "last_stats": {
-        "vertices": 72171,
-        "tris": 127992,
-        "smooth_shaded_ratio": 0.9733,
+        "vertices": 160047,
+        "tris": 290320,
+        "smooth_shaded_ratio": 0.9723,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_DeckOak",
           "Fleet_Drywall_Face",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
           "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_StrapOrange",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          40.0833,
-          12.8374
+          9.8833,
+          40.275,
+          12.8
         ],
         "qa_approved": true,
-        "warnings": 2
+        "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_drywall_boom/qa_report.json",
-      "size_bytes": 2229676
+      "size_bytes": 4916188
     },
     {
       "asset_id": "fleet_truck_flatbed_26",
@@ -30605,40 +30631,45 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_flatbed_26.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:11:05.811920+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:42:23.803775+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_flatbed_26/qa_report.json",
       "last_stats": {
-        "vertices": 53740,
-        "tris": 95628,
-        "smooth_shaded_ratio": 0.9659,
+        "vertices": 114353,
+        "tris": 207540,
+        "smooth_shaded_ratio": 0.9705,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_DeckOak",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
+          "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_StrapOrange",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          36.0833,
-          9.8374
+          9.8833,
+          36.1625,
+          10.5417
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_flatbed_26/qa_report.json",
-      "size_bytes": 1775508
+      "size_bytes": 3642728
     },
     {
       "asset_id": "fleet_truck_box_26_liftgate",
@@ -30646,39 +30677,44 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_box_26_liftgate.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:11:31.745944+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:42:56.400970+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_box_26_liftgate/qa_report.json",
       "last_stats": {
-        "vertices": 47245,
-        "tris": 83360,
-        "smooth_shaded_ratio": 0.8972,
+        "vertices": 122298,
+        "tris": 220880,
+        "smooth_shaded_ratio": 0.9083,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_Decal_Navy",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
+          "Fleet_SafetyYellow",
           "Fleet_Steel",
           "Fleet_White",
-          "Tire_Rubber"
+          "Tire_Rubber",
+          "Valve_Cap"
         ],
         "bbox_xyz": [
-          8.8125,
-          36.7583,
-          13.0374
+          9.3833,
+          36.4917,
+          13.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_box_26_liftgate/qa_report.json",
-      "size_bytes": 1540848
+      "size_bytes": 3843632
     },
     {
       "asset_id": "fleet_tractor_daycab",
@@ -30686,24 +30722,27 @@
       "output_glb": "public/models/phase12_vehicles/fleet_tractor_daycab.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:11:54.614093+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:43:30.467813+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_tractor_daycab/qa_report.json",
       "last_stats": {
-        "vertices": 64162,
-        "tris": 114908,
-        "smooth_shaded_ratio": 0.9425,
+        "vertices": 150156,
+        "tris": 276292,
+        "smooth_shaded_ratio": 0.9543,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_Decal_Navy",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
           "Fleet_SafetyYellow",
           "Fleet_Steel",
@@ -30712,15 +30751,15 @@
           "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          23.3705,
-          11.6374
+          9.8833,
+          23.55,
+          11.6
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_tractor_daycab/qa_report.json",
-      "size_bytes": 1906664
+      "size_bytes": 4410000
     },
     {
       "asset_id": "fleet_tractor_sleeper",
@@ -30728,24 +30767,27 @@
       "output_glb": "public/models/phase12_vehicles/fleet_tractor_sleeper.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:12:16.436133+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:44:04.010382+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_tractor_sleeper/qa_report.json",
       "last_stats": {
-        "vertices": 65148,
-        "tris": 116624,
-        "smooth_shaded_ratio": 0.9254,
+        "vertices": 149345,
+        "tris": 274808,
+        "smooth_shaded_ratio": 0.961,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_Conspicuity_Red",
+          "Fleet_Conspicuity_White",
           "Fleet_Decal_Navy",
           "Fleet_FrameBlack",
-          "Fleet_Glass",
+          "Fleet_Glass_Tinted",
           "Fleet_Lamp_Amber",
           "Fleet_Lamp_Red",
           "Fleet_Lamp_White",
+          "Fleet_Mirror",
           "Fleet_Paint",
           "Fleet_SafetyYellow",
           "Fleet_Steel",
@@ -30754,15 +30796,15 @@
           "Valve_Cap"
         ],
         "bbox_xyz": [
-          9.6875,
-          28.3705,
-          13.7535
+          9.8833,
+          28.375,
+          13.1917
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_tractor_sleeper/qa_report.json",
-      "size_bytes": 1941332
+      "size_bytes": 4368780
     },
     {
       "asset_id": "fleet_trailer_van_53",
@@ -30770,14 +30812,14 @@
       "output_glb": "public/models/phase12_vehicles/fleet_trailer_van_53.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "accab9b7389fe53157b026219d7c7ae4fb4dacec5d302945f7d63097b341096d",
-      "last_checked_utc": "2026-12-22T17:15:51.502520+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:44:27.101443+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_trailer_van_53/qa_report.json",
       "last_stats": {
-        "vertices": 60123,
-        "tris": 108104,
-        "smooth_shaded_ratio": 0.8846,
+        "vertices": 97979,
+        "tris": 180232,
+        "smooth_shaded_ratio": 0.8867,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -30802,7 +30844,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_trailer_van_53/qa_report.json",
-      "size_bytes": 1890572
+      "size_bytes": 2845000
     },
     {
       "asset_id": "fleet_trailer_flatbed_48",
@@ -30810,14 +30852,14 @@
       "output_glb": "public/models/phase12_vehicles/fleet_trailer_flatbed_48.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "accab9b7389fe53157b026219d7c7ae4fb4dacec5d302945f7d63097b341096d",
-      "last_checked_utc": "2026-12-22T17:16:12.319221+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:44:49.621581+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_trailer_flatbed_48/qa_report.json",
       "last_stats": {
-        "vertices": 59040,
-        "tris": 106328,
-        "smooth_shaded_ratio": 0.9889,
+        "vertices": 95607,
+        "tris": 175396,
+        "smooth_shaded_ratio": 0.9895,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -30835,14 +30877,14 @@
         ],
         "bbox_xyz": [
           9.5,
-          48.3417,
+          48.2583,
           8.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_trailer_flatbed_48/qa_report.json",
-      "size_bytes": 1880620
+      "size_bytes": 2836764
     },
     {
       "asset_id": "fleet_trailer_lowboy",
@@ -30850,14 +30892,14 @@
       "output_glb": "public/models/phase12_vehicles/fleet_trailer_lowboy.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "accab9b7389fe53157b026219d7c7ae4fb4dacec5d302945f7d63097b341096d",
-      "last_checked_utc": "2026-12-22T17:16:34.804541+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:45:15.032837+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_trailer_lowboy/qa_report.json",
       "last_stats": {
-        "vertices": 74060,
-        "tris": 134752,
-        "smooth_shaded_ratio": 0.9824,
+        "vertices": 125187,
+        "tris": 231212,
+        "smooth_shaded_ratio": 0.9835,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -30879,10 +30921,10 @@
           4.3333
         ],
         "qa_approved": true,
-        "warnings": 2
+        "warnings": 1
       },
       "qa_report": "assets/built/fleet_trailer_lowboy/qa_report.json",
-      "size_bytes": 2179924
+      "size_bytes": 3495240
     },
     {
       "asset_id": "fleet_paver_asphalt",
@@ -30890,32 +30932,35 @@
       "output_glb": "public/models/phase12_vehicles/fleet_paver_asphalt.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:13:40.365728+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:45:33.955581+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_paver_asphalt/qa_report.json",
       "last_stats": {
-        "vertices": 33436,
-        "tris": 59964,
-        "smooth_shaded_ratio": 0.9473,
+        "vertices": 44037,
+        "tris": 78604,
+        "smooth_shaded_ratio": 0.9493,
         "materials": [
+          "Fleet_Aluminium",
           "Fleet_AsphaltResidue",
           "Fleet_Black",
           "Fleet_Chrome",
+          "Fleet_FrameBlack",
           "Fleet_Lamp_Amber",
+          "Fleet_Lamp_White",
           "Fleet_SafetyYellow",
           "Fleet_Steel"
         ],
         "bbox_xyz": [
           10.6365,
           20.6667,
-          10.9449
+          10.5907
         ],
         "qa_approved": true,
         "warnings": 2
       },
       "qa_report": "assets/built/fleet_paver_asphalt/qa_report.json",
-      "size_bytes": 1154300
+      "size_bytes": 1541088
     },
     {
       "asset_id": "fleet_roller_tandem",
@@ -30923,30 +30968,34 @@
       "output_glb": "public/models/phase12_vehicles/fleet_roller_tandem.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bfcbef6fe261d6a3c78a138d6382aace5ea132f4d2c7e9cc03f7c2d355c62fb4",
-      "last_checked_utc": "2026-12-22T17:13:57.278743+00:00",
+      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
+      "last_checked_utc": "2026-12-22T19:45:51.013012+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_roller_tandem/qa_report.json",
       "last_stats": {
-        "vertices": 5619,
-        "tris": 10796,
-        "smooth_shaded_ratio": 0.9663,
+        "vertices": 19228,
+        "tris": 34324,
+        "smooth_shaded_ratio": 0.9692,
         "materials": [
+          "Fleet_Aluminium",
           "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
           "Fleet_Lamp_Amber",
+          "Fleet_Lamp_White",
           "Fleet_SafetyYellow",
           "Fleet_Steel"
         ],
         "bbox_xyz": [
-          6.3333,
+          6.6208,
           15.2167,
-          10.4167
+          10.4185
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 2
       },
       "qa_report": "assets/built/fleet_roller_tandem/qa_report.json",
-      "size_bytes": 192960
+      "size_bytes": 678772
     },
     {
       "asset_id": "forklift_lpg_5000",
@@ -30954,14 +31003,14 @@
       "output_glb": "public/models/phase12_vehicles/forklift_lpg_5000.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "d7ee87eaa52c056ac0e454f7fddacb0181422b73c7d2e310d76229d3ed7b5ab2",
-      "last_checked_utc": "2026-12-22T17:27:31.373685+00:00",
+      "source_sha256": "0e94f766ab8fc918593e2e709a3462d6846cc7e42e20b2b666c95daa496b9eef",
+      "last_checked_utc": "2026-12-22T18:36:57.074802+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/forklift_lpg_5000/qa_report.json",
       "last_stats": {
-        "vertices": 23482,
-        "tris": 40628,
-        "smooth_shaded_ratio": 0.9444,
+        "vertices": 25798,
+        "tris": 45236,
+        "smooth_shaded_ratio": 0.9448,
         "materials": [
           "Hub_Steel",
           "Lift_Black",
@@ -30980,14 +31029,14 @@
         ],
         "bbox_xyz": [
           3.8333,
-          12.3049,
-          7.4874
+          12.3125,
+          7.2791
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/forklift_lpg_5000/qa_report.json",
-      "size_bytes": 744680
+      "size_bytes": 809396
     },
     {
       "asset_id": "forklift_electric_3w_4000",
@@ -30995,14 +31044,14 @@
       "output_glb": "public/models/phase12_vehicles/forklift_electric_3w_4000.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "d7ee87eaa52c056ac0e454f7fddacb0181422b73c7d2e310d76229d3ed7b5ab2",
-      "last_checked_utc": "2026-12-22T17:27:48.233464+00:00",
+      "source_sha256": "0e94f766ab8fc918593e2e709a3462d6846cc7e42e20b2b666c95daa496b9eef",
+      "last_checked_utc": "2026-12-22T18:37:24.010036+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/forklift_electric_3w_4000/qa_report.json",
       "last_stats": {
-        "vertices": 19852,
-        "tris": 34244,
-        "smooth_shaded_ratio": 0.9449,
+        "vertices": 22168,
+        "tris": 38852,
+        "smooth_shaded_ratio": 0.9454,
         "materials": [
           "Dock_Lamp_Red",
           "Hub_Steel",
@@ -31021,14 +31070,14 @@
         ],
         "bbox_xyz": [
           3.7667,
-          10.125,
+          10.1458,
           7.25
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/forklift_electric_3w_4000/qa_report.json",
-      "size_bytes": 642600
+      "size_bytes": 707284
     },
     {
       "asset_id": "forklift_reach_4500",
@@ -31036,14 +31085,14 @@
       "output_glb": "public/models/phase12_vehicles/forklift_reach_4500.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "d7ee87eaa52c056ac0e454f7fddacb0181422b73c7d2e310d76229d3ed7b5ab2",
-      "last_checked_utc": "2026-12-22T17:28:05.412358+00:00",
+      "source_sha256": "0e94f766ab8fc918593e2e709a3462d6846cc7e42e20b2b666c95daa496b9eef",
+      "last_checked_utc": "2026-12-22T18:37:51.057444+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/forklift_reach_4500/qa_report.json",
       "last_stats": {
-        "vertices": 19222,
-        "tris": 30436,
-        "smooth_shaded_ratio": 0.9315,
+        "vertices": 19608,
+        "tris": 31204,
+        "smooth_shaded_ratio": 0.9316,
         "materials": [
           "Hub_Steel",
           "Lift_Black",
@@ -31065,7 +31114,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/forklift_reach_4500/qa_report.json",
-      "size_bytes": 605020
+      "size_bytes": 619876
     },
     {
       "asset_id": "forklift_pallet_jack_electric_4500",
@@ -31073,8 +31122,8 @@
       "output_glb": "public/models/phase12_vehicles/forklift_pallet_jack_electric_4500.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "d7ee87eaa52c056ac0e454f7fddacb0181422b73c7d2e310d76229d3ed7b5ab2",
-      "last_checked_utc": "2026-12-22T17:28:15.468828+00:00",
+      "source_sha256": "d30956cfa9ef82c1cb60f0b840e6924434a35626211f79ee8174e6cd927b1984",
+      "last_checked_utc": "2026-12-22T18:18:14.682520+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/forklift_pallet_jack_electric_4500/qa_report.json",
       "last_stats": {
@@ -31100,7 +31149,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/forklift_pallet_jack_electric_4500/qa_report.json",
-      "size_bytes": 319156
+      "size_bytes": 319228
     },
     {
       "asset_id": "forklift_pallet_jack_manual_5500",

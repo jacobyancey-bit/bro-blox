@@ -219,3 +219,129 @@ export function checkTrip(trip: Trip) {
   }
   return { issues, ok: issues.length === 0, permits: dims.permits, cdl, axles: axleLoads(trip.rig, cargo) };
 }
+
+// ---------------------------------------------------------------------------- vehicle build audit + storage
+interface Compartment {
+  id: string; side: string; w_in: number; h_in: number; d_in: number; door: string; shelves?: number; max_lb: number; underbody?: boolean;
+}
+export interface KitItem { id: string; label: string; dims_in: readonly number[]; lb: number; for?: readonly string[] }
+interface FullVehicle extends Vehicle {
+  cab_style?: string; step_tread?: string; tread?: string; body?: string; storage?: readonly Compartment[]; fuel?: { type?: string };
+}
+const FULL = T.vehicles as unknown as Record<string, FullVehicle>;
+const STYLES = T.cab_styles as unknown as Record<string, { cab_floor_in: number; step_tread: string }>;
+const ACC = T.access as unknown as { first_step_max_in: number; rise_max_in: number; treads: Record<string, string> };
+const KIT = T.onboard_kit as unknown as {
+  required: readonly KitItem[]; fleet: readonly KitItem[]; equipment: readonly string[];
+  securement: { strap: Omit<KitItem, 'id'>; chain: Omit<KitItem, 'id'> };
+};
+const TREADS = T.tread_families as unknown as Record<string, unknown>;
+
+/** 49 CFR 399.207: no steps up to the first-step limit, then ceil(floor / rise_max) - 1 evenly spaced steps. */
+export function stepPlan(floorIn: number): { steps: number; riseIn: number } {
+  if (floorIn <= ACC.first_step_max_in) return { steps: 0, riseIn: 0 };
+  const steps = Math.max(1, Math.ceil(floorIn / ACC.rise_max_in) - 1);
+  return { steps, riseIn: floorIn / (steps + 1) };
+}
+
+export function checkAccess(id: string): string[] {
+  const v = FULL[id];
+  if (!v || (v.unit !== 'straight' && v.unit !== 'tractor') || !v.cab_style) return [];
+  const st = STYLES[v.cab_style];
+  const { steps, riseIn } = stepPlan(st.cab_floor_in);
+  const out: string[] = [];
+  if (riseIn > ACC.first_step_max_in) out.push(`${id}: first step ${riseIn.toFixed(1)} in above ground (399.207)`);
+  if (steps && riseIn > ACC.rise_max_in) out.push(`${id}: step rise ${riseIn.toFixed(1)} in > ${ACC.rise_max_in} in`);
+  if (!(v.step_tread ?? st.step_tread) || !ACC.treads[v.step_tread ?? st.step_tread]) out.push(`${id}: unknown step tread`);
+  return out;
+}
+
+export function checkTread(id: string): string[] {
+  const v = FULL[id];
+  if (!v?.axles) return [];
+  return v.tread && TREADS[v.tread] ? [] : [`${id}: tires need one tread family for every position`];
+}
+
+/** 393.95 required items + fleet items + securement gear for open decks / tractors; equipment gets its short list. */
+export function kitFor(id: string): KitItem[] {
+  const v = FULL[id];
+  if (v.unit !== 'straight' && v.unit !== 'tractor') return [...KIT.required, ...KIT.fleet].filter((i) => KIT.equipment.includes(i.id));
+  const items: KitItem[] = [...KIT.required, ...KIT.fleet.filter((i) => (i.for ?? ['straight', 'tractor']).includes(v.unit))];
+  if (v.body === 'flatbed' || v.unit === 'tractor') {
+    for (let i = 0; i < (v.unit === 'straight' ? 4 : 2); i++) items.push({ ...KIT.securement.strap, id: `strap_${i + 1}` });
+  }
+  if (v.unit === 'tractor') for (let i = 0; i < 2; i++) items.push({ ...KIT.securement.chain, id: `chain_${i + 1}` });
+  return items;
+}
+
+const fits = (item: readonly number[], box: readonly number[]) => {
+  const a = [...item].sort((x, y) => x - y);
+  const b = [...box].sort((x, y) => x - y);
+  return a.every((x, i) => x <= b[i]);
+};
+
+/** Live compartment inventory for one truck: put / take / find, volume (85% packing) and weight limits per compartment. */
+export class VehicleStorage {
+  private left = new Map<string, { ft3: number; lb: number }>();
+  private where = new Map<string, string>();
+  readonly compartments: readonly Compartment[];
+
+  constructor(readonly vehicleId: string) {
+    this.compartments = FULL[vehicleId]?.storage ?? [];
+    for (const c of this.compartments) this.left.set(c.id, { ft3: (c.w_in * c.d_in * c.h_in) / 1728 * 0.85, lb: c.max_lb });
+  }
+
+  /** Stow an item in the given compartment, or the first one it fits; returns the compartment id or null. */
+  put(item: KitItem, compartmentId?: string): string | null {
+    const vol = (item.dims_in[0] * item.dims_in[1] * item.dims_in[2]) / 1728;
+    for (const c of this.compartments) {
+      if (compartmentId && c.id !== compartmentId) continue;
+      const l = this.left.get(c.id)!;
+      if (fits(item.dims_in, [c.w_in, c.d_in, c.h_in]) && l.ft3 >= vol && l.lb >= item.lb) {
+        l.ft3 -= vol;
+        l.lb -= item.lb;
+        this.where.set(item.id, c.id);
+        return c.id;
+      }
+    }
+    return null;
+  }
+
+  take(item: KitItem): boolean {
+    const cid = this.where.get(item.id);
+    if (!cid) return false;
+    const l = this.left.get(cid)!;
+    l.ft3 += (item.dims_in[0] * item.dims_in[1] * item.dims_in[2]) / 1728;
+    l.lb += item.lb;
+    this.where.delete(item.id);
+    return true;
+  }
+
+  find(itemId: string): string | undefined {
+    return this.where.get(itemId);
+  }
+}
+
+/** First-fit-decreasing stow of the vehicle's required kit; issues name every item that has nowhere to go. */
+export function stowKit(id: string, items: KitItem[] = kitFor(id)): { placed: Record<string, string>; issues: string[] } {
+  const st = new VehicleStorage(id);
+  const placed: Record<string, string> = {};
+  const issues: string[] = [];
+  const vol = (i: KitItem) => i.dims_in[0] * i.dims_in[1] * i.dims_in[2];
+  for (const it of [...items].sort((a, b) => vol(b) - vol(a))) {
+    const c = st.put(it);
+    if (c) placed[it.id] = c;
+    else issues.push(`${id}: no compartment takes ${it.id} (${it.label})`);
+  }
+  return { placed, issues };
+}
+
+export function checkVehicle(id: string): string[] {
+  const v = FULL[id];
+  const issues = [...checkAccess(id), ...checkTread(id)];
+  if (v.unit !== 'semitrailer') {
+    issues.push(...stowKit(id).issues);
+    if (!v.fuel?.type || v.fuel.type === 'none') issues.push(`${id}: powered vehicle without a fuel port`);
+  }
+  return issues;
+}

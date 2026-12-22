@@ -66,7 +66,7 @@
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "vision: Visible low-poly faceting on the bottom surface [not corroborated: smooth/curvature metrics OK]",
-      "last_seen_utc": "2026-12-22T07:07:58.334708+00:00"
+      "last_seen_utc": "2026-12-22T17:48:06.082414+00:00"
     },
     "cockpit|geometry:geometry": {
       "status": "resolved",
@@ -185,7 +185,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 16.6%",
-      "last_seen_utc": "2026-12-22T07:07:58.334714+00:00"
+      "last_seen_utc": "2026-12-22T17:48:06.082419+00:00"
     },
     "chassis|conformance:height_ft": {
       "status": "open",
@@ -202,7 +202,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 14.7%",
-      "last_seen_utc": "2026-12-22T07:07:58.334725+00:00"
+      "last_seen_utc": "2026-12-22T17:48:06.082425+00:00"
     },
     "contract|assembly:gap": {
       "status": "resolved",
@@ -292,7 +292,7 @@
       "severity": "warn",
       "fix": "reuse an existing family member (part_families.json) or add the part to a family",
       "example": "R1 unowned_part: base_chassis_truck looks like a chassis_platform part but belongs to no family member",
-      "last_seen_utc": "2026-12-22T07:07:58.334729+00:00"
+      "last_seen_utc": "2026-12-22T17:48:06.082429+00:00"
     },
     "contract|geometry:geometry": {
       "status": "open",
@@ -320,7 +320,7 @@
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "geometry: detached Accent_CBMic -> nearest Interior_CBUnit gap 0.02 ft",
-      "last_seen_utc": "2026-12-22T07:07:58.334678+00:00"
+      "last_seen_utc": "2026-12-22T17:48:06.082384+00:00"
     },
     "architecture|geometry:vision": {
       "status": "resolved",
@@ -356,7 +356,7 @@
       "severity": "fail",
       "fix": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
       "example": "floating ['Accent_CBMic']",
-      "last_seen_utc": "2026-12-22T07:07:58.334684+00:00"
+      "last_seen_utc": "2026-12-22T17:48:06.082389+00:00"
     }
   }
 }

@@ -1,0 +1,53 @@
+{
+ "_doc": "Demo town (approved checklist docs/DEMO_CHECKLIST.md, owner 2026-12-22): 2x2 blocks. Positions are COMPUTED by scripts/demo_town.py from these rules; every placed thing carries its rule + reason, and the blueprint (scripts/demo_blueprint.py) checks the math. Units ft unless the key says in. Frame: x east, y north, origin at the town's south-west corner. Street names are generic placeholders; every brand is fictional (L2).",
+ "_sources": {
+  "streets": "AASHTO Green Book local / collector streets; ITE residential street guidance: 50 ft ROW local (28 ft curb-to-curb = two 10 ft lanes + one 8 ft parking lane), 60 ft ROW collector / main street (36 ft = two 11 ft lanes + two 7 ft parking lanes)",
+  "sidewalk": "ADA / PROWAG R302: 4 ft min clear, 5 ft passing space; commercial walks 10-12 ft",
+  "curb_ramps": "ADA PROWAG R304 curb ramps at every marked crosswalk, 1:12 max running slope",
+  "crosswalks": "MUTCD 3C.02: crosswalk lines >= 6 ft apart (10 ft used); high-visibility ladder at the main intersection",
+  "signs": "MUTCD 2B.05-2B.07 STOP / multi-way stop, 2A.19 lateral offset >= 2 ft from the curb face, 2A.18 bottom >= 7 ft in urban areas, 2D.45 street name signs at intersections, 2B.13 speed limit signs past each intersection",
+  "hydrants": "IFC Appendix C Table C102.1: average hydrant spacing <= 500 ft, max 250 ft from any frontage; AWWA M17: set 2-6 ft behind the curb, at intersections",
+  "streetlights": "ANSI/IES RP-8: light every intersection; residential spacing 150-300 ft",
+  "poles": "NESC / utility practice: distribution spans 100-150 ft, poles in the planting strip on one side, on lot lines",
+  "lots": "placement_rules.lot setbacks (front 25, side 5, rear 25 ft); starter_home.json lot 60 x 120 ft",
+  "mailbox": "USPS STD-7 / postal guidance: box bottom 41-45 in above the road, door 6-8 in behind the curb face",
+  "driveway": "placement_rules.lot driveway_max_slope_pct 12; residential apron 12 ft",
+  "work_zone": "MUTCD Part 6 Table 6C-1 (urban low speed: advance warning sign spacing A = 100 ft), 6C.08 merging taper L = W x S^2 / 60 for S <= 40 mph, channelizer spacing in a taper = S ft, 6D pedestrian route kept open",
+  "traffic": "speed limit 25 mph; lane-centre loops; all-way stop at the centre intersection, minor-street stops elsewhere",
+  "commercial": "small-town main street storefronts 30 ft wide x 80 ft deep, zero front setback, rear parking + loading"
+ },
+ "speed_mph": 25,
+ "block_ft": [240, 240],
+ "lot_ft": [60, 120],
+ "streets": {
+  "local": {"row": 50, "curb_to_curb": 28, "lanes": [10, 10], "parking": [8], "curb": 0.5, "strip": 5.5, "walk": 5},
+  "main": {"row": 60, "curb_to_curb": 36, "lanes": [11, 11], "parking": [7, 7], "curb": 0.5, "strip": 0, "walk": 11.5}
+ },
+ "street_names": {"west": "West Rd", "mid_ns": "Maple Ave", "east": "East Rd", "south": "Oak St", "mid_ew": "Main St", "north": "Birch St"},
+ "blocks": {
+  "A": {"where": "south-west", "use": "residential", "why": "Starter Home block: quiet local street frontage (Oak St) away from Main St traffic; the home is the demo centrepiece",
+        "south_row": [{"lot": "A1", "house": "starter_home", "furnished": true, "why": "approved checklist: Starter Home fully furnished, all floors"},
+                      {"lot": "A2", "house": "starter_home", "mirror": true, "palette": "sage", "why": "neighbour; same verified plan mirrored + recoloured until more house plans pass house.issues()"},
+                      {"lot": "A3", "house": "starter_home", "palette": "blue", "why": "neighbour"},
+                      {"lot": "A4", "house": "starter_home", "mirror": true, "palette": "tan", "why": "neighbour; corner lot at Maple Ave"}],
+        "north_row": "lawn", "north_why": "light population (owner choice): rear row seeded lawn, reserved lots"},
+  "B": {"where": "north-west", "use": "residential", "why": "second residential block (owner choice: more houses), fronting Birch St",
+        "north_row": [{"lot": "B1", "house": "starter_home", "palette": "gray", "why": "neighbour"},
+                      {"lot": "B2", "house": "starter_home", "mirror": true, "palette": "yellow", "why": "neighbour"},
+                      {"lot": "B3", "house": "starter_home", "palette": "white", "why": "neighbour"},
+                      {"lot": "B4", "house": "starter_home", "mirror": true, "palette": "red", "why": "neighbour"}],
+        "south_row": "lawn", "south_why": "rear row seeded lawn (light population)"},
+  "C": {"where": "north-east", "use": "commercial", "why": "main street shop row fronting Main St (owner choice), the busiest street",
+        "stores": 8, "store_ft": [30, 80], "names": ["Bramble Hardware", "Copperkettle Diner", "Fiddlehead Books", "Puddle Jump Toys", "Lantern Lane Grocers", "Thimble & Thread", "Sprocket Bike Shop", "Maple Leaf Pharmacy"],
+        "rear": "parking + loading alley", "why_rear": "customers park behind the row so Main St keeps its walk; deliveries use the alley"},
+  "D": {"where": "south-east", "use": "utility work site", "why": "owner choice: trucks and equipment working; staging yard on the block and an active lane closure on Oak St",
+        "work": [{"what": "pole replacement", "vehicles": ["fleet_truck_digger_derrick", "fleet_truck_bucket_55"], "why": "derrick sets the new pole, bucket truck transfers the conductors"},
+                 {"what": "street resurfacing", "vehicles": ["fleet_paver_asphalt", "fleet_roller_tandem", "fleet_truck_dump_tandem"], "why": "paver lays the mat fed by the dump truck, roller compacts behind it"}]}
+ },
+ "parked": [{"product": "fleet_truck_service_electric", "where": "Main St, south curb by block D", "why": "service truck on a call at the shop row"},
+            {"product": "fleet_truck_box_26_liftgate", "where": "block C loading alley", "why": "deliveries to the shops"},
+            {"product": "fleet_truck_flatbed_26", "where": "block D staging yard", "why": "carries the new pole and materials"},
+            {"product": "fleet_tractor_sleeper", "where": "East Rd curb with fleet_trailer_van_53", "why": "grocery delivery waiting for the alley"}],
+ "moving_cars": 4,
+ "walkers": 8
+}

@@ -1,0 +1,422 @@
+{
+ "sofa": {
+  "why": "Main seat of the living room, back to a wall so the room's walk path stays open and it faces the focal wall (TV / fireplace).",
+  "rule": "placement_rules.clearance.walkway 36 in; sofa on the long wall facing the focal point"
+ },
+ "sect": {
+  "why": "Sectional seats the family room's larger group; set against walls to keep the 36 in walkway free.",
+  "rule": "clearance.walkway 36 in; sofa_to_coffee 18 in"
+ },
+ "rug": {
+  "why": "Anchors each seating or sleeping group; sized so the front legs sit on it and it stays 12-18 in off the walls.",
+  "rule": "decor.rug_wall_margin 12-18 in; rug_front_legs_on; rug_bed_side 18-24 in"
+ },
+ "runner": {
+  "why": "Hall runner protects the main walking line and keeps 12-18 in of floor showing at the edges.",
+  "rule": "decor.rug_wall_margin 12-18 in"
+ },
+ "coffee": {
+  "why": "Within reach of the sofa for drinks and remotes; 18 in gap is reach without blocking knees.",
+  "rule": "clearance.sofa_to_coffee 18 in; coffee_len_frac_of_sofa 0.5-0.75"
+ },
+ "end": {
+  "why": "End tables beside seating hold a lamp at arm height, about 2 in below the sofa arm.",
+  "rule": "decor.end_table_vs_arm 2 in"
+ },
+ "chair": {
+  "why": "Extra seat that closes the conversation group without crossing the walk path.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "ottoman": {
+  "why": "Footrest / extra seat in front of a chair, inside the rug.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "beanbag": {
+  "why": "Kid seating in the rec room, on the play rug away from doors.",
+  "rule": "clearance.walkway 36 in; door_swing_free"
+ },
+ "tv": {
+  "why": "Centred on the focal wall at eye height for seated viewers, at 1.5-2.5x the screen diagonal from the seat.",
+  "rule": "clearance.tv_center 42 in; tv_viewing_x_diag 1.5-2.5"
+ },
+ "media": {
+  "why": "Media console under the TV holds the devices and lines up with the screen centre.",
+  "rule": "clearance.tv_center 42 in"
+ },
+ "game": {
+  "why": "Game console sits on the media console next to the TV it plays on.",
+  "rule": "on media console; receptacle within 6 ft (NEC 210.52)"
+ },
+ "fire": {
+  "why": "Fireplace is the living room's focal point on the front wall; hearth extension per code.",
+  "rule": "IRC R1001.9 hearth extension 16 in front / 8 in sides"
+ },
+ "bookshelf": {
+  "why": "Storage on a wall that has no door or window, so it never blocks an opening.",
+  "rule": "door_swing_free; decor.shelf_pitch 12 in"
+ },
+ "shelf": {
+  "why": "Storage on a wall that has no door or window, so it never blocks an opening.",
+  "rule": "door_swing_free; decor.shelf_pitch 12 in"
+ },
+ "shelves": {
+  "why": "Storage on a wall that has no door or window, so it never blocks an opening.",
+  "rule": "door_swing_free; decor.shelf_pitch 12 in"
+ },
+ "books": {
+  "why": "Decor / contents placed on a surface it fits on (shelf, table, chest), in odd groups of three.",
+  "rule": "decor.group_odd 3; layer 'on' its host"
+ },
+ "photos": {
+  "why": "Decor / contents placed on a surface it fits on (shelf, table, chest), in odd groups of three.",
+  "rule": "decor.group_odd 3; layer 'on' its host"
+ },
+ "plant": {
+  "why": "Decor / contents placed on a surface it fits on (shelf, table, chest), in odd groups of three.",
+  "rule": "decor.group_odd 3; layer 'on' its host"
+ },
+ "small": {
+  "why": "Decor / contents placed on a surface it fits on (shelf, table, chest), in odd groups of three.",
+  "rule": "decor.group_odd 3; layer 'on' its host"
+ },
+ "basket": {
+  "why": "Decor / contents placed on a surface it fits on (shelf, table, chest), in odd groups of three.",
+  "rule": "decor.group_odd 3; layer 'on' its host"
+ },
+ "toys": {
+  "why": "Decor / contents placed on a surface it fits on (shelf, table, chest), in odd groups of three.",
+  "rule": "decor.group_odd 3; layer 'on' its host"
+ },
+ "art": {
+  "why": "Hung centred over furniture 8-10 in above it and 60-75% of its width.",
+  "rule": "decor.art_over_furniture_gap 8-10 in; art_width_frac 0.6-0.75"
+ },
+ "mirror": {
+  "why": "Over each vanity / dresser, centred, at eye height.",
+  "rule": "decor.art_over_furniture_gap 8-10 in"
+ },
+ "lamp": {
+  "why": "Table and floor lamps light reading spots; shade bottom at seated eye height.",
+  "rule": "decor.lamp_shade_bottom_eye 38-42 in"
+ },
+ "floor_lamp": {
+  "why": "Table and floor lamps light reading spots; shade bottom at seated eye height.",
+  "rule": "decor.lamp_shade_bottom_eye 38-42 in"
+ },
+ "chand": {
+  "why": "Chandelier centred over the dining table, 30-34 in above it, 1/2-2/3 of the table width.",
+  "rule": "decor.chandelier_drop_over_table 30-34 in; chandelier_dia_frac_table_w"
+ },
+ "pendants": {
+  "why": "Pendants over the island at 30-36 in above the counter, 24-30 in apart.",
+  "rule": "decor.pendant_drop_over_island 30-36 in; pendant_pitch 24-30 in"
+ },
+ "fan": {
+  "why": "Ceiling fan sized by room area; blades at least 84 in above the floor and 18 in from walls.",
+  "rule": "decor.fan_dia_by_room_sqft; fan_blade_to_floor_min_in 84; fan_blade_to_wall_min_in 18"
+ },
+ "table": {
+  "why": "Dining table centred in the dining room with 36 in chair pull-out all round.",
+  "rule": "clearance.dining_chair_pullout 36 in; dining_per_seat_w 24 in"
+ },
+ "chairs": {
+  "why": "Dining chairs at 24 in per seat around the table.",
+  "rule": "clearance.dining_per_seat_w 24 in"
+ },
+ "center": {
+  "why": "Centrepiece on the dining table, centred.",
+  "rule": "layer 'on' table"
+ },
+ "buffet": {
+  "why": "Serving / entry storage against a wall outside the 36 in chair pull-out zone.",
+  "rule": "clearance.dining_chair_pullout 36 in; walkway 36 in"
+ },
+ "console": {
+  "why": "Serving / entry storage against a wall outside the 36 in chair pull-out zone.",
+  "rule": "clearance.dining_chair_pullout 36 in; walkway 36 in"
+ },
+ "island": {
+  "why": "Kitchen island with 42 in work aisles on every side.",
+  "rule": "clearance.island_aisle 42 in; work_aisle 42 in"
+ },
+ "stools": {
+  "why": "Counter stools on the island's seating side, 24 in per seat.",
+  "rule": "clearance.dining_per_seat_w 24 in"
+ },
+ "cabinets": {
+  "why": "Kitchen cabinet run laid out by the kitchen solver (base + upper, fillers).",
+  "rule": "home_standards kitchen layout; work_triangle_ft 13-26"
+ },
+ "fridge": {
+  "why": "Fridge at the end of the run with a 15 in landing beside it.",
+  "rule": "clearance.landing_fridge 15 in; work triangle leg 4-9 ft"
+ },
+ "range": {
+  "why": "Range with 15 in landing each side and a hood above; not under a window.",
+  "rule": "clearance.landing_range 15 in; work triangle"
+ },
+ "hood": {
+  "why": "Range hood over the range, vented outside.",
+  "rule": "IRC M1503 range hood ducted to the exterior"
+ },
+ "dishwasher": {
+  "why": "Dishwasher within 36 in of the sink for the drain and loading.",
+  "rule": "clearance.dishwasher_to_sink_max 36 in"
+ },
+ "sink": {
+  "why": "Sinks on a plumbing wall with 30 in clear in front; kitchen sink under the window.",
+  "rule": "clearance.fixture_front 30 in; UPC/IPC fixture clearances"
+ },
+ "sinks": {
+  "why": "Sinks on a plumbing wall with 30 in clear in front; kitchen sink under the window.",
+  "rule": "clearance.fixture_front 30 in; UPC/IPC fixture clearances"
+ },
+ "disposer": {
+  "why": "Disposer under the kitchen sink on its own switched circuit.",
+  "rule": "NEC 422.16; under sink"
+ },
+ "faucet": {
+  "why": "Faucet on its fixture, supplied hot + cold.",
+  "rule": "IPC 604 fixture supply"
+ },
+ "faucets": {
+  "why": "Faucet on its fixture, supplied hot + cold.",
+  "rule": "IPC 604 fixture supply"
+ },
+ "spout": {
+  "why": "Faucet on its fixture, supplied hot + cold.",
+  "rule": "IPC 604 fixture supply"
+ },
+ "trash": {
+  "why": "Trash pull-out next to the sink where scraps start.",
+  "rule": "kitchen solver adjacency"
+ },
+ "food": {
+  "why": "Pantry contents on the pantry shelves.",
+  "rule": "layer 'on' shelving"
+ },
+ "bed": {
+  "why": "Bed against the wall opposite the door, headboard on a solid wall, 24-30 in walk space at the sides and 36 in at the foot.",
+  "rule": "clearance.bed_side 24 (30 preferred) in; bed_foot 36 in"
+ },
+ "ns": {
+  "why": "Nightstand beside each bed side, about 2 in taller than the mattress top.",
+  "rule": "decor.nightstand_vs_mattress 2 in"
+ },
+ "night": {
+  "why": "Night light in a kid room near the bed, plugged at receptacle height.",
+  "rule": "NEC receptacle; aff_in"
+ },
+ "dresser": {
+  "why": "Dresser on a free wall with 36 in clear in front for drawers.",
+  "rule": "clearance.dresser_front 36 in"
+ },
+ "chest": {
+  "why": "Dresser on a free wall with 36 in clear in front for drawers.",
+  "rule": "clearance.dresser_front 36 in"
+ },
+ "desk": {
+  "why": "Desk on a wall with light from the side; chair pull-out 36 in.",
+  "rule": "clearance.dining_chair_pullout 36 in"
+ },
+ "desk_chair": {
+  "why": "Desk chair at the desk.",
+  "rule": "clearance.dining_chair_pullout 36 in"
+ },
+ "toy_chest": {
+  "why": "Toy storage at the foot of the kid's bed or by the play rug, lid clear of doors.",
+  "rule": "door_swing_free"
+ },
+ "hamper": {
+  "why": "Hamper in each bedroom closet / bath out of the walk path.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "bench": {
+  "why": "Bench at the foot of a bed / at the entry for shoes.",
+  "rule": "bed_foot 36 in kept clear past the bench"
+ },
+ "shoes": {
+  "why": "Entry shoe rack and coat hooks beside the front door, out of the door swing.",
+  "rule": "door_swing_free"
+ },
+ "hooks": {
+  "why": "Entry shoe rack and coat hooks beside the front door, out of the door swing.",
+  "rule": "door_swing_free"
+ },
+ "curtains": {
+  "why": "Curtain rod 4-6 in above the casing and 8-10 in past each side, 2-2.5x fullness, hem 1/2 in off the floor.",
+  "rule": "decor.curtain_rod_above_casing; curtain_rod_past_side; curtain_fullness; curtain_hem_off_floor"
+ },
+ "rod": {
+  "why": "Closet rods at standard height on the closet's back / side walls.",
+  "rule": "home_standards closet rod 66 in (double 40/80)"
+ },
+ "rods": {
+  "why": "Closet rods at standard height on the closet's back / side walls.",
+  "rule": "home_standards closet rod 66 in (double 40/80)"
+ },
+ "toilet": {
+  "why": "Toilet 15 in from centre to each side and 21 in (30 preferred) clear in front.",
+  "rule": "clearance.toilet_center_to_side 15 in; toilet_front 21 in"
+ },
+ "tp": {
+  "why": "Toilet paper holder 8-12 in in front of the bowl, 26 in high.",
+  "rule": "ADA/IPC accessory heights (home_standards)"
+ },
+ "vanity": {
+  "why": "Vanity on the plumbing wall with 30 in clear in front.",
+  "rule": "clearance.fixture_front 30 in"
+ },
+ "tub": {
+  "why": "Tub / shower on an exterior or plumbing wall, tempered glass, valve within reach from outside.",
+  "rule": "IRC R308.4.5 glazing; R307 fixture clearances"
+ },
+ "shower": {
+  "why": "Tub / shower on an exterior or plumbing wall, tempered glass, valve within reach from outside.",
+  "rule": "IRC R308.4.5 glazing; R307 fixture clearances"
+ },
+ "head": {
+  "why": "Shower head at 80 in on the valve wall.",
+  "rule": "home_standards shower head height"
+ },
+ "towel": {
+  "why": "Bath accessories within reach of the fixture they serve.",
+  "rule": "home_standards accessory heights"
+ },
+ "towels": {
+  "why": "Bath accessories within reach of the fixture they serve.",
+  "rule": "home_standards accessory heights"
+ },
+ "bath_set": {
+  "why": "Bath accessories within reach of the fixture they serve.",
+  "rule": "home_standards accessory heights"
+ },
+ "bathmat": {
+  "why": "Bath accessories within reach of the fixture they serve.",
+  "rule": "home_standards accessory heights"
+ },
+ "caddy": {
+  "why": "Bath accessories within reach of the fixture they serve.",
+  "rule": "home_standards accessory heights"
+ },
+ "washer": {
+  "why": "Laundry pair side by side on the laundry wall with the box valve and 4 in dryer vent to outside.",
+  "rule": "IRC M1502 dryer exhaust; mep_standards laundry"
+ },
+ "dryer": {
+  "why": "Laundry pair side by side on the laundry wall with the box valve and 4 in dryer vent to outside.",
+  "rule": "IRC M1502 dryer exhaust; mep_standards laundry"
+ },
+ "iron": {
+  "why": "Ironing / folding station beside the dryer.",
+  "rule": "laundry workflow adjacency"
+ },
+ "fold": {
+  "why": "Ironing / folding station beside the dryer.",
+  "rule": "laundry workflow adjacency"
+ },
+ "broom": {
+  "why": "Cleaning tools stored in the utility space, hung off the floor.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "dustpan": {
+  "why": "Cleaning tools stored in the utility space, hung off the floor.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "mop": {
+  "why": "Cleaning tools stored in the utility space, hung off the floor.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "vac": {
+  "why": "Cleaning tools stored in the utility space, hung off the floor.",
+  "rule": "clearance.walkway 36 in"
+ },
+ "furnace": {
+  "why": "HVAC equipment in the mechanical room with 30 in service clearance.",
+  "rule": "clearance.appliance_service 30 in; IRC M1305"
+ },
+ "return": {
+  "why": "HVAC equipment in the mechanical room with 30 in service clearance.",
+  "rule": "clearance.appliance_service 30 in; IRC M1305"
+ },
+ "manifold": {
+  "why": "HVAC equipment in the mechanical room with 30 in service clearance.",
+  "rule": "clearance.appliance_service 30 in; IRC M1305"
+ },
+ "wh": {
+  "why": "Water heater in the mechanical room with T&P discharge and pan.",
+  "rule": "IRC P2801-2804; appliance_service 30 in"
+ },
+ "panel": {
+  "why": "Electrical panel with 30 in wide x 36 in deep x 78 in high working space.",
+  "rule": "NEC 110.26; clearance.panel_working_space"
+ },
+ "main": {
+  "why": "Water main and shutoff valves where the service enters; reachable.",
+  "rule": "IPC 606 accessible shutoffs"
+ },
+ "valve": {
+  "why": "Water main and shutoff valves where the service enters; reachable.",
+  "rule": "IPC 606 accessible shutoffs"
+ },
+ "sump": {
+  "why": "Sump basin + pump at the basement low point.",
+  "rule": "IRC R405 foundation drainage"
+ },
+ "dehum": {
+  "why": "Dehumidifier in the basement near the sump to drain.",
+  "rule": "basement moisture control"
+ },
+ "hub": {
+  "why": "Smart home hub central to the house for radio range.",
+  "rule": "smart_home_standards hub placement"
+ },
+ "tstat": {
+  "why": "Thermostat on an interior wall away from supply registers and sun.",
+  "rule": "mep_standards thermostat location"
+ },
+ "smoke": {
+  "why": "Smoke / CO alarm in each bedroom, outside sleeping areas and on every level, interconnected.",
+  "rule": "IRC R314 smoke alarms; R315 CO alarms"
+ },
+ "extinguisher": {
+  "why": "Fire extinguisher near the kitchen exit.",
+  "rule": "NFPA 10 residential guidance"
+ },
+ "opener": {
+  "why": "Garage door opener on the garage ceiling at the door centre.",
+  "rule": "garage_fit; arch_garage opener rail"
+ },
+ "car": {
+  "why": "Car parked in the garage with door / walk clearances checked.",
+  "rule": "placement_rules.garage_fit"
+ },
+ "bikes": {
+  "why": "Garage / storage items on walls so the car bay and walk paths stay open.",
+  "rule": "garage_fit clearances; walkway 36 in"
+ },
+ "tools": {
+  "why": "Garage / storage items on walls so the car bay and walk paths stay open.",
+  "rule": "garage_fit clearances; walkway 36 in"
+ },
+ "pegboard": {
+  "why": "Garage / storage items on walls so the car bay and walk paths stay open.",
+  "rule": "garage_fit clearances; walkway 36 in"
+ },
+ "shelving": {
+  "why": "Garage / storage items on walls so the car bay and walk paths stay open.",
+  "rule": "garage_fit clearances; walkway 36 in"
+ },
+ "coil": {
+  "why": "Garage / storage items on walls so the car bay and walk paths stay open.",
+  "rule": "garage_fit clearances; walkway 36 in"
+ },
+ "bins": {
+  "why": "Garage / storage items on walls so the car bay and walk paths stay open.",
+  "rule": "garage_fit clearances; walkway 36 in"
+ },
+ "mat": {
+  "why": "Door mat inside the entry door to catch grit, clear of the door swing.",
+  "rule": "door_swing_free; decor.rug_wall_margin"
+ }
+}

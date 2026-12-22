@@ -221,7 +221,124 @@ export const TRANSPORT_STANDARDS = {
     0.95,
     0.93
    ],
-   "payload_cg_ft": 18.0
+   "payload_cg_ft": 18.0,
+   "cab_style": "vocational",
+   "tread": "regional_block",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "work_lamps"
+   ],
+   "storage": [
+    {
+     "id": "L1",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L2",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L3",
+     "side": "L",
+     "w_in": 34,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L4",
+     "side": "L",
+     "w_in": 56,
+     "h_in": 18,
+     "d_in": 21,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "L5",
+     "side": "L",
+     "w_in": 34,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R1",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R2",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R3",
+     "side": "R",
+     "w_in": 34,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R4",
+     "side": "R",
+     "w_in": 56,
+     "h_in": 18,
+     "d_in": 21,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "R5",
+     "side": "R",
+     "w_in": 34,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    }
+   ],
+   "step_tread": "grate",
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_digger_derrick": {
    "label": "digger derrick, 47 ft sheave height, 24 in auger",
@@ -266,7 +383,146 @@ export const TRANSPORT_STANDARDS = {
     0.95,
     0.93
    ],
-   "payload_cg_ft": 20.0
+   "payload_cg_ft": 20.0,
+   "cab_style": "vocational",
+   "tread": "vocational_lug",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "work_lamps",
+    "mid_markers"
+   ],
+   "storage": [
+    {
+     "id": "L1",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L2",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L3",
+     "side": "L",
+     "w_in": 24,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "L4",
+     "side": "L",
+     "w_in": 100,
+     "h_in": 18,
+     "d_in": 21,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "L5",
+     "side": "L",
+     "w_in": 34,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L6",
+     "side": "L",
+     "w_in": 18,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R1",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R2",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R3",
+     "side": "R",
+     "w_in": 24,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R4",
+     "side": "R",
+     "w_in": 100,
+     "h_in": 18,
+     "d_in": 21,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "R5",
+     "side": "R",
+     "w_in": 34,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R6",
+     "side": "R",
+     "w_in": 18,
+     "h_in": 38,
+     "d_in": 21,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    }
+   ],
+   "step_tread": "grate",
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L",
+     "R"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_service_electric": {
    "label": "electrician service-body truck, 11 ft body, ladder + conduit racks",
@@ -301,7 +557,125 @@ export const TRANSPORT_STANDARDS = {
     0.96,
     0.95
    ],
-   "payload_cg_ft": 15.0
+   "payload_cg_ft": 15.0,
+   "cab_style": "medium",
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "work_lamps",
+    "fog"
+   ],
+   "storage": [
+    {
+     "id": "L1",
+     "side": "L",
+     "w_in": 30,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L2",
+     "side": "L",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "L3",
+     "side": "L",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "L4",
+     "side": "L",
+     "w_in": 26,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "L5",
+     "side": "L",
+     "w_in": 18,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R1",
+     "side": "R",
+     "w_in": 30,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R2",
+     "side": "R",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "R3",
+     "side": "R",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "R4",
+     "side": "R",
+     "w_in": 26,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R5",
+     "side": "R",
+     "w_in": 18,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    }
+   ],
+   "step_tread": "grate",
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_service_plumb": {
    "label": "plumber service-body truck, 11 ft body, pipe rack + drain jetter reel",
@@ -336,7 +710,125 @@ export const TRANSPORT_STANDARDS = {
     0.36,
     0.62
    ],
-   "payload_cg_ft": 15.0
+   "payload_cg_ft": 15.0,
+   "cab_style": "medium",
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "work_lamps",
+    "fog"
+   ],
+   "storage": [
+    {
+     "id": "L1",
+     "side": "L",
+     "w_in": 30,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "L2",
+     "side": "L",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "L3",
+     "side": "L",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "L4",
+     "side": "L",
+     "w_in": 26,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "L5",
+     "side": "L",
+     "w_in": 18,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R1",
+     "side": "R",
+     "w_in": 30,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 3,
+     "max_lb": 300
+    },
+    {
+     "id": "R2",
+     "side": "R",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "R3",
+     "side": "R",
+     "w_in": 38,
+     "h_in": 16,
+     "d_in": 20,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 250
+    },
+    {
+     "id": "R4",
+     "side": "R",
+     "w_in": 26,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    },
+    {
+     "id": "R5",
+     "side": "R",
+     "w_in": 18,
+     "h_in": 34,
+     "d_in": 20,
+     "door": "vertical",
+     "shelves": 2,
+     "max_lb": 300
+    }
+   ],
+   "step_tread": "grate",
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_dump_tandem": {
    "label": "tandem dump truck, 16 ft body, 14 cu yd",
@@ -377,7 +869,35 @@ export const TRANSPORT_STANDARDS = {
     0.9,
     0.62,
     0.08
-   ]
+   ],
+   "cab_style": "vocational",
+   "tread": "vocational_lug",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "mid_markers"
+   ],
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L",
+     "R"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_drywall_boom": {
    "label": "drywall delivery truck, 24 ft flatbed, rear-mount knuckle boom",
@@ -423,7 +943,47 @@ export const TRANSPORT_STANDARDS = {
     0.15,
     0.33,
     0.25
-   ]
+   ],
+   "cab_style": "vocational",
+   "tread": "regional_block",
+   "lights": [
+    "roof_id",
+    "amber_lightbar",
+    "work_lamps",
+    "mid_markers"
+   ],
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    },
+    {
+     "id": "TB_R",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L",
+     "R"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_flatbed_26": {
    "label": "26 ft flatbed straight truck, headache rack, winches + straps",
@@ -458,7 +1018,44 @@ export const TRANSPORT_STANDARDS = {
     0.7,
     0.08,
     0.06
-   ]
+   ],
+   "cab_style": "regional",
+   "tread": "regional_block",
+   "lights": [
+    "roof_id",
+    "mid_markers"
+   ],
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    },
+    {
+     "id": "TB_R",
+     "side": "R",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_truck_box_26_liftgate": {
    "label": "26 ft box truck, roll-up door, rail lift gate",
@@ -495,7 +1092,34 @@ export const TRANSPORT_STANDARDS = {
     0.96,
     0.96,
     0.95
-   ]
+   ],
+   "cab_style": "medium",
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id",
+    "fog",
+    "mid_markers"
+   ],
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_tractor_daycab": {
    "label": "6x4 day-cab tractor",
@@ -535,7 +1159,34 @@ export const TRANSPORT_STANDARDS = {
     0.1,
     0.22,
     0.45
-   ]
+   ],
+   "cab_style": "regional",
+   "tread": "highway_rib",
+   "lights": [
+    "roof_id",
+    "fog"
+   ],
+   "storage": [
+    {
+     "id": "TB_R",
+     "side": "R",
+     "w_in": 26,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L",
+     "R"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_tractor_sleeper": {
    "label": "6x4 sleeper tractor, 72 in raised-roof sleeper",
@@ -575,7 +1226,43 @@ export const TRANSPORT_STANDARDS = {
     0.55,
     0.06,
     0.06
-   ]
+   ],
+   "cab_style": "aero",
+   "tread": "highway_rib",
+   "lights": [
+    "visor_id",
+    "fog"
+   ],
+   "storage": [
+    {
+     "id": "SL_L",
+     "side": "L",
+     "w_in": 22,
+     "h_in": 16,
+     "d_in": 40,
+     "door": "side",
+     "shelves": 0,
+     "max_lb": 150
+    },
+    {
+     "id": "SL_R",
+     "side": "R",
+     "w_in": 22,
+     "h_in": 16,
+     "d_in": 40,
+     "door": "side",
+     "shelves": 0,
+     "max_lb": 150
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "L",
+     "R"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_trailer_van_53": {
    "label": "53 ft dry van semitrailer, swing doors, sliding tandem",
@@ -611,7 +1298,13 @@ export const TRANSPORT_STANDARDS = {
     0.95,
     0.95,
     0.94
-   ]
+   ],
+   "tread": "highway_rib",
+   "storage": [],
+   "fuel": {
+    "type": "none",
+    "note": "unpowered semitrailer (no reefer unit in this line)"
+   }
   },
   "fleet_trailer_flatbed_48": {
    "label": "48 ft flatbed semitrailer, stake pockets + winches",
@@ -647,7 +1340,25 @@ export const TRANSPORT_STANDARDS = {
     0.32,
     0.33,
     0.35
-   ]
+   ],
+   "tread": "highway_rib",
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "none",
+    "note": "unpowered semitrailer (no reefer unit in this line)"
+   }
   },
   "fleet_trailer_lowboy": {
    "label": "48 ft removable-gooseneck lowboy, 3 axles, 35 ton",
@@ -690,7 +1401,25 @@ export const TRANSPORT_STANDARDS = {
     0.12,
     0.12,
     0.13
-   ]
+   ],
+   "tread": "highway_rib",
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 36,
+     "h_in": 18,
+     "d_in": 18,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 150,
+     "underbody": true
+    }
+   ],
+   "fuel": {
+    "type": "none",
+    "note": "unpowered semitrailer (no reefer unit in this line)"
+   }
   },
   "fleet_paver_asphalt": {
    "label": "tracked asphalt paver, 10 ft screed (extends to 20 ft)",
@@ -715,7 +1444,29 @@ export const TRANSPORT_STANDARDS = {
     0.95,
     0.75,
     0.05
-   ]
+   ],
+   "lights": [
+    "work_lamps"
+   ],
+   "storage": [
+    {
+     "id": "TB_R",
+     "side": "R",
+     "w_in": 24,
+     "h_in": 14,
+     "d_in": 14,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 100
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "body"
+    ],
+    "def_tank": true
+   }
   },
   "fleet_roller_tandem": {
    "label": "tandem vibratory roller, 66 in drums",
@@ -735,6 +1486,717 @@ export const TRANSPORT_STANDARDS = {
     0.95,
     0.75,
     0.05
+   ],
+   "lights": [
+    "work_lamps"
+   ],
+   "storage": [
+    {
+     "id": "TB_L",
+     "side": "L",
+     "w_in": 18,
+     "h_in": 12,
+     "d_in": 12,
+     "door": "drop",
+     "shelves": 0,
+     "max_lb": 80
+    }
+   ],
+   "fuel": {
+    "type": "diesel",
+    "tanks": [
+     "body"
+    ],
+    "def_tank": true
+   }
+  }
+ },
+ "cab_styles": {
+  "aero": {
+   "label": "set-back-axle aerodynamic conventional (highway)",
+   "hood_len_in": 60,
+   "cab_len_in": 58,
+   "cab_w_in": 92,
+   "frame_top_in": 40,
+   "roof_in": 110,
+   "cab_floor_in": 46,
+   "nose_hw_in": 27,
+   "cowl_hw_in": 31,
+   "nose_top_in": 50,
+   "cowl_top_in": 64,
+   "hood_p": 3.2,
+   "profile": "slope",
+   "grille_setback_in": 6,
+   "fender": "flare",
+   "grille": {
+    "shape": "tall_trapezoid",
+    "w_in": 34,
+    "h_in": 30,
+    "bars": "horizontal_chrome",
+    "finish": "chrome"
+   },
+   "headlamp": "swept_composite",
+   "bumper": "aero_wrap",
+   "door": "aero_sweep",
+   "window_op": "power",
+   "windshield": "one_piece",
+   "rake_deg": 24,
+   "step_tread": "ribbed",
+   "hood_latches": false
+  },
+  "regional": {
+   "label": "regional / short-haul conventional",
+   "hood_len_in": 60,
+   "cab_len_in": 58,
+   "cab_w_in": 92,
+   "frame_top_in": 40,
+   "roof_in": 110,
+   "cab_floor_in": 46,
+   "nose_hw_in": 26,
+   "cowl_hw_in": 30,
+   "nose_top_in": 58,
+   "cowl_top_in": 64,
+   "hood_p": 4.0,
+   "profile": "slope",
+   "grille_setback_in": 6,
+   "fender": "flare",
+   "grille": {
+    "shape": "tall_rect",
+    "w_in": 36,
+    "h_in": 32,
+    "bars": "vertical_chrome",
+    "finish": "chrome"
+   },
+   "headlamp": "rect_stacked",
+   "bumper": "channel_chrome",
+   "door": "regional_tall",
+   "window_op": "power",
+   "windshield": "two_piece",
+   "rake_deg": 14,
+   "step_tread": "ribbed",
+   "hood_latches": true
+  },
+  "vocational": {
+   "label": "set-forward-axle vocational conventional (dump, derrick, boom, bucket)",
+   "hood_len_in": 54,
+   "cab_len_in": 58,
+   "cab_w_in": 92,
+   "frame_top_in": 40,
+   "roof_in": 110,
+   "cab_floor_in": 46,
+   "nose_hw_in": 29,
+   "cowl_hw_in": 30,
+   "nose_top_in": 64,
+   "cowl_top_in": 65,
+   "hood_p": 6.0,
+   "profile": "flat",
+   "grille_setback_in": 12,
+   "fender": "steel_arch",
+   "grille": {
+    "shape": "square",
+    "w_in": 40,
+    "h_in": 34,
+    "bars": "mesh_crossbar",
+    "finish": "paint"
+   },
+   "headlamp": "quad_round",
+   "bumper": "steel_extended",
+   "door": "utility_vent",
+   "window_op": "manual",
+   "windshield": "two_piece",
+   "rake_deg": 6,
+   "step_tread": "grate",
+   "hood_latches": true
+  },
+  "medium": {
+   "label": "medium-duty conventional (class 4-6)",
+   "hood_len_in": 44,
+   "cab_len_in": 54,
+   "cab_w_in": 86,
+   "frame_top_in": 34,
+   "roof_in": 100,
+   "cab_floor_in": 40,
+   "nose_hw_in": 25,
+   "cowl_hw_in": 29,
+   "nose_top_in": 48,
+   "cowl_top_in": 56,
+   "hood_p": 3.0,
+   "profile": "short_slope",
+   "grille_setback_in": 6,
+   "fender": "flare",
+   "grille": {
+    "shape": "bezel",
+    "w_in": 34,
+    "h_in": 20,
+    "bars": "bezel_slats",
+    "finish": "black"
+   },
+   "headlamp": "composite_wrap",
+   "bumper": "wrap_painted",
+   "door": "medium_round",
+   "window_op": "power",
+   "windshield": "one_piece",
+   "rake_deg": 16,
+   "step_tread": "diamond",
+   "hood_latches": false
+  }
+ },
+ "access": {
+  "first_step_max_in": 24,
+  "rise_max_in": 18,
+  "tread_min_depth_in": 5,
+  "tread_min_width_in": 8,
+  "handhold_min_len_in": 12,
+  "rule": "steps = ceil(floor_in / rise_max_in) - 1 when floor_in > first_step_max_in, evenly spaced; every step hangs from a bracket bolted to the frame rail or body; one grab handle per entry",
+  "treads": {
+   "grate": "serrated perforated grip-strut grate (mud and ice fall through) - utility / vocational",
+   "ribbed": "extruded aluminium ribbed tread - highway tractors",
+   "diamond": "diamond tread plate - medium duty"
+  }
+ },
+ "tread_families": {
+  "highway_rib": {
+   "grooves": 4,
+   "groove_depth_in": 0.5,
+   "shoulder": "sipes",
+   "blocks_per_side": 36,
+   "note": "all-position rib: same tread on steer, drive and inner duals"
+  },
+  "regional_block": {
+   "grooves": 3,
+   "groove_depth_in": 0.6,
+   "shoulder": "blocks",
+   "blocks_per_side": 28,
+   "note": "regional all-position: grooves + staggered shoulder blocks"
+  },
+  "vocational_lug": {
+   "grooves": 2,
+   "groove_depth_in": 0.7,
+   "shoulder": "lugs",
+   "blocks_per_side": 24,
+   "note": "on/off-road all-position: open shoulder lugs"
+  }
+ },
+ "lamp_packages": {
+  "roof_id": "5 clearance / ID lamps on the cab roof (FMVSS 108, 80 in or wider)",
+  "visor_id": "sun visor with 5 ID lamps (aero sleeper / day cab)",
+  "amber_lightbar": "amber LED warning light bar on the cab roof (utility work zones)",
+  "work_lamps": "rectangular LED flood lamps on the body corners",
+  "fog": "fog lamps in the bumper",
+  "mid_markers": "intermediate side marker lamps + reflex reflectors (30 ft or longer)"
+ },
+ "onboard_kit": {
+  "required": [
+   {
+    "id": "fire_extinguisher_5bc",
+    "label": "fire extinguisher 5 B:C",
+    "dims_in": [
+     5,
+     5,
+     16
+    ],
+    "lb": 6
+   },
+   {
+    "id": "warning_triangles_x3",
+    "label": "3 bidirectional reflective triangles (case)",
+    "dims_in": [
+     17.75,
+     3,
+     17.25
+    ],
+    "lb": 9
+   }
+  ],
+  "fleet": [
+   {
+    "id": "wheel_chocks_pair",
+    "label": "wheel chocks, pair",
+    "dims_in": [
+     10,
+     7,
+     7
+    ],
+    "lb": 12
+   },
+   {
+    "id": "safety_cones_x3",
+    "label": "3 traffic cones 28 in (nested)",
+    "dims_in": [
+     14,
+     14,
+     30
+    ],
+    "lb": 21,
+    "for": [
+     "straight"
+    ]
+   },
+   {
+    "id": "first_aid_kit",
+    "label": "first aid kit",
+    "dims_in": [
+     10,
+     4,
+     8
+    ],
+    "lb": 3
+   },
+   {
+    "id": "tire_gauge_tools",
+    "label": "tire gauge + basic tool roll",
+    "dims_in": [
+     14,
+     4,
+     6
+    ],
+    "lb": 6
+   }
+  ],
+  "securement": {
+   "strap": {
+    "label": "4 in ratchet strap 30 ft",
+    "dims_in": [
+     10,
+     6,
+     10
+    ],
+    "lb": 6
+   },
+   "chain": {
+    "label": "3/8 grade 70 chain 20 ft + binder",
+    "dims_in": [
+     14,
+     10,
+     8
+    ],
+    "lb": 34
+   }
+  },
+  "equipment": [
+   "fire_extinguisher_5bc",
+   "first_aid_kit"
+  ],
+  "_note": "required = 49 CFR 393.95 for CMVs (trucks + tractors); fleet items carried by the units in their 'for' list (default all powered road units); off-road paving equipment carries the 'equipment' list"
+ },
+ "bodies": {
+  "service": {
+   "note": "class 4-5 service body: compartment row each side starting right behind the cab; horizontal compartments sit at the top of the body over the rear wheels",
+   "body_h_in": 46,
+   "bottom_below_frame_in": 4
+  },
+  "utility": {
+   "note": "utility body for aerial / derrick trucks: compartment rows each side, centre well for the turret; rows stop short of the outriggers",
+   "body_h_in": 40,
+   "bottom_below_frame_in": 4,
+   "start_after_cab_in": {
+    "bucket": 4,
+    "derrick": 24
+   },
+   "end_before_rear_in": {
+    "bucket": 46,
+    "derrick": 30
+   }
+  }
+ },
+ "light_circuits": {
+  "headlamps": {
+   "match": "^Lamp_Head",
+   "switch": "Switch_Headlamp",
+   "positions": [
+    "head"
+   ]
+  },
+  "markers": {
+   "match": "^Lamp_(Clearance|SideMarker|Tail_Stop|Plate|Park)",
+   "switch": "Switch_Headlamp",
+   "positions": [
+    "park",
+    "head"
+   ]
+  },
+  "drl": {
+   "match": "^Lamp_DRL",
+   "engine": true
+  },
+  "turn_hazard": {
+   "match": "^Lamp_Turn",
+   "switch": "Switch_Hazard",
+   "flash_hz": 1.5
+  },
+  "brake": {
+   "match": "^Lamp_Tail_Stop",
+   "input": "brake"
+  },
+  "fog": {
+   "match": "^Lamp_Fog",
+   "switch": "Switch_Fog",
+   "requires": "markers"
+  },
+  "beacon": {
+   "match": "^(Lamp_Beacon|Lightbar_Amber_Lenses)",
+   "switch": "Switch_Beacon",
+   "flash_hz": 2.0
+  },
+  "work": {
+   "match": "^Lamp_Work",
+   "switch": "Switch_Work"
+  },
+  "dome": {
+   "match": "^Lamp_Dome",
+   "switch": "Switch_Dome",
+   "door_open": true
+  }
+ },
+ "headlamp_housings": {
+  "_doc": "Per-vehicle headlamp housing (one design per vehicle variation). mount: hood_corner (pod set into the hood corner, hugging the hood side as it sweeps back), beside_grille (pod on the hood face next to the grille surround), fender_top (pod standing on the rolled steel fender, rolled fenders only). shape = front outline; w/h in; z_in = centre above frame top (fender_top: base on the fender); wrap_in = how far the shell runs back into the body; taper = shrink at the back; pod = shell finish ('body' = the paint it is set into, the blend truth), face = inner face plate finish. lenses: u/v = centre as a fraction of the half width/half height (u outward), fn low/high/drl/park/turn; turn_side = amber turn lens on the outboard wall of the shell (side visible, no loose lamps). The factory places the face ON the hood surface it computes (hood_surface_y) and the lamp inspection ray-casts every lens: buried or floating fails the build.",
+  "fleet_tractor_sleeper": {
+   "mount": "hood_corner",
+   "shape": "teardrop",
+   "w_in": 16,
+   "h_in": 9.5,
+   "z_in": 7,
+   "wrap_in": 18,
+   "taper": 0.35,
+   "pod": "body",
+   "face": "black",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": 0.08,
+     "v": 0.06,
+     "r_in": 1.9
+    },
+    {
+     "fn": "high",
+     "shape": "round",
+     "u": 0.55,
+     "v": 0.12,
+     "r_in": 1.7
+    },
+    {
+     "fn": "drl",
+     "shape": "rect",
+     "u": 0.18,
+     "v": -0.62,
+     "w_in": 7.5,
+     "h_in": 0.6
+    }
+   ],
+   "turn_side": {
+    "t": 0.55,
+    "w_in": 7,
+    "h_in": 2.2
+   }
+  },
+  "fleet_tractor_daycab": {
+   "mount": "hood_corner",
+   "shape": "rect",
+   "w_in": 8,
+   "h_in": 12,
+   "z_in": 8,
+   "wrap_in": 10,
+   "taper": 0.2,
+   "pod": "body",
+   "face": "chrome",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "rect",
+     "u": 0.0,
+     "v": 0.52,
+     "w_in": 5.0,
+     "h_in": 3.2
+    },
+    {
+     "fn": "high",
+     "shape": "rect",
+     "u": 0.0,
+     "v": -0.2,
+     "w_in": 5.0,
+     "h_in": 3.2
+    },
+    {
+     "fn": "park",
+     "shape": "rect",
+     "u": 0.0,
+     "v": -0.73,
+     "w_in": 5.2,
+     "h_in": 0.9
+    }
+   ],
+   "turn_side": {
+    "t": 0.5,
+    "w_in": 5,
+    "h_in": 2.2
+   }
+  },
+  "fleet_truck_flatbed_26": {
+   "mount": "beside_grille",
+   "shape": "rect",
+   "w_in": 8.5,
+   "h_in": 14,
+   "z_in": 10,
+   "wrap_in": 4,
+   "taper": 0.1,
+   "pod": "chrome",
+   "face": "black",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "rect",
+     "u": 0,
+     "v": 0.45,
+     "w_in": 6.4,
+     "h_in": 4.0
+    },
+    {
+     "fn": "high",
+     "shape": "rect",
+     "u": 0,
+     "v": -0.05,
+     "w_in": 6.4,
+     "h_in": 4.0
+    },
+    {
+     "fn": "turn",
+     "shape": "rect",
+     "u": 0,
+     "v": -0.62,
+     "w_in": 6.4,
+     "h_in": 1.8
+    }
+   ]
+  },
+  "fleet_truck_bucket_55": {
+   "mount": "fender_top",
+   "shape": "oval",
+   "w_in": 15,
+   "h_in": 8,
+   "z_in": 0,
+   "wrap_in": 7,
+   "taper": 0.2,
+   "pod": "body",
+   "face": "chrome",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": -0.42,
+     "v": 0.0,
+     "r_in": 2.7
+    },
+    {
+     "fn": "high",
+     "shape": "round",
+     "u": 0.38,
+     "v": 0.0,
+     "r_in": 2.7
+    }
+   ],
+   "turn_side": {
+    "t": 0.5,
+    "w_in": 3.6,
+    "h_in": 1.8
+   }
+  },
+  "fleet_truck_digger_derrick": {
+   "mount": "fender_top",
+   "shape": "tall_oval",
+   "w_in": 9.5,
+   "h_in": 14,
+   "z_in": 0,
+   "wrap_in": 7,
+   "taper": 0.2,
+   "pod": "body",
+   "face": "chrome",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": 0,
+     "v": 0.24,
+     "r_in": 3.3
+    },
+    {
+     "fn": "turn",
+     "shape": "round",
+     "u": 0,
+     "v": -0.48,
+     "r_in": 1.6
+    }
+   ]
+  },
+  "fleet_truck_dump_tandem": {
+   "mount": "fender_top",
+   "shape": "rect",
+   "w_in": 16,
+   "h_in": 8,
+   "z_in": 0,
+   "wrap_in": 8,
+   "taper": 0.15,
+   "pod": "body",
+   "face": "black",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "rect",
+     "u": -0.4,
+     "v": 0.05,
+     "w_in": 5.4,
+     "h_in": 4.0
+    },
+    {
+     "fn": "high",
+     "shape": "rect",
+     "u": 0.36,
+     "v": 0.05,
+     "w_in": 5.4,
+     "h_in": 4.0
+    }
+   ],
+   "turn_side": {
+    "t": 0.5,
+    "w_in": 4.5,
+    "h_in": 2.4
+   }
+  },
+  "fleet_truck_drywall_boom": {
+   "mount": "beside_grille",
+   "shape": "rect",
+   "w_in": 8,
+   "h_in": 16,
+   "z_in": 11,
+   "wrap_in": 4,
+   "taper": 0.1,
+   "pod": "body",
+   "face": "chrome",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": 0,
+     "v": 0.5,
+     "r_in": 2.5
+    },
+    {
+     "fn": "high",
+     "shape": "round",
+     "u": 0,
+     "v": -0.06,
+     "r_in": 2.5
+    },
+    {
+     "fn": "turn",
+     "shape": "rect",
+     "u": 0,
+     "v": -0.68,
+     "w_in": 5.4,
+     "h_in": 1.8
+    }
+   ]
+  },
+  "fleet_truck_service_electric": {
+   "mount": "hood_corner",
+   "shape": "oval",
+   "w_in": 11,
+   "h_in": 7.2,
+   "z_in": 9,
+   "wrap_in": 10,
+   "taper": 0.25,
+   "pod": "body",
+   "face": "black",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": -0.3,
+     "v": 0.0,
+     "r_in": 1.9
+    },
+    {
+     "fn": "drl",
+     "shape": "rect",
+     "u": 0.42,
+     "v": 0.05,
+     "w_in": 2.0,
+     "h_in": 3.6
+    }
+   ],
+   "turn_side": {
+    "t": 0.5,
+    "w_in": 4.5,
+    "h_in": 2.0
+   }
+  },
+  "fleet_truck_service_plumb": {
+   "mount": "hood_corner",
+   "shape": "boomerang",
+   "w_in": 12,
+   "h_in": 8.2,
+   "z_in": 9,
+   "wrap_in": 9,
+   "taper": 0.2,
+   "pod": "body",
+   "face": "black",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "round",
+     "u": -0.22,
+     "v": 0.22,
+     "r_in": 1.8
+    },
+    {
+     "fn": "high",
+     "shape": "round",
+     "u": 0.42,
+     "v": 0.02,
+     "r_in": 1.6
+    },
+    {
+     "fn": "park",
+     "shape": "rect",
+     "u": 0.5,
+     "v": -0.62,
+     "w_in": 3.2,
+     "h_in": 0.7
+    }
+   ],
+   "turn_side": {
+    "t": 0.5,
+    "w_in": 4.0,
+    "h_in": 1.8
+   }
+  },
+  "fleet_truck_box_26_liftgate": {
+   "mount": "beside_grille",
+   "shape": "rect",
+   "w_in": 7.5,
+   "h_in": 11,
+   "z_in": 9,
+   "wrap_in": 4,
+   "taper": 0.1,
+   "pod": "body",
+   "face": "black",
+   "lenses": [
+    {
+     "fn": "low",
+     "shape": "rect",
+     "u": 0,
+     "v": 0.33,
+     "w_in": 5.4,
+     "h_in": 3.6
+    },
+    {
+     "fn": "turn",
+     "shape": "rect",
+     "u": 0,
+     "v": -0.45,
+     "w_in": 5.4,
+     "h_in": 2.2
+    }
    ]
   }
  }

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  axleLoads, bridgeLimit, cdlClass, checkLiftGate, checkSecurement, checkTrip, maxLegalPayload, tiedownsRequired,
+  axleLoads, bridgeLimit, cdlClass, checkLiftGate, checkSecurement, checkTrip, checkVehicle, maxLegalPayload, stepPlan,
+  tiedownsRequired, VehicleStorage,
 } from '../transportCode';
+import { TRANSPORT_STANDARDS } from '../../data/transportStandards';
 
 // Same cases as scripts/transport_code.py --selftest, so the plant audit and the game agree.
 describe('transportation code', () => {
@@ -44,5 +46,24 @@ describe('transportation code', () => {
   it('lift gate derates past its 24 in load centre', () => {
     expect(checkLiftGate('rail_3000', 2800, 24)).toEqual([]);
     expect(checkLiftGate('rail_3000', 2800, 36)).toHaveLength(1);
+  });
+});
+
+describe('vehicle build audit (access, tread, onboard kit storage)', () => {
+  it('plans 399.207 steps from the cab floor height', () => {
+    expect(stepPlan(20)).toEqual({ steps: 0, riseIn: 0 });
+    expect(stepPlan(46).steps).toBe(2);
+    expect(stepPlan(46).riseIn).toBeLessThanOrEqual(18);
+  });
+  it('every vehicle passes access, tread and kit stowage', () => {
+    for (const id of Object.keys(TRANSPORT_STANDARDS.vehicles)) expect(checkVehicle(id)).toEqual([]);
+  });
+  it('stores and retrieves kit in compartments', () => {
+    const st = new VehicleStorage('fleet_truck_service_electric');
+    const ext = { id: 'ext', label: 'extinguisher', dims_in: [5, 5, 16], lb: 6 };
+    expect(st.put(ext)).toBe('L1');
+    expect(st.find('ext')).toBe('L1');
+    expect(st.take(ext)).toBe(true);
+    expect(st.put({ id: 'pallet', label: 'pallet', dims_in: [48, 40, 6], lb: 50 })).toBeNull();
   });
 });

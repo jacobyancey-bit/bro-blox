@@ -262,6 +262,91 @@ def check_equipment(rig: list[str]) -> list[str]:
     return issues
 
 
+# --------------------------------------------------------------------------- vehicle build audit (access, tread, kit)
+STYLES, ACC, KIT = T["cab_styles"], T["access"], T["onboard_kit"]
+
+
+def step_plan(floor_in: float) -> tuple[int, float]:
+    """399.207: no steps needed up to the first-step limit; above it ceil(floor / rise_max) - 1 evenly spaced steps."""
+    if floor_in <= ACC["first_step_max_in"]:
+        return 0, 0.0
+    n = max(1, math.ceil(floor_in / ACC["rise_max_in"]) - 1)
+    return n, floor_in / (n + 1)
+
+
+def check_access(vid: str) -> list[str]:
+    v = V[vid]
+    if v["unit"] not in ("straight", "tractor"):
+        return []
+    st = STYLES[v["cab_style"]]
+    n, rise = step_plan(st["cab_floor_in"])
+    out = []
+    if rise > ACC["first_step_max_in"]:
+        out.append(f"{vid}: first step {rise:.1f} in above ground > {ACC['first_step_max_in']} in (399.207)")
+    if n and rise > ACC["rise_max_in"]:
+        out.append(f"{vid}: step rise {rise:.1f} in > {ACC['rise_max_in']} in")
+    if v.get("step_tread", st["step_tread"]) not in ACC["treads"]:
+        out.append(f"{vid}: unknown tread {v.get('step_tread')}")
+    return out
+
+
+def check_tread(vid: str) -> list[str]:
+    v = V[vid]
+    if "axles" not in v:
+        return []
+    fam = v.get("tread")
+    return [] if fam in T["tread_families"] else [f"{vid}: tires need one tread family for every position (got {fam!r})"]
+
+
+def kit_for(vid: str) -> list[dict]:
+    """What the vehicle must carry: 393.95 required items, fleet items, and securement gear for open decks."""
+    v = V[vid]
+    if v["unit"] not in ("straight", "tractor"):                     # off-road equipment
+        return [dict(i) for i in KIT["required"] + KIT["fleet"] if i["id"] in KIT["equipment"]]
+    items = [dict(i) for i in KIT["required"]] + [dict(i) for i in KIT["fleet"] if v["unit"] in i.get("for", ["straight", "tractor"])]
+    sec = KIT["securement"]
+    if v.get("body") == "flatbed" or v["unit"] == "tractor":
+        items += [dict(sec["strap"], id=f"strap_{i + 1}") for i in range(4 if v["unit"] == "straight" else 2)]
+    if v["unit"] == "tractor":
+        items += [dict(sec["chain"], id=f"chain_{i + 1}") for i in range(2)]
+    return items
+
+
+def _fits(item, comp_in) -> bool:
+    a, b = sorted(item), sorted(comp_in)
+    return all(x <= y for x, y in zip(a, b))
+
+
+def stow_kit(vid: str, items: list[dict] | None = None) -> dict:
+    """First-fit-decreasing: each item goes into the first compartment whose interior takes it (any orientation) with
+    volume and weight left. Returns {placed: {item: compartment}, issues}."""
+    v = V[vid]
+    comps = [dict(c, left_ft3=c["w_in"] * c["d_in"] * c["h_in"] / 1728.0 * 0.85, left_lb=c["max_lb"]) for c in v.get("storage", [])]
+    items = items if items is not None else kit_for(vid)
+    placed, issues = {}, []
+    for it in sorted(items, key=lambda i: -(i["dims_in"][0] * i["dims_in"][1] * i["dims_in"][2])):
+        vol = it["dims_in"][0] * it["dims_in"][1] * it["dims_in"][2] / 1728.0
+        for c in comps:
+            if _fits(it["dims_in"], (c["w_in"], c["d_in"], c["h_in"])) and c["left_ft3"] >= vol and c["left_lb"] >= it["lb"]:
+                c["left_ft3"] -= vol
+                c["left_lb"] -= it["lb"]
+                placed[it["id"]] = c["id"]
+                break
+        else:
+            issues.append(f"{vid}: no compartment takes {it['id']} ({it['label']})")
+    return {"placed": placed, "issues": issues}
+
+
+def check_vehicle(vid: str) -> list[str]:
+    v = V[vid]
+    issues = check_access(vid) + check_tread(vid)
+    if v["unit"] != "semitrailer":
+        issues += stow_kit(vid)["issues"]
+        if v.get("fuel", {}).get("type") in (None, "none"):
+            issues.append(f"{vid}: powered vehicle without a fuel port")
+    return issues
+
+
 def check_trip(trip: dict) -> dict:
     rig, cargo = trip["rig"], trip.get("cargo", [])
     issues = check_weights(rig, cargo) + check_equipment(rig)
@@ -338,6 +423,15 @@ def selftest() -> int:
             if a["tire"] not in TIRES:
                 fail.append(f"{vid}: unknown tire {a['tire']}")
     eq(max_legal_payload(["fleet_tractor_daycab", "fleet_trailer_van_53"], 26.0) >= 44000, True, "van takes 44,000 lb")
+    eq(step_plan(46), (2, 46 / 3), "46 in cab floor: 2 steps")
+    eq(step_plan(20), (0, 0.0), "20 in floor: no step")
+    eq(step_plan(91)[0], 5, "91 in roller deck: 5 steps")
+    for vid in V:
+        for m in check_vehicle(vid):
+            fail.append(m)
+    big = stow_kit("fleet_tractor_daycab", [{"id": "pallet", "label": "pallet", "dims_in": [48, 40, 6], "lb": 50}])
+    if not big["issues"]:
+        fail.append("a 48 x 40 pallet fit in a 26 in toolbox")
     print("transport code selftest:", "OK" if not fail else "FAIL")
     for f in fail:
         print("  -", f)

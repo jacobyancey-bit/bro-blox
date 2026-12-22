@@ -160,7 +160,44 @@
     "receptacle_era",
     "fridge_era",
     "range_era",
-    "era_vehicle"
+    "era_vehicle",
+    "street_sign",
+    "street_post",
+    "street_hydrant",
+    "street_bollard",
+    "town_awning",
+    "town_counter",
+    "town_sign",
+    "entry_door",
+    "window_unit",
+    "garage_door",
+    "garage_switch",
+    "staircase",
+    "framed_wall",
+    "arch_misc",
+    "fence_gate",
+    "mailbox",
+    "yard_furniture",
+    "table",
+    "chair",
+    "casegoods_open",
+    "seat_soft",
+    "vanity",
+    "kitchen_cabinet",
+    "bath_fixture",
+    "liv_misc",
+    "plumb_fixture",
+    "plumb_pipe",
+    "plumb_valve",
+    "plumb_equipment",
+    "landscape_shrub",
+    "landscape_rock",
+    "retail_pkg",
+    "retail_linen",
+    "retail_hardware",
+    "car_chassis",
+    "car_lamp",
+    "avatar_base"
   ],
   "cards": [
     {
@@ -377,7 +414,11 @@
           "hood": "hood_body",
           "tires": "^tire_",
           "mirrors": "mirror_head",
-          "headlamps": "lamp_head"
+          "headlamps": "lamp_head",
+          "door shells (one-piece frame around the glass)": "door_[lr]_shell",
+          "door glass (rolls down)": "door_[lr]_glass$",
+          "grille": "grille_surround",
+          "front bumper": "bumper_front"
         }
       },
       "D2": {
@@ -385,11 +426,20 @@
           "fuel tank": "fuel_tank",
           "mud flaps": "mudflap",
           "steps": "step_",
-          "grab handle": "grab_handle"
+          "grab handle": "grab_handle",
+          "fuel filler caps": "filler_cap",
+          "bumper brackets to the frame": "bumper_bracket",
+          "step hangers / brackets": "step_.*(hanger|bracket)",
+          "compartment / toolbox latches": "latch",
+          "side reflex reflectors": "reflector_side",
+          "retroreflective tape": "conspicuity_tape"
         },
         "ports": {
           "driver seat": "mount_driver",
-          "doors": "mount_door"
+          "doors": "mount_door",
+          "fuel ports": "port_fuel",
+          "roll-down windows": "mount_window_",
+          "storage compartments": "mount_storage_"
         }
       },
       "D3": {
@@ -417,9 +467,14 @@
             "why": "wheel lug nuts"
           },
           {
-            "count": "drivelugs",
-            "min": 2,
-            "why": "drive tire lug blocks"
+            "count": "_tread_",
+            "min": 6,
+            "why": "the same tread family on every tire (steer, drive, inner duals)"
+          },
+          {
+            "count": "lamp_sidemarker",
+            "min": 4,
+            "why": "FMVSS 108 front + rear side marker lamps"
           }
         ]
       }
@@ -442,7 +497,8 @@
         "parts": {
           "rear impact guard": "rear_impact_guard",
           "conspicuity tape": "conspicuity",
-          "mud flaps": "mudflap"
+          "mud flaps": "mudflap",
+          "side reflex reflectors": "reflector_side"
         },
         "ports": {
           "kingpin": "mount_kingpin",
@@ -473,6 +529,11 @@
             "count": "lugnuts",
             "min": 2,
             "why": "lug nuts"
+          },
+          {
+            "count": "_tread_",
+            "min": 4,
+            "why": "matching tread on every trailer tire"
           }
         ]
       }
@@ -494,11 +555,16 @@
       "D2": {
         "parts": {
           "beacon": "beacon",
-          "exhaust": "exhaust"
+          "exhaust": "exhaust",
+          "fuel filler cap": "filler_cap",
+          "operator access steps (grate)": "step_operator",
+          "toolbox latch": "latch"
         },
         "ports": {
           "tiedown points": "mount_tiedown",
-          "operator": "mount_operator"
+          "operator": "mount_operator",
+          "fuel port": "port_fuel",
+          "storage": "mount_storage_"
         }
       },
       "D3": {
@@ -2159,6 +2225,7 @@
           {
             "count": "front",
             "min": 2,
+            "spec_key": "drawers",
             "why": "drawer fronts with even reveals"
           }
         ]
@@ -2795,6 +2862,1245 @@
           }
         ]
       }
+    },
+    {
+      "id": "street_sign",
+      "label": "street sign on its post",
+      "match": [
+        "^street_sign_"
+      ],
+      "D1": {
+        "parts": {
+          "sign face": "sign|face|board|plate",
+          "post": "post"
+        }
+      },
+      "D2": {
+        "parts": {
+          "mounting bolts": "bolt"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false,
+        "parts": {
+          "post base / anchor": "post|anchor|base"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bolt|nut|washer",
+            "min": 2,
+            "why": "two bolts through the sign into the post"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "street_post",
+      "label": "sign post",
+      "match": [
+        "^street_post_"
+      ],
+      "D1": {
+        "parts": {
+          "post": "post"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "hole",
+            "min": 6,
+            "why": "punched mounting holes at 1 in centres"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "street_hydrant",
+      "label": "fire hydrant (AWWA C502)",
+      "match": [
+        "^street_hydrant_"
+      ],
+      "D1": {
+        "parts": {
+          "barrel": "barrel",
+          "bonnet": "bonnet",
+          "pumper nozzle": "pumper",
+          "hose nozzles": "hose"
+        }
+      },
+      "D2": {
+        "parts": {
+          "operating nut": "operating_nut",
+          "nozzle caps": "cap"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false,
+        "parts": {
+          "ground flange": "flange"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flange_bolt",
+            "min": 6,
+            "why": "breakaway flange bolts"
+          },
+          {
+            "count": "cap",
+            "min": 3,
+            "why": "pumper + 2 hose caps"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "street_bollard",
+      "label": "bollard",
+      "match": [
+        "^street_bollard_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "bollard|body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "reflective band": "reflect"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false,
+        "parts": {
+          "footing / collar": "collar|footing|base|sleeve"
+        }
+      },
+      "D4": {
+        "detail": []
+      },
+      "budget": "street"
+    },
+    {
+      "id": "town_awning",
+      "label": "shop awning",
+      "match": [
+        "^town_awning_"
+      ],
+      "D1": {
+        "parts": {
+          "fabric": "fabric|canvas|awning",
+          "frame": "frame|arm|rail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wall brackets": "bracket|mount"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "bracket|mount|ledger"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "arm|rail|frame|valance",
+            "min": 3,
+            "why": "frame arms, front rail and valance"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "town_counter",
+      "label": "shop counter",
+      "match": [
+        "^town_counter_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|case",
+          "top": "top"
+        }
+      },
+      "D2": {
+        "parts": {
+          "drawer / door": "drawer|door",
+          "pulls": "pull|knob"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "drawer|door|shelf",
+            "min": 2,
+            "why": "drawers / doors / shelves on the work side"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "town_sign",
+      "label": "hanging shop sign",
+      "match": [
+        "^town_sign_"
+      ],
+      "D1": {
+        "parts": {
+          "sign board": "board|sign",
+          "bracket": "bracket"
+        }
+      },
+      "D2": {
+        "parts": {
+          "chains / hooks": "chain|hook|eye"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "bracket|mount|plate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "chain|hook|eye|bolt",
+            "min": 2,
+            "why": "chains or hooks hang the board from the bracket"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "entry_door",
+      "label": "entry door assembly (prehung)",
+      "match": [
+        "^arch_door_"
+      ],
+      "D1": {
+        "parts": {
+          "door leaf": "leaf|slab",
+          "jambs": "jamb",
+          "header / head jamb": "header|head"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hinges": "hinge",
+          "lockset": "lockset|knob|lever|handle",
+          "strike plate": "strike",
+          "deadbolt": "deadbolt"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false,
+        "parts": {
+          "threshold / sill": "threshold|sill"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "hinge",
+            "min": 3,
+            "why": "three hinges on a full-height door"
+          },
+          {
+            "count": "casing|trim",
+            "min": 3,
+            "why": "casing both sides + head"
+          },
+          {
+            "count": "weatherstrip|seal|sweep",
+            "min": 1,
+            "why": "weatherstrip / door sweep"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "window_unit",
+      "label": "window unit",
+      "match": [
+        "^arch_window_"
+      ],
+      "D1": {
+        "parts": {
+          "frame": "frame|jamb|wall",
+          "sash / glass": "sash|glass|window"
+        }
+      },
+      "D2": {
+        "parts": {
+          "sash lock": "lock|latch",
+          "sill": "sill"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "frame|jamb|wall|flange|nail"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "glass",
+            "min": 1,
+            "why": "glazing"
+          },
+          {
+            "count": "lock|latch|lift|handle|crank",
+            "min": 1,
+            "why": "sash lock / lift or crank"
+          },
+          {
+            "count": "trim|casing|sill|stool",
+            "min": 2,
+            "why": "interior trim / stool / sill"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "garage_door",
+      "label": "sectional garage door",
+      "match": [
+        "^arch_garage_door_"
+      ],
+      "D1": {
+        "parts": {
+          "sections / panels": "section|panel",
+          "track": "track"
+        }
+      },
+      "D2": {
+        "parts": {
+          "rollers": "roller",
+          "torsion spring": "spring",
+          "opener / drive": "opener|drive|rail",
+          "handle / lock": "handle|lock"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false,
+        "parts": {
+          "bottom seal": "seal|astragal"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "section",
+            "min": 3,
+            "why": "3-4 horizontal sections"
+          },
+          {
+            "count": "hinge|roller",
+            "min": 4,
+            "why": "section hinges and rollers"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "garage_switch",
+      "label": "garage opener wall control",
+      "match": [
+        "^arch_garage_switch"
+      ],
+      "D1": {
+        "parts": {
+          "plate / body": "plate|body",
+          "button": "button"
+        }
+      },
+      "D2": {
+        "parts": {
+          "indicator": "led|indicator"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plate|screw|box"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "screw|button|led",
+            "min": 2,
+            "why": "button, LED and plate screws"
+          }
+        ]
+      },
+      "budget": "electrical_device"
+    },
+    {
+      "id": "staircase",
+      "label": "staircase",
+      "match": [
+        "^arch_staircase_"
+      ],
+      "D1": {
+        "parts": {
+          "treads": "step|tread",
+          "stringers": "stringer"
+        }
+      },
+      "D2": {
+        "parts": {
+          "handrail": "handrail|rail",
+          "risers": "riser"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "step|tread",
+            "min": 10,
+            "why": "treads at code rise (<= 7.75 in)"
+          },
+          {
+            "count": "baluster|newel|bracket",
+            "min": 2,
+            "why": "rail brackets / newel / balusters"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "framed_wall",
+      "label": "framed wall panel",
+      "match": [
+        "^res_wall_",
+        "^arch_wall_"
+      ],
+      "D1": {
+        "parts": {
+          "studs": "stud|wall",
+          "plates": "plate|wall"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "stud",
+            "min": 3,
+            "why": "studs at 16 in o.c."
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "arch_misc",
+      "label": "architectural part",
+      "match": [
+        "^arch_(beam|floor|porch|roof|trim)_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "beam|post|tile|deck|roof|trim|board|body"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": []
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "fence_gate",
+      "label": "fence / gate",
+      "match": [
+        "^ext_fence_",
+        "^ext_gate_"
+      ],
+      "D1": {
+        "parts": {
+          "pickets": "picket",
+          "rails": "rail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "posts": "post"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "picket",
+            "min": 6,
+            "why": "pickets on 4 ft"
+          },
+          {
+            "count": "hinge|latch|handle|cap",
+            "min": 1,
+            "why": "gate hinges + latch / post caps"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "mailbox",
+      "label": "post mailbox (USPS STD-7)",
+      "match": [
+        "^ext_mailbox_"
+      ],
+      "D1": {
+        "parts": {
+          "box": "body|box",
+          "post": "post",
+          "door": "flap|door"
+        }
+      },
+      "D2": {
+        "parts": {
+          "flag": "flag",
+          "arm / mount": "arm|mount|bracket"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flag|hinge|latch|number",
+            "min": 2,
+            "why": "flag + door hinge / latch / house number"
+          }
+        ]
+      },
+      "budget": "street"
+    },
+    {
+      "id": "yard_furniture",
+      "label": "yard furniture / planter / wall",
+      "match": [
+        "^ext_(bench|planter|table|wall)_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "seat|top|body|box|slat|stone|wall|bench|table|planter"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "leg|slat|board|bolt|stone|frame",
+            "min": 3,
+            "why": "legs / slats / fasteners / stones"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "table",
+      "label": "table",
+      "match": [
+        "^home_table_",
+        "^kit_table_",
+        "^liv_table_"
+      ],
+      "D1": {
+        "parts": {
+          "top": "top",
+          "legs / base": "leg|base|pedestal"
+        }
+      },
+      "D2": {
+        "parts": {
+          "apron / stretcher": "apron|stretcher|rail"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "leg|pedestal",
+            "min": 1,
+            "why": "legs or pedestal"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "chair",
+      "label": "chair / stool / bench",
+      "match": [
+        "^home_chair_",
+        "^kit_chair_",
+        "^home_stool_",
+        "^home_bench_"
+      ],
+      "D1": {
+        "parts": {
+          "seat": "seat|top|cushion",
+          "legs / base": "leg|base|frame"
+        }
+      },
+      "D2": {
+        "parts": {
+          "back / rails": "back|rail|stretcher|slat"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "leg|stretcher|rail|slat",
+            "min": 4,
+            "why": "legs + stretchers / slats"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "casegoods_open",
+      "label": "bookcase / shelving / console / sideboard",
+      "match": [
+        "^home_(bookcase|shelving|pantry|media|sideboard|toy|kitchen)_",
+        "^liv_bookshelf",
+        "^liv_desk",
+        "^home_desk_",
+        "^bed_wardrobe"
+      ],
+      "D1": {
+        "parts": {
+          "case": "case|side|frame|body|post|upright",
+          "top": "top|counter"
+        }
+      },
+      "D2": {
+        "parts": {
+          "shelves / doors / drawers": "shelf|door|drawer|lid"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "shelf|door|drawer|lid",
+            "min": 2,
+            "why": "shelves / doors / drawers"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "seat_soft",
+      "label": "beanbag / ottoman",
+      "match": [
+        "^home_(beanbag|ottoman)"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|cushion|top|bag"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "seam|pipe|leg|button|panel|body",
+            "min": 1,
+            "why": "seams / piping / legs"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "vanity",
+      "label": "bath vanity",
+      "match": [
+        "^home_vanity_",
+        "^bath_vanity"
+      ],
+      "D1": {
+        "parts": {
+          "case": "case|body|cabinet",
+          "counter / top": "counter|top"
+        }
+      },
+      "D2": {
+        "parts": {
+          "sink / basin": "basin|sink",
+          "doors / drawers": "door|drawer",
+          "pulls": "pull|knob",
+          "faucet": "faucet"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "door|drawer",
+            "min": 2,
+            "why": "doors / drawers"
+          },
+          {
+            "count": "faucet|drain|p_trap|supply",
+            "min": 1,
+            "why": "faucet + drain / supplies"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "kitchen_cabinet",
+      "label": "kitchen cabinet",
+      "match": [
+        "^kit_cabinet_",
+        "^kit_counter_"
+      ],
+      "D1": {
+        "parts": {
+          "box": "body|case|cabinet",
+          "door / drawer": "door|drawer"
+        }
+      },
+      "D2": {
+        "parts": {
+          "pulls": "pull|knob",
+          "hinges": "hinge"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "door|drawer",
+            "min": 2,
+            "why": "doors / drawers"
+          },
+          {
+            "count": "toe_kick|countertop|shelf",
+            "min": 1,
+            "why": "toe kick / countertop / shelf"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "bath_fixture",
+      "label": "bath fixture",
+      "match": [
+        "^bath_(toilet|tub|mirror|towel|trim)"
+      ],
+      "D1": {
+        "parts": {
+          "body": "bowl|tub|body|cabinet|rack|tile|mirror|bar"
+        }
+      },
+      "D2": {
+        "parts": {
+          "handle / fittings": "handle|flush|faucet|knob|bracket|foot|feet|hinge"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "lid|seat|tank|foot|feet|hinge|bracket|door|shelf|tile",
+            "min": 2,
+            "why": "seat / tank / feet / hinges / brackets"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "liv_misc",
+      "label": "living room decor",
+      "match": [
+        "^liv_(fireplace|frame|rug)"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|frame|rug|hearth|mantel|firebox|art"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "mantel|firebox|hearth|frame|mat|glass|fringe|border|body",
+            "min": 1,
+            "why": "mantel / firebox / mat / border"
+          }
+        ]
+      },
+      "budget": "furniture"
+    },
+    {
+      "id": "plumb_fixture",
+      "label": "plumbing fixture (UPC / IPC)",
+      "match": [
+        "^plumb_(faucet|sink|toilet_two|tub_shower|shower_stall|laundry|showerhead|tub_spout|disposer)"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|base|bowl|tub|basin|sink|head|spout|stall|tank|unit|neck"
+        }
+      },
+      "D2": {
+        "ports": {
+          "supply / drain": "port_"
+        },
+        "parts": {
+          "handle / lever": "handle|lever|knob|button|switch"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "handle|lever|drain|strainer|nut|valve|aerator|spray",
+            "min": 2,
+            "why": "handles, drain / strainer, nuts, aerator"
+          }
+        ]
+      },
+      "budget": "appliance"
+    },
+    {
+      "id": "plumb_pipe",
+      "label": "pipe / tube / fitting",
+      "match": [
+        "^plumb_(pvc|pex|dwv|pipe|supply|escutcheon|aav|vent|dielectric|expansion)"
+      ],
+      "D1": {
+        "parts": {
+          "body": "pipe|pex|trap|tee|wye|sweep|fitting|body|hanger|strap|line|escutcheon|vent|union|tank|boot|valve"
+        }
+      },
+      "D2": {
+        "ports": {
+          "connections": "port_"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "nut|hub|socket|ring|bead|collar|flange|print|ell|thread|union|body|pex|trap",
+            "min": 1,
+            "why": "hubs / nuts / crimp rings / print line"
+          }
+        ]
+      },
+      "budget": "utility"
+    },
+    {
+      "id": "plumb_valve",
+      "label": "valve",
+      "match": [
+        "^plumb_valve_",
+        "^plumb_spigot"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body",
+          "handle": "handle|lever|knob|wheel"
+        }
+      },
+      "D2": {
+        "ports": {
+          "connections": "port_"
+        },
+        "parts": {
+          "stem": "stem|bonnet"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "inlet|outlet|nut|stem|packing|port",
+            "min": 2,
+            "why": "inlet / outlet / packing nut"
+          }
+        ]
+      },
+      "budget": "utility"
+    },
+    {
+      "id": "plumb_equipment",
+      "label": "water heater / meter / sump / main",
+      "match": [
+        "^plumb_(water|meter|sump)"
+      ],
+      "D1": {
+        "parts": {
+          "body": "tank|body|basin|meter|set"
+        }
+      },
+      "D2": {
+        "ports": {
+          "connections": "port_"
+        },
+        "parts": {
+          "valves / controls": "valve|control|register|pump|switch"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "valve|nipple|collar|flue|pan|register|lid|float|pipe",
+            "min": 3,
+            "why": "valves, nipples, flue / pan, lid / float"
+          }
+        ]
+      },
+      "budget": "appliance"
+    },
+    {
+      "id": "landscape_shrub",
+      "label": "shrub / ground cover",
+      "match": [
+        "^land_shrub_"
+      ],
+      "D1": {
+        "parts": {
+          "foliage": "foliage|leaf|shrub|frond|blade|flower"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "stem|branch|trunk|flower|frond|blade|foliage",
+            "min": 2,
+            "why": "stems / flowers / fronds, not one blob"
+          }
+        ]
+      },
+      "budget": "tree"
+    },
+    {
+      "id": "landscape_rock",
+      "label": "rock / ground / debris",
+      "match": [
+        "^land_(rock|ground|debris)_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "stone|rock|body|ground|tile|log|limb|bark|slab|stump|debris|branch"
+        }
+      },
+      "D2": {
+        "parts": {}
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "stone|rock|body|ground|tile|log|limb|bark|slab|stump|debris|branch",
+            "min_verts": 200,
+            "why": "real surface relief"
+          }
+        ]
+      },
+      "budget": "prop"
+    },
+    {
+      "id": "retail_pkg",
+      "label": "retail package",
+      "match": [
+        "^ret_pkg_",
+        "^ret_batt_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|carton|bottle|can|box|wrapper|bag|jar"
+        }
+      },
+      "D2": {
+        "parts": {
+          "label / cap": "label|cap|lid|band|end"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "label|cap|lid|band|end|seam",
+            "min": 1,
+            "why": "printed label / cap / seam"
+          }
+        ]
+      },
+      "budget": "small_prop"
+    },
+    {
+      "id": "retail_linen",
+      "label": "retail linen",
+      "match": [
+        "^ret_lin_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|panel|sheet|towel|pillow|blanket|cover"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hem / pocket / tag": "hem|pocket|tag|seam|grommet|binding|band"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "hem|pocket|tag|seam|grommet|binding|band|pleat",
+            "min": 1,
+            "why": "hems / rod pocket / tag"
+          }
+        ]
+      },
+      "budget": "prop"
+    },
+    {
+      "id": "retail_hardware",
+      "label": "retail hardware",
+      "match": [
+        "^ret_hw_"
+      ],
+      "D1": {
+        "parts": {
+          "body": "body|cord|roll|core|jacket"
+        }
+      },
+      "D2": {
+        "parts": {
+          "plug / ends": "plug|end|core|cap|connector"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "plug|blade|prong|core|end|label|strain",
+            "min": 1,
+            "why": "plug blades / core / label"
+          }
+        ]
+      },
+      "budget": "small_prop"
+    },
+    {
+      "id": "car_chassis",
+      "label": "passenger car chassis",
+      "match": [
+        "^base_chassis_car_"
+      ],
+      "D1": {
+        "parts": {
+          "floorpan": "floorpan|floor",
+          "axles": "axle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "bumpers": "bumper",
+          "engine mounts": "enginemount|engine_mount"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "axle",
+            "min": 4,
+            "why": "four axle stubs"
+          }
+        ]
+      },
+      "budget": "fleet"
+    },
+    {
+      "id": "car_lamp",
+      "label": "car lamp module",
+      "match": [
+        "^mod_light_car_",
+        "^mod_taillight_car_"
+      ],
+      "D1": {
+        "parts": {
+          "lens": "lens",
+          "housing": "housing|bezel|body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "mount / connector": "mount|connector|tab|bracket|plug"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "reflector|bulb|led|lens|bezel",
+            "min": 2,
+            "why": "reflector / bulb / LED behind the lens"
+          }
+        ]
+      },
+      "budget": "light"
+    },
+    {
+      "id": "avatar_base",
+      "label": "base avatar",
+      "match": [
+        "^avatar_base"
+      ],
+      "D1": {
+        "parts": {
+          "head": "head",
+          "hands": "hand|palm",
+          "body": "body|torso|neck"
+        }
+      },
+      "D2": {
+        "parts": {
+          "fingers": "finger",
+          "eyes": "eye"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "finger|thumb",
+            "min": 4,
+            "why": "fingers + thumbs on both hands"
+          }
+        ]
+      },
+      "budget": "prop"
     }
   ]
 }

@@ -728,6 +728,18 @@ class Plant(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         r = subprocess.run([sys.executable, str(ROOT / "scripts/gen_standards_ts.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
+        # build detail (user 2026-12-22): cab style per truck, one tread family on all tires, fuel port on every powered
+        # unit, storage on every truck, the shared truck-body kit owns fronts / doors / steps (K1)
+        self.assertIn("import truck_body as TB", src)
+        for aid, v in Tr["vehicles"].items():
+            self.assertIn(v.get("tread", "highway_rib"), Tr["tread_families"], aid)
+            if v["unit"] in ("straight", "tractor"):
+                self.assertIn(v["cab_style"], Tr["cab_styles"], aid)
+                self.assertTrue(v["storage"], f"{aid}: no storage compartment")
+                self.assertNotEqual(v["fuel"]["type"], "none", aid)
+        kit = (ROOT / "blender/scripts/_shared/truck_body.py").read_text(encoding="utf-8")
+        for fn in ("def doors(", "def cab_steps(", "def bumper(", "def fuel_tank(", "def compartments(", "def tread("):
+            self.assertIn(fn, kit)
 
     def test_dock_line(self):
         """Forklift + dock line (user 2026-12-22): every forklift / dock product is in the ID TABLE, the manifest and a depth

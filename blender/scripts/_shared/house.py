@@ -311,7 +311,7 @@ class House:
             key.setdefault(k, []).append(s)
         out = []
         for (lv, ax, at), ss in key.items():
-            iv = sorted((s["from"], s["to"], s) for s in ss)
+            iv = sorted(((s["from"], s["to"], s) for s in ss), key=lambda t: (t[0], t[1]))
             cur = None
             for a, b, s in iv:
                 if cur and a <= cur["to"] + EPS:

@@ -1032,12 +1032,12 @@
    },
    {
     "k": "lamp_l",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "end_l"
    },
    {
     "k": "lamp_r",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "end_r"
    },
    {
@@ -1081,7 +1081,7 @@
    },
    {
     "k": "floor_lamp",
-    "p": "light_lamp_floor",
+    "p": "liv_lamp_floor",
     "corner": "front_right"
    },
    {
@@ -1140,7 +1140,7 @@
    },
    {
     "k": "lamp",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "end"
    },
    {
@@ -1183,7 +1183,7 @@
    },
    {
     "k": "rug",
-    "p": "home_rug_8x10",
+    "p": "ret_lin_rug_8x10",
     "under": "table",
     "margin_in": 24,
     "floor": true
@@ -1484,17 +1484,17 @@
    },
    {
     "k": "lamp_l",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "ns_l"
    },
    {
     "k": "lamp_r",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "ns_r"
    },
    {
     "k": "rug",
-    "p": "home_rug_8x10",
+    "p": "ret_lin_rug_8x10",
     "under": "bed",
     "margin_in": 18,
     "floor": true,
@@ -1616,7 +1616,7 @@
    },
    {
     "k": "rug",
-    "p": "home_rug_5x8",
+    "p": "ret_lin_rug_5x8",
     "center": true,
     "floor": true
    },
@@ -1718,7 +1718,7 @@
    },
    {
     "k": "rug",
-    "p": "home_rug_5x8",
+    "p": "ret_lin_rug_5x8",
     "center": true,
     "floor": true
    },
@@ -1782,12 +1782,12 @@
    },
    {
     "k": "lamp_l",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "ns_l"
    },
    {
     "k": "lamp_r",
-    "p": "light_lamp_table",
+    "p": "liv_lamp_table",
     "on": "ns_r"
    },
    {
@@ -1799,7 +1799,7 @@
    },
    {
     "k": "rug",
-    "p": "home_rug_5x8",
+    "p": "ret_lin_rug_5x8",
     "under": "bed",
     "margin_in": 18,
     "floor": true,

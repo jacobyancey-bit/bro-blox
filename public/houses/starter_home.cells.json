@@ -681,29 +681,29 @@
 },
 {
 "k": "lamp_l",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 3.5729,
 "y": 26.5,
 "z": -7.5417,
 "rot": 180,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
 {
 "k": "lamp_r",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 10.9063,
 "y": 26.5,
 "z": -7.5417,
 "rot": 180,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
@@ -723,15 +723,15 @@
 },
 {
 "k": "rug",
-"product": "home_rug_5x8",
+"product": "ret_lin_rug_5x8",
 "x": 7.2396,
 "y": 21.75,
 "z": -9.625,
 "rot": 180,
 "size_in": [
-96,
-60,
-0.4
+96.0,
+60.0,
+0.7044
 ],
 "layer": "rug"
 },
@@ -1638,29 +1638,29 @@
 },
 {
 "k": "lamp_l",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 1.5417,
 "y": 3.5938,
 "z": 2.0,
 "rot": 270,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
 {
 "k": "lamp_r",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 1.5417,
 "y": 12.7604,
 "z": 2.0,
 "rot": 270,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
@@ -1750,15 +1750,15 @@
 },
 {
 "k": "floor_lamp",
-"product": "light_lamp_floor",
-"x": 13.0625,
-"y": 1.2917,
+"product": "liv_lamp_floor",
+"x": 12.442,
+"y": 1.8476,
 "z": 0.0,
 "rot": 0,
 "size_in": [
-16,
-16,
-62
+30.892799999999998,
+29.342399999999998,
+64.19999999999999
 ],
 "layer": "floor"
 },
@@ -2365,15 +2365,15 @@
 },
 {
 "k": "lamp",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 32.2396,
 "y": 10.125,
 "z": 2.0,
 "rot": 180,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
@@ -2672,7 +2672,7 @@
 },
 {
 "k": "rug",
-"product": "home_rug_8x10",
+"product": "ret_lin_rug_8x10",
 "x": 7.1771,
 "y": 21.8229,
 "z": 0.0,
@@ -3912,15 +3912,15 @@
 },
 {
 "k": "rug",
-"product": "home_rug_5x8",
+"product": "ret_lin_rug_5x8",
 "x": 7.1771,
 "y": 7.1771,
 "z": 9.9271,
-"rot": 90,
+"rot": 0,
 "size_in": [
-60,
-96,
-0.4
+96.0,
+60.0,
+0.7044
 ],
 "layer": "rug"
 },
@@ -3929,8 +3929,8 @@
 "product": "home_toy_floor_set",
 "x": 7.1771,
 "y": 7.1771,
-"z": 9.9604,
-"rot": 90,
+"z": 9.9858,
+"rot": 0,
 "size_in": [
 36,
 30,
@@ -4301,15 +4301,15 @@
 },
 {
 "k": "rug",
-"product": "home_rug_5x8",
+"product": "ret_lin_rug_5x8",
 "x": 7.1771,
 "y": 20.8229,
 "z": 9.9271,
-"rot": 90,
+"rot": 0,
 "size_in": [
-60,
-96,
-0.4
+96.0,
+60.0,
+0.7044
 ],
 "layer": "rug"
 },
@@ -4318,8 +4318,8 @@
 "product": "home_toy_floor_set",
 "x": 7.1771,
 "y": 20.8229,
-"z": 9.9604,
-"rot": 90,
+"z": 9.9858,
+"rot": 0,
 "size_in": [
 36,
 30,
@@ -5068,35 +5068,35 @@
 },
 {
 "k": "lamp_l",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 22.0208,
 "y": 1.7625,
 "z": 12.0104,
 "rot": 270,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
 {
 "k": "lamp_r",
-"product": "light_lamp_table",
+"product": "liv_lamp_table",
 "x": 22.0208,
 "y": 9.5959,
 "z": 12.0104,
 "rot": 270,
 "size_in": [
-16,
-16,
-26
+29.0424,
+24.252,
+20.64
 ],
 "layer": "on"
 },
 {
 "k": "rug",
-"product": "home_rug_8x10",
+"product": "ret_lin_rug_8x10",
 "x": 27.7709,
 "y": 5.6792,
 "z": 9.9271,

@@ -145,6 +145,24 @@
    "sources": "era_standards.json _sources"
   },
   {
+   "id": "vehicle_interiors",
+   "status": "todo",
+   "requested": "2026-12-22 user",
+   "what": "Parametric vehicle INTERIOR line (replaces the batch mod_doorpanel / mod_seat / mod_console boxes): interior_standards.json SSOT by vehicle class + decade (era_standards) - door cards with armrest, pull handle, map pocket storage, window switches (power) or crank (manual) per the vehicle's window_op, lock + child-lock (rear doors), mirror adjust knob (power) or none (manual mirrors), speaker grille with depth + slot / perforation pattern, trim bezels around every switch / handle / grille; center consoles whose lids open the way real ones do (side-hinged armrest, rear-hinged, split clamshell, sliding, tambour roll-top) with cupholders, bins, latches; seats with bolsters / lumbar contour fitted to the avatar body standards, stitch patterns (single, double, French seam, diamond quilt, pleated tuck-and-roll by decade), headrests integrated or on 2 chrome rods (decade-true: none before ~1968 benches); overhead console with dome / map lights on switches, grab handles, sun visors with mirror; every surface a named material slot (leather, vinyl, cloth, plastic, metal, wood) + color so vehicles are fully customizable; all interior + exterior lights on circuits (light_circuits) driven by their switches; depth card + Plant tests; trucks first (fleet cabs), then cars / era cars"
+  },
+  {
+   "id": "passenger_line",
+   "status": "todo",
+   "requested": "2026-12-22 user",
+   "what": "Passenger vehicle line on the shared truck-body kit: body families (pickup regular / extended / crew cab, 2-door coupe, 3-door + 5-door hatchback with a rear hatch hinged at the roof that swings up, 4-door sedan, wagon, van), seat layouts (2-seater, 3-seater bench, 4/5-seater), door counts 2 / 3 / 4 (+ hatch), pickups with a roll-down rear slider/power rear window like the four side windows, rear wipers on hatchbacks / wagons / SUVs, defrost grids on rear glass, curved windshields + weatherstrip, wipers from the wiper factory, toony model / series / edition badges, decade-true variants via era_standards; depth card + Plant tests"
+  },
+  {
+   "id": "chain_shop",
+   "status": "todo",
+   "what": "Chain fabrication shop inside the metal fabrication shop: chain_ factory building every chain the game uses from a chain_standards.json SSOT (trade sizes, grades, working load limits, link pitch / width / wire dia, lengths): anchor chain (stud-link + stud-less, shackles, swivels) sized to every boat in the marine line, utility + transport chain (G70 transport binders, G80/G100 alloy lifting slings with hooks, 393.108 WLL), proof coil G30 for general use, sign-hanging chain (straight-link / jack chain, S-hooks, quick links) for town signs, decorative + light-duty (sash, plumbers, lamp/swag), tire chains, gate/fence chains; links as instanced parametric tori with real pitch; every chain consumer (boats, signs, trucks, playground, lamps) gets its chain from this factory; depth card + Plant tests",
+   "requested": "2026-12-22 user"
+  },
+  {
    "id": "carry_game_wiring",
    "status": "todo",
    "what": "Wire carryInventory.ts into the game: replace useLifeStore single 'carry' with a Loadout (hands + worn slots + outfit pockets from wardrobe garments), pick up / stow / equip actions in interactions.ts, an inventory panel in LifeHud (slots, bags, volume/weight bars, access time), render worn bags/belts on AVATAR_SOCKETS (BACK, HIP_BELT, new CROSSBODY/SHOULDER/HIP_FRONT/WRIST), speedFactor into the walk controller. Vitest for every action.",
@@ -203,6 +221,48 @@
    "status": "todo",
    "what": "one or two decades per night outward from 1950 (1960, 1940, 1970, 1930, 1980, 1920, 1990, 1910, 2000, 1900, 2010, 2020)",
    "sources": "era_standards.json"
+  },
+  {
+   "id": "parking_line",
+   "status": "todo",
+   "priority": "demo",
+   "what": "parking standards + factory: stall paint, ADA stalls/signs (R7-8 + van plaque), wheel stops, cart corrals, curb paint, crosswalk / stop-bar paint, curb ramps with truncated domes, parking garage pieces (clearance bar, columns, ramp, level signs), lot light poles, EV stall",
+   "sources": "ADA 2010 208/502/406/705, MUTCD 3B, PROWAG R304; parking_standards.json"
+  },
+  {
+   "id": "cart_line",
+   "status": "todo",
+   "priority": "demo",
+   "what": "shopping carts (standard, small, flatbed, child seat) pushable + item-holding + nestable; store cart bay; corral",
+   "sources": "parking_standards.json carts"
+  },
+  {
+   "id": "ladder_line",
+   "status": "todo",
+   "priority": "demo",
+   "what": "step stools + every ladder type as carry/climb tools, duty labels, vehicle ladder racks + clamps + tie-downs on utility/service trucks and pickups",
+   "sources": "ANSI A14.1/A14.2/A14.5, OSHA 1910.23 / 1926.1053; ladder_standards.json"
+  },
+  {
+   "id": "vehicle_fit",
+   "status": "todo",
+   "priority": "demo",
+   "what": "garage sizes (1/2/3 car, tall bay) + commercial bay doors; garage_fit extended to fleet + passenger vehicles using door, ceiling and bay; fleet service shop building with 14x14/16x16 doors",
+   "sources": "parking_standards.json garages; residential garage_fit"
+  },
+  {
+   "id": "walk_network",
+   "status": "todo",
+   "priority": "demo",
+   "what": "town sidewalk + crosswalk + painted-walkway nav graph for NPC/player/cart pathfinding; curb ramps at every crossing and lot edge",
+   "sources": "PROWAG, demo_town.json"
+  },
+  {
+   "id": "master_blueprints",
+   "status": "in_progress",
+   "priority": "demo",
+   "what": "full sheet set per house from house.py (scripts/house_blueprint.py); next: ranch converted to house.py format, garage receptacles 48 in decision, kitchen upper cabinets",
+   "sources": "IRC/NEC/IPC; house.py"
   }
  ]
 }
