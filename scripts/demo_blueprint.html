@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo town blueprint</title>
-<meta name="claude:search" content="A project blueprint of a small four-block demo town and its fully furnished starter home, drawn as white linework on blueprint blue. Click any street item, house part or furniture piece to read the rule and reason it was placed there, with real sizes. A verification checklist marks each rule as pass, fail or refine, and every product shows whether it is built and has passed its quality checks. Also a site plan, floor plan and punch list.">
+<meta name="claude:search" content="A project blueprint of a nine-block (3 x 3) demo town hub and its fully furnished starter home, drawn as white linework on blueprint blue. Click any street item, house part or furniture piece to read the rule and reason it was placed there, with real sizes. A verification checklist marks each rule as pass, fail or refine, and every product shows whether it is built and has passed its quality checks. Also a site plan, floor plan and punch list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -64,15 +64,15 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 <nav class="nav" aria-label="Sections"><a href="#town">Town plan</a><a href="#house">Starter Home</a><a href="#rooms">Rooms</a><a href="#furniture">Furniture</a><a href="#trim">Trim</a><a href="#items">Town items</a><a href="#needed">Products to build</a><a href="#checks">Checklist</a><a href="house.html">Master blueprint sheets →</a></nav>
 
 <section class="band" id="town"><div class="wrap">
-<h2>Town plan: 2 x 2 blocks, 630 x 640 ft</h2>
-<p class="note">North is up. Click anything to see its rule. Streets: local 50 ft right of way (28 ft curb to curb), Main St 60 ft (36 ft). Lots 60 x 120 ft.</p>
+<h2 id="townhead">Town plan</h2>
+<p class="note">North is up. Click anything to see its rule. Streets: local 50 ft right of way (28 ft curb to curb), collectors 60 ft (32 ft with bike lanes), Main St 70 ft (46 ft with a centre turn lane). Lots 60 x 120 ft. Districts: NW + N residential, NE park, W civic, C government, E commercial, SW gas stations, S music + grocer, SE industrial.</p>
 <div class="legend" id="legend"></div>
 <div class="plan"><div class="svgbox"><svg id="townsvg" role="img" aria-label="Site plan of the demo town"></svg></div>
-<aside class="info" id="tinfo" aria-live="polite"><h3>Select an item</h3><p class="note">Stop signs, hydrants, lights, poles, mailboxes, vehicles, lots, houses and shops all carry a rule and a reason.</p></aside></div>
+<aside class="info" id="tinfo" aria-live="polite"><h3>Select an item</h3><p class="note">Signals, stop signs, hydrants, lights, poles, mailboxes, vehicles, lots, houses, shops and every district site carry a rule and a reason.</p></aside></div>
 </div></section>
 
 <section class="band dark" id="house"><div class="wrap">
-<h2>Starter Home, lot A1: furnished on every floor</h2>
+<h2>Starter Home, lot NW1: furnished on every floor</h2>
 <p class="note">House frame: x across the front from the left corner, y from the front wall back, in feet. Furniture drawn at its real width and depth.</p>
 <div class="tabs" id="lvtabs" role="group" aria-label="Level"></div>
 <div class="plan"><div class="svgbox"><svg id="housesvg" role="img" aria-label="Floor plan with furniture"></svg></div>
@@ -114,14 +114,16 @@ $('headline').textContent=`Demo blueprint: ${S.PASS} rules pass, ${S.FAIL} fail,
 $('figs').innerHTML=[[S.PASS,'checks pass','ok'],[S.FAIL,'checks fail','bad'],[S.REFINE,'to refine','ref'],[T.items.length,'town items placed',''],[Hm.placements.length,'house placements',''],[`${nf.pass}/${nf.used}`,'house products pass D1-D5','']]
  .map(([v,l,c])=>`<div class="fig ${c}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
 // town svg
-const KC={stop_sign:'#ff6b5b',street_name:'#7ee0a1',hydrant:'#ffd23f',street_light:'#ffffff',utility_pole:'#c9a06b',mailbox:'#9db8e0',vehicle:'#ffb547',cones:'#ff8a3d',work_sign:'#ff8a3d',flagger:'#ff8a3d',street_tree:'#7ee0a1',fence:'#9db8e0',store_sign:'#e9f1ff',awning:'#e9f1ff',crosswalk:'#e9f1ff',driveway:'#9db8e0'};
-$('legend').innerHTML=Object.entries({stop_sign:'stop sign',hydrant:'hydrant',street_light:'street light',utility_pole:'pole',vehicle:'vehicle',cones:'work zone',street_tree:'tree',mailbox:'mailbox'}).map(([k,l])=>`<span><i style="background:${KC[k]}"></i>${l}</span>`).join('');
-const [TW,TH]=T.size_ft,pad=10;
+const KC={signal:'#7ee0a1',school_sign:'#ffd23f',bus_shelter:'#c58cff',transformer:'#c9a06b',fuel_island:'#ffb547',bench:'#9db8e0',monument:'#ffd23f',utility_corridor:'#ff8a3d',path:'#7ee0a1',stop_sign:'#ff6b5b',street_name:'#7ee0a1',hydrant:'#ffd23f',street_light:'#ffffff',utility_pole:'#c9a06b',mailbox:'#9db8e0',vehicle:'#ffb547',cones:'#ff8a3d',work_sign:'#ff8a3d',flagger:'#ff8a3d',street_tree:'#7ee0a1',fence:'#9db8e0',store_sign:'#e9f1ff',awning:'#e9f1ff',crosswalk:'#e9f1ff',driveway:'#9db8e0'};
+$('legend').innerHTML=Object.entries({signal:'signal',bus_shelter:'bus stop',transformer:'transformer',stop_sign:'stop sign',hydrant:'hydrant',street_light:'street light',utility_pole:'pole',vehicle:'vehicle',cones:'work zone',street_tree:'tree',mailbox:'mailbox'}).map(([k,l])=>`<span><i style="background:${KC[k]}"></i>${l}</span>`).join('');
+const [TW,TH]=T.size_ft,pad=10,ex=Math.max(0,-T.extent[0])+pad;
+$('townhead').textContent=`Town plan: ${T.grid} town hub, ${Math.round(TW)} x ${Math.round(TH)} ft`;
+const SC={residential:'rgba(233,241,255,.04)',park:'rgba(126,224,161,.16)',water:'rgba(120,190,255,.35)',civic:'rgba(197,140,255,.28)',commercial:'rgba(233,241,255,.20)',industrial:'rgba(201,160,107,.28)',utility:'rgba(255,138,61,.18)',parking:'rgba(157,184,224,.08)',garage:'rgba(157,184,224,.22)',paved:'rgba(157,184,224,.14)',alley:'rgba(157,184,224,.12)',canopy:'rgba(255,181,71,.18)',yard:'rgba(255,138,61,.08)',building:'rgba(233,241,255,.22)'};
 const ty=y=>TH-y;
 let sel=null;
 function townDraw(){
  const s=[];
- s.push(`<svg viewBox="${-pad} ${-pad} ${TW+2*pad} ${TH+2*pad}" xmlns="http://www.w3.org/2000/svg">`);
+ s.push(`<svg viewBox="${-ex} ${-pad} ${TW+2*ex} ${TH+2*pad}" xmlns="http://www.w3.org/2000/svg">`);
  for(const st of T.streets){const r=st.row,c=st.c,cc=st.c2c,[a,b]=st.span;
   if(st.axis==='ns'){s.push(`<rect x="${c-r/2}" y="${ty(b)}" width="${r}" height="${b-a}" fill="#0a2f61"/><rect x="${c-cc/2}" y="${ty(b)}" width="${cc}" height="${b-a}" fill="#1c3f70" stroke="#e9f1ff" stroke-width=".6"/><line x1="${c}" y1="${ty(b)}" x2="${c}" y2="${ty(a)}" stroke="#ffd23f" stroke-width=".5" stroke-dasharray="6 6"/>`);
    s.push(`<text x="${c+2}" y="${ty((a+b)/2)}" font-size="9" transform="rotate(-90 ${c+2} ${ty((a+b)/2)})" text-anchor="middle">${esc(st.name)}</text>`)}
@@ -131,22 +133,21 @@ function townDraw(){
  T.lots.forEach((l,i)=>s.push(pick('lot',i,l.x,l.y,l.w,l.d,l.use==='lawn'?'rgba(126,224,161,.10)':'rgba(233,241,255,.04)','#9db8e0')));
  T.lots.forEach(l=>s.push(`<text x="${l.x+3}" y="${ty(l.y+l.d)+9}" font-size="7" fill="#9db8e0">${esc(l.id)}</text>`));
  T.houses.forEach((h,i)=>s.push(pick('house',i,h.x,h.y,h.w,h.d,h.furnished?'rgba(255,210,63,.35)':'rgba(233,241,255,.22)')));
- T.shops.forEach((h,i)=>s.push(pick('shop',i,h.x,h.y,h.w,h.d,'rgba(233,241,255,.18)')));
- T.shops.forEach(h=>s.push(`<text x="${h.x+h.w/2}" y="${ty(h.y+h.d/2)}" font-size="5.5" text-anchor="middle" transform="rotate(-90 ${h.x+h.w/2} ${ty(h.y+h.d/2)})">${esc(h.name)}</text>`));
- const P=T.parking;s.push(pick('parking',0,P.x,P.y,P.w,P.d,'rgba(157,184,224,.08)'));
- for(let m=0;m<P.modules;m++)s.push(`<line x1="${P.x}" y1="${ty(P.y+30+60*m)}" x2="${P.x+P.w}" y2="${ty(P.y+30+60*m)}" stroke="#2f5d9c" stroke-width="24"/>`);
- s.push(`<text x="${P.x+P.w/2}" y="${ty(P.y+P.d/2)}" font-size="9" text-anchor="middle">Parking: ${P.stalls} stalls, ${P.ada} accessible</text>`);
- s.push(pick('alley',0,T.alley.x,T.alley.y,T.alley.w,T.alley.d,'rgba(157,184,224,.12)'));
- s.push(pick('yard',0,T.yard.x,T.yard.y,T.yard.w,T.yard.d,'rgba(255,138,61,.08)','#ff8a3d'));
- s.push(`<text x="${T.yard.x+4}" y="${ty(T.yard.y+T.yard.d)+10}" font-size="8" fill="#ff8a3d">Staging yard</text>`);
+ T.alleys.forEach((r,i)=>s.push(pick('alley',i,r.x,r.y,r.w,r.d,SC.alley)));
+ T.sites.forEach((r,i)=>{s.push(pick('site',i,r.x,r.y,r.w,r.d,SC[r.kind]||SC.building,r.kind==='yard'||r.kind==='utility'?'#ff8a3d':'#e9f1ff'));
+  if(r.kind==='parking'||r.kind==='garage'){const hor=r.w>=r.d,m=r.modules;for(let k=0;k<m;k++){if(hor)s.push(`<line x1="${r.x}" y1="${ty(r.y+30+60*k)}" x2="${r.x+r.w}" y2="${ty(r.y+30+60*k)}" stroke="#2f5d9c" stroke-width="24" pointer-events="none"/>`);else s.push(`<line x1="${r.x+30+60*k}" y1="${ty(r.y)}" x2="${r.x+30+60*k}" y2="${ty(r.y+r.d)}" stroke="#2f5d9c" stroke-width="24" pointer-events="none"/>`)}}
+  const lab=r.stalls!=null?`${r.name}: ${r.stalls} stalls, ${r.ada} accessible`:r.name;const fs=Math.max(4.5,Math.min(8,r.w/lab.length*1.7));
+  s.push(`<text x="${r.x+r.w/2}" y="${ty(r.y+r.d/2)+2}" font-size="${fs}" text-anchor="middle" pointer-events="none">${esc(lab)}</text>`)});
+ T.shops.forEach((h,i)=>s.push(pick('shop',i,h.x,h.y,h.w,h.d,SC.commercial)));
+ T.shops.forEach(h=>s.push(`<text x="${h.x+h.w/2}" y="${ty(h.y+h.d/2)}" font-size="5.5" text-anchor="middle" pointer-events="none" transform="rotate(-90 ${h.x+h.w/2} ${ty(h.y+h.d/2)})">${esc(h.name)}</text>`));
  const z=T.zone;
- for(const [k,b] of Object.entries(T.blocks))s.push(`<text x="${b.x+b.w/2}" y="${ty(b.y+b.d/2)}" font-size="14" text-anchor="middle" font-weight="700" fill="#ffd23f" opacity=".85">${k}</text>`);
+ for(const [k,b] of Object.entries(T.blocks))s.push(`<text x="${b.x+6}" y="${ty(b.y+b.d)+16}" font-size="14" font-weight="700" fill="#ffd23f" opacity=".9" pointer-events="none">${k} <tspan font-size="8" font-weight="600">${esc(b.district)}</tspan></text>`);
  T.loops.forEach((l,i)=>{const [x0,y0,x1,y1]=l.rect,o=l.lane_offset_ft+i*1.2;s.push(`<rect x="${x0+o}" y="${ty(y1-o)}" width="${x1-x0-2*o}" height="${y1-y0-2*o}" fill="none" stroke="#ffb547" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>`)});
  T.items.forEach((it,i)=>{if(it.kind==='curb_ramp'||it.kind==='crosswalk')return;const c=KC[it.kind]||'#e9f1ff';
   if(it.kind==='driveway'){s.push(`<rect data-t="item" data-i="${i}" x="${it.x-6}" y="${ty(it.y+it.len_ft/2)}" width="12" height="${it.len_ft}" fill="rgba(157,184,224,.25)" style="cursor:pointer"><title>driveway</title></rect>`);return}
   const r=it.kind==='vehicle'?4:it.kind==='cones'?3.5:2.4;
   s.push(`<circle data-t="item" data-i="${i}" cx="${it.x}" cy="${ty(it.y)}" r="${r}" fill="${c}" stroke="#0a2f61" stroke-width=".6" style="cursor:pointer"><title>${esc(it.kind)} ${esc(it.product||'')}</title></circle>`)});
- s.push(`<rect x="${z.activity[0]}" y="${ty(T.streets[3].c+10)}" width="${z.activity[1]-z.activity[0]}" height="10" fill="none" stroke="#ff8a3d" stroke-width="1.2"/>`);
+ s.push(`<rect x="${z.activity[0]}" y="${ty(z.y+10)}" width="${z.activity[1]-z.activity[0]}" height="10" fill="none" stroke="#ff8a3d" stroke-width="1.2"/>`);
  s.push('</svg>');$('townsvg').outerHTML=s.join('').replace('<svg ','<svg id="townsvg" role="img" aria-label="Site plan of the demo town" ');
  $('townsvg').addEventListener('click',townClick);
 }
@@ -156,9 +157,9 @@ function townClick(e){const el=e.target.closest('[data-t]');if(!el)return;const 
  else if(t==='house'){o=T.houses[i];$('tinfo').innerHTML=`<h3>House on ${esc(o.lot)}</h3>`+dl({plan:o.plan+(o.mirror?' (mirrored)':''),palette:o.palette,footprint:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,furnished:o.furnished?'yes, every floor':'exterior + furnished from the same plan',rule:o.rule,why:o.why})}
  else if(t==='lot'){o=T.lots[i];$('tinfo').innerHTML=`<h3>Lot ${esc(o.id)}</h3>`+dl({size:`${o.w} x ${o.d} ft`,faces:o.facing,use:o.use,why:o.why,rule:'placement_rules.lot setbacks front 25, side 5, rear 25 ft'})}
  else if(t==='shop'){o=T.shops[i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({store:o.id,size:`${o.w} x ${o.d} ft`,rule:o.rule,why:o.why})}
- else if(t==='parking'){o=T.parking;$('tinfo').innerHTML=`<h3>Shop parking</h3>`+dl({stalls:o.stalls,accessible:o.ada,modules:o.modules,rule:o.rule,why:o.why})}
- else if(t==='alley'){o=T.alley;$('tinfo').innerHTML=`<h3>Service alley</h3>`+dl({width:o.d+' ft',rule:o.rule,why:o.why})}
- else if(t==='yard'){o=T.yard;$('tinfo').innerHTML=`<h3>Staging yard</h3>`+dl({size:`${o.w} x ${o.d} ft`,rule:o.rule,why:o.why,'work zone':`${T.zone.street}: ${T.zone.lane_closed}, taper ${T.zone.taper_ft} ft; ${T.zone.rule}`})}
+ else if(t==='site'){o=T.sites[i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({block:o.block+' ('+(T.blocks[o.block]||{}).district+')',kind:o.kind,size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.faces,stalls:o.stalls!=null?`${o.stalls} (${o.levels} level${o.levels>1?'s':''}), ${o.ada} accessible`:undefined,spec:o.spec,rule:o.rule,why:o.why,'work zone':o.kind==='yard'?`${T.zone.street}: ${T.zone.lane_closed}, taper ${T.zone.taper_ft} ft; ${T.zone.rule}`:undefined})}
+ else if(t==='alley'){o=T.alleys[i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({width:o.d+' ft',rule:o.rule,why:o.why})}
+ else if(t==='block'){o=T.blocks[i]}
 }
 townDraw();
 // house plans

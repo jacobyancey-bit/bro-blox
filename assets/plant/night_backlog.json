@@ -300,10 +300,11 @@
     },
     {
       "id": "town_hub_layout",
-      "status": "todo",
+      "status": "done",
       "priority": "demo",
-      "what": "3x3 town hub per demo_town.json town_hub_proposal (after owner approval): demo_blueprint.town() rewrite, districts, road hierarchy, utility network, transit",
-      "sources": "demo_town.json, traffic_standards.json"
+      "what": "3x3 town hub (owner approved 2026-12-22): demo_town.json blocks + street_plan + control, demo_blueprint.town() rewritten (street classes, signals, district sites, alleys + pole lines, pad-mounts, parking math, school zone, bus loop, SE work zone), blueprint page redrawn",
+      "sources": "demo_town.json, traffic_standards.json",
+      "next": "game-side town builder reads .work/demo/blueprint.json; build the missing hub products (signals, bus shelters, park set, monument, fire engine, tow truck, buses)"
     },
     {
       "id": "gas_station_line",

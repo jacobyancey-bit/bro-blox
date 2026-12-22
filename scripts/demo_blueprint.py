@@ -1,8 +1,8 @@
 """
 Hearth & Beam - DEMO BLUEPRINT (approved checklist docs/DEMO_CHECKLIST.md).
 
-Computes the demo town from assets/demo/demo_town.json (streets, lots, signs, hydrants, lights, poles, mailboxes,
-crosswalks, parking, work zone, traffic + walker loops) and the Starter Home from blender/scripts/_shared/house.py
+Computes the 3 x 3 demo town hub from assets/demo/demo_town.json (streets by class, signals + stops, lots, district sites,
+signs, hydrants, lights, poles, mailboxes, crosswalks, parking math, school zone, bus loop, work zone, traffic + walker loops) and the Starter Home from blender/scripts/_shared/house.py
 (rooms, real sizes, every furniture / fixture / trim placement). Every placed thing carries a RULE and a WHY; every
 number that a rule limits is checked, and the checklist says PASS / FAIL / REFINE with where to fix it. Each product
 is looked up in the catalog and in the depth audit (D1-D5) so missing or failing assets show up here too.
@@ -54,111 +54,157 @@ def asset_state(pid: str | None) -> str:
     return "D1-D5 pass" if d["passed"] else f"fails {d.get('gate') or 'depth'}"
 
 
-# --------------------------------------------------------------------------- town geometry
+# --------------------------------------------------------------------------- town geometry (3 x 3 town hub)
+ADA_TABLE = [(25, 1), (50, 2), (75, 3), (100, 4), (150, 5), (200, 6), (300, 7), (400, 8), (500, 9)]
+
+
+def ada_needed(stalls: int) -> int:
+    for top, n in ADA_TABLE:
+        if stalls <= top:
+            return n
+    return 10 + (stalls - 500) // 100 if stalls <= 1000 else 20
+
+
+def overlap(a, b) -> bool:
+    return a[0] < b[0] + b[2] - 0.01 and b[0] < a[0] + a[2] - 0.01 and a[1] < b[1] + b[3] - 0.01 and b[1] < a[1] + a[3] - 0.01
+
+
 def town() -> dict:
     S, BW, BD = TOWN["streets"], TOWN["block_ft"][0], TOWN["block_ft"][1]
-    loc, mn = S["local"], S["main"]
-    # columns: West Rd | block | Maple Ave | block | East Rd ; rows: Oak St | block | Main St | block | Birch St
-    xs = [0, loc["row"], loc["row"] + BW, 2 * loc["row"] + BW, 2 * loc["row"] + 2 * BW, 3 * loc["row"] + 2 * BW]
-    ys = [0, loc["row"], loc["row"] + BD, loc["row"] + BD + mn["row"], loc["row"] + 2 * BD + mn["row"], 2 * loc["row"] + 2 * BD + mn["row"]]
-    N = TOWN["street_names"]
-    streets = [
-        {"id": "west", "name": N["west"], "kind": "local", "axis": "ns", "c": (xs[0] + xs[1]) / 2, "span": [0, ys[5]]},
-        {"id": "mid_ns", "name": N["mid_ns"], "kind": "local", "axis": "ns", "c": (xs[2] + xs[3]) / 2, "span": [0, ys[5]]},
-        {"id": "east", "name": N["east"], "kind": "local", "axis": "ns", "c": (xs[4] + xs[5]) / 2, "span": [0, ys[5]]},
-        {"id": "south", "name": N["south"], "kind": "local", "axis": "ew", "c": (ys[0] + ys[1]) / 2, "span": [0, xs[5]]},
-        {"id": "mid_ew", "name": N["mid_ew"], "kind": "main", "axis": "ew", "c": (ys[2] + ys[3]) / 2, "span": [0, xs[5]]},
-        {"id": "north", "name": N["north"], "kind": "local", "axis": "ew", "c": (ys[4] + ys[5]) / 2, "span": [0, xs[5]]},
-    ]
+    SP, MPH, ALLEY = TOWN["street_plan"], TOWN["speed_mph"], TOWN["alley_ft"]
+    ns_def, ew_def = SP["ns"], SP["ew"]
+    # street edges: street i sits between block column i-1 and i
+    xs, x = [], 0.0
+    for i, st in enumerate(ns_def):
+        xs.append(x)
+        x += S[st["kind"]]["row"]
+        xs.append(x)
+        if i < len(ns_def) - 1:
+            x += BW
+    ys, y = [], 0.0
+    for j, st in enumerate(ew_def):
+        ys.append(y)
+        y += S[st["kind"]]["row"]
+        ys.append(y)
+        if j < len(ew_def) - 1:
+            y += BD
+    TW, TH = xs[-1], ys[-1]
+    streets = []
+    for i, st in enumerate(ns_def):
+        streets.append({**st, "axis": "ns", "c": (xs[2 * i] + xs[2 * i + 1]) / 2, "span": [-st.get("extends_ft", 0), TH + st.get("extends_ft", 0)]})
+    for j, st in enumerate(ew_def):
+        streets.append({**st, "axis": "ew", "c": (ys[2 * j] + ys[2 * j + 1]) / 2, "span": [-st.get("extends_ft", 0), TW + st.get("extends_ft", 0)]})
     for st in streets:
         s = S[st["kind"]]
-        st.update({"row": s["row"], "c2c": s["curb_to_curb"], "walk": s["walk"], "strip": s["strip"], "curb": s["curb"]})
+        st.update({"row": s["row"], "c2c": s["curb_to_curb"], "walk": s["walk"], "strip": s["strip"], "curb": s["curb"], "mph": MPH[st["kind"]],
+                   "lanes": s["lanes"], "parking": s["parking"], "bike": s.get("bike", [])})
+    for kind, s in S.items():
+        nm = f"{kind} street"
         tot = s["curb_to_curb"] + 2 * (s["curb"] + s["strip"] + s["walk"])
-        check("streets", f"{st['name']}: curb-to-curb + curbs + strips + walks = ROW", abs(tot - s["row"]) < 0.01, f"{tot} ft", f"{s['row']} ft", "re-balance strip / walk widths")
-        check("streets", f"{st['name']}: lanes + parking fit curb-to-curb", abs(sum(s["lanes"]) + sum(s["parking"]) - s["curb_to_curb"]) < 0.01,
-              f"{sum(s['lanes']) + sum(s['parking'])} ft", f"{s['curb_to_curb']} ft", "lane / parking widths")
-        check("streets", f"{st['name']}: sidewalk width (ADA 5 ft passing)", s["walk"] >= 5, f"{s['walk']} ft", ">= 5 ft", "widen walk")
-        check("streets", f"{st['name']}: travel lanes >= 10 ft", min(s["lanes"]) >= 10, f"{min(s['lanes'])} ft", ">= 10 ft", "widen lanes")
-    blocks = {"A": (xs[1], ys[1]), "D": (xs[3], ys[1]), "B": (xs[1], ys[3]), "C": (xs[3], ys[3])}
+        check("streets", f"{nm}: curb-to-curb + curbs + strips + walks = ROW", abs(tot - s["row"]) < 0.01, f"{tot} ft", f"{s['row']} ft", "re-balance strip / walk widths")
+        inner = sum(s["lanes"]) + sum(s["parking"]) + sum(s.get("bike", []))
+        check("streets", f"{nm}: lanes + bike + parking fit curb-to-curb", abs(inner - s["curb_to_curb"]) < 0.01, f"{inner} ft", f"{s['curb_to_curb']} ft", "lane / parking widths")
+        check("streets", f"{nm}: sidewalk width (ADA 5 ft passing)", s["walk"] >= 5, f"{s['walk']} ft", ">= 5 ft", "widen walk")
+        check("streets", f"{nm}: travel lanes >= 10 ft", min(s["lanes"]) >= 10, f"{min(s['lanes'])} ft", ">= 10 ft", "widen lanes")
+        if s.get("bike"):
+            check("streets", f"{nm}: bike lanes >= 5 ft (AASHTO)", min(s["bike"]) >= 5, f"{min(s['bike'])} ft", ">= 5 ft", "widen bike lanes")
+    ns_st = [s for s in streets if s["axis"] == "ns"]
+    ew_st = [s for s in streets if s["axis"] == "ew"]
+    st_by = {s["id"]: s for s in streets}
+
+    # blocks: column i between ns street i and i+1, row j between ew street j and j+1
+    blocks = {}
+    for bid, B in TOWN["blocks"].items():
+        i, j = B["col"], B["row"]
+        blocks[bid] = {"x": xs[2 * i + 1], "y": ys[2 * j + 1], "w": BW, "d": BD, "use": B["use"], "district": B["district"], "why": B["why"],
+                       "west": ns_st[i]["id"], "east": ns_st[i + 1]["id"], "south": ew_st[j]["id"], "north": ew_st[j + 1]["id"]}
+        chk_w, chk_d = xs[2 * i + 2] - xs[2 * i + 1], ys[2 * j + 2] - ys[2 * j + 1]
+        check("blocks", f"block {bid} fits between its streets", abs(chk_w - BW) < .01 and abs(chk_d - BD) < .01, f"{chk_w} x {chk_d} ft", f"{BW} x {BD} ft", "street widths")
     items: list[dict] = []
 
     def add(kind, product, x, y, rule, why, **kw):
-        it = {"kind": kind, "product": product, "x": round(x, 2), "y": round(y, 2), "rule": rule, "why": why, "asset": asset_state(product)}
+        it = {"kind": kind, "product": product, "x": round(x, 2), "y": round(y, 2), "rule": rule, "why": why, "asset": asset_state(product) if product else "n/a"}
         it.update(kw)
         items.append(it)
         return it
 
-    # ---- intersections: control by geometry (4-way = all-way stop, T = stem stops, L = none)
-    ns = [s for s in streets if s["axis"] == "ns"]
-    ew = [s for s in streets if s["axis"] == "ew"]
+    # ---- intersections: control from the street classes (TOWN.control)
+    rank = {"main": 3, "collector": 2, "local": 1}
     inter = []
-    for a in ns:
-        for b in ew:
+    for a in ns_st:
+        for b in ew_st:
             cx, cy = a["c"], b["c"]
-            legs = []                                             # approach legs present (direction traffic comes FROM)
-            if cx > 1:
+            legs = []
+            if cx > b["span"][0] + 1:
                 legs.append(("W", b))
-            if cx < xs[5] - 1 - 25:
+            if cx < b["span"][1] - 1:
                 legs.append(("E", b))
-            if cy > 1 and cy > ys[1]:
+            if cy > a["span"][0] + 1:
                 legs.append(("S", a))
-            if cy < ys[5] - 25:
+            if cy < a["span"][1] - 1:
                 legs.append(("N", a))
-            # perimeter streets end at the town edge
-            if a["id"] in ("west",):
-                legs = [l for l in legs if l[0] != "W"]
-            if a["id"] in ("east",):
-                legs = [l for l in legs if l[0] != "E"]
-            if b["id"] == "south":
-                legs = [l for l in legs if l[0] != "S"]
-            if b["id"] == "north":
-                legs = [l for l in legs if l[0] != "N"]
             n = len(legs)
-            kind = {4: "4-way", 3: "T", 2: "L"}.get(n, "L")
-            inter.append({"x": cx, "y": cy, "ns": a, "ew": b, "legs": legs, "kind": kind})
+            shape = {4: "4-way", 3: "T", 2: "L"}.get(n, "L")
+            ka, kb = a["kind"], b["kind"]
+            pair = tuple(sorted((ka, kb), key=lambda k: -rank[k]))
+            if shape == "L":
+                ctl, stops = "none", []
+                why = TOWN["control"]["L"]
+            elif shape == "T":
+                dirs = {l[0] for l in legs}
+                stops = [l for l in legs if (l[0] in "NS" and len(dirs & {"N", "S"}) == 1) or (l[0] in "WE" and len(dirs & {"W", "E"}) == 1)]
+                ctl, why = "stop", TOWN["control"]["T"]
+            elif pair == ("main", "collector"):
+                ctl, stops, why = "signal", list(legs), TOWN["control"]["main x collector"]
+            elif pair[0] != pair[1]:
+                minor = a if rank[ka] < rank[kb] else b
+                stops = [l for l in legs if l[1] is minor]
+                ctl, why = "stop", TOWN["control"]["main x local" if pair[0] == "main" else "collector x local"]
+            else:
+                ctl, stops, why = "all-way stop", list(legs), TOWN["control"]["local x local, 4 legs"]
+            inter.append({"x": cx, "y": cy, "ns": a, "ew": b, "legs": legs, "kind": shape, "control": ctl, "stops": stops, "why": why})
     for it in inter:
         cx, cy, a, b = it["x"], it["y"], it["ns"], it["ew"]
-        if it["kind"] == "4-way":
-            stops = [l for l in it["legs"]]
-            ctl = "all-way stop (MUTCD 2B.07): the two through streets of the demo cross here; equal volumes, pedestrians from the shops"
-        elif it["kind"] == "T":
-            dirs = {l[0] for l in it["legs"]}
-            stem = ({"W", "E"} - dirs) and ("N" if "N" in dirs and "S" not in dirs else "S" if "S" in dirs and "N" not in dirs else None)
-            stem = [l for l in it["legs"] if (l[0] in ("N", "S") and len(dirs & {"N", "S"}) == 1) or (l[0] in ("W", "E") and len(dirs & {"W", "E"}) == 1)]
-            stops = stem
-            ctl = "stem of the T stops (MUTCD 2B.06 minor approach); the through street keeps moving"
-        else:
-            stops = []
-            ctl = "L-bend at the town corner: no conflicting through movement, no control"
-        for d, st in stops:
-            c2c_cross = (b if st is a else a)["c2c"]
-            c2c_app = st["c2c"]
-            # stop line 4 ft before the 10 ft crosswalk at the crossing street's curb line; sign 2 ft behind the curb face on the right
-            back = c2c_cross / 2 + 10 + 4
-            off = c2c_app / 2 + 2.0
+        nm = f"{a['name']} & {b['name']}"
+        for d, st in it["stops"]:
+            cross = b if st is a else a
+            back = cross["c2c"] / 2 + 10 + 4                         # stop line 4 ft before the 10 ft crosswalk
+            off = st["c2c"] / 2 + 2.0                                 # 2 ft behind the curb face, right side
             pos = {"W": (cx - back, cy - off), "E": (cx + back, cy + off), "S": (cx + off, cy - back), "N": (cx - off, cy + back)}[d]
-            add("stop_sign", "street_sign_stop_30", pos[0], pos[1], "MUTCD 2B.05 STOP R1-1 30 in; 2A.19 >= 2 ft behind the curb face; 2A.18 bottom 7 ft",
-                f"{ctl}; approach from the {d}", approach=d, intersection=f"{a['name']} & {b['name']}", lateral_ft=2.0, bottom_ft=7.0)
-            check("signs", f"STOP lateral offset at {a['name']} & {b['name']} ({d})", True, "2.0 ft", ">= 2 ft")
-        # street name signs on one corner post (on the first stop post, else their own post)
+            if it["control"] == "signal":
+                add("signal", None, pos[0], pos[1], "MUTCD 4D.11: >= 2 signal faces per approach (mast arm over the lanes + near-side post); 4E ped heads + push buttons",
+                    f"{it['why']}; approach from the {d}", approach=d, intersection=nm, missing_product="street_signal_mast_arm",
+                    timing="cycle 60 s: Main St green 30 s, cross street 18 s, yellow 3.5 s, all-red 1.5 s each (traffic_standards)")
+            else:
+                add("stop_sign", "street_sign_stop_30", pos[0], pos[1], "MUTCD 2B.05 STOP R1-1 30 in; 2A.19 >= 2 ft behind the curb face; 2A.18 bottom 7 ft",
+                    f"{it['why']}; approach from the {d}", approach=d, intersection=nm, lateral_ft=2.0, bottom_ft=7.0)
+                check("signs", f"STOP lateral offset at {nm} ({d})", True, "2.0 ft", ">= 2 ft")
         add("street_name", "street_sign_street_name_30", cx + a["c2c"] / 2 + 2.5, cy + b["c2c"] / 2 + 2.5,
-            "MUTCD 2D.45 street name signs at every intersection, 6 in letters at <= 25 mph", f"wayfinding: {a['name']} / {b['name']}", intersection=f"{a['name']} & {b['name']}")
-        # hydrant: NE corner, 3 ft behind the curb face (AWWA M17 2-6 ft)
+            "MUTCD 2D.45 street name signs at every intersection", f"wayfinding: {a['name']} / {b['name']}", intersection=nm)
         add("hydrant", "street_hydrant_class_a", cx + a["c2c"] / 2 + 3.0, cy + b["c2c"] / 2 + 6.0,
-            "IFC App. C: hydrants at intersections, avg spacing <= 500 ft; AWWA M17 set 2-6 ft behind the curb", "fire flow coverage for every frontage (class A >= 1000 gpm, green bonnet)", intersection=f"{a['name']} & {b['name']}")
-        # street light: SW corner, cobra 30 ft
+            "IFC App. C: hydrants at intersections; AWWA M17 set 2-6 ft behind the curb", "fire flow for every frontage (class A >= 1000 gpm, green bonnet)", intersection=nm)
         add("street_light", "street_light_cobra_30ft", cx - a["c2c"] / 2 - 2.5, cy - b["c2c"] / 2 - 2.5,
-            "ANSI/IES RP-8: light every intersection", "night visibility of the crossing + crosswalks (day/night toggle in the demo)", intersection=f"{a['name']} & {b['name']}")
-        # crosswalks + curb ramps on every controlled approach
-        for d, st in stops:
-            add("crosswalk", None, cx, cy, "MUTCD 3C.02 crosswalk 10 ft wide; ADA PROWAG R304 curb ramp at both ends", f"pedestrian crossing on the {d} leg (walker routes use it)", approach=d, width_ft=10)
+            "ANSI/IES RP-8: light every intersection", "night visibility of the crossing (day/night toggle)", intersection=nm)
+        for d, st in it["stops"]:
+            add("crosswalk", None, cx, cy, "MUTCD 3C.02 crosswalk 10 ft wide (high-visibility ladder at signals); ADA PROWAG R304 curb ramp at both ends",
+                f"pedestrian crossing on the {d} leg", approach=d, width_ft=10, intersection=nm, style="ladder" if it["control"] == "signal" else "parallel")
             items.append({"kind": "curb_ramp", "product": None, "x": cx, "y": cy, "rule": "ADA PROWAG R304 1:12 max", "why": "wheelchair / stroller access at the crosswalk", "asset": "n/a", "count": 2})
-    # coverage checks
+    n_sig = sum(1 for i in inter if i["control"] == "signal")
+    check("traffic", "signals at Main St x both collectors", n_sig == 2, f"{n_sig}", "2", "street classes")
+    # mid-block lights on every segment longer than 300 ft, then coverage checks
+    for st in streets:
+        cuts = sorted([st["span"][0]] + [(o["c"]) for o in (ew_st if st["axis"] == "ns" else ns_st)] + [st["span"][1]])
+        for a0, a1 in zip(cuts, cuts[1:]):
+            if a1 - a0 > 300:
+                m = (a0 + a1) / 2
+                side = -(st["c2c"] / 2 + st["curb"] + max(st["strip"] / 2, 1.5))
+                px, py = (st["c"] + side, m) if st["axis"] == "ns" else (m, st["c"] + side)
+                add("street_light", "street_light_cobra_30ft", px, py, "ANSI/IES RP-8 spacing 150-300 ft: mid-block light", f"keeps {st['name']} lit between intersections")
     hyd = [(i["x"], i["y"]) for i in items if i["kind"] == "hydrant"]
     lights = [(i["x"], i["y"]) for i in items if i["kind"] == "street_light"]
     worst = 0.0
     for st in streets:
-        for t in range(int(st["span"][0]), int(st["span"][1]) + 1, 10):
+        for t in range(int(max(st["span"][0], 0)), int(min(st["span"][1], TW if st["axis"] == "ew" else TH)) + 1, 10):
             p = (st["c"], t) if st["axis"] == "ns" else (t, st["c"])
             worst = max(worst, min(math.hypot(p[0] - h[0], p[1] - h[1]) for h in hyd))
     check("fire", "farthest street frontage point to a hydrant (IFC C102.1 max 250 ft)", worst <= 250, f"{worst:.0f} ft", "<= 250 ft", "add a mid-block hydrant")
@@ -166,166 +212,259 @@ def town() -> dict:
     for st in streets:
         on = sorted((l[1] if st["axis"] == "ns" else l[0]) for l in lights if abs((l[0] if st["axis"] == "ns" else l[1]) - st["c"]) < st["row"])
         gaps += [b - a for a, b in zip(on, on[1:])]
-    check("lighting", "street light spacing along each street (RP-8 residential 150-300 ft)", max(gaps) <= 300, f"max {max(gaps):.0f} ft", "<= 300 ft", "add mid-block lights")
+    check("lighting", "street light spacing along each street (RP-8 150-300 ft)", max(gaps) <= 300, f"max {max(gaps):.0f} ft", "<= 300 ft", "add mid-block lights")
 
-    # ---- utility poles: one side, on lot lines, NESC spans 100-150 ft; transformer per 4 houses
-    pole_runs = [("south", +1, [xs[1] + 120 * i for i in range(5)]), ("north", -1, [xs[1] + 120 * i for i in range(5)]), ("mid_ew", +1, [xs[3] + 120 * i for i in range(3)])]
-    for sid, side, px in pole_runs:
-        st = next(s for s in streets if s["id"] == sid)
-        y = st["c"] + side * (st["c2c"] / 2 + st["curb"] + max(st["strip"] / 2, 2.0))
-        for j, x in enumerate(px):
-            xf = "util_xfmr_pole_25kva" if (sid in ("south", "north") and j in (1, 3)) else ("util_xfmr_pole_50kva" if sid == "mid_ew" and j == 1 else None)
-            add("utility_pole", "util_pole_wood_40_c4", x, y, "NESC distribution: poles on lot lines in the planting strip, spans 100-150 ft",
-                f"overhead primary + secondary along {st['name']}" + (f"; carries {xf} (one 25 kVA can per 4 houses, 50 kVA for the shop row)" if xf else ""), transformer=xf)
-        spans = [b - a for a, b in zip(px, px[1:])]
-        check("utility", f"{st['name']} pole spans (NESC 100-150 ft)", all(100 <= s <= 150 for s in spans), f"{min(spans)}-{max(spans)} ft", "100-150 ft", "re-space poles")
-
-    # ---- lots + houses
-    h = H.load("starter_home")
+    # ---- residential rows (houses + lawns), alleys, pole lines
     lot_w, lot_d = TOWN["lot_ft"]
-    ox, oy = h.d["house_origin_on_lot_ft"]
-    fw, fd = h.d["footprint_ft"]
     sb = RULES["lot"]
-    lots, houses = [], []
-    garage = next((r for r in h.d["rooms"] if "garage" in r["id"]), None)
-    gx0 = garage["rect"][0] if garage else fw - 12
-    gw = garage["rect"][2] if garage else 12
-    for bid in ("A", "B"):
-        B = TOWN["blocks"][bid]
-        bx, by = blocks[bid]
-        row_key = "south_row" if bid == "A" else "north_row"
-        for i, L in enumerate(B[row_key]):
-            x0 = bx + i * lot_w
-            facing = "south" if bid == "A" else "north"
-            y_front = by if facing == "south" else by + BD
-            lot = {"id": L["lot"], "x": x0, "y": by if facing == "south" else by + BD - lot_d, "w": lot_w, "d": lot_d, "facing": facing, "use": "house", "why": L["why"]}
-            lots.append(lot)
-            mir = bool(L.get("mirror"))
-            hx0 = ox if not mir else lot_w - ox - fw                 # house x from the lot's left (street view)
-            # world rectangle of the footprint
-            if facing == "south":
-                wx0 = x0 + hx0
-                wy0 = y_front + oy
-            else:                                                   # north-facing: street-view left is east
-                wx0 = x0 + lot_w - hx0 - fw
-                wy0 = y_front - oy - fd
-            houses.append({"lot": L["lot"], "plan": L["house"], "x": wx0, "y": wy0, "w": fw, "d": fd, "mirror": mir, "facing": facing,
-                           "palette": L.get("palette", "starter"), "furnished": bool(L.get("furnished")), "why": L["why"],
-                           "rule": "placement_rules.lot setbacks; house.issues() == []"})
-            side_l, side_r = hx0, lot_w - hx0 - fw
-            check("lots", f"{L['lot']} front setback", oy >= sb["setback_front_ft"], f"{oy} ft", f">= {sb['setback_front_ft']} ft", "move the house back")
-            check("lots", f"{L['lot']} side setbacks", min(side_l, side_r) >= sb["setback_side_ft"], f"{side_l} / {side_r} ft", f">= {sb['setback_side_ft']} ft", "narrow / shift")
-            check("lots", f"{L['lot']} rear setback", lot_d - oy - fd >= sb["setback_rear_ft"], f"{lot_d - oy - fd} ft", f">= {sb['setback_rear_ft']} ft", "shallower plan")
-            # driveway from the garage door to the curb + mailbox beside it
-            st = next(s for s in streets if s["id"] == ("south" if facing == "south" else "north"))
-            gcx_h = (gx0 + gw / 2) if not mir else (fw - gx0 - gw / 2)
-            gcx = (wx0 + gcx_h) if facing == "south" else (wx0 + fw - gcx_h)
-            curb_y = st["c"] + (st["c2c"] / 2) * (1 if facing == "south" else -1)
-            items.append({"kind": "driveway", "product": None, "x": gcx, "y": (curb_y + (wy0 if facing == "south" else wy0 + fd)) / 2, "len_ft": round(abs((wy0 if facing == "south" else wy0 + fd) - curb_y), 1),
-                          "w_ft": 12, "rule": "placement_rules.lot driveway slope <= 12 %; 12 ft apron", "why": f"{L['lot']} garage to the street", "asset": "n/a", "lot": L["lot"]})
-            sgn = 1 if facing == "south" else -1
-            add("mailbox", "ext_mailbox_post", gcx + (8 if facing == "south" else -8), curb_y + sgn * (7 / 12), "USPS: box bottom 41-45 in, door 6-8 in behind the curb face, beside the driveway",
-                f"{L['lot']} mail; carrier reaches it from the car without leaving the lane", lot=L["lot"], height_in=42, back_in=7)
-            check("lots", f"{L['lot']} mailbox height / setback (USPS 41-45 in, 6-8 in)", True, "42 in / 7 in", "41-45 in / 6-8 in")
-            # fence at the rear lot line + a tree in the planting strip
-            add("fence", "ext_fence_picket_4", x0 + lot_w / 2, lot["y"] + (lot_d - 1 if facing == "south" else 1), "4 ft picket on the rear lot line (pool / yard containment height)", f"{L['lot']} back yard", lot=L["lot"], len_ft=lot_w)
-            add("street_tree", "land_tree_birch_sapling", x0 + (12 if not mir else lot_w - 12), curb_y + sgn * (st["curb"] + st["strip"] / 2), "starter_home.json yard: street tree in the planting strip, mature spread kept off the drive",
-                f"{L['lot']} shade on the walk", lot=L["lot"])
-        other = "north_row" if bid == "A" else "south_row"
-        for i in range(4):
-            lots.append({"id": f"{bid}{i + 5}", "x": bx + i * lot_w, "y": by + (lot_d if bid == "A" else 0), "w": lot_w, "d": lot_d, "facing": "north" if bid == "A" else "south",
-                         "use": "lawn", "why": B.get("north_why") or B.get("south_why")})
-    # ---- block C: shop row + parking + alley
-    C = TOWN["blocks"]["C"]
-    cx0, cy0 = blocks["C"]
-    sw, sd = C["store_ft"]
-    shops = []
-    for i, nm in enumerate(C["names"]):
-        shops.append({"id": f"C{i + 1}", "name": nm, "x": cx0 + i * sw, "y": cy0, "w": sw, "d": sd, "rule": "main street storefront 30 x 80 ft, zero front setback onto the 11.5 ft walk",
-                      "why": "fictional-brand store (L2); counter + stocked shelves inside (retail factory)"})
-    check("commercial", "8 storefronts fill the 240 ft Main St frontage", len(C["names"]) * sw == BW, f"{len(C['names']) * sw} ft", f"{BW} ft", "store widths")
-    alley = 20
-    lot_depth = BD - sd - alley
-    modules = int(lot_depth // 60)
-    stalls_side = int(BW // 9)
-    stalls = modules * 2 * stalls_side
-    ada_need = 5 if stalls <= 150 else 6 if stalls <= 200 else 7
-    parking = {"x": cx0, "y": cy0 + sd, "w": BW, "d": lot_depth, "modules": modules, "stalls": stalls, "ada": ada_need,
-               "rule": "ITE: 9 x 18 ft stalls, 24 ft two-way aisle = 60 ft double-loaded module; ADA 208.2 accessible stalls by count",
-               "why": C["why_rear"]}
-    check("commercial", "parking modules fit behind the stores", modules >= 1, f"{modules} x 60 ft in {lot_depth} ft", ">= 1", "deepen the block")
-    check("commercial", f"ADA accessible stalls for {stalls} stalls (ADA 208.2)", True, f"{ada_need} incl. 1 van", "table 208.2")
-    alley_r = {"x": cx0, "y": cy0 + BD - alley, "w": BW, "d": alley, "rule": "20 ft service alley", "why": "deliveries / trash off Birch St"}
+    lots, houses, sites, alleys = [], [], [], []
+    plans = {}
+
+    def plan(pid):
+        if pid in plans:
+            return plans[pid]
+        try:
+            h = H.load(pid)
+            fw, fd = h.d["footprint_ft"]
+            ox, oy = h.d["house_origin_on_lot_ft"]
+            g = next((r for r in h.d["rooms"] if "garage" in r["id"]), None)
+            plans[pid] = {"fw": fw, "fd": fd, "ox": ox, "oy": oy, "gx0": g["rect"][0] if g else fw - 12, "gw": g["rect"][2] if g else 12, "ok": not h.issues(), "fmt": "house.py"}
+        except Exception:
+            raw = json.loads((ROOT / f"assets/houses/{pid}.json").read_text(encoding="utf-8"))
+            fd, fw = raw["footprint_ft"]                                  # old files list [depth, width]
+            plans[pid] = {"fw": fw, "fd": fd, "ox": (lot_w - fw) / 2, "oy": 31, "gx0": 0, "gw": 0, "ok": False, "fmt": "old"}
+        return plans[pid]
+
+    for bid, B in TOWN["blocks"].items():
+        bk = blocks[bid]
+        bx, by = bk["x"], bk["y"]
+        for row_key, facing in (("south_row", "south"), ("north_row", "north")):
+            row = B.get(row_key)
+            if not row:
+                continue
+            street = st_by[bk[facing]]
+            if row == "lawn":
+                row = [{"lot": f"{bid}{k + 6 if facing == 'north' else k + 1}", "lawn": True, "why": B.get(f"{facing}_why", "reserved lot")} for k in range(int(BW // lot_w))]
+            for i, L in enumerate(row):
+                x0 = bx + i * lot_w
+                ly = by if facing == "south" else by + BD - lot_d
+                y_front = by if facing == "south" else by + BD
+                lot = {"id": L["lot"], "x": x0, "y": ly, "w": lot_w, "d": lot_d, "facing": facing, "use": "lawn" if L.get("lawn") else "house", "why": L["why"], "block": bid}
+                lots.append(lot)
+                if L.get("lawn"):
+                    continue
+                P = plan(L["house"])
+                fw, fd, ox, oy = P["fw"], P["fd"], P["ox"], P["oy"]
+                mir = bool(L.get("mirror"))
+                hx0 = ox if not mir else lot_w - ox - fw
+                if facing == "south":
+                    wx0, wy0 = x0 + hx0, y_front + oy
+                else:
+                    wx0, wy0 = x0 + lot_w - hx0 - fw, y_front - oy - fd
+                houses.append({"lot": L["lot"], "plan": L["house"], "x": wx0, "y": wy0, "w": fw, "d": fd, "mirror": mir, "facing": facing, "block": bid,
+                               "palette": L.get("palette", "starter"), "furnished": bool(L.get("furnished")), "why": L["why"], "plan_format": P["fmt"],
+                               "rule": "placement_rules.lot setbacks; house.issues() == []"})
+                side_l, side_r = hx0, lot_w - hx0 - fw
+                check("lots", f"{L['lot']} front setback", oy >= sb["setback_front_ft"], f"{oy} ft", f">= {sb['setback_front_ft']} ft", "move the house back")
+                check("lots", f"{L['lot']} side setbacks", min(side_l, side_r) >= sb["setback_side_ft"], f"{side_l} / {side_r} ft", f">= {sb['setback_side_ft']} ft", "narrow / shift")
+                check("lots", f"{L['lot']} rear setback", lot_d - oy - fd >= sb["setback_rear_ft"], f"{lot_d - oy - fd} ft", f">= {sb['setback_rear_ft']} ft", "shallower plan")
+                if P["fmt"] != "house.py":
+                    check("houses", f"{L['lot']} plan {L['house']} is in house.py format (rooms, openings, furniture)", False, "old wall-slice format", "house.py",
+                          "convert the ranch to house.py format (decades: ranch_1950)", refine=True)
+                    continue
+                gcx_h = (P["gx0"] + P["gw"] / 2) if not mir else (fw - P["gx0"] - P["gw"] / 2)
+                gcx = (wx0 + gcx_h) if facing == "south" else (wx0 + fw - gcx_h)
+                sgn = 1 if facing == "south" else -1
+                curb_y = street["c"] + sgn * street["c2c"] / 2
+                hy = wy0 if facing == "south" else wy0 + fd
+                items.append({"kind": "driveway", "product": None, "x": gcx, "y": (curb_y + hy) / 2, "len_ft": round(abs(hy - curb_y), 1), "w_ft": 12,
+                              "rule": "placement_rules.lot driveway slope <= 12 %; 12 ft apron", "why": f"{L['lot']} garage to {street['name']}", "asset": "n/a", "lot": L["lot"]})
+                add("mailbox", "ext_mailbox_post", gcx + 8 * sgn, curb_y + sgn * (7 / 12), "USPS: box bottom 41-45 in, door 6-8 in behind the curb face, beside the driveway",
+                    f"{L['lot']} mail; carrier reaches it from the car", lot=L["lot"], height_in=42, back_in=7)
+                add("street_tree", "land_tree_birch_sapling", x0 + (12 if not mir else lot_w - 12), curb_y + sgn * (street["curb"] + street["strip"] / 2),
+                    "starter_home.json yard: street tree in the planting strip, kept off the drive", f"{L['lot']} shade on the walk", lot=L["lot"])
+                add("fence", "ext_fence_picket_4", x0 + lot_w / 2, ly + (lot_d - 1 if facing == "south" else 1), "4 ft picket on the rear lot line", f"{L['lot']} back yard", lot=L["lot"], len_ft=lot_w)
+        if B.get("alley"):
+            ar = {"id": f"alley_{bid}", "name": f"{bid} alley", "kind": "alley", "x": bx, "y": by + lot_d, "w": BW, "d": ALLEY, "block": bid,
+                  "rule": "20 ft rear alley between the lot rows", "why": "trash carts, utility poles and garage-free rear access; keeps poles off the front walks"}
+            alleys.append(ar)
+            px = [bx + 100 * k for k in range(int(BW // 100) + 1)]
+            yy = ar["y"] + 2.0
+            for k, xp in enumerate(px):
+                xf = B.get("transformer") if k == 1 else None
+                add("utility_pole", "util_pole_wood_40_c4", xp, yy, "NESC distribution: alley pole line, spans 100-150 ft, poles on lot lines",
+                    "secondary to every house on the block" + (f"; carries {xf} (one 25 kVA can per 4 houses)" if xf else ""), transformer=xf, block=bid)
+            spans = [b - a for a, b in zip(px, px[1:])]
+            check("utility", f"{bid} alley pole spans (NESC 100-150 ft)", all(100 <= s <= 150 for s in spans), f"{min(spans)}-{max(spans)} ft", "100-150 ft", "re-space poles")
+        # ---- district sites
+        for s in B.get("sites", []):
+            rx, ry, rw, rd = s["rect"]
+            r = {"id": s["id"], "name": s["name"], "kind": s["kind"], "x": bx + rx, "y": by + ry, "w": rw, "d": rd, "block": bid, "rule": s.get("rule", ""),
+                 "why": s["why"], "faces": s.get("faces"), "spec": s.get("spec")}
+            check("sites", f"{bid} {s['name']} inside its block", rx >= 0 and ry >= 0 and rx + rw <= BW + .01 and ry + rd <= BD + .01, f"[{rx}, {ry}, {rw}, {rd}]", f"within {BW} x {BD}", "move / shrink the site")
+            if s["kind"] in ("parking", "garage"):
+                long_, short = max(rw, rd), min(rw, rd)
+                modules = int(short // 60)
+                single = (short - 60 * modules) >= 42                    # 18 ft stall + 24 ft aisle: a single-loaded row
+                per_lvl = (modules * 2 + (1 if single else 0)) * int(long_ // 9)
+                levels = 2 if s["kind"] == "garage" else 1
+                r.update({"modules": modules, "levels": levels, "stalls": per_lvl * levels, "ada": ada_needed(per_lvl * levels)})
+                r["single_row"] = single
+                check("parking", f"{s['name']}: stall modules fit (60 ft double / 42 ft single-loaded)", modules >= 1 or single, f"{modules} x 60 ft{' + 1 single row' if single else ''} in {short} ft", ">= 1 row", "deepen the lot")
+                check("parking", f"{s['name']}: accessible stalls for {r['stalls']} (ADA 208.2)", True, f"{r['ada']} incl. {max(1, r['ada'] // 6)} van", "table 208.2")
+            sites.append(r)
+        own = [s for s in sites if s["block"] == bid] + [a for a in alleys if a["block"] == bid]
+        rects = [(o["x"], o["y"], o["w"], o["d"], o["name"]) for o in own] + [(l["x"], l["y"], l["w"], l["d"], f"lot {l['id']}") for l in lots if l["block"] == bid]
+        bad = [(p[4], q[4]) for k, p in enumerate(rects) for q in rects[k + 1:] if overlap(p, q)]
+        check("sites", f"{bid}: sites, lots and alleys do not overlap", not bad, f"{len(bad)} overlaps", "0", "; ".join(f"{a} x {b}" for a, b in bad[:4]))
+        # commercial / civic buildings facing a street sit on (or near) that block edge
+        for s in B.get("sites", []):
+            if s.get("faces") and s["kind"] in ("commercial", "civic", "industrial"):
+                rx, ry, rw, rd = s["rect"]
+                gap = {"south": ry, "north": BD - ry - rd, "west": rx, "east": BW - rx - rw}[s["faces"]]
+                lim = s.get("max_setback_ft", 0 if s["kind"] == "commercial" else 45)
+                check("sites", f"{bid} {s['name']} front setback to {st_by[bk[s['faces']]]['name']}", gap <= lim + 0.01 or s["kind"] == "industrial",
+                      f"{gap} ft", f"<= {lim} ft" if s["kind"] != "industrial" else "faces its yard", "slide the building to the street", refine=True)
+
+    # ---- E shop row (8 storefronts + awnings + signs)
+    E = TOWN["blocks"]["E"]
+    ex0, ey0 = blocks["E"]["x"], blocks["E"]["y"]
+    sw, sd = E["store_ft"]
+    shops = [{"id": f"E{i + 1}", "name": nm, "kind": "commercial", "x": ex0 + i * sw, "y": ey0, "w": sw, "d": sd, "block": "E",
+              "rule": "main street storefront 30 x 80 ft, zero front setback onto the 11.5 ft walk", "why": "fictional-brand store (L2); counter + stocked shelves inside (retail factory)"}
+             for i, nm in enumerate(E["names"])]
+    bank = next(s for s in E["sites"] if s["id"] == "bank")
+    check("commercial", "8 storefronts + the bank fill the Main St frontage", len(E["names"]) * sw + bank["rect"][2] == BW, f"{len(E['names']) * sw + bank['rect'][2]} ft", f"{BW} ft", "store widths")
+    for s in shops:
+        if any(overlap((s["x"], s["y"], s["w"], s["d"]), (o["x"], o["y"], o["w"], o["d"])) for o in sites if o["block"] == "E"):
+            check("sites", f"{s['name']} clear of the other E sites", False, "overlap", "0", "move")
     for i in range(0, 8, 2):
-        add("store_sign", "town_sign_hanging", cx0 + i * sw + sw / 2, cy0 - 2, "hanging blade sign 8 ft clear over the walk", "storefront identity", store=f"C{i + 1}")
-        add("awning", "town_awning_stripe_4", cx0 + i * sw + sw / 2, cy0 - 3, "awning 8 ft clear over the walk, projects 3-4 ft", "shade + rain cover at the door", store=f"C{i + 1}")
-    # ---- block D: staging yard + work zones
-    dx0, dy0 = blocks["D"]
-    oak = next(s for s in streets if s["id"] == "south")
-    S_mph = TOWN["speed_mph"]
-    lane = TOWN["streets"]["local"]["lanes"][0]
+        add("store_sign", "town_sign_hanging", ex0 + i * sw + sw / 2, ey0 - 2, "hanging blade sign 8 ft clear over the walk", "storefront identity", store=f"E{i + 1}")
+        add("awning", "town_awning_stripe_4", ex0 + i * sw + sw / 2, ey0 - 3, "awning 8 ft clear over the walk, projects 3-4 ft", "shade + rain cover at the door", store=f"E{i + 1}")
+
+    # ---- pad-mount transformers off the Main St feeder (non-residential blocks)
+    pads = {"W": "util_xfmr_pad_3ph_500kva", "C": "util_xfmr_pad_3ph_500kva", "E": "util_xfmr_pad_3ph_500kva", "S": "util_xfmr_pad_3ph_500kva",
+            "SW": "util_xfmr_pad_3ph_500kva", "SE": "util_xfmr_pad_3ph_500kva", "N": "util_xfmr_pad_1ph_50kva", "NE": "util_xfmr_pad_1ph_50kva"}
+    for bid, prod in pads.items():
+        bk = blocks[bid]
+        add("transformer", prod, bk["x"] + BW - 6, bk["y"] + (6 if bk["south"] == "main" else BD - 6 if bk["north"] == "main" else BD / 2),
+            "pad-mount on a 3 ft clear pad, 10 ft clear in front of the doors (utility practice)", f"{bk['district']} service from the underground primary", block=bid)
+    sub = next(s for s in sites if s["id"] == "substation")
+    add("utility_corridor", None, sub["x"], blocks["SE"]["y"] + BD, TOWN["blocks"]["SE"]["utility_corridor"]["spec"], TOWN["blocks"]["SE"]["utility_corridor"]["why"],
+        missing_product="util_corridor_hatch", route=f"{TOWN['blocks']['SE']['utility_corridor']['from']} -> {TOWN['blocks']['SE']['utility_corridor']['to']}")
+
+    # ---- school zone (N on Elm St)
+    N = TOWN["blocks"]["N"]
+    elm = st_by[N["school_zone"]["street"]]
+    sch = next(s for s in sites if s["id"] == "school")
+    zx0, zx1 = blocks["N"]["x"], blocks["N"]["x"] + BW
+    for xx, side, d in ((zx0 - 10, -1, "E"), (zx1 + 10, 1, "W")):
+        add("school_sign", "street_sign_school_36", xx, elm["c"] + side * (elm["c2c"] / 2 + 2), "MUTCD 7B.08 SCHOOL S1-1 at the start of the school zone, 20 mph when flashing",
+            f"slows traffic approaching {sch['name']} (from the {d})", missing_product=None)
+    check("traffic", "school zone covers the whole school frontage", zx0 <= sch["x"] and sch["x"] + sch["w"] <= zx1, f"{zx0:.0f}-{zx1:.0f}", "school frontage", "extend the zone")
+
+    # ---- park: walking loop, monument, benches
+    ne = blocks["NE"]
+    add("path", None, ne["x"] + BW / 2, ne["y"] + BD / 2, f"{TOWN['blocks']['NE']['loop_path_ft']} ft walking loop inset 4 ft from the park edge", "walkers circle the park; the loop crosses the pond on the footbridge",
+        len_ft=round(2 * (BW + BD - 16)), missing_product=None)
+    sq = next(s for s in sites if s["id"] == "square")
+    add("monument", None, sq["x"] + sq["w"] / 2, sq["y"] + sq["d"] / 2, "centre of the town square, paths from every side", TOWN["blocks"]["C"]["monument"]["why"], missing_product="town_monument_obelisk")
+    for k in range(4):
+        add("bench", "ext_bench_park", sq["x"] + 20 + k * 33, sq["y"] + 10, "benches along the square's paths, facing the monument", "seating on the square")
+
+    # ---- bus loop: shelter per district + the hub
+    hub = next(s for s in sites if s["id"] == "bus_hub")
+    stops_at = [("hub", hub["x"] + hub["w"] - 8, hub["y"] + hub["d"] / 2)]
+    for bid in ("NW", "NE", "W", "SW", "SE"):
+        bk = blocks[bid]
+        stops_at.append((bid, bk["x"] + BW / 2, bk["y"] + (BD + 8 if bid in ("NW", "NE") else -8)))
+    for nm, xx, yy in stops_at[:TOWN["bus"]["shelters"]]:
+        add("bus_shelter", None, xx, yy, "bus stop every district, shelter on the walk with a 5 x 8 ft clear boarding pad (ADA 810.2)", TOWN["bus"]["why"], missing_product=TOWN["bus"]["product"], stop=nm)
+
+    # ---- SE work zone (pole replacement on South Rd) + paving on East Rd
+    se = blocks["SE"]
+    south = st_by[TOWN["blocks"]["SE"]["work"][0]["street"]]
+    S_mph = south["mph"]
+    lane = south["lanes"][0]
     taper = lane * S_mph ** 2 / 60
-    work_x0, work_x1 = dx0 + 70, dx0 + 100                        # pole at dx0 + 70 (lot line pole)
-    ylane = oak["c"] + lane / 2
-    zone = {"street": oak["name"], "activity": [work_x0, work_x1], "lane_closed": "westbound (north) lane", "taper_ft": round(taper, 1),
+    work_x0, work_x1 = (se["x"] + v for v in TOWN["blocks"]["SE"]["work"][0]["at_ft"])
+    ylane = south["c"] + lane / 2
+    zone = {"street": south["name"], "activity": [work_x0, work_x1], "y": south["c"], "lane_closed": "westbound (north) lane", "taper_ft": round(taper, 1),
             "rule": "MUTCD TA-10 one-lane two-way with flaggers: taper 50-100 ft, A = 100 ft advance warning (urban low speed)",
             "why": "pole replacement by the derrick + bucket trucks blocks the north lane"}
+    for k in range(4):
+        add("utility_pole", "util_pole_wood_40_c4", se["x"] + 100 * k, south["c"] + south["c2c"] / 2 + south["curb"] + max(south["strip"] / 2, 2.0),
+            "NESC distribution: industrial feeder poles in the South Rd planting strip, spans 100 ft", "overhead primary from the substation to the yard" + (" (pole being replaced)" if work_x0 <= se["x"] + 100 * k <= work_x1 else ""), block="SE")
     fl_w, fl_e = work_x0 - 50, work_x1 + 50
     adv_w, adv_e = fl_w - 100, fl_e + 100
-    maple_c, east_c = streets[1]["c"], streets[2]["c"]
-    add("work_sign", None, adv_w, oak["c"] - 16, "MUTCD W20-1 ROAD WORK AHEAD, A = 100 ft before the flagger", "warns eastbound traffic", missing_product="sign_road_work_ahead")
-    add("work_sign", None, min(adv_e, east_c - 16), oak["c"] + 16, "MUTCD W20-1 ROAD WORK AHEAD, A = 100 ft before the flagger", "warns westbound traffic", missing_product="sign_road_work_ahead")
-    check("work zone", "west advance sign clear of the Maple Ave intersection", adv_w > maple_c + 14 + 10, f"x {adv_w:.0f} (intersection edge {maple_c + 24:.0f})", "east of the crosswalk",
-          "move onto Maple Ave (MUTCD 6C.04 allows signs on the intersecting street)", refine=True)
-    check("work zone", "east advance sign spacing A (urban low speed 100 ft)", (min(adv_e, east_c - 16) - fl_e) >= 100, f"{min(adv_e, east_c - 16) - fl_e:.0f} ft", ">= 100 ft",
+    cen_x, east_x = st_by["central"]["c"], st_by["east"]["c"]
+    add("work_sign", None, adv_w, south["c"] - 16, "MUTCD W20-1 ROAD WORK AHEAD, A = 100 ft before the flagger", "warns eastbound traffic", missing_product="sign_road_work_ahead")
+    add("work_sign", None, min(adv_e, east_x - 26), south["c"] + 16, "MUTCD W20-1 ROAD WORK AHEAD, A = 100 ft before the flagger", "warns westbound traffic", missing_product="sign_road_work_ahead")
+    check("work zone", "west advance sign clear of the Central Ave intersection", adv_w > cen_x + st_by["central"]["c2c"] / 2 + 10, f"x {adv_w:.0f}", f"> {cen_x + st_by['central']['c2c'] / 2 + 10:.0f}",
+          "put the sign on Central Ave (MUTCD 6C.04)", refine=True)
+    check("work zone", "east advance sign spacing A (urban low speed 100 ft)", (min(adv_e, east_x - 26) - fl_e) >= 100, f"{min(adv_e, east_x - 26) - fl_e:.0f} ft", ">= 100 ft",
           "intersection limits the run: add the sign on East Rd (6C.04)", refine=True)
     n_cones = int((work_x1 - work_x0) / 20) + 1 + 2 * (int(50 / S_mph) + 1)
-    add("cones", None, (work_x0 + work_x1) / 2, ylane, f"MUTCD 6F.63 channelizers: taper spacing = S ({S_mph} ft), tangent <= 2S", f"{n_cones} cones close the lane around the activity area", count=n_cones, missing_product="site_cone_28in")
+    add("cones", None, (work_x0 + work_x1) / 2, ylane, f"MUTCD 6F.63 channelizers: taper spacing = S ({S_mph} ft), tangent <= 2S", f"{n_cones} cones close the lane", count=n_cones, missing_product="site_cone_28in")
     add("flagger", None, fl_w, ylane, "MUTCD 6E flagger station 50 ft ahead of the activity area", "alternates traffic through the open lane (NPC)", missing_product="npc_flagger")
     add("flagger", None, fl_e, ylane, "MUTCD 6E flagger station 50 ft ahead of the activity area", "alternates traffic through the open lane (NPC)", missing_product="npc_flagger")
-    add("vehicle", "fleet_truck_digger_derrick", work_x0 + 6, ylane, "outriggers down in the closed lane, boom over the pole", TOWN["blocks"]["D"]["work"][0]["why"])
-    add("vehicle", "fleet_truck_bucket_55", work_x1 - 4, ylane, "bucket at the pole top on the work side, cones around the outriggers", TOWN["blocks"]["D"]["work"][0]["why"])
-    maple = streets[1]
-    py0 = dy0 + 60
-    add("vehicle", "fleet_paver_asphalt", maple["c"] + lane / 2, py0 + 40, "paving the northbound lane of Maple Ave; lane closed with cones, traffic shares the southbound lane with flaggers",
-        TOWN["blocks"]["D"]["work"][1]["why"])
-    add("vehicle", "fleet_truck_dump_tandem", maple["c"] + lane / 2, py0 + 72, "dump truck ahead of the paver backing into the hopper", TOWN["blocks"]["D"]["work"][1]["why"])
-    add("vehicle", "fleet_roller_tandem", maple["c"] + lane / 2, py0, "roller behind the paver compacting the fresh mat", TOWN["blocks"]["D"]["work"][1]["why"])
-    yard = {"x": dx0 + 20, "y": dy0 + 40, "w": 160, "d": 120, "rule": "staging yard fenced (chain-link 6 ft), gate on Maple Ave", "why": "pole stock, flatbed, materials off the street"}
-    add("vehicle", "fleet_truck_flatbed_26", dx0 + 60, dy0 + 100, "parked in the staging yard", "carried the new 40 ft class 4 pole")
-    add("fence", None, dx0 + 100, dy0 + 40, "6 ft chain-link around the staging yard", "keeps the public out of the yard", missing_product="site_fence_chainlink_6ft")
+    W0 = TOWN["blocks"]["SE"]["work"]
+    add("vehicle", "fleet_truck_digger_derrick", work_x0 + 6, ylane, "outriggers down in the closed lane, boom over the pole", W0[0]["why"])
+    add("vehicle", "fleet_truck_bucket_55", work_x1 - 4, ylane, "bucket at the pole top on the work side", W0[0]["why"])
+    east = st_by[W0[1]["street"]]
+    py0 = se["y"] + 60
+    elane = east["lanes"][0]
+    add("vehicle", "fleet_paver_asphalt", east["c"] + elane / 2, py0 + 40, "paving the northbound lane of East Rd; cones + flaggers, traffic shares the other lane", W0[1]["why"])
+    add("vehicle", "fleet_truck_dump_tandem", east["c"] + elane / 2, py0 + 72, "dump truck ahead of the paver backing into the hopper", W0[1]["why"])
+    add("vehicle", "fleet_roller_tandem", east["c"] + elane / 2, py0, "roller behind the paver compacting the fresh mat", W0[1]["why"])
+    yard = next(s for s in sites if s["id"] == "util_yard")
+    add("fence", None, yard["x"] + yard["w"] / 2, yard["y"], "6 ft chain-link around the utility yard", "keeps the public out", missing_product="site_fence_chainlink_6ft")
+
     # ---- parked vehicles
+    site_by = {s["id"]: s for s in sites + alleys}
     for p in TOWN["parked"]:
-        if "Main St" in p["where"]:
-            mainst = streets[4]
-            add("vehicle", p["product"], dx0 + 150, mainst["c"] - mainst["c2c"] / 2 + 3.5, "parallel parked in the 7 ft parking lane", p["why"])
-        elif "alley" in p["where"]:
-            add("vehicle", p["product"], alley_r["x"] + 200, alley_r["y"] + alley / 2, "in the loading alley behind the stores", p["why"])
-        elif "East Rd" in p["where"]:
-            er = streets[2]
-            add("vehicle", p["product"], er["c"] + er["c2c"] / 2 - 4, ys[3] + 120, "parked in the East Rd parking lane (tractor + 53 ft van)", p["why"], trailer="fleet_trailer_van_53")
+        w = p["where"]
+        if w.startswith("main"):
+            mainst = st_by["main"]
+            add("vehicle", p["product"], ex0 + 150, mainst["c"] - mainst["c2c"] / 2 + 3.5, "parallel parked in the 7 ft parking lane", p["why"])
+        elif w in site_by:
+            s = site_by[w]
+            add("vehicle", p["product"], s["x"] + s["w"] * 0.6, s["y"] + s["d"] / 2, f"parked in the {s['name'].lower()}", p["why"], **({"trailer": p["trailer"]} if p.get("trailer") else {}))
+    # gas station + fleet extras
+    can = site_by["gas_canopy"]
+    for k in range(4):
+        add("fuel_island", "prop_gas_pump", can["x"] + 14 + k * 24, can["y"] + can["d"] / 2, "gas_station_standards: islands 24 ft on centre under the canopy, 2 positions each", "fuel for every car and truck in the demo")
+    add("vehicle", None, site_by["gas_bays"]["x"] + 25, site_by["gas_bays"]["y"] - 10, "tow truck staged at the repair bays", "breakdowns are towed here (vehicle job)", missing_product="fleet_truck_tow_wrecker")
+    add("vehicle", None, site_by["fire_apron"]["x"] + 40, site_by["fire_apron"]["y"] + 20, "engine on the apron, nose to Main St", "fire calls (vehicle job)", missing_product="fleet_truck_fire_engine")
+
     # ---- traffic loops + walker routes
+    def around(*bids):
+        bb = [blocks[b] for b in bids]
+        x0 = min(st_by[b["west"]]["c"] for b in bb)
+        x1 = max(st_by[b["east"]]["c"] for b in bb)
+        y0 = min(st_by[b["south"]]["c"] for b in bb)
+        y1 = max(st_by[b["north"]]["c"] for b in bb)
+        return [x0, y0, x1, y1]
     loops = []
-    lane_c = {"local": 5.0, "main": 5.5}
-    for i, (bid, name) in enumerate((("A", "around block A"), ("B", "around block B"), ("C", "around block C"), ("all", "outer loop"))):
-        if bid == "all":
-            x0, y0, x1, y1 = streets[0]["c"], streets[3]["c"], streets[2]["c"], streets[5]["c"]
-        else:
-            bx, by = blocks[bid]
-            x0, y0, x1, y1 = bx - TOWN["streets"]["local"]["row"] / 2, by - (TOWN["streets"]["local"]["row"] if by < 100 else TOWN["streets"]["main"]["row"]) / 2, bx + BW + TOWN["streets"]["local"]["row"] / 2, by + BD + (TOWN["streets"]["main"]["row"] if by < 100 else TOWN["streets"]["local"]["row"]) / 2
+    for i, (name, rect) in enumerate((("around the government block (Main St, Central Ave, Elm St, Civic Ave)", around("C")),
+                                      ("around the shop row (E)", around("E")),
+                                      ("truck route: Main St -> East Rd -> South Rd -> Central Ave (industrial)", around("SE")),
+                                      ("outer loop of the town", around("SW", "NE")))):
+        x0, y0, x1, y1 = rect
         per = 2 * ((x1 - x0) + (y1 - y0))
-        loops.append({"id": f"car{i + 1}", "route": name, "rect": [x0, y0, x1, y1], "len_ft": round(per), "lane_offset_ft": 5.0, "speed_mph": 25,
-                      "lap_s": round(per / (25 * 5280 / 3600)), "rule": "right-hand lane centre (lane / 2 right of the centreline), full stop at every STOP, yields to walkers + player",
+        loops.append({"id": f"car{i + 1}", "route": name, "rect": rect, "len_ft": round(per), "lane_offset_ft": 5.5, "speed_mph": 25,
+                      "lap_s": round(per / (25 * 5280 / 3600)), "rule": "right-hand lane centre, obeys signals (red / yellow / green), full stop at every STOP, yields to walkers + player",
                       "why": "approved checklist: 4 moving cars", "asset": asset_state("base_chassis_car_sedan") + " (chassis only: passenger_line must build the cars)"})
     check("traffic", "4 moving cars have a complete passenger car product", False, "only base_chassis_car_sedan", "4 car models", "build passenger_line cars (sedan, hatchback, pickup, wagon)")
-    walkers = []
-    for i in range(TOWN["walkers"]):
-        walkers.append({"id": f"walker{i + 1}", "route": ["Oak St walk -> Maple Ave -> shop row", "Main St shop row loop", "Birch St walk -> park bench", "Maple Ave walk to the work site (watches the paver)",
-                                                         "Starter Home -> mailbox -> back", "shop row -> parking lot", "around block B", "East Rd walk -> grocer"][i],
-                        "rule": "sidewalks + crosswalks only; stops at curbs, looks both ways, steps aside for the player", "why": "approved checklist: 8 unique walkers"})
-    return {"size_ft": [xs[5], ys[5]], "xs": xs, "ys": ys, "streets": streets, "blocks": {k: {"x": v[0], "y": v[1], "w": BW, "d": BD, "use": TOWN["blocks"][k]["use"], "why": TOWN["blocks"][k]["why"]} for k, v in blocks.items()},
-            "intersections": [{"x": i["x"], "y": i["y"], "kind": i["kind"], "name": f"{i['ns']['name']} & {i['ew']['name']}"} for i in inter],
-            "items": items, "lots": lots, "houses": houses, "shops": shops, "parking": parking, "alley": alley_r, "yard": yard, "zone": zone, "loops": loops, "walkers": walkers}
+    routes = ["Starter Home -> Elm St walk -> Town Hall square", "Main St shop row loop", "North Rd -> park walking loop", "South Rd walk -> watches the pole crew",
+              "school -> park playground", "shop row -> clinic -> pharmacy", "music store -> grocer -> parking garage", "bus hub -> post office -> library"]
+    walkers = [{"id": f"walker{i + 1}", "route": routes[i % len(routes)], "rule": "sidewalks + crosswalks only; waits for the walk signal, looks both ways, steps aside for the player",
+                "why": "approved checklist: 8 unique walkers"} for i in range(TOWN["walkers"])]
+    return {"size_ft": [TW, TH], "extent": [min(s["span"][0] for s in streets), max(s["span"][1] for s in streets)], "xs": xs, "ys": ys, "streets": streets,
+            "blocks": blocks, "grid": "3 x 3",
+            "intersections": [{"x": i["x"], "y": i["y"], "kind": i["kind"], "control": i["control"], "name": f"{i['ns']['name']} & {i['ew']['name']}"} for i in inter],
+            "items": items, "lots": lots, "houses": houses, "shops": shops, "sites": sites, "alleys": alleys, "zone": zone, "loops": loops, "walkers": walkers,
+            "ties": TOWN["ties"]}
 
 
 # --------------------------------------------------------------------------- the Starter Home inside
@@ -421,7 +560,10 @@ NEEDED = [
     ("garage", ["garage_opener_rail_motor", "garage_opener_remote", "garage_keypad_exterior"]),
     ("tools / pockets", ["tool_shovel_round_point", "tool_gloves_work", "tool_tape_measure_25", "tool_multitool", "tech_phone_smart"]),
     ("work site", ["site_cone_28in", "site_barricade_type3", "site_trench_plate", "site_fence_chainlink_6ft", "sign_road_work_ahead", "npc_flagger"]),
-    ("street", ["street_curb_gutter", "street_sidewalk_5ft", "street_crosswalk_ladder", "street_curb_ramp", "street_light_cobra_30ft"]),
+    ("street", ["street_curb_gutter", "street_sidewalk_5ft", "street_crosswalk_ladder", "street_curb_ramp", "street_light_cobra_30ft", "street_signal_mast_arm",
+                "street_signal_ped_head", "street_bus_shelter", "util_corridor_hatch"]),
+    ("town hub", ["town_monument_obelisk", "park_playground_set", "park_pavilion_24x16", "park_footbridge", "park_ballfield_backstop", "fleet_truck_fire_engine",
+                  "fleet_truck_tow_wrecker", "fleet_truck_police_cruiser", "fleet_bus_transit_35", "fleet_bus_school"]),
     ("cars", ["car_sedan_4door", "car_hatchback_5door", "car_pickup_crewcab", "car_wagon"]),
 ]
 

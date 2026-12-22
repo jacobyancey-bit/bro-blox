@@ -19,15 +19,16 @@ Decisions so far (owner, 2026-12-22):
 
 Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked while playing (pass / fail + note).
 
-## 1. Town layout (SEE)
-- [ ] 2x2 blocks on the tile floor: streets around and between them, curbs, sidewalks, crosswalks, corner ramps, one 4-way intersection in the middle
-- [ ] Street signs at every corner (stop, street name, speed limit, one way, school / ped crossing where used)
-- [ ] Street lights and utility poles with wires overhead; manholes, meters and hydrants where code places them
-- [ ] Starter Home on its lot: driveway, garage, yard, fence, mailbox, meters on the back wall
-- [ ] Blocks A + B: neighbour houses from the home factory with yards, driveways, fences, mailboxes
-- [ ] Block C: main street shop row, fictional brands only, with awnings, hanging signs, counters, stocked shelves, enterable
-- [ ] Block D: utility work site with bucket + derrick trucks, paver + roller, cones, barricades, open trench / manhole
-- [ ] 4 moving cars on traffic loops; parked trucks (service, box, flatbed, tractor-trailer) along the curbs
+## 1. Town layout (SEE) - 3 x 3 town hub (owner approved 2026-12-22, replaces 2 x 2)
+- [ ] 3 x 3 blocks on the tile floor: Main St (arterial, centre turn lane) east-west, Civic Ave + Central Ave (collectors, bike lanes) north-south, local streets around; curbs, sidewalks, crosswalks, corner ramps
+- [ ] Traffic signals at Main St x Civic Ave and Main St x Central Ave (with walk signals); stop signs everywhere else by street class (local stops for Main St / collectors, all-way at local 4-ways)
+- [ ] Street signs at every corner (stop, street name, speed limit, school zone on Elm St)
+- [ ] Street lights at every corner + mid-block; pole lines on the residential alleys and South Rd; pad-mount transformers on the other blocks; hydrants at every corner
+- [ ] NW: Starter Home (lot NW1) on its lot with driveway, garage, yard, fence, mailbox, meters; 3 neighbour houses
+- [ ] N: 3 houses + the 1950s ranch on North Rd; Larkspur Elementary + playground + bus drop-off on Elm St
+- [ ] NE park, W civic, C government, E commercial row + bank + clinic, SW gas stations, S music store + grocer + garage + lot, SE industrial (see 1d)
+- [ ] SE / South Rd: utility work site with bucket + derrick trucks (pole replacement), paver + roller on East Rd, cones, flaggers, barricades
+- [ ] 4 moving cars on traffic loops (government block, shop row, truck route, outer loop); parked trucks (service, box, flatbed, tractor-trailer at the dock)
 
 ## 1a. Parking, walkways and crossings (SEE + INSPECT) - round 5
 - [ ] Main street surface lot behind / beside the shops: 9 x 18 ft stalls, 24 ft two-way aisles, 4 in painted stripes, wheel stops, light poles, landscaped islands
@@ -58,9 +59,9 @@ Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked
 - [ ] Staff routine: open (alarm, drawers), breaks on schedule, close (count drawers, safe drop, arm alarm)
 - [ ] Aisles: 72 in main loop, 48 in secondary, 36 in min (ADA)
 
-## 1d. Town hub districts (SEE + INSPECT) - round 7, layout proposed
+## 1d. Town hub districts (SEE + INSPECT) - round 7, layout approved 2026-12-22
 - [ ] 3 x 3 blocks: residential (2 blocks), park, civic (fire, police, post office), government (Town Hall + square + library + bus hub), commercial (main street row, music store + grocer + garage), gas station corner, industrial (warehouse, fleet shop, utility yard, substation, water tower, recycling / transfer)
-- [ ] Districts tied together: arterial Main St + collector Central Ave + local streets, truck route to industrial, bus loop with shelters, school bus route
+- [ ] Districts tied together: arterial Main St + collectors Civic Ave and Central Ave + local streets, truck route to industrial, bus loop with shelters, school bus route
 - [ ] Utilities tie in: substation -> feeders under Main St -> transformers per block; water tower -> looped mains with hydrants; sewer to a lift station; gas; fibre; every building has its meters and service entrance
 - [ ] School zone, park road, industrial truck route signed and enforced
 
