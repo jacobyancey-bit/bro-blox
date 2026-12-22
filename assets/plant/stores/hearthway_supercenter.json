@@ -166,6 +166,25 @@
         "land_rock_pebble_40mm",
         "land_rock_cobble_150mm"
       ]
+    },
+    "sporting_goods": {
+      "products": [
+        "sport_ball_basketball_7",
+        "sport_ball_basketball_6",
+        "sport_ball_basketball_5",
+        "sport_ball_soccer_5",
+        "sport_ball_soccer_4",
+        "sport_ball_soccer_3",
+        "sport_ball_volleyball",
+        "sport_ball_tennis",
+        "sport_ball_baseball",
+        "sport_ball_softball_12",
+        "sport_ball_football_9",
+        "sport_ball_kickball_10",
+        "sport_hoop_portable_54",
+        "sport_goal_soccer_small",
+        "sport_goal_hockey_street"
+      ]
     }
   }
 }

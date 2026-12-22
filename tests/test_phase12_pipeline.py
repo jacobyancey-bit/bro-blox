@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import compileall
 import json
+import math
 import os
 import re
 import subprocess
@@ -609,6 +610,53 @@ class Plant(unittest.TestCase):
         for aid in ids:
             self.assertIn(aid, man)
             self.assertTrue(batch.script_declares_asset(src, aid), aid)
+
+    def test_sporting_goods_line(self):
+        """Night backlog 'sporting_goods': every ball's built diameter gives a circumference (football: long-axis and
+        short circumference) inside its regulation band and its mass inside the regulation mass band, plausible density;
+        hoops: rim at 10 ft (NFHS) 6 in off the board, board bottom below the rim; goals keep the regulation inside
+        opening; bench seat height band; ids declared + in the manifest + balls stocked."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import sport  # noqa: E402
+        S = sport.spec()
+        B = S["bands"]
+        for bid, b in S["balls"].items():
+            r = sport.ball(bid)
+            lo, hi = b["mass_oz"]
+            self.assertTrue(lo <= r["mass_lb"] * 16 <= hi, f"{bid} mass")
+            if b["kind"] == "football":
+                self.assertTrue(b["long_in"][0] <= r["long_in"] <= b["long_in"][1], bid)
+                self.assertTrue(b["long_circ_in"][0] <= r["long_circ_in"] <= b["long_circ_in"][1], f"{bid} long circ {r['long_circ_in']:.2f}")
+                self.assertTrue(b["short_circ_in"][0] <= math.pi * r["dia_in"] <= b["short_circ_in"][1], bid)
+            else:
+                lo, hi = b["circ_in"]
+                self.assertTrue(lo - 1e-9 <= r["circ_in_built"] <= hi + 1e-9, f"{bid} circumference {r['circ_in_built']:.2f}")
+            self.assertLess(r["density_lb_ft3"], B["ball_density_max_lb_ft3"], bid)
+        for hid in S["hoops"]:
+            h = sport.hoop(hid)
+            self.assertAlmostEqual(h["rim_height_in"], 120, delta=B["rim_height_tol_in"])
+            self.assertEqual(h["rim_id_in"], 18)
+            self.assertEqual(h["rim_center_out_in"], h["rim_to_board_in"] + 9)
+            self.assertLess(h["board_bottom_in"], h["rim_height_in"])
+            self.assertGreater(h["board_top_in"], h["rim_height_in"] + 18)
+        for gid in S["goals"]:
+            g = sport.goal(gid)
+            w, hgt = g["inside_in"]
+            self.assertGreater(g["outer_in"][0], w)
+            self.assertGreater(g["outer_in"][2], hgt)
+        self.assertEqual(S["goals"]["soccer_full"]["inside_in"], [288, 96])          # IFAB Law 1: 8 yd x 8 ft
+        for bid in S["benches"]:
+            lo, hi = B["bench_seat_h_in"]
+            self.assertTrue(lo <= sport.bench(bid)["seat_h_in"] <= hi, bid)
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py").read_text(encoding="utf-8")
+        ids = sport.product_ids()
+        self.assertEqual(len(ids), 20)
+        for aid in ids:
+            self.assertIn(aid, man)
+            self.assertTrue(batch.script_declares_asset(src, aid), aid)
+        store = json.loads((ROOT / "assets/plant/stores/hearthway_supercenter.json").read_text(encoding="utf-8"))
+        self.assertTrue({a for a in ids if a.startswith("sport_ball_")} <= set(store["departments"]["sporting_goods"]["products"]))
 
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""

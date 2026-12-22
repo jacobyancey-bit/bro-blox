@@ -19251,6 +19251,595 @@
       },
       "qa_report": "assets/built/ava_ear_pointed/qa_report.json",
       "size_bytes": 49392
+    },
+    {
+      "asset_id": "sport_ball_basketball_7",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_basketball_7.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:15:57.656950+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_basketball_7/qa_report.json",
+      "last_stats": {
+        "vertices": 8202,
+        "tris": 16320,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Rubber_basketball"
+        ],
+        "bbox_xyz": [
+          0.7996,
+          0.7996,
+          0.7996
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_basketball_7/qa_report.json",
+      "size_bytes": 298520
+    },
+    {
+      "asset_id": "sport_ball_basketball_6",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_basketball_6.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:16:12.193884+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_basketball_6/qa_report.json",
+      "last_stats": {
+        "vertices": 8202,
+        "tris": 16320,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Rubber_basketball"
+        ],
+        "bbox_xyz": [
+          0.7725,
+          0.7725,
+          0.7725
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_basketball_6/qa_report.json",
+      "size_bytes": 298540
+    },
+    {
+      "asset_id": "sport_ball_basketball_5",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_basketball_5.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:16:26.407264+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_basketball_5/qa_report.json",
+      "last_stats": {
+        "vertices": 8202,
+        "tris": 16320,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Rubber_basketball"
+        ],
+        "bbox_xyz": [
+          0.7453,
+          0.7453,
+          0.7453
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_basketball_5/qa_report.json",
+      "size_bytes": 298532
+    },
+    {
+      "asset_id": "sport_ball_soccer_5",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_soccer_5.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "ef1df680e2cc8a9c505d462928ddd345ffc9dea7ba2abe38014f447f43d2afa3",
+      "last_checked_utc": "2026-12-22T07:23:03.602159+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_soccer_5/qa_report.json",
+      "last_stats": {
+        "vertices": 3162,
+        "tris": 5120,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Panel_White"
+        ],
+        "bbox_xyz": [
+          0.7289,
+          0.7295,
+          0.7295
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_soccer_5/qa_report.json",
+      "size_bytes": 110256
+    },
+    {
+      "asset_id": "sport_ball_soccer_4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_soccer_4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "ef1df680e2cc8a9c505d462928ddd345ffc9dea7ba2abe38014f447f43d2afa3",
+      "last_checked_utc": "2026-12-22T07:23:18.727918+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_soccer_4/qa_report.json",
+      "last_stats": {
+        "vertices": 3162,
+        "tris": 5120,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Panel_White"
+        ],
+        "bbox_xyz": [
+          0.6759,
+          0.6764,
+          0.6764
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_soccer_4/qa_report.json",
+      "size_bytes": 110264
+    },
+    {
+      "asset_id": "sport_ball_soccer_3",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_soccer_3.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "ef1df680e2cc8a9c505d462928ddd345ffc9dea7ba2abe38014f447f43d2afa3",
+      "last_checked_utc": "2026-12-22T07:23:33.969471+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_soccer_3/qa_report.json",
+      "last_stats": {
+        "vertices": 3162,
+        "tris": 5120,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Panel_White"
+        ],
+        "bbox_xyz": [
+          0.6229,
+          0.6234,
+          0.6234
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_soccer_3/qa_report.json",
+      "size_bytes": 110256
+    },
+    {
+      "asset_id": "sport_ball_volleyball",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_volleyball.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:17:15.238137+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_volleyball/qa_report.json",
+      "last_stats": {
+        "vertices": 3039,
+        "tris": 5120,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Blue",
+          "Panel_White",
+          "Panel_Yellow"
+        ],
+        "bbox_xyz": [
+          0.6897,
+          0.6897,
+          0.6897
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/sport_ball_volleyball/qa_report.json",
+      "size_bytes": 108108
+    },
+    {
+      "asset_id": "sport_ball_tennis",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_tennis.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:17:30.622791+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_tennis/qa_report.json",
+      "last_stats": {
+        "vertices": 4972,
+        "tris": 9920,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cover_tennis",
+          "Panel_White"
+        ],
+        "bbox_xyz": [
+          0.2268,
+          0.2268,
+          0.2188
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_tennis/qa_report.json",
+      "size_bytes": 182620
+    },
+    {
+      "asset_id": "sport_ball_baseball",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_baseball.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:17:39.577282+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_baseball/qa_report.json",
+      "last_stats": {
+        "vertices": 7362,
+        "tris": 9920,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cover_baseball",
+          "Stitch_Red"
+        ],
+        "bbox_xyz": [
+          0.2456,
+          0.2456,
+          0.242
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_baseball/qa_report.json",
+      "size_bytes": 239992
+    },
+    {
+      "asset_id": "sport_ball_softball_12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_softball_12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:17:54.918421+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_softball_12/qa_report.json",
+      "last_stats": {
+        "vertices": 7362,
+        "tris": 9920,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cover_softball",
+          "Stitch_Red"
+        ],
+        "bbox_xyz": [
+          0.3229,
+          0.3229,
+          0.3183
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_softball_12/qa_report.json",
+      "size_bytes": 239976
+    },
+    {
+      "asset_id": "sport_ball_football_9",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_football_9.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:20:45.930672+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_football_9/qa_report.json",
+      "last_stats": {
+        "vertices": 3978,
+        "tris": 7732,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Leather_Brown",
+          "Panel_White"
+        ],
+        "bbox_xyz": [
+          0.925,
+          0.557,
+          0.5722
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_football_9/qa_report.json",
+      "size_bytes": 139308
+    },
+    {
+      "asset_id": "sport_ball_kickball_10",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_ball_kickball_10.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:18:11.650844+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_ball_kickball_10/qa_report.json",
+      "last_stats": {
+        "vertices": 4172,
+        "tris": 8320,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Panel_Black",
+          "Rubber_kickball"
+        ],
+        "bbox_xyz": [
+          0.8453,
+          0.8453,
+          0.8329
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_ball_kickball_10/qa_report.json",
+      "size_bytes": 153800
+    },
+    {
+      "asset_id": "sport_hoop_inground_regulation",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_hoop_inground_regulation.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:22:12.845126+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_hoop_inground_regulation/qa_report.json",
+      "last_stats": {
+        "vertices": 3642,
+        "tris": 6596,
+        "smooth_shaded_ratio": 0.9142,
+        "materials": [
+          "Backboard_White",
+          "Net_White",
+          "Pad_Blue",
+          "Rim_Orange",
+          "Steel_Black",
+          "Target_Orange"
+        ],
+        "bbox_xyz": [
+          6.0,
+          6.3491,
+          13.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_hoop_inground_regulation/qa_report.json",
+      "size_bytes": 128056
+    },
+    {
+      "asset_id": "sport_hoop_portable_54",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_hoop_portable_54.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:22:28.253817+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_hoop_portable_54/qa_report.json",
+      "last_stats": {
+        "vertices": 3692,
+        "tris": 6692,
+        "smooth_shaded_ratio": 0.9361,
+        "materials": [
+          "Backboard_White",
+          "Base_Poly_Black",
+          "Net_White",
+          "Rim_Orange",
+          "Steel_Black",
+          "Target_Orange"
+        ],
+        "bbox_xyz": [
+          4.5,
+          7.0012,
+          12.25
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_hoop_portable_54/qa_report.json",
+      "size_bytes": 130328
+    },
+    {
+      "asset_id": "sport_goal_soccer_full",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_goal_soccer_full.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:21:00.897390+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_goal_soccer_full/qa_report.json",
+      "last_stats": {
+        "vertices": 3574,
+        "tris": 4252,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Frame_White",
+          "Net_White"
+        ],
+        "bbox_xyz": [
+          24.6646,
+          10.2583,
+          8.3327
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_goal_soccer_full/qa_report.json",
+      "size_bytes": 116424
+    },
+    {
+      "asset_id": "sport_goal_soccer_youth",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_goal_soccer_youth.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:21:15.937495+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_goal_soccer_youth/qa_report.json",
+      "last_stats": {
+        "vertices": 2914,
+        "tris": 3592,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Frame_White",
+          "Net_White"
+        ],
+        "bbox_xyz": [
+          18.4984,
+          7.1937,
+          6.7495
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_goal_soccer_youth/qa_report.json",
+      "size_bytes": 96408
+    },
+    {
+      "asset_id": "sport_goal_soccer_small",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_goal_soccer_small.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:21:30.920560+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_goal_soccer_small/qa_report.json",
+      "last_stats": {
+        "vertices": 2134,
+        "tris": 2812,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Frame_White",
+          "Net_White"
+        ],
+        "bbox_xyz": [
+          6.2658,
+          3.1033,
+          4.1331
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_goal_soccer_small/qa_report.json",
+      "size_bytes": 73324
+    },
+    {
+      "asset_id": "sport_goal_hockey_street",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_goal_hockey_street.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
+      "last_checked_utc": "2026-12-22T07:21:46.261958+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_goal_hockey_street/qa_report.json",
+      "last_stats": {
+        "vertices": 2134,
+        "tris": 2812,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Frame_Red",
+          "Net_White"
+        ],
+        "bbox_xyz": [
+          6.3323,
+          3.4625,
+          4.1663
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_goal_hockey_street/qa_report.json",
+      "size_bytes": 73312
+    },
+    {
+      "asset_id": "sport_bench_team_8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_bench_team_8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:19:49.705184+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_bench_team_8/qa_report.json",
+      "last_stats": {
+        "vertices": 2352,
+        "tris": 4660,
+        "smooth_shaded_ratio": 0.9637,
+        "materials": [
+          "Aluminum_Brushed",
+          "Steel_Powder_Green"
+        ],
+        "bbox_xyz": [
+          8.0,
+          1.75,
+          1.46
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_bench_team_8/qa_report.json",
+      "size_bytes": 69776
+    },
+    {
+      "asset_id": "sport_bench_team_15_back",
+      "script": "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py",
+      "output_glb": "public/models/phase12_vehicles/sport_bench_team_15_back.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
+      "last_checked_utc": "2026-12-22T07:20:05.841153+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sport_bench_team_15_back/qa_report.json",
+      "last_stats": {
+        "vertices": 3522,
+        "tris": 6968,
+        "smooth_shaded_ratio": 0.9601,
+        "materials": [
+          "Aluminum_Brushed",
+          "Steel_Powder_Green"
+        ],
+        "bbox_xyz": [
+          15.0,
+          1.75,
+          2.76
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sport_bench_team_15_back/qa_report.json",
+      "size_bytes": 102740
     }
   ]
 }

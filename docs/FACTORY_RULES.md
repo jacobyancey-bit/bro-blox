@@ -196,6 +196,11 @@ The chassis (platform layout) is in progress.
   no anatomical detail). Parts meet at seam rings with the same centre, radii, vertex count and 50/50 skin weights, so
   any part or outfit swaps without gaps and bends never open a seam; one `Mat_Avatar_Skin` recolors everything. Fit
   cages (base/mid/outer) are the shells clothing factories conform to. 98 products, held apart from `characters`.
+- **Commercial (sporting goods, night shift):** `sporting_goods` reads `sport_standards.json` (FIBA/NFHS, IFAB,
+  FIVB, ITF, MLB, USA Softball). `_shared/sport.py` sizes each ball from its regulation circumference (football:
+  prolate spheroid from long axis + short circumference) at the nominal mass; hoops put the 18 in ring at 10 ft and
+  6 in off the board; goals keep the regulation inside opening. Cords/nets break at corners > 30 deg so tubes never
+  fold past the 40 deg coarse limit. 20 products; balls, the portable hoop and small goals stock the sporting aisle.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),

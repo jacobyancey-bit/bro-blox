@@ -1961,6 +1961,26 @@
         "conformance",
         "rules"
       ]
+    },
+    "sporting_goods": {
+      "prefixes": [
+        "sport_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

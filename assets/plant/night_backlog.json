@@ -104,13 +104,14 @@
     {
       "id": "sporting_goods",
       "sector": "commercial",
-      "status": "todo",
+      "status": "done",
       "factories": [
         "sporting_goods"
       ],
       "standards": "regulation ball sizes, 10 ft hoop, goal sizes",
       "products": "balls, hoop, goals, bench",
-      "test": "size/mass within regulation"
+      "test": "size/mass within regulation",
+      "progress": "20 products verified: 12 regulation balls (basketball 7/6/5, soccer 5/4/3, volleyball, tennis, baseball, softball, football, kickball), in-ground + portable hoops (18 in ring at 10 ft, 6 in off the board), 4 goals (regulation inside opening), 2 team benches. Fixed in factory: net cords folding round corners (coarse > 40 deg) -> split at corners, frame corner arcs; soccer panels -> true pentagons with snapped edges."
     },
     {
       "id": "street_town",
