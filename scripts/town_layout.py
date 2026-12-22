@@ -837,9 +837,18 @@ class Town:
         fl_w, fl_e = wx0 - 50, wx1 + 50
         east_x = self.by["east"]["c"]
         self.add("work_sign", None, fl_w - 100, south["c"] - 18, "MUTCD W20-1 ROAD WORK AHEAD, A = 100 ft before the flagger", "warns eastbound traffic", missing_product="sign_road_work_ahead")
-        adv_e = min(fl_e + 100, east_x - 30)
-        self.add("work_sign", None, adv_e, south["c"] + 18, "MUTCD W20-1 ROAD WORK AHEAD", "warns westbound traffic", missing_product="sign_road_work_ahead")
-        self.check("work zone", "east advance sign spacing A (100 ft)", adv_e - fl_e >= 100, f"{adv_e - fl_e:.0f} ft", ">= 100 ft", "place the sign on East Rd (MUTCD 6C.04)", refine=True)
+        if fl_e + 100 <= east_x - 30:
+            adv_e, path = fl_e + 100, 100.0
+            self.add("work_sign", None, adv_e, south["c"] + 18, "MUTCD W20-1 ROAD WORK AHEAD", "warns westbound traffic", missing_product="sign_road_work_ahead")
+        else:
+            # too close to the East Rd corner: the advance sign goes on the approach street (MUTCD 6C.04 / 6H typical
+            # application), on the right of southbound traffic, so the distance along the travel path is still A = 100 ft
+            run_south = east_x - fl_e
+            y_sign = south["c"] + (100 - run_south) + self.by["east"]["c2c"] / 2
+            self.add("work_sign", None, east_x - self.by["east"]["c2c"] / 2 - 4, y_sign, "MUTCD W20-1 ROAD WORK AHEAD on the East Rd approach, A = 100 ft along the turn",
+                     "warns traffic turning from East Rd onto South Rd", missing_product="sign_road_work_ahead")
+            path = run_south + (y_sign - south["c"])
+        self.check("work zone", "east advance sign spacing A (100 ft along the travel path)", path >= 100, f"{path:.0f} ft", ">= 100 ft", "place the sign on East Rd (MUTCD 6C.04)", refine=True)
         n_cones = int((wx1 - wx0) / 20) + 1 + 2 * (int(50 / S_mph) + 1)
         self.add("cones", None, (wx0 + wx1) / 2, ylane, f"MUTCD 6F.63 channelizers at S = {S_mph} ft in the taper", f"{n_cones} cones close the lane", count=n_cones, missing_product="site_cone_28in")
         for fx in (fl_w, fl_e):

@@ -110,6 +110,11 @@
   "walkway": 36,
   "work_aisle": 42,
   "island_aisle": 42,
+  "island_seating_walkway": 44,
+  "garage_door_to_bumper_in": 18,
+  "_garage_src": "parking practice: pull in until the rear bumper clears the closed overhead door by ~18 in, so the back of the bay keeps the workbench + a 36 in walkway between the service and house doors",
+  "island_min_d_in": 24,
+  "_island_src": "NKBA Kitchen Planning Guideline 9: 44 in from the seating counter edge to a wall or obstruction when a walkway passes behind seated diners (36 in with no traffic); a prep island is no shallower than 24 in",
   "sofa_to_coffee": 18,
   "coffee_len_frac_of_sofa": [
    0.5,

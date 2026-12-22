@@ -1906,7 +1906,7 @@
     "k": "panel",
     "p": "elec_panel_200a",
     "wall": "right",
-    "at": 0.15,
+    "at": 0.35,
     "h_in": 48,
     "rule": "nec_110_26"
    },
@@ -2039,7 +2039,7 @@
     "k": "shelving",
     "p": "home_shelving_wire_48",
     "wall": "right",
-    "at": 0.8,
+    "at": 0.55,
     "gap_in": 1
    },
    {

@@ -466,11 +466,25 @@ class House:
         right_front = cx1 - (K["counter_depth_in"] + 1) * IN
         right_end_y = cy1 - pos_r * IN
         isl = K["island"]
+        C_ = self.rules["clearance"]
         iw, idp = isl["w_in"] * IN, isl["d_in"] * IN
-        iy1 = min(back_front - self.rules["clearance"]["work_aisle"] * IN, right_end_y)
+        iy1 = min(back_front - C_["work_aisle"] * IN, right_end_y)
+        stools = isl["stools"]
+        # NKBA 9: the seating side keeps 44 in to the wall when a walkway passes behind the diners; shrink the island (>= 24 in)
+        # before giving up the stools, then keep a plain 36 in walkway
+        room_d = iy1 - cy0
+        if stools and room_d - C_["island_seating_walkway"] * IN < idp:
+            idp = max(room_d - C_["island_seating_walkway"] * IN, 0)
+            if idp < C_["island_min_d_in"] * IN - EPS:
+                stools = 0
+                idp = min(isl["d_in"] * IN, room_d - C_["walkway"] * IN)
+        elif not stools:
+            idp = min(idp, room_d - C_["walkway"] * IN)
+        if idp < C_["island_min_d_in"] * IN - EPS:
+            idp, stools = 0.0, 0                               # the room cannot hold an island: open floor, seating at the dining table
         iy0 = iy1 - idp
         ixc = (cx0 + cx1) / 2 + isl.get("shift_x_in", 0) * IN
-        island = (ixc - iw / 2, iy0, ixc + iw / 2, iy1)
+        island = (ixc - iw / 2, iy0, ixc + iw / 2, iy1) if idp > 0 else None
         tri = {}
         cen = {p["kind"]: p["front"] for p in pieces}
         if all(k in cen for k in ("sink_base", "range", "fridge")):
@@ -480,7 +494,8 @@ class House:
             tri["sum"] = round(sum(tri.values()), 3)
         out = {"room": rid, "pieces": pieces, "back_run_in": back_total, "back_wall_in": round(L, 3),
                "right_run_end_y": right_end_y, "back_front_y": back_front, "right_front_x": right_front,
-               "island": island, "triangle": tri, "stools": isl["stools"], "seat_side": isl["seat_side"]}
+               "island": island, "triangle": tri, "stools": stools, "seat_side": isl["seat_side"] if stools else None,
+               "island_d_in": round(idp * 12, 2)}
         self._cache["kitchen"] = out
         return out
 
@@ -999,14 +1014,19 @@ class House:
             out.append(("NKBA", "kitchen", f"back run {K['back_run_in']} in > wall {K['back_wall_in']} in"))
         rid = K["room"]
         cx0, cy0, cx1, cy1 = self.clear(rid)
-        ix0, iy0, ix1, iy1 = K["island"]
-        if (K["back_front_y"] - iy1) * 12 < C["work_aisle"] - 0.01:
+        ix0, iy0, ix1, iy1 = K["island"] or (cx0, cy0, cx0, cy0)
+        if K["island"] and (K["back_front_y"] - iy1) * 12 < C["work_aisle"] - 0.01:
             out.append(("NKBA", "island", "work aisle to the back counters"))
-        if ix0 - cx0 < C["walkway"] * IN - EPS:
+        if K["island"] and ix0 - cx0 < C["walkway"] * IN - EPS:
             out.append(("NKBA", "island", f"walkway left {(ix0 - cx0) * 12:.1f} in"))
+        seat_need = C["island_seating_walkway"] if K["stools"] else C["walkway"]
+        if K["island"] and (iy0 - cy0) * 12 < seat_need - 0.01:
+            out.append(("NKBA", "island", f"seating-side walkway {(iy0 - cy0) * 12:.1f} in < {seat_need}"))
+        if K["island"] and K.get("island_d_in", 99) < C["island_min_d_in"] - 0.01:
+            out.append(("NKBA", "island", f"island {K['island_d_in']} in deep < {C['island_min_d_in']}"))
         right_limit = K["right_front_x"] if iy1 > K["right_run_end_y"] + EPS else cx1
         need = C["work_aisle"] if iy1 > K["right_run_end_y"] + EPS else C["walkway"]
-        if (right_limit - ix1) * 12 < need - 0.01:
+        if K["island"] and (right_limit - ix1) * 12 < need - 0.01:
             out.append(("NKBA", "island", f"aisle right {(right_limit - ix1) * 12:.1f} in < {need}"))
         tri = K["triangle"]
         if tri:
@@ -1065,6 +1085,20 @@ class House:
                 for a in ps:
                     if _overlap(a["rect"], sr) > 0.01:
                         out.append(("STAIR", rid, f"{a['k']} on stair {s['id']}"))
+        # NEC 110.26: 30 in wide (centred) x 36 in deep working space in front of the panel, kept clear by every floor item
+        for pn in self.placements():
+            if not str(pn.get("product", "")).startswith("elec_panel"):
+                continue
+            rx0, ry0, rx1, ry1 = self.clear(pn["room"])
+            q = pn["rect"]
+            cx, cy = (q[0] + q[2]) / 2, (q[1] + q[3]) / 2
+            side = min((("left", q[0] - rx0), ("right", rx1 - q[2]), ("front", q[1] - ry0), ("back", ry1 - q[3])), key=lambda t: t[1])[0]
+            dep, hw = 36 * IN, 15 * IN
+            zone = {"left": (q[2], cy - hw, q[2] + dep, cy + hw), "right": (q[0] - dep, cy - hw, q[0], cy + hw),
+                    "front": (cx - hw, q[3], cx + hw, q[3] + dep), "back": (cx - hw, q[1] - dep, cx + hw, q[1])}[side]
+            for a in by_room.get(pn["room"], []):
+                if _overlap(a["rect"], zone) > 0.01:
+                    out.append(("NEC_110_26", pn["room"], f"{a['k']} in the panel working space"))
         return out
 
     # ------------------------------------------------------------------ end-to-end trace
@@ -1478,6 +1512,23 @@ class _Placer:
                         b = min(b, lo)
                     else:
                         a = max(a, hi)
+                # corner butt joint: a later wall's unit stops at the face of the unit already on the adjoining wall
+                for prev in out:
+                    for _ in range(2):
+                        p0 = self._wall_pos(side, a, d, 0)
+                        p1 = self._wall_pos(side, b, d, 0)
+                        if side in ("front", "back"):
+                            band = (min(p0[0], p1[0]), p0[1] - d * IN / 2, max(p0[0], p1[0]), p0[1] + d * IN / 2)
+                        else:
+                            band = (p0[0] - d * IN / 2, min(p0[1], p1[1]), p0[0] + d * IN / 2, max(p0[1], p1[1]))
+                        if _overlap(band, prev["rect"]) <= 0.01:
+                            break
+                        pa, pb = self._wall_pos(side, a, d, 0), self._wall_pos(side, b, d, 0)
+                        pc = ((prev["rect"][0] + prev["rect"][2]) / 2, (prev["rect"][1] + prev["rect"][3]) / 2)
+                        if math.dist(pa, pc) < math.dist(pb, pc):
+                            a += d * IN + 1 / 12
+                        else:
+                            b -= d * IN + 1 / 12
                 if b - a < 1.0:
                     continue
                 ww = (b - a) * 12
@@ -1522,6 +1573,19 @@ class _Placer:
             return [p]
         if "on" in it:
             ref = self.placed[it["on"]]
+            if ref.get("layer") == "group" and ref.get("product") == "kitchen_run":
+                # "on the cabinets" = on the counter of the widest plain base cabinet, not on the layout group's centre
+                K = self.h.kitchen()
+                base = max((q for q in K["pieces"] if q["kind"] in ("base", "corner_base") and q.get("center")), key=lambda q: q["w_in"], default=None)
+                if base:
+                    rot = {"front": 0, "right": 90, "back": 180, "left": 270}.get(base.get("wall"), 0)
+                    bx, by = base["center"]
+                    half = w / 2 * IN + 1 / 12                 # slide along the continuous counter so the item stays clear of the end wall
+                    if base.get("wall") in ("front", "back"):
+                        bx = min(max(bx, cx0 + half), cx1 - half)
+                    else:
+                        by = min(max(by, cy0 + half), cy1 - half)
+                    return [self._item(it, bx, by, rot, 36.0, "on", base.get("wall"), on="counter")]
             n = it.get("count", 1)
             out = []
             for i in range(n if n <= 2 else 1):
@@ -1619,8 +1683,11 @@ class _Placer:
             if it.get("zone") == "back_half":
                 y = (cy0 + cy1) / 2 + (cy1 - cy0) / 4
             if it["p"].startswith("veh_"):
-                # a car parks nose-in, centred on the overhead door, bumper 36 in off the back items
+                # a car parks nose-in, centred on the overhead door (front wall), rear bumper 18 in inside the closed door:
+                # the back of the bay stays free for the workbench and the walkway between the service and house doors
                 x = cx0 + (cx1 - cx0) / 2
+                L = max(w, d) * IN
+                y = min(cy0 + self.h.rules["clearance"]["garage_door_to_bumper_in"] * IN + L / 2, y)
                 return [self._item(it, x, y, 180, 0.0, "vehicle")]
             room_long_x = (cx1 - cx0) >= (cy1 - cy0)
             item_long_w = w >= d
@@ -1657,6 +1724,8 @@ class _Placer:
             ref = self.placed[it["ceiling_over"]] if it["ceiling_over"] in self.placed else None
             if ref is None and it["ceiling_over"] == "island":
                 K = self.h.kitchen()
+                if not K["island"]:
+                    return []                                  # no island, no pendants (the recessed grid lights the kitchen)
                 ix0, iy0, ix1, iy1 = K["island"]
                 ref = {"x": (ix0 + ix1) / 2, "y": (iy0 + iy1) / 2, "w_in": (ix1 - ix0) * 12, "rot": 0, "z_in": 0, "h_in": 36}
             n = it.get("count", 1)
@@ -1697,8 +1766,12 @@ class _Placer:
             return out
         if "along" in it:
             K = self.h.kitchen()
+            if not K["island"]:
+                return []
             ix0, iy0, ix1, iy1 = K["island"]
-            n = it.get("count", K["stools"])
+            n = min(it.get("count", K["stools"]), K["stools"])
+            if n <= 0:
+                return []                                      # the island lost its seating to the NKBA 44 in walkway
             pitch = it.get("pitch_in", 24) * IN
             out = []
             for i in range(n):
@@ -1712,6 +1785,8 @@ class _Placer:
             return [self._item(it, (cx0 + cx1) / 2, (cy0 + cy1) / 2, 0, 0.0, "group", w_in=0)]
         if it.get("rule") == "nkba_island":
             K = self.h.kitchen()
+            if not K["island"]:
+                return []
             ix0, iy0, ix1, iy1 = K["island"]
             p = self._item(it, (ix0 + ix1) / 2, (iy0 + iy1) / 2, 0, 0.0, "floor")
             return [p]
@@ -1964,8 +2039,9 @@ class _Electrical:
             for pc in K["pieces"]:
                 if pc["kind"] in ("base", "corner_blind", "filler") and pc["w_in"] >= 12:
                     self._dev("receptacle", rid, pc["center"][0], pc["center"][1], aff["receptacle_counter"], product="elec_receptacle_gfci", protect="gfci_afci", circuit_group="kitchen_sa")
-            ix0, iy0, ix1, iy1 = K["island"]
-            self._dev("receptacle", rid, (ix0 + ix1) / 2, iy1, 30, product="elec_receptacle_gfci", protect="gfci_afci", circuit_group="kitchen_sa", note="island end panel")
+            ix0, iy0, ix1, iy1 = K["island"] or (0, 0, 0, 0)
+            if K["island"]:
+                self._dev("receptacle", rid, (ix0 + ix1) / 2, iy1, 30, product="elec_receptacle_gfci", protect="gfci_afci", circuit_group="kitchen_sa", note="island end panel")
             for app in ("fridge", "dishwasher", "range"):
                 pc = next((p for p in K["pieces"] if p["kind"] == app), None)
                 if pc:
