@@ -1840,6 +1840,127 @@
         "conformance",
         "rules"
       ]
+    },
+    "trees": {
+      "prefixes": [
+        "land_tree_",
+        "land_leaf_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_trees.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "shrubs": {
+      "prefixes": [
+        "land_shrub_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_shrubs.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "woody_debris": {
+      "prefixes": [
+        "land_debris_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_woody_debris.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "rocks": {
+      "prefixes": [
+        "land_rock_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_rocks.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "ground_cover": {
+      "prefixes": [
+        "land_ground_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_ground_cover.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "avatar_body": {
+      "prefixes": [
+        "ava_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_avatar_body.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

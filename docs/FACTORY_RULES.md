@@ -183,6 +183,19 @@ The chassis (platform layout) is in progress.
   ball sizes, axle and ST tire load ratings, FMVSS 108 lamps). `_shared/trailer.py` places the axle where the loaded
   tongue weight is 12.5% of GTW; the test line checks tongue 10-15%, hitch/axle/tire ratings and deck height. Boat
   trailers are sized to the marine hulls they carry. 8 products; hitch hardware stocks the automotive aisle.
+- **Commercial (landscaping, night shift):** five factories (`trees`, `shrubs`, `woody_debris`, `rocks`,
+  `ground_cover`) read `landscape_standards.json` (ANSI Z60.1 root balls and containers, Chapman-Richards height and
+  crown allometry per species, Wentworth grain classes, wood/rock/soil densities). Tree method (user direction): the
+  wood is modelled in detail (`_shared/foliage.py` flared trunk, scaffold/secondary/tertiary limbs), one high-res
+  master leaf per species ships as `land_leaf_*`, and a shrunk copy is multiplied onto one shared sprig mesh scattered
+  as linked duplicates under a vertex budget. Keep needle/leaf normals under the 40 deg coarse limit (V-fold 0.14,
+  twig tubes >= 10 sides). 59 products; saplings, potted shrubs, mulch, sod and small rock stock the garden center.
+- **Commercial (avatar body, night shift, kids game):** `avatar_body` reads `avatar_standards.json` (head-height
+  proportions for Classic A / Classic B / Petite / Kid, UAL1 bone names, seam rings, fit cages, cover masks).
+  `_shared/avatar_body.py` lofts smooth neutral mannequin parts from monotone-cubic key sections (no bulges, no folds,
+  no anatomical detail). Parts meet at seam rings with the same centre, radii, vertex count and 50/50 skin weights, so
+  any part or outfit swaps without gaps and bends never open a seam; one `Mat_Avatar_Skin` recolors everything. Fit
+  cages (base/mid/outer) are the shells clothing factories conform to. 98 products, held apart from `characters`.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),

@@ -485,6 +485,122 @@ class Plant(unittest.TestCase):
             self.assertIn(aid, man)
             self.assertTrue(batch.script_declares_asset(src, aid), aid)
 
+    def test_landscaping_line(self):
+        """Night backlog 'landscaping': trees follow their species' height-DBH curve inside the slenderness band and
+        the crown-ratio band of their form, saplings carry the ANSI Z60.1 root ball for their caliper, container shrubs
+        sit in their class height range, rocks' b-axis is inside their Wentworth class, masses = volume x density;
+        all five factories declare their ids and the manifest carries them."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import landscape  # noqa: E402
+        S = landscape.spec()
+        B = S["bands"]
+        self.assertEqual(landscape.rootball_in(1.0), 16)                      # Z60.1: 1 in caliper -> 16 in ball
+        self.assertEqual(landscape.rootball_in(2.0), 24)
+        for sp, st in landscape.TREES:
+            t = landscape.tree(sp, st)
+            spec = S["species"][sp]
+            self.assertAlmostEqual(t["height_ft"], landscape.height_ft(spec, t["dbh_in"]), places=9)
+            lo, hi = B["slenderness"]
+            self.assertTrue(lo <= t["slenderness"] <= hi, f"{sp} {st} slenderness {t['slenderness']:.1f}")
+            if st != "sapling":                                                # nursery stock is pruned narrow
+                lo, hi = B["crown_ratio"][t["form"]]
+                self.assertTrue(lo <= t["crown_ratio"] <= hi, f"{sp} {st} crown ratio {t['crown_ratio']:.2f}")
+            else:
+                self.assertEqual(t["rootball_dia_in"], landscape.rootball_in(t["dbh_in"]))
+                self.assertAlmostEqual(t["rootball_depth_in"], t["rootball_dia_in"] * S["z60_ball_depth_frac"])
+        for sid, sh in S["shrubs"].items():
+            s = landscape.shrub(sid)
+            if "container" in sh:
+                lo, hi = S["containers"][sh["container"]]["plant_h_in"]
+                self.assertTrue(lo <= s["height_in"] <= hi, sid)
+        for rid in S["rocks"]:
+            r = landscape.rock(rid)
+            lo, hi = r["class_mm"]
+            self.assertTrue(lo <= r["b_mm"] < hi, f"{rid} outside its Wentworth class")
+            a, b, c = r["axes_ft"]
+            self.assertTrue(a >= b >= c, rid)
+            self.assertGreater(r["mass_lb"], 0)
+        g = landscape.ground("dirt_4x4")
+        self.assertAlmostEqual(g["mass_lb"], 4 * 4 * 3 / 12 * 80)               # area x depth x topsoil density
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        total = 0
+        for fac in ("trees", "shrubs", "woody_debris", "rocks", "ground_cover"):
+            src = (ROOT / f"blender/scripts/phase12_vehicles/build_factory_{fac}.py").read_text(encoding="utf-8")
+            ids = set(re.findall(r'"(land_(?:tree|leaf|shrub|debris|rock|ground)_[a-z0-9_]+)"', src))
+            self.assertGreaterEqual(len(ids), 5, fac)
+            total += len(ids)
+            for aid in ids:
+                self.assertIn(aid, man)
+                self.assertTrue(batch.script_declares_asset(src, aid), aid)
+        self.assertEqual(total, 59)
+
+    def test_avatar_body_line(self):
+        """Night backlog 'avatar_body' (kids game): proportions in head-heights per class, arm span band, seam rings that
+        match on both parts (same centre/radii/vertex count AND skin weights, so bends never open a gap), every weight on a
+        UAL1 bone the retargeter knows, one skin material, smooth no-bulge / no-fold envelope (non-anatomical mannequin),
+        fit-cage layers that clear each other, cover masks naming real parts; ids declared + in the manifest."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import avatar_body as AB  # noqa: E402
+        S = AB.spec()
+        B = S["bands"]
+        ual = set(re.findall(r"^\s+(\w+): '", (ROOT / "src/engine/animationRetargeter.ts").read_text(encoding="utf-8"), re.M))
+        bones = {b for b in S["bones"] if not b.startswith("_")}
+        self.assertTrue(ual <= bones, f"skeleton misses UAL bones {ual - bones}")
+        self.assertEqual(set(AB.classes()), {"classic_a", "classic_b", "petite", "kid"})
+        for c in AB.classes():
+            r = AB.report(c)
+            self.assertAlmostEqual(r["heads"], S["classes"][c]["heads"], delta=S["classes"][c]["heads"] * B["head_height_ratio_tol"], msg=c)
+            lo, hi = B["arm_span_over_height"]
+            self.assertTrue(lo <= r["arm_span_ratio"] <= hi, f"{c} arm span {r['arm_span_ratio']:.3f}")
+            self.assertTrue(r["fold_free"], c)
+            self.assertLessEqual(r["max_bulge"], S["safety"]["max_section_bulge"], c)
+            F = AB.frame(c)
+            for pid in AB.part_ids():
+                p = AB.part(c, pid)
+                for t in (0.0, 0.5, 1.0):
+                    w = AB.weight_at(p, t)
+                    self.assertAlmostEqual(sum(w.values()), 1.0, places=6, msg=f"{c} {pid}")
+                    self.assertTrue(set(w) <= bones, f"{c} {pid} weights off-skeleton {set(w) - bones}")
+            for seam, (a, b) in AB.PAIRED.items():
+                sides = ("",) if seam in ("head_base", "neck", "waist") else ("_l", "_r")
+                for sd in sides:
+                    name = seam + sd
+                    pa = AB.part(c, a + sd)
+                    pb = AB.part(c, f"hand_four{sd}" if b == "hand" else b + sd)
+                    ea, eb = pa["seams"].get(name), pb["seams"].get(name)
+                    self.assertTrue(ea and eb, f"{c} {name} not on both parts")
+                    sa = pa["sections"][0 if ea == "start" else -1]
+                    sb = pb["sections"][0 if eb == "start" else -1]
+                    ring_a = AB.ring_points(sa["c"], sa["axis"], sa["rx"], sa["ry"], sa["n"], F["ring"])
+                    ring_b = AB.ring_points(sb["c"], sb["axis"], sb["rx"], sb["ry"], sb["n"], F["ring"])
+                    key = lambda pts: sorted(tuple(round(x, 4) for x in q) for q in pts)  # noqa: E731
+                    self.assertEqual(key(ring_a), key(ring_b), f"{c} {name} ring mismatch")
+                    wa, wb = AB.weight_at(pa, 0.0 if ea == "start" else 1.0), AB.weight_at(pb, 0.0 if eb == "start" else 1.0)
+                    self.assertEqual({k: round(v, 6) for k, v in wa.items()}, {k: round(v, 6) for k, v in wb.items()}, f"{c} {name} weights")
+                    for style in AB.HAND_STYLES if b == "hand" else ():
+                        hs = AB.part(c, f"hand_{style}{sd}")["sections"][0]
+                        self.assertEqual(key(AB.ring_points(hs["c"], hs["axis"], hs["rx"], hs["ry"], hs["n"], F["ring"])), key(ring_a))
+        layers = [AB.cage(k) for k in ("base", "mid", "outer")]
+        self.assertGreater(layers[0]["offset_ft"], 0)
+        for lo_, hi_ in zip(layers, layers[1:]):
+            self.assertGreaterEqual(hi_["offset_ft"] - lo_["offset_ft"], lo_["thickness_ft"], f"{hi_['layer']} does not clear {lo_['layer']}")
+        names = set(AB.part_ids()) | {f"hand_{s}" for s in ("l", "r")}
+        for slot, parts in S["cover_masks"].items():
+            if slot.startswith("_"):
+                continue
+            for pid in parts:
+                self.assertTrue(pid in names or any(n.startswith(pid.rsplit("_", 1)[0]) for n in names), f"{slot}: {pid}")
+        self.assertEqual(S["skin_material"], "Mat_Avatar_Skin")                # the existing recolor slot
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_avatar_body.py").read_text(encoding="utf-8")
+        ids = [f"ava_{c}_{p}" for c in AB.classes() for p in AB.part_ids()]
+        ids += [f"ava_cage_{c}_{k}" for c in AB.classes() for k in ("base", "mid", "outer")]
+        ids += [f"ava_body_{c}" for c in AB.classes()] + ["ava_ear_round", "ava_ear_pointed"]
+        self.assertEqual(len(ids), 98)
+        for aid in ids:
+            self.assertIn(aid, man)
+            self.assertTrue(batch.script_declares_asset(src, aid), aid)
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))

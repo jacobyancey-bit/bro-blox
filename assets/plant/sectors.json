@@ -177,6 +177,28 @@
           "products_from": "assets/catalog_manifest_phase12.json",
           "standards": "assets/standards/bicycle_standards.json (ISO 5775 BSD, stack/reach geometry, 0.883 x inseam saddle, 1/2 in chain pitch, gear inches)",
           "notes": "night shift 2026-12-21: 5 bikes + 2 wheels; fit test = standover, pedal/tire clearance, seatpost insertion, gearing on the same frame points the factory sweeps"
+        },
+        "landscaping": {
+          "plant_wired": true,
+          "factories": [
+            "trees",
+            "shrubs",
+            "woody_debris",
+            "rocks",
+            "ground_cover"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "standards": "assets/standards/landscape_standards.json (ANSI Z60.1 root balls + containers, Chapman-Richards height and crown-width allometry by species, Wentworth grain classes, wood/rock/soil densities, sod roll size)",
+          "notes": "night shift 2026-12-21: 20 trees (5 species x 4 stages) + 5 master leaves, 11 shrubs, 10 woody debris, 7 rocks, 6 ground patches. Trees: detailed wood skeleton + one high-res master leaf shrunk/multiplied on shared sprigs (user method); saplings and potted shrubs stock the garden center"
+        },
+        "avatar_body": {
+          "plant_wired": true,
+          "factories": [
+            "avatar_body"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "standards": "assets/standards/avatar_standards.json (head-height proportions per body class, UAL1 bone names, seam rings, fit cages base/mid/outer, cover masks, Mat_Avatar_Skin)",
+          "notes": "night shift 2026-12-21 (user request): kids-game neutral mannequin parts for Classic A, Classic B, Petite, Kid; parts swap at matching seam rings with matching skin weights; separate from the held characters factory - runtime wiring into ModularAvatar is a follow-up with the user"
         }
       }
     },

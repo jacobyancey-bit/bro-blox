@@ -1,0 +1,76 @@
+{
+  "_doc": "Landscaping SSOT (night backlog 'landscaping', user request 2026-12-21). Plant life, woody debris, rock and ground cover as CLASS archetypes (rounded, no copied designs or brands, L2). Units: ft and in as named, lb, DBH in inches at 4.5 ft. Fills family row 16 'terrain'.",
+  "_source": {
+    "nursery": "ANSI Z60.1 American Standard for Nursery Stock: shade-tree caliper (measured 6 in above ground up to 4 in caliper) vs minimum root-ball diameter; ball depth >= 60% of diameter (balls under 20 in); container classes #1, #3, #5, #7, #15 with typical shrub height ranges",
+    "allometry": "Chapman-Richards height-diameter curve H = 4.5 + a (1 - e^(-b DBH))^c (forest mensuration, USDA FS growth models); crown width linear in DBH (open-grown tree crown-width equations); coefficients rounded per species group",
+    "stability": "slenderness (height / DBH, same units) above ~100 marks wind-unstable stems; open-grown trees 30-80 (arboriculture practice)",
+    "wood": "green wood density (USDA Wood Handbook, FPL-GTR-282): oak ~63, maple ~54, birch ~57, pine ~50, spruce ~33 lb/ft^3 green; seasoned debris ~ 0.7 of green",
+    "rock": "Wentworth (1922) grain-size scale by intermediate (b) axis: pebble 4-64 mm, cobble 64-256 mm, boulder > 256 mm; granite bulk density 2.65 g/cm^3 = 165 lb/ft^3",
+    "ground": "bulk densities: topsoil ~80, wet mud ~110, pea gravel ~105, bark mulch ~25 lb/ft^3; sod slab ~ 1.5 in thick at ~4 lb/ft^2 (turfgrass sod practice)",
+    "mulch": "bark mulch grades by chip size: fine 1/4-1 in, medium 1-2 in, nugget 2-4 in"
+  },
+  "z60_rootball_in": {"0.5": 12, "0.75": 14, "1.0": 16, "1.25": 18, "1.5": 20, "1.75": 22, "2.0": 24, "2.5": 28, "3.0": 32, "3.5": 38, "4.0": 42},
+  "z60_ball_depth_frac": 0.6,
+  "containers": {
+    "1": {"top_dia_in": 6.5, "h_in": 7.0, "plant_h_in": [12, 18]},
+    "3": {"top_dia_in": 10.0, "h_in": 9.5, "plant_h_in": [18, 24]},
+    "5": {"top_dia_in": 11.5, "h_in": 11.0, "plant_h_in": [24, 30]},
+    "7": {"top_dia_in": 14.0, "h_in": 12.5, "plant_h_in": [30, 36]},
+    "15": {"top_dia_in": 16.5, "h_in": 15.0, "plant_h_in": [36, 48]}
+  },
+  "species": {
+    "oak": {"group": "hardwood", "form": "spreading", "a": 70, "b": 0.045, "c": 1.1, "cw0": 4.0, "cw1": 1.6, "density_green": 63, "bark": [0.30, 0.25, 0.20], "leaf": [0.20, 0.36, 0.12], "crown_base": 0.35},
+    "maple": {"group": "hardwood", "form": "oval", "a": 65, "b": 0.05, "c": 1.1, "cw0": 3.5, "cw1": 1.5, "density_green": 54, "bark": [0.36, 0.32, 0.28], "leaf": [0.22, 0.42, 0.14], "crown_base": 0.3},
+    "birch": {"group": "hardwood", "form": "narrow", "a": 55, "b": 0.07, "c": 1.0, "cw0": 3.0, "cw1": 1.1, "density_green": 57, "bark": [0.86, 0.84, 0.8], "leaf": [0.32, 0.5, 0.16], "crown_base": 0.3},
+    "pine": {"group": "conifer", "form": "conical_open", "a": 80, "b": 0.04, "c": 1.2, "cw0": 3.0, "cw1": 0.9, "density_green": 50, "bark": [0.4, 0.26, 0.18], "leaf": [0.12, 0.28, 0.12], "crown_base": 0.4},
+    "spruce": {"group": "conifer", "form": "conical", "a": 85, "b": 0.04, "c": 1.3, "cw0": 2.5, "cw1": 0.8, "density_green": 33, "bark": [0.32, 0.25, 0.2], "leaf": [0.08, 0.22, 0.12], "crown_base": 0.12}
+  },
+  "stages_dbh_in": {"hardwood": {"sapling": 1.0, "young": 4.0, "mature": 14.0, "old": 28.0}, "conifer": {"sapling": 1.0, "young": 4.0, "mature": 12.0, "old": 22.0}},
+  "shrubs": {
+    "round_3": {"name": "Round evergreen shrub #3", "form": "round", "container": "3", "leaf": [0.14, 0.32, 0.12]},
+    "round_15": {"name": "Round evergreen shrub #15", "form": "round", "container": "15", "leaf": [0.14, 0.32, 0.12]},
+    "upright_5": {"name": "Upright evergreen #5", "form": "upright", "container": "5", "leaf": [0.1, 0.27, 0.1]},
+    "spreading_3": {"name": "Spreading groundcover shrub #3", "form": "spreading", "container": "3", "leaf": [0.18, 0.34, 0.22]},
+    "flowering_7": {"name": "Flowering shrub #7", "form": "round", "container": "7", "leaf": [0.2, 0.4, 0.14], "flower": [0.85, 0.35, 0.55]},
+    "fern_1": {"name": "Fern #1", "form": "fern", "container": "1", "leaf": [0.2, 0.45, 0.15]},
+    "grass_ornamental_3": {"name": "Ornamental grass clump #3", "form": "grass", "container": "3", "leaf": [0.48, 0.55, 0.3]},
+    "perennial_1": {"name": "Flowering perennial #1", "form": "perennial", "container": "1", "leaf": [0.2, 0.42, 0.14], "flower": [0.95, 0.78, 0.15]},
+    "hedge_4ft": {"name": "Clipped hedge section 4 ft", "form": "hedge", "length_ft": 4.0, "height_ft": 3.0, "depth_ft": 2.0, "leaf": [0.13, 0.3, 0.11]},
+    "tuft_lawn": {"name": "Lawn grass tuft", "form": "tuft", "height_in": 4.0, "spread_in": 6.0, "leaf": [0.24, 0.48, 0.15]},
+    "tuft_tall": {"name": "Tall meadow grass tuft", "form": "tuft", "height_in": 18.0, "spread_in": 10.0, "leaf": [0.42, 0.52, 0.25]}
+  },
+  "debris": {
+    "stick_small": {"kind": "stick", "dia_in": 0.5, "len_in": 18, "species": "oak"},
+    "stick_large": {"kind": "stick", "dia_in": 1.0, "len_in": 36, "species": "maple"},
+    "limb_small": {"kind": "limb", "dia_in": 2.0, "len_in": 60, "species": "oak"},
+    "limb_large": {"kind": "limb", "dia_in": 4.0, "len_in": 120, "species": "maple"},
+    "log_8in_8ft": {"kind": "log", "dia_in": 8.0, "len_in": 96, "species": "pine"},
+    "log_14in_12ft": {"kind": "log", "dia_in": 14.0, "len_in": 144, "species": "oak"},
+    "stump_12in": {"kind": "stump", "dia_in": 12.0, "len_in": 14, "species": "oak"},
+    "stump_24in": {"kind": "stump", "dia_in": 24.0, "len_in": 20, "species": "maple"},
+    "bark_slab": {"kind": "bark", "dia_in": 10.0, "len_in": 16, "species": "pine"},
+    "mulch_pile_medium": {"kind": "mulch", "grade": "medium", "volume_ft3": 2.0, "species": "pine"}
+  },
+  "mulch_grades_in": {"fine": [0.25, 1.0], "medium": [1.0, 2.0], "nugget": [2.0, 4.0]},
+  "seasoned_frac": 0.7,
+  "rocks": {
+    "pebble_40mm": {"class": "pebble", "b_mm": 40, "shape": "rounded", "ratio": [1.3, 1.0, 0.7]},
+    "cobble_150mm": {"class": "cobble", "b_mm": 150, "shape": "rounded", "ratio": [1.35, 1.0, 0.75]},
+    "cobble_220mm_angular": {"class": "cobble", "b_mm": 220, "shape": "angular", "ratio": [1.4, 1.0, 0.8]},
+    "boulder_450mm": {"class": "boulder", "b_mm": 450, "shape": "rounded", "ratio": [1.3, 1.0, 0.8]},
+    "boulder_1m": {"class": "boulder", "b_mm": 1000, "shape": "angular", "ratio": [1.4, 1.0, 0.75]},
+    "boulder_2m": {"class": "boulder", "b_mm": 2000, "shape": "angular", "ratio": [1.5, 1.0, 0.7]},
+    "outcrop_3m": {"class": "boulder", "b_mm": 3000, "shape": "slab", "ratio": [1.8, 1.0, 0.35]}
+  },
+  "wentworth_mm": {"pebble": [4, 64], "cobble": [64, 256], "boulder": [256, 4096]},
+  "rock_density_lb_ft3": 165,
+  "ground": {
+    "grass_4x4": {"kind": "grass", "size_ft": [4, 4], "depth_in": 1.5, "density_lb_ft3": 32, "color": [0.22, 0.42, 0.14]},
+    "dirt_4x4": {"kind": "dirt", "size_ft": [4, 4], "depth_in": 3.0, "density_lb_ft3": 80, "color": [0.36, 0.25, 0.16]},
+    "mud_4x4": {"kind": "mud", "size_ft": [4, 4], "depth_in": 3.0, "density_lb_ft3": 110, "color": [0.23, 0.16, 0.1]},
+    "mulch_4x4": {"kind": "mulch", "size_ft": [4, 4], "depth_in": 3.0, "density_lb_ft3": 25, "color": [0.33, 0.18, 0.1]},
+    "gravel_4x4": {"kind": "gravel", "size_ft": [4, 4], "depth_in": 2.0, "density_lb_ft3": 105, "color": [0.55, 0.53, 0.5]},
+    "sod_roll": {"kind": "sod", "size_ft": [2, 5], "depth_in": 1.5, "density_lb_ft3": 32, "color": [0.22, 0.42, 0.14], "rolled": true}
+  },
+  "bands": {"slenderness": [20, 110], "crown_ratio": {"spreading": [0.6, 1.4], "oval": [0.45, 1.1], "narrow": [0.3, 0.8], "conical_open": [0.25, 0.7], "conical": [0.2, 0.55]}}
+}

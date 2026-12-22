@@ -1,7 +1,23 @@
 {
   "_doc": "Durable plant queues (Q1-Q4). failed: auto-filled by `plant.py workers`. fixed: an agent fixed the cause in a factory/standard and moved it here (`plant.py queue fixed`). The next `plant.py workers --run` rebuilds fixed items: pass -> history, fail -> failed (attempts + 1).",
   "failed": {},
-  "fixed": {},
+  "fixed": {
+    "land_ground_sod_roll": {
+      "source": "build",
+      "detail": "QA build_error",
+      "factory": "ground_cover",
+      "first_seen_utc": "2026-12-22T06:07:21+00:00",
+      "last_seen_utc": "2026-12-22T06:11:45+00:00",
+      "attempts": 1,
+      "last_fix": {
+        "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+        "note": "explicit grass skin instead of bmesh solidify (degenerate faces)"
+      },
+      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "note": "grass skin verts built inside the spiral loop (IndexError)",
+      "fixed_utc": "2026-12-22T06:12:12+00:00"
+    }
+  },
   "history": [
     {
       "id": "mod_fuel_tank_std",
@@ -1430,6 +1446,285 @@
       "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
       "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
       "attempts": 1
+    },
+    {
+      "id": "land_debris_bark_slab",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_debris_limb_large",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA vision"
+    },
+    {
+      "id": "land_debris_limb_small",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA vision"
+    },
+    {
+      "id": "land_debris_stick_large",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA topology gate (162 verts)"
+    },
+    {
+      "id": "land_debris_stick_small",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA topology gate (162 verts)"
+    },
+    {
+      "id": "land_ground_dirt_4x4",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_ground_grass_4x4",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_ground_gravel_4x4",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_ground_mud_4x4",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_ground_mulch_4x4",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "land_rock_boulder_2m",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA render"
+    },
+    {
+      "id": "land_rock_cobble_150mm",
+      "event": "failed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "detail": "QA render"
+    },
+    {
+      "id": "land_debris_bark_slab",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
+    },
+    {
+      "id": "land_debris_limb_large",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
+    },
+    {
+      "id": "land_debris_limb_small",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
+    },
+    {
+      "id": "land_debris_stick_large",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
+    },
+    {
+      "id": "land_debris_stick_small",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
+    },
+    {
+      "id": "land_rock_boulder_2m",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "note": "no random z-rotation: collider/framing match the rock axes"
+    },
+    {
+      "id": "land_rock_cobble_150mm",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "note": "no random z-rotation: collider/framing match the rock axes"
+    },
+    {
+      "id": "land_ground_dirt_4x4",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
+    },
+    {
+      "id": "land_ground_grass_4x4",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
+    },
+    {
+      "id": "land_ground_gravel_4x4",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
+    },
+    {
+      "id": "land_ground_mud_4x4",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
+    },
+    {
+      "id": "land_ground_mulch_4x4",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:21+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "fixed",
+      "utc": "2026-12-22T06:07:22+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "note": "explicit grass skin instead of bmesh solidify (degenerate faces)"
+    },
+    {
+      "id": "land_debris_bark_slab",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
+      "attempts": 1
+    },
+    {
+      "id": "land_debris_limb_large",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
+      "attempts": 1
+    },
+    {
+      "id": "land_debris_limb_small",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
+      "attempts": 1
+    },
+    {
+      "id": "land_debris_stick_large",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
+      "attempts": 1
+    },
+    {
+      "id": "land_debris_stick_small",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
+      "attempts": 1
+    },
+    {
+      "id": "land_rock_boulder_2m",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "note": "no random z-rotation: collider/framing match the rock axes",
+      "attempts": 1
+    },
+    {
+      "id": "land_rock_cobble_150mm",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "note": "no random z-rotation: collider/framing match the rock axes",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_dirt_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_grass_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_gravel_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_mud_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_mulch_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "fix_failed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "attempts": 1,
+      "detail": "QA build_error"
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "fixed",
+      "utc": "2026-12-22T06:12:12+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "note": "grass skin verts built inside the spiral loop (IndexError)"
     }
   ]
 }

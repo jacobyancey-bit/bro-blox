@@ -14802,6 +14802,2397 @@
       },
       "qa_report": "assets/built/trl_ball_mount_2/qa_report.json",
       "size_bytes": 68260
+    },
+    {
+      "asset_id": "land_tree_oak_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_oak_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:23:27.567547+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_oak_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 94584,
+        "tris": 161048,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak",
+          "Burlap",
+          "Foliage_oak"
+        ],
+        "bbox_xyz": [
+          4.5777,
+          5.0464,
+          7.8928
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_oak_sapling/qa_report.json",
+      "size_bytes": 132132
+    },
+    {
+      "asset_id": "land_tree_oak_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_oak_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:23:51.396967+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_oak_young/qa_report.json",
+      "last_stats": {
+        "vertices": 164522,
+        "tris": 279872,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak",
+          "Foliage_oak"
+        ],
+        "bbox_xyz": [
+          12.2488,
+          12.7415,
+          14.8277
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_oak_young/qa_report.json",
+      "size_bytes": 151984
+    },
+    {
+      "asset_id": "land_tree_oak_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_oak_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:24:30.977792+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_oak_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 285597,
+        "tris": 486172,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak",
+          "Foliage_oak"
+        ],
+        "bbox_xyz": [
+          31.1181,
+          27.9464,
+          36.2332
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_oak_mature/qa_report.json",
+      "size_bytes": 308312
+    },
+    {
+      "asset_id": "land_tree_oak_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_oak_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:25:18.499784+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_oak_old/qa_report.json",
+      "last_stats": {
+        "vertices": 332889,
+        "tris": 566660,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak",
+          "Foliage_oak"
+        ],
+        "bbox_xyz": [
+          53.0004,
+          56.5072,
+          54.6042
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_oak_old/qa_report.json",
+      "size_bytes": 348020
+    },
+    {
+      "asset_id": "land_tree_maple_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_maple_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:25:36.797444+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_maple_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 111864,
+        "tris": 188696,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple",
+          "Burlap",
+          "Foliage_maple"
+        ],
+        "bbox_xyz": [
+          4.853,
+          4.6902,
+          8.0467
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_maple_sapling/qa_report.json",
+      "size_bytes": 141236
+    },
+    {
+      "asset_id": "land_tree_maple_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_maple_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:25:59.329355+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_maple_young/qa_report.json",
+      "last_stats": {
+        "vertices": 180906,
+        "tris": 304920,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple",
+          "Foliage_maple"
+        ],
+        "bbox_xyz": [
+          10.8531,
+          11.1194,
+          15.0715
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_maple_young/qa_report.json",
+      "size_bytes": 155808
+    },
+    {
+      "asset_id": "land_tree_maple_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_maple_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:26:39.320484+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_maple_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 337707,
+        "tris": 569548,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple",
+          "Foliage_maple"
+        ],
+        "bbox_xyz": [
+          28.2564,
+          28.711,
+          35.9977
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_maple_mature/qa_report.json",
+      "size_bytes": 317448
+    },
+    {
+      "asset_id": "land_tree_maple_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_maple_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:27:27.465987+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_maple_old/qa_report.json",
+      "last_stats": {
+        "vertices": 393639,
+        "tris": 663860,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple",
+          "Foliage_maple"
+        ],
+        "bbox_xyz": [
+          50.2844,
+          47.5259,
+          53.8373
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_maple_old/qa_report.json",
+      "size_bytes": 357096
+    },
+    {
+      "asset_id": "land_tree_birch_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_birch_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:27:45.731442+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_birch_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 100494,
+        "tris": 171112,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_birch",
+          "Burlap",
+          "Foliage_birch"
+        ],
+        "bbox_xyz": [
+          4.3672,
+          5.0491,
+          9.2955
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_birch_sapling/qa_report.json",
+      "size_bytes": 136240
+    },
+    {
+      "asset_id": "land_tree_birch_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_birch_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:28:07.498279+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_birch_young/qa_report.json",
+      "last_stats": {
+        "vertices": 147040,
+        "tris": 250176,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_birch",
+          "Foliage_birch"
+        ],
+        "bbox_xyz": [
+          7.8437,
+          7.5517,
+          18.2559
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_birch_young/qa_report.json",
+      "size_bytes": 145688
+    },
+    {
+      "asset_id": "land_tree_birch_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_birch_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:28:49.650890+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_birch_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 301882,
+        "tris": 513896,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_birch",
+          "Foliage_birch"
+        ],
+        "bbox_xyz": [
+          17.5437,
+          19.119,
+          40.0828
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_birch_mature/qa_report.json",
+      "size_bytes": 322820
+    },
+    {
+      "asset_id": "land_tree_birch_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_birch_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:29:37.456251+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_birch_old/qa_report.json",
+      "last_stats": {
+        "vertices": 332889,
+        "tris": 566660,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_birch",
+          "Foliage_birch"
+        ],
+        "bbox_xyz": [
+          32.8387,
+          36.0562,
+          54.2575
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_birch_old/qa_report.json",
+      "size_bytes": 347824
+    },
+    {
+      "asset_id": "land_tree_pine_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_pine_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
+      "last_checked_utc": "2026-12-22T06:14:08.921505+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_pine_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 211980,
+        "tris": 265960,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_pine",
+          "Burlap",
+          "Foliage_pine"
+        ],
+        "bbox_xyz": [
+          6.6909,
+          6.4039,
+          8.3681
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_tree_pine_sapling/qa_report.json",
+      "size_bytes": 141460
+    },
+    {
+      "asset_id": "land_tree_pine_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_pine_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
+      "last_checked_utc": "2026-12-22T06:16:19.084679+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_pine_young/qa_report.json",
+      "last_stats": {
+        "vertices": 232346,
+        "tris": 291288,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_pine",
+          "Foliage_pine"
+        ],
+        "bbox_xyz": [
+          9.7308,
+          7.6497,
+          13.9974
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_tree_pine_young/qa_report.json",
+      "size_bytes": 136616
+    },
+    {
+      "asset_id": "land_tree_pine_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_pine_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
+      "last_checked_utc": "2026-12-22T06:17:28.624486+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_pine_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 160270,
+        "tris": 202260,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_pine",
+          "Foliage_pine"
+        ],
+        "bbox_xyz": [
+          17.1423,
+          16.0338,
+          31.3425
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_pine_mature/qa_report.json",
+      "size_bytes": 174404
+    },
+    {
+      "asset_id": "land_tree_pine_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_pine_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
+      "last_checked_utc": "2026-12-22T06:20:01.392211+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_pine_old/qa_report.json",
+      "last_stats": {
+        "vertices": 255992,
+        "tris": 322984,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_pine",
+          "Foliage_pine"
+        ],
+        "bbox_xyz": [
+          28.4313,
+          26.8939,
+          49.8115
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_pine_old/qa_report.json",
+      "size_bytes": 239348
+    },
+    {
+      "asset_id": "land_tree_spruce_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_spruce_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:40:34.839738+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_spruce_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 220098,
+        "tris": 259072,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_spruce",
+          "Burlap",
+          "Foliage_spruce"
+        ],
+        "bbox_xyz": [
+          4.7634,
+          4.3983,
+          7.4262
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_spruce_sapling/qa_report.json",
+      "size_bytes": 137548
+    },
+    {
+      "asset_id": "land_tree_spruce_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_spruce_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:46:58.780600+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_spruce_young/qa_report.json",
+      "last_stats": {
+        "vertices": 241256,
+        "tris": 283728,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_spruce",
+          "Foliage_spruce"
+        ],
+        "bbox_xyz": [
+          7.1664,
+          6.2938,
+          12.5959
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_spruce_young/qa_report.json",
+      "size_bytes": 133504
+    },
+    {
+      "asset_id": "land_tree_spruce_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_spruce_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:53:13.894953+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_spruce_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 239890,
+        "tris": 283128,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_spruce",
+          "Foliage_spruce"
+        ],
+        "bbox_xyz": [
+          14.5219,
+          12.4979,
+          29.635
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_tree_spruce_mature/qa_report.json",
+      "size_bytes": 174372
+    },
+    {
+      "asset_id": "land_tree_spruce_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_spruce_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:57:51.952607+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_spruce_old/qa_report.json",
+      "last_stats": {
+        "vertices": 211300,
+        "tris": 251216,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_spruce",
+          "Foliage_spruce"
+        ],
+        "bbox_xyz": [
+          24.0564,
+          21.3337,
+          48.1188
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_tree_spruce_old/qa_report.json",
+      "size_bytes": 235440
+    },
+    {
+      "asset_id": "land_leaf_birch",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_birch.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:58:00.487195+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_birch/qa_report.json",
+      "last_stats": {
+        "vertices": 1181,
+        "tris": 2260,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_birch"
+        ],
+        "bbox_xyz": [
+          0.1409,
+          0.2667,
+          0.0489
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_leaf_birch/qa_report.json",
+      "size_bytes": 44700
+    },
+    {
+      "asset_id": "land_leaf_maple",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_maple.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:58:08.962731+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_maple/qa_report.json",
+      "last_stats": {
+        "vertices": 1225,
+        "tris": 2324,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_maple"
+        ],
+        "bbox_xyz": [
+          0.5981,
+          0.4833,
+          0.0994
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/land_leaf_maple/qa_report.json",
+      "size_bytes": 46152
+    },
+    {
+      "asset_id": "land_leaf_oak",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_oak.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:58:17.479214+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_oak/qa_report.json",
+      "last_stats": {
+        "vertices": 1181,
+        "tris": 2260,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_oak"
+        ],
+        "bbox_xyz": [
+          0.2028,
+          0.4167,
+          0.0799
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_leaf_oak/qa_report.json",
+      "size_bytes": 44696
+    },
+    {
+      "asset_id": "land_leaf_pine_fascicle",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_pine_fascicle.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:58:25.901143+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_pine_fascicle/qa_report.json",
+      "last_stats": {
+        "vertices": 294,
+        "tris": 432,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_pine"
+        ],
+        "bbox_xyz": [
+          0.0799,
+          0.3518,
+          0.01
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_leaf_pine_fascicle/qa_report.json",
+      "size_bytes": 12460
+    },
+    {
+      "asset_id": "land_leaf_spruce_shoot",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_spruce_shoot.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
+      "last_checked_utc": "2026-12-22T05:58:34.349096+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_spruce_shoot/qa_report.json",
+      "last_stats": {
+        "vertices": 492,
+        "tris": 528,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_spruce"
+        ],
+        "bbox_xyz": [
+          0.0958,
+          0.4339,
+          0.0943
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_leaf_spruce_shoot/qa_report.json",
+      "size_bytes": 17772
+    },
+    {
+      "asset_id": "land_shrub_fern_1",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_fern_1.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:20:10.065513+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_fern_1/qa_report.json",
+      "last_stats": {
+        "vertices": 660,
+        "tris": 992,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_fern_1",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          1.3638,
+          1.4438,
+          1.4859
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_fern_1/qa_report.json",
+      "size_bytes": 25416
+    },
+    {
+      "asset_id": "land_shrub_flowering_7",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_flowering_7.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "908e4d81bbf2e761f9a9c2602040f7cc0b9b21959700381b4c85c43bb74c0bc6",
+      "last_checked_utc": "2026-12-22T06:23:39.696603+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_flowering_7/qa_report.json",
+      "last_stats": {
+        "vertices": 151272,
+        "tris": 257360,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Flower_flowering_7",
+          "Foliage_flowering_7",
+          "Foliage_flowering_7_Inner",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          3.6684,
+          3.6592,
+          4.0882
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_flowering_7/qa_report.json",
+      "size_bytes": 165460
+    },
+    {
+      "asset_id": "land_shrub_grass_ornamental_3",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_grass_ornamental_3.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:20:41.092703+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_grass_ornamental_3/qa_report.json",
+      "last_stats": {
+        "vertices": 1542,
+        "tris": 1960,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_grass_ornamental_3",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          1.9045,
+          1.7015,
+          2.1719
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_grass_ornamental_3/qa_report.json",
+      "size_bytes": 52420
+    },
+    {
+      "asset_id": "land_shrub_hedge_4ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_hedge_4ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:20:49.831264+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_hedge_4ft/qa_report.json",
+      "last_stats": {
+        "vertices": 835,
+        "tris": 1452,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_hedge_4ft"
+        ],
+        "bbox_xyz": [
+          4.2341,
+          2.1224,
+          3.1937
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_shrub_hedge_4ft/qa_report.json",
+      "size_bytes": 31468
+    },
+    {
+      "asset_id": "land_shrub_perennial_1",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_perennial_1.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:20:58.573415+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_perennial_1/qa_report.json",
+      "last_stats": {
+        "vertices": 1405,
+        "tris": 2368,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Flower_Centre",
+          "Flower_perennial_1",
+          "Foliage_perennial_1",
+          "Nursery_Pot_Black",
+          "Stem_Brown"
+        ],
+        "bbox_xyz": [
+          1.1564,
+          1.0201,
+          1.7794
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_perennial_1/qa_report.json",
+      "size_bytes": 60004
+    },
+    {
+      "asset_id": "land_shrub_round_15",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_round_15.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:21:20.664014+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_round_15/qa_report.json",
+      "last_stats": {
+        "vertices": 149592,
+        "tris": 254160,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_round_15",
+          "Foliage_round_15_Inner",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          4.7464,
+          4.7152,
+          5.1803
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_round_15/qa_report.json",
+      "size_bytes": 103060
+    },
+    {
+      "asset_id": "land_shrub_round_3",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_round_3.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:21:42.763927+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_round_3/qa_report.json",
+      "last_stats": {
+        "vertices": 148602,
+        "tris": 252480,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_round_3",
+          "Foliage_round_3_Inner",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          2.4597,
+          2.3459,
+          2.7946
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_round_3/qa_report.json",
+      "size_bytes": 102984
+    },
+    {
+      "asset_id": "land_shrub_spreading_3",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_spreading_3.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:22:04.839131+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_spreading_3/qa_report.json",
+      "last_stats": {
+        "vertices": 148764,
+        "tris": 252800,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_spreading_3",
+          "Foliage_spreading_3_Inner",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          5.3227,
+          4.88,
+          3.6064
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_shrub_spreading_3/qa_report.json",
+      "size_bytes": 107308
+    },
+    {
+      "asset_id": "land_shrub_tuft_lawn",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_tuft_lawn.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:22:13.354575+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_tuft_lawn/qa_report.json",
+      "last_stats": {
+        "vertices": 600,
+        "tris": 640,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_tuft_lawn"
+        ],
+        "bbox_xyz": [
+          0.3266,
+          0.4634,
+          0.298
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_tuft_lawn/qa_report.json",
+      "size_bytes": 20996
+    },
+    {
+      "asset_id": "land_shrub_tuft_tall",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_tuft_tall.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:22:21.896559+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_tuft_tall/qa_report.json",
+      "last_stats": {
+        "vertices": 825,
+        "tris": 880,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_tuft_tall"
+        ],
+        "bbox_xyz": [
+          0.706,
+          0.7656,
+          1.342
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_tuft_tall/qa_report.json",
+      "size_bytes": 27832
+    },
+    {
+      "asset_id": "land_shrub_upright_5",
+      "script": "blender/scripts/phase12_vehicles/build_factory_shrubs.py",
+      "output_glb": "public/models/phase12_vehicles/land_shrub_upright_5.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
+      "last_checked_utc": "2026-12-22T06:22:43.962278+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_shrub_upright_5/qa_report.json",
+      "last_stats": {
+        "vertices": 149592,
+        "tris": 254160,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_upright_5",
+          "Foliage_upright_5_Inner",
+          "Nursery_Pot_Black"
+        ],
+        "bbox_xyz": [
+          1.8368,
+          1.8561,
+          3.381
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_shrub_upright_5/qa_report.json",
+      "size_bytes": 103264
+    },
+    {
+      "asset_id": "land_debris_bark_slab",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_bark_slab.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
+      "last_checked_utc": "2026-12-22T06:07:40.262235+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_bark_slab/qa_report.json",
+      "last_stats": {
+        "vertices": 1626,
+        "tris": 2784,
+        "smooth_shaded_ratio": 0.9215,
+        "materials": [
+          "Bark_pine_Weathered"
+        ],
+        "bbox_xyz": [
+          0.6771,
+          1.3333,
+          0.203
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_debris_bark_slab/qa_report.json",
+      "size_bytes": 58580
+    },
+    {
+      "asset_id": "land_debris_limb_large",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_limb_large.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
+      "last_checked_utc": "2026-12-22T06:07:55.158903+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_limb_large/qa_report.json",
+      "last_stats": {
+        "vertices": 362,
+        "tris": 704,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple_Weathered"
+        ],
+        "bbox_xyz": [
+          10.1102,
+          3.1749,
+          0.6065
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_limb_large/qa_report.json",
+      "size_bytes": 16644
+    },
+    {
+      "asset_id": "land_debris_limb_small",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_limb_small.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
+      "last_checked_utc": "2026-12-22T06:08:09.950910+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_limb_small/qa_report.json",
+      "last_stats": {
+        "vertices": 362,
+        "tris": 704,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak_Weathered"
+        ],
+        "bbox_xyz": [
+          5.0284,
+          2.0656,
+          0.3553
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_limb_small/qa_report.json",
+      "size_bytes": 16656
+    },
+    {
+      "asset_id": "land_debris_log_14in_12ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_log_14in_12ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f4423b2ed23e4eaa40b743213817145a8bfd2dfdea624792eb35d9d4ebf0e939",
+      "last_checked_utc": "2026-12-22T06:02:22.838941+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_log_14in_12ft/qa_report.json",
+      "last_stats": {
+        "vertices": 978,
+        "tris": 1944,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak_Weathered",
+          "Wood_EndGrain"
+        ],
+        "bbox_xyz": [
+          12.0168,
+          1.2116,
+          1.2133
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_log_14in_12ft/qa_report.json",
+      "size_bytes": 34532
+    },
+    {
+      "asset_id": "land_debris_log_8in_8ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_log_8in_8ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0789c094b774df244de34a9b318a4da709310482819019fd200f3a8d05938709",
+      "last_checked_utc": "2026-12-22T06:02:37.873143+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_log_8in_8ft/qa_report.json",
+      "last_stats": {
+        "vertices": 978,
+        "tris": 1944,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_pine_Weathered",
+          "Wood_EndGrain"
+        ],
+        "bbox_xyz": [
+          8.013,
+          0.7039,
+          0.6933
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_debris_log_8in_8ft/qa_report.json",
+      "size_bytes": 34540
+    },
+    {
+      "asset_id": "land_debris_mulch_pile_medium",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_mulch_pile_medium.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0789c094b774df244de34a9b318a4da709310482819019fd200f3a8d05938709",
+      "last_checked_utc": "2026-12-22T06:02:52.858431+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_mulch_pile_medium/qa_report.json",
+      "last_stats": {
+        "vertices": 1416,
+        "tris": 2180,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_pine_Weathered"
+        ],
+        "bbox_xyz": [
+          3.1487,
+          3.1941,
+          1.0493
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_debris_mulch_pile_medium/qa_report.json",
+      "size_bytes": 74396
+    },
+    {
+      "asset_id": "land_debris_stick_large",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_stick_large.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
+      "last_checked_utc": "2026-12-22T06:08:25.285106+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_stick_large/qa_report.json",
+      "last_stats": {
+        "vertices": 234,
+        "tris": 456,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple_Weathered"
+        ],
+        "bbox_xyz": [
+          3.0084,
+          0.3417,
+          0.127
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_stick_large/qa_report.json",
+      "size_bytes": 11956
+    },
+    {
+      "asset_id": "land_debris_stick_small",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_stick_small.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
+      "last_checked_utc": "2026-12-22T06:08:40.409627+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_stick_small/qa_report.json",
+      "last_stats": {
+        "vertices": 234,
+        "tris": 456,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak_Weathered"
+        ],
+        "bbox_xyz": [
+          1.5053,
+          0.1718,
+          0.0802
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_stick_small/qa_report.json",
+      "size_bytes": 11960
+    },
+    {
+      "asset_id": "land_debris_stump_12in",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_stump_12in.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0789c094b774df244de34a9b318a4da709310482819019fd200f3a8d05938709",
+      "last_checked_utc": "2026-12-22T06:03:36.835714+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_stump_12in/qa_report.json",
+      "last_stats": {
+        "vertices": 868,
+        "tris": 1708,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_oak_Weathered",
+          "Wood_EndGrain"
+        ],
+        "bbox_xyz": [
+          2.4662,
+          2.4892,
+          1.2522
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_stump_12in/qa_report.json",
+      "size_bytes": 36112
+    },
+    {
+      "asset_id": "land_debris_stump_24in",
+      "script": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
+      "output_glb": "public/models/phase12_vehicles/land_debris_stump_24in.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0789c094b774df244de34a9b318a4da709310482819019fd200f3a8d05938709",
+      "last_checked_utc": "2026-12-22T06:03:51.585876+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_debris_stump_24in/qa_report.json",
+      "last_stats": {
+        "vertices": 1124,
+        "tris": 2220,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_maple_Weathered",
+          "Wood_EndGrain"
+        ],
+        "bbox_xyz": [
+          4.9933,
+          4.9134,
+          1.7903
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_debris_stump_24in/qa_report.json",
+      "size_bytes": 45312
+    },
+    {
+      "asset_id": "land_rock_boulder_1m",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_boulder_1m.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
+      "last_checked_utc": "2026-12-22T06:04:06.205448+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_boulder_1m/qa_report.json",
+      "last_stats": {
+        "vertices": 642,
+        "tris": 1280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Stone_angular"
+        ],
+        "bbox_xyz": [
+          3.8691,
+          4.5561,
+          2.2344
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_rock_boulder_1m/qa_report.json",
+      "size_bytes": 25960
+    },
+    {
+      "asset_id": "land_rock_boulder_2m",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_boulder_2m.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f878b46a767251622e4afcba1ca2189de4f0ea793a9d3e50245ae4f9101e5728",
+      "last_checked_utc": "2026-12-22T06:08:55.623254+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_boulder_2m/qa_report.json",
+      "last_stats": {
+        "vertices": 642,
+        "tris": 1280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Stone_angular"
+        ],
+        "bbox_xyz": [
+          9.5031,
+          7.0752,
+          4.2872
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_rock_boulder_2m/qa_report.json",
+      "size_bytes": 25900
+    },
+    {
+      "asset_id": "land_rock_boulder_450mm",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_boulder_450mm.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
+      "last_checked_utc": "2026-12-22T06:04:29.431224+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_boulder_450mm/qa_report.json",
+      "last_stats": {
+        "vertices": 642,
+        "tris": 1280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Stone_rounded"
+        ],
+        "bbox_xyz": [
+          1.4674,
+          2.0023,
+          1.0706
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_rock_boulder_450mm/qa_report.json",
+      "size_bytes": 25972
+    },
+    {
+      "asset_id": "land_rock_cobble_150mm",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_cobble_150mm.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f878b46a767251622e4afcba1ca2189de4f0ea793a9d3e50245ae4f9101e5728",
+      "last_checked_utc": "2026-12-22T06:09:10.592627+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_cobble_150mm/qa_report.json",
+      "last_stats": {
+        "vertices": 642,
+        "tris": 1280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Stone_rounded"
+        ],
+        "bbox_xyz": [
+          0.6798,
+          0.478,
+          0.3514
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_rock_cobble_150mm/qa_report.json",
+      "size_bytes": 25928
+    },
+    {
+      "asset_id": "land_rock_cobble_220mm_angular",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_cobble_220mm_angular.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
+      "last_checked_utc": "2026-12-22T06:04:52.732612+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_cobble_220mm_angular/qa_report.json",
+      "last_stats": {
+        "vertices": 642,
+        "tris": 1280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Stone_angular"
+        ],
+        "bbox_xyz": [
+          0.8244,
+          1.0524,
+          0.5588
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_rock_cobble_220mm_angular/qa_report.json",
+      "size_bytes": 25976
+    },
+    {
+      "asset_id": "land_rock_outcrop_3m",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_outcrop_3m.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
+      "last_checked_utc": "2026-12-22T06:05:07.548882+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_outcrop_3m/qa_report.json",
+      "last_stats": {
+        "vertices": 2791,
+        "tris": 5440,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Lichen",
+          "Stone_slab"
+        ],
+        "bbox_xyz": [
+          10.2286,
+          18.8463,
+          3.1496
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_rock_outcrop_3m/qa_report.json",
+      "size_bytes": 103364
+    },
+    {
+      "asset_id": "land_rock_pebble_40mm",
+      "script": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
+      "output_glb": "public/models/phase12_vehicles/land_rock_pebble_40mm.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
+      "last_checked_utc": "2026-12-22T06:05:22.177461+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_rock_pebble_40mm/qa_report.json",
+      "last_stats": {
+        "vertices": 642,
+        "tris": 1280,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Stone_rounded"
+        ],
+        "bbox_xyz": [
+          0.134,
+          0.1736,
+          0.0919
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_rock_pebble_40mm/qa_report.json",
+      "size_bytes": 25988
+    },
+    {
+      "asset_id": "land_ground_dirt_4x4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "output_glb": "public/models/phase12_vehicles/land_ground_dirt_4x4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d0592a1876bcf03709e6ba79413ff3de03e7ee96fc64aed6d9fc41c086a7ef4d",
+      "last_checked_utc": "2026-12-22T06:09:25.572166+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_ground_dirt_4x4/qa_report.json",
+      "last_stats": {
+        "vertices": 4329,
+        "tris": 8256,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Ground_dirt"
+        ],
+        "bbox_xyz": [
+          4.3,
+          4.3,
+          0.359
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_ground_dirt_4x4/qa_report.json",
+      "size_bytes": 167268
+    },
+    {
+      "asset_id": "land_ground_grass_4x4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "output_glb": "public/models/phase12_vehicles/land_ground_grass_4x4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d0592a1876bcf03709e6ba79413ff3de03e7ee96fc64aed6d9fc41c086a7ef4d",
+      "last_checked_utc": "2026-12-22T06:09:42.540547+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_ground_grass_4x4/qa_report.json",
+      "last_stats": {
+        "vertices": 15033,
+        "tris": 18096,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Ground_grass",
+          "Soil_Topsoil"
+        ],
+        "bbox_xyz": [
+          4.15,
+          4.15,
+          0.4379
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_ground_grass_4x4/qa_report.json",
+      "size_bytes": 535752
+    },
+    {
+      "asset_id": "land_ground_gravel_4x4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "output_glb": "public/models/phase12_vehicles/land_ground_gravel_4x4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d0592a1876bcf03709e6ba79413ff3de03e7ee96fc64aed6d9fc41c086a7ef4d",
+      "last_checked_utc": "2026-12-22T06:09:59.497979+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_ground_gravel_4x4/qa_report.json",
+      "last_stats": {
+        "vertices": 16709,
+        "tris": 31936,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Gravel_Grey",
+          "Gravel_Tan",
+          "Soil_Topsoil"
+        ],
+        "bbox_xyz": [
+          4.2,
+          4.2,
+          0.2291
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_ground_gravel_4x4/qa_report.json",
+      "size_bytes": 618884
+    },
+    {
+      "asset_id": "land_ground_mud_4x4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "output_glb": "public/models/phase12_vehicles/land_ground_mud_4x4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d0592a1876bcf03709e6ba79413ff3de03e7ee96fc64aed6d9fc41c086a7ef4d",
+      "last_checked_utc": "2026-12-22T06:10:16.805066+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_ground_mud_4x4/qa_report.json",
+      "last_stats": {
+        "vertices": 4483,
+        "tris": 8416,
+        "smooth_shaded_ratio": 0.9999,
+        "materials": [
+          "Ground_mud",
+          "Water_Muddy"
+        ],
+        "bbox_xyz": [
+          4.3,
+          4.3,
+          0.2975
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_ground_mud_4x4/qa_report.json",
+      "size_bytes": 168440
+    },
+    {
+      "asset_id": "land_ground_mulch_4x4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "output_glb": "public/models/phase12_vehicles/land_ground_mulch_4x4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "d0592a1876bcf03709e6ba79413ff3de03e7ee96fc64aed6d9fc41c086a7ef4d",
+      "last_checked_utc": "2026-12-22T06:10:32.612895+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_ground_mulch_4x4/qa_report.json",
+      "last_stats": {
+        "vertices": 7312,
+        "tris": 10736,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Ground_mulch",
+          "Soil_Topsoil"
+        ],
+        "bbox_xyz": [
+          4.3,
+          4.3,
+          0.3115
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_ground_mulch_4x4/qa_report.json",
+      "size_bytes": 348880
+    },
+    {
+      "asset_id": "land_ground_sod_roll",
+      "script": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "output_glb": "public/models/phase12_vehicles/land_ground_sod_roll.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "56e6015a34bdf5ffff3b543ab17f23ccde17585d6b84f681602e94317604b6aa",
+      "last_checked_utc": "2026-12-22T06:22:58.780582+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_ground_sod_roll/qa_report.json",
+      "last_stats": {
+        "vertices": 3696,
+        "tris": 3680,
+        "smooth_shaded_ratio": 0.9734,
+        "materials": [
+          "Ground_sod",
+          "Soil_Topsoil"
+        ],
+        "bbox_xyz": [
+          2.0,
+          0.9008,
+          0.8382
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_ground_sod_roll/qa_report.json",
+      "size_bytes": 103212
+    },
+    {
+      "asset_id": "ava_classic_a_head",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_head.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_neck",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_neck.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_torso",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_torso.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_pelvis",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_pelvis.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_upperarm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_upperarm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_forearm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_forearm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_thigh_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_thigh_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_shin_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_shin_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_foot_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_foot_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_hand_mitten_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_hand_mitten_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_hand_four_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_hand_four_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_hand_five_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_hand_five_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_upperarm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_upperarm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_forearm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_forearm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_thigh_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_thigh_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_shin_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_shin_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_foot_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_foot_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_hand_mitten_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_hand_mitten_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_hand_four_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_hand_four_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_a_hand_five_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_a_hand_five_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_head",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_head.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_neck",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_neck.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_torso",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_torso.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_pelvis",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_pelvis.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_upperarm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_upperarm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_forearm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_forearm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_thigh_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_thigh_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_shin_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_shin_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_foot_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_foot_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_hand_mitten_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_hand_mitten_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_hand_four_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_hand_four_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_hand_five_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_hand_five_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_upperarm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_upperarm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_forearm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_forearm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_thigh_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_thigh_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_shin_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_shin_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_foot_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_foot_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_hand_mitten_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_hand_mitten_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_hand_four_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_hand_four_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_classic_b_hand_five_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_classic_b_hand_five_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_head",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_head.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_neck",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_neck.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_torso",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_torso.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_pelvis",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_pelvis.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_upperarm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_upperarm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_forearm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_forearm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_thigh_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_thigh_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_shin_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_shin_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_foot_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_foot_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_hand_mitten_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_hand_mitten_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_hand_four_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_hand_four_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_hand_five_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_hand_five_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_upperarm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_upperarm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_forearm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_forearm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_thigh_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_thigh_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_shin_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_shin_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_foot_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_foot_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_hand_mitten_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_hand_mitten_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_hand_four_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_hand_four_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_petite_hand_five_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_petite_hand_five_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_head",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_head.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_neck",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_neck.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_torso",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_torso.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_pelvis",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_pelvis.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_upperarm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_upperarm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_forearm_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_forearm_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_thigh_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_thigh_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_shin_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_shin_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_foot_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_foot_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_hand_mitten_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_hand_mitten_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_hand_four_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_hand_four_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_hand_five_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_hand_five_l.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_upperarm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_upperarm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_forearm_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_forearm_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_thigh_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_thigh_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_shin_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_shin_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_foot_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_foot_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_hand_mitten_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_hand_mitten_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_hand_four_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_hand_four_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_kid_hand_five_r",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_kid_hand_five_r.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_classic_a_base",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_classic_a_base.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_classic_a_mid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_classic_a_mid.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_classic_a_outer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_classic_a_outer.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_classic_b_base",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_classic_b_base.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_classic_b_mid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_classic_b_mid.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_classic_b_outer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_classic_b_outer.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_petite_base",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_petite_base.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_petite_mid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_petite_mid.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_petite_outer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_petite_outer.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_kid_base",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_kid_base.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_kid_mid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_kid_mid.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_cage_kid_outer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_cage_kid_outer.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_body_classic_a",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_body_classic_a.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_body_classic_b",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_body_classic_b.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_body_petite",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_body_petite.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_body_kid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_body_kid.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_ear_round",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_ear_round.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
+    },
+    {
+      "asset_id": "ava_ear_pointed",
+      "script": "blender/scripts/phase12_vehicles/build_factory_avatar_body.py",
+      "output_glb": "public/models/phase12_vehicles/ava_ear_pointed.glb",
+      "status": "pending",
+      "material": "VehicleStandard"
     }
   ]
 }

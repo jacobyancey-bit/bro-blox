@@ -71,7 +71,7 @@
     {
       "id": "landscaping",
       "sector": "commercial",
-      "status": "todo",
+      "status": "done",
       "requested_by": "user 2026-12-21 (priority: after trailers)",
       "factories": [
         "trees",
@@ -83,7 +83,22 @@
       "standards": "ANSI Z60.1 nursery stock (caliper/height/container #1-#15 gal, B&B root ball), tree allometry (height + crown from DBH by species group), Wentworth grain-size scale (pebble 4-64 mm, cobble 64-256 mm, boulder >256 mm) + landscape rock classes, mulch/bark grades, sod roll sizes, soil/mud bulk density",
       "products": "trees (oak, maple, birch, pine, spruce, palm) at sapling/young/mature/old; bushes, hedges, ferns, grass tufts, flowers by container size; bark chips, sticks, limbs, logs, stumps by diameter class; pebbles, cobbles, boulders, outcrops by Wentworth class; ground patches/decals for grass, dirt, mud, mulch, gravel",
       "test": "height/crown/DBH within species allometry band, root ball = Z60.1 for caliper, rock size inside its Wentworth class and mass = volume x density, debris mass by wood density; terrain sector + store garden center aisle",
-      "replaces": "terrain family row 16 (no factory yet); existing CC0 fallen_log/reeds GLBs stay as references"
+      "replaces": "terrain family row 16 (no factory yet); existing CC0 fallen_log/reeds GLBs stay as references",
+      "progress": "59 products verified: 20 trees (oak/maple/birch/pine/spruce x sapling/young/mature/old) built with the user's method (detailed wood skeleton + one hi-res master leaf shrunk/multiplied on shared sprigs, linked duplicates under a 250k vertex budget), 5 master leaves, 11 shrubs (broadleaf ones use leaf sprigs too), 10 woody debris, 7 rocks, 6 ground patches. Fixed in factories: needle V-fold > 40 deg, bmesh solidify degenerate faces (bark slab, sod), 8-side tubes, rock rotation vs framing, ground hidden flat bottom. Palm deferred (no standard yet)."
+    },
+    {
+      "id": "avatar_body",
+      "sector": "commercial",
+      "status": "in_progress",
+      "requested_by": "user 2026-12-21 (priority: after landscaping)",
+      "factories": [
+        "avatar_body"
+      ],
+      "standards": "avatar_standards.json: kid-safe stylized proportions in head-heights per body class; UAL/mannequin bone names (pelvis, spine_01-03, clavicle, upperarm, lowerarm, hand, fingers, thigh, calf, foot, ball) so existing animations drive every part; fixed SEAM rings (neck, shoulder, wrist, waist, ankle) with identical vertex count + radius per class; one 'Skin' material name for a single skin-tone swap; outfit FIT CAGES (base/mid/outer layers offset from the body) that clothing factories conform to; per-part cover masks so an outfit hides what it covers (no poke-through)",
+      "products": "neutral mannequin parts per body class (Classic A, Classic B, Petite + kid): head (+ ear variants), neck, torso, upper arm, forearm, hands (mitten / 4-finger / 5-finger), thigh, shin, feet; fit cages; skinned to the shared skeleton",
+      "safety": "kids game: smooth non-anatomical mannequin forms only (no anatomical detail); a test checks torso/pelvis profiles stay within a smooth envelope and the vision QA prompt asks for kid-safe neutral forms",
+      "test": "seam rings match across every part pair, all parts weight to existing UAL bone names, skin material uniform, cage offsets >= layer thickness everywhere, outfit cover masks complete; avatar self-check loop (pose tests + avatar:snap PNG review) before reporting",
+      "note": "separate from the held 'characters' factory (avatar_base_blended stays untouched); runtime wiring into ModularAvatar is a follow-up step reviewed with the user"
     },
     {
       "id": "sporting_goods",

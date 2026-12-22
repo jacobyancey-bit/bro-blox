@@ -145,6 +145,27 @@
         "bike_wheel_622",
         "bike_wheel_584"
       ]
+    },
+    "garden_center": {
+      "products": [
+        "land_shrub_perennial_1",
+        "land_shrub_fern_1",
+        "land_shrub_round_3",
+        "land_shrub_spreading_3",
+        "land_shrub_grass_ornamental_3",
+        "land_shrub_upright_5",
+        "land_shrub_flowering_7",
+        "land_shrub_round_15",
+        "land_tree_oak_sapling",
+        "land_tree_maple_sapling",
+        "land_tree_birch_sapling",
+        "land_tree_pine_sapling",
+        "land_tree_spruce_sapling",
+        "land_debris_mulch_pile_medium",
+        "land_ground_sod_roll",
+        "land_rock_pebble_40mm",
+        "land_rock_cobble_150mm"
+      ]
     }
   }
 }

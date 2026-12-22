@@ -10,10 +10,15 @@
         "architecture",
         "bathroom",
         "garage_storage",
+        "ground_cover",
         "linen",
         "living",
         "marine_hull",
-        "structural_steel"
+        "rocks",
+        "shrubs",
+        "structural_steel",
+        "trees",
+        "woody_debris"
       ],
       "assets": [
         "arch_floor_tile_4x4",
@@ -25,6 +30,27 @@
         "decor_painting_md",
         "decor_painting_sm",
         "decor_painting_triptych",
+        "land_debris_limb_large",
+        "land_debris_limb_small",
+        "land_debris_log_14in_12ft",
+        "land_debris_stick_large",
+        "land_debris_stick_small",
+        "land_debris_stump_12in",
+        "land_debris_stump_24in",
+        "land_ground_mud_4x4",
+        "land_leaf_maple",
+        "land_leaf_oak",
+        "land_rock_cobble_150mm",
+        "land_rock_outcrop_3m",
+        "land_shrub_hedge_4ft",
+        "land_shrub_round_15",
+        "land_shrub_round_3",
+        "land_shrub_upright_5",
+        "land_tree_pine_mature",
+        "land_tree_pine_old",
+        "land_tree_pine_young",
+        "land_tree_spruce_mature",
+        "land_tree_spruce_old",
         "liv_rug_woven_6x4",
         "mar_boat_jon_12",
         "mod_engine_battery",
@@ -34,19 +60,13 @@
         "mod_exhaust_dual_chrome",
         "mod_exhaust_stock_single",
         "mod_interior_classic_bench",
-        "mod_susp_heavy_leaf",
-        "mod_trim_chair_rail_bullnose",
-        "part_glass_clear",
-        "part_veh_roof_solid",
-        "ret_lin_rug_5x8",
-        "ret_lin_rug_8x10",
-        "ret_lin_rug_runner_2x8"
+        "mod_susp_heavy_leaf"
       ],
       "occurrences": 4,
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "vision: Visible low-poly faceting on the bottom surface [not corroborated: smooth/curvature metrics OK]",
-      "last_seen_utc": "2026-12-22T04:32:41.652086+00:00"
+      "last_seen_utc": "2026-12-22T06:11:44.960317+00:00"
     },
     "cockpit|geometry:geometry": {
       "status": "resolved",
@@ -165,7 +185,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 16.6%",
-      "last_seen_utc": "2026-12-22T04:32:41.652092+00:00"
+      "last_seen_utc": "2026-12-22T06:11:44.960323+00:00"
     },
     "chassis|conformance:height_ft": {
       "status": "open",
@@ -182,7 +202,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 14.7%",
-      "last_seen_utc": "2026-12-22T04:32:41.652097+00:00"
+      "last_seen_utc": "2026-12-22T06:11:44.960329+00:00"
     },
     "contract|assembly:gap": {
       "status": "resolved",
@@ -272,7 +292,7 @@
       "severity": "warn",
       "fix": "reuse an existing family member (part_families.json) or add the part to a family",
       "example": "R1 unowned_part: base_chassis_truck looks like a chassis_platform part but belongs to no family member",
-      "last_seen_utc": "2026-12-22T04:32:41.652102+00:00"
+      "last_seen_utc": "2026-12-22T06:11:44.960333+00:00"
     },
     "contract|geometry:geometry": {
       "status": "open",
@@ -300,7 +320,7 @@
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "geometry: detached Accent_CBMic -> nearest Interior_CBUnit gap 0.02 ft",
-      "last_seen_utc": "2026-12-22T04:32:41.652053+00:00"
+      "last_seen_utc": "2026-12-22T06:11:44.960288+00:00"
     },
     "architecture|geometry:vision": {
       "status": "resolved",
@@ -336,7 +356,7 @@
       "severity": "fail",
       "fix": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
       "example": "floating ['Accent_CBMic']",
-      "last_seen_utc": "2026-12-22T04:32:41.652060+00:00"
+      "last_seen_utc": "2026-12-22T06:11:44.960293+00:00"
     }
   }
 }

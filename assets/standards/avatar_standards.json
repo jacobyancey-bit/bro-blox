@@ -1,0 +1,354 @@
+{
+  "_doc": "Avatar body factory SSOT (kids game). Smooth, neutral, non-anatomical mannequin parts that snap together at fixed seam rings, weight to the existing UAL bone names and share one skin material, so outfits fit every class and colours swap in one place. Units: feet unless noted. Read by blender/scripts/_shared/avatar_body.py, build_factory_avatar_body.py and tests/test_phase12_pipeline.py.",
+  "sources": [
+    "Stylized figure proportion canon in head-heights (Loomis 8-head adult ideal; stylized game figures 4.5-6.5 heads; child figures 4-5 heads)",
+    "src/data/assets/phase8_avatar.ts (standingHeightFt 5.3, Mat_Avatar_Skin recolor slot, hand sockets)",
+    "src/engine/animationRetargeter.ts UAL1 bone names (pelvis, spine_01-03, neck_01, Head, clavicle, upperarm, lowerarm, hand, thigh, calf, foot)",
+    "Garment layer ease practice: base layer ~0.25 in, mid ~0.6 in, outer ~1.2 in over the body"
+  ],
+  "safety": {
+    "rule": "Kids game: smooth neutral mannequin forms only - no anatomical detail. Torso and pelvis are lofted from smooth superellipse sections whose width/depth change monotonically between landmarks (no local bulges); the test checks this envelope.",
+    "max_section_bulge": 0.03,
+    "vision_prompt": "smooth neutral toy-like mannequin part, no anatomical detail"
+  },
+  "skin_material": "Mat_Avatar_Skin",
+  "skin_default_rgb": [
+    0.8,
+    0.62,
+    0.5
+  ],
+  "bones": {
+    "pelvis": null,
+    "spine_01": "pelvis",
+    "spine_02": "spine_01",
+    "spine_03": "spine_02",
+    "neck_01": "spine_03",
+    "Head": "neck_01",
+    "clavicle_l": "spine_03",
+    "upperarm_l": "clavicle_l",
+    "lowerarm_l": "upperarm_l",
+    "hand_l": "lowerarm_l",
+    "clavicle_r": "spine_03",
+    "upperarm_r": "clavicle_r",
+    "lowerarm_r": "upperarm_r",
+    "hand_r": "lowerarm_r",
+    "thigh_l": "pelvis",
+    "calf_l": "thigh_l",
+    "foot_l": "calf_l",
+    "ball_l": "foot_l",
+    "thigh_r": "pelvis",
+    "calf_r": "thigh_r",
+    "foot_r": "calf_r",
+    "ball_r": "foot_r"
+  },
+  "seam": {
+    "_doc": "Every part pair meets at a seam ring: same vertex count, centre and radius per class, so parts and outfits swap without gaps.",
+    "ring_verts": 32,
+    "names": [
+      "head_base",
+      "neck",
+      "shoulder",
+      "elbow",
+      "wrist",
+      "waist",
+      "hip",
+      "knee",
+      "ankle"
+    ]
+  },
+  "classes": {
+    "_doc": "landmarks: height above floor as a fraction of standing height (head top = 1). widths/depths/radii in head-heights. Classic A = straighter frame, Classic B = softer frame; both 5.3 ft like the current avatar.",
+    "classic_a": {
+      "label": "Classic A",
+      "height_ft": 5.3,
+      "heads": 6.0,
+      "landmarks": {
+        "chin": 0.8333,
+        "neck_base": 0.795,
+        "shoulder": 0.775,
+        "chest": 0.71,
+        "waist": 0.61,
+        "hip": 0.52,
+        "crotch": 0.47,
+        "knee": 0.27,
+        "ankle": 0.045
+      },
+      "widths": {
+        "shoulder": 1.55,
+        "chest": 1.32,
+        "waist": 1.12,
+        "hip": 1.26
+      },
+      "depths": {
+        "chest": 0.78,
+        "waist": 0.66,
+        "hip": 0.74
+      },
+      "radii": {
+        "neck": 0.24,
+        "upperarm": 0.21,
+        "elbow": 0.165,
+        "wrist": 0.12,
+        "thigh": 0.32,
+        "knee": 0.215,
+        "ankle": 0.14
+      },
+      "arm_len": 1.9,
+      "hand_len": 0.62,
+      "foot_len": 0.92
+    },
+    "classic_b": {
+      "label": "Classic B",
+      "height_ft": 5.3,
+      "heads": 6.0,
+      "landmarks": {
+        "chin": 0.8333,
+        "neck_base": 0.797,
+        "shoulder": 0.778,
+        "chest": 0.71,
+        "waist": 0.615,
+        "hip": 0.515,
+        "crotch": 0.465,
+        "knee": 0.27,
+        "ankle": 0.045
+      },
+      "widths": {
+        "shoulder": 1.42,
+        "chest": 1.26,
+        "waist": 1.06,
+        "hip": 1.34
+      },
+      "depths": {
+        "chest": 0.76,
+        "waist": 0.64,
+        "hip": 0.76
+      },
+      "radii": {
+        "neck": 0.22,
+        "upperarm": 0.2,
+        "elbow": 0.155,
+        "wrist": 0.115,
+        "thigh": 0.33,
+        "knee": 0.21,
+        "ankle": 0.135
+      },
+      "arm_len": 1.88,
+      "hand_len": 0.6,
+      "foot_len": 0.88
+    },
+    "petite": {
+      "label": "Petite",
+      "height_ft": 4.9,
+      "heads": 5.6,
+      "landmarks": {
+        "chin": 0.8214,
+        "neck_base": 0.785,
+        "shoulder": 0.765,
+        "chest": 0.7,
+        "waist": 0.605,
+        "hip": 0.51,
+        "crotch": 0.46,
+        "knee": 0.265,
+        "ankle": 0.045
+      },
+      "widths": {
+        "shoulder": 1.4,
+        "chest": 1.24,
+        "waist": 1.06,
+        "hip": 1.22
+      },
+      "depths": {
+        "chest": 0.74,
+        "waist": 0.63,
+        "hip": 0.7
+      },
+      "radii": {
+        "neck": 0.22,
+        "upperarm": 0.19,
+        "elbow": 0.15,
+        "wrist": 0.11,
+        "thigh": 0.3,
+        "knee": 0.2,
+        "ankle": 0.13
+      },
+      "arm_len": 1.8,
+      "hand_len": 0.58,
+      "foot_len": 0.86
+    },
+    "kid": {
+      "label": "Kid",
+      "height_ft": 4.0,
+      "heads": 4.6,
+      "landmarks": {
+        "chin": 0.7826,
+        "neck_base": 0.75,
+        "shoulder": 0.73,
+        "chest": 0.67,
+        "waist": 0.585,
+        "hip": 0.5,
+        "crotch": 0.45,
+        "knee": 0.255,
+        "ankle": 0.045
+      },
+      "widths": {
+        "shoulder": 1.3,
+        "chest": 1.22,
+        "waist": 1.14,
+        "hip": 1.18
+      },
+      "depths": {
+        "chest": 0.78,
+        "waist": 0.74,
+        "hip": 0.72
+      },
+      "radii": {
+        "neck": 0.22,
+        "upperarm": 0.18,
+        "elbow": 0.145,
+        "wrist": 0.11,
+        "thigh": 0.27,
+        "knee": 0.19,
+        "ankle": 0.13
+      },
+      "arm_len": 1.4,
+      "hand_len": 0.52,
+      "foot_len": 0.8
+    }
+  },
+  "hands": {
+    "_doc": "Three hand styles share the wrist seam. Fingers are capsules - no nails or knuckle detail.",
+    "mitten": {
+      "fingers": 0,
+      "thumb": true
+    },
+    "four": {
+      "fingers": 3,
+      "thumb": true
+    },
+    "five": {
+      "fingers": 4,
+      "thumb": true
+    }
+  },
+  "ears": {
+    "_doc": "Optional ear parts that sit on the head's ear socket (matches avatarAppearance earStyle).",
+    "round": {
+      "h": 0.24,
+      "w": 0.15,
+      "tip": 0.0
+    },
+    "pointed": {
+      "h": 0.3,
+      "w": 0.15,
+      "tip": 0.35
+    }
+  },
+  "fit_cages": {
+    "_doc": "Outfit layers conform to these shells. offset_in = ease over the body; each layer must clear the one below by >= thickness_in everywhere.",
+    "base": {
+      "offset_in": 0.25,
+      "thickness_in": 0.1,
+      "covers": [
+        "torso",
+        "pelvis",
+        "upperarm",
+        "forearm",
+        "thigh",
+        "shin"
+      ]
+    },
+    "mid": {
+      "offset_in": 0.6,
+      "thickness_in": 0.2,
+      "covers": [
+        "torso",
+        "pelvis",
+        "upperarm",
+        "forearm",
+        "thigh",
+        "shin"
+      ]
+    },
+    "outer": {
+      "offset_in": 1.2,
+      "thickness_in": 0.3,
+      "covers": [
+        "torso",
+        "pelvis",
+        "upperarm",
+        "forearm",
+        "thigh"
+      ]
+    }
+  },
+  "cover_masks": {
+    "_doc": "Part ids an outfit slot hides when worn (no poke-through: hidden parts are not drawn).",
+    "top_short": [
+      "torso"
+    ],
+    "top_long": [
+      "torso",
+      "upperarm_l",
+      "upperarm_r",
+      "forearm_l",
+      "forearm_r"
+    ],
+    "bottom_shorts": [
+      "pelvis",
+      "thigh_l",
+      "thigh_r"
+    ],
+    "bottom_long": [
+      "pelvis",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r"
+    ],
+    "dress": [
+      "torso",
+      "pelvis",
+      "thigh_l",
+      "thigh_r"
+    ],
+    "shoes": [
+      "foot_l",
+      "foot_r"
+    ],
+    "gloves": [
+      "hand_l",
+      "hand_r"
+    ],
+    "hat": [],
+    "full_suit": [
+      "torso",
+      "pelvis",
+      "upperarm_l",
+      "upperarm_r",
+      "forearm_l",
+      "forearm_r",
+      "thigh_l",
+      "thigh_r",
+      "shin_l",
+      "shin_r"
+    ]
+  },
+  "bands": {
+    "head_height_ratio_tol": 0.03,
+    "seam_radius_tol_ft": 0.002,
+    "arm_span_over_height": [
+      0.9,
+      1.08
+    ]
+  },
+  "rest_pose": {
+    "_doc": "Bind pose for every part: A-pose, arms 45 deg down from horizontal-out (i.e. 45 deg from vertical), palms toward the body, legs straight; character faces -Y (glTF +Z), its left is +X.",
+    "arm_down_deg": 45,
+    "front": "-Y"
+  },
+  "proportion_split": {
+    "_doc": "arm_len (head-heights, shoulder joint to wrist) splits into upper arm and forearm; hand_len is separate.",
+    "upperarm": 0.55,
+    "forearm": 0.45
+  }
+}
