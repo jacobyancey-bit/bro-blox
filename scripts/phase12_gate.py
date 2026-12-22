@@ -19,7 +19,7 @@ def check_glb_contract(glb_path: Path, is_chassis: bool) -> None:
     code = (
         "import bpy; "
         "bpy.ops.wm.read_factory_settings(use_empty=True); "
-        f"bpy.ops.import_scene.gltf(filepath=r'{glb_path}'); "
+        f"bpy.ops.import_scene.gltf(filepath=r'{glb_path}', disable_bone_shape=True); "
         "names = sorted(o.name for o in bpy.data.objects); "
         "print('OBJECTS:', names); "
         f"is_chassis = {is_chassis!r}; "

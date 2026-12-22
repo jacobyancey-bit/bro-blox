@@ -89,7 +89,7 @@
     {
       "id": "avatar_body",
       "sector": "commercial",
-      "status": "in_progress",
+      "status": "done",
       "requested_by": "user 2026-12-21 (priority: after landscaping)",
       "factories": [
         "avatar_body"
@@ -98,7 +98,8 @@
       "products": "neutral mannequin parts per body class (Classic A, Classic B, Petite + kid): head (+ ear variants), neck, torso, upper arm, forearm, hands (mitten / 4-finger / 5-finger), thigh, shin, feet; fit cages; skinned to the shared skeleton",
       "safety": "kids game: smooth non-anatomical mannequin forms only (no anatomical detail); a test checks torso/pelvis profiles stay within a smooth envelope and the vision QA prompt asks for kid-safe neutral forms",
       "test": "seam rings match across every part pair, all parts weight to existing UAL bone names, skin material uniform, cage offsets >= layer thickness everywhere, outfit cover masks complete; avatar self-check loop (pose tests + avatar:snap PNG review) before reporting",
-      "note": "separate from the held 'characters' factory (avatar_base_blended stays untouched); runtime wiring into ModularAvatar is a follow-up step reviewed with the user"
+      "note": "separate from the held 'characters' factory (avatar_base_blended stays untouched); runtime wiring into ModularAvatar is a follow-up step reviewed with the user",
+      "progress": "98 products verified: 4 body classes x 20 parts (head, neck, torso, pelvis, upper arm/forearm/thigh/shin/foot L+R, mitten/4/5-finger hands L+R), 12 fit cages, 4 assembled previews, 2 ears. Pose test (elbows/knees/head/spine bent) shows no seam gaps; seam ends closed by recessed plug caps. First build 0/98 from a QA tooling bug (glTF importer bone-shape Icosphere) -> fixed at all audit import sites + regression test. Runtime wiring into ModularAvatar is a follow-up with the user."
     },
     {
       "id": "sporting_goods",

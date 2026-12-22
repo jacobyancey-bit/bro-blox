@@ -47,7 +47,7 @@ def clear_scene() -> None:
 def import_glb(glb_path: Path) -> None:
     if not glb_path.is_file():
         raise FileNotFoundError(f"GLB file not found: {glb_path}")
-    bpy.ops.import_scene.gltf(filepath=str(glb_path))
+    bpy.ops.import_scene.gltf(filepath=str(glb_path), disable_bone_shape=True)  # skinned GLBs: no bone-shape mesh in renders
 
 
 COLLIDER_PREFIXES = ("Collider_", "UCX_", "COL_")

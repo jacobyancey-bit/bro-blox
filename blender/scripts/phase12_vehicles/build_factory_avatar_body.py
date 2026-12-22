@@ -71,8 +71,10 @@ def _rings_for(p, ring, offset=0.0, per_span=8):
     for which, s, sign in (("cap_start", dense[0], -1), ("cap_end", dense[-1], 1)):
         cap = p[which]
         if cap == "open" or cap is None:
-            continue
-        L = (cap[1] if isinstance(cap, tuple) else max(s["rx"], s["ry"]) * 0.9) + offset
+            # seam end: the ring stays exactly the shared seam ring; a shallow plug dome recessed INTO the part closes
+            # it (closed solid, no see-through tube on its own, hidden inside the body when parts are assembled)
+            cap = ("dome", -0.35 * min(s["rx"], s["ry"]))
+        L = (cap[1] if isinstance(cap, tuple) else max(s["rx"], s["ry"]) * 0.9) + offset * (1 if (not isinstance(cap, tuple) or cap[1] > 0) else 0)
         ax = tuple(sign * a for a in s["axis"])
         steps = 6
         cr = []
@@ -82,7 +84,7 @@ def _rings_for(p, ring, offset=0.0, per_span=8):
             k = math.cos(ph)
             cr.append(AB.ring_points(c, s["axis"], (s["rx"] + offset) * k, (s["ry"] + offset) * k, s["n"], ring, s["up"]))
         pole = tuple(s["c"][q] + ax[q] * L for q in range(3))
-        caps[which] = (cr, pole)
+        caps[which] = (cr, pole, L < 0)                              # L < 0 = plug recessed inward along -ax
     return rings, caps
 
 
@@ -108,9 +110,9 @@ def loft(name, p, mat, ring=None, offset=0.0, per_span=8):
     for which, edge, t in (("cap_start", body[0], 0.0), ("cap_end", body[-1], 1.0)):
         if which not in caps:
             continue
-        cr, pole = caps[which]
+        cr, pole, plug = caps[which]
         w = AB.weight_at(p, t)
-        prev = edge
+        prev = add_ring([v.co.copy() for v in edge], w) if plug else edge   # plug = own shell: seam normals stay on the wall
         for pts in cr:
             cur = add_ring(pts, w)
             bridge(prev, cur) if which == "cap_end" else bridge(cur, prev)

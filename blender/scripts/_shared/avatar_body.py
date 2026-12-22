@@ -233,7 +233,7 @@ def part(cls: str, pid: str) -> dict:
         d = s0["axis"]
         Lh = F["L"]["hand"]
         palm_w, palm_t = 0.46 * Lh, 0.21 * Lh                # palm width runs along Y (thumb forward, palm to body)
-        palm_len = Lh * (0.95 if style == "mitten" else 0.5)
+        palm_len = Lh * (0.78 if style == "mitten" else 0.5)
         secs = [_from_seam(s0), _sec(_add(s0["c"], d, palm_len * 0.35), d, palm_t / 2 * 1.05, palm_w / 2, 2.6),
                 _sec(_add(s0["c"], d, palm_len), d, palm_t / 2, palm_w / 2 * 0.96, 2.8)]
         nf = spec()["hands"][style]["fingers"]
@@ -248,9 +248,9 @@ def part(cls: str, pid: str) -> dict:
             fingers.append({"p0": p0, "p1": _add(p0, fd, fl), "r": palm_w / (nf * 1.75) * (0.95 if nf == 4 else 1.0)})
         tb = _add(s0["c"], d, palm_len * (0.28 if style == "mitten" else 0.35))
         tb = _add(tb, (0, -1, 0), palm_w * 0.38)
-        td = _norm(_add(d, (0, -1, 0), 0.9))
+        td = _norm(_add(d, (0, -1, 0), 1.5 if style == "mitten" else 0.9))   # mitten thumb stands clear of the paddle
         fingers.append({"p0": tb, "p1": _add(tb, td, Lh * 0.36), "r": palm_w * 0.19, "thumb": True})
-        return {"sections": secs, "cap_start": "open", "cap_end": ("dome", palm_t * (1.6 if style == "mitten" else 0.5)),
+        return {"sections": secs, "cap_start": "open", "cap_end": ("dome", palm_w * (0.42 if style == "mitten" else 0.12)),
                 "seams": {f"wrist_{side}": "start"}, "bone": f"hand_{side}",
                 "weights": [(0.0, {f"lowerarm_{side}": 0.5, f"hand_{side}": 0.5}), (0.3, {f"hand_{side}": 1.0}), (1.0, {f"hand_{side}": 1.0})],
                 "extras": {"fingers": fingers, "socket_hand": _add(s0["c"], d, palm_len * 0.6), "style": style}}

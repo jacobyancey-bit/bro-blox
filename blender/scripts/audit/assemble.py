@@ -55,7 +55,7 @@ def glb_for(asset_id: str, source: str) -> Path:
 
 def import_part(asset_id: str, source: str):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=str(glb_for(asset_id, source)))
+    bpy.ops.import_scene.gltf(filepath=str(glb_for(asset_id, source)), disable_bone_shape=True)  # no invented bone-shape meshes
     new = [o for o in bpy.data.objects if o not in before]
     roots = [o for o in new if o.parent is None]
     holder = bpy.data.objects.new(f"ASM_{asset_id}", None)

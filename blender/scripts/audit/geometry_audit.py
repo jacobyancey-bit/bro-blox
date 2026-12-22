@@ -72,7 +72,7 @@ def audit(path: Path) -> dict:
     info = {"path": str(path), "exists": path.is_file()}
     if not path.is_file():
         return info
-    bpy.ops.import_scene.gltf(filepath=str(path))
+    bpy.ops.import_scene.gltf(filepath=str(path), disable_bone_shape=True)  # skinned GLBs: no bone-shape Icosphere in the audit
     return audit_scene(list(bpy.context.scene.objects), info)
 
 

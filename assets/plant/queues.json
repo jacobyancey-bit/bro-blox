@@ -1,1693 +1,8 @@
 {
   "_doc": "Durable plant queues (Q1-Q4). failed: auto-filled by `plant.py workers`. fixed: an agent fixed the cause in a factory/standard and moved it here (`plant.py queue fixed`). The next `plant.py workers --run` rebuilds fixed items: pass -> history, fail -> failed (attempts + 1).",
   "failed": {},
-  "fixed": {
-    "land_ground_sod_roll": {
-      "source": "build",
-      "detail": "QA build_error",
-      "factory": "ground_cover",
-      "first_seen_utc": "2026-12-22T06:07:21+00:00",
-      "last_seen_utc": "2026-12-22T06:11:45+00:00",
-      "attempts": 1,
-      "last_fix": {
-        "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
-        "note": "explicit grass skin instead of bmesh solidify (degenerate faces)"
-      },
-      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
-      "note": "grass skin verts built inside the spiral loop (IndexError)",
-      "fixed_utc": "2026-12-22T06:12:12+00:00"
-    }
-  },
+  "fixed": {},
   "history": [
-    {
-      "id": "mod_fuel_tank_std",
-      "event": "failed",
-      "utc": "2026-12-21T22:48:27+00:00",
-      "detail": "gap: sedan_reference: vs base_chassis_car_sedan /"
-    },
-    {
-      "id": "base_chassis_car_sedan",
-      "event": "failed",
-      "utc": "2026-12-21T22:48:27+00:00",
-      "detail": "load_path: sedan_reference: "
-    },
-    {
-      "id": "base_chassis_car_sedan",
-      "event": "fixed",
-      "utc": "2026-12-21T22:49:12+00:00",
-      "where": "blender/scripts/_shared/platform_layout.py",
-      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path"
-    },
-    {
-      "id": "mod_fuel_tank_std",
-      "event": "fixed",
-      "utc": "2026-12-21T22:49:12+00:00",
-      "where": "blender/scripts/_shared/platform_layout.py",
-      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path"
-    },
-    {
-      "id": "base_chassis_car_sedan",
-      "event": "passed",
-      "utc": "2026-12-21T22:50:23+00:00",
-      "where": "blender/scripts/_shared/platform_layout.py",
-      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path",
-      "attempts": 1
-    },
-    {
-      "id": "mod_fuel_tank_std",
-      "event": "passed",
-      "utc": "2026-12-21T22:50:23+00:00",
-      "where": "blender/scripts/_shared/platform_layout.py",
-      "note": "unibody tank recess now hugs the tank (strap edge / neck end / body ends) so it seats on the pan edges: contact + load path",
-      "attempts": 1
-    },
-    {
-      "id": "ret_batt_cr2032",
-      "event": "failed",
-      "utc": "2026-12-21T23:16:55+00:00",
-      "detail": "QA render"
-    },
-    {
-      "id": "ret_pkg_box_cereal",
-      "event": "failed",
-      "utc": "2026-12-21T23:16:55+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "ret_pkg_box_crackers",
-      "event": "failed",
-      "utc": "2026-12-21T23:16:55+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "ret_pkg_box_cereal",
-      "event": "fixed",
-      "utc": "2026-12-21T23:18:28+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
-      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)"
-    },
-    {
-      "id": "ret_pkg_box_crackers",
-      "event": "fixed",
-      "utc": "2026-12-21T23:18:28+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
-      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)"
-    },
-    {
-      "id": "ret_batt_cr2032",
-      "event": "fixed",
-      "utc": "2026-12-21T23:18:28+00:00",
-      "where": "blender/scripts/render_thumbnails.py",
-      "note": "fit framing floored half-extent at 0.05 ft, mis-framing every part under 1.2 in; floor now 0.002 ft (contract fix)"
-    },
-    {
-      "id": "ret_pkg_box_cereal",
-      "event": "passed",
-      "utc": "2026-12-21T23:20:01+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
-      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)",
-      "attempts": 1
-    },
-    {
-      "id": "ret_pkg_box_crackers",
-      "event": "passed",
-      "utc": "2026-12-21T23:20:01+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py",
-      "note": "label panels thickened to LABEL_T 0.03 in: sub-0.01 in bevels lost smooth normals in the GLB (smooth 76% -> 100%)",
-      "attempts": 1
-    },
-    {
-      "id": "ret_batt_cr2032",
-      "event": "passed",
-      "utc": "2026-12-21T23:20:01+00:00",
-      "where": "blender/scripts/render_thumbnails.py",
-      "note": "fit framing floored half-extent at 0.05 ft, mis-framing every part under 1.2 in; floor now 0.002 ft (contract fix)",
-      "attempts": 1
-    },
-    {
-      "id": "decor_clock_pendulum",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_guitar_hanger",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_mirror_arched",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_mirror_full",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_mirror_round",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_outlet_duplex_fancy",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_painting_lg",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_painting_md",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_painting_sm",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_painting_triptych",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_sconce_globe",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_sconce_lantern",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_sconce_picture_light",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_shelf_cubby",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_switch_double_fancy",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_switch_single_fancy",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_tv_wall_55",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "prop_teapot_ceramic",
-      "event": "failed",
-      "utc": "2026-12-21T23:51:37+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "decor_clock_pendulum",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_guitar_hanger",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_mirror_arched",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_mirror_full",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_mirror_round",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_outlet_duplex_fancy",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_painting_lg",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_painting_md",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_painting_sm",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_painting_triptych",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_sconce_globe",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_sconce_lantern",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_sconce_picture_light",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_shelf_cubby",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_switch_double_fancy",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_switch_single_fancy",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "decor_tv_wall_55",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives"
-    },
-    {
-      "id": "prop_teapot_ceramic",
-      "event": "fixed",
-      "utc": "2026-12-21T23:51:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_home_props.py",
-      "note": "UV-sphere body was never smooth-shaded"
-    },
-    {
-      "id": "decor_clock_pendulum",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_guitar_hanger",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_mirror_arched",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_mirror_full",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_mirror_round",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_outlet_duplex_fancy",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_painting_lg",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_painting_md",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_painting_sm",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_painting_triptych",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_sconce_globe",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_sconce_lantern",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_sconce_picture_light",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_shelf_cubby",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_switch_double_fancy",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_switch_single_fancy",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "decor_tv_wall_55",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/_shared/hb_build_kit.py",
-      "note": "kit meshes were knife-edged and flat-shaded: ease_edges (bevel > 30 deg edges by 0.012 ft, capped at 20% of thinnest part) + smooth weighted normals; decor attach() smooth-shades curved primitives",
-      "attempts": 1
-    },
-    {
-      "id": "prop_teapot_ceramic",
-      "event": "passed",
-      "utc": "2026-12-21T23:58:03+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_home_props.py",
-      "note": "UV-sphere body was never smooth-shaded",
-      "attempts": 1
-    },
-    {
-      "id": "base_win_arched_transom",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "inst_french_horn",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "inst_saxophone_stand",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "liv_lamp_floor",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "part_hw_ring_pull",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "part_hw_wood_knob",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "part_inst_brass_mute",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "part_inst_cowbell",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "part_inst_flower_garland",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "part_inst_metronome",
-      "event": "failed",
-      "utc": "2026-12-22T01:37:42+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "arch_floor_tile_4x4",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "arch_trim_foundation_4",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "base_beam_box",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "base_beam_round_log",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (130 verts)"
-    },
-    {
-      "id": "bath_trim_tile_4",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "liv_rug_woven_6x4",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "mod_guitar_pickup_active",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "mod_trim_baseboard_modern",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "mod_trim_casing_minimal",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "mod_trim_chair_rail_bevel",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "mod_trim_chair_rail_bullnose",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "mod_trim_chair_rail_flat",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "part_chest_lid_flat",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "part_counter_butcher",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "part_door_slab",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "part_glass_clear",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "part_glass_frosted",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (116 verts)"
-    },
-    {
-      "id": "part_veh_roof_solid",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "town_awning_stripe_4",
-      "event": "failed",
-      "utc": "2026-12-22T01:38:26+00:00",
-      "detail": "QA topology gate (115 verts)"
-    },
-    {
-      "id": "part_hw_ring_pull",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "part_hw_wood_knob",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "inst_french_horn",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "inst_saxophone_stand",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "part_inst_flower_garland",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "part_inst_metronome",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "liv_lamp_floor",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "base_win_arched_transom",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
-    },
-    {
-      "id": "part_inst_brass_mute",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/phase10_instruments/build_instruments.py",
-      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)"
-    },
-    {
-      "id": "part_inst_cowbell",
-      "event": "fixed",
-      "utc": "2026-12-22T01:43:48+00:00",
-      "where": "blender/scripts/phase10_instruments/build_instruments.py",
-      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)"
-    },
-    {
-      "id": "inst_french_horn",
-      "event": "passed",
-      "utc": "2026-12-22T02:57:22+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "inst_saxophone_stand",
-      "event": "passed",
-      "utc": "2026-12-22T02:57:22+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "part_inst_flower_garland",
-      "event": "passed",
-      "utc": "2026-12-22T02:57:22+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "part_inst_metronome",
-      "event": "passed",
-      "utc": "2026-12-22T02:57:22+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "part_hw_ring_pull",
-      "event": "passed",
-      "utc": "2026-12-22T03:00:03+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "part_hw_wood_knob",
-      "event": "passed",
-      "utc": "2026-12-22T03:00:03+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "liv_lamp_floor",
-      "event": "passed",
-      "utc": "2026-12-22T03:00:03+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "base_win_arched_transom",
-      "event": "passed",
-      "utc": "2026-12-22T03:00:03+00:00",
-      "where": "blender/scripts/_shared/hb_helpers.py",
-      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
-      "attempts": 1
-    },
-    {
-      "id": "part_inst_brass_mute",
-      "event": "passed",
-      "utc": "2026-12-22T03:00:03+00:00",
-      "where": "blender/scripts/phase10_instruments/build_instruments.py",
-      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)",
-      "attempts": 1
-    },
-    {
-      "id": "part_inst_cowbell",
-      "event": "passed",
-      "utc": "2026-12-22T03:00:03+00:00",
-      "where": "blender/scripts/phase10_instruments/build_instruments.py",
-      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)",
-      "attempts": 1
-    },
-    {
-      "id": "ret_lin_rug_5x8",
-      "event": "failed",
-      "utc": "2026-12-22T03:06:22+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "ret_lin_rug_8x10",
-      "event": "failed",
-      "utc": "2026-12-22T03:06:22+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "ret_lin_rug_runner_2x8",
-      "event": "failed",
-      "utc": "2026-12-22T03:06:22+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "ret_lin_rug_5x8",
-      "event": "fixed",
-      "utc": "2026-12-22T03:09:18+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
-      "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile"
-    },
-    {
-      "id": "ret_lin_rug_8x10",
-      "event": "fixed",
-      "utc": "2026-12-22T03:09:18+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
-      "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile"
-    },
-    {
-      "id": "ret_lin_rug_runner_2x8",
-      "event": "fixed",
-      "utc": "2026-12-22T03:09:18+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
-      "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile"
-    },
-    {
-      "id": "ret_lin_rug_5x8",
-      "event": "passed",
-      "utc": "2026-12-22T03:10:49+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
-      "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile",
-      "attempts": 1
-    },
-    {
-      "id": "ret_lin_rug_8x10",
-      "event": "passed",
-      "utc": "2026-12-22T03:10:49+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
-      "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile",
-      "attempts": 1
-    },
-    {
-      "id": "ret_lin_rug_runner_2x8",
-      "event": "passed",
-      "utc": "2026-12-22T03:10:49+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_linen.py",
-      "note": "rug_slab: rippled grid slab (1/4 in over 2-3 ft waves) + pile nap; binding below pile",
-      "attempts": 1
-    },
-    {
-      "id": "mar_boat_center_console_20",
-      "event": "failed",
-      "utc": "2026-12-22T03:16:10+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "failed",
-      "utc": "2026-12-22T03:16:10+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fixed",
-      "utc": "2026-12-22T03:16:52+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
-      "note": "jon: pressed bottom strakes (bottom_ribs SSOT, marine.section); CC: crowned drain sole, molded console at helm height"
-    },
-    {
-      "id": "mar_boat_center_console_20",
-      "event": "fixed",
-      "utc": "2026-12-22T03:16:52+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
-      "note": "jon: pressed bottom strakes (bottom_ribs SSOT, marine.section); CC: crowned drain sole, molded console at helm height"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fix_failed",
-      "utc": "2026-12-22T03:18:09+00:00",
-      "attempts": 1,
-      "detail": "QA vision"
-    },
-    {
-      "id": "mar_boat_center_console_20",
-      "event": "passed",
-      "utc": "2026-12-22T03:18:09+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
-      "note": "jon: pressed bottom strakes (bottom_ribs SSOT, marine.section); CC: crowned drain sole, molded console at helm height",
-      "attempts": 1
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fixed",
-      "utc": "2026-12-22T03:18:20+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
-      "note": "vision: rib faceting -> half-section resolution 36 (>= 6 points per rib)"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fix_failed",
-      "utc": "2026-12-22T03:19:14+00:00",
-      "attempts": 2,
-      "detail": "QA vision"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fixed",
-      "utc": "2026-12-22T03:19:30+00:00",
-      "where": "assets/standards/marine_standards.json",
-      "note": "fewer, broader pressed strakes (2/side, 0.5 in): striping read as faceting by vision"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fix_failed",
-      "utc": "2026-12-22T03:20:24+00:00",
-      "attempts": 3,
-      "detail": "QA vision"
-    },
-    {
-      "id": "aero_plane_glider",
-      "event": "failed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "aero_plane_highwing_4",
-      "event": "failed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "aero_plane_lowwing_4",
-      "event": "failed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "aero_plane_trainer_2",
-      "event": "failed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "aero_plane_ultralight",
-      "event": "failed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "detail": "QA vision"
-    },
-    {
-      "id": "aero_plane_trainer_2",
-      "event": "fixed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast."
-    },
-    {
-      "id": "aero_plane_highwing_4",
-      "event": "fixed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast."
-    },
-    {
-      "id": "aero_plane_lowwing_4",
-      "event": "fixed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast."
-    },
-    {
-      "id": "aero_plane_ultralight",
-      "event": "fixed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast."
-    },
-    {
-      "id": "aero_plane_glider",
-      "event": "fixed",
-      "utc": "2026-12-22T03:38:58+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast."
-    },
-    {
-      "id": "aero_plane_trainer_2",
-      "event": "passed",
-      "utc": "2026-12-22T03:41:07+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast.",
-      "attempts": 1
-    },
-    {
-      "id": "aero_plane_highwing_4",
-      "event": "passed",
-      "utc": "2026-12-22T03:41:07+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast.",
-      "attempts": 1
-    },
-    {
-      "id": "aero_plane_lowwing_4",
-      "event": "passed",
-      "utc": "2026-12-22T03:41:07+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast.",
-      "attempts": 1
-    },
-    {
-      "id": "aero_plane_ultralight",
-      "event": "passed",
-      "utc": "2026-12-22T03:41:07+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast.",
-      "attempts": 1
-    },
-    {
-      "id": "aero_plane_glider",
-      "event": "passed",
-      "utc": "2026-12-22T03:41:07+00:00",
-      "where": "blender/scripts/_shared/aero_parts.py",
-      "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast.",
-      "attempts": 1
-    },
-    {
-      "id": "arch_floor_tile_4x4",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "arch_trim_foundation_4",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "base_beam_box",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "base_beam_round_log",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "bath_trim_tile_4",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "liv_rug_woven_6x4",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mod_guitar_pickup_active",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mod_trim_baseboard_modern",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mod_trim_casing_minimal",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mod_trim_chair_rail_bevel",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mod_trim_chair_rail_bullnose",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mod_trim_chair_rail_flat",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "part_chest_lid_flat",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "part_counter_butcher",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "part_door_slab",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:06+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "part_glass_clear",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:06+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "part_glass_frosted",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:06+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "part_veh_roof_solid",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:06+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "town_awning_stripe_4",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:06+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "fixed",
-      "utc": "2026-12-22T04:22:06+00:00",
-      "where": "blender/scripts/audit/geometry_audit.py",
-      "note": "OVR-002 (user-approved proposal, under proof): faceting corroborated by smooth_ratio_curved (honest flat panels excluded)"
-    },
-    {
-      "id": "arch_floor_tile_4x4",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "arch_trim_foundation_4",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "base_beam_box",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "base_beam_round_log",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "bath_trim_tile_4",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "liv_rug_woven_6x4",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mod_guitar_pickup_active",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mod_trim_baseboard_modern",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mod_trim_casing_minimal",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mod_trim_chair_rail_bevel",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mod_trim_chair_rail_bullnose",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mod_trim_chair_rail_flat",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "part_chest_lid_flat",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "part_counter_butcher",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "part_door_slab",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "part_glass_clear",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "part_glass_frosted",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "part_veh_roof_solid",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "town_awning_stripe_4",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "scripts/run_catalog_batch.py",
-      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
-      "attempts": 1
-    },
-    {
-      "id": "mar_boat_jon_12",
-      "event": "passed",
-      "utc": "2026-12-22T04:28:05+00:00",
-      "where": "blender/scripts/audit/geometry_audit.py",
-      "note": "OVR-002 (user-approved proposal, under proof): faceting corroborated by smooth_ratio_curved (honest flat panels excluded)",
-      "attempts": 4
-    },
-    {
-      "id": "trl_boat_16",
-      "event": "failed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "trl_boat_20",
-      "event": "failed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "trl_utility_5x8",
-      "event": "failed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "trl_utility_6x12",
-      "event": "failed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "trl_utility_5x8",
-      "event": "fixed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
-    },
-    {
-      "id": "trl_utility_6x12",
-      "event": "fixed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
-    },
-    {
-      "id": "trl_boat_16",
-      "event": "fixed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
-    },
-    {
-      "id": "trl_boat_20",
-      "event": "fixed",
-      "utc": "2026-12-22T04:30:56+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
-    },
-    {
-      "id": "trl_utility_5x8",
-      "event": "passed",
-      "utc": "2026-12-22T04:32:42+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
-      "attempts": 1
-    },
-    {
-      "id": "trl_utility_6x12",
-      "event": "passed",
-      "utc": "2026-12-22T04:32:42+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
-      "attempts": 1
-    },
-    {
-      "id": "trl_boat_16",
-      "event": "passed",
-      "utc": "2026-12-22T04:32:42+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
-      "attempts": 1
-    },
-    {
-      "id": "trl_boat_20",
-      "event": "passed",
-      "utc": "2026-12-22T04:32:42+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
-      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
-      "attempts": 1
-    },
-    {
-      "id": "land_debris_bark_slab",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_debris_limb_large",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA vision"
-    },
-    {
-      "id": "land_debris_limb_small",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA vision"
-    },
-    {
-      "id": "land_debris_stick_large",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA topology gate (162 verts)"
-    },
-    {
-      "id": "land_debris_stick_small",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA topology gate (162 verts)"
-    },
-    {
-      "id": "land_ground_dirt_4x4",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_ground_grass_4x4",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_ground_gravel_4x4",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_ground_mud_4x4",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_ground_mulch_4x4",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_ground_sod_roll",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA geometry"
-    },
-    {
-      "id": "land_rock_boulder_2m",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA render"
-    },
-    {
-      "id": "land_rock_cobble_150mm",
-      "event": "failed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "detail": "QA render"
-    },
-    {
-      "id": "land_debris_bark_slab",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
-    },
-    {
-      "id": "land_debris_limb_large",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
-    },
-    {
-      "id": "land_debris_limb_small",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
-    },
-    {
-      "id": "land_debris_stick_large",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
-    },
-    {
-      "id": "land_debris_stick_small",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)"
-    },
-    {
-      "id": "land_rock_boulder_2m",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
-      "note": "no random z-rotation: collider/framing match the rock axes"
-    },
-    {
-      "id": "land_rock_cobble_150mm",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
-      "note": "no random z-rotation: collider/framing match the rock axes"
-    },
-    {
-      "id": "land_ground_dirt_4x4",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
-    },
-    {
-      "id": "land_ground_grass_4x4",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
-    },
-    {
-      "id": "land_ground_gravel_4x4",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
-    },
-    {
-      "id": "land_ground_mud_4x4",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
-    },
-    {
-      "id": "land_ground_mulch_4x4",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:21+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)"
-    },
-    {
-      "id": "land_ground_sod_roll",
-      "event": "fixed",
-      "utc": "2026-12-22T06:07:22+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
-      "note": "explicit grass skin instead of bmesh solidify (degenerate faces)"
-    },
-    {
-      "id": "land_debris_bark_slab",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
-      "attempts": 1
-    },
-    {
-      "id": "land_debris_limb_large",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
-      "attempts": 1
-    },
-    {
-      "id": "land_debris_limb_small",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
-      "attempts": 1
-    },
-    {
-      "id": "land_debris_stick_large",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
-      "attempts": 1
-    },
-    {
-      "id": "land_debris_stick_small",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_woody_debris.py",
-      "note": "explicit two-shell bark slab; branch tubes 12 sides (<40 deg); stick 12 stations (vertex floor)",
-      "attempts": 1
-    },
-    {
-      "id": "land_rock_boulder_2m",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
-      "note": "no random z-rotation: collider/framing match the rock axes",
-      "attempts": 1
-    },
-    {
-      "id": "land_rock_cobble_150mm",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/phase12_vehicles/build_factory_rocks.py",
-      "note": "no random z-rotation: collider/framing match the rock axes",
-      "attempts": 1
-    },
-    {
-      "id": "land_ground_dirt_4x4",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
-      "attempts": 1
-    },
-    {
-      "id": "land_ground_grass_4x4",
-      "event": "passed",
-      "utc": "2026-12-22T06:11:45+00:00",
-      "where": "blender/scripts/_shared/flora.py",
-      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
-      "attempts": 1
-    },
     {
       "id": "land_ground_gravel_4x4",
       "event": "passed",
@@ -1725,6 +40,2072 @@
       "utc": "2026-12-22T06:12:12+00:00",
       "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
       "note": "grass skin verts built inside the spiral loop (IndexError)"
+    },
+    {
+      "id": "ava_body_classic_a",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_classic_b",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_kid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_petite",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_a_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_a_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_a_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_b_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_b_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_b_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_kid_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_kid_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_kid_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_petite_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_petite_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_petite_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_ear_pointed",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_ear_round",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_classic_a",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_body_classic_b",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_body_kid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_body_petite",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_a_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_a_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_a_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_b_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_b_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_b_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_kid_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_kid_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_kid_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_petite_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_petite_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_petite_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_ear_pointed",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_ear_round",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "note": "grass skin verts built inside the spiral loop (IndexError)",
+      "attempts": 2
+    },
+    {
+      "id": "ava_body_classic_a",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_body_classic_b",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_body_kid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_body_petite",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_a_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_a_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_a_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_b_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_b_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_b_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_kid_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_kid_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_kid_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_petite_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_petite_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_petite_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_ear_pointed",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_ear_round",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
     }
   ]
 }

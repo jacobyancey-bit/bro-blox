@@ -21,7 +21,7 @@ for p in glb_paths:
         out.append(info)
         continue
 
-    bpy.ops.import_scene.gltf(filepath=str(p))
+    bpy.ops.import_scene.gltf(filepath=str(p), disable_bone_shape=True)
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     verts = sum(len(o.data.vertices) for o in meshes)
     polys = sum(len(o.data.polygons) for o in meshes)

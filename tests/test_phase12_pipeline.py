@@ -140,6 +140,15 @@ SPECS = ROOT / "assets/test_line/part_specs.json"
 class Regressions(unittest.TestCase):
     """Fast: reads the promoted QA reports, no Blender."""
 
+    def test_audit_imports_add_no_bone_shapes(self):
+        """Skinned GLBs (avatar parts): Blender's glTF importer invents a bone-shape 'Icosphere' mesh unless
+        disable_bone_shape=True, and audits/renders then measured it as product geometry (2026-12-22: all 98
+        avatar parts failed framing + smooth). Every audit/render import must disable it."""
+        for path in list((ROOT / "scripts").glob("*.py")) + list((ROOT / "blender/scripts").rglob("*.py")):
+            for i, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+                if "import_scene.gltf(" in line and not line.lstrip().startswith("#"):
+                    self.assertIn("disable_bone_shape=True", line, f"{path.relative_to(ROOT)}:{i}")
+
     def test_regression_assets_clean_and_fresh(self):
         for aid, builder in REGRESSION_ASSETS.items():
             with self.subTest(asset=aid):
