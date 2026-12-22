@@ -201,6 +201,12 @@ The chassis (platform layout) is in progress.
   prolate spheroid from long axis + short circumference) at the nominal mass; hoops put the 18 in ring at 10 ft and
   6 in off the board; goals keep the regulation inside opening. Cords/nets break at corners > 30 deg so tubes never
   fold past the 40 deg coarse limit. 20 products; balls, the portable hoop and small goals stock the sporting aisle.
+- **Municipal (street & town, night shift):** `signage` and `street_furniture` read `street_standards.json` (MUTCD
+  11th ed. 2A/2B/2C/2D/7B, NFPA 291 hydrant colours, ADA/ASTM bollards). `_shared/street.py` sizes every sign face,
+  border and legend from the standard and mounts its bottom at 7 ft (urban); posts are 2 in perforated square or
+  U-channel with the 1 in hole pitch. Hydrants put the hose and pumper outlets at the standard centreline heights and
+  colour the bonnet by flow class. Street-name blades are held only at their edges (post cap + separator) so the
+  hardware never covers the legend. 21 products, municipal (not stocked in stores).
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),

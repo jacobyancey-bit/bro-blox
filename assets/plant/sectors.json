@@ -208,6 +208,16 @@
           "products_from": "assets/catalog_manifest_phase12.json",
           "standards": "assets/standards/sport_standards.json (FIBA/NFHS balls + hoops, IFAB goals/balls, FIVB, ITF, MLB, USA Softball, NFHS football)",
           "notes": "night shift 2026-12-22: 12 regulation balls, 2 hoops (10 ft rim), 4 goals (regulation inside opening), 2 team benches; balls, portable hoop and small goals stock the sporting goods aisle"
+        },
+        "street_town": {
+          "plant_wired": true,
+          "factories": [
+            "signage",
+            "street_furniture"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "standards": "assets/standards/street_standards.json (MUTCD 11th ed. sign sizes/colours/mounting 2A.18, NFPA 291 hydrant colours, AWWA C502 outlets, IES RP-8 mounting heights)",
+          "notes": "night shift 2026-12-22: 9 MUTCD signs on posts + 2 bare posts, 4 hydrants (NFPA classes), 3 bollards, 3 streetlights; municipal goods (not stocked in the store)"
         }
       }
     },

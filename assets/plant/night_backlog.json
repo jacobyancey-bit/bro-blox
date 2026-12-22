@@ -116,7 +116,7 @@
     {
       "id": "street_town",
       "sector": "commercial",
-      "status": "todo",
+      "status": "done",
       "factories": [
         "signage",
         "street_furniture"

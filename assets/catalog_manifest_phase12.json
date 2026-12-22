@@ -19840,6 +19840,656 @@
       },
       "qa_report": "assets/built/sport_bench_team_15_back/qa_report.json",
       "size_bytes": 102740
+    },
+    {
+      "asset_id": "street_sign_stop_30",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_stop_30.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:34:01.022366+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_stop_30/qa_report.json",
+      "last_stats": {
+        "vertices": 4030,
+        "tris": 4454,
+        "smooth_shaded_ratio": 0.9301,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_red",
+          "Sign_white",
+          "Sign_white.001",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          2.5067,
+          0.1982,
+          9.5033
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/street_sign_stop_30/qa_report.json",
+      "size_bytes": 236584
+    },
+    {
+      "asset_id": "street_sign_stop_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_stop_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:34:17.077070+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_stop_36/qa_report.json",
+      "last_stats": {
+        "vertices": 4186,
+        "tris": 4598,
+        "smooth_shaded_ratio": 0.9264,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_red",
+          "Sign_white",
+          "Sign_white.001",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          3.0067,
+          0.1982,
+          10.0033
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_stop_36/qa_report.json",
+      "size_bytes": 246948
+    },
+    {
+      "asset_id": "street_sign_yield_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_yield_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:34:33.084639+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_yield_36/qa_report.json",
+      "last_stats": {
+        "vertices": 3509,
+        "tris": 3717,
+        "smooth_shaded_ratio": 0.8185,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_red",
+          "Sign_red.001",
+          "Sign_white",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          2.8124,
+          0.1982,
+          9.6664
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_yield_36/qa_report.json",
+      "size_bytes": 219192
+    },
+    {
+      "asset_id": "street_sign_speed_limit_25",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_speed_limit_25.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:34:49.127329+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_speed_limit_25/qa_report.json",
+      "last_stats": {
+        "vertices": 3928,
+        "tris": 4168,
+        "smooth_shaded_ratio": 0.9297,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_black",
+          "Sign_black.001",
+          "Sign_white",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          2.0067,
+          0.1982,
+          9.5033
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_speed_limit_25/qa_report.json",
+      "size_bytes": 235704
+    },
+    {
+      "asset_id": "street_sign_one_way_36x12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_one_way_36x12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:35:04.991090+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_one_way_36x12/qa_report.json",
+      "last_stats": {
+        "vertices": 3160,
+        "tris": 3446,
+        "smooth_shaded_ratio": 0.8608,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_black",
+          "Sign_black.001",
+          "Sign_white",
+          "Sign_white.001",
+          "Sign_white.002",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          3.0067,
+          0.1982,
+          8.0033
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_one_way_36x12/qa_report.json",
+      "size_bytes": 193472
+    },
+    {
+      "asset_id": "street_sign_no_parking_12x18",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_no_parking_12x18.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:35:20.749937+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_no_parking_12x18/qa_report.json",
+      "last_stats": {
+        "vertices": 3550,
+        "tris": 3824,
+        "smooth_shaded_ratio": 0.9481,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_red",
+          "Sign_red.001",
+          "Sign_white",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          1.0067,
+          0.1982,
+          8.5033
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_no_parking_12x18/qa_report.json",
+      "size_bytes": 211784
+    },
+    {
+      "asset_id": "street_sign_ped_crossing_30",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_ped_crossing_30.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:35:36.889806+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_ped_crossing_30/qa_report.json",
+      "last_stats": {
+        "vertices": 3827,
+        "tris": 4052,
+        "smooth_shaded_ratio": 0.9181,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_black",
+          "Sign_black.001",
+          "Sign_yellow",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          3.3958,
+          0.1982,
+          10.4656
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_ped_crossing_30/qa_report.json",
+      "size_bytes": 239156
+    },
+    {
+      "asset_id": "street_sign_school_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_school_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:35:52.853146+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_school_36/qa_report.json",
+      "last_stats": {
+        "vertices": 3788,
+        "tris": 4056,
+        "smooth_shaded_ratio": 0.934,
+        "materials": [
+          "Aluminum_Back",
+          "Post_Holes",
+          "Sign_black",
+          "Sign_black.001",
+          "Sign_fyg",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          3.0067,
+          0.1982,
+          9.9612
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_school_36/qa_report.json",
+      "size_bytes": 233580
+    },
+    {
+      "asset_id": "street_sign_street_name_30",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_sign_street_name_30.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "2e7be4a3edda0b05ba936443f627c3e833b45ea227eece15b61ae9d64094f2f2",
+      "last_checked_utc": "2026-12-22T07:42:03.675842+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sign_street_name_30/qa_report.json",
+      "last_stats": {
+        "vertices": 4234,
+        "tris": 5084,
+        "smooth_shaded_ratio": 0.8152,
+        "materials": [
+          "Post_Holes",
+          "Sign_green",
+          "Sign_white",
+          "Sign_white.001",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          2.5067,
+          2.5067,
+          8.0867
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_sign_street_name_30/qa_report.json",
+      "size_bytes": 217908
+    },
+    {
+      "asset_id": "street_post_square_2in_12ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_post_square_2in_12ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
+      "last_checked_utc": "2026-12-22T07:36:24.667170+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_post_square_2in_12ft/qa_report.json",
+      "last_stats": {
+        "vertices": 2860,
+        "tris": 2776,
+        "smooth_shaded_ratio": 0.9648,
+        "materials": [
+          "Post_Holes",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          0.1667,
+          0.1707,
+          9.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_post_square_2in_12ft/qa_report.json",
+      "size_bytes": 187648
+    },
+    {
+      "asset_id": "street_post_u_channel_10ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_signage.py",
+      "output_glb": "public/models/phase12_vehicles/street_post_u_channel_10ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "4afe4d7758f4fa6e5b8da8f8338d0f1a64a4d17ecc28ac563c93c79d85deb415",
+      "last_checked_utc": "2026-12-22T07:41:00.268955+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_post_u_channel_10ft/qa_report.json",
+      "last_stats": {
+        "vertices": 2103,
+        "tris": 3068,
+        "smooth_shaded_ratio": 0.9903,
+        "materials": [
+          "Post_Holes",
+          "Steel_Galvanized"
+        ],
+        "bbox_xyz": [
+          0.3167,
+          0.1087,
+          7.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_post_u_channel_10ft/qa_report.json",
+      "size_bytes": 107288
+    },
+    {
+      "asset_id": "street_hydrant_class_aa",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_hydrant_class_aa.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:36:54.732935+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_hydrant_class_aa/qa_report.json",
+      "last_stats": {
+        "vertices": 2348,
+        "tris": 4624,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hydrant_Barrel",
+          "Hydrant_Bonnet_light_blue",
+          "Iron_Dark"
+        ],
+        "bbox_xyz": [
+          1.3792,
+          1.2771,
+          2.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_hydrant_class_aa/qa_report.json",
+      "size_bytes": 82624
+    },
+    {
+      "asset_id": "street_hydrant_class_a",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_hydrant_class_a.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:37:09.800027+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_hydrant_class_a/qa_report.json",
+      "last_stats": {
+        "vertices": 2348,
+        "tris": 4624,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hydrant_Barrel",
+          "Hydrant_Bonnet_green_hyd",
+          "Iron_Dark"
+        ],
+        "bbox_xyz": [
+          1.3792,
+          1.2771,
+          2.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_hydrant_class_a/qa_report.json",
+      "size_bytes": 82612
+    },
+    {
+      "asset_id": "street_hydrant_class_b",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_hydrant_class_b.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:37:24.947887+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_hydrant_class_b/qa_report.json",
+      "last_stats": {
+        "vertices": 2348,
+        "tris": 4624,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hydrant_Barrel",
+          "Hydrant_Bonnet_orange",
+          "Iron_Dark"
+        ],
+        "bbox_xyz": [
+          1.3792,
+          1.2771,
+          2.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_hydrant_class_b/qa_report.json",
+      "size_bytes": 82604
+    },
+    {
+      "asset_id": "street_hydrant_class_c",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_hydrant_class_c.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:37:40.193402+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_hydrant_class_c/qa_report.json",
+      "last_stats": {
+        "vertices": 2348,
+        "tris": 4624,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hydrant_Barrel",
+          "Hydrant_Bonnet_red",
+          "Iron_Dark"
+        ],
+        "bbox_xyz": [
+          1.3792,
+          1.2771,
+          2.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_hydrant_class_c/qa_report.json",
+      "size_bytes": 82620
+    },
+    {
+      "asset_id": "street_bollard_steel_6in_42",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_bollard_steel_6in_42.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:37:55.386215+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_bollard_steel_6in_42/qa_report.json",
+      "last_stats": {
+        "vertices": 774,
+        "tris": 1536,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bollard_steel",
+          "Concrete",
+          "Reflective_Red"
+        ],
+        "bbox_xyz": [
+          1.0521,
+          1.0521,
+          3.5417
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_bollard_steel_6in_42/qa_report.json",
+      "size_bytes": 32296
+    },
+    {
+      "asset_id": "street_bollard_removable_4in_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_bollard_removable_4in_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:38:10.579492+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_bollard_removable_4in_36/qa_report.json",
+      "last_stats": {
+        "vertices": 486,
+        "tris": 960,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bollard_removable",
+          "Steel_Dark"
+        ],
+        "bbox_xyz": [
+          0.7917,
+          0.7917,
+          3.0167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_bollard_removable_4in_36/qa_report.json",
+      "size_bytes": 21696
+    },
+    {
+      "asset_id": "street_bollard_concrete_12in_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_bollard_concrete_12in_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:38:25.195990+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_bollard_concrete_12in_36/qa_report.json",
+      "last_stats": {
+        "vertices": 514,
+        "tris": 1024,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bollard_concrete"
+        ],
+        "bbox_xyz": [
+          1.0,
+          1.0,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_bollard_concrete_12in_36/qa_report.json",
+      "size_bytes": 21108
+    },
+    {
+      "asset_id": "street_light_cobra_30ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_light_cobra_30ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:38:40.277071+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_light_cobra_30ft/qa_report.json",
+      "last_stats": {
+        "vertices": 1038,
+        "tris": 2056,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Luminaire_Lens",
+          "Pole_Aluminum"
+        ],
+        "bbox_xyz": [
+          1.2,
+          10.7849,
+          31.6582
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_light_cobra_30ft/qa_report.json",
+      "size_bytes": 39608
+    },
+    {
+      "asset_id": "street_light_cobra_twin_30ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_light_cobra_twin_30ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:38:55.226099+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_light_cobra_twin_30ft/qa_report.json",
+      "last_stats": {
+        "vertices": 1712,
+        "tris": 3392,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Luminaire_Lens",
+          "Pole_Aluminum"
+        ],
+        "bbox_xyz": [
+          1.2,
+          16.3698,
+          31.6569
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_light_cobra_twin_30ft/qa_report.json",
+      "size_bytes": 57584
+    },
+    {
+      "asset_id": "street_light_post_top_12ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_light_post_top_12ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
+      "last_checked_utc": "2026-12-22T07:39:10.223041+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_light_post_top_12ft/qa_report.json",
+      "last_stats": {
+        "vertices": 766,
+        "tris": 1520,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Cast_Iron_Black",
+          "Lantern_Glass"
+        ],
+        "bbox_xyz": [
+          1.56,
+          1.56,
+          13.6
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_light_post_top_12ft/qa_report.json",
+      "size_bytes": 31996
     }
   ]
 }

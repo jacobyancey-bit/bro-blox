@@ -658,6 +658,47 @@ class Plant(unittest.TestCase):
         store = json.loads((ROOT / "assets/plant/stores/hearthway_supercenter.json").read_text(encoding="utf-8"))
         self.assertTrue({a for a in ids if a.startswith("sport_ball_")} <= set(store["departments"]["sporting_goods"]["products"]))
 
+    def test_street_town_line(self):
+        """Night backlog 'street_town': MUTCD sign sizes (STOP flat-to-flat 30/36, YIELD side 36, W11-2 diamond side 30)
+        mounted with the bottom >= 7 ft (2A.18 urban) and the post cut at the sign top; hydrant outlets >= 18 in above
+        grade and the NFPA 291 class follows flow; bollards 36-48 in; streetlight mounting heights in the IES bands;
+        ids declared + in the manifest."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import street  # noqa: E402
+        S = street.spec()
+        B = S["bands"]
+        self.assertAlmostEqual(street.sign("stop_30")["flat_to_flat_in"], 30, places=6)
+        self.assertAlmostEqual(street.sign("stop_36")["flat_to_flat_in"], 36, places=6)
+        self.assertAlmostEqual(street.extent("yield_36")[0], 36, places=6)
+        self.assertAlmostEqual(street.extent("ped_crossing_30")[0], 30 * math.sqrt(2), places=6)
+        for sid in S["signs"]:
+            s = street.sign(sid)
+            self.assertGreaterEqual(s["bottom_in"], S["mounting"]["urban_min_ft"] * 12, sid)
+            self.assertLess(s["post_above_in"], s["top_in"], sid)
+            self.assertIn(s["bg"], S["colors"])
+        for hid in S["hydrants"]:
+            h = street.hydrant(hid)
+            self.assertGreaterEqual(min(h["hose_outlet_height_in"], h["pumper_outlet_height_in"]), B["hydrant_outlet_min_in"], hid)
+            self.assertLess(h["hose_outlet_height_in"] + h["hose_nozzle_in"], h["height_in"] - 7.5, hid)   # below the bonnet
+        self.assertEqual(street.hydrant_class(1600), "class_aa")
+        self.assertEqual(street.hydrant_class(1200), "class_a")
+        self.assertEqual(street.hydrant_class(700), "class_b")
+        self.assertEqual(street.hydrant_class(300), "class_c")
+        for bid in S["bollards"]:
+            lo, hi = B["bollard_h_in"]
+            self.assertTrue(lo <= street.bollard(bid)["h_in"] <= hi, bid)
+        for lid in S["streetlights"]:
+            l = street.streetlight(lid)
+            lo, hi = B["roadway_mount_ft"] if l["kind"] == "cobra" else B["pedestrian_mount_ft"]
+            self.assertTrue(lo <= l["mount_ft"] <= hi, lid)
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        for fac, ids in (("signage", street.signage_ids()), ("street_furniture", street.furniture_ids())):
+            src = (ROOT / f"blender/scripts/phase12_vehicles/build_factory_{fac}.py").read_text(encoding="utf-8")
+            for aid in ids:
+                self.assertIn(aid, man)
+                self.assertTrue(batch.script_declares_asset(src, aid), aid)
+        self.assertEqual(len(street.signage_ids()) + len(street.furniture_ids()), 21)
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))

@@ -1981,6 +1981,49 @@
         "conformance",
         "rules"
       ]
+    },
+    "signage": {
+      "prefixes": [
+        "street_sign_",
+        "street_post_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_signage.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "street_furniture": {
+      "prefixes": [
+        "street_hydrant_",
+        "street_bollard_",
+        "street_light_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_street_furniture.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []
