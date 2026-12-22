@@ -560,6 +560,54 @@ class Plant(unittest.TestCase):
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
         self.assertEqual(total, 70)                                              # 59 + 8 palms + 3 palm leaves
 
+    def test_starter_home(self):
+        """Starter Home (user 2026-12-22): the house file passes every rule the plant and game share - uniform rooms (U1-U4),
+        building code (egress, garage separation, alarms, stairs, exterior equipment), NKBA kitchen, placement clearances,
+        NEC switching (3-way pairs at stairs and hall ends), every MEP terminal traced end to end, vehicles fit the garage,
+        and the smart home reacts to claps, motion, leaks, sunset and scenes."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import house  # noqa: E402
+        H = house.load("starter_home")
+        self.assertEqual(H.issues(), [])
+        st = {s["id"]: s for s in H.stairs()}
+        self.assertEqual((st["st_main"]["risers"], st["st_main"]["treads"]), (16, 15))
+        for s in st.values():
+            self.assertLessEqual(s["riser_in"], 7.75)
+            self.assertTrue(24 <= s["two_r_t"] <= 25.5)
+        tri = H.kitchen()["triangle"]
+        self.assertTrue(all(4 <= tri[k] <= 9 for k in ("sink_range", "sink_fridge", "range_fridge")))
+        T = H.trace()
+        self.assertTrue(T and all(t["ok"] for t in T))
+        for sysname in ("electrical", "plumbing", "gas", "hvac", "irrigation"):
+            self.assertTrue(any(t["system"] == sysname for t in T), sysname)
+        E = H.electrical()
+        kinds = {d.get("sw_type") for d in E["devices"] if d["kind"] == "switch"}
+        self.assertTrue({"single_pole", "three_way", "four_way", "dimmer", "motion", "clap"} <= kinds)
+        self.assertTrue(all(d.get("neutral") for d in E["devices"] if d["kind"] == "switch"))
+        self.assertEqual([house.switch_network(["three_way", "three_way"], [a, b]) for a in (0, 1) for b in (0, 1)], [True, False, False, True])
+        self.assertEqual(house.switch_network(["three_way", "four_way", "three_way"], [1, 1, 0]), True)
+        for plat in ("compact_sedan", "midsize_bof_suv", "golf_car_fleet_2p"):
+            self.assertTrue(H.garage_fit(plat)["fits"], plat)
+        self.assertEqual(H.install_method("wiring", "finished"), "nm_cable_concealed")
+        H.occupancy = "industrial"
+        self.assertTrue(H.install_method("wiring", "finished").endswith("exposed"))
+        H.occupancy = "residential"
+        sh = house.SmartHome(H)
+        self.assertTrue(sh.clap("l2_kid_a", [0.0, 0.5]))
+        self.assertTrue(sh.state["lamp_kid_a"]["on"])
+        self.assertFalse(sh.clap("l2_kid_a", [0.0, 1.6]))
+        sh.event("motion_pantry", "motion")
+        sh.advance(6)
+        self.assertEqual(sh.log[-1][2], "turn_off")
+        sh.event("leak_washer", "wet")
+        self.assertFalse(sh.state["water_shutoff"]["open"])
+        sh.advance(17 * 60 - sh.now)
+        self.assertTrue(sh.state["sw_porch"]["on"])
+        sh.voice("good night")
+        self.assertEqual((sh.mode, sh.state["lock_front"]["locked"], sh.state["garage_door"]["open"]), ("night", True, False))
+        tk = H.takeoff()
+        self.assertGreater(len(tk["to_build"]), 100)
+
     def test_golf_car_line(self):
         """Golf cart (user 2026-12-22): every vehicle sits in its speed class (Z130.1 <= 15, Z135.1 < 20, FMVSS 500 20-25 mph),
         its battery string matches the 48 V system, range and tip angle are inside their bands, four tires carry the GVWR,

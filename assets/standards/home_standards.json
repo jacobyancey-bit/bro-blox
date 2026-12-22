@@ -1,0 +1,865 @@
+{
+ "_doc": "Home furnishings, appliances and fixtures by real sizes (inches: w across the front, d front-to-back, h). Read by the home furniture / lighting / appliance factories and by house.py's placement solver (footprints, heights for the decor rules). Fictional makes only.",
+ "_source": {
+  "mattress": "ISPA / US mattress sizes: twin 38x75, full 54x75, queen 60x80, king 76x80; bunk beds ASTM F1427 (guard rails >= 5 in above the mattress, openings < 3.5 in)",
+  "seating": "seat height 17-19 in, sofa arm 24-26 in, depth 36-40 in; dining chair seat 18 in under a 30 in table; counter stool 24-26 in under 36 in counters",
+  "casegoods": "dresser 30-36 in tall, chest 44-54, nightstand top = mattress top +/- 2 in, end table = sofa arm +/- 2 in, bookcase shelf pitch 12 in",
+  "appliances": "30 in range, 36 in refrigerator opening, 24 in dishwasher, 27 in laundry pair; upflow furnace 17.5 in cabinet; 50 gal water heater ~22 in dia",
+  "tv": "65 in 16:9 diagonal -> 56.7 x 31.9 in screen; viewing distance 1.5-2.5x diagonal"
+ },
+ "items": {
+  "home_sofa_3seat": {
+   "w": 84,
+   "d": 38,
+   "h": 34,
+   "seat_h": 18,
+   "arm_h": 25,
+   "family": "upholstered"
+  },
+  "home_sectional_l": {
+   "w": 112,
+   "d": 86,
+   "h": 34,
+   "seat_h": 18,
+   "arm_h": 25,
+   "family": "upholstered",
+   "seat_d_in": 38
+  },
+  "home_armchair": {
+   "w": 34,
+   "d": 36,
+   "h": 34,
+   "seat_h": 18,
+   "arm_h": 25,
+   "family": "upholstered"
+  },
+  "home_ottoman": {
+   "w": 36,
+   "d": 24,
+   "h": 17,
+   "family": "upholstered"
+  },
+  "home_bench_bed": {
+   "w": 50,
+   "d": 16,
+   "h": 18,
+   "family": "upholstered"
+  },
+  "home_beanbag": {
+   "w": 36,
+   "d": 36,
+   "h": 24,
+   "family": "upholstered"
+  },
+  "home_table_coffee": {
+   "w": 48,
+   "d": 24,
+   "h": 18,
+   "family": "tables"
+  },
+  "home_table_end": {
+   "w": 22,
+   "d": 22,
+   "h": 24,
+   "family": "tables"
+  },
+  "home_table_console_48": {
+   "w": 48,
+   "d": 14,
+   "h": 30,
+   "family": "tables"
+  },
+  "home_table_dining_72": {
+   "w": 72,
+   "d": 40,
+   "h": 30,
+   "seats": 6,
+   "family": "tables"
+  },
+  "home_table_game": {
+   "w": 36,
+   "d": 36,
+   "h": 30,
+   "family": "tables"
+  },
+  "home_table_folding": {
+   "w": 48,
+   "d": 24,
+   "h": 30,
+   "family": "tables"
+  },
+  "home_desk_kid": {
+   "w": 42,
+   "d": 22,
+   "h": 26,
+   "family": "tables"
+  },
+  "home_chair_dining": {
+   "w": 19,
+   "d": 22,
+   "h": 38,
+   "seat_h": 18,
+   "family": "chairs"
+  },
+  "home_stool_counter": {
+   "w": 17,
+   "d": 17,
+   "h": 34,
+   "seat_h": 25,
+   "family": "chairs"
+  },
+  "home_chair_desk_kid": {
+   "w": 16,
+   "d": 16,
+   "h": 28,
+   "seat_h": 15,
+   "family": "chairs"
+  },
+  "home_bed_queen": {
+   "w": 64,
+   "d": 86,
+   "h": 50,
+   "mattress": [
+    60,
+    80,
+    12
+   ],
+   "top_h": 26,
+   "family": "beds"
+  },
+  "home_bed_full": {
+   "w": 58,
+   "d": 81,
+   "h": 46,
+   "mattress": [
+    54,
+    75,
+    10
+   ],
+   "top_h": 24,
+   "family": "beds"
+  },
+  "home_bed_twin": {
+   "w": 42,
+   "d": 81,
+   "h": 40,
+   "mattress": [
+    38,
+    75,
+    8
+   ],
+   "top_h": 22,
+   "family": "beds"
+  },
+  "home_bed_bunk_twin": {
+   "w": 42,
+   "d": 81,
+   "h": 64,
+   "mattress": [
+    38,
+    75,
+    6
+   ],
+   "top_h": 14,
+   "upper_top_h": 50,
+   "guard_above_mattress": 5,
+   "family": "beds"
+  },
+  "home_nightstand": {
+   "w": 24,
+   "d": 18,
+   "h": 25,
+   "drawers": 2,
+   "family": "casegoods"
+  },
+  "home_nightstand_kid": {
+   "w": 18,
+   "d": 16,
+   "h": 21,
+   "drawers": 1,
+   "family": "casegoods"
+  },
+  "home_dresser_6drawer": {
+   "w": 60,
+   "d": 18,
+   "h": 32,
+   "drawers": 6,
+   "family": "casegoods"
+  },
+  "home_dresser_4drawer": {
+   "w": 36,
+   "d": 18,
+   "h": 40,
+   "drawers": 4,
+   "family": "casegoods"
+  },
+  "home_chest_5drawer": {
+   "w": 34,
+   "d": 18,
+   "h": 50,
+   "drawers": 5,
+   "family": "casegoods"
+  },
+  "home_sideboard_60": {
+   "w": 60,
+   "d": 18,
+   "h": 34,
+   "family": "casegoods"
+  },
+  "home_media_console_72": {
+   "w": 72,
+   "d": 18,
+   "h": 24,
+   "family": "casegoods"
+  },
+  "home_bookcase_36": {
+   "w": 36,
+   "d": 13,
+   "h": 72,
+   "shelves": 5,
+   "family": "casegoods"
+  },
+  "home_bookcase_kid": {
+   "w": 30,
+   "d": 12,
+   "h": 48,
+   "shelves": 3,
+   "family": "casegoods"
+  },
+  "home_toy_chest": {
+   "w": 36,
+   "d": 18,
+   "h": 20,
+   "family": "casegoods"
+  },
+  "home_vanity_24": {
+   "w": 24,
+   "d": 21,
+   "h": 34,
+   "family": "casegoods"
+  },
+  "home_vanity_36": {
+   "w": 36,
+   "d": 21,
+   "h": 34,
+   "family": "casegoods"
+  },
+  "home_vanity_60_double": {
+   "w": 60,
+   "d": 21,
+   "h": 34,
+   "family": "casegoods"
+  },
+  "home_kitchen_island_4": {
+   "w": 48,
+   "d": 36,
+   "h": 36,
+   "family": "casegoods"
+  },
+  "home_bench_shoe": {
+   "w": 36,
+   "d": 14,
+   "h": 18,
+   "family": "casegoods"
+  },
+  "home_shelving_wire_48": {
+   "w": 48,
+   "d": 18,
+   "h": 72,
+   "family": "storage"
+  },
+  "home_hamper": {
+   "w": 18,
+   "d": 14,
+   "h": 24,
+   "family": "storage"
+  },
+  "home_toy_bin_set": {
+   "w": 36,
+   "d": 14,
+   "h": 30,
+   "family": "storage"
+  },
+  "home_rug_5x8": {
+   "w": 60,
+   "d": 96,
+   "h": 0.4,
+   "family": "rugs"
+  },
+  "home_rug_8x10": {
+   "w": 96,
+   "d": 120,
+   "h": 0.4,
+   "family": "rugs"
+  },
+  "home_rug_9x12": {
+   "w": 108,
+   "d": 144,
+   "h": 0.4,
+   "family": "rugs"
+  },
+  "ret_lin_rug_8x10": {
+   "w": 96,
+   "d": 120,
+   "h": 0.4,
+   "family": "rugs"
+  },
+  "ret_lin_rug_runner_2x8": {
+   "w": 30,
+   "d": 96,
+   "h": 0.4,
+   "family": "rugs"
+  },
+  "home_washer": {
+   "w": 27,
+   "d": 30,
+   "h": 38,
+   "family": "appliances"
+  },
+  "home_dryer": {
+   "w": 27,
+   "d": 30,
+   "h": 38,
+   "family": "appliances"
+  },
+  "home_dehumidifier": {
+   "w": 15,
+   "d": 11,
+   "h": 24,
+   "family": "appliances"
+  },
+  "home_fridge_36": {
+   "w": 36,
+   "d": 30,
+   "h": 70,
+   "family": "appliances"
+  },
+  "home_range_30_gas": {
+   "w": 30,
+   "d": 27,
+   "h": 36,
+   "family": "appliances"
+  },
+  "home_dishwasher_24": {
+   "w": 24,
+   "d": 24,
+   "h": 34.5,
+   "family": "appliances"
+  },
+  "home_hood_30": {
+   "w": 30,
+   "d": 20,
+   "h": 10,
+   "family": "appliances"
+  },
+  "elec_tv_65": {
+   "w": 57,
+   "d": 2.5,
+   "h": 33,
+   "diag": 65,
+   "family": "electronics"
+  },
+  "hvac_furnace_96_60k": {
+   "w": 17.5,
+   "d": 29,
+   "h": 40,
+   "family": "hvac"
+  },
+  "hvac_evap_coil_3ton": {
+   "w": 17.5,
+   "d": 21,
+   "h": 20,
+   "family": "hvac"
+  },
+  "plumb_water_heater_50gal": {
+   "w": 22,
+   "d": 22,
+   "h": 60,
+   "family": "plumbing"
+  },
+  "elec_panel_200a": {
+   "w": 14.5,
+   "d": 4,
+   "h": 30,
+   "family": "electrical"
+  },
+  "plumb_sump_basin_pump": {
+   "w": 18,
+   "d": 18,
+   "h": 6,
+   "family": "plumbing"
+  },
+  "plumb_laundry_sink": {
+   "w": 24,
+   "d": 22,
+   "h": 34,
+   "family": "plumbing"
+  },
+  "light_fan_52": {
+   "w": 52,
+   "d": 52,
+   "h": 14,
+   "family": "lighting"
+  },
+  "light_fan_44": {
+   "w": 44,
+   "d": 44,
+   "h": 14,
+   "family": "lighting"
+  },
+  "light_chandelier": {
+   "w": 24,
+   "d": 24,
+   "h": 22,
+   "family": "lighting"
+  },
+  "light_pendant": {
+   "w": 10,
+   "d": 10,
+   "h": 12,
+   "family": "lighting"
+  },
+  "light_lamp_table": {
+   "w": 16,
+   "d": 16,
+   "h": 26,
+   "shade_bottom_h": 16,
+   "family": "lighting"
+  },
+  "light_lamp_table_kid": {
+   "w": 12,
+   "d": 12,
+   "h": 18,
+   "family": "lighting"
+  },
+  "light_lamp_floor": {
+   "w": 16,
+   "d": 16,
+   "h": 62,
+   "family": "lighting"
+  },
+  "plumb_tub_shower_combo_60": {
+   "w": 60,
+   "d": 30,
+   "h": 72,
+   "family": "plumbing"
+  },
+  "plumb_shower_stall_36": {
+   "w": 36,
+   "d": 36,
+   "h": 78,
+   "family": "plumbing"
+  },
+  "plumb_toilet_two_piece": {
+   "w": 20,
+   "d": 29,
+   "h": 30,
+   "rough_in": 12,
+   "family": "plumbing"
+  },
+  "plumb_sink_bath_undermount": {
+   "w": 19,
+   "d": 15,
+   "h": 7,
+   "family": "plumbing"
+  },
+  "plumb_sink_kitchen_double": {
+   "w": 33,
+   "d": 22,
+   "h": 9,
+   "family": "plumbing"
+  },
+  "plumb_faucet_bath_widespread": {
+   "w": 8,
+   "d": 6,
+   "h": 7,
+   "family": "plumbing"
+  },
+  "plumb_faucet_kitchen_pulldown": {
+   "w": 10,
+   "d": 10,
+   "h": 16,
+   "family": "plumbing"
+  },
+  "plumb_disposer": {
+   "w": 9,
+   "d": 9,
+   "h": 13,
+   "family": "plumbing"
+  },
+  "plumb_valve_shower_mixing": {
+   "w": 7,
+   "d": 3,
+   "h": 7,
+   "family": "plumbing"
+  },
+  "plumb_showerhead": {
+   "w": 6,
+   "d": 8,
+   "h": 4,
+   "family": "plumbing"
+  },
+  "plumb_tub_spout": {
+   "w": 3,
+   "d": 7,
+   "h": 3,
+   "family": "plumbing"
+  },
+  "plumb_pex_manifold_12": {
+   "w": 24,
+   "d": 4,
+   "h": 10,
+   "family": "plumbing"
+  },
+  "plumb_water_main_set": {
+   "w": 14,
+   "d": 8,
+   "h": 12,
+   "family": "plumbing"
+  },
+  "plumb_spigot_frostfree": {
+   "w": 3,
+   "d": 10,
+   "h": 4,
+   "family": "plumbing"
+  },
+  "hvac_bath_fan_80": {
+   "w": 10,
+   "d": 10,
+   "h": 7,
+   "family": "hvac"
+  },
+  "hvac_range_hood_ducted": {
+   "w": 30,
+   "d": 20,
+   "h": 10,
+   "family": "hvac"
+  },
+  "hvac_return_filter_grille_20x25": {
+   "w": 27,
+   "d": 1,
+   "h": 22,
+   "family": "hvac"
+  },
+  "hvac_thermostat_smart": {
+   "w": 4,
+   "d": 1,
+   "h": 4,
+   "family": "hvac"
+  },
+  "home_shower_curtain_set": {
+   "w": 60,
+   "d": 2,
+   "h": 72,
+   "family": "textiles"
+  },
+  "home_bath_mat": {
+   "w": 34,
+   "d": 21,
+   "h": 0.5,
+   "family": "rugs"
+  },
+  "home_curtain_set": {
+   "w": 72,
+   "d": 4,
+   "h": 96,
+   "family": "textiles"
+  },
+  "home_mat_welcome": {
+   "w": 30,
+   "d": 18,
+   "h": 0.5,
+   "family": "rugs"
+  },
+  "home_coat_hooks": {
+   "w": 30,
+   "d": 4,
+   "h": 6,
+   "family": "storage"
+  },
+  "home_umbrella_stand": {
+   "w": 10,
+   "d": 10,
+   "h": 22,
+   "family": "storage"
+  },
+  "home_pantry_shelving": {
+   "w": 40,
+   "d": 14,
+   "h": 84,
+   "family": "storage"
+  },
+  "home_closet_rod_shelf": {
+   "w": 72,
+   "d": 14,
+   "h": 4,
+   "family": "storage"
+  },
+  "home_shoe_rack": {
+   "w": 30,
+   "d": 12,
+   "h": 18,
+   "family": "storage"
+  },
+  "home_storage_bin_set": {
+   "w": 48,
+   "d": 16,
+   "h": 60,
+   "family": "storage"
+  },
+  "home_pegboard_tools": {
+   "w": 48,
+   "d": 2,
+   "h": 32,
+   "family": "storage"
+  },
+  "home_laundry_basket": {
+   "w": 22,
+   "d": 15,
+   "h": 12,
+   "family": "storage"
+  },
+  "home_ironing_board": {
+   "w": 54,
+   "d": 5,
+   "h": 15,
+   "family": "storage"
+  },
+  "home_books_row": {
+   "w": 30,
+   "d": 9,
+   "h": 10,
+   "family": "decor"
+  },
+  "home_centerpiece_bowl": {
+   "w": 14,
+   "d": 14,
+   "h": 6,
+   "family": "decor"
+  },
+  "home_toy_floor_set": {
+   "w": 36,
+   "d": 30,
+   "h": 10,
+   "family": "toys"
+  },
+  "home_kitchen_counter_set": {
+   "w": 48,
+   "d": 12,
+   "h": 14,
+   "family": "decor"
+  },
+  "home_trash_recycle_pullout": {
+   "w": 15,
+   "d": 22,
+   "h": 20,
+   "family": "storage"
+  },
+  "home_fire_extinguisher": {
+   "w": 5,
+   "d": 5,
+   "h": 16,
+   "family": "safety"
+  },
+  "home_bath_accessory_set": {
+   "w": 12,
+   "d": 5,
+   "h": 8,
+   "family": "decor"
+  },
+  "home_sensor_door_window": {
+   "w": 2,
+   "d": 1,
+   "h": 3,
+   "family": "smart"
+  },
+  "home_lock_smart_deadbolt": {
+   "w": 3,
+   "d": 3,
+   "h": 6,
+   "family": "smart"
+  },
+  "home_smart_hub": {
+   "w": 5,
+   "d": 5,
+   "h": 2,
+   "family": "smart"
+  },
+  "bath_tp_holder": {
+   "w": 8,
+   "d": 4,
+   "h": 4,
+   "family": "bath"
+  },
+  "bath_towel_ring": {
+   "w": 7,
+   "d": 3,
+   "h": 8,
+   "family": "bath"
+  },
+  "bath_towel_bar": {
+   "w": 24,
+   "d": 3,
+   "h": 3,
+   "family": "bath"
+  },
+  "elec_smoke_co": {
+   "w": 6,
+   "d": 6,
+   "h": 2,
+   "family": "electrical"
+  },
+  "elec_night_light": {
+   "w": 3,
+   "d": 2,
+   "h": 4,
+   "family": "electrical"
+  },
+  "elec_garage_opener": {
+   "w": 16,
+   "d": 120,
+   "h": 12,
+   "family": "electrical"
+  },
+  "clean_broom": {
+   "w": 12,
+   "d": 3,
+   "h": 54,
+   "family": "cleaning"
+  },
+  "clean_dustpan": {
+   "w": 12,
+   "d": 10,
+   "h": 36,
+   "family": "cleaning"
+  },
+  "clean_mop_bucket": {
+   "w": 16,
+   "d": 12,
+   "h": 46,
+   "family": "cleaning"
+  },
+  "clean_vacuum_upright": {
+   "w": 14,
+   "d": 12,
+   "h": 44,
+   "family": "cleaning"
+  },
+  "clean_caddy": {
+   "w": 14,
+   "d": 9,
+   "h": 10,
+   "family": "cleaning"
+  },
+  "tool_chest_set": {
+   "w": 42,
+   "d": 18,
+   "h": 54,
+   "family": "tools"
+  },
+  "veh_sedan_reference": {
+   "w": 71,
+   "d": 182,
+   "h": 56,
+   "platform": "compact_sedan",
+   "family": "vehicles"
+  },
+  "yard_cart_trash_96gal": {
+   "w": 27,
+   "d": 34,
+   "h": 45,
+   "family": "yard"
+  },
+  "home_media_console_60": {
+   "w": 60,
+   "d": 18,
+   "h": 24,
+   "family": "casegoods"
+  },
+  "home_mirror_vanity_20": {
+   "w": 20,
+   "d": 1.5,
+   "h": 30,
+   "family": "decor"
+  }
+ },
+ "kitchen": {
+  "_doc": "Starter Home kitchen (13 x 12 ft) laid out by NKBA: back run base / dishwasher / sink centred under the window (filler takes the slack) / base / blind corner; the range on the right wall with 15 in landings both sides; a 36 in fridge on the left wall beside the back counter (its handle side lands on the counter); a 48 x 36 island (24 in cabinet + 12 in overhang) with 2 stools at 24 in. house.kitchen() places it; house.issues() checks aisles, landings and the work triangle (each leg 4-9 ft, sum <= 26 ft).",
+  "room": "l1_kitchen",
+  "counter_depth_in": 24,
+  "counter_h_in": 36,
+  "back_run": {
+   "wall": "back",
+   "from": "left",
+   "items": [
+    [
+     "base",
+     36
+    ],
+    [
+     "dishwasher",
+     24
+    ],
+    [
+     "sink_base",
+     36,
+     {
+      "center_on": "W-kit"
+     }
+    ],
+    [
+     "base",
+     "fill"
+    ],
+    [
+     "corner_blind",
+     24
+    ]
+   ]
+  },
+  "right_run": {
+   "wall": "right",
+   "from": "back",
+   "items": [
+    [
+     "base",
+     15
+    ],
+    [
+     "range",
+     30
+    ],
+    [
+     "base",
+     15
+    ]
+   ]
+  },
+  "island": {
+   "w_in": 48,
+   "d_in": 36,
+   "stools": 2,
+   "seat_side": "front"
+  },
+  "uppers": {
+   "over": [
+    "dishwasher",
+    "filler",
+    "base",
+    "corner_blind"
+   ],
+   "h_bottom_in": 54,
+   "depth_in": 12
+  },
+  "left_run": {
+   "wall": "left",
+   "from": "back",
+   "items": [
+    [
+     "fridge",
+     36
+    ]
+   ]
+  }
+ }
+}

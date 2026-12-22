@@ -1,0 +1,718 @@
+{
+ "_doc": "Smart home: devices, a hub, and automations written as trigger -> conditions -> actions (the model real home-automation systems use). The game runs these against the same circuits house.py builds, so a smart switch only works where a neutral and a switched leg exist, a sensor only fires inside its coverage, and a scene only reaches devices on the hub. Fictional makes only.",
+ "_source": {
+  "pattern": "event-condition-action automation (common to residential hubs); Matter/Thread-style device classes (on_off, dimmable, color_temp, fan, lock, thermostat, contact, occupancy, illuminance, leak, smoke, valve, cover)",
+  "coverage": "PIR wall sensor ~180 deg / 30 ft, ceiling occupancy 360 deg / 20 ft dia at 9 ft; clap detector: 2 impulses > 70 dB within 1.0 s, 120 ms max each, 30 ft room range",
+  "radio": "mesh hop ~30-40 ft indoors through one wall; each mains-powered device is a repeater; battery devices are end nodes",
+  "safety": "smoke/CO alarms interconnect by NFPA 72 regardless of the hub; automations may add actions (lights on, HVAC fan off) but never disable alarms; locks never auto-unlock on a schedule"
+ },
+ "hub": {
+  "id": "home_smart_hub",
+  "location_rule": "central, on a shelf or in the media console, <= 2 mesh hops to every device",
+  "mesh_hop_ft": 35,
+  "max_hops": 3
+ },
+ "device_classes": {
+  "on_off": {
+   "products": [
+    "elec_switch_smart",
+    "elec_plug_smart"
+   ],
+   "state": {
+    "on": false
+   }
+  },
+  "dimmable": {
+   "products": [
+    "elec_switch_dimmer_smart",
+    "light_bulb_smart"
+   ],
+   "state": {
+    "on": false,
+    "level": 100
+   }
+  },
+  "color_temp": {
+   "products": [
+    "light_bulb_smart"
+   ],
+   "state": {
+    "kelvin": 2700
+   },
+   "range": [
+    2200,
+    6500
+   ]
+  },
+  "fan": {
+   "products": [
+    "elec_switch_fan_light_control"
+   ],
+   "state": {
+    "speed": 0
+   },
+   "speeds": [
+    0,
+    1,
+    2,
+    3
+   ]
+  },
+  "occupancy": {
+   "products": [
+    "elec_sensor_motion_wall",
+    "elec_sensor_occupancy_ceiling"
+   ],
+   "emits": "motion",
+   "timeout_s": 300
+  },
+  "clap": {
+   "products": [
+    "elec_sensor_clap"
+   ],
+   "emits": "clap_double"
+  },
+  "contact": {
+   "products": [
+    "home_sensor_door_window"
+   ],
+   "emits": [
+    "opened",
+    "closed"
+   ]
+  },
+  "illuminance": {
+   "products": [
+    "home_sensor_lux_outdoor"
+   ],
+   "emits": "lux"
+  },
+  "leak": {
+   "products": [
+    "home_sensor_leak"
+   ],
+   "emits": "wet"
+  },
+  "smoke": {
+   "products": [
+    "elec_smoke_co_alarm",
+    "elec_smoke_alarm"
+   ],
+   "emits": [
+    "smoke",
+    "co"
+   ]
+  },
+  "thermostat": {
+   "products": [
+    "hvac_thermostat_smart"
+   ],
+   "state": {
+    "mode": "auto",
+    "heat_f": 68,
+    "cool_f": 75,
+    "fan": "auto"
+   }
+  },
+  "lock": {
+   "products": [
+    "home_lock_smart_deadbolt"
+   ],
+   "state": {
+    "locked": true
+   }
+  },
+  "garage_door": {
+   "products": [
+    "elec_garage_opener"
+   ],
+   "state": {
+    "open": false
+   },
+   "safety": "photo-eye beams 6 in AFF must be clear to close"
+  },
+  "valve": {
+   "products": [
+    "irr_controller_6zone_smart",
+    "plumb_valve_shutoff_smart"
+   ],
+   "state": {
+    "open": false
+   }
+  },
+  "doorbell": {
+   "products": [
+    "elec_doorbell_camera"
+   ],
+   "emits": "ring"
+  },
+  "speaker": {
+   "products": [
+    "elec_speaker_smart"
+   ],
+   "state": {
+    "volume": 30
+   }
+  },
+  "cover": {
+   "products": [
+    "home_shade_motor_roller"
+   ],
+   "state": {
+    "position": 0
+   }
+  }
+ },
+ "triggers": [
+  "device_event",
+  "state_change",
+  "time",
+  "sunrise",
+  "sunset",
+  "presence_arrive",
+  "presence_leave",
+  "voice",
+  "button"
+ ],
+ "conditions": [
+  "time_between",
+  "sun_below_horizon",
+  "lux_below",
+  "state_is",
+  "mode_is",
+  "someone_home",
+  "day_of_week"
+ ],
+ "actions": [
+  "turn_on",
+  "turn_off",
+  "toggle",
+  "set_level",
+  "set_kelvin",
+  "set_speed",
+  "set_thermostat",
+  "lock",
+  "unlock_manual_only",
+  "open",
+  "close",
+  "notify",
+  "chime",
+  "scene",
+  "delay",
+  "set_mode"
+ ],
+ "modes": [
+  "home",
+  "away",
+  "night",
+  "vacation"
+ ],
+ "rules": {
+  "R1": "A smart device needs power: smart switches need a neutral and line in the box; plug-ins need a receptacle within cord reach (6 ft).",
+  "R2": "A sensor only triggers in its coverage cone/radius; house.py checks the sensor sees the room's door and >= 80% of its floor.",
+  "R3": "Every device is within max_hops of the hub through mesh repeaters (mains-powered devices).",
+  "R4": "Automations never disable life-safety devices; alarms interconnect on their own wiring.",
+  "R5": "A 3-way pair stays a 3-way: the smart switch replaces one end and a companion remote replaces the other (no traveler logic lost).",
+  "R6": "Physical control always works: a paddle press overrides an automation until the next trigger."
+ },
+ "starter_home": {
+  "devices": [
+   {
+    "id": "hub",
+    "class": "hub",
+    "room": "l1_family",
+    "on": "media_console"
+   },
+   {
+    "id": "sw_living",
+    "class": "dimmable",
+    "room": "l1_living",
+    "replaces": "dimmer"
+   },
+   {
+    "id": "sw_kitchen",
+    "class": "on_off",
+    "room": "l1_kitchen",
+    "replaces": "three_way@passage",
+    "companion": "three_way@family"
+   },
+   {
+    "id": "sw_family",
+    "class": "dimmable",
+    "room": "l1_family"
+   },
+   {
+    "id": "sw_porch",
+    "class": "on_off",
+    "room": "l1_entry",
+    "load": "porch_lights"
+   },
+   {
+    "id": "sw_hall2",
+    "class": "on_off",
+    "room": "l2_hall",
+    "replaces": "three_way@stair_end",
+    "companion": "three_way@primary_end"
+   },
+   {
+    "id": "fan_primary",
+    "class": "fan",
+    "room": "l2_primary"
+   },
+   {
+    "id": "lamp_kid_a",
+    "class": "clap",
+    "room": "l2_kid_a",
+    "load": "lamp_nightstand"
+   },
+   {
+    "id": "motion_pantry",
+    "class": "occupancy",
+    "room": "l1_pantry"
+   },
+   {
+    "id": "motion_storage",
+    "class": "occupancy",
+    "room": "b_storage"
+   },
+   {
+    "id": "motion_wic",
+    "class": "occupancy",
+    "room": "l2_wic"
+   },
+   {
+    "id": "motion_hall2",
+    "class": "occupancy",
+    "room": "l2_hall"
+   },
+   {
+    "id": "contact_front",
+    "class": "contact",
+    "room": "l1_entry",
+    "on": "D-front"
+   },
+   {
+    "id": "contact_garage_house",
+    "class": "contact",
+    "room": "garage",
+    "on": "D-gh"
+   },
+   {
+    "id": "lux_out",
+    "class": "illuminance",
+    "room": "exterior",
+    "on": "porch"
+   },
+   {
+    "id": "lock_front",
+    "class": "lock",
+    "room": "l1_entry",
+    "on": "D-front"
+   },
+   {
+    "id": "garage_door",
+    "class": "garage_door",
+    "room": "garage"
+   },
+   {
+    "id": "tstat",
+    "class": "thermostat",
+    "room": "l1_entry"
+   },
+   {
+    "id": "leak_wh",
+    "class": "leak",
+    "room": "b_mech",
+    "at": "plumb_water_heater_50gal"
+   },
+   {
+    "id": "leak_washer",
+    "class": "leak",
+    "room": "b_mech",
+    "at": "home_washer"
+   },
+   {
+    "id": "water_shutoff",
+    "class": "valve",
+    "room": "b_mech",
+    "on": "plumb_water_main_set",
+    "initial": {
+     "open": true
+    }
+   },
+   {
+    "id": "irrigation",
+    "class": "valve",
+    "room": "garage",
+    "product": "irr_controller_6zone_smart"
+   },
+   {
+    "id": "doorbell",
+    "class": "doorbell",
+    "room": "l1_entry",
+    "on": "porch"
+   },
+   {
+    "id": "smoke_net",
+    "class": "smoke",
+    "room": "all",
+    "note": "interconnected alarms, hub listens only"
+   },
+   {
+    "id": "shade_family",
+    "class": "cover",
+    "room": "l1_family",
+    "on": "W-fam-back"
+   }
+  ],
+  "automations": [
+   {
+    "id": "A1_porch_dusk",
+    "trigger": {
+     "sunset": {
+      "offset_min": -15
+     }
+    },
+    "actions": [
+     {
+      "turn_on": "sw_porch"
+     }
+    ]
+   },
+   {
+    "id": "A2_porch_late",
+    "trigger": {
+     "time": "23:00"
+    },
+    "actions": [
+     {
+      "turn_off": "sw_porch"
+     }
+    ]
+   },
+   {
+    "id": "A3_pantry_motion",
+    "trigger": {
+     "device_event": [
+      "motion_pantry",
+      "motion"
+     ]
+    },
+    "actions": [
+     {
+      "turn_on": "motion_pantry.load"
+     },
+     {
+      "delay": "timeout"
+     },
+     {
+      "turn_off": "motion_pantry.load"
+     }
+    ]
+   },
+   {
+    "id": "A4_clap_lamp",
+    "trigger": {
+     "device_event": [
+      "lamp_kid_a",
+      "clap_double"
+     ]
+    },
+    "actions": [
+     {
+      "toggle": "lamp_kid_a"
+     }
+    ]
+   },
+   {
+    "id": "A5_night_hall",
+    "trigger": {
+     "device_event": [
+      "motion_hall2",
+      "motion"
+     ]
+    },
+    "conditions": [
+     {
+      "mode_is": "night"
+     }
+    ],
+    "actions": [
+     {
+      "set_level": [
+       "sw_hall2",
+       20
+      ]
+     },
+     {
+      "delay": "120s"
+     },
+     {
+      "turn_off": "sw_hall2"
+     }
+    ]
+   },
+   {
+    "id": "A6_good_night",
+    "trigger": {
+     "voice": "good night"
+    },
+    "actions": [
+     {
+      "scene": "night"
+     }
+    ]
+   },
+   {
+    "id": "A7_arrive",
+    "trigger": {
+     "presence_arrive": "any"
+    },
+    "conditions": [
+     {
+      "sun_below_horizon": true
+     }
+    ],
+    "actions": [
+     {
+      "turn_on": "sw_porch"
+     },
+     {
+      "turn_on": "sw_kitchen"
+     },
+     {
+      "set_mode": "home"
+     }
+    ]
+   },
+   {
+    "id": "A8_leave",
+    "trigger": {
+     "presence_leave": "all"
+    },
+    "actions": [
+     {
+      "scene": "away"
+     }
+    ]
+   },
+   {
+    "id": "A9_leak",
+    "trigger": {
+     "device_event": [
+      [
+       "leak_wh",
+       "leak_washer"
+      ],
+      "wet"
+     ]
+    },
+    "actions": [
+     {
+      "close": "water_shutoff"
+     },
+     {
+      "notify": "Water leak detected - main closed"
+     }
+    ]
+   },
+   {
+    "id": "A10_smoke",
+    "trigger": {
+     "device_event": [
+      "smoke_net",
+      "smoke"
+     ]
+    },
+    "actions": [
+     {
+      "turn_on": "all_lights"
+     },
+     {
+      "set_thermostat": {
+       "fan": "off",
+       "mode": "off"
+      }
+     },
+     {
+      "notify": "Smoke alarm"
+     }
+    ]
+   },
+   {
+    "id": "A11_garage_left_open",
+    "trigger": {
+     "state_change": [
+      "garage_door",
+      "open"
+     ],
+     "for_min": 15
+    },
+    "conditions": [
+     {
+      "sun_below_horizon": true
+     }
+    ],
+    "actions": [
+     {
+      "notify": "Garage open 15 min"
+     },
+     {
+      "close": "garage_door"
+     }
+    ]
+   },
+   {
+    "id": "A12_sprinklers",
+    "trigger": {
+     "time": "05:30"
+    },
+    "conditions": [
+     {
+      "day_of_week": [
+       "mon",
+       "wed",
+       "fri"
+      ]
+     },
+     {
+      "state_is": [
+       "rain_sensor",
+       "dry"
+      ]
+     }
+    ],
+    "actions": [
+     {
+      "open": "irrigation.Z1",
+      "for_min": 10
+     },
+     {
+      "open": "irrigation.Z2",
+      "for_min": 20
+     },
+     {
+      "open": "irrigation.Z3",
+      "for_min": 20
+     },
+     {
+      "open": "irrigation.Z4",
+      "for_min": 30
+     },
+     {
+      "open": "irrigation.Z5",
+      "for_min": 30
+     },
+     {
+      "open": "irrigation.Z6",
+      "for_min": 30
+     }
+    ]
+   },
+   {
+    "id": "A13_doorbell",
+    "trigger": {
+     "device_event": [
+      "doorbell",
+      "ring"
+     ]
+    },
+    "actions": [
+     {
+      "chime": "all_speakers"
+     },
+     {
+      "turn_on": "sw_porch"
+     }
+    ]
+   },
+   {
+    "id": "A14_movie",
+    "trigger": {
+     "button": "movie"
+    },
+    "actions": [
+     {
+      "scene": "movie"
+     }
+    ]
+   }
+  ],
+  "scenes": {
+   "night": [
+    {
+     "turn_off": "all_lights"
+    },
+    {
+     "lock": "lock_front"
+    },
+    {
+     "close": "garage_door"
+    },
+    {
+     "set_thermostat": {
+      "heat_f": 64,
+      "cool_f": 78
+     }
+    },
+    {
+     "set_mode": "night"
+    }
+   ],
+   "away": [
+    {
+     "turn_off": "all_lights"
+    },
+    {
+     "lock": "lock_front"
+    },
+    {
+     "close": "garage_door"
+    },
+    {
+     "set_thermostat": {
+      "heat_f": 60,
+      "cool_f": 82
+     }
+    },
+    {
+     "set_mode": "away"
+    }
+   ],
+   "morning": [
+    {
+     "set_level": [
+      "sw_kitchen",
+      100
+     ]
+    },
+    {
+     "set_thermostat": {
+      "heat_f": 68,
+      "cool_f": 75
+     }
+    },
+    {
+     "open": "shade_family"
+    },
+    {
+     "set_mode": "home"
+    }
+   ],
+   "movie": [
+    {
+     "set_level": [
+      "sw_family",
+      10
+     ]
+    },
+    {
+     "turn_off": "sw_kitchen"
+    },
+    {
+     "close": "shade_family"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1165 @@
+{
+ "_doc": "Mechanical, electrical, plumbing and gas rules for houses. Inches / ft / CFM / BTU/h / A / V. Read by blender/scripts/_shared/house.py (design + routing + end-to-end trace) and the MEP factories (electrical, plumbing, hvac, trade_tools).",
+ "_source": {
+  "nec": "NFPA 70 National Electrical Code 2023: 210.11 required branch circuits (2 kitchen small-appliance 20 A, laundry 20 A, bath 20 A), 210.8 GFCI, 210.12 AFCI, 210.52 receptacle spacing (6 ft rule along walls, 24 in rule on counters, islands, bath within 36 in of basin), 210.70 lighting outlets + switches at entries and stairs, 220 load calc, 240.4 conductor ampacity (14 AWG 15 A, 12 AWG 20 A, 10 AWG 30 A, 6 AWG 50 A), 300.4 bored holes 1-1/4 in from the stud edge or a nail plate, 314.16 box fill, 334.30 NM staples within 12 in of a box and every 4-1/2 ft, 110.26 working space",
+  "plumbing": "IRC Part VII / IPC: P2903 water supply sizing, P3004 drainage fixture units, P3005 slope (1/4 in/ft for 2-1/2 in and under, 1/8 in/ft for 3 in and over), P3105 trap-arm max length by size, P3114 air admittance, P3201 traps, P3005.2 cleanouts at the base of stacks and direction changes > 45 deg; PEX per ASTM F876/F877",
+  "gas": "IRC G2413 (NFPA 54) gas pipe sizing by longest-length method, G2419 drip leg at each appliance, G2420 shutoff within 6 ft of the appliance, CSST bonding G2411",
+  "hvac": "ACCA Manual J (load), Manual S (equipment), Manual D (ducts), Manual T (registers): supply ~400 CFM per ton, trunk velocity <= 900 fpm, branch <= 600 fpm, a supply in every habitable room, returns or transfer grilles for closed bedrooms; IRC M1503 range hood, M1507 bath exhaust 50 CFM intermittent, M1502 dryer exhaust <= 35 ft equivalent; IMC condensate to an approved drain",
+  "install": "NEC 334.10/334.12 (NM cable: dwellings, concealed; not exposed to damage, not in commercial over 3 floors), 358 (EMT exposed/concealed), 344 (RMC: physical damage, industrial), 392 (cable tray), 314 (boxes: pull box 8x trade size straight / 6x angle), 300.11 (support independent of ceiling grid), IPC 308 (pipe support spacing), UMC 603 (duct)",
+  "switching": "NEC 404.2 (switched conductor, neutral at every switch location 404.2(C)), 210.70 (lighting outlet + switch at each room entry, stairs with 6+ risers switched at each floor level -> 3-way), 404.4 (damp), occupancy sensors per IECC C405.2 (commercial auto-off), 210.8 GFCI / 210.12 AFCI",
+  "fixtures": "IPC 405 (fixture clearances: 15 in center to side wall, 21 in in front of toilet), 419 (lavatory), 421 (tub: 60x30 alcove), 417 (shower 30x30 min), 607.3 (hot water max 120 F at fixtures), hose bibb with vacuum breaker IPC 608.15.4.2, frost-free sillcock slope to outside",
+  "irrigation": "IPC 608.16.5 / ASSE 1013/1020 (backflow: PVB 12 in above highest head), heads: spray 15 ft radius @ 30 psi, rotor 30 ft @ 45 psi, head-to-head spacing (spacing = radius), drip 0.5-2 gph emitters, zones <= 80% of supply gpm"
+ },
+ "electrical": {
+  "service_a": 200,
+  "volts": [
+   120,
+   240
+  ],
+  "wire": {
+   "14/2": {
+    "amps": 15,
+    "awg": 14
+   },
+   "12/2": {
+    "amps": 20,
+    "awg": 12
+   },
+   "12/3": {
+    "amps": 20,
+    "awg": 12
+   },
+   "10/3": {
+    "amps": 30,
+    "awg": 10
+   },
+   "6/3": {
+    "amps": 50,
+    "awg": 6
+   },
+   "14/3": {
+    "amps": 15,
+    "awg": 14
+   }
+  },
+  "dedicated": [
+   {
+    "id": "kitchen_sa_1",
+    "load": "small_appliance",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci_afci",
+    "room": "l1_kitchen"
+   },
+   {
+    "id": "kitchen_sa_2",
+    "load": "small_appliance",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci_afci",
+    "room": "l1_kitchen"
+   },
+   {
+    "id": "fridge",
+    "load": "refrigerator",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "afci",
+    "room": "l1_kitchen"
+   },
+   {
+    "id": "dishwasher",
+    "load": "dishwasher",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "room": "l1_kitchen"
+   },
+   {
+    "id": "disposal",
+    "load": "disposal",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "room": "l1_kitchen"
+   },
+   {
+    "id": "microwave",
+    "load": "microwave_hood",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "afci",
+    "room": "l1_kitchen"
+   },
+   {
+    "id": "range",
+    "load": "range_ignition_only",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "room": "l1_kitchen",
+    "note": "gas range: 120 V for ignition/clock"
+   },
+   {
+    "id": "laundry",
+    "load": "washer",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci_afci",
+    "room": "b_mech"
+   },
+   {
+    "id": "dryer",
+    "load": "dryer_gas",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "room": "b_mech",
+    "note": "gas dryer: 120 V for drum/controls"
+   },
+   {
+    "id": "furnace",
+    "load": "furnace_blower",
+    "amps": 15,
+    "wire": "14/2",
+    "protect": "none",
+    "room": "b_mech",
+    "disconnect": "switch_within_sight"
+   },
+   {
+    "id": "condenser",
+    "load": "ac_condenser",
+    "amps": 30,
+    "wire": "10/2",
+    "protect": "none",
+    "room": "exterior",
+    "disconnect": "pullout_within_sight",
+    "volts": 240
+   },
+   {
+    "id": "water_heater",
+    "load": "power_vent",
+    "amps": 15,
+    "wire": "14/2",
+    "protect": "none",
+    "room": "b_mech"
+   },
+   {
+    "id": "sump",
+    "load": "sump_pump",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "room": "b_mech"
+   },
+   {
+    "id": "bath_l2",
+    "load": "bath_receptacles",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "rooms": [
+     "l2_bath",
+     "l2_pbath"
+    ]
+   },
+   {
+    "id": "bath_l1b",
+    "load": "bath_receptacles",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "rooms": [
+     "l1_powder",
+     "b_bath"
+    ]
+   },
+   {
+    "id": "garage",
+    "load": "garage_receptacles",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci",
+    "room": "garage"
+   },
+   {
+    "id": "exterior",
+    "load": "outdoor_receptacles",
+    "amps": 20,
+    "wire": "12/2",
+    "protect": "gfci_wr",
+    "room": "exterior"
+   },
+   {
+    "id": "smoke",
+    "load": "smoke_co_interconnect",
+    "amps": 15,
+    "wire": "14/3",
+    "protect": "afci",
+    "room": "house"
+   }
+  ],
+  "general_lighting_va_per_sqft": 3,
+  "general_circuit_max_sqft": 600,
+  "receptacle_wall_max_ft": 6,
+  "receptacle_wall_min_seg_ft": 2,
+  "counter_max_ft": 2,
+  "counter_min_seg_in": 12,
+  "bath_basin_max_in": 36,
+  "staple_from_box_in": 12,
+  "staple_every_ft": 4.5,
+  "bore_from_edge_in": 1.25,
+  "box_cuin_per_conductor": {
+   "14": 2.0,
+   "12": 2.25,
+   "10": 2.5
+  },
+  "panel_spaces": 54,
+  "_panel_note": "200 A main, 54-space load centre (common for new 2-storey + basement homes with AFCI/GFCI on every branch)"
+ },
+ "plumbing": {
+  "dfu": {
+   "toilet": 4,
+   "lavatory": 1,
+   "tub_shower": 2,
+   "shower": 2,
+   "kitchen_sink": 2,
+   "dishwasher": 2,
+   "washer": 3,
+   "laundry_sink": 2
+  },
+  "trap_in": {
+   "toilet": 3.0,
+   "lavatory": 1.25,
+   "tub_shower": 1.5,
+   "shower": 2.0,
+   "kitchen_sink": 1.5,
+   "dishwasher": 1.5,
+   "washer": 2.0,
+   "laundry_sink": 1.5
+  },
+  "trap_arm_max_ft": {
+   "1.25": 5,
+   "1.5": 6,
+   "2.0": 8,
+   "3.0": 12,
+   "4.0": 16
+  },
+  "slope_in_per_ft": {
+   "small": 0.25,
+   "large": 0.125,
+   "large_from_in": 3.0
+  },
+  "drain_size_by_dfu": [
+   [
+    3,
+    1.5
+   ],
+   [
+    6,
+    2.0
+   ],
+   [
+    20,
+    3.0
+   ],
+   [
+    160,
+    4.0
+   ]
+  ],
+  "stack_min_in": 3.0,
+  "vent_through_roof_in": 3.0,
+  "building_drain_in": 4.0,
+  "cleanout_at": [
+   "stack_base",
+   "direction_change_over_45",
+   "building_drain_exit"
+  ],
+  "supply": {
+   "service_in": 1.0,
+   "trunk_in": 0.75,
+   "fixture_in": 0.5,
+   "pressure_psi": [
+    40,
+    80
+   ],
+   "prv_over_psi": 80,
+   "hot_max_f": 120
+  },
+  "fixture_supply": {
+   "toilet": [
+    "cold"
+   ],
+   "lavatory": [
+    "hot",
+    "cold"
+   ],
+   "tub_shower": [
+    "hot",
+    "cold"
+   ],
+   "shower": [
+    "hot",
+    "cold"
+   ],
+   "kitchen_sink": [
+    "hot",
+    "cold"
+   ],
+   "dishwasher": [
+    "hot"
+   ],
+   "washer": [
+    "hot",
+    "cold"
+   ],
+   "laundry_sink": [
+    "hot",
+    "cold"
+   ],
+   "fridge_ice": [
+    "cold"
+   ],
+   "hose_bib": [
+    "cold"
+   ]
+  },
+  "water_heater": {
+   "gallons": 50,
+   "first_hour_gal": 85,
+   "fuel": "gas",
+   "vent": "power_vent_pvc",
+   "relief_valve_drain": "to_floor_6in",
+   "expansion_tank": true
+  }
+ },
+ "gas": {
+  "pressure_wc_in": 7,
+  "btu": {
+   "furnace": 60000,
+   "water_heater": 40000,
+   "range": 65000,
+   "dryer": 22000,
+   "grill_stub": 45000
+  },
+  "pipe": "black_iron_main+csst_branches",
+  "drip_leg": true,
+  "shutoff_within_ft": 6,
+  "bond_csst": true,
+  "longest_length_sizing": true
+ },
+ "hvac": {
+  "heat_btu_per_sqft": {
+   "above_grade": 25,
+   "below_grade": 12,
+   "_note": "new-code envelope, climate zone 5 rule of thumb in place of a full Manual J; below-grade walls lose about half"
+  },
+  "cool_sqft_per_ton": 700,
+  "cfm_per_ton": 400,
+  "furnace_afue": 0.96,
+  "trunk_fpm_max": 900,
+  "branch_fpm_max": 600,
+  "round_duct_in": [
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   12,
+   14
+  ],
+  "branch_cfm_by_dia": {
+   "4": 40,
+   "5": 70,
+   "6": 100,
+   "7": 140,
+   "8": 190,
+   "9": 250,
+   "10": 330
+  },
+  "register_supply": "floor_4x10_or_wall_10x6",
+  "register_under_window": true,
+  "return_grille": {
+   "central": "20x30",
+   "bedroom_transfer": "14x6"
+  },
+  "bath_exhaust_cfm": 50,
+  "range_hood_cfm": 150,
+  "dryer_vent_max_equiv_ft": 35,
+  "dryer_vent_elbow_equiv_ft": 5,
+  "thermostat_aff_in": 54,
+  "condenser_clear_in": {
+   "sides": 12,
+   "top": 60
+  },
+  "line_set": {
+   "suction_in": 0.875,
+   "liquid_in": 0.375
+  },
+  "filter": "16x25x4_merv11",
+  "condensate": "pump_to_laundry_sink"
+ },
+ "tools": {
+  "carpenter": [
+   "tape_measure_25",
+   "speed_square",
+   "framing_square",
+   "chalk_line",
+   "level_48",
+   "laser_level",
+   "hammer_framing",
+   "saw_circular",
+   "saw_miter",
+   "nailer_framing",
+   "nailer_finish",
+   "compressor_pancake",
+   "drill_driver",
+   "pry_bar",
+   "utility_knife",
+   "sawhorse",
+   "ladder_step_6",
+   "ladder_extension_24",
+   "pencil_carpenter",
+   "tool_belt",
+   "stud_finder",
+   "coping_saw",
+   "chisel_set",
+   "clamp_bar"
+  ],
+  "architect": [
+   "scale_architect",
+   "blueprint_roll",
+   "drafting_table",
+   "laser_measure",
+   "tablet_plans"
+  ],
+  "decorator": [
+   "fan_deck_color",
+   "swatch_book_fabric",
+   "laser_measure",
+   "tape_measure_25",
+   "step_stool",
+   "steamer_fabric",
+   "picture_hanging_kit",
+   "level_24",
+   "mood_board",
+   "sample_boards"
+  ],
+  "electrician": [
+   "pliers_lineman",
+   "stripper_wire",
+   "tester_noncontact",
+   "multimeter",
+   "fish_tape",
+   "bender_conduit",
+   "nut_driver_set",
+   "screwdriver_insulated_set",
+   "wire_spool_nmb",
+   "wire_nuts",
+   "staples_cable",
+   "box_new_work",
+   "ripper_cable",
+   "tracer_circuit",
+   "bag_electrician",
+   "drill_right_angle",
+   "auger_bit_set",
+   "label_maker"
+  ],
+  "plumber": [
+   "wrench_pipe_18",
+   "wrench_adjustable",
+   "wrench_basin",
+   "cutter_tubing",
+   "tool_pex_crimp",
+   "saw_pvc",
+   "primer_cement_pvc",
+   "torch_propane",
+   "solder_flux",
+   "plunger_flange",
+   "auger_drain",
+   "tape_ptfe",
+   "pipe_dope",
+   "cutter_pex",
+   "level_torpedo",
+   "hacksaw",
+   "bucket_5gal",
+   "deburr_tool"
+  ],
+  "hvac": [
+   "gauges_manifold",
+   "pump_vacuum",
+   "bender_tubing",
+   "tool_flare",
+   "snips_aviation_set",
+   "crimper_duct",
+   "seamer_hand",
+   "tape_foil",
+   "mastic_bucket_brush",
+   "thermometer_probe",
+   "anemometer",
+   "analyzer_combustion",
+   "nibbler_sheet",
+   "drill_hammer"
+  ]
+ },
+ "install": {
+  "_doc": "How the trades run wiring, pipe and duct by occupancy. house.py picks the method from the building's occupancy and the space (finished wall, attic, unfinished basement, ceiling grid, open structure). 'exposed' means the run is visible in the finished scene and must be built from real hardware (straps, couplings, fittings, boxes) at code spacing.",
+  "residential": {
+   "wiring": {
+    "finished": "nm_cable_concealed",
+    "unfinished_basement": "nm_cable_on_running_boards_or_bored",
+    "garage": "nm_cable_concealed_behind_type_x",
+    "exterior": "pvc_conduit_sch40_exposed",
+    "service": "seu_cable_or_pvc_mast"
+   },
+   "plumbing": {
+    "supply": "pex_concealed",
+    "dwv": "pvc_dwv_concealed",
+    "exposed_ok": [
+     "unfinished_basement",
+     "mech_room",
+     "under_sink_trap"
+    ]
+   },
+   "duct": {
+    "finished": "concealed_in_joist_or_soffit",
+    "unfinished_basement": "exposed_galv_trunk_on_hangers"
+   },
+   "rule": "No wiring, supply or drain is visible in a finished room except the trim (cover plates, escutcheons, traps under sinks, registers)."
+  },
+  "commercial": {
+   "wiring": {
+    "above_drop_ceiling": "mc_cable_or_emt_concealed",
+    "back_of_house": "emt_exposed",
+    "open_ceiling": "emt_exposed_painted",
+    "storefront": "concealed",
+    "feeder": "emt_or_rmc"
+   },
+   "plumbing": {
+    "supply": "copper_type_l",
+    "dwv": "cast_iron_no_hub_or_pvc",
+    "exposed_ok": [
+     "open_ceiling",
+     "back_of_house",
+     "restroom_chase"
+    ]
+   },
+   "duct": {
+    "above_drop_ceiling": "concealed_rect_trunk_flex_drops",
+    "open_ceiling": "exposed_spiral_round"
+   },
+   "rule": "Exposed allowed where the ceiling is open or the space is back-of-house; wiring above a grid is supported independently of the grid (NEC 300.11)."
+  },
+  "industrial": {
+   "wiring": {
+    "all": "emt_or_rmc_exposed",
+    "machinery": "liquidtight_flex_last_6ft",
+    "feeders": "cable_tray_or_busway",
+    "damp": "rmc_with_gasketed_boxes"
+   },
+   "plumbing": {
+    "supply": "copper_or_galv_exposed",
+    "dwv": "cast_iron_exposed",
+    "process": "black_steel_exposed",
+    "fire": "sprinkler_steel_grooved"
+   },
+   "duct": {
+    "all": "exposed_spiral_round_or_rect"
+   },
+   "rule": "Always exposed; every run on strut (unistrut) racks or hangers, labeled, color-banded by service."
+  }
+ },
+ "support_spacing": {
+  "_doc": "Max spacing between supports, ft (and within the in from a box/fitting). Exposed runs place a strap/hanger at these spacings.",
+  "nm_cable": {
+   "every_ft": 4.5,
+   "from_box_in": 12
+  },
+  "emt": {
+   "every_ft": 10,
+   "from_box_in": 36
+  },
+  "rmc": {
+   "every_ft": 10,
+   "from_box_in": 36
+  },
+  "pvc_conduit": {
+   "every_ft": 3,
+   "from_box_in": 36
+  },
+  "mc_cable": {
+   "every_ft": 6,
+   "from_box_in": 12
+  },
+  "liquidtight": {
+   "every_ft": 4.5,
+   "from_box_in": 12
+  },
+  "pex": {
+   "every_ft": 2.67
+  },
+  "copper": {
+   "every_ft": 6
+  },
+  "pvc_dwv": {
+   "every_ft": 4
+  },
+  "cast_iron": {
+   "every_ft": 5,
+   "each_joint": true
+  },
+  "black_steel_gas": {
+   "every_ft": 8
+  },
+  "csst": {
+   "every_ft": 6
+  },
+  "duct_rect": {
+   "every_ft": 8
+  },
+  "duct_round": {
+   "every_ft": 10
+  },
+  "cable_tray": {
+   "every_ft": 8
+  }
+ },
+ "pull_box": {
+  "straight_x_trade": 8,
+  "angle_x_trade": 6,
+  "max_bends_deg_between_pulls": 360,
+  "max_run_ft_between_pulls": 100
+ },
+ "hardware": {
+  "_doc": "The parts that join every run end to end. Each route segment from house.py lists the fittings it needs; the factories build these as products (`elec_`, `plumb_`, `hvac_`, `irr_`).",
+  "electrical": {
+   "boxes": [
+    "elec_box_1g_newwork",
+    "elec_box_2g_newwork",
+    "elec_box_3g_newwork",
+    "elec_box_old_work_1g",
+    "elec_box_ceiling_fan_rated",
+    "elec_box_4sq_steel",
+    "elec_box_4sq_mudring",
+    "elec_box_octagon",
+    "elec_box_weatherproof_1g",
+    "elec_pull_box_12x12",
+    "elec_junction_box_cover"
+   ],
+   "cable_conduit": [
+    "elec_cable_nm_14_2",
+    "elec_cable_nm_12_2",
+    "elec_cable_nm_14_3",
+    "elec_cable_nm_10_3",
+    "elec_cable_nm_6_3",
+    "elec_cable_mc_12_2",
+    "elec_conduit_emt_half",
+    "elec_conduit_emt_3q",
+    "elec_conduit_rmc_1",
+    "elec_conduit_pvc_1",
+    "elec_conduit_liquidtight_half",
+    "elec_cable_tray_12",
+    "elec_strut_channel_10ft"
+   ],
+   "fittings": [
+    "elec_emt_coupling_setscrew",
+    "elec_emt_connector_setscrew",
+    "elec_emt_coupling_compression",
+    "elec_rmc_coupling",
+    "elec_pvc_coupling",
+    "elec_pvc_male_adapter",
+    "elec_lt_connector_straight",
+    "elec_conduit_elbow_90",
+    "elec_conduit_body_lb",
+    "elec_conduit_body_t",
+    "elec_nm_clamp_connector",
+    "elec_locknut",
+    "elec_bushing_insulated",
+    "elec_strap_1hole",
+    "elec_strap_2hole",
+    "elec_cable_staple",
+    "elec_strut_clamp",
+    "elec_beam_clamp",
+    "elec_threaded_rod_hanger",
+    "elec_wire_nut_set",
+    "elec_lever_connector_set",
+    "elec_ground_pigtail",
+    "elec_ground_rod_clamp"
+   ],
+   "devices": [
+    "elec_receptacle_duplex_15",
+    "elec_receptacle_duplex_20",
+    "elec_receptacle_gfci",
+    "elec_receptacle_usb",
+    "elec_receptacle_240_dryer",
+    "elec_receptacle_240_range",
+    "elec_receptacle_weatherproof_cover",
+    "elec_switch_single_pole",
+    "elec_switch_3way",
+    "elec_switch_4way",
+    "elec_switch_dimmer",
+    "elec_switch_smart",
+    "elec_switch_fan_light_control",
+    "elec_sensor_motion_wall",
+    "elec_sensor_occupancy_ceiling",
+    "elec_sensor_clap",
+    "elec_timer_switch_bath_fan",
+    "elec_doorbell_chime",
+    "elec_doorbell_button",
+    "elec_cover_plate_set",
+    "elec_smoke_co_alarm",
+    "elec_smoke_alarm"
+   ],
+   "distribution": [
+    "elec_meter_base",
+    "elec_service_mast",
+    "elec_panel_200a",
+    "elec_breaker_1p_15",
+    "elec_breaker_1p_20",
+    "elec_breaker_2p_30",
+    "elec_breaker_2p_40",
+    "elec_breaker_2p_50",
+    "elec_breaker_afci",
+    "elec_breaker_gfci",
+    "elec_breaker_dual_function",
+    "elec_ground_rod",
+    "elec_disconnect_ac",
+    "elec_subpanel_100a",
+    "elec_transfer_switch"
+   ]
+  },
+  "plumbing": {
+   "pipe": [
+    "plumb_pex_half",
+    "plumb_pex_3q",
+    "plumb_copper_l_3q",
+    "plumb_cpvc_half",
+    "plumb_pvc_dwv_1_5",
+    "plumb_pvc_dwv_2",
+    "plumb_pvc_dwv_3",
+    "plumb_pvc_dwv_4",
+    "plumb_cast_iron_4",
+    "plumb_galv_3q"
+   ],
+   "fittings": [
+    "plumb_pex_crimp_ring",
+    "plumb_pex_elbow",
+    "plumb_pex_tee",
+    "plumb_pex_coupling",
+    "plumb_pex_stub_out_ell",
+    "plumb_copper_coupling",
+    "plumb_copper_elbow",
+    "plumb_sharkbite_coupling",
+    "plumb_dielectric_union",
+    "plumb_dwv_sanitary_tee",
+    "plumb_dwv_wye",
+    "plumb_dwv_combo_wye",
+    "plumb_dwv_quarter_bend",
+    "plumb_dwv_long_sweep",
+    "plumb_dwv_closet_flange",
+    "plumb_dwv_p_trap",
+    "plumb_dwv_cleanout",
+    "plumb_dwv_test_tee",
+    "plumb_dwv_coupling",
+    "plumb_no_hub_coupling",
+    "plumb_aav",
+    "plumb_vent_roof_boot",
+    "plumb_pipe_hanger",
+    "plumb_pipe_strap",
+    "plumb_nail_plate",
+    "plumb_escutcheon"
+   ],
+   "valves": [
+    "plumb_valve_ball_main",
+    "plumb_valve_stop_angle",
+    "plumb_valve_stop_straight",
+    "plumb_valve_shower_mixing",
+    "plumb_valve_washer_box",
+    "plumb_valve_ice_maker_box",
+    "plumb_valve_prv",
+    "plumb_expansion_tank",
+    "plumb_backflow_pvb",
+    "plumb_meter_water"
+   ],
+   "fixtures": [
+    "plumb_sink_kitchen_double",
+    "plumb_sink_bath_undermount",
+    "plumb_sink_pedestal",
+    "plumb_laundry_sink",
+    "plumb_faucet_kitchen_pulldown",
+    "plumb_faucet_bath_widespread",
+    "plumb_faucet_laundry",
+    "plumb_tub_alcove_60",
+    "plumb_tub_shower_combo_60",
+    "plumb_shower_stall_36",
+    "plumb_showerhead",
+    "plumb_tub_spout",
+    "plumb_toilet_two_piece",
+    "plumb_spigot_frostfree",
+    "plumb_spigot_utility",
+    "plumb_disposer",
+    "plumb_water_heater_50gal",
+    "plumb_sump_basin_pump",
+    "plumb_floor_drain",
+    "plumb_supply_line_braided",
+    "plumb_toilet_supply"
+   ]
+  },
+  "gas": [
+   "gas_meter_regulator",
+   "gas_pipe_black_half",
+   "gas_pipe_black_3q",
+   "gas_csst_half",
+   "gas_csst_fitting",
+   "gas_tee",
+   "gas_elbow",
+   "gas_union",
+   "gas_drip_leg_cap",
+   "gas_valve_appliance",
+   "gas_flex_connector",
+   "gas_bond_clamp",
+   "gas_stub_quick_connect"
+  ],
+  "hvac": {
+   "equipment": [
+    "hvac_furnace_96_80k",
+    "hvac_evap_coil_3ton",
+    "hvac_condenser_3ton",
+    "hvac_condenser_pad",
+    "hvac_thermostat_smart",
+    "hvac_humidifier_bypass",
+    "hvac_erv",
+    "hvac_bath_fan_80",
+    "hvac_range_hood_ducted",
+    "hvac_dryer_vent_hood"
+   ],
+   "duct": [
+    "hvac_plenum_supply",
+    "hvac_plenum_return",
+    "hvac_trunk_rect_8x16",
+    "hvac_trunk_rect_8x12",
+    "hvac_takeoff_starting_collar",
+    "hvac_round_duct_6",
+    "hvac_round_duct_8",
+    "hvac_elbow_round_adjustable",
+    "hvac_boot_floor_4x10",
+    "hvac_boot_ceiling_6",
+    "hvac_reducer_round",
+    "hvac_damper_manual",
+    "hvac_flex_duct_6",
+    "hvac_duct_hanger_strap",
+    "hvac_foil_tape",
+    "hvac_mastic"
+   ],
+   "terminals": [
+    "hvac_register_floor_4x10",
+    "hvac_register_ceiling_6x10",
+    "hvac_register_wall_10x6",
+    "hvac_return_grille_20x20",
+    "hvac_return_filter_grille_20x25",
+    "hvac_transfer_grille_jump"
+   ],
+   "refrigerant_drain": [
+    "hvac_lineset_3_8_7_8",
+    "hvac_line_cover",
+    "hvac_condensate_pump",
+    "hvac_condensate_trap",
+    "hvac_pvc_flue_intake_kit",
+    "hvac_concentric_vent"
+   ]
+  },
+  "irrigation": [
+   "irr_controller_6zone_smart",
+   "irr_backflow_pvb",
+   "irr_valve_manifold_3",
+   "irr_zone_valve",
+   "irr_valve_box",
+   "irr_pipe_pvc_1",
+   "irr_poly_pipe_1",
+   "irr_head_spray_4in",
+   "irr_head_rotor",
+   "irr_drip_tubing",
+   "irr_drip_emitter",
+   "irr_funny_pipe_swing",
+   "irr_rain_sensor",
+   "irr_tee_barbed"
+  ]
+ },
+ "switching": {
+  "_doc": "Lighting control as real circuits. house.py builds each switch leg and simulates it: a light is ON when the switch network gives a closed path from the hot to the fixture.",
+  "types": {
+   "single_pole": {
+    "terminals": [
+     "line",
+     "load"
+    ],
+    "positions": 2,
+    "logic": "closed when up"
+   },
+   "three_way": {
+    "terminals": [
+     "common",
+     "t1",
+     "t2"
+    ],
+    "positions": 2,
+    "logic": "common to t1 (up) or t2 (down); a pair joined by 2 travelers -> light = s1 XOR s2"
+   },
+   "four_way": {
+    "terminals": [
+     "in1",
+     "in2",
+     "out1",
+     "out2"
+    ],
+    "positions": 2,
+    "logic": "straight or crossed travelers between two 3-ways; light = parity of all switches"
+   },
+   "dimmer": {
+    "terminals": [
+     "line",
+     "load"
+    ],
+    "level": [
+     0,
+     100
+    ]
+   },
+   "smart": {
+    "terminals": [
+     "line",
+     "load",
+     "neutral"
+    ],
+    "needs_neutral": true,
+    "logic": "relay driven by the hub; physical paddle toggles"
+   },
+   "motion": {
+    "terminals": [
+     "line",
+     "load",
+     "neutral"
+    ],
+    "logic": "on when motion, off after timeout_s (default 300); ambient-lux hold-off"
+   },
+   "clap": {
+    "terminals": [
+     "line",
+     "load",
+     "neutral"
+    ],
+    "logic": "toggle on 2 claps within 1.0 s (each clap > 70 dB SPL, < 120 ms)"
+   }
+  },
+  "rules": {
+   "every_room_entry": "lighting switch on the latch side of each room entry door, 48 in AFF",
+   "two_entries": "room with 2+ entries > 10 ft apart gets 3-way (3+ entries: 3-way + 4-way)",
+   "stairs": "stair with 6+ risers: 3-way at top and bottom (NEC 210.70(A)(2)(c))",
+   "hall_over_10ft": "3-way at each end",
+   "garage": "3-way at house door and overhead door; exterior light switched at each exit door",
+   "neutral": "neutral at every switch box (NEC 404.2(C)) so any switch can become smart",
+   "closets": "walk-in: motion or switch; reach-in: none",
+   "fans": "fan + light on separate switched legs (14-3 cable)"
+  },
+  "plan": {
+   "l1_living": [
+    [
+     "single_pole",
+     "d_entry"
+    ],
+    [
+     "dimmer",
+     "recessed"
+    ]
+   ],
+   "st_main": [
+    [
+     "three_way",
+     "bottom"
+    ],
+    [
+     "three_way",
+     "top"
+    ]
+   ],
+   "st_bsmt": [
+    [
+     "three_way",
+     "top"
+    ],
+    [
+     "three_way",
+     "bottom"
+    ]
+   ],
+   "l2_hall": [
+    [
+     "three_way",
+     "stair_end"
+    ],
+    [
+     "three_way",
+     "primary_end"
+    ]
+   ],
+   "l1_kitchen": [
+    [
+     "three_way",
+     "C-kit"
+    ],
+    [
+     "four_way",
+     "D-garage"
+    ],
+    [
+     "three_way",
+     "open-front"
+    ]
+   ],
+   "l1_family": [
+    [
+     "three_way",
+     "C-fam"
+    ],
+    [
+     "three_way",
+     "open-back"
+    ]
+   ],
+   "garage": [
+    [
+     "three_way",
+     "house_door"
+    ],
+    [
+     "three_way",
+     "service_door"
+    ]
+   ],
+   "b_storage": [
+    [
+     "motion",
+     "ceiling"
+    ]
+   ],
+   "l1_pantry": [
+    [
+     "motion",
+     "ceiling"
+    ]
+   ],
+   "l2_kid_a": [
+    [
+     "clap",
+     "nightstand_lamp_outlet"
+    ],
+    [
+     "single_pole",
+     "d_entry"
+    ]
+   ],
+   "l2_wic": [
+    [
+     "motion",
+     "ceiling"
+    ]
+   ]
+  }
+ },
+ "fixtures_rules": {
+  "toilet_center_to_side_in": 15,
+  "toilet_front_clear_in": 21,
+  "lav_center_to_side_in": 15,
+  "tub_alcove_in": [
+   60,
+   30
+  ],
+  "shower_min_in": [
+   30,
+   30
+  ],
+  "hot_water_max_f": 120,
+  "hose_bibb": {
+   "vacuum_breaker": true,
+   "frost_free": true,
+   "per_side_min": 1,
+   "h_in": 18
+  },
+  "sink_rough_in": {
+   "drain_h_in": 18,
+   "supply_h_in": 21,
+   "supply_spread_in": 8
+  },
+  "toilet_rough_in": {
+   "wall_to_flange_in": 12,
+   "supply_h_in": 8,
+   "supply_offset_in": 6
+  },
+  "tub_valve_h_in": 28,
+  "shower_head_h_in": 80,
+  "washer_box_h_in": 42
+ },
+ "irrigation": {
+  "pressure_psi": 50,
+  "supply_gpm": 12,
+  "zone_max_frac": 0.8,
+  "heads": {
+   "spray": {
+    "radius_ft": 15,
+    "gpm_full": 1.6,
+    "psi": 30
+   },
+   "rotor": {
+    "radius_ft": 30,
+    "gpm_full": 3.0,
+    "psi": 45
+   },
+   "drip_emitter": {
+    "gph": 1.0,
+    "spacing_in": 18
+   }
+  },
+  "spacing": "head-to-head (spacing = radius), triangular for open lawn",
+  "backflow_above_highest_head_in": 12,
+  "zones": [
+   {
+    "id": "Z1",
+    "area": "front_lawn",
+    "type": "spray"
+   },
+   {
+    "id": "Z2",
+    "area": "back_lawn_west",
+    "type": "rotor"
+   },
+   {
+    "id": "Z3",
+    "area": "back_lawn_east",
+    "type": "rotor"
+   },
+   {
+    "id": "Z4",
+    "area": "flower_beds_front",
+    "type": "drip"
+   },
+   {
+    "id": "Z5",
+    "area": "raised_beds",
+    "type": "drip"
+   },
+   {
+    "id": "Z6",
+    "area": "flower_beds_back",
+    "type": "drip"
+   }
+  ],
+  "controller": {
+   "location": "garage_wall",
+   "smart": true,
+   "rain_skip": true
+  }
+ }
+}
