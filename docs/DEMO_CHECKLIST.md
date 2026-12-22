@@ -19,16 +19,16 @@ Decisions so far (owner, 2026-12-22):
 
 Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked while playing (pass / fail + note).
 
-## 1. Town layout (SEE) - 3 x 3 town hub (owner approved 2026-12-22, replaces 2 x 2)
-- [ ] 3 x 3 blocks on the tile floor: Main St (arterial, centre turn lane) east-west, Civic Ave + Central Ave (collectors, bike lanes) north-south, local streets around; curbs, sidewalks, crosswalks, corner ramps
-- [ ] Traffic signals at Main St x Civic Ave and Main St x Central Ave (with walk signals); stop signs everywhere else by street class (local stops for Main St / collectors, all-way at local 4-ways)
-- [ ] Street signs at every corner (stop, street name, speed limit, school zone on Elm St)
-- [ ] Street lights at every corner + mid-block; pole lines on the residential alleys and South Rd; pad-mount transformers on the other blocks; hydrants at every corner
-- [ ] NW: Starter Home (lot NW1) on its lot with driveway, garage, yard, fence, mailbox, meters; 3 neighbour houses
-- [ ] N: 3 houses + the 1950s ranch on North Rd; Larkspur Elementary + playground + bus drop-off on Elm St
-- [ ] NE park, W civic, C government, E commercial row + bank + clinic, SW gas stations, S music store + grocer + garage + lot, SE industrial (see 1d)
-- [ ] SE / South Rd: utility work site with bucket + derrick trucks (pole replacement), paver + roller on East Rd, cones, flaggers, barricades
-- [ ] 4 moving cars on traffic loops (government block, shop row, truck route, outer loop); parked trucks (service, box, flatbed, tractor-trailer at the dock)
+## 1. Town layout (SEE) - 3 x 3 town hub, 1,120 x 1,000 ft (owner approved 2026-12-22; geometry rev 2)
+- [ ] One coordinate-locked layout (layoutSpec in demo_town.json -> scripts/town_layout.py): every parcel sits between road ROW lines, nothing hand-placed over a curb
+- [ ] Main St + Park Blvd (80 ft arterials: raised median, 12 ft left-turn bays with tapers, right-turn decel lanes at the signals) cross Civic Ave + Central Ave (60 ft collectors: TWLTL that becomes a left pocket) at 4 signalized 4-way intersections with stop bars, ladder crosswalks and ramps on every leg
+- [ ] Perimeter local streets (50 ft ROW, 28 ft street) with 25-30 ft corner radii; 8 gateways where the arterials and collectors leave town, each with a gateway monument
+- [ ] 8 ft landscape verges on every street (trees, bioswales along the park + industrial frontage, lights, hydrants) between the curb and a continuous 5 ft walk; sight-triangle easements kept clear at every stop-controlled corner; 10 ft perimeter buffers on the civic, park and industrial parcels
+- [ ] Utilities layer: water mains + valves + hydrants, sanitary mains + manholes to the SE lift station, storm trunks + catch basins at the intersection low points to the NE pond, electric + fibre duct banks, pad-mount transformers clear of drives and sight triangles, alley pole lines
+- [ ] NW: Starter Home (lot NW2, furnished) + 2 neighbours on North Rd; corner lots stay lawn (driveway corner clearance); N: 2 houses + the 1950s ranch + Larkspur Elementary on Park Blvd
+- [ ] NE park, W civic, C government, E commercial row + bank + corner plaza + clinic, SW gas stations with a service drive, S music store + grocer + garage + lot, SE industrial (see 1d)
+- [ ] South Rd pole replacement work zone (flaggers, cones, derrick + bucket) and East Rd paving; utility yard staging in SE
+- [ ] The Geometry & Utility Audit drawer on the blueprint shows 0 warnings for overlaps, network, turn lanes, sight, driveways, utilities and conflicts
 
 ## 1a. Parking, walkways and crossings (SEE + INSPECT) - round 5
 - [ ] Main street surface lot behind / beside the shops: 9 x 18 ft stalls, 24 ft two-way aisles, 4 in painted stripes, wheel stops, light poles, landscaped islands

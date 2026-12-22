@@ -290,6 +290,21 @@ def build_arch_door_modular():
     hinge.scale = (1.72, 1.0, 2.86)
     parent_to(hinge, root)
 
+    # Default slab shipped in the frame (a prehung unit is never sold empty); the door-style swap replaces it at Socket_Door_Leaf
+    mat_slab = make_mat("Mat_Door_Slab_Default", (0.90, 0.88, 0.84, 1.0), roughness=0.6)
+    mat_hw = make_mat("Mat_Door_Hardware_Nickel", (0.70, 0.70, 0.68, 1.0), roughness=0.35, metallic=0.7)
+    leaf = add_beveled_box("Door_Leaf_Default", (3.16, 0.146, 6.80), (0.0, -0.02, 0.06 + 3.40), mat_slab, 0.02, 2)
+    set_origin_to_point(leaf, (-1.58, -0.02, 0.06))
+    parent_to(leaf, root)
+    for i, z in enumerate((1.6, 4.9), start=1):                     # two raised panels on the outside face
+        parent_to(add_beveled_box(f"Door_Panel_{i}", (2.5, 0.03, 2.6), (0.0, -0.105, z + 0.4), mat_slab, 0.015, 2), leaf)
+    for side, y in (("Out", -0.12), ("In", 0.08)):                 # passage lever set
+        parent_to(add_cylinder(f"Lockset_Rose_{side}", 0.11, 0.03, (1.28, y + (0.0 if side == "Out" else 0.02), 3.35), (math.pi / 2, 0, 0), mat_hw, 20), leaf)
+        parent_to(add_beveled_box(f"Lockset_Lever_{side}", (0.36, 0.06, 0.07), (1.12, y + (-0.04 if side == "Out" else 0.06), 3.35), mat_hw, 0.012, 2), leaf)
+    from door_kit import prehung_parts
+    prehung_parts(root, leaf, u=1 / 12, open_w=3.2, open_h=6.9, wall_d=0.5, leaf_y=-0.02, leaf_t=0.146,
+                  lock_x=1.28, lock_z=3.35, hinge_side="L", mat_wood=mat_trim, mat_metal=mat_hw, threshold=True)
+
     parent_to(add_collider_box("Collider_Box_01", (0.4, 0.5, 8.0), (-1.8, 0.0, 4.0)), root)
     parent_to(add_collider_box("Collider_Box_02", (0.4, 0.5, 8.0), (1.8, 0.0, 4.0)), root)
     export_glb("arch_door_modular.glb", PHASE_DIR)

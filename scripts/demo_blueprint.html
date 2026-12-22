@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo town blueprint</title>
-<meta name="claude:search" content="A project blueprint of a nine-block (3 x 3) demo town hub and its fully furnished starter home, drawn as white linework on blueprint blue. Click any street item, house part or furniture piece to read the rule and reason it was placed there, with real sizes. A verification checklist marks each rule as pass, fail or refine, and every product shows whether it is built and has passed its quality checks. Also a site plan, floor plan and punch list.">
+<meta name="claude:search" content="A coordinate-locked blueprint of a 1,120 x 1,000 ft, nine-block (3 x 3) demo town hub with turn pockets, verges, sight triangles and utility layers and its fully furnished starter home, drawn as white linework on blueprint blue. Click any street item, house part or furniture piece to read the rule and reason it was placed there, with real sizes. A verification checklist marks each rule as pass, fail or refine, and every product shows whether it is built and has passed its quality checks. Also a site plan, floor plan and punch list.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +51,14 @@ tr.sel td{background:rgba(255,210,63,.14)}
 .note{color:var(--dim);font-size:14px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}}
+.tb{gap:8px}.layers{display:flex;flex-wrap:wrap;gap:6px 10px;margin:6px 0 12px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--faint);border-radius:4px;padding:6px 10px;min-height:44px;font-size:15px;cursor:pointer}
+.chip input{width:20px;height:20px}
+#svgbox{touch-action:none;overflow:hidden}#svgbox:focus-visible{outline:2px solid var(--acc)}
+.scale{position:absolute;left:10px;bottom:8px;font-size:13px;color:var(--line);background:rgba(10,47,97,.8);padding:2px 6px;border-radius:3px}.scale i{display:inline-block;height:6px;border:1px solid var(--line);border-top:0;margin-right:6px;vertical-align:middle}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(760px,100vw);background:var(--deep);border-left:1px solid var(--dim);z-index:20;overflow:auto;padding:16px 18px;box-shadow:-8px 0 24px rgba(0,0,0,.35)}
+.drawer h4{margin:16px 0 6px;font:700 18px "Barlow Condensed",sans-serif;color:var(--acc)}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -65,14 +73,25 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 
 <section class="band" id="town"><div class="wrap">
 <h2 id="townhead">Town plan</h2>
-<p class="note">North is up. Click anything to see its rule. Streets: local 50 ft right of way (28 ft curb to curb), collectors 60 ft (32 ft with bike lanes), Main St 70 ft (46 ft with a centre turn lane). Lots 60 x 120 ft. Districts: NW + N residential, NE park, W civic, C government, E commercial, SW gas stations, S music + grocer, SE industrial.</p>
-<div class="legend" id="legend"></div>
-<div class="plan"><div class="svgbox"><svg id="townsvg" role="img" aria-label="Site plan of the demo town"></svg></div>
-<aside class="info" id="tinfo" aria-live="polite"><h3>Select an item</h3><p class="note">Signals, stop signs, hydrants, lights, poles, mailboxes, vehicles, lots, houses, shops and every district site carry a rule and a reason.</p></aside></div>
+<p class="note" id="townnote">North is up. Drag to pan, scroll or use the buttons to zoom, click anything to see its rule. Every road band, parcel, lot and utility below is computed from one layout spec (layoutSpec in demo_town.json) by the layout engine; this page only draws it.</p>
+<div class="row tb" role="toolbar" aria-label="Plan tools">
+ <button type="button" id="zin" aria-label="Zoom in">+</button><button type="button" id="zout" aria-label="Zoom out">&minus;</button><button type="button" id="zfit">Fit</button>
+ <button type="button" id="audbtn" aria-expanded="false" aria-controls="audit">Geometry &amp; Utility Audit <span id="audcount"></span></button>
+ <button type="button" id="expsvg">Export SVG</button><button type="button" id="expjson">Export JSON spec</button>
+</div>
+<div class="layers" id="layers" role="group" aria-label="Layers"></div>
+<div class="plan"><div class="svgbox" id="svgbox" tabindex="0" aria-label="Town plan, plus and minus keys zoom"><svg id="townsvg" role="img" aria-label="Site plan of the demo town hub" xmlns="http://www.w3.org/2000/svg"></svg>
+ <div class="scale" id="scalebar" aria-hidden="true"></div></div>
+<aside class="info" id="tinfo" aria-live="polite"><h3>Select an item</h3><p class="note">Roads, turn pockets, crosswalks, parcels, lots, sites, driveways, sight triangles, utility mains and nodes all carry their rule and measurements.</p></aside></div>
+<aside class="drawer" id="audit" hidden aria-label="Geometry and utility audit">
+ <div class="dhead"><h3>Geometry &amp; Utility Audit</h3><button type="button" id="audclose" aria-label="Close audit">Close</button></div>
+ <div class="tabs" id="audtabs" role="group" aria-label="Audit view"><button type="button" data-v="warn" aria-pressed="true">Warnings</button><button type="button" data-v="dims" aria-pressed="false">Dimensions</button><button type="button" data-v="pockets" aria-pressed="false">Turn pockets</button><button type="button" data-v="checks" aria-pressed="false">All geometry checks</button></div>
+ <div id="audbody"></div>
+</aside>
 </div></section>
 
 <section class="band dark" id="house"><div class="wrap">
-<h2>Starter Home, lot NW1: furnished on every floor</h2>
+<h2>Starter Home, lot NW2: furnished on every floor</h2>
 <p class="note">House frame: x across the front from the left corner, y from the front wall back, in feet. Furniture drawn at its real width and depth.</p>
 <div class="tabs" id="lvtabs" role="group" aria-label="Level"></div>
 <div class="plan"><div class="svgbox"><svg id="housesvg" role="img" aria-label="Floor plan with furniture"></svg></div>
@@ -113,55 +132,159 @@ const nf=Hm.assets;
 $('headline').textContent=`Demo blueprint: ${S.PASS} rules pass, ${S.FAIL} fail, ${S.REFINE} to refine`;
 $('figs').innerHTML=[[S.PASS,'checks pass','ok'],[S.FAIL,'checks fail','bad'],[S.REFINE,'to refine','ref'],[T.items.length,'town items placed',''],[Hm.placements.length,'house placements',''],[`${nf.pass}/${nf.used}`,'house products pass D1-D5','']]
  .map(([v,l,c])=>`<div class="fig ${c}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
-// town svg
-const KC={signal:'#7ee0a1',school_sign:'#ffd23f',bus_shelter:'#c58cff',transformer:'#c9a06b',fuel_island:'#ffb547',bench:'#9db8e0',monument:'#ffd23f',utility_corridor:'#ff8a3d',path:'#7ee0a1',stop_sign:'#ff6b5b',street_name:'#7ee0a1',hydrant:'#ffd23f',street_light:'#ffffff',utility_pole:'#c9a06b',mailbox:'#9db8e0',vehicle:'#ffb547',cones:'#ff8a3d',work_sign:'#ff8a3d',flagger:'#ff8a3d',street_tree:'#7ee0a1',fence:'#9db8e0',store_sign:'#e9f1ff',awning:'#e9f1ff',crosswalk:'#e9f1ff',driveway:'#9db8e0'};
-$('legend').innerHTML=Object.entries({signal:'signal',bus_shelter:'bus stop',transformer:'transformer',stop_sign:'stop sign',hydrant:'hydrant',street_light:'street light',utility_pole:'pole',vehicle:'vehicle',cones:'work zone',street_tree:'tree',mailbox:'mailbox'}).map(([k,l])=>`<span><i style="background:${KC[k]}"></i>${l}</span>`).join('');
-const [TW,TH]=T.size_ft,pad=10,ex=Math.max(0,-T.extent[0])+pad;
-$('townhead').textContent=`Town plan: ${T.grid} town hub, ${Math.round(TW)} x ${Math.round(TH)} ft`;
-const SC={residential:'rgba(233,241,255,.04)',park:'rgba(126,224,161,.16)',water:'rgba(120,190,255,.35)',civic:'rgba(197,140,255,.28)',commercial:'rgba(233,241,255,.20)',industrial:'rgba(201,160,107,.28)',utility:'rgba(255,138,61,.18)',parking:'rgba(157,184,224,.08)',garage:'rgba(157,184,224,.22)',paved:'rgba(157,184,224,.14)',alley:'rgba(157,184,224,.12)',canopy:'rgba(255,181,71,.18)',yard:'rgba(255,138,61,.08)',building:'rgba(233,241,255,.22)'};
+// ---------------- town plan: renderer for the layout engine's model (scripts/town_layout.py); no geometry is computed here
+const [TW,TH]=T.size_ft;
 const ty=y=>TH-y;
+const SP=T.layoutSpec;
+$('townhead').textContent=`Town plan: ${T.grid} town hub, ${TW} x ${TH} ft`;
+const LAYERS=[['roads','Roads + lanes',1],['pockets','Turn pockets',1],['verges','Verges + landscape',1],['parcels','Parcels + lots',1],['sites','Buildings + sites',1],['drives','Driveways',1],
+ ['sight','Sight triangles',0],['water','Water',0],['sanitary','Sanitary',0],['storm','Storm',0],['power','Electric + fibre',0],['transit','Signals, signs, bus, mail',1],['work','Work zone + vehicles',1],['labels','Labels',1]];
+const lyr={};LAYERS.forEach(([k,,on])=>lyr[k]=!!on);
+$('layers').innerHTML=LAYERS.map(([k,l])=>`<label class="chip"><input type="checkbox" data-l="${k}" ${lyr[k]?'checked':''}> ${esc(l)}</label>`).join('');
+const NETC={water:'#4fa3ff',sanitary:'#d29b5b',storm:'#3fd0c9',electric_fiber:'#ff8a3d'};
+const KC={signal:'#7ee0a1',rrfb:'#ffd23f',stop_sign:'#ff6b5b',street_name:'#7ee0a1',school_sign:'#ffd23f',bus_shelter:'#c58cff',mailbox:'#9db8e0',hydrant:'#ffd23f',street_light:'#ffffff',
+ transformer:'#ff8a3d',utility_pole:'#c9a06b',monument:'#ffd23f',bench:'#9db8e0',path:'#7ee0a1',vehicle:'#ffb547',cones:'#ff8a3d',work_sign:'#ff8a3d',flagger:'#ff8a3d',staging:'#ff8a3d',
+ fuel_island:'#ffb547',utility_corridor:'#ff8a3d',driveway:'#9db8e0'};
+const ITEM_LAYER={signal:'transit',rrfb:'transit',stop_sign:'transit',street_name:'transit',school_sign:'transit',bus_shelter:'transit',mailbox:'transit',hydrant:'water',street_light:'power',
+ transformer:'power',utility_pole:'power',monument:'verges',bench:'verges',path:'verges',vehicle:'work',cones:'work',work_sign:'work',flagger:'work',staging:'work',fuel_island:'sites',utility_corridor:'power'};
+const SC={residential:'rgba(233,241,255,.04)',park:'rgba(126,224,161,.18)',water:'rgba(79,163,255,.35)',civic:'rgba(197,140,255,.30)',commercial:'rgba(233,241,255,.22)',industrial:'rgba(201,160,107,.30)',
+ utility:'rgba(255,138,61,.20)',parking:'rgba(157,184,224,.10)',garage:'rgba(157,184,224,.26)',paved:'rgba(157,184,224,.16)',service_drive:'rgba(157,184,224,.16)',alley:'rgba(157,184,224,.14)',
+ canopy:'rgba(255,181,71,.20)',yard:'rgba(255,138,61,.10)',building:'rgba(233,241,255,.24)'};
+const by=Object.fromEntries(T.streets.map(s=>[s.id,s]));
+// along/offset -> world rect / point (same convention as the engine)
+const RR=(st,a0,a1,o0,o1)=>{const A0=Math.min(a0,a1),A1=Math.max(a0,a1),O0=Math.min(o0,o1),O1=Math.max(o0,o1);return st.axis==='ew'?[A0,st.c+O0,A1-A0,O1-O0]:[st.c+O0,A0,O1-O0,A1-A0]};
+const PT=(st,a,o)=>st.axis==='ew'?[a,st.c+o]:[st.c+o,a];
+const rect=(r,f,s,extra='')=>`<rect x="${r[0]}" y="${ty(r[1]+r[3])}" width="${r[2]}" height="${r[3]}" fill="${f}" ${s?`stroke="${s}"`:''} ${extra}/>`;
+const line=(p,q,s,w,dash='',extra='')=>`<line x1="${p[0]}" y1="${ty(p[1])}" x2="${q[0]}" y2="${ty(q[1])}" stroke="${s}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} ${extra}/>`;
+const poly=(pts,f,s,extra='')=>`<polygon points="${pts.map(p=>`${p[0]},${ty(p[1])}`).join(' ')}" fill="${f}" ${s?`stroke="${s}"`:''} ${extra}/>`;
+function streetRange(st){const e=st.perimeter?st.c2c/2+st.row/2-st.c2c/2:0;return st.perimeter?[st.span[0]-st.row/2,st.span[1]+st.row/2]:[st.span[0],st.span[1]]}
+function crossCuts(st){ // free segments between the cross streets' curb lines
+ const xs=T.intersections.filter(I=>I.legs.length&&(I.ns===st.id||I.ew===st.id)).map(I=>{const other=by[I.ns===st.id?I.ew:I.ns];return [(st.axis==='ew'?I.x:I.y),other.c2c/2]}).sort((a,b)=>a[0]-b[0]);
+ const [a,b]=streetRange(st),segs=[];let cur=a;for(const [c,h] of xs){if(c-h>cur)segs.push([cur,c-h]);cur=Math.max(cur,c+h)}if(b>cur)segs.push([cur,b]);return segs}
 let sel=null;
-function townDraw(){
- const s=[];
- s.push(`<svg viewBox="${-ex} ${-pad} ${TW+2*ex} ${TH+2*pad}" xmlns="http://www.w3.org/2000/svg">`);
- for(const st of T.streets){const r=st.row,c=st.c,cc=st.c2c,[a,b]=st.span;
-  if(st.axis==='ns'){s.push(`<rect x="${c-r/2}" y="${ty(b)}" width="${r}" height="${b-a}" fill="#0a2f61"/><rect x="${c-cc/2}" y="${ty(b)}" width="${cc}" height="${b-a}" fill="#1c3f70" stroke="#e9f1ff" stroke-width=".6"/><line x1="${c}" y1="${ty(b)}" x2="${c}" y2="${ty(a)}" stroke="#ffd23f" stroke-width=".5" stroke-dasharray="6 6"/>`);
-   s.push(`<text x="${c+2}" y="${ty((a+b)/2)}" font-size="9" transform="rotate(-90 ${c+2} ${ty((a+b)/2)})" text-anchor="middle">${esc(st.name)}</text>`)}
-  else{s.push(`<rect x="${a}" y="${ty(c+r/2)}" width="${b-a}" height="${r}" fill="#0a2f61"/><rect x="${a}" y="${ty(c+cc/2)}" width="${b-a}" height="${cc}" fill="#1c3f70" stroke="#e9f1ff" stroke-width=".6"/><line x1="${a}" y1="${ty(c)}" x2="${b}" y2="${ty(c)}" stroke="#ffd23f" stroke-width=".5" stroke-dasharray="6 6"/>`);
-   s.push(`<text x="${(a+b)/2}" y="${ty(c)-2}" font-size="9" text-anchor="middle">${esc(st.name)}</text>`)}}
- const pick=(t,i,x,y,w,h,f,st)=>`<rect data-t="${t}" data-i="${i}" x="${x}" y="${ty(y+h)}" width="${w}" height="${h}" fill="${f}" stroke="${st||'#e9f1ff'}" stroke-width=".7" style="cursor:pointer"><title>${esc(t)} ${i}</title></rect>`;
- T.lots.forEach((l,i)=>s.push(pick('lot',i,l.x,l.y,l.w,l.d,l.use==='lawn'?'rgba(126,224,161,.10)':'rgba(233,241,255,.04)','#9db8e0')));
- T.lots.forEach(l=>s.push(`<text x="${l.x+3}" y="${ty(l.y+l.d)+9}" font-size="7" fill="#9db8e0">${esc(l.id)}</text>`));
- T.houses.forEach((h,i)=>s.push(pick('house',i,h.x,h.y,h.w,h.d,h.furnished?'rgba(255,210,63,.35)':'rgba(233,241,255,.22)')));
- T.alleys.forEach((r,i)=>s.push(pick('alley',i,r.x,r.y,r.w,r.d,SC.alley)));
- T.sites.forEach((r,i)=>{s.push(pick('site',i,r.x,r.y,r.w,r.d,SC[r.kind]||SC.building,r.kind==='yard'||r.kind==='utility'?'#ff8a3d':'#e9f1ff'));
-  if(r.kind==='parking'||r.kind==='garage'){const hor=r.w>=r.d,m=r.modules;for(let k=0;k<m;k++){if(hor)s.push(`<line x1="${r.x}" y1="${ty(r.y+30+60*k)}" x2="${r.x+r.w}" y2="${ty(r.y+30+60*k)}" stroke="#2f5d9c" stroke-width="24" pointer-events="none"/>`);else s.push(`<line x1="${r.x+30+60*k}" y1="${ty(r.y)}" x2="${r.x+30+60*k}" y2="${ty(r.y+r.d)}" stroke="#2f5d9c" stroke-width="24" pointer-events="none"/>`)}}
-  const lab=r.stalls!=null?`${r.name}: ${r.stalls} stalls, ${r.ada} accessible`:r.name;const fs=Math.max(4.5,Math.min(8,r.w/lab.length*1.7));
-  s.push(`<text x="${r.x+r.w/2}" y="${ty(r.y+r.d/2)+2}" font-size="${fs}" text-anchor="middle" pointer-events="none">${esc(lab)}</text>`)});
- T.shops.forEach((h,i)=>s.push(pick('shop',i,h.x,h.y,h.w,h.d,SC.commercial)));
- T.shops.forEach(h=>s.push(`<text x="${h.x+h.w/2}" y="${ty(h.y+h.d/2)}" font-size="5.5" text-anchor="middle" pointer-events="none" transform="rotate(-90 ${h.x+h.w/2} ${ty(h.y+h.d/2)})">${esc(h.name)}</text>`));
- const z=T.zone;
- for(const [k,b] of Object.entries(T.blocks))s.push(`<text x="${b.x+6}" y="${ty(b.y+b.d)+16}" font-size="14" font-weight="700" fill="#ffd23f" opacity=".9" pointer-events="none">${k} <tspan font-size="8" font-weight="600">${esc(b.district)}</tspan></text>`);
- T.loops.forEach((l,i)=>{const [x0,y0,x1,y1]=l.rect,o=l.lane_offset_ft+i*1.2;s.push(`<rect x="${x0+o}" y="${ty(y1-o)}" width="${x1-x0-2*o}" height="${y1-y0-2*o}" fill="none" stroke="#ffb547" stroke-width=".8" stroke-dasharray="2 3" opacity=".7"/>`)});
- T.items.forEach((it,i)=>{if(it.kind==='curb_ramp'||it.kind==='crosswalk')return;const c=KC[it.kind]||'#e9f1ff';
-  if(it.kind==='driveway'){s.push(`<rect data-t="item" data-i="${i}" x="${it.x-6}" y="${ty(it.y+it.len_ft/2)}" width="12" height="${it.len_ft}" fill="rgba(157,184,224,.25)" style="cursor:pointer"><title>driveway</title></rect>`);return}
-  const r=it.kind==='vehicle'?4:it.kind==='cones'?3.5:2.4;
-  s.push(`<circle data-t="item" data-i="${i}" cx="${it.x}" cy="${ty(it.y)}" r="${r}" fill="${c}" stroke="#0a2f61" stroke-width=".6" style="cursor:pointer"><title>${esc(it.kind)} ${esc(it.product||'')}</title></circle>`)});
- s.push(`<rect x="${z.activity[0]}" y="${ty(z.y+10)}" width="${z.activity[1]-z.activity[0]}" height="10" fill="none" stroke="#ff8a3d" stroke-width="1.2"/>`);
- s.push('</svg>');$('townsvg').outerHTML=s.join('').replace('<svg ','<svg id="townsvg" role="img" aria-label="Site plan of the demo town" ');
- $('townsvg').addEventListener('click',townClick);
+function arcPath(K,sx,sy,r){const C=[K[0]+sx*r,K[1]+sy*r],P1=[K[0],K[1]+sy*r],P2=[K[0]+sx*r,K[1]];
+ const s=p=>[p[0],ty(p[1])],c=s(C),p1=s(P1),p2=s(P2);let d=Math.atan2(p2[1]-c[1],p2[0]-c[0])-Math.atan2(p1[1]-c[1],p1[0]-c[0]);while(d>Math.PI)d-=2*Math.PI;while(d<=-Math.PI)d+=2*Math.PI;
+ const k=s(K);return `M${p1[0]},${p1[1]} L${k[0]},${k[1]} L${p2[0]},${p2[1]} A${r},${r} 0 0 ${d>0?0:1} ${p1[0]},${p1[1]} Z`}
+function townSVG(forExport){
+ const g={};LAYERS.forEach(([k])=>g[k]=[]);const pk=(t,i)=>`data-t="${t}" data-i="${i}" style="cursor:pointer"`;
+ // ROW (walk colour) + verges + pavement
+ for(const st of T.streets){const [a,b]=streetRange(st);
+  g.roads.push(rect(RR(st,a,b,-st.row/2,st.row/2),'rgba(233,241,255,.16)'));
+  for(const s of [-1,1])g.verges.push(rect(RR(st,a,b,s*(st.c2c/2+st.curb),s*(st.c2c/2+st.curb+st.verge)),'rgba(126,224,161,.24)'))}
+ for(const st of T.streets){const [a,b]=streetRange(st);const e=st.perimeter?0:0;
+  g.roads.push(`<rect ${pk('street',T.streets.indexOf(st))} ${rect(RR(st,a,b,-st.c2c/2,st.c2c/2),'#1c3f70').slice(5)}`)}
+ for(const I of T.intersections)for(const q of I.quads)if(q.inside&&q.r)g.roads.push(`<path d="${arcPath(q.K,q.sx,q.sy,q.r)}" fill="#1c3f70"/>`);
+ // curb lines + band lines on the free segments
+ for(const st of T.streets)for(const [a,b] of crossCuts(st)){
+  for(const s of [-1,1])g.roads.push(line(PT(st,a,s*st.c2c/2),PT(st,b,s*st.c2c/2),'#e9f1ff',.6));
+  st.bands.forEach((bd,k)=>{if(k===0)return;const o=bd.o0,prev=st.bands[k-1];
+   const solid=bd.kind==='median'||prev.kind==='median',tw=bd.kind==='twltl'||prev.kind==='twltl',park=bd.kind.startsWith('parking')||prev.kind.startsWith('parking');
+   g.roads.push(line(PT(st,a,o),PT(st,b,o),tw?'#ffd23f':park?'#9db8e0':'#e9f1ff',solid?.6:.45,solid?'':tw?'6 3':park?'2 3':'6 6'))});
+  for(const bd of st.bands)if(bd.kind==='median')g.roads.push(`<rect ${pk('street',T.streets.indexOf(st))} ${rect(RR(st,a,b,bd.o0+.5,bd.o1-.5),'rgba(126,224,161,.55)','#e9f1ff','stroke-width=".4"').slice(5)}`)}
+ // turn pockets (over the median / TWLTL / outer lane)
+ T.pockets.forEach((p,i)=>{const st=by[p.street],s=p.side,left=p.kind.startsWith('left');const edge=left?(s<0?p.o0:p.o1):(s<0?p.o1:p.o0);
+  const R0=RR(st,p.from,p.store_end,p.o0,p.o1);const tri=[PT(st,p.store_end,p.o0),PT(st,p.store_end,p.o1),PT(st,p.to,edge)];
+  g.pockets.push(`<g ${pk('pocket',i)}>${rect(R0,left?'rgba(255,210,63,.30)':'rgba(255,138,61,.30)','#ffd23f','stroke-width=".4"')}${p.taper?poly(tri,left?'rgba(255,210,63,.18)':'rgba(255,138,61,.18)','#ffd23f','stroke-width=".3"'):''}<title>${esc(p.street_name)} ${esc(p.kind)} ${p.storage}+${p.taper} ft</title></g>`)});
+ // crosswalks, ramps, stop bars
+ T.intersections.forEach((I,ii)=>{I.crosswalks.forEach(c=>{const r=c.rect;g.roads.push(`<rect ${pk('cross',ii)} ${rect(r,c.style==='ladder'?(c.leg==='W'||c.leg==='E'?'url(#ladderH)':'url(#ladder)'):'none','#e9f1ff','stroke-width=".5"').slice(5)}`)});
+  I.ramps.forEach(r=>g.roads.push(rect(r.rect,'rgba(255,210,63,.55)')));I.stop_bars.forEach(b=>g.roads.push(line(b.p0,b.p1,'#ffffff',1.2)))});
+ // verge landscape: trees, bioswales
+ T.bioswales.forEach((b,i)=>g.verges.push(`<rect ${pk('swale',i)} ${rect(b.rect,'rgba(63,208,201,.35)','#3fd0c9','stroke-width=".3"').slice(5)}`));
+ T.trees.forEach(t=>g.verges.push(`<circle cx="${t[0]}" cy="${ty(t[1])}" r="2.6" fill="rgba(126,224,161,.75)" stroke="#0a2f61" stroke-width=".3"/>`));
+ // parcels, buffers, lots, alleys
+ Object.values(T.parcels).forEach(p=>{g.parcels.push(`<rect ${pk('parcel',p.id)} ${rect([p.x,p.y,p.w,p.d],'rgba(233,241,255,.03)','#9db8e0','stroke-width=".6" stroke-dasharray="4 3"').slice(5)}`);
+  p.buffer.forEach(b=>g.verges.push(rect(b,'url(#hatch)','#7ee0a1','stroke-width=".3"')))});
+ T.lots.forEach((l,i)=>g.parcels.push(`<rect ${pk('lot',i)} ${rect([l.x,l.y,l.w,l.d],l.use==='lawn'?'rgba(126,224,161,.10)':'rgba(233,241,255,.05)','#9db8e0','stroke-width=".4"').slice(5)}`));
+ T.alleys.forEach((r,i)=>g.parcels.push(`<rect ${pk('alley',i)} ${rect([r.x,r.y,r.w,r.d],SC.alley,'#9db8e0','stroke-width=".4"').slice(5)}`));
+ // sites, shops, houses
+ T.sites.forEach((r,i)=>{g.sites.push(`<rect ${pk('site',i)} ${rect([r.x,r.y,r.w,r.d],SC[r.kind]||SC.building,'#e9f1ff','stroke-width=".5"').slice(5)}`);
+  if(r.stalls!=null){const hor=r.w>=r.d;for(let k=0;k<r.modules;k++)g.sites.push(hor?line([r.x,r.y+30+60*k],[r.x+r.w,r.y+30+60*k],'#2f5d9c',24,'','pointer-events="none"'):line([r.x+30+60*k,r.y],[r.x+30+60*k,r.y+r.d],'#2f5d9c',24,'','pointer-events="none"'))}
+  const lab=r.stalls!=null?`${r.name}: ${r.stalls} stalls, ${r.ada} accessible`:r.name;const fs=Math.max(4,Math.min(7.5,r.w/lab.length*1.7));
+  g.labels.push(`<text x="${r.x+r.w/2}" y="${ty(r.y+r.d/2)+2}" font-size="${fs}" text-anchor="middle" pointer-events="none">${esc(lab)}</text>`)});
+ T.shops.forEach((h,i)=>{g.sites.push(`<rect ${pk('shop',i)} ${rect([h.x,h.y,h.w,h.d],SC.commercial,'#e9f1ff','stroke-width=".5"').slice(5)}`);
+  g.labels.push(`<text x="${h.x+h.w/2}" y="${ty(h.y+h.d/2)}" font-size="4.6" text-anchor="middle" pointer-events="none" transform="rotate(-90 ${h.x+h.w/2} ${ty(h.y+h.d/2)})">${esc(h.name)}</text>`)});
+ T.houses.forEach((h,i)=>g.sites.push(`<rect ${pk('house',i)} ${rect([h.x,h.y,h.w,h.d],h.furnished?'rgba(255,210,63,.40)':'rgba(233,241,255,.26)','#e9f1ff','stroke-width=".5"').slice(5)}`));
+ // driveways
+ T.driveways.forEach((d,i)=>g.drives.push(`<rect ${pk('drive',i)} ${rect(d.rect,'rgba(157,184,224,.45)','#e9f1ff','stroke-width=".3"').slice(5)}`));
+ // sight triangles
+ T.sight_triangles.forEach((t,i)=>g.sight.push(`<polygon ${pk('tri',i)} points="${t.pts.map(p=>`${p[0]},${ty(p[1])}`).join(' ')}" fill="rgba(255,107,91,.18)" stroke="#ff6b5b" stroke-width=".5" stroke-dasharray="3 2"/>`));
+ // utilities
+ const U=T.utilities;U.lines.forEach((l,i)=>{const lay=l.net==='electric_fiber'?'power':l.net;g[lay].push(`<polyline ${pk('uline',i)} points="${l.pts.map(p=>`${p[0]},${ty(p[1])}`).join(' ')}" fill="none" stroke="${NETC[l.net]}" stroke-width="1.4" ${l.net==='electric_fiber'?'stroke-dasharray="5 2"':''}/>`)});
+ U.nodes.forEach((n,i)=>{const lay=n.net==='electric_fiber'?'power':n.net;if(n.kind==='hydrant'||n.kind==='street_light'||n.kind==='transformer'||n.kind==='pole')return;
+  const c=NETC[n.net];g[lay].push(n.kind==='manhole'?`<circle ${pk('unode',i)} cx="${n.x}" cy="${ty(n.y)}" r="2.4" fill="#0a2f61" stroke="${c}" stroke-width=".8"/>`:
+   `<rect ${pk('unode',i)} x="${n.x-1.4}" y="${ty(n.y)-1.4}" width="2.8" height="2.8" fill="${c}" stroke="#0a2f61" stroke-width=".3"/>`)});
+ // point items
+ T.items.forEach((it,i)=>{if(['crosswalk','curb_ramp','driveway'].includes(it.kind))return;const lay=ITEM_LAYER[it.kind]||'transit';const c=KC[it.kind]||'#e9f1ff';
+  if(it.kind==='transformer'&&it.pad){g.power.push(`<rect ${pk('item',i)} ${rect(it.pad,c,'#0a2f61','stroke-width=".4"').slice(5)}`);return}
+  const r=it.kind==='vehicle'?3.6:it.kind==='cones'?3.2:['street_light','mailbox','bench'].includes(it.kind)?1.5:2.1;
+  g[lay].push(`<circle ${pk('item',i)} cx="${it.x}" cy="${ty(it.y)}" r="${r}" fill="${c}" stroke="#0a2f61" stroke-width=".4"><title>${esc(it.kind)} ${esc(it.product||it.missing_product||'')}</title></circle>`)});
+ const z=T.zone;g.work.push(`<rect x="${z.activity[0]}" y="${ty(z.y+2)}" width="${z.activity[1]-z.activity[0]}" height="10" fill="none" stroke="#ff8a3d" stroke-width="1.2"/>`);
+ // labels: street names + parcels
+ for(const st of T.streets){const [a,b]=streetRange(st),m=(Math.max(a,0)+Math.min(b,st.axis==='ew'?TW:TH))/2;const p=PT(st,m+60,0);
+  g.labels.push(st.axis==='ew'?`<text x="${p[0]}" y="${ty(p[1])+2.5}" font-size="7" text-anchor="middle" fill="#ffd23f">${esc(st.name)}</text>`:`<text x="${p[0]+2.5}" y="${ty(p[1])}" font-size="7" text-anchor="middle" fill="#ffd23f" transform="rotate(-90 ${p[0]+2.5} ${ty(p[1])})">${esc(st.name)}</text>`)}
+ Object.values(T.parcels).forEach(p=>g.labels.push(`<text x="${p.x+5}" y="${ty(p.y+p.d)+13}" font-size="12" font-weight="700" fill="#ffd23f" pointer-events="none">${esc(p.id)} <tspan font-size="7" font-weight="600">${esc(p.district)}</tspan></text>`));
+ const defs=`<defs><pattern id="ladder" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="1" height="2" fill="rgba(255,255,255,.85)"/></pattern><pattern id="ladderH" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="rgba(255,255,255,.85)"/></pattern><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="rgba(126,224,161,.5)" stroke-width="1"/></pattern></defs>`;
+ const order=['roads','verges','parcels','drives','pockets','sites','sight','water','sanitary','storm','power','work','transit','labels'];
+ const body=order.map(k=>`<g data-layer="${k}" ${lyr[k]?'':'style="display:none"'}>${g[k].join('')}</g>`).join('');
+ const sty=forExport?`<style>text{font-family:Barlow,Arial,sans-serif;fill:#e9f1ff}</style><rect x="-20" y="-20" width="${TW+40}" height="${TH+40}" fill="#0d3b78"/>`:'';
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 ${TW+40} ${TH+40}" ${forExport?`width="${TW+40}" height="${TH+40}"`:'id="townsvg" role="img" aria-label="Site plan of the demo town hub"'}>${defs}${sty}${forExport?body:`<g id="vp">${body}</g>`}<rect x="0" y="0" width="${TW}" height="${TH}" fill="none" stroke="#ffd23f" stroke-width=".8" stroke-dasharray="8 4" pointer-events="none"/></svg>`;
 }
+// pan / zoom
+let vz={k:1,x:0,y:0};
+function applyVP(){const vp=document.getElementById('vp');if(vp)vp.setAttribute('transform',`translate(${vz.x} ${vz.y}) scale(${vz.k})`);
+ const svg=$('townsvg'),px=svg.getBoundingClientRect().width/(TW+40)*vz.k;const ft=[25,50,100,200,400].find(f=>f*px>=60)||400;$('scalebar').innerHTML=`<i style="width:${ft*px}px"></i>${ft} ft`}
+function zoomAt(f,cx,cy){const k=Math.min(12,Math.max(1,vz.k*f));const r=k/vz.k;vz.x=cx-(cx-vz.x)*r;vz.y=cy-(cy-vz.y)*r;vz.k=k;if(k===1){vz.x=0;vz.y=0}applyVP()}
+function svgPt(e){const svg=$('townsvg'),b=svg.getBoundingClientRect(),s=(TW+40)/b.width;return [(e.clientX-b.left)*s-20,(e.clientY-b.top)*s-20]}
+function townDraw(){$('townsvg').outerHTML=townSVG(false);const svg=$('townsvg');applyVP();
+ svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=svgPt(e);zoomAt(e.deltaY<0?1.2:1/1.2,x,y)},{passive:false});
+ let drag=null,moved=false;
+ svg.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,vz.x,vz.y];moved=false;svg.setPointerCapture(e.pointerId)});
+ svg.addEventListener('pointermove',e=>{if(!drag)return;const b=svg.getBoundingClientRect(),s=(TW+40)/b.width;const dx=(e.clientX-drag[0])*s,dy=(e.clientY-drag[1])*s;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;vz.x=drag[2]+dx;vz.y=drag[3]+dy;applyVP()});
+ svg.addEventListener('pointerup',e=>{const was=moved;drag=null;if(!was){const el=document.elementFromPoint(e.clientX,e.clientY);townClick({target:el})}});
+}
+$('zin').addEventListener('click',()=>zoomAt(1.4,TW/2,TH/2));$('zout').addEventListener('click',()=>zoomAt(1/1.4,TW/2,TH/2));$('zfit').addEventListener('click',()=>{vz={k:1,x:0,y:0};applyVP()});
+$('svgbox').addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomAt(1.4,TW/2,TH/2);if(e.key==='-')zoomAt(1/1.4,TW/2,TH/2)});
+$('layers').addEventListener('change',e=>{const k=e.target.dataset.l;if(!k)return;lyr[k]=e.target.checked;const gEl=document.querySelector(`#townsvg g[data-layer="${k}"]`);if(gEl)gEl.style.display=lyr[k]?'':'none'});
 const dl=o=>'<dl>'+Object.entries(o).filter(([,v])=>v!==undefined&&v!==null&&v!=='').map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')+'</dl>';
-function townClick(e){const el=e.target.closest('[data-t]');if(!el)return;const t=el.dataset.t,i=+el.dataset.i;let o,h;
- if(t==='item'){o=T.items[i];h=o.kind.replace(/_/g,' ');$('tinfo').innerHTML=`<h3>${esc(h)}</h3>`+dl({product:o.product||o.missing_product&&(o.missing_product+' (to build)'),asset:o.asset,position:`x ${o.x}, y ${o.y} ft`,rule:o.rule,why:o.why,where:o.intersection||o.lot||o.store,count:o.count})}
- else if(t==='house'){o=T.houses[i];$('tinfo').innerHTML=`<h3>House on ${esc(o.lot)}</h3>`+dl({plan:o.plan+(o.mirror?' (mirrored)':''),palette:o.palette,footprint:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,furnished:o.furnished?'yes, every floor':'exterior + furnished from the same plan',rule:o.rule,why:o.why})}
- else if(t==='lot'){o=T.lots[i];$('tinfo').innerHTML=`<h3>Lot ${esc(o.id)}</h3>`+dl({size:`${o.w} x ${o.d} ft`,faces:o.facing,use:o.use,why:o.why,rule:'placement_rules.lot setbacks front 25, side 5, rear 25 ft'})}
- else if(t==='shop'){o=T.shops[i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({store:o.id,size:`${o.w} x ${o.d} ft`,rule:o.rule,why:o.why})}
- else if(t==='site'){o=T.sites[i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({block:o.block+' ('+(T.blocks[o.block]||{}).district+')',kind:o.kind,size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.faces,stalls:o.stalls!=null?`${o.stalls} (${o.levels} level${o.levels>1?'s':''}), ${o.ada} accessible`:undefined,spec:o.spec,rule:o.rule,why:o.why,'work zone':o.kind==='yard'?`${T.zone.street}: ${T.zone.lane_closed}, taper ${T.zone.taper_ft} ft; ${T.zone.rule}`:undefined})}
- else if(t==='alley'){o=T.alleys[i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({width:o.d+' ft',rule:o.rule,why:o.why})}
- else if(t==='block'){o=T.blocks[i]}
+const f1=v=>Math.round(v*10)/10;
+function townClick(e){const el=e.target&&e.target.closest?e.target.closest('[data-t]'):null;if(!el)return;const t=el.dataset.t,i=el.dataset.i;let o,h='';
+ if(t==='item'){o=T.items[+i];h=dl({product:o.product||(o.missing_product&&o.missing_product+' (to build)'),asset:o.asset,position:`x ${o.x}, y ${o.y} ft`,rule:o.rule,why:o.why,where:o.intersection||o.lot||o.parcel||o.store||o.gateway,timing:o.timing,count:o.count});$('tinfo').innerHTML=`<h3>${esc(o.kind.replace(/_/g,' '))}</h3>`+h}
+ else if(t==='street'){o=T.streets[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({class:o.kind,'right of way':`${o.row} ft`,'curb to curb':`${o.c2c} ft`,bands:o.bands.map(b=>`${b.kind} ${f1(b.o1-b.o0)}`).join(' | '),'verge / walk':`${o.verge} ft / ${o.walk} ft`+(o.easement?` (${o.easement} ft of the walk in an easement)`:''),speed:`${o.mph} mph`,centreline:`${o.axis==='ew'?'y':'x'} = ${o.c} ft`})}
+ else if(t==='pocket'){o=T.pockets[+i];$('tinfo').innerHTML=`<h3>${esc(o.street_name)}: ${esc(o.kind.replace(/_/g,' '))}</h3>`+dl({into:o.intersection,approach:'from the '+o.approach,storage:`${o.storage} ft`,taper:`${o.taper} ft`,width:`${o.w} ft (band ${o.band_w} ft)`,from:`${Math.min(o.from,o.to)} to ${Math.max(o.from,o.to)} ft along`,rule:'AASHTO 9.7.3 storage + bay taper'})}
+ else if(t==='cross'){o=T.intersections[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({shape:o.shape,control:o.control,'corner radius':`${o.r} ft`,'stop bars':Object.entries(o.S).map(([d,v])=>`${d} ${f1(v)} ft`).join(', '),crosswalks:o.crosswalks.map(c=>`${c.leg}: ${c.style}, ${c.control}`).join('; '),gateway:o.entry.join(', ')||'no',rule:o.why})}
+ else if(t==='parcel'){o=T.parcels[i];$('tinfo').innerHTML=`<h3>Parcel ${esc(o.id)}: ${esc(o.district)}</h3>`+dl({size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,frontage:[o.west,o.east,o.south,o.north].map(s=>by[s].name).join(', '),use:o.use,why:o.why,buffer:o.buffer.length?`${o.buffer.length} perimeter buffer strip(s), 10 ft`:'',rule:'derived from the street centreline offsets (ROW lines)'})}
+ else if(t==='house'){o=T.houses[+i];$('tinfo').innerHTML=`<h3>House on ${esc(o.lot)}</h3>`+dl({plan:o.plan+(o.mirror?' (mirrored)':''),palette:o.palette,footprint:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.facing,furnished:o.furnished?'yes, every floor':'exterior',rule:o.rule,why:o.why})}
+ else if(t==='lot'){o=T.lots[+i];$('tinfo').innerHTML=`<h3>Lot ${esc(o.id)}</h3>`+dl({size:`${o.w} x ${o.d} ft`,faces:o.facing,use:o.use,why:o.why})}
+ else if(t==='shop'){o=T.shops[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({store:o.id,size:`${o.w} x ${o.d} ft`,rule:o.rule,why:o.why})}
+ else if(t==='site'){o=T.sites[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({parcel:o.parcel,kind:o.kind,size:`${o.w} x ${o.d} ft at x ${o.x}, y ${o.y}`,faces:o.faces,stalls:o.stalls!=null?`${o.stalls} (${o.levels} level${o.levels>1?'s':''}), ${o.ada} accessible`:undefined,spec:o.spec,rule:o.rule,why:o.why})}
+ else if(t==='alley'){o=T.alleys[+i];$('tinfo').innerHTML=`<h3>${esc(o.name)}</h3>`+dl({width:o.d+' ft',rule:o.rule,why:o.why})}
+ else if(t==='drive'){o=T.driveways[+i];$('tinfo').innerHTML=`<h3>Driveway: ${esc(o.owner)}</h3>`+dl({street:o.street_name,kind:o.kind,width:`${o.w} ft`,'corner clearance':`${o.corner_clear_ft} ft (needs ${SP.corner_clearance_ft[by[o.street].kind]} ft)`,at:`${o.along} ft along`})}
+ else if(t==='tri'){o=T.sight_triangles[+i];$('tinfo').innerHTML=`<h3>Sight triangle</h3>`+dl({at:o.intersection,legs:`${o.leg_ft} ft from the curb-line corner`,rule:`nothing over ${SP.sight_triangle_legs_ft.max_height_in} in tall inside`})}
+ else if(t==='swale'){o=T.bioswales[+i];$('tinfo').innerHTML=`<h3>Bioswale</h3>`+dl({street:o.street,parcel:o.parcel,why:o.why})}
+ else if(t==='uline'){o=T.utilities.lines[+i];$('tinfo').innerHTML=`<h3>${esc(o.net.replace('_',' + '))} main</h3>`+dl({street:o.street,from:o.pts[0].join(', '),to:o.pts[1].join(', '),offset:o.net==='electric_fiber'?`${SP.utilities.offsets_ft.duct_bank_from_curb} ft behind the curb`:`${SP.utilities.offsets_ft[o.net]} ft from the centreline`})}
+ else if(t==='unode'){o=T.utilities.nodes[+i];$('tinfo').innerHTML=`<h3>${esc(o.net)}: ${esc(o.kind.replace('_',' '))}</h3>`+dl({position:`x ${o.x}, y ${o.y} ft`,product:o.product,rule:o.rule,where:o.intersection})}
 }
 townDraw();
+// audit drawer
+const GEO=new Set(['geometry','cross-section','network','turn lanes','overlaps','sight','driveways','utilities','conflicts','transit','buffers','sites','parking','lots','houses','work zone','commercial']);
+const geoChecks=D.checks.filter(c=>GEO.has(c.area));const warn=geoChecks.filter(c=>c.status!=='PASS');
+$('audcount').textContent=`(${warn.length})`;
+let av='warn';
+function audit(){const b=$('audbody');
+ if(av==='warn')b.innerHTML=(warn.length?'':'<p class="a-ok">No geometry or utility warnings.</p>')+`<table class="stack"><thead><tr><th>Status</th><th>Area</th><th>Check</th><th>Measured</th><th>Limit</th><th>Fix</th></tr></thead><tbody>${warn.map(c=>`<tr><td class="st ${c.status}">${c.status}</td><td>${esc(c.area)}</td><td>${esc(c.what)}</td><td>${esc(c.measured)}</td><td>${esc(c.limit)}</td><td>${esc(c.fix)}</td></tr>`).join('')}</tbody></table>`+
+  `<p class="note">${geoChecks.length-warn.length} of ${geoChecks.length} geometry + utility checks pass. Areas checked: overlaps, network, turn lanes, sight triangles, driveways, utilities, conflicts.</p>`;
+ else if(av==='dims'){const grp={};T.audit.dimensions.forEach(d=>(grp[d.group]=grp[d.group]||[]).push(d));b.innerHTML=Object.entries(grp).map(([gname,rows])=>`<h4>${esc(gname)}</h4><table class="stack"><thead><tr><th>What</th><th>Value</th><th>Note</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.what)}</td><td>${esc(r.value)}</td><td>${esc(r.note)}</td></tr>`).join('')}</tbody></table>`).join('')}
+ else if(av==='pockets')b.innerHTML=`<table class="stack"><thead><tr><th>Street</th><th>Pocket</th><th>Into</th><th>From</th><th>Storage</th><th>Taper</th><th>Width</th><th>Along</th></tr></thead><tbody>${T.pockets.map(p=>`<tr><td>${esc(p.street_name)}</td><td>${esc(p.kind.replace(/_/g,' '))}</td><td>${esc(p.intersection)}</td><td>${p.approach}</td><td>${p.storage} ft</td><td>${p.taper} ft</td><td>${p.w} ft</td><td>${Math.min(p.from,p.to)}-${Math.max(p.from,p.to)}</td></tr>`).join('')}</tbody></table>`;
+ else b.innerHTML=`<table class="stack"><thead><tr><th>Status</th><th>Area</th><th>Check</th><th>Measured</th><th>Limit</th></tr></thead><tbody>${geoChecks.map(c=>`<tr><td class="st ${c.status}">${c.status}</td><td>${esc(c.area)}</td><td>${esc(c.what)}</td><td>${esc(c.measured)}</td><td>${esc(c.limit)}</td></tr>`).join('')}</tbody></table>`}
+$('audtabs').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;av=bt.dataset.v;for(const x of $('audtabs').children)x.setAttribute('aria-pressed',x.dataset.v===av);audit()});
+function openAudit(on){$('audit').hidden=!on;$('audbtn').setAttribute('aria-expanded',on);if(on){audit();$('audclose').focus()}else $('audbtn').focus()}
+$('audbtn').addEventListener('click',()=>openAudit($('audit').hidden));$('audclose').addEventListener('click',()=>openAudit(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('audit').hidden)openAudit(false)});
+// export
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('expsvg').addEventListener('click',()=>download('town_hub_blueprint.svg','<?xml version="1.0" encoding="UTF-8"?>\n'+townSVG(true),'image/svg+xml'));
+$('expjson').addEventListener('click',()=>download('town_hub_layout.json',JSON.stringify({layoutSpec:T.layoutSpec,derived:{size_ft:T.size_ft,streets:T.streets,intersections:T.intersections,pockets:T.pockets,parcels:T.parcels,lots:T.lots,houses:T.houses,sites:T.sites,shops:T.shops,alleys:T.alleys,driveways:T.driveways,sight_triangles:T.sight_triangles,bioswales:T.bioswales,trees:T.trees,utilities:T.utilities},audit:{dimensions:T.audit.dimensions,checks:geoChecks}},null,1),'application/json'));
+
 // house plans
 const LV=Hm.levels.map(l=>l.id);let lv='L1',hsel=-1;
 $('lvtabs').innerHTML=Hm.levels.map(l=>`<button type="button" data-lv="${esc(l.id)}" aria-pressed="${l.id===lv}">${esc(l.name)}</button>`).join('');

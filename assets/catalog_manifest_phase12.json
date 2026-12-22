@@ -7860,17 +7860,20 @@
       "output_glb": "public/models/structural/arch_door_modular.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "379c8fac5c95ee79e91b482ca13eb2053f8a91fd22df5b69e530d5f5dda08987",
-      "last_checked_utc": "2026-12-22T02:28:07.996549+00:00",
+      "source_sha256": "166bfd348a40602e925dd2ddcf0cc8bf06fd780c4313d68cce79f4559a23c22a",
+      "last_checked_utc": "2026-12-22T20:45:51.935040+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/arch_door_modular/qa_report.json",
       "last_stats": {
-        "vertices": 690,
-        "tris": 1128,
+        "vertices": 5743,
+        "tris": 8976,
         "smooth_shaded_ratio": 1.0,
         "materials": [
+          "Mat_Door_Hardware_Nickel",
+          "Mat_Door_Slab_Default",
           "Mat_Plaster_Cream",
-          "Mat_Trim_Wood"
+          "Mat_Trim_Wood",
+          "Mat_Weatherstrip_Rubber"
         ],
         "bbox_xyz": [
           4.0,
@@ -7881,7 +7884,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/arch_door_modular/qa_report.json",
-      "size_bytes": 35112
+      "size_bytes": 243816
     },
     {
       "asset_id": "furn_office_chair_mod",
@@ -10487,19 +10490,20 @@
       "output_glb": "public/models/arch/arch_door_frame_entry.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "d3bbbac6e5a4f363f61032334c0b45910f8caa53e4f86323b95c93389448853c",
-      "last_checked_utc": "2026-12-22T02:44:08.596190+00:00",
+      "source_sha256": "bd6c81e72acf3b85e2361b55375b78f04aba150991c861d887ed856f24d0f831",
+      "last_checked_utc": "2026-12-22T20:46:08.024453+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/arch_door_frame_entry/qa_report.json",
       "last_stats": {
-        "vertices": 1112,
-        "tris": 1716,
+        "vertices": 5209,
+        "tris": 8188,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Brass_Brushed",
           "Mat_Oak_Warm",
           "Mat_Plaster_Cream",
-          "Mat_Sage_Door"
+          "Mat_Sage_Door",
+          "Mat_Weatherstrip_Rubber"
         ],
         "bbox_xyz": [
           4.0,
@@ -10510,7 +10514,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/arch_door_frame_entry/qa_report.json",
-      "size_bytes": 55968
+      "size_bytes": 221220
     },
     {
       "asset_id": "arch_floor_tile_4x4",

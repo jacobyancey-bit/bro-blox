@@ -127,6 +127,13 @@ knob_back = add_cylinder("Door_Handle_Back", 0.09, 0.22, (1.28, 0.16, 3.35), (ma
 parent_to(knob_front, handle_pivot)
 parent_to(knob_back, handle_pivot)
 
+# Prehung hardware from the shared door kit (depth card entry_door: jambs, 3 hinges, strike, deadbolt, weatherstrip, sweep)
+import sys as _sys0  # noqa: E402
+_sys0.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from door_kit import prehung_parts  # noqa: E402
+prehung_parts(root, door_leaf, u=1 / 12, open_w=3.2, open_h=6.9, wall_d=0.5, leaf_y=-0.02, leaf_t=0.16,
+              lock_x=1.28, lock_z=3.35, hinge_side="L", mat_wood=mat_wood, mat_metal=mat_brass, threshold=False)
+
 # Stand-use interaction sockets (outside = Blender -Y -> glTF +Z; inside = +Y -> -Z)
 sock_out = add_empty("Socket_StandUse_Out", (0.0, -1.6, 0.0), (0.0, 0.0, 0.0))
 sock_in = add_empty("Socket_StandUse_In", (0.0, 1.6, 0.0), (0.0, 0.0, math.pi))
