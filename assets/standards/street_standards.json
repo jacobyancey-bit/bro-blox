@@ -8,7 +8,21 @@
     "NFPA 291 Recommended Practice for Fire Flow Testing and Marking of Hydrants, 5.1: bonnet/cap colour by rated capacity (AA light blue >= 1500 gpm, A green 1000-1499, B orange 500-999, C red < 500)",
     "AWWA C502 dry-barrel hydrants: two 2-1/2 in hose nozzles, one 4-1/2 in pumper nozzle, 1-1/2 in pentagonal operating nut; outlets >= 18 in above finished grade",
     "Steel pipe bollards: 6 in Sch 40 (6.625 in OD) concrete-filled, 36-48 in exposed (ADA 36 in min clear between)",
-    "IES RP-8 roadway lighting: roadway luminaire mounting height 25-40 ft; pedestrian post-top 10-16 ft"
+    "IES RP-8 roadway lighting: roadway luminaire mounting height 25-40 ft; pedestrian post-top 10-16 ft",
+    "APBP Essentials of Bike Parking (2015): inverted-U rack, 2 points of contact, 36 in tall, 1.5-2.375 in tube, 36 in between racks (parking_standards.lot_items.bike_rack)",
+    "Municipal 32 gal steel-slat litter + recycling receptacles (paired, dome lids, side-door liner access), openings within the ADA 308 48 in reach",
+    "2010 ADA Standards 602 drinking fountains: low spout <= 36 in AFF with 27 in knee clearance (602.2 + 306), high spout 38-43 in (602.4); 211.2 one of each",
+    "2010 ADA Standards 703.5 visual signs + 307 protruding objects: wayfinding map panel centred 60 in AFF, leading edges <= 4 in between 27 and 80 in",
+    "2010 ADA Standards 810.2-810.3 bus stops: 96 in deep x 60 in boarding pad, shelter with a 30 x 48 in clear space fully inside; route ID + schedule case",
+    "NEMA TS 2 / ITE ATC signal controller cabinets: base-mount 'P44' class about 44 W x 26 D x 56 H in on a concrete pad, louvered vents, police panel door",
+    "MUTCD 11th ed. 4D.15 / 4D.12: vehicle signal heads 12 in lenses, 15-19 ft from the pavement to the bottom of the housing (overhead), backplates with a 1-3 in yellow retroreflective border; mast arms 20-45 ft on a 1 ft dia pole",
+    "MUTCD 11th ed. 4I (pedestrian signals): 16 x 18 in WALK person / DONT WALK hand + countdown, 7-10 ft above the sidewalk; 4K APS push button 42 in (traffic_standards.signals.pedestrian), 10 in from the curb side, arrow + vibrotactile",
+    "MUTCD 11th ed. 4L (rectangular rapid-flashing beacons): two yellow LED rectangles >= 7 x 3 in, side by side, between the W11-2 sign and the W16-7P arrow plaque; pedestrian push button + solar panel",
+    "FHWA HEC-22 (3rd ed.) curb-opening inlets: 4-6 ft throat in the curb face, 2 x 3 ft grate in the gutter, depressed gutter, precast box about 4 ft deep, 15 in outlet pipe",
+    "MUTCD 3B.18 high-visibility (continental) crosswalk: 24 in bars on 24 in gaps across a 10 ft crosswalk (parking_standards.crossings), 90 mil thermoplastic",
+    "Combined curb + gutter (6 in barrier curb, 24 in gutter pan, 1:12 pan slope) cast in 10 ft sections with 1/2 in expansion joints",
+    "2010 ADA 406 + 705 / PROWAG R304: perpendicular curb ramp 1:12 max running slope, 2% cross slope, 48 in wide, 1:10 flares, 24 in truncated-dome detectable warning (parking_standards.curb_ramps)",
+    "Residential concrete sidewalk: 5 ft wide x 4 in thick, broom finish, control joints every 5 ft, 2% cross slope (parking_standards.sidewalks)"
   ],
   "colors": {
     "red": [
@@ -296,5 +310,223 @@
     ],
     "hydrant_outlet_min_in": 18,
     "_doc_hydrant": "AWWA C502 / local codes: centreline of the lowest outlet >= 18 in above finished grade"
+  },
+  "amenities": {
+    "bike_rack_u": {
+      "ref": "parking_standards.lot_items.bike_rack",
+      "tube_od_in": 2.375,
+      "w_in": 30,
+      "flange_in": [
+        6,
+        4,
+        0.375
+      ],
+      "anchors": 4,
+      "rgb": [
+        0.15,
+        0.17,
+        0.2
+      ]
+    },
+    "bin_trash_recycle": {
+      "cans": [
+        "trash",
+        "recycle"
+      ],
+      "gal": 32,
+      "dia_in": 24,
+      "h_in": 40,
+      "slat_in": [
+        1.5,
+        0.25
+      ],
+      "slats": 24,
+      "opening_h_in": 34,
+      "rgb": {
+        "trash": [
+          0.12,
+          0.2,
+          0.14
+        ],
+        "recycle": [
+          0.12,
+          0.25,
+          0.55
+        ]
+      },
+      "lid_rgb": [
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "fountain_hilo": {
+      "low_spout_in": 36,
+      "high_spout_in": 41,
+      "knee_in": 27,
+      "bowl_in": [
+        14,
+        12
+      ],
+      "pedestal_in": [
+        10,
+        10
+      ],
+      "spacing_in": 30,
+      "bottle_filler": true,
+      "rgb": [
+        0.25,
+        0.32,
+        0.42
+      ]
+    },
+    "kiosk_wayfinding": {
+      "w_in": 36,
+      "d_in": 10,
+      "h_in": 84,
+      "panel_in": [
+        30,
+        40
+      ],
+      "panel_center_in": 60,
+      "roof_in": 4,
+      "rgb": [
+        0.16,
+        0.24,
+        0.2
+      ]
+    },
+    "bus_shelter": {
+      "l_in": 144,
+      "d_in": 60,
+      "h_in": 96,
+      "post_in": 3,
+      "glass_t_in": 0.375,
+      "bench_in": [
+        72,
+        16,
+        18
+      ],
+      "clear_in": [
+        30,
+        48
+      ],
+      "pad_in": [
+        96,
+        60
+      ],
+      "rgb": [
+        0.2,
+        0.22,
+        0.25
+      ]
+    }
+  },
+  "signals": {
+    "signal_cabinet": {
+      "w_in": 44,
+      "d_in": 26,
+      "h_in": 56,
+      "pad_in": [
+        60,
+        40,
+        6
+      ],
+      "rgb": [
+        0.72,
+        0.74,
+        0.74
+      ]
+    },
+    "signal_mast_arm": {
+      "pole_h_ft": 22,
+      "pole_dia_in": 12,
+      "arm_ft": 35,
+      "heads": 3,
+      "head_clear_ft": 16,
+      "lens_in": "traffic_standards.signals.heads.lens_in",
+      "backplate_border_in": 2,
+      "rgb": [
+        0.3,
+        0.32,
+        0.34
+      ]
+    },
+    "signal_ped_head": {
+      "post_h_ft": 10,
+      "post_dia_in": 4.5,
+      "head_in": [
+        18,
+        10,
+        18
+      ],
+      "head_bottom_ft": 7.5,
+      "button_h_in": "traffic_standards.signals.pedestrian.button_h_in",
+      "rgb": [
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "rrfb_beacon": {
+      "post_h_ft": 12,
+      "post_dia_in": 4.5,
+      "light_in": [
+        7,
+        3
+      ],
+      "sign": "ped_crossing_30",
+      "sign_bottom_ft": 7,
+      "solar_in": [
+        20,
+        14
+      ],
+      "button_h_in": 42,
+      "rgb": [
+        0.7,
+        0.72,
+        0.74
+      ]
+    }
+  },
+  "civil": {
+    "catch_basin_curb": {
+      "throat_ft": 5,
+      "opening_h_in": 6,
+      "grate_in": [
+        24,
+        36
+      ],
+      "box_in": [
+        48,
+        36,
+        48
+      ],
+      "depression_in": 2,
+      "outlet_in": 15
+    },
+    "crosswalk_ladder": {
+      "ref": "parking_standards.crossings",
+      "road_w_ft": 32,
+      "thickness_in": 0.09
+    },
+    "curb_gutter": {
+      "len_ft": 10,
+      "curb_h_in": 6,
+      "curb_top_in": 6,
+      "gutter_in": 24,
+      "base_in": 18,
+      "pan_slope": 0.083
+    },
+    "curb_ramp": {
+      "ref": "parking_standards.curb_ramps",
+      "curb_h_in": 6,
+      "slab_t_in": 4
+    },
+    "sidewalk_5ft": {
+      "ref": "parking_standards.sidewalks",
+      "len_ft": 20,
+      "t_in": 4
+    }
   }
 }

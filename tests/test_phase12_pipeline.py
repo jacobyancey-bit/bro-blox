@@ -707,6 +707,30 @@ class Plant(unittest.TestCase):
         r = subprocess.run([sys.executable, str(ROOT / "scripts/gen_standards_ts.py"), "--check"], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_security_line(self):
+        """Security line (demo wave 2, owner 2026-12-22): every sec_ product is in the factory ID TABLE, the manifest and a
+        depth card and cites a listed source; door hardware uses the BHMA bore/backset; a double-cylinder deadbolt is
+        never egress-ok (IRC R311.2) and its builder writes the code note the house inspector reads."""
+        S = json.loads((ROOT / "assets/standards/security_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_security.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid, it in S["items"].items():
+            self.assertTrue(aid.startswith("sec_"), aid)
+            self.assertIn(f'"{aid}"', src, f"{aid} missing from the security ID TABLE")
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], S["_sources"], aid)
+            self.assertIn(it["finish"], S["colors"], aid)
+        D = S["door"]
+        self.assertIn(D["backset_in"], (2.375, 2.75))
+        self.assertEqual(D["bore_in"], 2.125)
+        for aid, it in S["items"].items():
+            if it["family"] == "deadbolt":
+                self.assertEqual(it["egress_ok"], it["cylinders"] == 1, f"{aid}: IRC R311.2 egress")
+                self.assertGreaterEqual(it["bolt_throw_in"], 1.0, f"{aid}: BHMA A156.40 throw")
+        self.assertIn("IRC R311.2", src)
+
     def test_transport_line(self):
         """Transport line (user 2026-12-22): every fleet_ vehicle is in the factory ID TABLE, the manifest and a depth card;
         every axle tire is a standard size; the TRANSPORTATION CODE self-test passes (bridge formula, axle/gross limits,
@@ -1044,7 +1068,13 @@ class Plant(unittest.TestCase):
             for aid in ids:
                 self.assertIn(aid, man)
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
-        self.assertEqual(len(street.signage_ids()) + len(street.furniture_ids()), 21)
+        wave2 = sum(len(S.get(sec, {})) for sec in ("amenities", "signals", "civil"))   # demo wave 2 street line (2026-12-22)
+        self.assertEqual(len(street.signage_ids()) + len(street.furniture_ids()), 21 + wave2)
+        self.assertEqual(wave2, 14)
+        R = street.item("curb_ramp")["ref_data"]                   # ADA 406: ramp + flare slopes come from the SSOT
+        self.assertLessEqual(R["running_slope_max"], 1 / 12 + 1e-4)
+        self.assertLessEqual(R["flare_slope_max"], 0.1)
+        self.assertEqual(street.item("signal_ped_head")["button_h_in"], 42)   # MUTCD 4K / ADA 308 reach
 
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""

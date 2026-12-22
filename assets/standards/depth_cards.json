@@ -204,6 +204,1196 @@
   ],
   "cards": [
     {
+      "id": "street_bike_rack_u",
+      "label": "inverted-U bike rack",
+      "match": [
+        "^street_bike_rack_u"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "rack tube": "rack_tube",
+          "base flanges": "base_flange"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wedge anchors": "flange_wedge_bolt"
+        },
+        "ports": {
+          "lock point": "port_lock_point",
+          "footing": "port_footing"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flange_wedge_bolt",
+            "min": 8,
+            "why": "4 wedge anchors per flange"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_bin_trash_recycle",
+      "label": "paired litter + recycling receptacles",
+      "match": [
+        "^street_bin_trash_recycle"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "slat bodies": "body_slats",
+          "dome lids": "dome_lid"
+        }
+      },
+      "D2": {
+        "parts": {
+          "liners": "liner",
+          "deposit openings": "deposit_opening",
+          "labels": "label_plate",
+          "base rings": "base_ring"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "dome_lid",
+            "min": 2,
+            "why": "trash + recycling pair"
+          },
+          {
+            "part": "body_slats",
+            "min_verts": 500,
+            "why": "24 steel slats per can"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_fountain_hilo",
+      "label": "hi-lo drinking fountain + bottle filler",
+      "match": [
+        "^street_fountain_hilo"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "pedestals": "pedestal",
+          "bowls": "bowl_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "bubblers": "bubbler_spout",
+          "push buttons": "push_button",
+          "drains": "drain_grate",
+          "bottle filler": "bottle_filler"
+        },
+        "ports": {
+          "water": "port_water_supply",
+          "drain": "port_drain"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bowl_",
+            "min": 2,
+            "why": "one high + one low spout (ADA 211.2)"
+          },
+          {
+            "count": "knee_clearance",
+            "min": 1,
+            "why": "27 in knee space"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_kiosk_wayfinding",
+      "label": "two-sided wayfinding kiosk",
+      "match": [
+        "^street_kiosk_wayfinding"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "posts": "post",
+          "panel frame": "panel_frame",
+          "roof": "roof_cap"
+        }
+      },
+      "D2": {
+        "parts": {
+          "map panels": "map_panel",
+          "you-are-here": "you_are_here",
+          "brochures": "brochure"
+        },
+        "ports": {
+          "footing": "port_footing"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "map_panel",
+            "min": 2,
+            "why": "map on both faces"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_bus_shelter",
+      "label": "bus shelter + boarding pad",
+      "match": [
+        "^street_bus_shelter"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "posts": "post",
+          "roof": "roof_canopy",
+          "glass": "glass_panel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "bench": "bench_seat",
+          "schedule": "schedule_case",
+          "route sign": "route_sign",
+          "boarding pad": "boarding_pad",
+          "clear space": "accessible_clear_space"
+        },
+        "ports": {
+          "boarding pad": "port_boarding_pad"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "post",
+            "min": 4,
+            "why": "4 corner posts"
+          },
+          {
+            "count": "glass_panel",
+            "min": 3,
+            "why": "rear + 2 side panels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_signal_cabinet",
+      "label": "signal controller cabinet",
+      "match": [
+        "^street_signal_cabinet"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "cabinet": "cabinet_body",
+          "pad": "concrete_pad"
+        }
+      },
+      "D2": {
+        "parts": {
+          "main door": "main_door",
+          "police panel": "police_panel",
+          "louvers": "vent_louvers",
+          "lifting eyes": "lifting_eye"
+        },
+        "ports": {
+          "power": "port_power",
+          "signal cable": "port_signal_cable"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "pad_bolt",
+            "min": 4,
+            "why": "anchored to the pad"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_signal_mast_arm",
+      "label": "traffic signal mast arm pole",
+      "match": [
+        "^street_signal_mast_arm"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "pole": "pole_shaft",
+          "mast arm": "mast_arm",
+          "base plate": "base_plate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "heads": "signal_housing",
+          "lenses": "signal_lens",
+          "backplate border": "signal_backplate_border",
+          "street name sign": "street_name_sign",
+          "preemption": "preemption"
+        },
+        "ports": {
+          "power": "port_power",
+          "foundation": "port_foundation"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "foundation_bolt"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "signal_housing",
+            "min": 3,
+            "why": "one head per lane"
+          },
+          {
+            "count": "foundation_bolt",
+            "min": 4,
+            "why": "4 anchor bolts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_signal_ped_head",
+      "label": "pedestrian signal + APS push button",
+      "match": [
+        "^street_signal_ped_head"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "post": "post",
+          "ped head": "ped_head_housing"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hand / walk": "display_hand",
+          "countdown": "display_countdown",
+          "APS button": "aps_push_button",
+          "R10-3 sign": "push_button_sign"
+        },
+        "ports": {
+          "cable": "port_cable"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "aps_",
+            "min": 3,
+            "why": "APS housing, button, arrow, speaker"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_rrfb_beacon",
+      "label": "rectangular rapid-flashing beacon",
+      "match": [
+        "^street_rrfb_beacon"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "post": "post",
+          "light bar": "light_bar_housing",
+          "W11-2 sign": "sign_w11_2"
+        }
+      },
+      "D2": {
+        "parts": {
+          "beacons": "beacon_lamp",
+          "W16-7P plaque": "plaque_w16",
+          "solar": "solar_panel",
+          "push button": "push_button"
+        },
+        "ports": {
+          "footing": "port_footing"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "beacon_lamp",
+            "min": 2,
+            "why": "two rectangular indications"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_catch_basin_curb",
+      "label": "curb-opening inlet + catch basin",
+      "match": [
+        "^street_catch_basin_curb"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "box walls": "box_wall",
+          "grate": "grate_bars",
+          "curb hood": "curb_hood"
+        }
+      },
+      "D2": {
+        "parts": {
+          "throat": "throat_opening",
+          "outlet": "outlet_pipe",
+          "steps": "manhole_step",
+          "apron": "gutter_apron"
+        },
+        "ports": {
+          "outlet": "port_outlet",
+          "curb line": "port_curb_line"
+        }
+      },
+      "D3": {
+        "support": "slab",
+        "rim": "rim"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "box_wall",
+            "min": 4,
+            "why": "4 precast walls"
+          },
+          {
+            "count": "manhole_step",
+            "min": 3,
+            "why": "access steps"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_crosswalk_ladder",
+      "label": "continental crosswalk markings",
+      "match": [
+        "^street_crosswalk_ladder"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "bars": "crosswalk_bar"
+        }
+      },
+      "D2": {
+        "parts": {},
+        "ports": {
+          "ramp A": "port_ramp_a",
+          "ramp B": "port_ramp_b"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "crosswalk_bar",
+            "min": 6,
+            "why": "24 in bars on 24 in gaps across the road"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_curb_gutter",
+      "label": "combined curb + gutter section",
+      "match": [
+        "^street_curb_gutter"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "sections": "curb_gutter_section"
+        }
+      },
+      "D2": {
+        "parts": {
+          "expansion joint": "expansion_joint"
+        },
+        "ports": {
+          "gutter flowline": "port_gutter_line",
+          "back of curb": "port_back_of_curb"
+        }
+      },
+      "D3": {
+        "support": "none",
+        "parts": {
+          "sections": "curb_gutter_section"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "curb_gutter_section",
+            "min": 2,
+            "why": "cast sections with a joint"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_curb_ramp",
+      "label": "perpendicular curb ramp",
+      "match": [
+        "^street_curb_ramp"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "ramp": "ramp_run",
+          "landing": "top_landing",
+          "flares": "flare"
+        }
+      },
+      "D2": {
+        "parts": {
+          "detectable warning": "detectable_warning",
+          "truncated domes": "truncated_domes",
+          "gutter pan": "gutter_pan"
+        },
+        "ports": {
+          "crosswalk": "port_crosswalk",
+          "sidewalk": "port_sidewalk"
+        }
+      },
+      "D3": {
+        "support": "none",
+        "parts": {
+          "ramp": "ramp_run",
+          "landing": "top_landing"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flare",
+            "min": 2,
+            "why": "1:10 flares both sides"
+          },
+          {
+            "part": "truncated_domes",
+            "min_verts": 2000,
+            "why": "full field of truncated domes (ADA 705)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "street_sidewalk_5ft",
+      "label": "5 ft concrete sidewalk run",
+      "match": [
+        "^street_sidewalk_5ft"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "panels": "sidewalk_panel"
+        }
+      },
+      "D2": {
+        "parts": {
+          "control joints": "control_joints",
+          "expansion joints": "expansion_joint"
+        },
+        "ports": {
+          "start": "port_walk_start",
+          "end": "port_walk_end"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "sidewalk_panel",
+            "min": 4,
+            "why": "5 ft panels between control joints"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_lockset",
+      "label": "bored lockset (entry / passage / privacy)",
+      "match": [
+        "^sec_lockset",
+        "^sec_lock_privacy"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "roses": "rose",
+          "chassis": "spindle_chassis",
+          "latch bolt": "latch_bolt"
+        }
+      },
+      "D2": {
+        "parts": {
+          "handles": "knob|lever_arm",
+          "faceplate": "latch_faceplate",
+          "strike": "strike_plate",
+          "strike box": "strike_box"
+        },
+        "ports": {
+          "cross bore": "port_door_bore",
+          "edge bore": "port_edge_bore",
+          "strike mortise": "port_strike"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "rose|strike_plate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "screw",
+            "min": 6,
+            "why": "rose through bolts + faceplate + strike screws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_deadbolt",
+      "label": "residential deadbolt",
+      "match": [
+        "^sec_deadbolt"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "exterior cylinder": "cylinder_exterior",
+          "bolt": "deadbolt_bolt",
+          "roses": "rose"
+        }
+      },
+      "D2": {
+        "parts": {
+          "thumb turn or inside cylinder": "thumb_turn|cylinder_interior",
+          "keyway": "keyway",
+          "strike": "strike_plate"
+        },
+        "ports": {
+          "cross bore": "port_door_bore",
+          "edge bore": "port_edge_bore"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "rose|strike_plate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "strike_screw_shank",
+            "min": 2,
+            "why": "3 in strike screws into the jack stud (forced-entry practice)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_smart_lock",
+      "label": "keypad smart deadbolt",
+      "match": [
+        "^sec_smart_lock"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "exterior escutcheon": "escutcheon",
+          "interior motor unit": "motor_unit",
+          "bolt": "deadbolt_bolt"
+        }
+      },
+      "D2": {
+        "parts": {
+          "keypad": "keypad_buttons",
+          "key override": "keyway",
+          "battery cover": "battery_cover",
+          "thumb turn": "thumb_turn"
+        },
+        "ports": {
+          "battery": "port_battery",
+          "hub radio": "port_radio",
+          "cross bore": "port_door_bore"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "escutcheon|strike_plate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "keypad_buttons",
+            "min_verts": 200,
+            "why": "10 separate eased keys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_strike",
+      "label": "reinforced strike kit",
+      "match": [
+        "^sec_strike"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "strike plate": "strike_plate",
+          "strike box": "strike_box"
+        }
+      },
+      "D2": {
+        "parts": {
+          "curl lip": "strike_lip",
+          "openings": "strike_opening"
+        },
+        "ports": {
+          "jamb mortise": "port_jamb"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "strike_plate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "strike_screw_shank",
+            "min": 4,
+            "why": "4 screws, 2 of them 3 in long"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_storm_latch",
+      "label": "storm door latch set",
+      "match": [
+        "^sec_storm"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "outside pull": "pull_handle",
+          "inside latch": "latch_housing"
+        }
+      },
+      "D2": {
+        "parts": {
+          "push button": "push_button",
+          "latch lever": "latch_lever",
+          "deadlock": "deadlock_slide",
+          "keeper": "keeper_jamb"
+        },
+        "ports": {
+          "door prep": "port_door_prep",
+          "keeper": "port_keeper"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "keeper|latch_housing"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "through_bolt",
+            "min": 2,
+            "why": "2 through bolts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_key",
+      "label": "cut house key",
+      "match": [
+        "^sec_key_cut"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "key": "key_"
+        }
+      },
+      "D2": {
+        "parts": {},
+        "ports": {
+          "keyway": "port_keyway"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "key_house",
+            "min_verts": 150,
+            "why": "bow ring hole, shoulder, 5 bitting cuts, warding grooves"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_key_ring",
+      "label": "key ring with keys + tag",
+      "match": [
+        "^sec_key_ring"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "split ring": "split_ring"
+        }
+      },
+      "D2": {
+        "parts": {
+          "keys": "key_ring_",
+          "tag": "tag_body"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "key_ring_",
+            "min": 2,
+            "why": "two keys on the ring"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_lockbox",
+      "label": "combination key safe",
+      "match": [
+        "^sec_lockbox"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "case": "body_case",
+          "shackle": "shackle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "dials": "dial_wheel",
+          "release": "release_slide",
+          "key compartment": "key_compartment_door"
+        },
+        "ports": {
+          "shackle": "port_shackle"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "dial_wheel",
+            "min": 4,
+            "why": "4-wheel combination"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_spare_key_rock",
+      "label": "hide-a-key decoy rock",
+      "match": [
+        "^sec_spare_key"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "shell": "body_rock_shell"
+        }
+      },
+      "D2": {
+        "parts": {
+          "compartment door": "compartment_door",
+          "hidden key": "key_hidden"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "body_rock_shell",
+            "min_verts": 300,
+            "why": "lumpy resin shell, not a box"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_patio_bar",
+      "label": "sliding door security bar",
+      "match": [
+        "^sec_patio_bar"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "outer tube": "tube_outer",
+          "inner tube": "tube_inner"
+        }
+      },
+      "D2": {
+        "parts": {
+          "swivel bracket": "swivel_bracket",
+          "adjuster": "adjuster_collar",
+          "lock pin": "lock_pin",
+          "rubber saddle": "rubber_saddle"
+        },
+        "ports": {
+          "jamb": "port_jamb",
+          "door stile": "port_door_stile"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bracket_screw",
+            "min": 2,
+            "why": "bracket screws into the jamb"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_sash_lock",
+      "label": "double-hung sash lock",
+      "match": [
+        "^sec_window_sash"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "cam base": "cam_base",
+          "keeper": "keeper_body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cam rotor": "cam_rotor",
+          "lever": "lever_handle",
+          "hook": "keeper_hook"
+        },
+        "ports": {
+          "lower sash": "port_lower_sash",
+          "upper sash": "port_upper_sash"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "sash_screw",
+            "min": 4,
+            "why": "2 screws per piece"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_alarm_panel",
+      "label": "burglar alarm control panel",
+      "match": [
+        "^sec_alarm_panel"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "cabinet": "cabinet_backbox",
+          "door": "cabinet_door"
+        }
+      },
+      "D2": {
+        "parts": {
+          "circuit board": "circuit_board",
+          "zone terminals": "terminal_strip",
+          "standby battery": "battery_12v",
+          "transformer": "transformer",
+          "tamper": "tamper"
+        },
+        "ports": {
+          "zones": "port_zones",
+          "keypad bus": "port_keypad_bus",
+          "siren": "port_siren_out",
+          "AC": "port_ac"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "backbox"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "knockout",
+            "min": 8,
+            "why": "conduit knockouts top + bottom"
+          },
+          {
+            "count": "board_standoff",
+            "min": 4,
+            "why": "board on standoffs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_alarm_keypad",
+      "label": "alarm LCD keypad",
+      "match": [
+        "^sec_alarm_keypad"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "housing": "housing",
+          "backplate": "wall_backplate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "LCD": "lcd_screen",
+          "keys": "keypad_keys",
+          "panic keys": "panic_keys",
+          "LEDs": "led"
+        },
+        "ports": {
+          "bus": "port_bus"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "backplate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "keypad_keys",
+            "min_verts": 300,
+            "why": "16 separate eased keys"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_contact",
+      "label": "magnetic reed contact",
+      "match": [
+        "^sec_contact"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "switch": "switch_body",
+          "magnet": "magnet_body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "leads": "lead_wire",
+          "screw covers": "screw_cover"
+        },
+        "ports": {
+          "zone loop": "port_zone_loop"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "switch_base|magnet_spacer"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "lead_wire",
+            "min": 2,
+            "why": "2-wire pigtail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_motion",
+      "label": "PIR motion detector",
+      "match": [
+        "^sec_motion"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "housing": "housing",
+          "bracket": "swivel_bracket"
+        }
+      },
+      "D2": {
+        "parts": {
+          "Fresnel lens": "fresnel_lens",
+          "walk-test LED": "led_walk_test",
+          "tamper": "tamper"
+        },
+        "ports": {
+          "zone loop": "port_zone_loop"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "swivel_bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "fresnel_lens",
+            "min_verts": 56,
+            "why": "7 lens facets"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_siren",
+      "label": "indoor alarm siren",
+      "match": [
+        "^sec_siren"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "housing": "housing",
+          "base": "wall_base"
+        }
+      },
+      "D2": {
+        "parts": {
+          "grille": "sounder_grille"
+        },
+        "ports": {
+          "siren input": "port_siren_in"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "wall_base"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "base_mounting_screw",
+            "min": 4,
+            "why": "4 base screws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sec_smoke_co",
+      "label": "wireless smoke + CO combo",
+      "match": [
+        "^sec_smoke"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "mounting plate": "mounting_plate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "test / silence button": "test_button",
+          "LEDs": "led",
+          "sounder grille": "sounder",
+          "radio": "radio_module"
+        },
+        "ports": {
+          "wireless zone": "port_zone_wireless"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "mounting_plate|mount_screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "vent",
+            "min_verts": 180,
+            "why": "24 smoke-chamber slots round the skirt (UL 217 entry), 8 verts each"
+          },
+          {
+            "count": "battery",
+            "min": 1,
+            "why": "sealed battery drawer"
+          }
+        ]
+      }
+    },
+    {
       "id": "smoke_co_alarm",
       "label": "hardwired smoke + CO alarm",
       "match": [

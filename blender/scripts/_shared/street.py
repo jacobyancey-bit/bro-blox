@@ -100,4 +100,32 @@ def furniture_ids() -> dict:
     out = {f"street_hydrant_{k}": ("hydrant", k) for k in S["hydrants"]}
     out.update({f"street_bollard_{k}": ("bollard", k) for k in S["bollards"]})
     out.update({f"street_light_{k}": ("light", k) for k in S["streetlights"]})
+    for sec in ("amenities", "signals", "civil"):                 # demo wave 2 street line
+        out.update({f"street_{k}": (k, k) for k in S.get(sec, {})})
     return out
+
+
+def item(key: str) -> dict:
+    """An amenities / signals / civil entry with its `ref` section (parking / traffic standards) merged in."""
+    S = spec()
+    for sec in ("amenities", "signals", "civil"):
+        if key in S.get(sec, {}):
+            d = dict(S[sec][key], id=key, section=sec)
+            break
+    else:
+        raise KeyError(key)
+    for k, v in list(d.items()):
+        if isinstance(v, str) and v.startswith(("traffic_standards.", "parking_standards.")):
+            if k == "ref":
+                d["ref_data"] = _ref(v)
+            else:
+                d[k] = _ref(v)
+    return d
+
+
+def _ref(path: str):
+    f, *keys = path.split(".")
+    v = json.loads((ROOT / f"assets/standards/{f}.json").read_text(encoding="utf-8"))
+    for k in keys:
+        v = v[k]
+    return v

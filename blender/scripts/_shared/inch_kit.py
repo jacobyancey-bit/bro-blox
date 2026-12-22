@@ -10,6 +10,7 @@ Blender units in feet, +Z up, front toward -Y. Every curved part stays under the
   tube(name, pts_in, r_in, mat)                swept tube (rails, hoses, chains)
   disc(name, at_in, r, depth, mat, axis)       lamp lens facing an axis
   merge(name, objs)                            many small parts -> one mesh (materials + smooth flags kept)
+  prism(name, pts_in, z0, t, mat, bevel)       any simple outline (x, y) extruded up by t, edges eased (keys, curbs, wedges)
   place_wheel(parts, x_in, y_in, r_in, outboard)  tire-kit frame (axle Y, outboard -Y) -> vehicle frame
   wheel(T, tag, od, w, rim, x, y, outboard, tread, hub_mat)  small industrial wheel through the shared tire kit (K1)
 """
@@ -89,6 +90,35 @@ def disc(name, at_in, r, depth, mat, axis="-Y", segs=32):
     ob.rotation_euler = {"-Y": (math.radians(90), 0, 0), "Y": (math.radians(-90), 0, 0), "X": (0, math.radians(90), 0),
                          "-X": (0, math.radians(-90), 0), "Z": (0, 0, 0)}[axis]
     ob.location = tuple(a * IN for a in at_in)
+    return ob
+
+
+def prism(name, pts_in, z0, t, mat, bevel=0.015):
+    """Simple (convex or not) outline in the XY plane, inches, extruded from z0 up by t; edges eased by an angle-limited
+    bevel so the part shades smooth without creases (keys, tags, hooks, curb profiles, ramp wedges)."""
+    bm = bmesh.new()
+    lo = [bm.verts.new((x * IN, y * IN, z0 * IN)) for x, y in pts_in]
+    hi = [bm.verts.new((x * IN, y * IN, (z0 + t) * IN)) for x, y in pts_in]
+    n = len(pts_in)
+    bm.faces.new(lo[::-1])
+    bm.faces.new(hi)
+    for i in range(n):
+        j = (i + 1) % n
+        bm.faces.new((lo[i], lo[j], hi[j], hi[i]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    me = bpy.data.meshes.new(name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.collection.objects.link(ob)
+    bv = ob.modifiers.new("Ease", "BEVEL")
+    bv.width = bevel * IN
+    bv.segments = 3                                       # 30 deg steps on a 90 deg edge (coarse-curvature gate is 40)
+    bv.limit_method = "ANGLE"
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.modifier_apply(modifier=bv.name)
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     return ob
 
 

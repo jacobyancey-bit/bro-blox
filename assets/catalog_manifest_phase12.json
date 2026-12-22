@@ -32462,6 +32462,1124 @@
       },
       "qa_report": "assets/built/util_telecom_pedestal/qa_report.json",
       "size_bytes": 101864
+    },
+    {
+      "asset_id": "sec_lockset_entry_knob",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_lockset_entry_knob.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:47:41.917538+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_lockset_entry_knob/qa_report.json",
+      "last_stats": {
+        "vertices": 5442,
+        "tris": 10480,
+        "smooth_shaded_ratio": 0.9989,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.386,
+          0.5704,
+          0.2292
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_lockset_entry_knob/qa_report.json",
+      "size_bytes": 180364
+    },
+    {
+      "asset_id": "sec_lockset_lever_passage",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_lockset_lever_passage.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:47:57.589721+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_lockset_lever_passage/qa_report.json",
+      "last_stats": {
+        "vertices": 5876,
+        "tris": 11416,
+        "smooth_shaded_ratio": 0.9955,
+        "materials": [
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.474,
+          0.5792,
+          0.2292
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_lockset_lever_passage/qa_report.json",
+      "size_bytes": 189268
+    },
+    {
+      "asset_id": "sec_lock_privacy_emergency_key",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_lock_privacy_emergency_key.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:48:13.566050+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_lock_privacy_emergency_key/qa_report.json",
+      "last_stats": {
+        "vertices": 6128,
+        "tris": 11868,
+        "smooth_shaded_ratio": 0.9956,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.474,
+          0.5792,
+          0.3646
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/sec_lock_privacy_emergency_key/qa_report.json",
+      "size_bytes": 200216
+    },
+    {
+      "asset_id": "sec_deadbolt_single",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_deadbolt_single.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:48:29.017739+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_deadbolt_single/qa_report.json",
+      "last_stats": {
+        "vertices": 5456,
+        "tris": 10632,
+        "smooth_shaded_ratio": 0.9981,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.5683,
+          0.3371,
+          0.2292
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_deadbolt_single/qa_report.json",
+      "size_bytes": 175788
+    },
+    {
+      "asset_id": "sec_deadbolt_double",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_deadbolt_double.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:48:44.688697+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_deadbolt_double/qa_report.json",
+      "last_stats": {
+        "vertices": 5410,
+        "tris": 10504,
+        "smooth_shaded_ratio": 0.9976,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.5683,
+          0.3242,
+          0.2292
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_deadbolt_double/qa_report.json",
+      "size_bytes": 168484
+    },
+    {
+      "asset_id": "sec_smart_lock_keypad",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_smart_lock_keypad.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:49:00.454821+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_smart_lock_keypad/qa_report.json",
+      "last_stats": {
+        "vertices": 6300,
+        "tris": 11756,
+        "smooth_shaded_ratio": 0.9956,
+        "materials": [
+          "Elec_LED_Green",
+          "Elec_SlotShadow",
+          "Elec_black",
+          "Sec_alarm_grey",
+          "Sec_lcd",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.4021,
+          0.4413,
+          0.5167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_smart_lock_keypad/qa_report.json",
+      "size_bytes": 218876
+    },
+    {
+      "asset_id": "sec_strike_plate",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_strike_plate.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:49:15.612766+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_strike_plate/qa_report.json",
+      "last_stats": {
+        "vertices": 2844,
+        "tris": 5452,
+        "smooth_shaded_ratio": 0.9078,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.255,
+          0.1454,
+          0.4062
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_strike_plate/qa_report.json",
+      "size_bytes": 93476
+    },
+    {
+      "asset_id": "sec_key_cut",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_key_cut.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:49:30.843272+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_key_cut/qa_report.json",
+      "last_stats": {
+        "vertices": 586,
+        "tris": 1096,
+        "smooth_shaded_ratio": 0.935,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_key_brass"
+        ],
+        "bbox_xyz": [
+          0.1842,
+          0.0806,
+          0.008
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_key_cut/qa_report.json",
+      "size_bytes": 24432
+    },
+    {
+      "asset_id": "sec_key_ring",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_key_ring.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:49:46.104341+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_key_ring/qa_report.json",
+      "last_stats": {
+        "vertices": 2066,
+        "tris": 3940,
+        "smooth_shaded_ratio": 0.8985,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_Tag_Blue",
+          "Sec_key_brass",
+          "Sec_key_nickel",
+          "Sec_key_nickel.001",
+          "Sec_panel_white"
+        ],
+        "bbox_xyz": [
+          0.3175,
+          0.1652,
+          0.0265
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_key_ring/qa_report.json",
+      "size_bytes": 70092
+    },
+    {
+      "asset_id": "sec_lockbox_key",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_lockbox_key.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
+      "last_checked_utc": "2026-12-22T22:50:01.719534+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_lockbox_key/qa_report.json",
+      "last_stats": {
+        "vertices": 2950,
+        "tris": 5700,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_alarm_grey",
+          "Sec_oil_bronze",
+          "Sec_rubber",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.2167,
+          0.1525,
+          0.5208
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_lockbox_key/qa_report.json",
+      "size_bytes": 99720
+    },
+    {
+      "asset_id": "sec_spare_key_rock",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_spare_key_rock.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:50:16.810652+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_spare_key_rock/qa_report.json",
+      "last_stats": {
+        "vertices": 1285,
+        "tris": 2256,
+        "smooth_shaded_ratio": 0.9894,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_alarm_grey",
+          "Sec_rock",
+          "Sec_rock.001"
+        ],
+        "bbox_xyz": [
+          0.318,
+          0.2243,
+          0.1349
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_spare_key_rock/qa_report.json",
+      "size_bytes": 56148
+    },
+    {
+      "asset_id": "sec_patio_bar",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_patio_bar.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:50:32.246147+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_patio_bar/qa_report.json",
+      "last_stats": {
+        "vertices": 3189,
+        "tris": 6212,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Sec_alarm_grey",
+          "Sec_panel_white",
+          "Sec_rubber",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          3.005,
+          0.1617,
+          0.2066
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/sec_patio_bar/qa_report.json",
+      "size_bytes": 101960
+    },
+    {
+      "asset_id": "sec_window_sash_lock",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_window_sash_lock.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:50:47.921330+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_window_sash_lock/qa_report.json",
+      "last_stats": {
+        "vertices": 1880,
+        "tris": 3720,
+        "smooth_shaded_ratio": 0.984,
+        "materials": [
+          "Sec_brass"
+        ],
+        "bbox_xyz": [
+          0.2733,
+          0.1417,
+          0.075
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/sec_window_sash_lock/qa_report.json",
+      "size_bytes": 62468
+    },
+    {
+      "asset_id": "sec_storm_door_latch",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_storm_door_latch.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:51:03.521570+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_storm_door_latch/qa_report.json",
+      "last_stats": {
+        "vertices": 2796,
+        "tris": 5344,
+        "smooth_shaded_ratio": 0.9974,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_alarm_grey",
+          "Sec_satin_nickel",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.3167,
+          0.35,
+          0.4583
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/sec_storm_door_latch/qa_report.json",
+      "size_bytes": 99168
+    },
+    {
+      "asset_id": "sec_alarm_panel",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_alarm_panel.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "c827992b9ffb082779504ce3ca4cc12bd6fcaf4b845249078238842f93204a85",
+      "last_checked_utc": "2026-12-22T22:54:34.343765+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_alarm_panel/qa_report.json",
+      "last_stats": {
+        "vertices": 4692,
+        "tris": 8044,
+        "smooth_shaded_ratio": 0.9977,
+        "materials": [
+          "Elec_TestRed",
+          "Elec_black",
+          "Sec_PCB",
+          "Sec_alarm_grey",
+          "Sec_panel_white.001",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          1.4623,
+          1.1777,
+          1.9858
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/sec_alarm_panel/qa_report.json",
+      "size_bytes": 173520
+    },
+    {
+      "asset_id": "sec_alarm_keypad",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_alarm_keypad.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:51:28.135743+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_alarm_keypad/qa_report.json",
+      "last_stats": {
+        "vertices": 3072,
+        "tris": 4992,
+        "smooth_shaded_ratio": 0.9508,
+        "materials": [
+          "Elec_LED_Green",
+          "Elec_SlotShadow",
+          "Elec_TestRed",
+          "Elec_black",
+          "Sec_alarm_grey",
+          "Sec_lcd",
+          "Sec_panel_white.001"
+        ],
+        "bbox_xyz": [
+          0.4667,
+          0.1,
+          0.375
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_alarm_keypad/qa_report.json",
+      "size_bytes": 130960
+    },
+    {
+      "asset_id": "sec_contact_door",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_contact_door.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:51:43.094777+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_contact_door/qa_report.json",
+      "last_stats": {
+        "vertices": 1292,
+        "tris": 2464,
+        "smooth_shaded_ratio": 0.9886,
+        "materials": [
+          "Elec_TestRed",
+          "Elec_white.001",
+          "Sec_panel_white.001"
+        ],
+        "bbox_xyz": [
+          0.6306,
+          0.0542,
+          0.0979
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/sec_contact_door/qa_report.json",
+      "size_bytes": 49800
+    },
+    {
+      "asset_id": "sec_contact_window",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_contact_window.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:51:58.036766+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_contact_window/qa_report.json",
+      "last_stats": {
+        "vertices": 1316,
+        "tris": 2476,
+        "smooth_shaded_ratio": 0.8729,
+        "materials": [
+          "Elec_TestRed",
+          "Elec_white.001",
+          "Sec_Foam",
+          "Sec_panel_white.001"
+        ],
+        "bbox_xyz": [
+          0.5098,
+          0.0442,
+          0.095
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/sec_contact_window/qa_report.json",
+      "size_bytes": 51132
+    },
+    {
+      "asset_id": "sec_motion_pir",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_motion_pir.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0767687d37a417706ae6a6936a1cc15e63c671927d2591acc5251ec6d0b5fd60",
+      "last_checked_utc": "2026-12-22T22:53:23.886803+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_motion_pir/qa_report.json",
+      "last_stats": {
+        "vertices": 1696,
+        "tris": 2984,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Elec_TestRed",
+          "Elec_black",
+          "Sec_Fresnel",
+          "Sec_panel_white.001"
+        ],
+        "bbox_xyz": [
+          0.2167,
+          0.1993,
+          0.3667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_motion_pir/qa_report.json",
+      "size_bytes": 74564
+    },
+    {
+      "asset_id": "sec_siren_indoor",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_siren_indoor.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:52:24.912159+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_siren_indoor/qa_report.json",
+      "last_stats": {
+        "vertices": 1142,
+        "tris": 1892,
+        "smooth_shaded_ratio": 0.9222,
+        "materials": [
+          "Elec_SlotShadow",
+          "Sec_alarm_grey",
+          "Sec_panel_white.001",
+          "Sec_steel_zinc"
+        ],
+        "bbox_xyz": [
+          0.35,
+          0.1733,
+          0.35
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_siren_indoor/qa_report.json",
+      "size_bytes": 44848
+    },
+    {
+      "asset_id": "sec_smoke_co_combo",
+      "script": "blender/scripts/phase12_vehicles/build_factory_security.py",
+      "output_glb": "public/models/phase12_vehicles/sec_smoke_co_combo.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "63991edf9067362dbd82da0c5a99663b02fcfd61ae90f57801cc58f4c8409a57",
+      "last_checked_utc": "2026-12-22T22:52:40.268046+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/sec_smoke_co_combo/qa_report.json",
+      "last_stats": {
+        "vertices": 3052,
+        "tris": 5076,
+        "smooth_shaded_ratio": 0.8735,
+        "materials": [
+          "Elec_LED_Green.001",
+          "Elec_SlotShadow",
+          "Elec_TestRed",
+          "Elec_steel",
+          "Elec_white.001",
+          "Sec_alarm_grey"
+        ],
+        "bbox_xyz": [
+          0.4983,
+          0.4988,
+          0.16
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/sec_smoke_co_combo/qa_report.json",
+      "size_bytes": 111460
+    },
+    {
+      "asset_id": "street_bike_rack_u",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_bike_rack_u.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T22:58:18.835217+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_bike_rack_u/qa_report.json",
+      "last_stats": {
+        "vertices": 2678,
+        "tris": 5232,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Rack_Powder_Coat",
+          "Steel_Galv"
+        ],
+        "bbox_xyz": [
+          3.0,
+          0.3333,
+          3.0986
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_bike_rack_u/qa_report.json",
+      "size_bytes": 84416
+    },
+    {
+      "asset_id": "street_bin_trash_recycle",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_bin_trash_recycle.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T22:58:34.699041+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_bin_trash_recycle/qa_report.json",
+      "last_stats": {
+        "vertices": 11592,
+        "tris": 20912,
+        "smooth_shaded_ratio": 0.9081,
+        "materials": [
+          "Bin_Lid",
+          "Bin_Liner",
+          "Bin_Opening",
+          "Bin_recycle",
+          "Bin_trash",
+          "Label_White",
+          "Label_White.001"
+        ],
+        "bbox_xyz": [
+          4.4667,
+          2.1333,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_bin_trash_recycle/qa_report.json",
+      "size_bytes": 391968
+    },
+    {
+      "asset_id": "street_fountain_hilo",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_fountain_hilo.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T22:58:50.524600+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_fountain_hilo/qa_report.json",
+      "last_stats": {
+        "vertices": 5067,
+        "tris": 9984,
+        "smooth_shaded_ratio": 0.9952,
+        "materials": [
+          "Concrete",
+          "Drain_Dark",
+          "Fountain_Powder_Coat",
+          "Stainless"
+        ],
+        "bbox_xyz": [
+          5.8333,
+          4.0,
+          4.9167
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/street_fountain_hilo/qa_report.json",
+      "size_bytes": 161744
+    },
+    {
+      "asset_id": "street_kiosk_wayfinding",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_kiosk_wayfinding.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "122e7350db867fa03337592d3b3858cbc4b2e4aea323a76f468668cc299cfaed",
+      "last_checked_utc": "2026-12-22T23:02:39.591725+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_kiosk_wayfinding/qa_report.json",
+      "last_stats": {
+        "vertices": 3909,
+        "tris": 7128,
+        "smooth_shaded_ratio": 0.9065,
+        "materials": [
+          "Concrete",
+          "Dot_Red",
+          "Header_White",
+          "Holder_Clear",
+          "Kiosk_Frame",
+          "Map_Block",
+          "Map_Block.001",
+          "Map_Block.002",
+          "Map_Block.003",
+          "Map_Block.004",
+          "Map_Block.005",
+          "Map_Block.006",
+          "Map_Block.007",
+          "Map_Block.008",
+          "Map_Block.009",
+          "Map_Block.010",
+          "Map_Block.011",
+          "Map_Panel"
+        ],
+        "bbox_xyz": [
+          3.5,
+          1.3333,
+          7.0
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/street_kiosk_wayfinding/qa_report.json",
+      "size_bytes": 137612
+    },
+    {
+      "asset_id": "street_bus_shelter",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_bus_shelter.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "122e7350db867fa03337592d3b3858cbc4b2e4aea323a76f468668cc299cfaed",
+      "last_checked_utc": "2026-12-22T23:02:57.583580+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_bus_shelter/qa_report.json",
+      "last_stats": {
+        "vertices": 4311,
+        "tris": 7664,
+        "smooth_shaded_ratio": 0.8422,
+        "materials": [
+          "Bench_Slat",
+          "Bench_Slat.001",
+          "Bench_Slat.002",
+          "Bench_Slat.003",
+          "Clear_Space_Blue",
+          "Concrete",
+          "Concrete.001",
+          "Poster",
+          "Route_Blue",
+          "Shelter_Frame",
+          "Shelter_Glass",
+          "Shelter_Light"
+        ],
+        "bbox_xyz": [
+          14.5833,
+          14.1667,
+          8.4167
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/street_bus_shelter/qa_report.json",
+      "size_bytes": 154868
+    },
+    {
+      "asset_id": "street_signal_cabinet",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_signal_cabinet.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "122e7350db867fa03337592d3b3858cbc4b2e4aea323a76f468668cc299cfaed",
+      "last_checked_utc": "2026-12-22T23:03:13.160586+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_signal_cabinet/qa_report.json",
+      "last_stats": {
+        "vertices": 3260,
+        "tris": 6080,
+        "smooth_shaded_ratio": 0.9541,
+        "materials": [
+          "Cabinet_Aluminum",
+          "Concrete",
+          "Conduit_PVC",
+          "Conduit_PVC.001",
+          "Handle_Steel",
+          "Handle_Steel.001",
+          "Handle_Steel.002",
+          "Handle_Steel.003",
+          "Handle_Steel.004",
+          "Handle_Steel.005",
+          "Louver_Dark"
+        ],
+        "bbox_xyz": [
+          5.0,
+          3.5808,
+          5.5185
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_signal_cabinet/qa_report.json",
+      "size_bytes": 120696
+    },
+    {
+      "asset_id": "street_signal_mast_arm",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_signal_mast_arm.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T22:59:38.813117+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_signal_mast_arm/qa_report.json",
+      "last_stats": {
+        "vertices": 8776,
+        "tris": 16516,
+        "smooth_shaded_ratio": 0.9541,
+        "materials": [
+          "Lens_Green",
+          "Lens_Red",
+          "Lens_Yellow",
+          "Pole_Galv",
+          "Retroreflective_Yellow",
+          "Sign_Green",
+          "Signal_Housing_Black"
+        ],
+        "bbox_xyz": [
+          6.0,
+          36.0046,
+          22.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_signal_mast_arm/qa_report.json",
+      "size_bytes": 287460
+    },
+    {
+      "asset_id": "street_signal_ped_head",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_signal_ped_head.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T22:59:53.686427+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_signal_ped_head/qa_report.json",
+      "last_stats": {
+        "vertices": 2448,
+        "tris": 4344,
+        "smooth_shaded_ratio": 0.9991,
+        "materials": [
+          "APS_Yellow",
+          "Arrow_Black",
+          "Ped_Hand_Orange",
+          "Ped_Post",
+          "Sign_White",
+          "Signal_Housing_Black"
+        ],
+        "bbox_xyz": [
+          1.5833,
+          2.0208,
+          10.0
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/street_signal_ped_head/qa_report.json",
+      "size_bytes": 103456
+    },
+    {
+      "asset_id": "street_rrfb_beacon",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_rrfb_beacon.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T23:00:09.503632+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_rrfb_beacon/qa_report.json",
+      "last_stats": {
+        "vertices": 2940,
+        "tris": 5500,
+        "smooth_shaded_ratio": 0.9323,
+        "materials": [
+          "APS_Yellow",
+          "RRFB_Amber",
+          "RRFB_Post",
+          "Sign_Black",
+          "Sign_White",
+          "Sign_Yellow",
+          "Solar_Cell"
+        ],
+        "bbox_xyz": [
+          3.5334,
+          1.5797,
+          12.7091
+        ],
+        "qa_approved": true,
+        "warnings": 3
+      },
+      "qa_report": "assets/built/street_rrfb_beacon/qa_report.json",
+      "size_bytes": 114868
+    },
+    {
+      "asset_id": "street_catch_basin_curb",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_catch_basin_curb.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T23:00:25.028861+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_catch_basin_curb/qa_report.json",
+      "last_stats": {
+        "vertices": 3521,
+        "tris": 5944,
+        "smooth_shaded_ratio": 0.987,
+        "materials": [
+          "Cast_Iron",
+          "Concrete",
+          "Stencil_Blue",
+          "Throat_Dark"
+        ],
+        "bbox_xyz": [
+          9.0,
+          5.6667,
+          5.6667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_catch_basin_curb/qa_report.json",
+      "size_bytes": 147740
+    },
+    {
+      "asset_id": "street_crosswalk_ladder",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_crosswalk_ladder.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e23158da3ef884b1e45b8f2b5da0bcc46bfa5b044acf8e4825d602d7bd40d2d9",
+      "last_checked_utc": "2026-12-22T23:04:36.591135+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_crosswalk_ladder/qa_report.json",
+      "last_stats": {
+        "vertices": 928,
+        "tris": 1504,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Thermoplastic_White"
+        ],
+        "bbox_xyz": [
+          30.0,
+          10.0,
+          0.0417
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/street_crosswalk_ladder/qa_report.json",
+      "size_bytes": 38384
+    },
+    {
+      "asset_id": "street_curb_gutter",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_curb_gutter.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T23:00:48.169917+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_curb_gutter/qa_report.json",
+      "last_stats": {
+        "vertices": 294,
+        "tris": 576,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Concrete",
+          "Joint_Filler"
+        ],
+        "bbox_xyz": [
+          9.9583,
+          2.5,
+          0.834
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/street_curb_gutter/qa_report.json",
+      "size_bytes": 12500
+    },
+    {
+      "asset_id": "street_curb_ramp",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_curb_ramp.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e23158da3ef884b1e45b8f2b5da0bcc46bfa5b044acf8e4825d602d7bd40d2d9",
+      "last_checked_utc": "2026-12-22T23:05:16.383685+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_curb_ramp/qa_report.json",
+      "last_stats": {
+        "vertices": 32043,
+        "tris": 21864,
+        "smooth_shaded_ratio": 0.9954,
+        "materials": [
+          "Concrete",
+          "Detectable_Warning_Yellow"
+        ],
+        "bbox_xyz": [
+          14.0,
+          12.0024,
+          1.1667
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/street_curb_ramp/qa_report.json",
+      "size_bytes": 908096
+    },
+    {
+      "asset_id": "street_sidewalk_5ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_street_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/street_sidewalk_5ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "0788ceab4fa7891d04239e812e33cbd8a335959a4e4f3f0fdbf27c32567073c4",
+      "last_checked_utc": "2026-12-22T23:01:19.669832+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/street_sidewalk_5ft/qa_report.json",
+      "last_stats": {
+        "vertices": 1040,
+        "tris": 1692,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Concrete",
+          "Joint_Dark",
+          "Joint_Dark.001",
+          "Joint_Dark.002",
+          "Joint_Filler",
+          "Joint_Filler.001"
+        ],
+        "bbox_xyz": [
+          20.0417,
+          5.005,
+          0.4326
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/street_sidewalk_5ft/qa_report.json",
+      "size_bytes": 46640
     }
   ]
 }

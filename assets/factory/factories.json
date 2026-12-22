@@ -2007,14 +2007,36 @@
       "prefixes": [
         "street_hydrant_",
         "street_bollard_",
-        "street_light_"
+        "street_light_",
+        "street_bike_rack_u",
+        "street_bin_trash_recycle",
+        "street_fountain_hilo",
+        "street_kiosk_wayfinding",
+        "street_bus_shelter",
+        "street_signal_cabinet",
+        "street_signal_mast_arm",
+        "street_signal_ped_head",
+        "street_rrfb_beacon",
+        "street_catch_basin_curb",
+        "street_crosswalk_ladder",
+        "street_curb_gutter",
+        "street_curb_ramp",
+        "street_sidewalk_5ft"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_street_furniture.py"
       ],
       "products": [],
       "consumes": {
-        "standards": [],
+        "standards": [
+          "street.amenities",
+          "street.signals",
+          "street.civil",
+          "parking.curb_ramps",
+          "parking.sidewalks",
+          "parking.crossings",
+          "traffic.signals"
+        ],
         "stock": []
       },
       "audits": [
@@ -2381,6 +2403,52 @@
         "rules",
         "depth",
         "warehouse_code"
+      ]
+    },
+    "security": {
+      "prefixes": [
+        "sec_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_security.py"
+      ],
+      "products": [
+        "sec_alarm_keypad",
+        "sec_alarm_panel",
+        "sec_contact_door",
+        "sec_contact_window",
+        "sec_deadbolt_double",
+        "sec_deadbolt_single",
+        "sec_key_cut",
+        "sec_key_ring",
+        "sec_lock_privacy_emergency_key",
+        "sec_lockbox_key",
+        "sec_lockset_entry_knob",
+        "sec_lockset_lever_passage",
+        "sec_motion_pir",
+        "sec_patio_bar",
+        "sec_siren_indoor",
+        "sec_smart_lock_keypad",
+        "sec_smoke_co_combo",
+        "sec_spare_key_rock",
+        "sec_storm_door_latch",
+        "sec_strike_plate",
+        "sec_window_sash_lock"
+      ],
+      "consumes": {
+        "standards": [
+          "security.items",
+          "security.door",
+          "mep.devices"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
       ]
     }
   },
