@@ -28,7 +28,7 @@ HEIGHTS = [
     ("Receptacle, general (centre)", 16, "NEC 210.52 spacing; trade standard 12-18 in AFF, plant uses 16 in"),
     ("Receptacle, countertop", 42, "NEC 210.52(C): within 20 in above counter; 36 in counter + 6 in splash zone"),
     ("Receptacle, vanity", 42, "NEC 210.52(D): within 36 in of basin, above vanity top"),
-    ("Receptacle, garage / laundry", 48, "above bench / appliance height, GFCI per NEC 210.8"),
+    ("Receptacle, garage", 48, "above the workbench and car-door swing; GFCI per NEC 210.8(A)(2)"),
     ("Switch (centre)", 48, "ADA 308 reach range 15-48 in; trade standard 48 in AFF"),
     ("Thermostat", 54, "mep_standards thermostat_aff_in; out of drafts and sun"),
     ("Smoke / CO alarm", "ceiling", "NFPA 72: ceiling, 4 in min from wall; IRC R314/R315"),
@@ -159,6 +159,8 @@ def build(hid: str) -> dict:
                     z0, z1 = ((54, 54 + 30) if up else (0, 36) if c["kind"] not in ("fridge", "tall", "pantry") else (0, 84))
                     if c["kind"] in ("range_hood", "hood"):
                         z0, z1 = 66, 72
+                    if "z_in" in c:                       # uppers carry their own height
+                        z0, z1 = c["z_in"], c["z_in"] + c["h_in"]
                     items.append({"t": "cab", "label": c["kind"].replace("_", " "), "product": c.get("product"),
                                   "u0": R(uc - c["w_in"] / 24, 2), "u1": R(uc + c["w_in"] / 24, 2), "z0": z0, "z1": z1})
             if not items:
@@ -225,11 +227,12 @@ def _heights(h, elec, hvac, pl) -> list:
         "Receptacle, general (centre)": _mode([x["z_in"] for x in rec if x["z_in"] < 30 and x["room"] != kit]),
         "Receptacle, countertop": _mode([x["z_in"] for x in rec if x["room"] == kit and x["z_in"] > 36]),
         "Receptacle, vanity": _mode([x["z_in"] for x in rec if "bath" in x["room"] and x["z_in"] > 30]),
-        "Receptacle, garage / laundry": _mode([x["z_in"] for x in rec if any(k in x["room"] for k in ("garage", "mech", "laundry"))]),
+        "Receptacle, garage": _mode([x["z_in"] for x in rec if "garage" in x["room"]]),
         "Switch (centre)": _mode([x["z_in"] for x in dv if x["kind"] == "switch"]),
         "Thermostat": hvac["thermostat"]["aff_in"],
         "Bath vanity top": ptop("vanity"), "Mirror bottom": pz("mirror"), "Towel bar": pz("towel_bar"),
         "Toilet paper holder (centre)": pz("tp_holder"), "Range hood bottom": pz("hood"),
+        "Upper cabinet bottom": _mode([c["z_in"] for c in h.kitchen()["pieces"] if c["kind"] == "upper"]),
     }
     out = []
     for what, std, rule in HEIGHTS:

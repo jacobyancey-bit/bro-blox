@@ -1,0 +1,54 @@
+{
+  "_doc": "Trash, recycling and bulky-item services: containers, trucks, crews, the weekly schedule, what is recyclable, and what happens when a resident misses pickup. Feeds the waste line (products), the service schedule in the game and NPC crews. Inches unless _ft. Fictional hauler names only (L2).",
+  "_sources": {
+    "ansi_z245": "ANSI Z245.1 refuse collection equipment safety (rear / side / front loaders, riding steps, cart tippers); ANSI Z245.30/.60 wheeled carts and container compatibility",
+    "epa_recycling": "US EPA 'Recycle Right' and typical municipal single-stream guidance: paper, flattened cardboard, plastic bottles / jugs / tubs, metal cans, glass bottles and jars; no bags, film, food-soiled paper, foam, batteries, electronics, hoses or tanglers",
+    "osha": "OSHA 1910.176 and hauler practice: crew rides only on the rear steps at < 10 mph, steps off before backing",
+    "municipal": "Typical municipal service rules: carts at the curb by 6 am (or the night before after 6 pm), lids closed, 3 ft between carts and from mailboxes / cars; extra and bulky pickups by request for a fee"
+  },
+  "hauler": {"name": "Tidewheel Waste & Recycling", "phone": "555-0142", "fictional": true},
+  "containers": {
+    "waste_cart_trash_96": {"gal": 96, "colour": "dark grey", "lid": "black", "wheels_in": 10, "h_in": 46, "w_in": 26, "d_in": 34, "lift": "ANSI Z245.60 lift bar + grippable body", "max_lb": 335},
+    "waste_cart_recycle_96": {"gal": 96, "colour": "dark grey", "lid": "blue", "label": "RECYCLE - no bags, no food", "max_lb": 335},
+    "waste_cart_yard_96": {"gal": 96, "lid": "green", "label": "YARD WASTE ONLY", "season": "spring-fall"},
+    "waste_cart_trash_64": {"gal": 64, "lid": "black", "h_in": 42, "why": "small household option, lower fee"},
+    "waste_bin_kitchen_13": {"gal": 13, "where": "kitchen pull-out / step can (home_trash_recycle_pullout feeds the carts)"},
+    "waste_bag_trash_33": {"gal": 33, "colour": "black", "carry": "one hand, ties closed"},
+    "waste_dumpster_frontload_4yd": {"yd3": 4, "size_in": [72, 60, 56], "lids": "2 plastic", "sleeves": "fork pockets", "why": "shops on main street"},
+    "waste_dumpster_frontload_8yd": {"yd3": 8, "size_in": [80, 72, 82], "why": "the music store + grocer"},
+    "waste_dumpster_recycle_cardboard_8yd": {"yd3": 8, "label": "CARDBOARD ONLY - break down boxes", "why": "retail box flow"},
+    "waste_rolloff_20yd": {"yd3": 20, "size_ft": [22, 7.5, 4.5], "why": "work site / renovation debris"},
+    "waste_compactor_self_contained": {"yd3": 30, "where": "grocer back dock"},
+    "waste_enclosure_masonry": {"size_ft": [12, 10, 6], "gates": "steel 2-leaf with drop rods", "why": "screens dumpsters from the street (typical zoning)"}
+  },
+  "trucks": {
+    "fleet_truck_refuse_rearload_25": {"yd3": 25, "crew": 3, "how": "driver + 2 helpers ride the rear steps, step off, roll each cart to the hopper, hook it on the tipper (or toss bags), step back on", "steps": "riding steps + grab handles (ANSI Z245.1)", "speed_with_riders_mph": 10, "why": "older routes, alleys, bags allowed"},
+    "fleet_truck_refuse_asl_27": {"yd3": 27, "crew": 1, "how": "automated side loader: driver lines the arm up with the cart at the curb, the arm grabs, lifts, tips and sets the cart back", "cart_rules": "handles facing the house, arrow to the street, 3 ft clear all round", "why": "modern residential routes"},
+    "fleet_truck_refuse_frontload_40": {"yd3": 40, "crew": 1, "how": "forks into the dumpster sleeves, lifted over the cab", "why": "commercial dumpsters"},
+    "fleet_truck_rolloff_hook": {"how": "cable / hook hoist drags the roll-off onto the bed"},
+    "fleet_truck_recycle_asl_27": {"yd3": 27, "crew": 1, "body_colour": "blue", "how": "same as the trash ASL but empties the blue-lid carts only"}
+  },
+  "schedule": {
+    "trash_day": "Tuesday", "recycle_day": "Tuesday, every other week", "yard_day": "Thursday (spring-fall)",
+    "curb_by": "06:00", "route_window": ["06:30", "14:00"], "put_out_from": "18:00 the day before", "bring_in_by": "20:00 pickup day",
+    "notice": "the player's phone / fridge calendar reminds the night before",
+    "miss": {
+      "options": ["call the hauler for a special pickup (fee $25, next business day)", "wait a week: bags pile up beside the cart"],
+      "pile_up": {"per_missed_week_bags": 4, "effects": ["smell (green haze)", "flies / raccoons at night", "neighbours comment", "HOA / city notice after 2 weeks", "fine after 3 weeks ($50)"]},
+      "overfull": "lid must close; bags on top or beside the cart are left behind unless an extra-bag sticker ($3) is on them"
+    },
+    "bulky": {"by": "call ahead", "fee": 35, "items": ["sofa", "mattress", "appliance (freon tagged)", "furniture"], "where": "curb by 06:00 on the scheduled day"}
+  },
+  "recycling": {
+    "accepted": ["newspaper, mail, office paper", "flattened cardboard and paperboard (cereal boxes)", "plastic bottles, jugs and tubs #1 and #2 (rinsed, caps on)", "aluminium and steel cans (rinsed)", "glass bottles and jars (rinsed, lids off)", "cartons (milk / juice)"],
+    "rejected": ["plastic bags and film", "food-soiled paper (greasy pizza boxes, napkins)", "foam (polystyrene)", "batteries (fire risk) - take to the hardware store drop-off", "electronics - e-waste day", "hoses, cords, chains (tanglers)", "clothing and textiles", "ceramics, window glass, mirrors", "propane tanks", "#3-#7 plastics unless the city says so"],
+    "contamination": {"rule": "a cart with rejected items is tagged OOPS and not emptied", "inspect": "the driver checks the cart camera / lifts the lid; the game shows what was wrong"},
+    "item_tag": "every product sheet carries recycle_class (paper, cardboard, plastic_1, plastic_2, metal_can, glass, carton, none, hazardous, e_waste) so the game sorts it"
+  },
+  "commercial": {
+    "dumpster_service": "front-load 2-3x a week for shops, daily for the grocer",
+    "cardboard": "separate cardboard dumpster; the store breaks boxes down at receiving",
+    "grease": "restaurant grease bin (diner) collected monthly",
+    "work_site": "20 yd roll-off swapped when full"
+  }
+}

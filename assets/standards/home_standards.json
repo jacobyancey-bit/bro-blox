@@ -905,7 +905,15 @@
         "corner_blind"
       ],
       "h_bottom_in": 54,
-      "depth_in": 12
+      "depth_in": 12,
+      "h_in": 36,
+      "window_clear_in": 3,
+      "over_fridge": {
+        "h_in": 15,
+        "depth_in": 24,
+        "above_in": 72
+      },
+      "_doc": "NKBA: uppers 15-18 in above the 36 in counter (bottom 54 in), 12 in deep; 36 in tall under a 9 ft ceiling leaves room for crown; never over a window (3 in casing clearance) or the range (the hood takes that space); a 24 in deep 15 in cabinet over the fridge"
     },
     "left_run": {
       "wall": "left",

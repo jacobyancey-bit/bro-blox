@@ -163,7 +163,7 @@ def build_pipe(aid, k):
     p = PIPE["pvc_dwv"][nom]
     tube(k, "Pipe", [(-L / 2, 0, p["od"] / 2), (L / 2, 0, p["od"] / 2)], p["od"], k.pvc, n=16)
     # printed line (ASTM marking stripe)
-    box(k, "Marking", -L / 3, L / 3, -0.05, 0.05, p["od"] - 0.02, p["od"] + 0.01, k.dark, bevel=0.3)
+    box(k, "PrintLine", -L / 3, L / 3, -0.05, 0.05, p["od"] - 0.02, p["od"] + 0.01, k.dark, bevel=0.3)
     for s in (-1, 1):
         k.port(f"End{s}", (s * L / 2, 0, p["od"] / 2), float(nom), "dwv_solvent")
     return {"od_in": p["od"], "wall_in": p["wall"], "nominal_in": float(nom), "per": "ft"}
@@ -175,27 +175,27 @@ def build_dwv(aid, k):
     od, hod, sk = p["od"], p["od"] + 0.35, p["socket"] + 0.5
     zc = hod / 2
     if aid == "plumb_dwv_sanitary_tee":
-        tube(k, "Run", [(0, 0, -4), (0, 0, 4)], od, k.pvc)
+        tube(k, "TeeRun", [(0, 0, -4), (0, 0, 4)], od, k.pvc)
         hub(k, "HubTop", (0, 0, 4), "z", hod, sk, k.pvc)
         hub(k, "HubBot", (0, 0, -4), "z", hod, sk, k.pvc)
         # branch sweeps DOWN into the stack (sanitary pattern: flow turns downstream)
-        tube(k, "Branch", [(4.5, 0, 0), (2.2, 0, 0)] + arc((2.2, 0, -2.2), 2.2, 90, 180, n=12)[1:], od, k.pvc, n=3)
+        tube(k, "TeeBranch", [(4.5, 0, 0), (2.2, 0, 0)] + arc((2.2, 0, -2.2), 2.2, 90, 180, n=12)[1:], od, k.pvc, n=3)
         hub(k, "HubSide", (4.5, 0, 0), "x", hod, sk, k.pvc)
         k.port("Top", (0, 0, 4 + sk / 2), 2.0, "dwv_hub"); k.port("Bottom", (0, 0, -4 - sk / 2), 2.0, "dwv_hub"); k.port("Side", (4.5 + sk / 2, 0, 0), 2.0, "dwv_hub")
         return {"nominal_in": 2.0, "use": "horizontal branch into a vertical stack (sweep turns downstream)"}
     if aid == "plumb_dwv_wye":
-        tube(k, "Run", [(-4.5, 0, zc), (4.5, 0, zc)], od, k.pvc)
+        tube(k, "WyeRun", [(-4.5, 0, zc), (4.5, 0, zc)], od, k.pvc)
         for s in (-1, 1):
             hub(k, f"HubRun{s}", (s * 4.5, 0, zc), "x", hod, sk, k.pvc)
         c45 = math.cos(math.radians(45))
-        tube(k, "Branch", [(0, 0, zc), (4.5 * c45, 4.5 * c45, zc)], od, k.pvc)
+        tube(k, "WyeBranch", [(0, 0, zc), (4.5 * c45, 4.5 * c45, zc)], od, k.pvc)
         b = sweep("HubBranch", [((4.5 * c45 + t * c45) * IN, (4.5 * c45 + t * c45) * IN, zc * IN) for t in (0, sk * 0.5, sk)], hod / 2 * IN, k.pvc, segs=32)
         k.add(b)
         k.port("RunIn", (-4.5 - sk / 2, 0, zc), 2.0, "dwv_hub"); k.port("RunOut", (4.5 + sk / 2, 0, zc), 2.0, "dwv_hub"); k.port("Branch", (6.0, 6.0, zc), 2.0, "dwv_hub")
         return {"nominal_in": 2.0, "angle_deg": 45}
     if aid == "plumb_dwv_long_sweep":
         R = 3.5
-        tube(k, "Bend", arc((R, 0, 0), R, 180, 90, n=24), od, k.pvc, n=2)
+        tube(k, "SweepBend", arc((R, 0, 0), R, 180, 90, n=24), od, k.pvc, n=2)
         hub(k, "HubA", (0, 0, -sk / 2 + 0.2), "z", hod, sk, k.pvc)
         hub(k, "HubB", (R + sk / 2 - 0.2, 0, R), "x", hod, sk, k.pvc)
         k.port("A", (0, 0, -sk), 2.0, "dwv_hub"); k.port("B", (R + sk, 0, R), 2.0, "dwv_hub")
@@ -210,7 +210,7 @@ def build_dwv(aid, k):
         return {"nominal_in": 1.5, "seal_in": 2.0, "use": "lavatory / sink trap; arm to the vent within trap_arm_max_ft"}
     if aid == "plumb_dwv_closet_flange":
         q = PIPE["pvc_dwv"]["4"]
-        tube(k, "Stub", [(0, 0, -4), (0, 0, 0)], q["od"] - 0.6, k.pvc)
+        tube(k, "PipeStub", [(0, 0, -4), (0, 0, 0)], q["od"] - 0.6, k.pvc)
         ring = lathe("Flange", [(2.0 * IN, 0), (3.5 * IN, 0), (3.5 * IN, 0.25 * IN), (2.0 * IN, 0.25 * IN)], k.pvc, segs=64, closed=True)
         k.add(ring)
         for i in range(4):
@@ -225,9 +225,12 @@ def build_dwv(aid, k):
         k.port("Pipe", (0, 0, 0), 2.0, "dwv_spigot")
         return {"nominal_in": 2.0}
     if aid == "plumb_dwv_test_tee":
-        tube(k, "Run", [(0, 0, 0), (0, 0, 8)], hod, k.pvc)
-        tube(k, "Branch", [(0, 0, 4), (2.6, 0, 4)], hod, k.pvc)
+        tube(k, "TeeRun", [(0, 0, sk), (0, 0, 8 - sk)], od, k.pvc)
+        hub(k, "HubBot", (0, 0, sk / 2), "z", hod, sk, k.pvc)
+        hub(k, "HubTop", (0, 0, 8 - sk / 2), "z", hod, sk, k.pvc)
+        tube(k, "TeeBranch", [(0, 0, 4), (2.6, 0, 4)], hod, k.pvc)
         disc(k, "TestCap", (2.6, 0, 4), od / 2, 0.5, k.pvc, axis="x")
+        box(k, "CapNut", 2.9, 3.6, -0.5, 0.5, 3.5, 4.5, k.pvc, bevel=0.15)        # square drive on the threaded test plug
         k.port("Top", (0, 0, 8), 2.0, "dwv_hub"); k.port("Bottom", (0, 0, 0), 2.0, "dwv_hub")
         return {"nominal_in": 2.0, "use": "air / water test point, cleanout"}
     raise KeyError(aid)
@@ -236,12 +239,12 @@ def build_dwv(aid, k):
 def build_pex(aid, k):
     if aid == "plumb_pex_crimp_ring":
         r = PIPE["pex"]["0.5"]["od"] / 2
-        k.add(lathe("Ring", [((r + 0.02) * IN, 0), ((r + 0.08) * IN, 0), ((r + 0.08) * IN, 0.3 * IN), ((r + 0.02) * IN, 0.3 * IN)], k.copper, segs=64, closed=True))
+        k.add(lathe("PexCrimpRing", [((r + 0.02) * IN, 0), ((r + 0.08) * IN, 0), ((r + 0.08) * IN, 0.3 * IN), ((r + 0.02) * IN, 0.3 * IN)], k.copper, segs=64, closed=True))
         k.port("Pex", (0, 0, 0.15), 0.5, "pex_crimp")
         return {"nominal_in": 0.5, "standard": "ASTM F1807 crimp ring"}
     if aid == "plumb_pex_stub_out_ell":
         od = PIPE["copper_l"]["0.5"]["od"]
-        tube(k, "Ell", [(0, 0, 0), (0, 0, 3)] + arc((2.0, 0, 3), 2.0, 180, 90, n=12)[1:] + [(8, 0, 5)], od, k.copper, n=3)
+        tube(k, "PipeStubEll", [(0, 0, 0), (0, 0, 3)] + arc((2.0, 0, 3), 2.0, 180, 90, n=12)[1:] + [(8, 0, 5)], od, k.copper, n=3)
         box(k, "Bracket", -1.5, 1.5, -0.1, 0.1, 0.5, 2.5, k.steel, bevel=0.2)
         k.port("Pex", (0, 0, 0), 0.5, "pex_crimp"); k.port("Stop", (8, 0, 5), 0.5, "compression")
         return {"nominal_in": 0.5, "rough_in_h_in": FR["sink_rough_in"]["supply_h_in"]}
@@ -250,6 +253,8 @@ def build_pex(aid, k):
         L = f["ports"] / 2 * f["pitch"] + 4
         for row, (mat, z) in enumerate(((k.red, 8), (k.blue, 2))):
             tube(k, f"Header{row}", [(-L / 2, 0, z), (L / 2, 0, z)], f["header_dia"], k.copper, n=12)
+            disc(k, f"UnionNut{row}", (-L / 2 - 0.4, 0, z), f["header_dia"] / 2 + 0.25, 0.8, k.brass, axis="x")   # supply-end union
+            disc(k, f"EndCap{row}", (L / 2, 0, z), f["header_dia"] / 2 + 0.1, 0.5, k.copper, axis="x")
             for i in range(f["ports"] // 2):
                 x = -L / 2 + 2 + i * f["pitch"]
                 tube(k, f"Port{row}_{i}", [(x, 0, z), (x, 0, z - 1.6 if row == 1 else z + 1.6)], 0.62, k.brass, n=3, segs=24)
@@ -266,7 +271,11 @@ def build_valve(aid, k):
         od = PIPE["copper_l"]["1"]["od"]
         tube(k, "Body", [(-2.5, 0, 1.2), (2.5, 0, 1.2)], od + 0.5, k.brass, n=8)
         k.add(lathe("Ball", [(0, 0), (0.9 * IN, 0), (0.95 * IN, 0.5 * IN), (0.9 * IN, 1.0 * IN), (0, 1.0 * IN)], k.brass, segs=48, location=(0, 0, 0.7 * IN)))
+        tube(k, "Stem", [(0, 0, 1.7), (0, 0, 2.35)], 0.35, k.brass, n=3, segs=24)
+        disc(k, "PackingNut", (0, 0, 1.65), 0.42, 0.3, k.brass)
         box(k, "Lever", -0.4, 4.5, -0.3, 0.3, 2.3, 2.6, M("pex_red", 0.5), bevel=0.25)
+        for s, nm in ((-1, "Inlet"), (1, "Outlet")):
+            hub(k, f"{nm}Cup", (s * 2.2, 0, 1.2), "x", od + 0.25, 0.9, k.brass)            # sweat cups
         k.port("In", (-2.5, 0, 1.2), 1.0, "sweat"); k.port("Out", (2.5, 0, 1.2), 1.0, "sweat")
         return {"nominal_in": 1.0, "turn": "quarter"}
     if aid == "plumb_valve_stop_angle":
@@ -280,7 +289,11 @@ def build_valve(aid, k):
     if aid == "plumb_valve_prv":
         tube(k, "Body", [(-3, 0, 1.2), (3, 0, 1.2)], 1.8, k.brass, n=8)
         k.add(lathe("Bell", [(0, 0), (1.6 * IN, 0), (1.7 * IN, 1.2 * IN), (1.2 * IN, 2.6 * IN), (0.4 * IN, 3.0 * IN), (0, 3.0 * IN)], k.brass, segs=48, location=(0, 0, 1.8 * IN)))
-        box(k, "AdjustNut", -0.4, 0.4, -0.4, 0.4, 4.8, 5.6, k.brass, bevel=0.15)
+        tube(k, "BonnetStem", [(0, 0, 4.6), (0, 0, 6.2)], 0.4, k.brass, n=3, segs=24)    # adjusting screw through the bonnet
+        box(k, "AdjustNut", -0.4, 0.4, -0.4, 0.4, 4.8, 5.6, k.brass, bevel=0.15)      # lock nut
+        box(k, "AdjustHandle", -1.1, 1.1, -0.18, 0.18, 6.0, 6.4, k.brass, bevel=0.3)  # T-handle adjuster
+        for s, nm in ((-1, "Inlet"), (1, "Outlet")):
+            disc(k, f"{nm}UnionNut", (s * 3.2, 0, 1.2), 1.15, 0.9, k.brass, axis="x")
         k.port("In", (-3, 0, 1.2), 1.0, "union"); k.port("Out", (3, 0, 1.2), 1.0, "union")
         return {"setpoint_psi": 60, "standard": "ASSE 1003"}
     if aid == "plumb_valve_shower_mixing":
@@ -289,6 +302,10 @@ def build_valve(aid, k):
         k.add(lathe("HandleHub", [(0, 0), (1.0 * IN, 0), (0.9 * IN, 1.2 * IN), (0, 1.3 * IN)], k.chrome, segs=48, location=(0, -0.4 * IN, 0))).rotation_euler = (math.pi / 2, 0, 0)
         box(k, "Lever", -0.5, 0.5, -2.2, -1.4, -0.4, 3.0, k.chrome, bevel=0.3)
         box(k, "ValveBody", -1.6, 1.6, 0.5, 3.5, -1.6, 1.6, k.brass, bevel=0.2)
+        tube(k, "CartridgeStem", [(0, 0.5, 0), (0, -0.4, 0)], 0.45, k.brass, n=3, segs=24)
+        disc(k, "BonnetNut", (0, 0.55, 0), 0.9, 0.4, k.brass, axis="-y")
+        for s, nm in ((-1, "InletHot"), (1, "InletCold")):
+            tube(k, nm, [(s * 1.6, 2, 0), (s * 2.6, 2, 0)], 0.625, k.copper, n=3)
         for z, nm in ((4.0, "ToShower"), (-4.0, "ToSpout")):
             tube(k, nm, [(0, 2, 1.6 * (1 if z > 0 else -1)), (0, 2, z)], 0.625, k.copper, n=6)
         k.port("Hot", (-1.6, 2, 0), 0.5, "pex_crimp"); k.port("Cold", (1.6, 2, 0), 0.5, "pex_crimp")
@@ -297,11 +314,14 @@ def build_valve(aid, k):
     if aid in ("plumb_valve_washer_box", "plumb_valve_ice_maker_box"):
         wash = aid == "plumb_valve_washer_box"
         W, H = (8.5, 7.5) if wash else (4.5, 6.0)
-        box(k, "Box", -W / 2, W / 2, 0, 3.5, 0, H, k.white, bevel=0.06)
+        box(k, "BoxBody", -W / 2, W / 2, 0, 3.5, 0, H, k.white, bevel=0.06)
         box(k, "Recess", -W / 2 + 0.5, W / 2 - 0.5, -0.05, 0.1, 0.5, H - 0.5, k.dark, bevel=0.04)
         xs = (-W / 4, W / 4) if wash else (0,)
         for i, x in enumerate(xs):
-            tube(k, f"Valve{i}", [(x, 1.5, H - 2.0), (x, -0.8, H - 2.0)], 0.7, k.brass, n=4)
+            tube(k, f"Valve{i}", [(x, 1.5, H - 2.0), (x, -0.5, H - 2.0)], 0.7, k.brass, n=4)
+            tube(k, f"Stem{i}", [(x, -0.5, H - 2.0), (x, -0.95, H - 2.0)], 0.3, k.brass, n=2, segs=24)
+            disc(k, f"PackingNut{i}", (x, -0.45, H - 2.0), 0.42, 0.25, k.brass, axis="-y")
+            tube(k, f"Inlet{i}", [(x, 1.5, H - 2.0), (x, 3.5, H - 2.0)], 0.62, k.brass, n=3)
             box(k, f"Handle{i}", x - 0.9, x + 0.9, -1.2, -0.9, H - 2.4, H - 1.6, k.red if i == 0 else k.blue, bevel=0.3)
             k.port(f"Supply{i}", (x, 3.5, H - 2.0), 0.5, "pex_crimp")
         if wash:
@@ -336,6 +356,8 @@ def build_fixture(aid, k):
         lever(k, "FlushLever", (-tw / 2 + 1.5, f["d"] / 2 - td - 0.3, tz + th - 2.5), 3.0, k.chrome)
         for s in (-1, 1):
             disc(k, f"BoltCap{s}", (s * 4.5, -(f["d"] / 2 - bl / 2 - 3.5), 0), 0.55, 1.0, k.china)
+            disc(k, f"TankBoltNut{s}", (s * 2.5, f["d"] / 2 - td / 2, tz - 0.5), 0.35, 0.5, k.brass)   # tank-to-bowl bolts
+        tube(k, "FillValve", [(tw / 2 - 2.5, f["d"] / 2 - td / 2, tz - 1.5), (tw / 2 - 2.5, f["d"] / 2 - td / 2, tz)], 1.1, k.white, n=3)
         k.port("Flange", (0, f["d"] / 2 - FR["toilet_rough_in"]["wall_to_flange_in"], 0), 3.0, "closet_bolt")
         k.port("Supply", (-FR["toilet_rough_in"]["supply_offset_in"], f["d"] / 2, FR["toilet_rough_in"]["supply_h_in"]), 0.375, "compression")
         return {"rough_in": f["rough_in"], "rim_h_in": rim, "gpf": f["gpf"], "seat_h_in": rim + 1.0}
@@ -346,7 +368,12 @@ def build_fixture(aid, k):
         outer.scale = (1.0, d / w, 1.0)
         k.add(outer)
         disc(k, "Drain", (0, 0, 0.6), f["drain"] / 2 + 0.2, 0.15, k.chrome)
+        disc(k, "OverflowRing", (0, -d / 2 * 0.72, dep * 0.8), 0.6, 0.15, k.chrome, axis="-y")
         tube(k, "Tailpiece", [(0, 0, 0.6), (0, 0, -5)], 1.25, k.chrome, n=6)
+        disc(k, "DrainNut", (0, 0, -0.6), 0.95, 0.5, k.chrome)
+        for i in range(4):          # undermount clips screw to the counter underside (rim top = z 0 of the counter)
+            a = math.pi / 4 + i * math.pi / 2
+            box(k, f"MountClip{i}", w / 2 * 1.02 * math.cos(a) - 0.5, w / 2 * 1.02 * math.cos(a) + 0.5, d / 2 * 1.02 * math.sin(a) - 0.5, d / 2 * 1.02 * math.sin(a) + 0.5, dep - 0.4, dep + 0.3, k.steel, bevel=0.15)
         k.port("Drain", (0, 0, -5), 1.25, "slip_joint")
         return {"bowl_in": [w, d, dep]}
     if aid == "plumb_sink_kitchen_double":
@@ -359,9 +386,12 @@ def build_fixture(aid, k):
             box(k, f"BowlInside{i}", cx - bw / 2 + 0.6, cx + bw / 2 - 0.6, -d / 2 + 2.1, d / 2 - 3.1, dep - 0.2, dep + rim + 0.02, k.dark, bevel=0.15)
             disc(k, f"Strainer{i}", (cx, 0, dep - 0.1), 2.2, 0.35, k.steel)
             tube(k, f"Tail{i}", [(cx, 0, 0), (cx, 0, -4)], 1.5, k.chrome, n=6)
+            disc(k, f"StrainerNut{i}", (cx, 0, -0.6), 1.5, 0.6, k.chrome)
             k.port(f"Drain{i}", (cx, 0, -4), 1.5, "slip_joint")
         for j, x in enumerate((-3, 0, 3)):
             disc(k, f"FaucetHole{j}", (x, d / 2 - 1.2, dep + rim), 0.7, 0.05, k.dark)
+        for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):   # drop-in rim clips pull the deck down onto the counter
+            box(k, f"MountClip{i}", sx * (w / 2 - 1.2) - 0.5, sx * (w / 2 - 1.2) + 0.5, sy * (d / 2 - 1.2) - 0.4, sy * (d / 2 - 1.2) + 0.4, dep - 1.0, dep, k.steel, bevel=0.15)
         return {"bowls": 2, "depth_in": dep, "counter_cutout_in": [w - 1, d - 1]}
     if aid == "plumb_laundry_sink":
         w, d, H, dep = f["w"], f["d"], f["h"], f["depth"]
@@ -371,6 +401,10 @@ def build_fixture(aid, k):
             tube(k, f"Leg{i}", [(sx * (w / 2 - 1.5), sy * (d / 2 - 1.5), 0), (sx * (w / 2 - 1.5), sy * (d / 2 - 1.5), H - dep - 1)], 1.5, k.acrylic, n=8)
         tube(k, "Spout", [(0, d / 2 - 1, H), (0, d / 2 - 1, H + 7)] + arc((0, d / 2 - 4, H + 7), 3, 0, 180, plane="xz", n=10)[1:2] + [(0, d / 2 - 6, H + 5)], 0.8, k.chrome, n=4)
         tube(k, "Drain", [(0, 0, H - dep - 1), (0, 0, H - dep - 6)], 1.5, k.pvc, n=4)
+        disc(k, "Strainer", (0, 0, H - dep - 0.05), 1.6, 0.15, k.chrome)
+        for s, mat in ((-1, k.red), (1, k.blue)):      # the tub ships with its two-handle faucet
+            k.add(lathe(f"Handle{s}", [(0, 0), (0.7 * IN, 0), (0.55 * IN, 1.0 * IN), (0, 1.3 * IN)], k.chrome, segs=40, location=(s * 3 * IN, (d / 2 - 1) * IN, H * IN)))
+            disc(k, f"HandleIndex{s}", (s * 3, d / 2 - 1, H + 1.3), 0.25, 0.08, mat)
         k.port("Drain", (0, 0, H - dep - 6), 1.5, "slip_joint")
         k.port("Hot", (-3, d / 2, H - dep - 3), 0.5, "compression"); k.port("Cold", (3, d / 2, H - dep - 3), 0.5, "compression")
         return {"depth_in": dep}
@@ -385,7 +419,10 @@ def build_fixture(aid, k):
         box(k, "BasinWalls", -w / 2 + 3.2, w / 2 - 3.2, -d / 2 + 4.2, d / 2 - 3.2, 2.5, th - 1.5, M("acrylic", 0.3), bevel=0.35)
         drain_x = -w / 2 + 7 if f["drain_end"] == "left" else w / 2 - 7
         disc(k, "Drain", (drain_x, 0, 2.5), 1.4, 0.15, k.chrome)
-        disc(k, "Overflow", (drain_x - 3.5 * (1 if drain_x < 0 else -1), 0, th - 4), 1.3, 0.3, k.chrome, axis="x")
+        ox = drain_x - 3.5 * (1 if drain_x < 0 else -1)
+        disc(k, "Overflow", (ox, 0, th - 4), 1.3, 0.3, k.chrome, axis="x")
+        box(k, "TripLever", ox - 0.2, ox + 0.2, -1.6, -0.6, th - 3.8, th - 3.4, k.chrome, bevel=0.35)   # waste-and-overflow trip lever
+        disc(k, "DrainStrainer", (drain_x, 0, 2.62), 0.9, 0.08, k.dark)
         box(k, "WallBack", -w / 2, w / 2, d / 2 - 0.5, d / 2, th, wh, k.acrylic, bevel=0.06)
         for s in (-1, 1):
             box(k, f"WallEnd{s}", s * w / 2 - (0.5 if s > 0 else 0), s * w / 2 + (0.5 if s < 0 else 0), -d / 2, d / 2 - 0.5, th, wh, k.acrylic, bevel=0.06)
@@ -434,6 +471,8 @@ def build_fixture(aid, k):
         head.rotation_euler = (math.radians(200), 0, 0)
         head.location = (0, -f["arm"] * IN, -1.5 * IN)
         k.add(head)
+        disc(k, "ArmNut", (0, -f["arm"] + 0.2, -1.4), 0.55, 0.5, k.chrome, axis="-y")        # swivel ball nut
+        box(k, "SprayKnob", f["dia"] / 2 - 0.4, f["dia"] / 2 + 0.3, -f["arm"] - 0.4, -f["arm"] + 0.4, -2.4, -1.8, k.chrome, bevel=0.35)   # spray selector
         k.port("Arm", (0, 0.5, 0), 0.5, "npt")
         return {"gpm": f["gpm"], "mount_h_in": FR["shower_head_h_in"]}
     if aid == "plumb_tub_spout":
@@ -442,7 +481,9 @@ def build_fixture(aid, k):
         sp.rotation_euler = (math.pi / 2, 0, 0)
         sp.scale = (1.3, 1.0, 1.0)
         k.add(sp)
-        box(k, "Diverter", -0.3, 0.3, -f["reach"] + 1, -f["reach"] + 1.6, 0.9, 2.0, k.chrome, bevel=0.4)
+        box(k, "DiverterKnob", -0.3, 0.3, -f["reach"] + 1, -f["reach"] + 1.6, 0.9, 2.0, k.chrome, bevel=0.4)
+        disc(k, "Aerator", (0, -f["reach"] + 0.6, -0.9), 0.55, 0.15, k.chrome)
+        disc(k, "SetScrewNut", (0, -0.9, -1.0), 0.18, 0.2, k.chrome)
         k.port("Supply", (0, 0.5, 0), 0.5, "npt")
         return {"diverter": True}
     if aid == "plumb_water_heater_50gal":
@@ -463,19 +504,23 @@ def build_fixture(aid, k):
         k.port("Gas", (-3, -r, 13), 0.5, "npt"); k.port("Vent", (0, 2, h + 8), 3.0, "dwv_hub")
         return {"gallons": 50, "first_hour_gal": f["first_hour_gal"], "standard": "ANSI Z21.10.1", "t_and_p_discharge_above_floor_in": 6}
     if aid == "plumb_water_main_set":
-        tube(k, "Service", [(-14, 0, 6), (14, 0, 6)], PIPE["copper_l"]["1"]["od"], k.copper, n=14)
+        tube(k, "ServicePipe", [(-14, 0, 6), (14, 0, 6)], PIPE["copper_l"]["1"]["od"], k.copper, n=14)
+        tube(k, "RiserPipe", [(-14, 0, 0), (-14, 0, 6)], PIPE["copper_l"]["1"]["od"], k.copper, n=6)    # service rises through the slab
+        k.add(lathe("SlabSleeve", [(0, 0), (1.1 * IN, 0), (1.1 * IN, 0.6 * IN), (0, 0.6 * IN)], k.rubber, segs=32, location=(-14 * IN, 0, 0)))
         for s in (-1, 1):
             tube(k, f"Valve{s}", [(s * 9 - 1.5, 0, 6), (s * 9 + 1.5, 0, 6)], 1.8, k.brass, n=4)
             box(k, f"Lever{s}", s * 9 - 0.3, s * 9 + 0.3, -0.3, 4.0, 7.0, 7.4, M("pex_red", 0.5), bevel=0.25)
         box(k, "Meter", -3.5, 3.5, -2.5, 2.5, 3.5, 9.0, k.brass, bevel=0.2)
         disc(k, "Dial", (0, 0, 9.0), 2.2, 0.4, k.glass)
-        k.port("Street", (-14, 0, 6), 1.0, "union"); k.port("House", (14, 0, 6), 1.0, "union")
+        k.port("Street", (-14, 0, 0), 1.0, "union"); k.port("House", (14, 0, 6), 1.0, "union")
         return {"service_in": f["service"]}
     if aid == "plumb_sump_basin_pump":
         r, dep = f["basin_dia"] / 2, f["basin_depth"]
         k.add(lathe("BasinRim", [(r * IN, -dep * IN), ((r + 0.4) * IN, -dep * IN), ((r + 1.5) * IN, 0), ((r + 1.5) * IN, 0.4 * IN), (r * IN, 0.4 * IN)], k.dark, segs=64, closed=True))
         disc(k, "Lid", (0, 0, 0.4), r + 1.2, 0.5, k.white)
-        tube(k, "Discharge", [(r * 0.4, 0, 0.9), (r * 0.4, 0, 30)], f["discharge"] + 0.4, k.pvc, n=10)
+        tube(k, "DischargePipe", [(r * 0.4, 0, -dep + 10), (r * 0.4, 0, 30)], f["discharge"] + 0.4, k.pvc, n=10)
+        box(k, "PumpBody", r * 0.4 - 4, r * 0.4 + 4, -4, 4, -dep + 0.2, -dep + 10, k.dark, bevel=0.3)
+        tube(k, "FloatSwitch", [(r * 0.4 - 4.5, 0, -dep + 8), (r * 0.4 - 7.5, 0, -dep + 11)], 1.4, k.white, n=3)
         tube(k, "CheckValve", [(r * 0.4, 0, 12), (r * 0.4, 0, 16)], f["discharge"] + 1.2, k.dark, n=4)
         disc(k, "Grommet", (-r * 0.4, 0, 0.9), 0.8, 0.3, k.rubber)
         k.port("Discharge", (r * 0.4, 0, 30), 1.5, "dwv_hub")
@@ -489,12 +534,18 @@ def build_fixture(aid, k):
         wheel.rotation_euler = (math.pi / 2, 0, 0)
         wheel.location = (0, -2.6 * IN, 0.4 * IN)
         k.add(wheel)
+        tube(k, "Stem", [(0, -2.0, 0.4), (0, -2.6, 0.4)], 0.3, k.brass, n=2, segs=24)
+        disc(k, "PackingNut", (0, -2.0, 0.4), 0.5, 0.35, k.brass, axis="-y")
+        hub(k, "InletCup", (0, L - 0.5, 0), "y", 0.85, 1.0, k.brass)
         k.add(lathe("VacuumBreaker", [(0, 0), (0.5 * IN, 0), (0.5 * IN, 0.8 * IN), (0, 1.0 * IN)], k.brass, segs=32, location=(0, -1.8 * IN, 0.4 * IN)))
         k.port("Supply", (0, L, 0), 0.5, "sweat")
         return {"frost_free_len_in": L, "vacuum_breaker": True, "mount_h_in": FR["hose_bibb"]["h_in"]}
     if aid == "plumb_disposer":
         r, h = f["dia"] / 2, f["h"]
         k.add(lathe("Body", [(0, 0), (r * 0.8 * IN, 0), (r * IN, 2 * IN), (r * IN, (h - 3) * IN), (r * 0.6 * IN, (h - 1) * IN), (1.8 * IN, h * IN), (0, h * IN)], k.dark, segs=64))
+        disc(k, "ResetButton", (0, 0, 0.0), 0.35, 0.3, M("pex_red", 0.5))        # thermal overload reset on the bottom
+        disc(k, "SinkFlangeNut", (0, 0, h + 0.8), 3.4, 0.4, k.steel)
+        disc(k, "Strainer", (0, 0, h + 1.2), 3.0, 0.15, k.steel)
         k.add(lathe("MountRing", [(1.8 * IN, h * IN), (3.2 * IN, h * IN), (3.2 * IN, (h + 0.8) * IN), (1.8 * IN, (h + 0.8) * IN)], k.steel, segs=64, closed=True))
         tube(k, "Outlet", [(r, 0, h - 4), (r + 4, 0, h - 4)], 1.5, k.dark, n=4)
         k.port("Sink", (0, 0, h + 0.8), 3.5, "sink_flange"); k.port("Drain", (r + 4, 0, h - 4), 1.5, "slip_joint")
@@ -502,7 +553,8 @@ def build_fixture(aid, k):
     if aid == "plumb_expansion_tank":
         r, h = f["dia"] / 2, f["h"]
         k.add(lathe("Tank", [(0, 0), (r * 0.7 * IN, 0.4 * IN), (r * IN, 2 * IN), (r * IN, (h - 2) * IN), (r * 0.7 * IN, (h - 0.4) * IN), (0, h * IN)], M("pex_blue", 0.4), segs=64))
-        tube(k, "Fitting", [(0, 0, h), (0, 0, h + 2)], 0.9, k.brass, n=4)
+        tube(k, "ThreadedFitting", [(0, 0, h), (0, 0, h + 2)], 0.9, k.brass, n=4)
+        disc(k, "AirValveCap", (0, 0, -0.3), 0.3, 0.4, k.dark)          # Schrader pre-charge valve on the bottom
         k.port("System", (0, 0, h + 2), 0.75, "npt")
         return {"gallons": f["gal"]}
     if aid == "plumb_aav":
@@ -520,12 +572,14 @@ def build_hardware(aid, k):
         k.port("Steel", (0, 0, 0), 0.75, "npt"); k.port("Copper", (0, 0, 2.5), 0.75, "sweat")
         return {"use": "copper to steel tank nipple (galvanic isolation)"}
     if aid == "plumb_escutcheon":
+        k.add(lathe("GripRing", [(0.36 * IN, 0.05 * IN), (0.44 * IN, 0.05 * IN), (0.44 * IN, 0.35 * IN), (0.36 * IN, 0.35 * IN)], k.steel, segs=32, closed=True))   # spring clip on the pipe
+        k.port("Pipe", (0, 0, 0), 0.5, "slip_over")
         k.add(lathe("Escutcheon", [(0.35 * IN, 0), (1.25 * IN, 0), (1.2 * IN, 0.2 * IN), (0.5 * IN, 0.55 * IN), (0.35 * IN, 0.55 * IN)], k.chrome, segs=64, closed=True))
         return {"pipe_in": 0.5}
     if aid in ("plumb_supply_line_braided", "plumb_toilet_supply"):
         L = 16 if aid == "plumb_supply_line_braided" else 12
         path = [(0, 0, 0)] + [(1.2 * math.sin(i / 3.0), 0, i * L / 24) for i in range(1, 24)] + [(0, 0, L)]
-        tube(k, "Hose", path, 0.45, k.steel, n=2)
+        tube(k, "SupplyLine", path, 0.45, k.steel, n=2)
         for z in (0, L):
             box(k, f"Nut{z}", -0.45, 0.45, -0.45, 0.45, z - 0.5, z + 0.5, k.chrome, bevel=0.2)
         if aid == "plumb_toilet_supply":
@@ -535,7 +589,7 @@ def build_hardware(aid, k):
     if aid == "plumb_pipe_hanger":
         r = PIPE["pvc_dwv"]["2"]["od"] / 2 + 0.1
         ring = [(r * math.cos(math.radians(a)), 0, -r + r * math.sin(math.radians(a))) for a in range(-90, 271, 10)]
-        tube(k, "Clevis", ring, 0.22, k.steel, n=1, segs=16)
+        tube(k, "ClevisHanger", ring, 0.22, k.steel, n=1, segs=16)
         tube(k, "Rod", [(0, 0, 0), (0, 0, 10)], 0.375, k.steel, n=10)
         box(k, "Nut", -0.35, 0.35, -0.35, 0.35, 0.1, 0.6, k.steel, bevel=0.2)
         k.port("Ceiling", (0, 0, 10), 0.375, "threaded_rod")
@@ -546,6 +600,7 @@ def build_hardware(aid, k):
         tube(k, "Strap", [(r + 0.8, 0, 0)] + arc_pts + [(-r - 0.8, 0, 0)], 0.12, k.copper, n=1, segs=16)
         for s in (-1, 1):
             disc(k, f"Nail{s}", (s * (r + 0.55), 0, 0.06), 0.15, 0.25, k.steel, segs=32)
+        k.port("Pipe", (0, 0, r), 0.75, "holds")
         return {"pipe_in": 0.75, "spacing_ft": MEP["support_spacing"]["pex"]["every_ft"]}
     if aid == "plumb_vent_roof_boot":
         fl = FX[aid]["flange"]
@@ -558,6 +613,9 @@ def build_hardware(aid, k):
         box(k, "Body", -3.5, 3.5, -2.2, 2.2, 0, 4.0, k.brass, bevel=0.2)
         disc(k, "Lid", (0, 0, 4.0), 2.3, 0.4, k.iron)
         disc(k, "Dial", (0, 0, 4.2), 1.8, 0.2, k.glass)
+        disc(k, "Register", (0, 0, 4.4), 1.2, 0.15, k.dark)               # odometer register under the glass
+        box(k, "ValveTailpiece", 5.0, 6.8, -0.5, 0.5, 1.5, 2.5, k.brass, bevel=0.15)   # meter valve on the house side
+        box(k, "ValveHandle", 5.6, 6.2, -1.6, 1.6, 2.5, 2.8, k.brass, bevel=0.25)
         for s in (-1, 1):
             tube(k, f"Spud{s}", [(s * 3.5, 0, 2), (s * 5.0, 0, 2)], 1.3, k.brass, n=4)
             k.port(f"{'In' if s < 0 else 'Out'}", (s * 5.0, 0, 2), 0.75, "meter_coupling")

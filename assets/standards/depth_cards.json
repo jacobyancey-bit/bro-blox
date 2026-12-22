@@ -187,6 +187,9 @@
     "bath_fixture",
     "liv_misc",
     "plumb_fixture",
+    "plumb_sump",
+    "plumb_trim",
+    "plumb_basin",
     "plumb_pipe",
     "plumb_valve",
     "plumb_equipment",
@@ -3726,7 +3729,7 @@
       "id": "plumb_fixture",
       "label": "plumbing fixture (UPC / IPC)",
       "match": [
-        "^plumb_(faucet|sink|toilet_two|tub_shower|shower_stall|laundry|showerhead|tub_spout|disposer)"
+        "^plumb_(faucet|toilet_two|tub_shower|shower_stall|laundry|disposer)"
       ],
       "D1": {
         "parts": {
@@ -3751,6 +3754,106 @@
             "count": "handle|lever|drain|strainer|nut|valve|aerator|spray",
             "min": 2,
             "why": "handles, drain / strainer, nuts, aerator"
+          }
+        ]
+      },
+      "budget": "appliance"
+    },
+    {
+      "id": "plumb_basin",
+      "label": "sink basin (counter-mounted; the faucet is its own product)",
+      "match": [
+        "^plumb_sink_"
+      ],
+      "D1": {
+        "parts": {
+          "basin / bowl": "basin|bowl|deck|sink"
+        }
+      },
+      "D2": {
+        "ports": {
+          "drain": "port_"
+        },
+        "parts": {
+          "drain / strainer": "drain|strainer|tail"
+        }
+      },
+      "D3": {
+        "support": "counter",
+        "mount": "clip|rim|deck"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "drain|strainer|nut|tail|clip|overflow|hole",
+            "min": 3,
+            "why": "strainer / drain + nut, overflow or faucet holes, mounting clips"
+          }
+        ]
+      },
+      "budget": "appliance"
+    },
+    {
+      "id": "plumb_trim",
+      "label": "wall-mounted shower / tub trim",
+      "match": [
+        "^plumb_(showerhead|tub_spout)"
+      ],
+      "D1": {
+        "parts": {
+          "head / spout": "head|spout"
+        }
+      },
+      "D2": {
+        "ports": {
+          "supply": "port_"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "flange|arm"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flange|nut|aerator|spray|diverter|knob|arm",
+            "min": 3,
+            "why": "wall flange, arm / nut, spray selector, diverter, aerator"
+          }
+        ]
+      },
+      "budget": "appliance"
+    },
+    {
+      "id": "plumb_sump",
+      "label": "sump basin + pump (set in the slab)",
+      "match": [
+        "^plumb_sump"
+      ],
+      "D1": {
+        "parts": {
+          "basin": "basin",
+          "pump": "pump"
+        }
+      },
+      "D2": {
+        "ports": {
+          "discharge": "port_"
+        },
+        "parts": {
+          "valves / controls": "valve|switch|float"
+        }
+      },
+      "D3": {
+        "support": "slab",
+        "rim": "lid|rim"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "valve|switch|float|lid|pipe|grommet",
+            "min": 3,
+            "why": "check valve, float switch, sealed lid, discharge pipe"
           }
         ]
       },
@@ -3825,7 +3928,7 @@
       "id": "plumb_equipment",
       "label": "water heater / meter / sump / main",
       "match": [
-        "^plumb_(water|meter|sump)"
+        "^plumb_(water|meter)"
       ],
       "D1": {
         "parts": {

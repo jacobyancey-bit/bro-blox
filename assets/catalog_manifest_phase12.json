@@ -25866,8 +25866,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pvc_dwv_1_5.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:37:38.167724+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:58:31.593253+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pvc_dwv_1_5/qa_report.json",
       "last_stats": {
@@ -25887,7 +25887,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pvc_dwv_1_5/qa_report.json",
-      "size_bytes": 33996
+      "size_bytes": 34000
     },
     {
       "asset_id": "plumb_pvc_dwv_2",
@@ -25895,8 +25895,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pvc_dwv_2.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:37:52.809191+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:58:46.326272+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pvc_dwv_2/qa_report.json",
       "last_stats": {
@@ -25916,7 +25916,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pvc_dwv_2/qa_report.json",
-      "size_bytes": 33984
+      "size_bytes": 33992
     },
     {
       "asset_id": "plumb_pvc_dwv_3",
@@ -25924,8 +25924,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pvc_dwv_3.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:38:07.609948+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:59:01.110259+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pvc_dwv_3/qa_report.json",
       "last_stats": {
@@ -25945,7 +25945,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pvc_dwv_3/qa_report.json",
-      "size_bytes": 33984
+      "size_bytes": 33992
     },
     {
       "asset_id": "plumb_pvc_dwv_4",
@@ -25953,8 +25953,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pvc_dwv_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:38:22.297277+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:59:15.890852+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pvc_dwv_4/qa_report.json",
       "last_stats": {
@@ -25974,7 +25974,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pvc_dwv_4/qa_report.json",
-      "size_bytes": 33900
+      "size_bytes": 33904
     },
     {
       "asset_id": "plumb_pex_half",
@@ -25982,8 +25982,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pex_half.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:38:37.164335+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:59:24.539220+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pex_half/qa_report.json",
       "last_stats": {
@@ -26010,8 +26010,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pex_3q.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:38:52.434590+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:59:33.229002+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pex_3q/qa_report.json",
       "last_stats": {
@@ -26038,8 +26038,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_sanitary_tee.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:39:07.661197+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T19:59:47.888911+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_sanitary_tee/qa_report.json",
       "last_stats": {
@@ -26066,8 +26066,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_wye.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:39:22.364687+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:00:02.656012+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_wye/qa_report.json",
       "last_stats": {
@@ -26086,7 +26086,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_dwv_wye/qa_report.json",
-      "size_bytes": 43628
+      "size_bytes": 43632
     },
     {
       "asset_id": "plumb_dwv_long_sweep",
@@ -26094,8 +26094,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_long_sweep.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:39:37.652844+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:00:17.365818+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_long_sweep/qa_report.json",
       "last_stats": {
@@ -26122,8 +26122,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_p_trap.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:39:53.167144+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:00:26.054129+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_p_trap/qa_report.json",
       "last_stats": {
@@ -26150,8 +26150,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_closet_flange.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:40:08.844929+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:00:41.209390+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_closet_flange/qa_report.json",
       "last_stats": {
@@ -26171,7 +26171,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_dwv_closet_flange/qa_report.json",
-      "size_bytes": 38768
+      "size_bytes": 38776
     },
     {
       "asset_id": "plumb_dwv_cleanout",
@@ -26179,14 +26179,14 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_cleanout.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:40:23.812567+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:00:56.154462+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_cleanout/qa_report.json",
       "last_stats": {
-        "vertices": 796,
-        "tris": 1580,
-        "smooth_shaded_ratio": 0.9982,
+        "vertices": 616,
+        "tris": 1180,
+        "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_pvc_dwv"
         ],
@@ -26199,7 +26199,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_dwv_cleanout/qa_report.json",
-      "size_bytes": 32724
+      "size_bytes": 27120
     },
     {
       "asset_id": "plumb_dwv_test_tee",
@@ -26207,19 +26207,19 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dwv_test_tee.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:40:38.924304+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:01:10.935099+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dwv_test_tee/qa_report.json",
       "last_stats": {
-        "vertices": 854,
-        "tris": 1696,
+        "vertices": 1422,
+        "tris": 2780,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_pvc_dwv"
         ],
         "bbox_xyz": [
-          0.3719,
+          0.4135,
           0.2271,
           0.6667
         ],
@@ -26227,7 +26227,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_dwv_test_tee/qa_report.json",
-      "size_bytes": 30620
+      "size_bytes": 51024
     },
     {
       "asset_id": "plumb_pex_crimp_ring",
@@ -26235,8 +26235,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pex_crimp_ring.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:40:54.353742+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:01:25.892220+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pex_crimp_ring/qa_report.json",
       "last_stats": {
@@ -26255,7 +26255,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pex_crimp_ring/qa_report.json",
-      "size_bytes": 12112
+      "size_bytes": 12128
     },
     {
       "asset_id": "plumb_pex_stub_out_ell",
@@ -26263,14 +26263,14 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pex_stub_out_ell.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:41:09.555207+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:01:40.926200+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pex_stub_out_ell/qa_report.json",
       "last_stats": {
-        "vertices": 1674,
-        "tris": 3340,
-        "smooth_shaded_ratio": 0.9797,
+        "vertices": 1494,
+        "tris": 2940,
+        "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_copper",
           "Plumb_stainless"
@@ -26284,7 +26284,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pex_stub_out_ell/qa_report.json",
-      "size_bytes": 64012
+      "size_bytes": 58400
     },
     {
       "asset_id": "plumb_pex_manifold_12",
@@ -26292,13 +26292,13 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pex_manifold_12.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:41:24.995332+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:01:56.129054+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pex_manifold_12/qa_report.json",
       "last_stats": {
-        "vertices": 5780,
-        "tris": 11456,
+        "vertices": 6364,
+        "tris": 12608,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_brass",
@@ -26307,15 +26307,15 @@
           "Plumb_pex_red"
         ],
         "bbox_xyz": [
-          1.3333,
-          0.17,
+          1.4083,
+          0.1909,
           0.7851
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pex_manifold_12/qa_report.json",
-      "size_bytes": 166616
+      "size_bytes": 184920
     },
     {
       "asset_id": "plumb_valve_ball_main",
@@ -26323,20 +26323,20 @@
       "output_glb": "public/models/phase12_vehicles/plumb_valve_ball_main.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:41:40.311619+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:02:11.240510+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_valve_ball_main/qa_report.json",
       "last_stats": {
-        "vertices": 732,
-        "tris": 1452,
-        "smooth_shaded_ratio": 0.9975,
+        "vertices": 1428,
+        "tris": 2828,
+        "smooth_shaded_ratio": 0.9982,
         "materials": [
           "Plumb_brass",
           "Plumb_pex_red.001"
         ],
         "bbox_xyz": [
-          0.5833,
+          0.5958,
           0.1583,
           0.1844
         ],
@@ -26344,7 +26344,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_valve_ball_main/qa_report.json",
-      "size_bytes": 30816
+      "size_bytes": 53776
     },
     {
       "asset_id": "plumb_valve_stop_angle",
@@ -26352,8 +26352,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_valve_stop_angle.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:41:54.781170+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:02:19.377861+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_valve_stop_angle/qa_report.json",
       "last_stats": {
@@ -26380,27 +26380,27 @@
       "output_glb": "public/models/phase12_vehicles/plumb_valve_prv.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:42:10.150039+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:02:34.434333+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_valve_prv/qa_report.json",
       "last_stats": {
-        "vertices": 780,
-        "tris": 1548,
-        "smooth_shaded_ratio": 0.999,
+        "vertices": 1286,
+        "tris": 2504,
+        "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_brass"
         ],
         "bbox_xyz": [
-          0.5,
+          0.6083,
           0.2833,
-          0.4417
+          0.5292
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_valve_prv/qa_report.json",
-      "size_bytes": 32252
+      "size_bytes": 52304
     },
     {
       "asset_id": "plumb_valve_shower_mixing",
@@ -26408,14 +26408,14 @@
       "output_glb": "public/models/phase12_vehicles/plumb_valve_shower_mixing.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:42:25.417181+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:02:49.604130+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_valve_shower_mixing/qa_report.json",
       "last_stats": {
-        "vertices": 1288,
-        "tris": 2552,
-        "smooth_shaded_ratio": 0.993,
+        "vertices": 1612,
+        "tris": 3144,
+        "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_brass",
           "Plumb_chrome",
@@ -26430,7 +26430,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_valve_shower_mixing/qa_report.json",
-      "size_bytes": 46756
+      "size_bytes": 62036
     },
     {
       "asset_id": "plumb_valve_washer_box",
@@ -26438,14 +26438,14 @@
       "output_glb": "public/models/phase12_vehicles/plumb_valve_washer_box.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:42:40.667306+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:03:04.835319+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_valve_washer_box/qa_report.json",
       "last_stats": {
-        "vertices": 1654,
-        "tris": 3280,
-        "smooth_shaded_ratio": 0.8237,
+        "vertices": 1994,
+        "tris": 3856,
+        "smooth_shaded_ratio": 0.9997,
         "materials": [
           "Plumb_Shadow",
           "Plumb_brass",
@@ -26462,7 +26462,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_valve_washer_box/qa_report.json",
-      "size_bytes": 54148
+      "size_bytes": 71872
     },
     {
       "asset_id": "plumb_valve_ice_maker_box",
@@ -26470,14 +26470,14 @@
       "output_glb": "public/models/phase12_vehicles/plumb_valve_ice_maker_box.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:42:55.872145+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:03:20.136899+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_valve_ice_maker_box/qa_report.json",
       "last_stats": {
-        "vertices": 1050,
-        "tris": 2084,
-        "smooth_shaded_ratio": 0.8198,
+        "vertices": 1040,
+        "tris": 1972,
+        "smooth_shaded_ratio": 0.9997,
         "materials": [
           "Plumb_Shadow",
           "Plumb_brass",
@@ -26493,7 +26493,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_valve_ice_maker_box/qa_report.json",
-      "size_bytes": 35744
+      "size_bytes": 46480
     },
     {
       "asset_id": "plumb_toilet_two_piece",
@@ -26501,16 +26501,18 @@
       "output_glb": "public/models/phase12_vehicles/plumb_toilet_two_piece.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:43:11.412341+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:03:35.459293+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_toilet_two_piece/qa_report.json",
       "last_stats": {
-        "vertices": 2860,
-        "tris": 5684,
-        "smooth_shaded_ratio": 0.9899,
+        "vertices": 3102,
+        "tris": 6116,
+        "smooth_shaded_ratio": 0.9978,
         "materials": [
+          "Plumb_brass",
           "Plumb_chrome",
+          "Plumb_pex_white",
           "Plumb_vitreous"
         ],
         "bbox_xyz": [
@@ -26519,10 +26521,10 @@
           2.6667
         ],
         "qa_approved": true,
-        "warnings": 2
+        "warnings": 0
       },
       "qa_report": "assets/built/plumb_toilet_two_piece/qa_report.json",
-      "size_bytes": 102140
+      "size_bytes": 114104
     },
     {
       "asset_id": "plumb_sink_bath_undermount",
@@ -26530,16 +26532,17 @@
       "output_glb": "public/models/phase12_vehicles/plumb_sink_bath_undermount.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:43:26.701862+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:03:50.837422+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_sink_bath_undermount/qa_report.json",
       "last_stats": {
-        "vertices": 758,
-        "tris": 1504,
+        "vertices": 1514,
+        "tris": 2832,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_chrome",
+          "Plumb_stainless",
           "Plumb_vitreous"
         ],
         "bbox_xyz": [
@@ -26551,7 +26554,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/plumb_sink_bath_undermount/qa_report.json",
-      "size_bytes": 31656
+      "size_bytes": 59184
     },
     {
       "asset_id": "plumb_sink_kitchen_double",
@@ -26559,14 +26562,14 @@
       "output_glb": "public/models/phase12_vehicles/plumb_sink_kitchen_double.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:43:42.276245+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:04:06.074996+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_sink_kitchen_double/qa_report.json",
       "last_stats": {
-        "vertices": 2662,
-        "tris": 5276,
-        "smooth_shaded_ratio": 0.8938,
+        "vertices": 2518,
+        "tris": 4604,
+        "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_Shadow",
           "Plumb_chrome",
@@ -26581,7 +26584,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_sink_kitchen_double/qa_report.json",
-      "size_bytes": 81348
+      "size_bytes": 92668
     },
     {
       "asset_id": "plumb_laundry_sink",
@@ -26589,18 +26592,20 @@
       "output_glb": "public/models/phase12_vehicles/plumb_laundry_sink.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:43:57.507285+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:04:21.212341+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_laundry_sink/qa_report.json",
       "last_stats": {
-        "vertices": 2332,
-        "tris": 4632,
-        "smooth_shaded_ratio": 0.9793,
+        "vertices": 2574,
+        "tris": 5016,
+        "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_Shadow",
           "Plumb_acrylic",
           "Plumb_chrome",
+          "Plumb_pex_blue",
+          "Plumb_pex_red",
           "Plumb_pvc_dwv"
         ],
         "bbox_xyz": [
@@ -26612,7 +26617,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/plumb_laundry_sink/qa_report.json",
-      "size_bytes": 77244
+      "size_bytes": 90332
     },
     {
       "asset_id": "plumb_tub_shower_combo_60",
@@ -26620,15 +26625,16 @@
       "output_glb": "public/models/phase12_vehicles/plumb_tub_shower_combo_60.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:51:21.116455+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:04:36.440477+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_tub_shower_combo_60/qa_report.json",
       "last_stats": {
-        "vertices": 3420,
-        "tris": 6620,
+        "vertices": 3862,
+        "tris": 7496,
         "smooth_shaded_ratio": 0.993,
         "materials": [
+          "Plumb_Shadow",
           "Plumb_acrylic",
           "Plumb_acrylic.001",
           "Plumb_chrome"
@@ -26642,7 +26648,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_tub_shower_combo_60/qa_report.json",
-      "size_bytes": 106020
+      "size_bytes": 117956
     },
     {
       "asset_id": "plumb_shower_stall_36",
@@ -26650,8 +26656,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_shower_stall_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:51:38.994830+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:04:53.851384+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_shower_stall_36/qa_report.json",
       "last_stats": {
@@ -26681,8 +26687,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_faucet_bath_widespread.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:44:33.691127+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:05:02.699045+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_faucet_bath_widespread/qa_report.json",
       "last_stats": {
@@ -26711,8 +26717,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_faucet_kitchen_pulldown.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e3ace7e27df5e47c80ab652867a083e9224cf16352513d5748ce65fbe2a762a0",
-      "last_checked_utc": "2026-12-22T15:44:48.990238+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:05:11.656786+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_faucet_kitchen_pulldown/qa_report.json",
       "last_stats": {
@@ -26739,19 +26745,19 @@
       "output_glb": "public/models/phase12_vehicles/plumb_showerhead.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2cc12155978b110fb7110a5d74ad5e6b30c03f3e9236dab6b881b9c98f8660d7",
-      "last_checked_utc": "2026-12-22T15:45:03.813291+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:05:25.770358+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_showerhead/qa_report.json",
       "last_stats": {
-        "vertices": 694,
-        "tris": 1376,
+        "vertices": 1136,
+        "tris": 2252,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_chrome"
         ],
         "bbox_xyz": [
-          0.4167,
+          0.4417,
           0.8616,
           0.4382
         ],
@@ -26759,7 +26765,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_showerhead/qa_report.json",
-      "size_bytes": 29176
+      "size_bytes": 44616
     },
     {
       "asset_id": "plumb_tub_spout",
@@ -26767,13 +26773,13 @@
       "output_glb": "public/models/phase12_vehicles/plumb_tub_spout.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2cc12155978b110fb7110a5d74ad5e6b30c03f3e9236dab6b881b9c98f8660d7",
-      "last_checked_utc": "2026-12-22T15:45:18.310153+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:05:40.026489+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_tub_spout/qa_report.json",
       "last_stats": {
-        "vertices": 588,
-        "tris": 1164,
+        "vertices": 880,
+        "tris": 1740,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_chrome"
@@ -26787,7 +26793,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_tub_spout/qa_report.json",
-      "size_bytes": 23536
+      "size_bytes": 31708
     },
     {
       "asset_id": "plumb_water_heater_50gal",
@@ -26795,8 +26801,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_water_heater_50gal.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2cc12155978b110fb7110a5d74ad5e6b30c03f3e9236dab6b881b9c98f8660d7",
-      "last_checked_utc": "2026-12-22T15:45:33.835300+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:05:55.200317+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_water_heater_50gal/qa_report.json",
       "last_stats": {
@@ -26831,31 +26837,32 @@
       "output_glb": "public/models/phase12_vehicles/plumb_water_main_set.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:45:51.378462+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:06:12.696573+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_water_main_set/qa_report.json",
       "last_stats": {
-        "vertices": 1660,
-        "tris": 3252,
-        "smooth_shaded_ratio": 0.9991,
+        "vertices": 1952,
+        "tris": 3828,
+        "smooth_shaded_ratio": 0.9992,
         "materials": [
           "Plumb_Glass",
+          "Plumb_Rubber",
           "Plumb_brass",
           "Plumb_copper",
           "Plumb_pex_red.001",
           "Plumb_pex_red.002"
         ],
         "bbox_xyz": [
-          2.3333,
+          2.425,
           0.5417,
-          0.4917
+          0.7833
         ],
         "qa_approved": true,
         "warnings": 1
       },
       "qa_report": "assets/built/plumb_water_main_set/qa_report.json",
-      "size_bytes": 62420
+      "size_bytes": 74428
     },
     {
       "asset_id": "plumb_sump_basin_pump",
@@ -26863,13 +26870,13 @@
       "output_glb": "public/models/phase12_vehicles/plumb_sump_basin_pump.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:46:06.225192+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:06:27.403526+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_sump_basin_pump/qa_report.json",
       "last_stats": {
-        "vertices": 1128,
-        "tris": 2240,
+        "vertices": 1554,
+        "tris": 3084,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_Rubber",
@@ -26886,7 +26893,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_sump_basin_pump/qa_report.json",
-      "size_bytes": 44712
+      "size_bytes": 61328
     },
     {
       "asset_id": "plumb_spigot_frostfree",
@@ -26894,13 +26901,13 @@
       "output_glb": "public/models/phase12_vehicles/plumb_spigot_frostfree.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:46:21.415590+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:06:42.716900+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_spigot_frostfree/qa_report.json",
       "last_stats": {
-        "vertices": 1048,
-        "tris": 2080,
+        "vertices": 1494,
+        "tris": 2960,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_brass",
@@ -26915,7 +26922,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_spigot_frostfree/qa_report.json",
-      "size_bytes": 43564
+      "size_bytes": 59752
     },
     {
       "asset_id": "plumb_disposer",
@@ -26923,28 +26930,29 @@
       "output_glb": "public/models/phase12_vehicles/plumb_disposer.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:46:36.549532+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:06:58.046207+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_disposer/qa_report.json",
       "last_stats": {
-        "vertices": 740,
-        "tris": 1472,
+        "vertices": 1178,
+        "tris": 2336,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_Shadow",
+          "Plumb_pex_red.001",
           "Plumb_stainless"
         ],
         "bbox_xyz": [
           1.0417,
           0.7083,
-          1.15
+          1.1958
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_disposer/qa_report.json",
-      "size_bytes": 30984
+      "size_bytes": 45132
     },
     {
       "asset_id": "plumb_expansion_tank",
@@ -26952,28 +26960,29 @@
       "output_glb": "public/models/phase12_vehicles/plumb_expansion_tank.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:46:51.651219+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:07:13.461614+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_expansion_tank/qa_report.json",
       "last_stats": {
-        "vertices": 420,
-        "tris": 832,
+        "vertices": 566,
+        "tris": 1120,
         "smooth_shaded_ratio": 1.0,
         "materials": [
+          "Plumb_Shadow",
           "Plumb_brass",
           "Plumb_pex_blue.001"
         ],
         "bbox_xyz": [
           0.6667,
           0.6667,
-          1.1667
+          1.1917
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_expansion_tank/qa_report.json",
-      "size_bytes": 18768
+      "size_bytes": 24920
     },
     {
       "asset_id": "plumb_aav",
@@ -26981,8 +26990,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_aav.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:47:06.335760+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:07:22.124821+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_aav/qa_report.json",
       "last_stats": {
@@ -27009,8 +27018,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_dielectric_union.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:47:21.539425+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:07:31.480422+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_dielectric_union/qa_report.json",
       "last_stats": {
@@ -27038,16 +27047,17 @@
       "output_glb": "public/models/phase12_vehicles/plumb_escutcheon.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:47:35.869951+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:07:46.786563+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_escutcheon/qa_report.json",
       "last_stats": {
-        "vertices": 320,
-        "tris": 640,
+        "vertices": 448,
+        "tris": 896,
         "smooth_shaded_ratio": 1.0,
         "materials": [
-          "Plumb_chrome"
+          "Plumb_chrome",
+          "Plumb_stainless"
         ],
         "bbox_xyz": [
           0.2083,
@@ -27058,7 +27068,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/plumb_escutcheon/qa_report.json",
-      "size_bytes": 14312
+      "size_bytes": 19816
     },
     {
       "asset_id": "plumb_supply_line_braided",
@@ -27066,8 +27076,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_supply_line_braided.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:47:51.098984+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:08:01.955429+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_supply_line_braided/qa_report.json",
       "last_stats": {
@@ -27087,7 +27097,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_supply_line_braided/qa_report.json",
-      "size_bytes": 69696
+      "size_bytes": 69700
     },
     {
       "asset_id": "plumb_toilet_supply",
@@ -27095,8 +27105,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_toilet_supply.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:48:06.344509+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:08:17.025461+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_toilet_supply/qa_report.json",
       "last_stats": {
@@ -27117,7 +27127,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_toilet_supply/qa_report.json",
-      "size_bytes": 75756
+      "size_bytes": 75764
     },
     {
       "asset_id": "plumb_pipe_hanger",
@@ -27125,8 +27135,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pipe_hanger.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:48:22.443970+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:08:32.262785+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pipe_hanger/qa_report.json",
       "last_stats": {
@@ -27145,7 +27155,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pipe_hanger/qa_report.json",
-      "size_bytes": 43312
+      "size_bytes": 43324
     },
     {
       "asset_id": "plumb_pipe_strap",
@@ -27153,8 +27163,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_pipe_strap.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:48:38.887276+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:08:47.400673+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_pipe_strap/qa_report.json",
       "last_stats": {
@@ -27174,7 +27184,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_pipe_strap/qa_report.json",
-      "size_bytes": 24652
+      "size_bytes": 24716
     },
     {
       "asset_id": "plumb_vent_roof_boot",
@@ -27182,8 +27192,8 @@
       "output_glb": "public/models/phase12_vehicles/plumb_vent_roof_boot.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:48:54.831997+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:09:02.269344+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_vent_roof_boot/qa_report.json",
       "last_stats": {
@@ -27212,29 +27222,30 @@
       "output_glb": "public/models/phase12_vehicles/plumb_meter_water.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "13c29bd482fa3b34b055785c38a96ebbc642ee1b93a68b2d0b5f041f03331a79",
-      "last_checked_utc": "2026-12-22T15:49:12.765554+00:00",
+      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
+      "last_checked_utc": "2026-12-22T20:09:20.302288+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_meter_water/qa_report.json",
       "last_stats": {
-        "vertices": 732,
-        "tris": 1404,
-        "smooth_shaded_ratio": 1.0,
+        "vertices": 1290,
+        "tris": 2468,
+        "smooth_shaded_ratio": 0.9997,
         "materials": [
           "Plumb_Glass",
+          "Plumb_Shadow",
           "Plumb_brass",
           "Plumb_cast_iron"
         ],
         "bbox_xyz": [
-          0.8333,
+          0.9833,
           0.3833,
-          0.3667
+          0.3792
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 2
       },
       "qa_report": "assets/built/plumb_meter_water/qa_report.json",
-      "size_bytes": 29292
+      "size_bytes": 50592
     },
     {
       "asset_id": "tire_highway_rib_205_55r16",

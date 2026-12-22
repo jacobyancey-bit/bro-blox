@@ -1,7 +1,9 @@
 # Demo checklist - APPROVED
 
 Status: APPROVED by the owner 2026-12-22 (round 4; all formerly optional items made required). Round 5 (owner request, 2026-12-22):
-parking / walkways / carts (1a), ladders (2d), vehicle fit + ladder storage (4a), master blueprints (10). This is the acceptance list for the demo build.
+parking / walkways / carts (1a), ladders (2d), vehicle fit + ladder storage (4a), master blueprints (10).
+Round 6 (owner request, 2026-12-22): garage receptacles 48 in + kitchen upper cabinets (3), utility hookups + transitions + underground corridor (1b),
+trash + recycling service (5a), music store with a working business flow (1c). This is the acceptance list for the demo build.
 
 Decisions so far (owner, 2026-12-22):
 - Town: 2x2 blocks. Block A = Starter Home + neighbour houses, Block B = more houses, Block C = main street shops,
@@ -36,6 +38,23 @@ Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked
 - [ ] Sidewalks on both sides of every street (5 ft residential, 10 ft main street), driveway aprons that keep the walk level, a continuous route from every house door to every shop door
 - [ ] Crossings marked: high-visibility crosswalks at the 4-way and main street, stop bars 4 ft before the crosswalk, ped crossing signs, walk signals where used
 - [ ] NPC and player pathfinding follows the walks: NPCs use sidewalks and crosswalks, never cut across lawns or lots except on painted walkways; carts follow ramps
+
+## 1b. Utility hookups, transitions and underground services (SEE + INSPECT) - round 6
+- [ ] Residential hookups: RV pedestal (14-50 / TT-30 / 20 A GFCI + water + sewer), generator inlet with interlock, EV charger, hose quick-connects, irrigation backflow
+- [ ] Commercial hookups: generator docking station (cam connectors), temporary power pole at the work site, food-truck / shore power pedestal, fire department connection, RPZ backflow in a hot box
+- [ ] Industrial hookups: cam-lock 480 V panel, pin-and-sleeve inlet, hydrant meter with RPZ, 2 in cam-and-groove water, shop-air drops
+- [ ] Connectors only mate with the right pattern (plug, thread, cam size); a mismatch is refused and names the adapter
+- [ ] Transition gear placed by rule: pad-mount transformer in the residential easement feeding secondary pedestals, pull boxes and splice vaults on the cable route, switch cabinet, telecom pedestals and fibre handholes, riser pole (overhead to underground), meter pedestal, curb-stop box, property cleanout
+- [ ] Fire alarm pull stations within 5 ft of each exit in the store and shop
+- [ ] Walkable utility corridor: hatch + ladder from the sidewalk near the work site to a vault under Main St; trays on one wall, pipes on the other, lights, fan, sump, confined-space signs; needs the flashlight; hatches lock
+
+## 1c. Music store (SEE + INSPECT) - round 6
+- [ ] Tempo Grove Music (fictional) anchors the main street row, big-box music retail layout: decompression zone, registers by the exit, guitar wall, bass, glass acoustic room, amps, isolated drum room, keyboards + pianos, pro audio + listening booth, DJ, band + orchestra with rentals, accessories + print music on the loop, used / vintage cases
+- [ ] Try stations work: pick up a demo instrument, plug in, play it (instrument audio)
+- [ ] Working business flow: greeting, associate takes down a guitar (rolling ladder for the top tier), checkout at a register (scan, total + tax, card / cash / gift card, receipt, EAS tag off, bag), EAS pedestals at the door, stock goes down and restock tasks appear, deliveries at receiving from the box truck
+- [ ] Back of house: stockroom racking, receiving + dock, repair shop with customer window, 4 lesson rooms, manager office, cash office + safe, break room (lockers, time clock, kitchenette), accessible restrooms with baby changing, janitor closet, mech / electrical / fire alarm panel
+- [ ] Staff routine: open (alarm, drawers), breaks on schedule, close (count drawers, safe drop, arm alarm)
+- [ ] Aisles: 72 in main loop, 48 in secondary, 36 in min (ADA)
 
 ## 2. Player (SEE + INSPECT)
 - [ ] Keyboard + mouse: WASD move, mouse look, Shift run, Space jump, E interact, F enter / exit vehicle
@@ -131,6 +150,14 @@ Walk the full sequence: arrive, unlock, enter, disarm, live in the house, then a
 - [ ] 8 unique walkers on sidewalks and in shops; 4 drivers seated properly in the moving cars
 - [ ] NPCs react to the player (step aside, wave, stop the car)
 - [ ] No NPC walks through walls, cars or each other
+
+## 5a. Trash and recycling service (SEE + INSPECT) - round 6
+- [ ] Every house has trash (black lid), recycling (blue lid) and yard (green lid) carts; shops have dumpsters in enclosures, a cardboard dumpster, a grease bin; the work site has a roll-off
+- [ ] Pickup day: Block A by the automated side-loader (the arm grabs, tips, sets back), Block B by the rear-loader crew who step off, roll carts to the hopper and tip them
+- [ ] The player must have carts at the curb by 06:00 (handles toward the house, 3 ft clear); a reminder the night before
+- [ ] Missed pickup: call the hauler for a special pickup (fee) or the bags pile up (smell, flies / raccoons at night, notices, then a fine); overfull carts leave extra bags behind unless stickered
+- [ ] Recycling follows the standard rules: paper, flattened cardboard, #1/#2 bottles + jugs, cans, glass bottles + jars, cartons; bags, film, greasy paper, foam, batteries, electronics, hoses are rejected; a contaminated cart is tagged OOPS and not emptied, with the reason shown
+- [ ] Bulky pickup by appointment (sofa, mattress, appliance) for a fee
 
 ## 6. Architect mode (SEE + INSPECT)
 - [ ] Every part that appears in the demo as a model is also a separate, selectable, editable part in architect mode

@@ -294,10 +294,17 @@ def d3(card, P, names) -> list[str]:
             cy = sum(v * (p["lo"][1] + p["hi"][1]) / 2 for v, p in zip(vol, P)) / sum(vol)
             if not (flo[0] <= cx <= fhi[0] and flo[1] <= cy <= fhi[1]):
                 miss.append(f"centre of mass ({cx * 12:.1f}, {cy * 12:.1f}) in is outside the footprint - it would tip")
-    elif kind in ("wall", "ceiling"):
+    elif kind in ("wall", "ceiling", "counter"):
         rx = s.get("mount", r"mount|backplate|bracket|vesa|cleat|hanger|canopy|keyhole")
         if not _has(names, rx):
             miss.append(f"{kind}-hung but no mount part (/{rx}/)")
+    elif kind == "slab":           # set into the floor: the lid / rim sits flush at z=0, the body goes below
+        rx = re.compile(s.get("rim", "lid|rim|flange"), re.I)
+        rim = [p for p in P if rx.search(p["name"])]
+        if not rim:
+            miss.append("set in the slab but no lid / rim part")
+        elif not any(-0.5 * IN <= p["lo"][2] <= 1.0 * IN for p in rim):
+            miss.append(f"lid / rim is not flush with the floor (lowest rim part at z={min(p['lo'][2] for p in rim) * 12:.2f} in)")
     return miss
 
 

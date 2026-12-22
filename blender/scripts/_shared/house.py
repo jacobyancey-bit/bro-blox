@@ -461,6 +461,7 @@ class House:
                 p["front"] = (round(cx1 - dep, 4), cy_)
             else:
                 p["front"] = (round(cx0 + dep, 4), cy_)
+        pieces += self._kitchen_uppers(rid, pieces, cx0, cy0, cx1, cy1)
         back_front = cy1 - (K["counter_depth_in"] + 1) * IN
         right_front = cx1 - (K["counter_depth_in"] + 1) * IN
         right_end_y = cy1 - pos_r * IN
@@ -481,6 +482,84 @@ class House:
                "right_run_end_y": right_end_y, "back_front_y": back_front, "right_front_x": right_front,
                "island": island, "triangle": tri, "stools": isl["stools"], "seat_side": isl["seat_side"]}
         self._cache["kitchen"] = out
+        return out
+
+    def _kitchen_uppers(self, rid, pieces, cx0, cy0, cx1, cy1) -> list[dict]:
+        """Upper cabinets from home_standards.kitchen.uppers over the base runs: not over a window (+ casing clearance)
+        or the range (hood); widths in 3 in steps (min 9 in), runs split at blocked spans. A short deep cabinet over the fridge."""
+        U = self.home["kitchen"].get("uppers")
+        if not U:
+            return []
+        over, h_in, dep, z0 = set(U["over"]), U.get("h_in", 30), U["depth_in"], U["h_bottom_in"]
+        out = []
+        for wall in ("back", "right", "left"):
+            run = sorted((p for p in pieces if p["wall"] == wall), key=lambda p: p["s_in"])
+            if not run:
+                continue
+            blocked = []
+            side_len = ((cx1 - cx0) if wall == "back" else (cy1 - cy0)) * 12
+            for o in self.openings_in(rid, wall, kinds=("window", "door", "cased")):
+                a, b, sill, head = self.opening_span(o)
+                if head <= z0:
+                    continue
+                a_in, b_in = a * 12, b * 12
+                rx0 = (cx0 - self.rect(rid)[0]) * 12 if wall == "back" else (cy0 - self.rect(rid)[1]) * 12
+                a_in, b_in = a_in - rx0, b_in - rx0
+                if wall != "back":           # side runs are measured from the back wall toward the front
+                    a_in, b_in = side_len - b_in, side_len - a_in
+                blocked.append((a_in - U.get("window_clear_in", 3), b_in + U.get("window_clear_in", 3)))
+            spans, cur = [], None
+            for p in run:
+                ok = p["kind"] in over
+                if ok and cur and abs(cur[1] - p["s_in"]) < 0.01:
+                    cur[1] = p["s_in"] + p["w_in"]
+                elif ok:
+                    cur = [p["s_in"], p["s_in"] + p["w_in"]]
+                    spans.append(cur)
+                else:
+                    cur = None
+                if p["kind"] == "fridge" and U.get("over_fridge"):
+                    F = U["over_fridge"]
+                    out.append({"kind": "upper_fridge", "w_in": p["w_in"], "wall": wall, "s_in": p["s_in"], "z_in": F["above_in"], "h_in": F["h_in"], "d_in": F["depth_in"]})
+            for a, b in spans:
+                cuts = [(a, b)]
+                for ba, bb in blocked:
+                    nxt = []
+                    for x0, x1 in cuts:
+                        if bb <= x0 or ba >= x1:
+                            nxt.append((x0, x1))
+                            continue
+                        if ba > x0:
+                            nxt.append((x0, ba))
+                        if bb < x1:
+                            nxt.append((bb, x1))
+                    cuts = nxt
+                for x0, x1 in cuts:
+                    L = x1 - x0
+                    if L < 9 - 1e-6:
+                        continue
+                    n = math.ceil(L / 36 - 1e-9)                    # fewest boxes <= 36 in, equal widths in 3 in steps
+                    w = math.floor(L / n / 3 + 1e-9) * 3
+                    s = x0
+                    for _ in range(n):
+                        out.append({"kind": "upper", "w_in": float(w), "wall": wall, "s_in": s, "z_in": z0, "h_in": h_in, "d_in": dep})
+                        s += w
+                    if x1 - s > 0.1:                                 # scribe filler closes the gap to the window / hood
+                        out.append({"kind": "upper_filler", "w_in": round(x1 - s, 3), "wall": wall, "s_in": s, "z_in": z0, "h_in": h_in, "d_in": dep})
+        for p in out:
+            if p["wall"] == "back":
+                p["center"] = (round(cx0 + (p["s_in"] + p["w_in"] / 2) * IN, 4), round(cy1 - p["d_in"] * IN / 2, 4))
+                p["front"] = (p["center"][0], round(cy1 - p["d_in"] * IN, 4))
+            elif p["wall"] == "right":
+                y = cy1 - (p["s_in"] + p["w_in"] / 2) * IN
+                p["center"] = (round(cx1 - p["d_in"] * IN / 2, 4), round(y, 4))
+                p["front"] = (round(cx1 - p["d_in"] * IN, 4), p["center"][1])
+            else:
+                y = cy1 - (p["s_in"] + p["w_in"] / 2) * IN
+                p["center"] = (round(cx0 + p["d_in"] * IN / 2, 4), round(y, 4))
+                p["front"] = (round(cx0 + p["d_in"] * IN, 4), p["center"][1])
+            p["product"] = {"upper": f"home_cab_upper_{int(p['w_in'])}x{int(p['h_in'])}", "upper_filler": "home_cab_filler_upper",
+                            "upper_fridge": f"home_cab_upper_fridge_{int(p['w_in'])}x{int(p['h_in'])}"}[p["kind"]]
         return out
 
     @staticmethod
@@ -1924,7 +2003,8 @@ class _Electrical:
                     prot = "afci"
                     if fin in ("utility", "garage") or r["level"] == "B" and fin == "utility":
                         prot = "gfci"
-                    self._dev("receptacle", rid, x, y, aff["receptacle"], product="elec_receptacle_duplex_15" if fin not in ("garage", "utility") else "elec_receptacle_gfci",
+                    self._dev("receptacle", rid, x, y, aff["receptacle_garage"] if fin == "garage" else aff["receptacle"],      # 48 in above benches / car doors
+                              product="elec_receptacle_duplex_15" if fin not in ("garage", "utility") else "elec_receptacle_gfci",
                               protect=prot, wall=side)
         # 16 in receptacle under the nightstand lamps / tv walls is covered by the 6 ft rule; add a switched half for lamps
         for p in h.placements():

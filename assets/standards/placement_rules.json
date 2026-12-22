@@ -18,6 +18,7 @@
  "aff_in": {
   "receptacle": 16,
   "receptacle_counter": 44,
+  "receptacle_garage": 48,
   "switch": 48,
   "thermostat": 54,
   "counter": 36,

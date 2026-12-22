@@ -6030,7 +6030,7 @@
 "product": "elec_receptacle_gfci",
 "x": 35.344,
 "y": 4.542,
-"z": 0.8333,
+"z": 3.5,
 "rot": 0,
 "layer": "mep"
 },
@@ -6039,7 +6039,7 @@
 "product": "elec_receptacle_gfci",
 "x": 38.844,
 "y": 27.458,
-"z": 0.8333,
+"z": 3.5,
 "rot": 0,
 "layer": "mep"
 },
@@ -6048,7 +6048,7 @@
 "product": "elec_receptacle_gfci",
 "x": 34.188,
 "y": 10.396,
-"z": 0.8333,
+"z": 3.5,
 "rot": 0,
 "layer": "mep"
 },
@@ -6057,7 +6057,7 @@
 "product": "elec_receptacle_gfci",
 "x": 34.188,
 "y": 23.354,
-"z": 0.8333,
+"z": 3.5,
 "rot": 0,
 "layer": "mep"
 },
@@ -6066,7 +6066,7 @@
 "product": "elec_receptacle_gfci",
 "x": 47.458,
 "y": 10.271,
-"z": 0.8333,
+"z": 3.5,
 "rot": 0,
 "layer": "mep"
 },
@@ -6075,7 +6075,7 @@
 "product": "elec_receptacle_gfci",
 "x": 47.458,
 "y": 21.729,
-"z": 0.8333,
+"z": 3.5,
 "rot": 0,
 "layer": "mep"
 },

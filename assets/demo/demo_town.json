@@ -17,37 +17,247 @@
   "commercial": "small-town main street storefronts 30 ft wide x 80 ft deep, zero front setback, rear parking + loading"
  },
  "speed_mph": 25,
- "block_ft": [240, 240],
- "lot_ft": [60, 120],
+ "block_ft": [
+  240,
+  240
+ ],
+ "lot_ft": [
+  60,
+  120
+ ],
  "streets": {
-  "local": {"row": 50, "curb_to_curb": 28, "lanes": [10, 10], "parking": [8], "curb": 0.5, "strip": 5.5, "walk": 5},
-  "main": {"row": 60, "curb_to_curb": 36, "lanes": [11, 11], "parking": [7, 7], "curb": 0.5, "strip": 0, "walk": 11.5}
+  "local": {
+   "row": 50,
+   "curb_to_curb": 28,
+   "lanes": [
+    10,
+    10
+   ],
+   "parking": [
+    8
+   ],
+   "curb": 0.5,
+   "strip": 5.5,
+   "walk": 5
+  },
+  "main": {
+   "row": 60,
+   "curb_to_curb": 36,
+   "lanes": [
+    11,
+    11
+   ],
+   "parking": [
+    7,
+    7
+   ],
+   "curb": 0.5,
+   "strip": 0,
+   "walk": 11.5
+  }
  },
- "street_names": {"west": "West Rd", "mid_ns": "Maple Ave", "east": "East Rd", "south": "Oak St", "mid_ew": "Main St", "north": "Birch St"},
+ "street_names": {
+  "west": "West Rd",
+  "mid_ns": "Maple Ave",
+  "east": "East Rd",
+  "south": "Oak St",
+  "mid_ew": "Main St",
+  "north": "Birch St"
+ },
  "blocks": {
-  "A": {"where": "south-west", "use": "residential", "why": "Starter Home block: quiet local street frontage (Oak St) away from Main St traffic; the home is the demo centrepiece",
-        "south_row": [{"lot": "A1", "house": "starter_home", "furnished": true, "why": "approved checklist: Starter Home fully furnished, all floors"},
-                      {"lot": "A2", "house": "starter_home", "mirror": true, "palette": "sage", "why": "neighbour; same verified plan mirrored + recoloured until more house plans pass house.issues()"},
-                      {"lot": "A3", "house": "starter_home", "palette": "blue", "why": "neighbour"},
-                      {"lot": "A4", "house": "starter_home", "mirror": true, "palette": "tan", "why": "neighbour; corner lot at Maple Ave"}],
-        "north_row": "lawn", "north_why": "light population (owner choice): rear row seeded lawn, reserved lots"},
-  "B": {"where": "north-west", "use": "residential", "why": "second residential block (owner choice: more houses), fronting Birch St",
-        "north_row": [{"lot": "B1", "house": "starter_home", "palette": "gray", "why": "neighbour"},
-                      {"lot": "B2", "house": "starter_home", "mirror": true, "palette": "yellow", "why": "neighbour"},
-                      {"lot": "B3", "house": "starter_home", "palette": "white", "why": "neighbour"},
-                      {"lot": "B4", "house": "starter_home", "mirror": true, "palette": "red", "why": "neighbour"}],
-        "south_row": "lawn", "south_why": "rear row seeded lawn (light population)"},
-  "C": {"where": "north-east", "use": "commercial", "why": "main street shop row fronting Main St (owner choice), the busiest street",
-        "stores": 8, "store_ft": [30, 80], "names": ["Bramble Hardware", "Copperkettle Diner", "Fiddlehead Books", "Puddle Jump Toys", "Lantern Lane Grocers", "Thimble & Thread", "Sprocket Bike Shop", "Maple Leaf Pharmacy"],
-        "rear": "parking + loading alley", "why_rear": "customers park behind the row so Main St keeps its walk; deliveries use the alley"},
-  "D": {"where": "south-east", "use": "utility work site", "why": "owner choice: trucks and equipment working; staging yard on the block and an active lane closure on Oak St",
-        "work": [{"what": "pole replacement", "vehicles": ["fleet_truck_digger_derrick", "fleet_truck_bucket_55"], "why": "derrick sets the new pole, bucket truck transfers the conductors"},
-                 {"what": "street resurfacing", "vehicles": ["fleet_paver_asphalt", "fleet_roller_tandem", "fleet_truck_dump_tandem"], "why": "paver lays the mat fed by the dump truck, roller compacts behind it"}]}
+  "A": {
+   "where": "south-west",
+   "use": "residential",
+   "why": "Starter Home block: quiet local street frontage (Oak St) away from Main St traffic; the home is the demo centrepiece",
+   "south_row": [
+    {
+     "lot": "A1",
+     "house": "starter_home",
+     "furnished": true,
+     "why": "approved checklist: Starter Home fully furnished, all floors"
+    },
+    {
+     "lot": "A2",
+     "house": "starter_home",
+     "mirror": true,
+     "palette": "sage",
+     "why": "neighbour; same verified plan mirrored + recoloured until more house plans pass house.issues()"
+    },
+    {
+     "lot": "A3",
+     "house": "starter_home",
+     "palette": "blue",
+     "why": "neighbour"
+    },
+    {
+     "lot": "A4",
+     "house": "starter_home",
+     "mirror": true,
+     "palette": "tan",
+     "why": "neighbour; corner lot at Maple Ave"
+    }
+   ],
+   "north_row": "lawn",
+   "north_why": "light population (owner choice): rear row seeded lawn, reserved lots"
+  },
+  "B": {
+   "where": "north-west",
+   "use": "residential",
+   "why": "second residential block (owner choice: more houses), fronting Birch St",
+   "north_row": [
+    {
+     "lot": "B1",
+     "house": "starter_home",
+     "palette": "gray",
+     "why": "neighbour"
+    },
+    {
+     "lot": "B2",
+     "house": "starter_home",
+     "mirror": true,
+     "palette": "yellow",
+     "why": "neighbour"
+    },
+    {
+     "lot": "B3",
+     "house": "starter_home",
+     "palette": "white",
+     "why": "neighbour"
+    },
+    {
+     "lot": "B4",
+     "house": "starter_home",
+     "mirror": true,
+     "palette": "red",
+     "why": "neighbour"
+    }
+   ],
+   "south_row": "lawn",
+   "south_why": "rear row seeded lawn (light population)"
+  },
+  "C": {
+   "where": "north-east",
+   "use": "commercial",
+   "why": "main street shop row fronting Main St (owner choice), the busiest street",
+   "stores": 8,
+   "store_ft": [
+    30,
+    80
+   ],
+   "names": [
+    "Bramble Hardware",
+    "Copperkettle Diner",
+    "Fiddlehead Books",
+    "Puddle Jump Toys",
+    "Lantern Lane Grocers",
+    "Thimble & Thread",
+    "Sprocket Bike Shop",
+    "Maple Leaf Pharmacy"
+   ],
+   "rear": "parking + loading alley",
+   "why_rear": "customers park behind the row so Main St keeps its walk; deliveries use the alley",
+   "anchor": {
+    "name": "Tempo Grove Music",
+    "ft": [
+     100,
+     120
+    ],
+    "spec": "music_store_standards.json",
+    "where": "east end of the row, the largest lot",
+    "why": "owner request (round 6): a big-box music store with a full working business flow; anchors the row and shares the rear lot"
+   },
+   "parking": {
+    "spec": "parking_standards.json",
+    "lot": "rear surface lot shared by the row + the anchor: 90-degree stalls, accessible stalls by count nearest the anchor + row entrances, cart corrals, painted walkways",
+    "garage": "2-level parking structure at the west end of the rear lot",
+    "why": "round 5: all lot types in the demo"
+   },
+   "waste": {
+    "spec": "waste_standards.json",
+    "items": [
+     "dumpster enclosure per 4 shops",
+     "8 yd trash + 8 yd cardboard at the anchor",
+     "grease bin behind the diner"
+    ]
+   }
+  },
+  "D": {
+   "where": "south-east",
+   "use": "utility work site",
+   "why": "owner choice: trucks and equipment working; staging yard on the block and an active lane closure on Oak St",
+   "work": [
+    {
+     "what": "pole replacement",
+     "vehicles": [
+      "fleet_truck_digger_derrick",
+      "fleet_truck_bucket_55"
+     ],
+     "why": "derrick sets the new pole, bucket truck transfers the conductors"
+    },
+    {
+     "what": "street resurfacing",
+     "vehicles": [
+      "fleet_paver_asphalt",
+      "fleet_roller_tandem",
+      "fleet_truck_dump_tandem"
+     ],
+     "why": "paver lays the mat fed by the dump truck, roller compacts behind it"
+    }
+   ],
+   "service_shop": {
+    "doors_ft": [
+     [
+      14,
+      14
+     ],
+     [
+      16,
+      16
+     ]
+    ],
+    "spec": "parking_standards.json garages.commercial",
+    "why": "fleet trucks too big for house garages are serviced and parked here"
+   },
+   "utility_corridor": {
+    "spec": "service_hookup_standards.json utility_corridor",
+    "from": "sidewalk hatch by the work site",
+    "to": "vault under Main St",
+    "why": "round 6: walkable underground services"
+   }
+  }
  },
- "parked": [{"product": "fleet_truck_service_electric", "where": "Main St, south curb by block D", "why": "service truck on a call at the shop row"},
-            {"product": "fleet_truck_box_26_liftgate", "where": "block C loading alley", "why": "deliveries to the shops"},
-            {"product": "fleet_truck_flatbed_26", "where": "block D staging yard", "why": "carries the new pole and materials"},
-            {"product": "fleet_tractor_sleeper", "where": "East Rd curb with fleet_trailer_van_53", "why": "grocery delivery waiting for the alley"}],
+ "parked": [
+  {
+   "product": "fleet_truck_service_electric",
+   "where": "Main St, south curb by block D",
+   "why": "service truck on a call at the shop row"
+  },
+  {
+   "product": "fleet_truck_box_26_liftgate",
+   "where": "block C loading alley",
+   "why": "deliveries to the shops"
+  },
+  {
+   "product": "fleet_truck_flatbed_26",
+   "where": "block D staging yard",
+   "why": "carries the new pole and materials"
+  },
+  {
+   "product": "fleet_tractor_sleeper",
+   "where": "East Rd curb with fleet_trailer_van_53",
+   "why": "grocery delivery waiting for the alley"
+  }
+ ],
  "moving_cars": 4,
- "walkers": 8
+ "walkers": 8,
+ "waste_service": {
+  "spec": "waste_standards.json",
+  "hauler": "Tidewheel Waste & Recycling",
+  "trash_day": "Tuesday",
+  "residential_trucks": [
+   "fleet_truck_refuse_asl_27",
+   "fleet_truck_refuse_rearload_25"
+  ],
+  "why": "Block A uses the automated arm, Block B the rear-loader crew, so both pickups are seen"
+ }
 }

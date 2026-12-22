@@ -263,6 +263,40 @@
    "priority": "demo",
    "what": "full sheet set per house from house.py (scripts/house_blueprint.py); next: ranch converted to house.py format, garage receptacles 48 in decision, kitchen upper cabinets",
    "sources": "IRC/NEC/IPC; house.py"
+  },
+  {
+   "id": "hookup_line",
+   "status": "todo",
+   "priority": "demo",
+   "what": "svc_ hookups (residential / commercial / industrial power + water quick connects, matching connector rule) and transition gear (pull boxes, splice vault, switch cabinet, secondary + telecom pedestals, riser pole, meter pedestal, curb stop, cleanout, fire alarm pull station)",
+   "sources": "service_hookup_standards.json"
+  },
+  {
+   "id": "utility_corridor",
+   "status": "todo",
+   "priority": "demo",
+   "what": "walkable underground utility corridor kit (hatch, ladder, trays, pipe hangers, lights, fan, sump, signs) + town placement",
+   "sources": "service_hookup_standards.json utility_corridor"
+  },
+  {
+   "id": "waste_line",
+   "status": "todo",
+   "priority": "demo",
+   "what": "waste_ carts, bags, dumpsters, roll-off, compactor, enclosure; refuse trucks (rear-load crew, automated side-loader, front-load, roll-off, recycling) via the transport line; schedule + missed-pickup + recycling rules in the game; recycle_class on every product sheet",
+   "sources": "waste_standards.json"
+  },
+  {
+   "id": "music_store",
+   "status": "todo",
+   "priority": "demo",
+   "what": "Tempo Grove Music: store shell + department fixtures (slatwall hangers, risers, gondolas, glass acoustic room, isolated rooms), POS + EAS, back of house (stockroom racks, receiving, repair bench, lesson rooms, offices, cash office, break room, restrooms), more instruments (electric guitars, basses, amps, pedals, electronic kits, cymbals, synths, PA, mics, DJ), business-flow scripting",
+   "sources": "music_store_standards.json; phase10_instruments"
+  },
+  {
+   "id": "house_round6",
+   "status": "done",
+   "what": "garage receptacles at 48 in (placement_rules.aff_in.receptacle_garage); kitchen upper cabinets from home_standards.kitchen.uppers (house._kitchen_uppers); products home_cab_upper_* / home_cab_filler_upper / home_cab_upper_fridge_* still to build",
+   "sources": "NEC 210.8, NKBA"
   }
  ]
 }
