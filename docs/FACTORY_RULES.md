@@ -169,6 +169,12 @@ The chassis (platform layout) is in progress.
   Boats are lofted from the same lines `_shared/marine.py` uses for hydrostatics, so the test line checks the
   loaded draft (Archimedes) and freeboard of the hull you see. Each motor's shaft is the transom class of the hull
   that carries it. 17 products; the store has an outdoors/marine aisle.
+- **Industrial (aerospace, night shift):** `airframe`, `aero_engine` and `landing_gear` read `aero_standards.json`
+  (light-aircraft class archetypes, NACA 4-digit airfoils, tail volume Vh/Vv, 14 CFR 23/103 stall bands, CG 15-35%
+  MAC, TRA tire sizes). `_shared/aero.py` places the wing so the pilot-only..full CG range centres on 25% MAC and the
+  airframe factory lofts that same layout; prop, wheels and the pusher engine are `_shared/aero_parts.py` parts
+  shared with the engine and gear factories. 11 products. `p12 factory new` registers an existing hand-written
+  builder without overwriting it.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),

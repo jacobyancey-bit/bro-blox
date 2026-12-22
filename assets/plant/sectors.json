@@ -72,6 +72,17 @@
           "products_from": "assets/catalog_manifest_phase12.json",
           "standards": "assets/standards/marine_standards.json (hull classes, outboard classes, shaft 15/20/25 in, 33 CFR 183)",
           "notes": "night shift 2026-12-21: boats less motor + outboards + deck/paddle hardware; physics = Archimedes draft + freeboard band on the lofted lines"
+        },
+        "aerospace": {
+          "plant_wired": true,
+          "factories": [
+            "airframe",
+            "aero_engine",
+            "landing_gear"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "standards": "assets/standards/aero_standards.json (NACA 4-digit, tail volume Vh/Vv, 14 CFR 23/103 stall bands, CG 15-35% MAC, TRA tires)",
+          "notes": "night shift 2026-12-21: 5 light-aircraft classes + 3 engines + 3 gear parts; physics = wing loading, stall, CG range on the same layout the factory lofts"
         }
       }
     },

@@ -13945,6 +13945,351 @@
       },
       "qa_report": "assets/built/mar_hw_paddle_kayak/qa_report.json",
       "size_bytes": 41636
+    },
+    {
+      "asset_id": "aero_plane_trainer_2",
+      "script": "blender/scripts/phase12_vehicles/build_factory_airframe.py",
+      "output_glb": "public/models/phase12_vehicles/aero_plane_trainer_2.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
+      "last_checked_utc": "2026-12-22T03:39:20.792079+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_plane_trainer_2/qa_report.json",
+      "last_stats": {
+        "vertices": 6596,
+        "tris": 10846,
+        "smooth_shaded_ratio": 0.9887,
+        "materials": [
+          "Alloy_Prop",
+          "Glass_Canopy",
+          "Paint_Airframe_Silver",
+          "Paint_Trim_Navy",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          33.0,
+          24.65,
+          9.5496
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_plane_trainer_2/qa_report.json",
+      "size_bytes": 231868
+    },
+    {
+      "asset_id": "aero_plane_highwing_4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_airframe.py",
+      "output_glb": "public/models/phase12_vehicles/aero_plane_highwing_4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
+      "last_checked_utc": "2026-12-22T03:39:38.210615+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_plane_highwing_4/qa_report.json",
+      "last_stats": {
+        "vertices": 7016,
+        "tris": 11554,
+        "smooth_shaded_ratio": 0.9905,
+        "materials": [
+          "Alloy_Prop",
+          "Glass_Canopy",
+          "Paint_Airframe_Silver",
+          "Paint_Trim_Navy",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          36.0,
+          28.3439,
+          10.0771
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_plane_highwing_4/qa_report.json",
+      "size_bytes": 245172
+    },
+    {
+      "asset_id": "aero_plane_lowwing_4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_airframe.py",
+      "output_glb": "public/models/phase12_vehicles/aero_plane_lowwing_4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
+      "last_checked_utc": "2026-12-22T03:39:55.605812+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_plane_lowwing_4/qa_report.json",
+      "last_stats": {
+        "vertices": 6762,
+        "tris": 11306,
+        "smooth_shaded_ratio": 0.9894,
+        "materials": [
+          "Alloy_Prop",
+          "Glass_Canopy",
+          "Paint_Airframe_Silver",
+          "Paint_Trim_Navy",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          35.0,
+          25.7916,
+          10.2476
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_plane_lowwing_4/qa_report.json",
+      "size_bytes": 235260
+    },
+    {
+      "asset_id": "aero_plane_ultralight",
+      "script": "blender/scripts/phase12_vehicles/build_factory_airframe.py",
+      "output_glb": "public/models/phase12_vehicles/aero_plane_ultralight.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
+      "last_checked_utc": "2026-12-22T03:41:36.732320+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_plane_ultralight/qa_report.json",
+      "last_stats": {
+        "vertices": 9613,
+        "tris": 15914,
+        "smooth_shaded_ratio": 0.9813,
+        "materials": [
+          "Alloy_Prop",
+          "Engine_Dark",
+          "Glass_Canopy",
+          "Paint_Airframe_Silver",
+          "Paint_Trim_Navy",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          30.0,
+          21.1156,
+          7.9307
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_plane_ultralight/qa_report.json",
+      "size_bytes": 336980
+    },
+    {
+      "asset_id": "aero_plane_glider",
+      "script": "blender/scripts/phase12_vehicles/build_factory_airframe.py",
+      "output_glb": "public/models/phase12_vehicles/aero_plane_glider.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
+      "last_checked_utc": "2026-12-22T03:40:30.359905+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_plane_glider/qa_report.json",
+      "last_stats": {
+        "vertices": 3895,
+        "tris": 6692,
+        "smooth_shaded_ratio": 0.9949,
+        "materials": [
+          "Glass_Canopy",
+          "Paint_Airframe_Silver",
+          "Paint_Trim_Navy",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          49.2,
+          23.9084,
+          6.1596
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_plane_glider/qa_report.json",
+      "size_bytes": 145088
+    },
+    {
+      "asset_id": "aero_eng_flat4_100",
+      "script": "blender/scripts/phase12_vehicles/build_factory_aero_engine.py",
+      "output_glb": "public/models/phase12_vehicles/aero_eng_flat4_100.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e30dba45c4838615473921e3b3f518a83e61dde28293558c9ed763581879441",
+      "last_checked_utc": "2026-12-22T03:41:52.461037+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_eng_flat4_100/qa_report.json",
+      "last_stats": {
+        "vertices": 4731,
+        "tris": 9044,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Alloy_Crankcase",
+          "Engine_Dark",
+          "Steel_Cylinder"
+        ],
+        "bbox_xyz": [
+          2.2127,
+          2.2958,
+          1.3512
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_eng_flat4_100/qa_report.json",
+      "size_bytes": 146812
+    },
+    {
+      "asset_id": "aero_eng_flat4_180",
+      "script": "blender/scripts/phase12_vehicles/build_factory_aero_engine.py",
+      "output_glb": "public/models/phase12_vehicles/aero_eng_flat4_180.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e30dba45c4838615473921e3b3f518a83e61dde28293558c9ed763581879441",
+      "last_checked_utc": "2026-12-22T03:42:08.129095+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_eng_flat4_180/qa_report.json",
+      "last_stats": {
+        "vertices": 4731,
+        "tris": 9044,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Alloy_Crankcase",
+          "Engine_Dark",
+          "Steel_Cylinder"
+        ],
+        "bbox_xyz": [
+          2.3554,
+          2.5333,
+          1.4688
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_eng_flat4_180/qa_report.json",
+      "size_bytes": 146592
+    },
+    {
+      "asset_id": "aero_eng_twin_2stroke_50",
+      "script": "blender/scripts/phase12_vehicles/build_factory_aero_engine.py",
+      "output_glb": "public/models/phase12_vehicles/aero_eng_twin_2stroke_50.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e30dba45c4838615473921e3b3f518a83e61dde28293558c9ed763581879441",
+      "last_checked_utc": "2026-12-22T03:42:17.956098+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_eng_twin_2stroke_50/qa_report.json",
+      "last_stats": {
+        "vertices": 2592,
+        "tris": 4764,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Alloy_Crankcase",
+          "Engine_Dark",
+          "Steel_Cylinder"
+        ],
+        "bbox_xyz": [
+          1.0689,
+          1.25,
+          1.6912
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/aero_eng_twin_2stroke_50/qa_report.json",
+      "size_bytes": 91928
+    },
+    {
+      "asset_id": "aero_gear_wheel_500_5",
+      "script": "blender/scripts/phase12_vehicles/build_factory_landing_gear.py",
+      "output_glb": "public/models/phase12_vehicles/aero_gear_wheel_500_5.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "2a91f3f11751df47a185669e4e8dd1cd9bba587ae2cefe945da0e754cd9c59f5",
+      "last_checked_utc": "2026-12-22T03:38:15.738596+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_gear_wheel_500_5/qa_report.json",
+      "last_stats": {
+        "vertices": 1104,
+        "tris": 1520,
+        "smooth_shaded_ratio": 0.9313,
+        "materials": [
+          "Alloy_Rim",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          0.7667,
+          1.1833,
+          1.1833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_gear_wheel_500_5/qa_report.json",
+      "size_bytes": 46400
+    },
+    {
+      "asset_id": "aero_gear_wheel_600_6",
+      "script": "blender/scripts/phase12_vehicles/build_factory_landing_gear.py",
+      "output_glb": "public/models/phase12_vehicles/aero_gear_wheel_600_6.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "2a91f3f11751df47a185669e4e8dd1cd9bba587ae2cefe945da0e754cd9c59f5",
+      "last_checked_utc": "2026-12-22T03:38:31.050492+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_gear_wheel_600_6/qa_report.json",
+      "last_stats": {
+        "vertices": 1104,
+        "tris": 1520,
+        "smooth_shaded_ratio": 0.9327,
+        "materials": [
+          "Alloy_Rim",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          0.875,
+          1.4583,
+          1.4583
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_gear_wheel_600_6/qa_report.json",
+      "size_bytes": 46400
+    },
+    {
+      "asset_id": "aero_gear_main_spring_500_5",
+      "script": "blender/scripts/phase12_vehicles/build_factory_landing_gear.py",
+      "output_glb": "public/models/phase12_vehicles/aero_gear_main_spring_500_5.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "2a91f3f11751df47a185669e4e8dd1cd9bba587ae2cefe945da0e754cd9c59f5",
+      "last_checked_utc": "2026-12-22T03:38:46.282114+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/aero_gear_main_spring_500_5/qa_report.json",
+      "last_stats": {
+        "vertices": 1234,
+        "tris": 1644,
+        "smooth_shaded_ratio": 0.9433,
+        "materials": [
+          "Alloy_Rim",
+          "Steel_Gear",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          2.4978,
+          1.1833,
+          2.0946
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/aero_gear_main_spring_500_5/qa_report.json",
+      "size_bytes": 51508
     }
   ]
 }

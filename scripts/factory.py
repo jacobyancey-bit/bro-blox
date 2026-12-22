@@ -45,7 +45,7 @@ FAMILY_PREFIXES = {
     "cockpit": ["mod_dash", "mod_gauges_", "mod_console_", "mod_pedals_", "mod_doorpanel_", "mod_shifter", "mod_hvac", "mod_radio", "mod_mirror", "mod_floormat_", "mod_overhead_", "mod_sunvisors_"],
     "accessory": ["mod_acc_", "mod_antenna_", "mod_bed_", "mod_fender_", "mod_roof", "mod_hitch", "mod_mudflap", "mod_step", "mod_winch", "mod_sidesteps_", "mod_wipers_"],
     "ev_powertrain": ["mod_ev_"], "wall_framing": ["res_wall_"],
-    "consumer_lighting": ["ret_bulb_"], "batteries": ["ret_batt_"], "packaged_goods": ["ret_pkg_"], "hardware_goods": ["ret_hw_"], "tableware": ["hearth_"], "linen": ["ret_lin_"], "marine_hull": ["mar_boat_"], "outboard": ["mar_ob_"], "marine_hardware": ["mar_hw_"], "decor": ["decor_"], "underbody": ["mod_skid", "mod_diff", "mod_driveshaft", "mod_driveline_", "mod_axle"], "prop": ["prop_"],
+    "consumer_lighting": ["ret_bulb_"], "batteries": ["ret_batt_"], "packaged_goods": ["ret_pkg_"], "hardware_goods": ["ret_hw_"], "tableware": ["hearth_"], "linen": ["ret_lin_"], "marine_hull": ["mar_boat_"], "outboard": ["mar_ob_"], "marine_hardware": ["mar_hw_"], "airframe": ["aero_plane_"], "aero_engine": ["aero_eng_"], "landing_gear": ["aero_gear_"], "decor": ["decor_"], "underbody": ["mod_skid", "mod_diff", "mod_driveshaft", "mod_driveline_", "mod_axle"], "prop": ["prop_"],
 }
 FAMILY_STANDARDS = {
     "chassis": ["platforms.*.wheelbase_in", "platforms.*.track_*", "platforms.*.frame", "interfaces.wheel_bolt_patterns"],
@@ -54,7 +54,7 @@ FAMILY_STANDARDS = {
     "bumper": ["interfaces.hitch_receivers", "interfaces.license_plate_na_in"],
     "ev_powertrain": ["ev.pack", "ev.drive_units", "ev.charge_ports"],
     "wall_framing": ["residential.framing", "residential.rough_openings_in", "commodity.lumber", "commodity.sheet_goods"], 
-    "consumer_lighting": ["retail.lighting"], "batteries": ["retail.batteries"], "packaged_goods": ["retail.containers"], "hardware_goods": ["retail.hardware"], "tableware": ["retail.tableware"], "linen": ["retail.linen"], "marine_hull": ["marine.hulls"], "outboard": ["marine.outboards"], "marine_hardware": ["marine.hardware"], "rear_body": ["platforms.*.bed"],
+    "consumer_lighting": ["retail.lighting"], "batteries": ["retail.batteries"], "packaged_goods": ["retail.containers"], "hardware_goods": ["retail.hardware"], "tableware": ["retail.tableware"], "linen": ["retail.linen"], "marine_hull": ["marine.hulls"], "outboard": ["marine.outboards"], "marine_hardware": ["marine.hardware"], "airframe": ["aero.aircraft", "aero.bands"], "aero_engine": ["aero.engines"], "landing_gear": ["aero.tires"], "rear_body": ["platforms.*.bed"],
 }
 DEFAULT_AUDITS = ["geometry", "assembly", "test_line", "conformance", "rules"]
 
@@ -138,7 +138,10 @@ def cmd_new(a) -> int:
         print(f"factory {a.id} exists")
         return 1
     builder = ROOT / f"blender/scripts/phase12_vehicles/build_factory_{a.id}.py"
-    builder.write_text(TEMPLATE.format(fid=a.id, prefix=a.prefix), encoding="utf-8")
+    if builder.exists():                     # register a hand-written builder; never overwrite it with the template
+        print(f"keeping existing builder {builder.relative_to(ROOT)}")
+    else:
+        builder.write_text(TEMPLATE.format(fid=a.id, prefix=a.prefix), encoding="utf-8")
     reg["factories"][a.id] = {"prefixes": [a.prefix], "builders": [str(builder.relative_to(ROOT)).replace("\\", "/")], "products": [],
                               "consumes": {"standards": [s for s in (a.standards or "").split(",") if s],
                                            "stock": [s for s in (a.consumes_stock or "").split(",") if s]},

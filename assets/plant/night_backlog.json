@@ -33,7 +33,7 @@
     {
       "id": "aerospace",
       "sector": "industrial",
-      "status": "in_progress",
+      "status": "done",
       "factories": [
         "airframe",
         "aero_engine",
@@ -41,7 +41,8 @@
       ],
       "standards": "NACA 4-digit airfoils, tail volume coefficients, aircraft tire sizes 5.00-5/6.00-6, prop dia by HP class",
       "products": "2-seat trainer, 4-seat high-wing, 4-seat low-wing, ultralight, glider",
-      "test": "wing loading band, CG 15-35% MAC, stall speed estimate"
+      "test": "wing loading band, CG 15-35% MAC, stall speed estimate",
+      "progress": "11 products verified (5 planes, 3 engines, 3 gear); planes failed first pass on an aero_parts loft bug (fixed in the shared part), engines re-proportioned after render review"
     },
     {
       "id": "bicycles",

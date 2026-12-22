@@ -150,6 +150,18 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('ret_hw_ext_cord_14awg', 'Extension Cord 14/3 (coiled, NEMA 5-15)', 1.21, 0.948, 0.129),
   mkPart('ret_hw_ext_cord_16awg', 'Extension Cord 16/3 (coiled, NEMA 5-15)', 1.2, 0.948, 0.111),
   mkPart('ret_hw_roll_duct_tape', 'Duct Tape Roll', 0.383, 0.383, 0.157),
+  // aerospace line (night backlog 'aerospace'): light aircraft, aero engines, landing gear
+  mkPart('aero_plane_trainer_2', '2-Seat High-Wing Trainer', 33.0, 24.65, 9.5496),
+  mkPart('aero_plane_highwing_4', '4-Seat High-Wing', 36.0, 28.3439, 10.0771),
+  mkPart('aero_plane_lowwing_4', '4-Seat Low-Wing', 35.0, 25.7916, 10.2476),
+  mkPart('aero_plane_ultralight', 'Ultralight (Part 103 pusher)', 30.0, 21.1156, 7.9307),
+  mkPart('aero_plane_glider', '15 m Glider', 49.2, 23.9084, 6.1596),
+  mkPart('aero_eng_flat4_100', 'Aero Engine 100 hp Flat-Four', 2.2127, 2.2958, 1.3512),
+  mkPart('aero_eng_flat4_180', 'Aero Engine 180 hp Flat-Four', 2.3554, 2.5333, 1.4688),
+  mkPart('aero_eng_twin_2stroke_50', 'Aero Engine 50 hp Two-Stroke Twin', 1.0689, 1.25, 1.6912),
+  mkPart('aero_gear_wheel_500_5', 'Aircraft Wheel 5.00-5', 0.7667, 1.1833, 1.1833),
+  mkPart('aero_gear_wheel_600_6', 'Aircraft Wheel 6.00-6', 0.875, 1.4583, 1.4583),
+  mkPart('aero_gear_main_spring_500_5', 'Spring Main Gear Leg 5.00-5', 2.4978, 1.1833, 2.0946),
   // marine line (night backlog 'marine'): boats less motor, outboards, deck + paddle hardware
   mkPart('mar_boat_jon_12', 'Jon Boat 12 ft', 4.5895, 12.0455, 1.6447),
   mkPart('mar_boat_fishing_16', 'Aluminum Fishing Boat 16 ft', 6.0886, 16.0549, 2.7445),

@@ -387,6 +387,42 @@ class Plant(unittest.TestCase):
                 self.assertIn(aid, man, f"{aid} missing from the manifest")
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
 
+    def test_aero_line(self):
+        """Night backlog 'aerospace': every class flies inside its band (wing loading, stall <= 14 CFR 23/103 max,
+        CG 15-35% MAC with the pilot alone and fully loaded), Part 103 limits, tail areas = tail volume, MTOW never
+        exceeded, every engine/tire a plane uses exists, factories declare their ids."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import aero  # noqa: E402
+        S = aero.spec()
+        B = S["bands"]
+        for aid, ac in S["aircraft"].items():
+            r = aero.report(aid)
+            lo, hi = r["wing_loading_band"]
+            self.assertTrue(lo <= r["wing_loading"] <= hi, f"{aid} wing loading {r['wing_loading']}")
+            self.assertLessEqual(r["stall_kt"], r["stall_kt_max"], f"{aid} stalls too fast")
+            for case in ("pilot", "full"):            # empty is not a flyable case on pilot-ballasted classes
+                c = r["cg_mac"][case]
+                self.assertTrue(B["cg_mac"][0] <= c <= B["cg_mac"][1], f"{aid} CG {case} {c}")
+            self.assertLessEqual(r["loaded_lb"], ac["mtow_lb"] + 1e-6, f"{aid} over MTOW loaded")
+            pf, tl = aero.planform(ac), aero.tail(ac)
+            self.assertAlmostEqual((pf["cr"] + pf["ct"]) / 2 * ac["span_ft"], ac["area_ft2"], delta=0.5)   # planform = class area
+            self.assertAlmostEqual(tl["sh"] * tl["arm"] / (ac["area_ft2"] * pf["mac"]), ac["vh"], places=3)
+            self.assertAlmostEqual(tl["sv"] * tl["arm"] / (ac["area_ft2"] * ac["span_ft"]), ac["vv"], places=3)
+            self.assertIn(ac["tire"], S["tires"])
+            if ac["engine"]:
+                self.assertIn(ac["engine"], S["engines"])
+        ul = S["aircraft"]["ultralight"]
+        self.assertLessEqual(ul["empty_lb"], B["part103"]["empty_lb_max"])
+        self.assertLessEqual(ul["fuel_gal"], B["part103"]["fuel_gal_max"])
+        man = {a["asset_id"]: a for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        for script in ("build_factory_airframe.py", "build_factory_aero_engine.py", "build_factory_landing_gear.py"):
+            src = (ROOT / "blender/scripts/phase12_vehicles" / script).read_text(encoding="utf-8")
+            ids = re.findall(r'"(aero_[a-z0-9_]+)":', src)
+            self.assertGreaterEqual(len(ids), 3, script)
+            for aid in ids:
+                self.assertIn(aid, man, f"{aid} missing from the manifest")
+                self.assertTrue(batch.script_declares_asset(src, aid), aid)
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))

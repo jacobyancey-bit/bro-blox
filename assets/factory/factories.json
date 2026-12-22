@@ -1740,6 +1740,66 @@
         "conformance",
         "rules"
       ]
+    },
+    "airframe": {
+      "prefixes": [
+        "aero_plane_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_airframe.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "aero_engine": {
+      "prefixes": [
+        "aero_eng_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_aero_engine.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "landing_gear": {
+      "prefixes": [
+        "aero_gear_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_landing_gear.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []
