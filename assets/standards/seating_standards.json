@@ -1,0 +1,48 @@
+{
+  "_doc": "Chairs that tuck under tables, desks, counters and vanities, and the pull-out / sit / scoot-in / stand / push-in animation. Tables publish tuck slots and their knee clearance; chairs publish their seat, back grab point and the height that must pass under the apron. The fit is checked numerically before a chair is placed tucked. Inches.",
+  "_sources": {
+    "bifma": "ANSI/BIFMA X5.1 / X5.5 and furniture practice: dining table 29-30 in, chair seat 17-19 in, 10-12 in seat-to-top, apron underside >= 24-25 in; counter 36 in / stool seat 24-26 in; bar 42 in / stool 29-31 in",
+    "ada": "2010 ADA 902 work surfaces: 28-34 in top, knee clearance 27 in high x 30 in wide x 19 in deep (used for the accessible table in the store / town hall)",
+    "nkba": "NKBA seating: 24 in wide per diner (30 in at a 30 in table), 15 in knee space at counters, 12 in overhang at a 36 in island",
+    "clearance": "36 in behind a seated diner to a wall (pull-out zone), 44 in to walk behind (NKBA / dining layout practice)"
+  },
+  "fit": {
+    "knee_clear_in": "table top height - top thickness - apron depth (measured at the tuck slot)",
+    "chair_pass_in": "the chair's highest part that must slide under: arm top for arm chairs, seat top for armless (+ 1 in running clearance)",
+    "rule": "a chair is placed tucked only if chair_pass_in + 1 <= knee_clear_in and its width fits between the legs / stretchers at that slot; otherwise it stays pulled out (its back against the table edge) and the issue is reported",
+    "tuck_depth_in": "tucked: the seat front sits 2 in behind the table edge (seat under the top); pulled out: the seat front 16 in in front of the edge",
+    "examples": {
+      "home_table_dining_72 + home_chair_dining": {"knee_clear_in": 25.5, "chair_pass_in": 18, "fits": true},
+      "home_desk_kid + home_chair_desk_kid": {"knee_clear_in": 22.5, "chair_pass_in": 15, "fits": true},
+      "home_kitchen_island_4 overhang + home_stool_counter": {"knee_clear_in": 34.5, "chair_pass_in": 25, "fits": true, "note": "only 12 in overhang: the stool tucks halfway (seat under the overhang)"},
+      "home_table_dining_72 + home_armchair": {"knee_clear_in": 25.5, "chair_pass_in": 25, "fits": false, "note": "arm top hits the apron: never placed tucked"}
+    }
+  },
+  "sockets": {
+    "table": "Socket_Tuck_NN at each seat position: location = tucked seat centre on the floor, -Y faces the diner; custom props knee_clear_in, slot_w_in",
+    "chair": "Socket_Seat_01 (hip point), Grab_Back (top rail centre, where the hands go), Socket_Feet (floor contact centre)",
+    "auto": "furniture factories add Socket_Tuck_* to every product with a knee space (tables, desks, counters with overhang, vanities with a knee opening) and Grab_Back to every chair / stool"
+  },
+  "animation": {
+    "sit": [
+      {"step": "approach", "do": "walk to the pulled-out side of the chair, face the table", "s": 0.6},
+      {"step": "grab", "do": "both hands to Grab_Back (IK), slight lean", "s": 0.25},
+      {"step": "pull_out", "do": "step back while the chair slides 16 in out (floor friction sound; feet glides on carpet / scrape on tile)", "s": 0.5},
+      {"step": "side_step", "do": "step around the chair's side into the gap", "s": 0.35},
+      {"step": "sit", "do": "lower hips onto Socket_Seat_01 (chair sit pose)", "s": 0.5},
+      {"step": "scoot_in", "do": "hands on the seat edge, lift slightly, chair + avatar slide 12 in toward the table (2 short hops)", "s": 0.6}
+    ],
+    "stand": [
+      {"step": "scoot_back", "do": "push on the table edge, chair slides 12 in back", "s": 0.4},
+      {"step": "rise", "do": "stand to the side of the chair", "s": 0.5},
+      {"step": "push_in", "do": "hands to Grab_Back, push the chair under the table to its tucked slot", "s": 0.5}
+    ],
+    "rules": [
+      "never clip: the chair path is swept against table legs, walls and other chairs; if blocked it stops early and the avatar sits there",
+      "the chair stays where it was left if the player walks away mid-sequence (NPCs push theirs back in)",
+      "stools without backs: grab the seat edge instead of Grab_Back",
+      "wheel chairs (office): roll instead of slide, swivel to face the desk",
+      "benches: no pull-out, step over and sit"
+    ]
+  }
+}

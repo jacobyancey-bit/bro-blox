@@ -1,0 +1,85 @@
+{
+  "_doc": "Road markings, traffic control, driving rules and driving conditions for the demo town hub. Feeds the street factory (paint + signals), the traffic AI and the player's driving. Inches unless _ft; speeds mph.",
+  "_sources": {
+    "mutcd": "MUTCD 11th ed. (2023): Part 3 markings (3A.05 colours, 3B.01 centre lines, 3B.04 lane lines, 3B.06 edge lines, 3B.16 stop lines, 3B.18 crosswalks, 3B.20 arrows), Part 4 signals (4D heads, 4E pedestrian signals, 4F yellow change 3-6 s), Part 2 signs, Part 7 school areas",
+    "ite": "ITE yellow change interval Y = t + v / (2a + 2Ag) (t 1 s, a 10 ft/s2); all-red = (W + L) / v",
+    "uvc": "Uniform Vehicle Code / typical state codes: right-of-way at stops, yield, turn on red after a full stop unless signed, school bus stop arm, emergency vehicles (pull right and stop), headlights at dusk and in rain",
+    "aashto": "AASHTO Green Book lane widths (10-12 ft), friction (wet pavement 0.35, dry 0.7), stopping sight distance"
+  },
+  "markings": {
+    "colours": {"white": "lanes in the same direction, edges on the right, stop bars, crosswalks, arrows, parking", "yellow": "separates opposing traffic, left edge on divided roads", "blue": "accessible parking", "red": "fire lane / no parking curbs"},
+    "line_w_in": {"normal": 4, "wide": 8},
+    "centre_double_yellow": {"gap_in": 4, "where": "two-way roads, no passing in town"},
+    "lane_line_broken_white": {"dash_ft": 10, "gap_ft": 30, "city_dash_ft": 3, "city_gap_ft": 9},
+    "edge_line": {"colour": "white right / yellow left", "w_in": 4},
+    "turn_lane": {"arrows": ["left", "through", "right", "left-through"], "arrow_len_ft": 8, "two_way_left_turn": "solid + broken yellow pairs"},
+    "stop_bar_in": 24, "crosswalk": "see parking_standards.crossings (continental at signals + main street)",
+    "bike_lane": {"w_ft": 5, "symbol": "bicycle + arrow", "colour_option": "green surfacing at conflict zones"},
+    "school_zone": {"text": "SCHOOL", "word_h_ft": 8},
+    "railroad": "RXR crossbuck pavement marking (if a spur serves the industrial area)",
+    "paint": {"type": "waterborne + glass beads; thermoplastic for crosswalks and stop bars", "wear": "fades with traffic in the game, repainted by the striping truck"}
+  },
+  "signals": {
+    "heads": {"lens_in": 12, "order": ["red", "yellow", "green"], "arrows": "protected left arrow head on main street", "mount": "mast arm over each lane + one pole-mounted near-side head", "backplate": "yellow retroreflective border"},
+    "timing": {"cycle_s": 60, "yellow_s": {"25": 3.0, "30": 3.5, "35": 4.0}, "all_red_s": 1.5, "min_green_s": 7, "ped_walk_s": 7, "ped_clear": "crossing ft / 3.5 ft/s", "actuation": "loop / camera detection on the side street; ped push buttons (APS)"},
+    "flash": "late night: main street flashing yellow, side street flashing red (optional)",
+    "pedestrian": {"heads": "WALK person / DONT WALK hand with countdown", "button_h_in": 42},
+    "preemption": "emergency vehicles get green (strobe receiver on the mast)",
+    "cabinet": "signal controller cabinet at one corner, with power from the utility (meter pedestal)"
+  },
+  "control_by_road": {
+    "arterial_main": {"speed": 30, "lanes": "2 + centre turn lane", "intersections": "signals at main x main, 4-way stop or signal at main x local"},
+    "collector": {"speed": 25, "lanes": 2, "intersections": "stop on the minor approach"},
+    "local_residential": {"speed": 25, "lanes": 2, "parking": "both sides", "intersections": "4-way or 2-way stop; yield in cul-de-sacs"},
+    "school_zone": {"speed": 15, "when": "flashing beacons on school days 7:30-8:30, 14:30-15:30"},
+    "industrial": {"speed": 25, "truck_route": true, "signs": "TRUCK ROUTE, weight limit on residential streets"},
+    "park_road": {"speed": 15}
+  },
+  "rules": {
+    "stop": "full stop at the stop bar, then yield to vehicles and pedestrians with the right-of-way; at a 4-way stop first to arrive goes first, ties yield to the right",
+    "yield": "slow, yield to cross traffic and pedestrians",
+    "signal": "green go (yield to pedestrians when turning), yellow stop if safe, red stop; right on red after a full stop unless NO TURN ON RED",
+    "pedestrians": "yield in crosswalks (marked or unmarked at corners)",
+    "school_bus": "stop when the stop arm is out (both directions on undivided roads)",
+    "emergency": "pull right and stop for lights + siren",
+    "speed": "posted limit; the game tracks over-speed",
+    "lights": "headlights from dusk, in rain and fog; high beams off near others",
+    "parking": "not within 15 ft of a hydrant, 20 ft of a crosswalk, 30 ft of a stop sign or signal, on red curbs, in accessible stalls without a placard",
+    "consequences": "an officer NPC pulls the player over for running a red light / stop sign, speeding > 10 over, or hitting a pedestrian zone; warning first, then a ticket fee"
+  },
+  "conditions": {
+    "dry": {"friction": 0.7},
+    "wet": {"friction": 0.45, "visibility_ft": 1200, "notes": "wipers + headlights, longer stopping, puddles splash"},
+    "night": {"visibility": "headlight cone + streetlights", "notes": "signals, retroreflective signs and markings glow in the headlights"},
+    "fog": {"visibility_ft": 300, "notes": "low beams, slower AI"},
+    "snow_ice": {"friction": 0.2, "notes": "plow + salt truck clear the main street first (optional season)"},
+    "work_zone": {"speed": 20, "notes": "cones, flagger, lane shift by the work site (Block D rules)"},
+    "construction": "road repaving job closes a lane: paver + roller + striping"
+  },
+  "vehicle_jobs": {
+    "_doc": "Every vehicle the player can drive and the job loop it does in the demo.",
+    "passenger_car": "drive anywhere, park, fuel up",
+    "fleet_truck_bucket_55": "fix a dark streetlight / line: drive to the pole, set outriggers + cones, raise the bucket, swap the lamp",
+    "fleet_truck_digger_derrick": "set a new utility pole: auger the hole, lift and set the pole, tamp",
+    "fleet_truck_service_electric": "residential service call: reset / replace a meter, fix a receptacle",
+    "fleet_truck_service_plumb": "service call: fix a leak, unclog a drain, replace a water heater",
+    "fleet_truck_dump_tandem": "haul spoil from the work site to the industrial yard; bring gravel back",
+    "fleet_paver_asphalt + fleet_roller_tandem": "repave a block: mill, pave, roll, then the striping truck repaints",
+    "fleet_truck_striping": "repaint faded lines and crosswalks (new)",
+    "fleet_truck_box_26_liftgate": "deliver stock from the warehouse to a store's back door (music store, grocer)",
+    "fleet_tractor_daycab + fleet_trailer_van_53": "bring a trailer from the highway edge to the warehouse dock",
+    "fleet_truck_flatbed_26": "deliver lumber / pallets to the hardware store",
+    "fleet_truck_drywall_boom": "deliver drywall to a house under renovation",
+    "fleet_truck_fuel_tanker_9000": "refill the gas station tanks (new)",
+    "fleet_truck_refuse_asl_27 / rearload_25 / recycle_asl_27": "Tuesday trash + recycling routes",
+    "forklift_*": "warehouse: unload the trailer, put away pallets, load the box truck",
+    "fleet_tow_wrecker": "tow a broken-down car to the gas station repair bay (new)",
+    "transit_bus_40": "run the town loop, stop at bus shelters (new)",
+    "school_bus_c": "morning / afternoon route to the school (new)",
+    "police_sedan": "patrol, traffic stops (new)",
+    "fire_engine_pumper": "respond from the fire station, hook to a hydrant (new)",
+    "ambulance_type3": "respond to the clinic (new)",
+    "mail_truck_llv": "deliver to every mailbox (new)",
+    "street_sweeper": "sweep main street at night (new)"
+  }
+}

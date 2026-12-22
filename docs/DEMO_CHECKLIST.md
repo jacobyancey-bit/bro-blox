@@ -3,7 +3,9 @@
 Status: APPROVED by the owner 2026-12-22 (round 4; all formerly optional items made required). Round 5 (owner request, 2026-12-22):
 parking / walkways / carts (1a), ladders (2d), vehicle fit + ladder storage (4a), master blueprints (10).
 Round 6 (owner request, 2026-12-22): garage receptacles 48 in + kitchen upper cabinets (3), utility hookups + transitions + underground corridor (1b),
-trash + recycling service (5a), music store with a working business flow (1c). This is the acceptance list for the demo build.
+trash + recycling service (5a), music store with a working business flow (1c).
+Round 7 (owner request, 2026-12-22, layout PROPOSED - awaiting approval): town hub districts (1d), gas stations by decade (1e),
+driving rules + signals + markings (5b), every vehicle's job and every business's shift (5c), chairs tuck + pull-out animation (2e). This is the acceptance list for the demo build.
 
 Decisions so far (owner, 2026-12-22):
 - Town: 2x2 blocks. Block A = Starter Home + neighbour houses, Block B = more houses, Block C = main street shops,
@@ -55,6 +57,23 @@ Legend: **SEE** = must be present and visible in the demo. **INSPECT** = checked
 - [ ] Back of house: stockroom racking, receiving + dock, repair shop with customer window, 4 lesson rooms, manager office, cash office + safe, break room (lockers, time clock, kitchenette), accessible restrooms with baby changing, janitor closet, mech / electrical / fire alarm panel
 - [ ] Staff routine: open (alarm, drawers), breaks on schedule, close (count drawers, safe drop, arm alarm)
 - [ ] Aisles: 72 in main loop, 48 in secondary, 36 in min (ADA)
+
+## 1d. Town hub districts (SEE + INSPECT) - round 7, layout proposed
+- [ ] 3 x 3 blocks: residential (2 blocks), park, civic (fire, police, post office), government (Town Hall + square + library + bus hub), commercial (main street row, music store + grocer + garage), gas station corner, industrial (warehouse, fleet shop, utility yard, substation, water tower, recycling / transfer)
+- [ ] Districts tied together: arterial Main St + collector Central Ave + local streets, truck route to industrial, bus loop with shelters, school bus route
+- [ ] Utilities tie in: substation -> feeders under Main St -> transformers per block; water tower -> looped mains with hydrants; sewer to a lift station; gas; fibre; every building has its meters and service entrance
+- [ ] School zone, park road, industrial truck route signed and enforced
+
+## 1e. Gas stations by decade (SEE + INSPECT) - round 7
+- [ ] One station model per era for imaging: 1920s curbside, 1930s house-type, 1950s porcelain box with bays, 1960s canopy, 1970s self-serve kiosk, 1980s c-store, 1990s pay-at-pump, 2000s deli, 2020s fuel + EV (fictional brands)
+- [ ] Demo: working 2020s station (pumps by grade, diesel nozzle refused in a gas car, pay at pump or inside, auto shutoff, receipt; EV fast chargers; air / water; car wash; c-store with registers; 2 repair bays) + a restored 1950s station next door
+- [ ] NFPA 30A details: island bollards, breakaway hoses, ESO button + sign, NO SMOKING / STOP MOTOR, extinguisher, fill sumps + vents, tank monitor
+- [ ] Fuel tanker delivers to the fill sumps (ground, vapour hose, product hose)
+
+## 2e. Chairs and tables (SEE + INSPECT) - round 7
+- [ ] Chairs tuck under tables, desks, counters and vanities that have knee space; a chair only tucks where it fits (arm chairs stay out at an apron table)
+- [ ] Sit: grab the back, pull the chair out, step in, sit, scoot in; stand: scoot back, rise, push the chair back in - no clipping with legs, walls or other chairs
+- [ ] Stools grab the seat edge, office chairs roll + swivel, benches step over; NPCs push their chairs back in
 
 ## 2. Player (SEE + INSPECT)
 - [ ] Keyboard + mouse: WASD move, mouse look, Shift run, Space jump, E interact, F enter / exit vehicle
@@ -158,6 +177,17 @@ Walk the full sequence: arrive, unlock, enter, disarm, live in the house, then a
 - [ ] Missed pickup: call the hauler for a special pickup (fee) or the bags pile up (smell, flies / raccoons at night, notices, then a fine); overfull carts leave extra bags behind unless stickered
 - [ ] Recycling follows the standard rules: paper, flattened cardboard, #1/#2 bottles + jugs, cans, glass bottles + jars, cartons; bags, film, greasy paper, foam, batteries, electronics, hoses are rejected; a contaminated cart is tagged OOPS and not emptied, with the reason shown
 - [ ] Bulky pickup by appointment (sofa, mattress, appliance) for a fee
+
+## 5b. Driving rules, signals and markings (SEE + INSPECT) - round 7
+- [ ] Painted roads: double yellow centre lines, white lane + edge lines, turn arrows, stop bars, crosswalks, bike lanes, school words; paint wears and the striping truck repaints
+- [ ] Traffic signals at the main intersections: mast arms, 12 in heads, protected left arrows, yellow 3-4 s by speed, all-red 1.5 s, pedestrian heads with countdown + push buttons, emergency preemption; 4-way stops elsewhere
+- [ ] AI and player follow the rules: stops, yields, signals, right on red, pedestrians in crosswalks, school bus stop arm, pull over for sirens, parking rules (hydrants, crosswalks, red curbs)
+- [ ] Breaking rules gets a police stop: warning, then a ticket
+- [ ] Driving conditions: dry, rain (wipers, headlights, longer stops), night, fog; work-zone lane shift with a flagger
+
+## 5c. Every vehicle's job and every business's shift (SEE + INSPECT) - round 7
+- [ ] Each vehicle has a job loop: bucket (fix a streetlight), derrick (set a pole), service trucks (calls), dump (haul), paver + roller + striping (repave), box (store delivery), tractor-trailer (warehouse), flatbed (lumber), drywall boom, fuel tanker, refuse + recycling, forklifts, tow wrecker, bus, school bus, police, fire engine, ambulance, mail truck, street sweeper
+- [ ] Each business has a shift the player can work: cashier, stocker, mechanic, pump attendant (1950s full service), music associate, diner cook / server, grocer, clerk at Town Hall, warehouse picker, utility crew
 
 ## 6. Architect mode (SEE + INSPECT)
 - [ ] Every part that appears in the demo as a model is also a separate, selectable, editable part in architect mode

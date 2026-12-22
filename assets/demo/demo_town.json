@@ -259,5 +259,61 @@
    "fleet_truck_refuse_rearload_25"
   ],
   "why": "Block A uses the automated arm, Block B the rear-loader crew, so both pickups are seen"
+ },
+ "town_hub_proposal": {
+  "status": "PROPOSED round 7 (owner request 2026-12-22) - replaces the 2x2 layout once the owner approves",
+  "grid": "3 x 3 blocks (~300 x 320 ft each), Main St (arterial, 30 mph, 2 lanes + centre turn lane) east-west through the middle row, Central Ave (collector) north-south through the middle column; local residential streets 25 mph",
+  "blocks": {
+   "NW": {
+    "district": "residential",
+    "use": "Oak St: Starter Home + 3 neighbours, alley transformer + pedestals"
+   },
+   "N": {
+    "district": "residential",
+    "use": "Birch St: 4 houses (1950s ranch among them) + school (small K-5) with a school zone"
+   },
+   "NE": {
+    "district": "park",
+    "use": "town park: playground, pond + footbridge, ballfield, pavilion, restrooms, walking loop, community garden, dog run"
+   },
+   "W": {
+    "district": "civic",
+    "use": "fire station (2 bays) + police station + post office, emergency vehicles"
+   },
+   "C": {
+    "district": "government",
+    "use": "Town Hall (council chamber, clerk counter, permits, utility billing) + town square, library, war-memorial-style generic monument, bus hub"
+   },
+   "E": {
+    "district": "commercial",
+    "use": "main street shop row (8 shops) + bank + clinic + diner"
+   },
+   "SW": {
+    "district": "commercial / transport",
+    "use": "gas station (e2020 fuel + EV + c-store + 2 repair bays + car wash) and a restored e1950 station next door as a landmark; tow truck"
+   },
+   "S": {
+    "district": "commercial",
+    "use": "Tempo Grove Music + grocer + 2-level parking garage + surface lot"
+   },
+   "SE": {
+    "district": "industrial",
+    "use": "warehouse + dock (forklifts), fleet service shop (14x14 / 16x16 doors), utility yard + work site, substation, water tower + pump house, recycling + transfer drop-off, fuel depot for the tanker"
+   }
+  },
+  "ties": {
+   "roads": "traffic signals at Main x Central and Main x the two cross streets; 4-way stops in residential; truck route Main St -> industrial; painted lanes, crosswalks, bike lanes on Central",
+   "utilities": "substation (SE) -> primary feeders under Main St (utility corridor) -> pad-mount transformers per residential block, pole line on the alleys; water tower + mains loop every block with hydrants; sewer gravity to the SE lift station; gas mains; fibre",
+   "transit": "bus loop with 6 shelters (each district); school bus route",
+   "jobs": "every vehicle has a job loop (traffic_standards.vehicle_jobs); every business has a shift the player can work"
+  },
+  "sources": [
+   "traffic_standards.json",
+   "gas_station_standards.json",
+   "parking_standards.json",
+   "service_hookup_standards.json",
+   "waste_standards.json",
+   "music_store_standards.json"
+  ]
  }
 }

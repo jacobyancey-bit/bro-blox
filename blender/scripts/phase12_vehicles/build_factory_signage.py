@@ -124,12 +124,15 @@ def build_sign(aid, sid):
         b0, bh_in = s["bottom_in"], s["height_in"]
         for nm, z_lo, z_hi in (("Blade_Cap", b0 - 0.75, b0 + 0.75), ("Blade_Separator", b0 + bh_in - 0.75, b0 + bh_in + 1.75)):
             objs.append(G.rbox(nm, (2.4 * IN, 2.4 * IN, (z_hi - z_lo) * IN), (0, 0, (z_lo + z_hi) / 2 * IN), galv, bevel=0.3))
+            for sx in (-1, 1):                                    # set bolts clamp the fitting to the post / blade edge
+                objs.append(G.rbox(f"{nm}_Bolt_{'L' if sx < 0 else 'R'}", (0.35 * IN, 0.5 * IN, 0.35 * IN),
+                                   (sx * 1.35 * IN, 0, (z_lo + z_hi) / 2 * IN), galv, bevel=0.5, cuts=3))
 
     def face(prefix, rot, legend, back=False, blank=True):
         """One sign face set (blank + border + legend), built in the sign plane then placed."""
         parts = []
         if blank:                                                 # blades: one double-sided blank (no coincident twin)
-            parts.append(G.plate(f"{prefix}_Blank", outline, t, (bg, bg if s["shape"] == "blade" else alu), fillet_in=fil))
+            parts.append(G.plate(f"{prefix}_Face_Blank", outline, t, (bg, bg if s["shape"] == "blade" else alu), fillet_in=fil))
         y0 = -t / 2 - 0.02
         margin = 0.025 * s["width_in"]
         bw = s.get("border_in", max(0.5, 0.025 * s["width_in"]))

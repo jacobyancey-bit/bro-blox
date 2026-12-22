@@ -297,6 +297,48 @@
    "status": "done",
    "what": "garage receptacles at 48 in (placement_rules.aff_in.receptacle_garage); kitchen upper cabinets from home_standards.kitchen.uppers (house._kitchen_uppers); products home_cab_upper_* / home_cab_filler_upper / home_cab_upper_fridge_* still to build",
    "sources": "NEC 210.8, NKBA"
+  },
+  {
+   "id": "town_hub_layout",
+   "status": "todo",
+   "priority": "demo",
+   "what": "3x3 town hub per demo_town.json town_hub_proposal (after owner approval): demo_blueprint.town() rewrite, districts, road hierarchy, utility network, transit",
+   "sources": "demo_town.json, traffic_standards.json"
+  },
+  {
+   "id": "gas_station_line",
+   "status": "todo",
+   "priority": "demo",
+   "what": "gas stations for every era (imaging) + the working e2020 station and e1950 landmark: building, canopy, dispensers by era, signs, UST fills + vents, ESO, air/water, car wash, c-store fixtures, repair bays; fuel tanker truck",
+   "sources": "gas_station_standards.json"
+  },
+  {
+   "id": "traffic_control",
+   "status": "todo",
+   "priority": "demo",
+   "what": "road paint kit (lines, arrows, words, crosswalks, wear), signal heads + mast arms + ped heads + controller cabinet, traffic AI rules, police stop, conditions",
+   "sources": "traffic_standards.json"
+  },
+  {
+   "id": "civic_buildings",
+   "status": "todo",
+   "priority": "demo",
+   "what": "Town Hall, library, fire station, police station, post office, school, clinic, bank, park pieces (playground, pavilion, ballfield, footbridge), bus shelters, water tower, substation, lift station",
+   "sources": "town_hub_proposal"
+  },
+  {
+   "id": "job_vehicles",
+   "status": "todo",
+   "priority": "demo",
+   "what": "new vehicles for job loops: fuel tanker, striping truck, tow wrecker, transit bus, school bus, police sedan, fire engine, ambulance, mail truck, street sweeper, refuse trucks",
+   "sources": "traffic_standards.vehicle_jobs, waste_standards.trucks"
+  },
+  {
+   "id": "chair_tuck",
+   "status": "todo",
+   "priority": "demo",
+   "what": "Socket_Tuck_* on every knee-space product + Grab_Back on every chair (furniture factories), fit check in house.py placements, pull-out / sit / scoot / stand / push-in animation in the game",
+   "sources": "seating_standards.json"
   }
  ]
 }

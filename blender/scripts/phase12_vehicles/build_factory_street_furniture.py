@@ -90,17 +90,23 @@ def build_bollard(aid, bid):
         objs.append(_lathe_in("Bollard_Body", prof, paint))
         band = make_mat("Reflective_Red", (0.85, 0.1, 0.1, 1), roughness=0.3)
         objs.append(_lathe_in("Reflective_Band", [(r + 0.03, H - 10), (r + 0.06, H - 9.8), (r + 0.06, H - 7.2), (r + 0.03, H - 7)], band))
-        objs.append(_lathe_in("Concrete_Collar", [(0, -0.5), (r + 3, -0.5), (r + 3, 0.2), (r + 1.5, 1.2), (0, 1.2)],
+        objs.append(_lathe_in("Concrete_Collar", [(0, 0), (r + 3, 0), (r + 3, 0.5), (r + 1.5, 1.4), (0, 1.4)],         # collar finished at grade
                               make_mat("Concrete", (0.68, 0.67, 0.64, 1), roughness=0.9)))
     elif b["kind"] == "removable":
         steel = make_mat("Steel_Dark", (0.25, 0.26, 0.28, 1), roughness=0.4, metallic=0.8)
         prof = [(0, 0), (r, 0), (r, H - 2.0), (r + 0.4, H - 1.6), (r + 0.4, H - 0.6), (r * 0.6, H), (0, H)]
         objs.append(_lathe_in("Bollard_Body", prof, paint))
-        objs.append(_lathe_in("Receiver_Flange", [(0, -0.2), (r + 2.5, -0.2), (r + 2.5, 0.25), (r + 2.2, 0.5), (0, 0.5)], steel))
+        objs.append(_lathe_in("Receiver_Sleeve_Flange", [(0, 0), (r + 2.5, 0), (r + 2.5, 0.35), (r + 2.2, 0.6), (0, 0.6)], steel))   # flush receiver set in concrete
+        band = make_mat("Reflective_Red", (0.85, 0.1, 0.1, 1), roughness=0.3)
+        objs.append(_lathe_in("Reflective_Band", [(r + 0.02, H - 7), (r + 0.05, H - 6.8), (r + 0.05, H - 4.2), (r + 0.02, H - 4)], band))
         objs.append(G.rbox("Lock_Hasp", (1.2 * IN, 0.8 * IN, 1.6 * IN), (0, -(r + 0.3) * IN, 3.5 * IN), steel, bevel=0.4, cuts=3))
     else:
         prof = [(0, 0), (r, 0), (r, H - 2.5)] + [(r - 2.5 + 2.5 * math.cos(t), H - 2.5 + 2.5 * math.sin(t)) for t in (math.pi / 2 * k / 6 for k in range(1, 7))] + [(0, H)]
         objs.append(_lathe_in("Bollard_Body", prof, paint, segs=64))
+        band = make_mat("Reflective_White", (0.92, 0.92, 0.9, 1), roughness=0.25)    # 3 in retroreflective tape band
+        objs.append(_lathe_in("Reflective_Band", [(r + 0.02, H - 9), (r + 0.06, H - 8.8), (r + 0.06, H - 6.2), (r + 0.02, H - 6)], band, segs=64))
+        objs.append(_lathe_in("Footing_Base", [(0, 0), (r + 1.0, 0), (r + 1.0, 0.75), (r, 1.0), (0, 1.0)],
+                              make_mat("Concrete", (0.68, 0.67, 0.64, 1), roughness=0.9), segs=64))   # cast base on the footing
     w = (2 * r + (6 if b["kind"] == "steel" else 5 if b["kind"] == "removable" else 0)) * IN
     return objs, (w, w, H * IN), (0, 0, H * IN / 2), {"bollard": bid, "od_in": b["od_in"], "h_in": H}
 

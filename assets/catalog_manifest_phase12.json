@@ -10332,27 +10332,29 @@
       "output_glb": "public/models/outdoor/town_awning_stripe_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "07c0c12bd423e37b8bcaa9a1c3752868c5f0f2733cbd8ee82efef081742f3968",
-      "last_checked_utc": "2026-12-22T04:24:26.248176+00:00",
+      "source_sha256": "7d1fcde9458d9d90a8fe0d268b4f8b9413e4dd0bbe332c4f980219b58357d73e",
+      "last_checked_utc": "2026-12-22T20:18:57.326265+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/town_awning_stripe_4/qa_report.json",
       "last_stats": {
-        "vertices": 115,
-        "tris": 188,
+        "vertices": 4170,
+        "tris": 6768,
         "smooth_shaded_ratio": 1.0,
         "materials": [
+          "Mat_Awning_Cream",
+          "Mat_Awning_Frame",
           "Mat_Awning_Sage"
         ],
         "bbox_xyz": [
           4.0,
-          2.604,
-          1.28
+          2.6922,
+          1.88
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/town_awning_stripe_4/qa_report.json",
-      "size_bytes": 6176
+      "size_bytes": 167752
     },
     {
       "asset_id": "town_counter_shop_4",
@@ -10360,28 +10362,29 @@
       "output_glb": "public/models/outdoor/town_counter_shop_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "1c9038a7a38aaa255fe3fcfb94c5b3097250be3e55b93362f32fb1fc37e12020",
-      "last_checked_utc": "2026-12-22T02:43:31.196511+00:00",
+      "source_sha256": "e61603f23fb3f701336226911da40df369f719a8cb563a65e06f92c51fbaf227",
+      "last_checked_utc": "2026-12-22T20:15:57.907282+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/town_counter_shop_4/qa_report.json",
       "last_stats": {
-        "vertices": 461,
-        "tris": 752,
+        "vertices": 1619,
+        "tris": 2632,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Brass",
-          "Mat_Oak"
+          "Mat_Oak",
+          "Mat_Shadow"
         ],
         "bbox_xyz": [
           4.06,
-          2.1,
+          2.11,
           3.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/town_counter_shop_4/qa_report.json",
-      "size_bytes": 23916
+      "size_bytes": 73512
     },
     {
       "asset_id": "town_sign_hanging",
@@ -10389,28 +10392,29 @@
       "output_glb": "public/models/outdoor/town_sign_hanging.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "1c9038a7a38aaa255fe3fcfb94c5b3097250be3e55b93362f32fb1fc37e12020",
-      "last_checked_utc": "2026-12-22T02:43:40.688634+00:00",
+      "source_sha256": "e61603f23fb3f701336226911da40df369f719a8cb563a65e06f92c51fbaf227",
+      "last_checked_utc": "2026-12-22T20:16:13.855045+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/town_sign_hanging/qa_report.json",
       "last_stats": {
-        "vertices": 230,
-        "tris": 376,
+        "vertices": 2537,
+        "tris": 4136,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Iron",
+          "Mat_Sign_Cream",
           "Mat_Sign_Oak"
         ],
         "bbox_xyz": [
-          0.14,
-          2.4,
-          1.495
+          0.5,
+          2.45,
+          1.925
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/town_sign_hanging/qa_report.json",
-      "size_bytes": 12016
+      "size_bytes": 107164
     },
     {
       "asset_id": "avatar_base_blended",
@@ -20141,14 +20145,14 @@
       "output_glb": "public/models/phase12_vehicles/street_sign_street_name_30.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2e7be4a3edda0b05ba936443f627c3e833b45ea227eece15b61ae9d64094f2f2",
-      "last_checked_utc": "2026-12-22T07:42:03.675842+00:00",
+      "source_sha256": "4bfd368dcd58e71881b25c0ebc3ecdf5f7c6d28bd6410cf7be8d153b0ca15edd",
+      "last_checked_utc": "2026-12-22T20:16:29.877595+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_sign_street_name_30/qa_report.json",
       "last_stats": {
-        "vertices": 4234,
-        "tris": 5084,
-        "smooth_shaded_ratio": 0.8152,
+        "vertices": 4626,
+        "tris": 5852,
+        "smooth_shaded_ratio": 0.8155,
         "materials": [
           "Post_Holes",
           "Sign_green",
@@ -20165,7 +20169,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/street_sign_street_name_30/qa_report.json",
-      "size_bytes": 217908
+      "size_bytes": 230920
     },
     {
       "asset_id": "street_post_square_2in_12ft",
@@ -20351,8 +20355,8 @@
       "output_glb": "public/models/phase12_vehicles/street_bollard_steel_6in_42.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:37:55.386215+00:00",
+      "source_sha256": "6592bae35cc2244f96d6ee98501cc74c6a418cddc63200d2984199ab7eec67b3",
+      "last_checked_utc": "2026-12-22T20:16:45.020286+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_bollard_steel_6in_42/qa_report.json",
       "last_stats": {
@@ -20367,13 +20371,13 @@
         "bbox_xyz": [
           1.0521,
           1.0521,
-          3.5417
+          3.5
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/street_bollard_steel_6in_42/qa_report.json",
-      "size_bytes": 32296
+      "size_bytes": 32276
     },
     {
       "asset_id": "street_bollard_removable_4in_36",
@@ -20381,28 +20385,29 @@
       "output_glb": "public/models/phase12_vehicles/street_bollard_removable_4in_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:38:10.579492+00:00",
+      "source_sha256": "6592bae35cc2244f96d6ee98501cc74c6a418cddc63200d2984199ab7eec67b3",
+      "last_checked_utc": "2026-12-22T20:17:00.342182+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_bollard_removable_4in_36/qa_report.json",
       "last_stats": {
-        "vertices": 486,
-        "tris": 960,
+        "vertices": 680,
+        "tris": 1344,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Bollard_removable",
+          "Reflective_Red",
           "Steel_Dark"
         ],
         "bbox_xyz": [
           0.7917,
           0.7917,
-          3.0167
+          3.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/street_bollard_removable_4in_36/qa_report.json",
-      "size_bytes": 21696
+      "size_bytes": 29540
     },
     {
       "asset_id": "street_bollard_concrete_12in_36",
@@ -20410,27 +20415,29 @@
       "output_glb": "public/models/phase12_vehicles/street_bollard_concrete_12in_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:38:25.195990+00:00",
+      "source_sha256": "6592bae35cc2244f96d6ee98501cc74c6a418cddc63200d2984199ab7eec67b3",
+      "last_checked_utc": "2026-12-22T20:17:15.496149+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_bollard_concrete_12in_36/qa_report.json",
       "last_stats": {
-        "vertices": 514,
-        "tris": 1024,
+        "vertices": 966,
+        "tris": 1920,
         "smooth_shaded_ratio": 1.0,
         "materials": [
-          "Bollard_concrete"
+          "Bollard_concrete",
+          "Concrete",
+          "Reflective_White"
         ],
         "bbox_xyz": [
-          1.0,
-          1.0,
+          1.1667,
+          1.1667,
           3.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/street_bollard_concrete_12in_36/qa_report.json",
-      "size_bytes": 21108
+      "size_bytes": 39016
     },
     {
       "asset_id": "street_light_cobra_30ft",
