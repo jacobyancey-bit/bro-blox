@@ -1800,6 +1800,26 @@
         "conformance",
         "rules"
       ]
+    },
+    "bicycle": {
+      "prefixes": [
+        "bike_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_bicycle.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

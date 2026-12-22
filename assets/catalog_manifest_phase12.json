@@ -14290,6 +14290,231 @@
       },
       "qa_report": "assets/built/aero_gear_main_spring_500_5/qa_report.json",
       "size_bytes": 51508
+    },
+    {
+      "asset_id": "bike_road_54",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_road_54.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
+      "last_checked_utc": "2026-12-22T04:06:45.294979+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_road_54/qa_report.json",
+      "last_stats": {
+        "vertices": 22994,
+        "tris": 26340,
+        "smooth_shaded_ratio": 0.9206,
+        "materials": [
+          "Alloy_Silver",
+          "Component_Black",
+          "Paint_Frame_road_54",
+          "Saddle_Leather",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          1.4698,
+          5.449,
+          3.2416
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_road_54/qa_report.json",
+      "size_bytes": 778904
+    },
+    {
+      "asset_id": "bike_mtb_m",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_mtb_m.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
+      "last_checked_utc": "2026-12-22T04:07:02.351428+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_mtb_m/qa_report.json",
+      "last_stats": {
+        "vertices": 33998,
+        "tris": 44956,
+        "smooth_shaded_ratio": 0.9266,
+        "materials": [
+          "Alloy_Silver",
+          "Component_Black",
+          "Paint_Frame_mtb_m",
+          "Saddle_Leather",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          2.5638,
+          6.203,
+          3.3785
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_mtb_m/qa_report.json",
+      "size_bytes": 1109588
+    },
+    {
+      "asset_id": "bike_cruiser_26",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_cruiser_26.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "98fa234c290b86819da06c03de31e1652ccbbc50143b80ea6a4714976274fd6c",
+      "last_checked_utc": "2026-12-22T04:08:56.938884+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_cruiser_26/qa_report.json",
+      "last_stats": {
+        "vertices": 19447,
+        "tris": 24016,
+        "smooth_shaded_ratio": 0.9858,
+        "materials": [
+          "Alloy_Silver",
+          "Component_Black",
+          "Paint_Frame_cruiser_26",
+          "Saddle_Leather",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          2.2177,
+          6.0056,
+          3.3683
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_cruiser_26/qa_report.json",
+      "size_bytes": 692660
+    },
+    {
+      "asset_id": "bike_kids_20",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_kids_20.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
+      "last_checked_utc": "2026-12-22T04:07:35.780604+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_kids_20/qa_report.json",
+      "last_stats": {
+        "vertices": 16083,
+        "tris": 19720,
+        "smooth_shaded_ratio": 0.9802,
+        "materials": [
+          "Alloy_Silver",
+          "Component_Black",
+          "Paint_Frame_kids_20",
+          "Saddle_Leather",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          1.7131,
+          4.3831,
+          2.535
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_kids_20/qa_report.json",
+      "size_bytes": 565360
+    },
+    {
+      "asset_id": "bike_kids_16",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_kids_16.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
+      "last_checked_utc": "2026-12-22T04:07:51.988525+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_kids_16/qa_report.json",
+      "last_stats": {
+        "vertices": 13859,
+        "tris": 17608,
+        "smooth_shaded_ratio": 0.9796,
+        "materials": [
+          "Alloy_Silver",
+          "Component_Black",
+          "Paint_Frame_kids_16",
+          "Saddle_Leather",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          1.5172,
+          3.6855,
+          2.1374
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_kids_16/qa_report.json",
+      "size_bytes": 480624
+    },
+    {
+      "asset_id": "bike_wheel_622",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_wheel_622.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
+      "last_checked_utc": "2026-12-22T04:08:07.679455+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_wheel_622/qa_report.json",
+      "last_stats": {
+        "vertices": 6104,
+        "tris": 7344,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Alloy_Silver",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          0.3609,
+          2.2236,
+          2.2236
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_wheel_622/qa_report.json",
+      "size_bytes": 228580
+    },
+    {
+      "asset_id": "bike_wheel_584",
+      "script": "blender/scripts/phase12_vehicles/build_factory_bicycle.py",
+      "output_glb": "public/models/phase12_vehicles/bike_wheel_584.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
+      "last_checked_utc": "2026-12-22T04:08:23.634306+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bike_wheel_584/qa_report.json",
+      "last_stats": {
+        "vertices": 11464,
+        "tris": 16552,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Alloy_Silver",
+          "Steel_Spoke",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          0.3609,
+          2.3221,
+          2.3222
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bike_wheel_584/qa_report.json",
+      "size_bytes": 417116
     }
   ]
 }

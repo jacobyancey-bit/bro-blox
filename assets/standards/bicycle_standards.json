@@ -1,0 +1,74 @@
+{
+  "_doc": "Bicycle SSOT (night backlog 'bicycles'). Class archetypes (rounded, no copied designs, L2). Units: mm and degrees (bike industry convention); the factory converts to feet. Frame = stack/reach geometry from the bottom bracket (BB); the head tube length is NOT stored: it follows from stack, fork length, offset, head angle and BB drop so both axles sit at the same height.",
+  "_source": {
+    "wheels": "ISO 5775 / ETRTO bead seat diameter (BSD): 622 (700C/29), 584 (650B/27.5), 559 (26 in), 406 (20 in), 305 (16 in); tire outer diameter ~ BSD + 2 x tire width",
+    "geometry": "stack/reach frame geometry convention (BB-referenced), typical class values rounded",
+    "fit": "saddle height ~ 0.883 x inseam (LeMond/Guimard method); standover = top tube height above ground at the standover point, which must sit below the rider's inseam by a class margin",
+    "gearing": "gear inches = wheel diameter (in) x chainring teeth / cog teeth (Sheldon Brown convention)",
+    "seatpost": "minimum insertion line on seatposts (~80 mm typical)",
+    "kids": "16 in / 20 in kids bikes sized by rider inseam (16 in ~ 40-50 cm, 20 in ~ 50-60 cm)"
+  },
+  "wheels": {
+    "622": {"name": "700C", "bsd": 622, "spokes": 28},
+    "584": {"name": "27.5 in (650B)", "bsd": 584, "spokes": 32},
+    "559": {"name": "26 in", "bsd": 559, "spokes": 36},
+    "406": {"name": "20 in", "bsd": 406, "spokes": 28},
+    "305": {"name": "16 in", "bsd": 305, "spokes": 20}
+  },
+  "bikes": {
+    "road_54": {
+      "name": "Road bike 54 cm", "class": "road", "wheel": "622", "tire_mm": 28,
+      "stack": 555, "reach": 380, "seat_tube": 520, "sta": 73.5, "hta": 72.5, "tt_head": 0.12,
+      "chainstay": 410, "bb_drop": 72, "fork_len": 370, "fork_offset": 45,
+      "crank": 172.5, "rings": [50, 34], "cogs": [11, 32], "bar": "drop", "bar_w": 420, "stem": 100,
+      "post_len": 350, "inseam": 840, "mass_kg": 9.0, "tube_mm": {"top": 32, "down": 40, "seat": 30, "stay": 18, "head": 44}
+    },
+    "mtb_m": {
+      "name": "Trail mountain bike M (27.5)", "class": "mountain", "wheel": "584", "tire_mm": 60,
+      "stack": 610, "reach": 440, "seat_tube": 400, "sta": 75.0, "hta": 66.0, "tt_head": 0.6,
+      "chainstay": 435, "bb_drop": 25, "fork_len": 530, "fork_offset": 44,
+      "crank": 170, "rings": [32], "cogs": [10, 51], "bar": "flat", "bar_w": 780, "stem": 50,
+      "post_len": 420, "inseam": 810, "mass_kg": 13.5, "tube_mm": {"top": 38, "down": 50, "seat": 34, "stay": 22, "head": 50},
+      "suspension_fork": true
+    },
+    "cruiser_26": {
+      "name": "Beach cruiser 26 in", "class": "cruiser", "wheel": "559", "tire_mm": 60,
+      "stack": 600, "reach": 400, "seat_tube": 460, "sta": 68.0, "hta": 69.0, "tt_head": 0.75,
+      "chainstay": 470, "bb_drop": 60, "fork_len": 420, "fork_offset": 50,
+      "crank": 170, "rings": [36], "cogs": [18], "bar": "swept", "bar_w": 650, "stem": 60,
+      "post_len": 350, "inseam": 800, "mass_kg": 18.0, "tube_mm": {"top": 32, "down": 35, "seat": 29, "stay": 19, "head": 40},
+      "fenders": true, "kickstand": true, "curved_top_tube": true
+    },
+    "kids_20": {
+      "name": "Kids bike 20 in", "class": "kids", "wheel": "406", "tire_mm": 50,
+      "stack": 420, "reach": 300, "seat_tube": 280, "sta": 70.0, "hta": 69.0, "tt_head": 0.7,
+      "chainstay": 340, "bb_drop": 20, "fork_len": 330, "fork_offset": 35,
+      "crank": 127, "rings": [32], "cogs": [16], "bar": "riser", "bar_w": 520, "stem": 40,
+      "post_len": 320, "inseam": 580, "mass_kg": 10.0, "tube_mm": {"top": 30, "down": 34, "seat": 27, "stay": 16, "head": 38},
+      "kickstand": true
+    },
+    "kids_16": {
+      "name": "Kids bike 16 in", "class": "kids", "wheel": "305", "tire_mm": 50,
+      "stack": 330, "reach": 260, "seat_tube": 210, "sta": 70.0, "hta": 69.0, "tt_head": 0.9,
+      "chainstay": 300, "bb_drop": 0, "fork_len": 260, "fork_offset": 30,
+      "crank": 102, "rings": [28], "cogs": [16], "bar": "riser", "bar_w": 460, "stem": 35,
+      "post_len": 300, "inseam": 470, "mass_kg": 8.0, "tube_mm": {"top": 28, "down": 32, "seat": 25, "stay": 16, "head": 36},
+      "kickstand": true
+    }
+  },
+  "bands": {
+    "standover_clear_mm": {"road": 15, "mountain": 25, "cruiser": 40, "kids": 40},
+    "pedal_clear_mm_min": 80,
+    "tire_clear_mm_min": 10,
+    "head_tube_mm": [80, 230],
+    "post_insert_min_mm": 80,
+    "gear_inches": {
+      "road": {"top": [100, 135], "low_max": 35},
+      "mountain": {"top": [75, 100], "low_max": 25},
+      "cruiser": {"top": [50, 70], "low_max": 70},
+      "kids": {"top": [25, 55], "low_max": 55}
+    }
+  },
+  "standover_point": 0.33,
+  "saddle_factor": 0.883
+}

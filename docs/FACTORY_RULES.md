@@ -175,6 +175,10 @@ The chassis (platform layout) is in progress.
   airframe factory lofts that same layout; prop, wheels and the pusher engine are `_shared/aero_parts.py` parts
   shared with the engine and gear factories. 11 products. `p12 factory new` registers an existing hand-written
   builder without overwriting it.
+- **Commercial (bicycles, night shift):** `bicycle` reads `bicycle_standards.json` (ISO 5775 bead seat diameters,
+  stack/reach frame geometry, saddle 0.883 x inseam, 1/2 in chain pitch, gear-inch bands). `_shared/bicycle.py`
+  derives the head tube so both axles sit level and gives the factory and the fit test the same frame points
+  (standover, pedal and tire clearance, seatpost insertion, gearing). 5 bikes + 2 wheels; the store has a bike aisle.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),

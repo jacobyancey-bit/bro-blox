@@ -47,13 +47,14 @@
     {
       "id": "bicycles",
       "sector": "commercial",
-      "status": "todo",
+      "status": "done",
       "factories": [
         "bicycle"
       ],
       "standards": "ISO 5775 BSD 622/584/559 mm, frame size classes, chainring/cog counts",
       "products": "road, mountain, cruiser, kids bike",
-      "test": "wheel fits frame, standover height"
+      "test": "wheel fits frame, standover height",
+      "progress": "7 products verified first pass (5 bikes, 2 wheels); kids bikes tuned in the standard to pass standover/seatpost; cruiser top tube smoothed after render review; sporting_bikes aisle 7/7"
     },
     {
       "id": "trailers",

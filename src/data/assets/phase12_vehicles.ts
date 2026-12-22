@@ -150,6 +150,14 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('ret_hw_ext_cord_14awg', 'Extension Cord 14/3 (coiled, NEMA 5-15)', 1.21, 0.948, 0.129),
   mkPart('ret_hw_ext_cord_16awg', 'Extension Cord 16/3 (coiled, NEMA 5-15)', 1.2, 0.948, 0.111),
   mkPart('ret_hw_roll_duct_tape', 'Duct Tape Roll', 0.383, 0.383, 0.157),
+  // bicycle line (night backlog 'bicycles'): road, mountain, cruiser, kids bikes + wheels
+  mkPart('bike_road_54', 'Road Bike 54 cm', 1.4698, 5.449, 3.2416),
+  mkPart('bike_mtb_m', 'Trail Mountain Bike M (27.5)', 2.5638, 6.203, 3.3785),
+  mkPart('bike_cruiser_26', 'Beach Cruiser 26 in', 2.2177, 6.0056, 3.3683),
+  mkPart('bike_kids_20', 'Kids Bike 20 in', 1.7131, 4.3831, 2.535),
+  mkPart('bike_kids_16', 'Kids Bike 16 in', 1.5172, 3.6855, 2.1374),
+  mkPart('bike_wheel_622', 'Bicycle Wheel 700C (622)', 0.3609, 2.2236, 2.2236),
+  mkPart('bike_wheel_584', 'Bicycle Wheel 27.5 in (584)', 0.3609, 2.3221, 2.3222),
   // aerospace line (night backlog 'aerospace'): light aircraft, aero engines, landing gear
   mkPart('aero_plane_trainer_2', '2-Seat High-Wing Trainer', 33.0, 24.65, 9.5496),
   mkPart('aero_plane_highwing_4', '4-Seat High-Wing', 36.0, 28.3439, 10.0771),

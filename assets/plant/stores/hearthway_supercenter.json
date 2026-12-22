@@ -130,6 +130,17 @@
         "mar_hw_cleat_6",
         "mar_hw_cleat_8"
       ]
+    },
+    "sporting_bikes": {
+      "products": [
+        "bike_road_54",
+        "bike_mtb_m",
+        "bike_cruiser_26",
+        "bike_kids_20",
+        "bike_kids_16",
+        "bike_wheel_622",
+        "bike_wheel_584"
+      ]
     }
   }
 }

@@ -423,6 +423,37 @@ class Plant(unittest.TestCase):
                 self.assertIn(aid, man, f"{aid} missing from the manifest")
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
 
+    def test_bicycle_line(self):
+        """Night backlog 'bicycles': ISO 5775 wheel OD, both axles level (derived head tube), standover below the
+        rider's inseam by the class margin, pedal + rear tire clearance, seatpost above its minimum insertion, gear
+        inches in the class band; the factory declares its ids and the store's bike aisle carries them."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import bicycle  # noqa: E402
+        S = bicycle.spec()
+        B = S["bands"]
+        self.assertEqual(bicycle.wheel_od(622, 28), 678)                      # 700x28C
+        for bid, bk in S["bikes"].items():
+            r = bicycle.report(bid)
+            self.assertAlmostEqual(r["front_axle_z_mm"], bk["bb_drop"], places=6, msg=f"{bid} axles not level")
+            self.assertGreaterEqual(r["standover_clear_mm"], r["standover_min_mm"], f"{bid} standover")
+            self.assertGreaterEqual(r["pedal_clear_mm"], B["pedal_clear_mm_min"], f"{bid} pedal strike")
+            self.assertGreaterEqual(r["tire_clear_mm"], B["tire_clear_mm_min"], f"{bid} rear tire hits the seat tube")
+            lo, hi = B["head_tube_mm"]
+            self.assertTrue(lo <= r["head_tube_mm"] <= hi, f"{bid} head tube {r['head_tube_mm']}")
+            self.assertLessEqual(r["post_exposed_mm"], r["post_max_exposed_mm"], f"{bid} seatpost past min insertion")
+            g, band = r["gear_inches"], B["gear_inches"][bk["class"]]
+            self.assertTrue(band["top"][0] <= g["top"] <= band["top"][1], f"{bid} top gear {g['top']}")
+            self.assertLessEqual(g["low"], band["low_max"], f"{bid} low gear {g['low']}")
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_bicycle.py").read_text(encoding="utf-8")
+        ids = re.findall(r'"(bike_[a-z0-9_]+)":', src)
+        self.assertEqual(len(ids), 7)
+        store = json.loads((ROOT / "assets/plant/stores/hearthway_supercenter.json").read_text(encoding="utf-8"))
+        for aid in ids:
+            self.assertIn(aid, man)
+            self.assertTrue(batch.script_declares_asset(src, aid), aid)
+            self.assertIn(aid, store["departments"]["sporting_bikes"]["products"])
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))
