@@ -273,6 +273,11 @@ def build_table(aid, it, k):
             rod(k, f"LegFrameA{s}", (x, -D / 2 + 2, 0), (x, -D / 2 + 4, H - 1.75), 1.0, k.wood, "steel")
             rod(k, f"LegFrameB{s}", (x, D / 2 - 2, 0), (x, D / 2 - 4, H - 1.75), 1.0, k.wood, "steel")
             rod(k, f"LegBrace{s}", (x, -D / 2 + 2, 0.5), (x, D / 2 - 2, 0.5), 1.0, k.wood, "steel")
+        # steel apron rails under the long edges + the end rails the legs fold against (real folding-table frame)
+        for s in (-1, 1):
+            box(k, f"Apron_Rail{'FB'[s > 0]}", -W / 2 + 1, W / 2 - 1, s * (D / 2 - 1.5) - 0.5, s * (D / 2 - 1.5) + 0.5, H - 3.25, H - 1.75, k.wood, bevel=0.1, kind="steel", fill=0.25)
+            box(k, f"Apron_End{'LR'[s > 0]}", s * (W / 2 - 1.5) - 0.5, s * (W / 2 - 1.5) + 0.5, -D / 2 + 1, D / 2 - 1, H - 3.25, H - 1.75, k.wood, bevel=0.1, kind="steel", fill=0.25)
+        rod(k, "Stretcher_Fold", (-W / 2 + 6, 0, H - 3.0), (W / 2 - 6, 0, H - 3.0), 0.75, k.wood, "steel")
         return {"work_h_in": H}
     box(k, "Top", -W / 2, W / 2, -D / 2, D / 2, H - tt, H, top_mat, bevel=0.1)
     ah, at = C["apron_h_in"], C["apron_t_in"]
@@ -418,6 +423,18 @@ def build_case(aid, it, k):
                 bowl = lathe(f"BasinRecess{s}", [(0, 0), (7 * IN, 0), (7.5 * IN, 0.15 * IN), (0, 0.15 * IN)], k.dark, segs=48)
                 bowl.location = (sx * IN, 0, (H + 0.01) * IN)
                 k.add(bowl)
+                # widespread faucet behind the basin (8 in centres, ASME A112.18.1 class): deck base, gooseneck spout, 2 lever handles
+                fy = D / 2 - 3.0
+                base = lathe(f"Faucet_Base{s}", [(0, 0), (0.9 * IN, 0), (0.8 * IN, 0.4 * IN), (0, 0.4 * IN)], k.metal, segs=40)
+                base.location = (sx * IN, fy * IN, H * IN)
+                k.add(base)
+                spout = sweep(f"Faucet_Spout{s}", [(sx * IN, fy * IN, H * IN), (sx * IN, fy * IN, (H + 6) * IN), (sx * IN, (fy - 1.5) * IN, (H + 7.5) * IN),
+                                                   (sx * IN, (fy - 4.5) * IN, (H + 7) * IN), (sx * IN, (fy - 5.5) * IN, (H + 5.5) * IN)], 0.4 * IN, k.metal, segs=24)
+                k.add(spout)
+                for side in (-1, 1):
+                    hx = sx + side * 4
+                    rod(k, f"Faucet_Handle{s}{'LR'[side > 0]}_Stem", (hx, fy, H), (hx, fy, H + 2.2), 1.1, k.metal, "steel")
+                    rod(k, f"Faucet_Handle{s}{'LR'[side > 0]}_Lever", (hx, fy, H + 2.0), (hx, fy - 2.6, H + 2.4), 0.45, k.metal, "steel")
         for i in range(n_doors):
             a = x0 + C["drawer_reveal_in"] + i * (dw + C["drawer_reveal_in"])
             box(k, f"Door{i}", a, a + dw, yfront - C["drawer_front_t_in"], yfront, z0 + 0.5, z1 - 0.5, k.wood, bevel=0.08)

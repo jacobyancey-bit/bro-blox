@@ -10777,29 +10777,30 @@
       "output_glb": "public/models/arch/arch_window_casement.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "bf1815a6ba5a11f63e013d724bd01618e1c623a200536794775cbf3dae3a76cf",
-      "last_checked_utc": "2026-12-22T02:45:41.789334+00:00",
+      "source_sha256": "61da4b4d9551c792848946ec9d2e43d3fd0f36aaf2f4ab9552526d8f0d7e190c",
+      "last_checked_utc": "2026-12-22T21:32:40.367278+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/arch_window_casement/qa_report.json",
       "last_stats": {
-        "vertices": 623,
-        "tris": 924,
+        "vertices": 2475,
+        "tris": 3932,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Glass_Soft",
+          "Mat_Hardware_Bronze",
           "Mat_Oak_Warm",
           "Mat_Plaster_Cream"
         ],
         "bbox_xyz": [
           4.0,
-          0.82,
+          0.8683,
           8.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/arch_window_casement/qa_report.json",
-      "size_bytes": 35824
+      "size_bytes": 114688
     },
     {
       "asset_id": "arch_window_sash",
@@ -10807,29 +10808,30 @@
       "output_glb": "public/models/arch/arch_window_sash.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "302f604fd427a53c53f43eab9605e218bb5526a8c7cccd7b1eb930fcf4c24f64",
-      "last_checked_utc": "2026-12-22T02:45:53.272207+00:00",
+      "source_sha256": "115b4782d0f6f40a2053c37b2bf8c64f38541943565f5d804235f66be5b85242",
+      "last_checked_utc": "2026-12-22T21:32:52.296940+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/arch_window_sash/qa_report.json",
       "last_stats": {
-        "vertices": 921,
-        "tris": 1504,
+        "vertices": 1965,
+        "tris": 3196,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Glass",
+          "Mat_Hardware_Brass",
           "Mat_Oak",
           "Mat_Plaster"
         ],
         "bbox_xyz": [
           4.0,
-          0.82,
+          0.8683,
           8.0
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/arch_window_sash/qa_report.json",
-      "size_bytes": 45772
+      "size_bytes": 92296
     },
     {
       "asset_id": "base_beam_box",
@@ -12097,13 +12099,13 @@
       "output_glb": "public/models/kitchen/kit_table_dining_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e34ee51b3ec379edfa2d347a5d212189562b2b2f1560298e578b13cee4f571f1",
-      "last_checked_utc": "2026-12-22T02:53:11.438315+00:00",
+      "source_sha256": "b39988e321114275d846f302ba7814493446d0f0bb84d50e11842e39679668d8",
+      "last_checked_utc": "2026-12-22T21:30:56.684038+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/kit_table_dining_4/qa_report.json",
       "last_stats": {
-        "vertices": 575,
-        "tris": 940,
+        "vertices": 1039,
+        "tris": 1692,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Oak"
@@ -12117,7 +12119,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/kit_table_dining_4/qa_report.json",
-      "size_bytes": 25712
+      "size_bytes": 46012
     },
     {
       "asset_id": "liv_armchair_cozy",
@@ -12423,13 +12425,13 @@
       "output_glb": "public/models/living/liv_table_coffee.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "54d26560c8b336fe51d1f022dd0649476e41b1e709728fbe356a482dc15e89ba",
-      "last_checked_utc": "2026-12-22T02:54:44.073367+00:00",
+      "source_sha256": "c7eff420743bfbab601aeebbc7b4af56b0bdf31d45ebcace09a48045ff166a73",
+      "last_checked_utc": "2026-12-22T21:31:05.932735+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/liv_table_coffee/qa_report.json",
       "last_stats": {
-        "vertices": 690,
-        "tris": 1128,
+        "vertices": 1270,
+        "tris": 2068,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Oak"
@@ -12443,7 +12445,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/liv_table_coffee/qa_report.json",
-      "size_bytes": 31136
+      "size_bytes": 55684
     },
     {
       "asset_id": "bed_double_cozy",
@@ -21504,13 +21506,13 @@
       "output_glb": "public/models/phase12_vehicles/home_table_folding.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:50:56.231157+00:00",
+      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
+      "last_checked_utc": "2026-12-22T21:31:15.167702+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_table_folding/qa_report.json",
       "last_stats": {
-        "vertices": 416,
-        "tris": 764,
+        "vertices": 930,
+        "tris": 1612,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plastic_Granite_Gray",
@@ -21525,7 +21527,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_table_folding/qa_report.json",
-      "size_bytes": 18960
+      "size_bytes": 40796
     },
     {
       "asset_id": "home_desk_kid",
@@ -22087,13 +22089,13 @@
       "output_glb": "public/models/phase12_vehicles/home_vanity_24.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:55:53.653226+00:00",
+      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
+      "last_checked_utc": "2026-12-22T21:31:24.615421+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_vanity_24/qa_report.json",
       "last_stats": {
-        "vertices": 1848,
-        "tris": 3152,
+        "vertices": 2716,
+        "tris": 4688,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hardware_SatinNickel",
@@ -22104,13 +22106,13 @@
         "bbox_xyz": [
           2.125,
           1.9349,
-          2.8467
+          3.4907
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/home_vanity_24/qa_report.json",
-      "size_bytes": 80516
+      "size_bytes": 114744
     },
     {
       "asset_id": "home_vanity_36",
@@ -22118,13 +22120,13 @@
       "output_glb": "public/models/phase12_vehicles/home_vanity_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:56:09.119688+00:00",
+      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
+      "last_checked_utc": "2026-12-22T21:31:34.054533+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_vanity_36/qa_report.json",
       "last_stats": {
-        "vertices": 1848,
-        "tris": 3152,
+        "vertices": 2716,
+        "tris": 4688,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hardware_SatinNickel",
@@ -22135,13 +22137,13 @@
         "bbox_xyz": [
           3.125,
           1.9349,
-          2.8467
+          3.4907
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/home_vanity_36/qa_report.json",
-      "size_bytes": 79256
+      "size_bytes": 116004
     },
     {
       "asset_id": "home_vanity_60_double",
@@ -22149,13 +22151,13 @@
       "output_glb": "public/models/phase12_vehicles/home_vanity_60_double.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:56:24.439625+00:00",
+      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
+      "last_checked_utc": "2026-12-22T21:31:43.355831+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_vanity_60_double/qa_report.json",
       "last_stats": {
-        "vertices": 2308,
-        "tris": 3976,
+        "vertices": 3580,
+        "tris": 6296,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hardware_SatinNickel",
@@ -22166,13 +22168,13 @@
         "bbox_xyz": [
           5.125,
           1.9349,
-          2.8467
+          3.4907
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/home_vanity_60_double/qa_report.json",
-      "size_bytes": 95992
+      "size_bytes": 143244
     },
     {
       "asset_id": "home_kitchen_island_4",

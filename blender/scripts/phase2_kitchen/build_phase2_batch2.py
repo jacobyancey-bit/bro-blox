@@ -1,5 +1,6 @@
 import sys, os
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "_shared"))
+from table_kit import apron_frame  # noqa: E402
 from hb_helpers import *
 
 
@@ -53,6 +54,8 @@ def build_table_dining():
     parent_to(add_beveled_box("Table_Top", (5.0, 3.0, 0.22), (0, 0, 2.39), mw, 0.04, 2), root)
     for i, (lx, ly) in enumerate([(-2.15, -1.15), (2.15, -1.15), (-2.15, 1.15), (2.15, 1.15)], 1):
         parent_to(add_beveled_box(f"Table_Leg_0{i}", (0.28, 0.28, 2.28), (lx, ly, 1.14), mw, 0.04, 2), root)
+    # 4 in x 7/8 in aprons join the legs under the 2.28 ft top underside (shared table kit)
+    apron_frame(root, [(-2.15, -1.15), (2.15, -1.15), (-2.15, 1.15), (2.15, 1.15)], 0.28, 2.28, h=4 / 12, t=0.875 / 12, mat=mw)
     for idx, (sx, sy) in enumerate([(-1.2, -0.6), (1.2, -0.6), (-1.2, 0.6), (1.2, 0.6)], 1):
         parent_to(add_empty(f"Socket_ItemPlace_0{idx}", (sx, sy, 2.50)), root)
     parent_to(add_collider_box("Collider_Box_01", (5.0, 3.0, 2.5), (0, 0, 1.25)), root)

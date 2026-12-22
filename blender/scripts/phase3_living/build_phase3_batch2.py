@@ -1,5 +1,6 @@
 import sys, os, math
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "_shared"))
+from table_kit import apron_frame  # noqa: E402
 from hb_helpers import *
 
 
@@ -31,6 +32,8 @@ def build_coffee_table():
     parent_to(add_beveled_box("Coffee_Top", (3.5, 2.0, 0.18), (0, 0, 1.31), mw, 0.04, 2), root)
     for i, (lx, ly) in enumerate([(-1.45, -0.75), (1.45, -0.75), (-1.45, 0.75), (1.45, 0.75)], 1):
         parent_to(add_beveled_box(f"Leg_0{i}", (0.20, 0.20, 1.22), (lx, ly, 0.61), mw, 0.03, 2), root)
+    # 3 in aprons; the front one opens for the drawer (shared table kit)
+    apron_frame(root, [(-1.45, -0.75), (1.45, -0.75), (-1.45, 0.75), (1.45, 0.75)], 0.20, 1.22, h=3 / 12, t=0.75 / 12, mat=mw, drawer_gap=1.46)
     drw = add_beveled_box("Drawer_01", (1.4, 1.2, 0.26), (0, -0.25, 1.05), mw, 0.02, 2)
     set_origin_to_point(drw, (0, -0.85, 1.05)); parent_to(drw, root)
     parent_to(add_empty("Socket_ItemPlace_01", (-0.8, 0, 1.40)), root)

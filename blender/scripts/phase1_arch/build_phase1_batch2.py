@@ -1,5 +1,6 @@
 import sys, os, math
 sys.path.append(os.path.join(os.path.dirname(__file__), "..", "_shared"))
+from window_kit import sash_cam_lock, interior_casing  # noqa: E402
 from hb_helpers import *
 
 
@@ -50,6 +51,9 @@ def build_window_sash():
     set_origin_to_point(sliding, (0, -0.05, 2.65))
     parent_to(sliding, root)
     parent_to(add_beveled_box("Window_Glass_Slide", (2.46, 0.03, 1.45), (0, -0.05, 3.52), mg, 0.005, 1), sliding)
+    upper = next(o for o in root.children if o.name == "Window_Upper")
+    sash_cam_lock(upper, sliding, 0.0, 4.40, -0.09, make_mat("Mat_Hardware_Brass", (0.78, 0.62, 0.32, 1.0), 0.3, 0.9))
+    interior_casing(root, -1.4, 1.4, 2.70, 6.2, -0.25, mw)
     parent_to(add_empty("Socket_ItemPlace_01", (0, 0.22, 2.70)), root)
     for idx, (sz, ctr) in enumerate([
         ((4.0, 0.5, 2.6), (0, 0, 1.3)),

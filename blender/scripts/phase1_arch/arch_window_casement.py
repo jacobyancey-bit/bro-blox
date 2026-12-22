@@ -115,6 +115,16 @@ parent_to(sash_r, root)
 glass_r = add_beveled_box("Window_Glass_R", (1.10, 0.03, 3.10), (0.70, -0.05, 4.40), mat_glass, 0.005, 1)
 parent_to(glass_r, sash_r)
 
+# Lock + roto-operators (shared window kit)
+import sys as _s0  # noqa: E402
+_s0.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from window_kit import casement_lock, crank_operator, interior_casing  # noqa: E402
+mat_hw = make_mat("Mat_Hardware_Bronze", (0.35, 0.27, 0.2, 1.0), roughness=0.35, metallic=0.9)
+casement_lock(sash_l, sash_r, 0.0, 4.40, -0.10, mat_hw)
+crank_operator(root, -0.70, 2.70, -0.10, mat_hw, "Crank_Operator_L")
+crank_operator(root, 0.70, 2.70, -0.10, mat_hw, "Crank_Operator_R")
+interior_casing(root, -1.4, 1.4, 2.70, 6.2, -0.25, mat_wood)
+
 # Item place socket on window sill
 sock_item = add_empty("Socket_ItemPlace_01", (0.0, 0.22, 2.70))
 parent_to(sock_item, root)
