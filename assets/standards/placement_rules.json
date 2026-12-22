@@ -268,5 +268,29 @@
    "fullsize_pickup_regcab_longbed",
    "golf_car_fleet_2p"
   ]
+ },
+ "fit_loop": {
+  "_doc": "User rule 2026-12-22: the house adapts to its items, never the reverse. When house.issues() reports an item, door swing, switch, stair or clearance that cannot be satisfied by sliding along its wall, the room grows (or a shared wall moves) on the planning grid and the whole house is re-solved; repeat until issues() is empty. Then every item in the takeoff is built and checked in the game world (scale, collider, fit) before the showcase ships.",
+  "order": [
+   "slide item along its wall (placement solver)",
+   "swap to an equivalent smaller product of the same family",
+   "move the shared wall by partition_ft toward the room with the most spare clearance",
+   "grow the footprint by house_module_ft on the side with no lot conflict (setbacks)",
+   "flag for the user"
+  ],
+  "step_ft": {
+   "partition": 0.5,
+   "footprint": 2.0
+  },
+  "never": [
+   "shrink below code minimums (rules.code.rooms)",
+   "break uniformity U1-U4",
+   "move a wet wall off the plumbing stack without re-running the plumbing trace"
+  ],
+  "done_when": [
+   "house.issues() == []",
+   "every takeoff product is built + QA-approved",
+   "every product's in-game bbox matches its footprint within 1 in"
+  ]
  }
 }
