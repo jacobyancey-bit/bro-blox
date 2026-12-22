@@ -1,269 +1,1811 @@
 {
   "_doc": "SSOT for retail goods (golden rule G1, retail rules RT1-RT6). Real manufacturing standards drive every size: ANSI C78 bulb shapes (number = max diameter in 1/8 in), IEC 60061 lamp bases, IEC 60086 cell sizes, US can-maker codes (3 digits = whole inches + sixteenths: 303x406 = 3-3/16 in dia x 4-6/16 in tall), FTC / ENERGY STAR lumen-equivalence ladder, typical US retail packaging. Makes and the store are fictional. A SKU = type x make x model options; its geometry comes from ONE product per container/shape class (RT2: many makes, one geometry, material variants). Expanded by blender/scripts/_shared/retail_catalog.py.",
-  "units": {"length": "in unless _mm", "mass": "g unless _lb", "volume": "fl_oz / mL"},
-
+  "units": {
+    "length": "in unless _mm",
+    "mass": "g unless _lb",
+    "volume": "fl_oz / mL"
+  },
   "lighting": {
     "_source": "ANSI C78.20 shapes, IEC 60061 / ANSI C81.61 bases, FTC Lighting Facts lumen ladder (40W=450 lm, 60W=800, 75W=1100, 100W=1600)",
     "shapes": {
-      "A19":   {"profile": "arbitrary", "mol_in": 4.33, "base": "E26", "equivalents_w": [40, 60, 75, 100]},
-      "A21":   {"profile": "arbitrary", "mol_in": 5.24, "base": "E26", "equivalents_w": [100, 150]},
-      "BR30":  {"profile": "bulged_reflector", "mol_in": 5.35, "base": "E26", "equivalents_w": [45, 65]},
-      "PAR38": {"profile": "parabolic_reflector", "mol_in": 5.28, "base": "E26", "equivalents_w": [90, 120]},
-      "G25":   {"profile": "globe", "mol_in": 4.50, "base": "E26", "equivalents_w": [40, 60]},
-      "ST19":  {"profile": "shaped_tubular", "mol_in": 5.50, "base": "E26", "equivalents_w": [40, 60]},
-      "B11":   {"profile": "blunt_candle", "mol_in": 3.82, "base": "E12", "equivalents_w": [25, 40, 60]},
-      "MR16":  {"profile": "multifaceted_reflector", "mol_in": 1.89, "base": "GU10", "equivalents_w": [35, 50]},
-      "T8_48": {"profile": "tube", "length_in": 47.78, "base": "G13", "equivalents_w": [32]}
+      "A19": {
+        "profile": "arbitrary",
+        "mol_in": 4.33,
+        "base": "E26",
+        "equivalents_w": [
+          40,
+          60,
+          75,
+          100
+        ]
+      },
+      "A21": {
+        "profile": "arbitrary",
+        "mol_in": 5.24,
+        "base": "E26",
+        "equivalents_w": [
+          100,
+          150
+        ]
+      },
+      "BR30": {
+        "profile": "bulged_reflector",
+        "mol_in": 5.35,
+        "base": "E26",
+        "equivalents_w": [
+          45,
+          65
+        ]
+      },
+      "PAR38": {
+        "profile": "parabolic_reflector",
+        "mol_in": 5.28,
+        "base": "E26",
+        "equivalents_w": [
+          90,
+          120
+        ]
+      },
+      "G25": {
+        "profile": "globe",
+        "mol_in": 4.5,
+        "base": "E26",
+        "equivalents_w": [
+          40,
+          60
+        ]
+      },
+      "ST19": {
+        "profile": "shaped_tubular",
+        "mol_in": 5.5,
+        "base": "E26",
+        "equivalents_w": [
+          40,
+          60
+        ]
+      },
+      "B11": {
+        "profile": "blunt_candle",
+        "mol_in": 3.82,
+        "base": "E12",
+        "equivalents_w": [
+          25,
+          40,
+          60
+        ]
+      },
+      "MR16": {
+        "profile": "multifaceted_reflector",
+        "mol_in": 1.89,
+        "base": "GU10",
+        "equivalents_w": [
+          35,
+          50
+        ]
+      },
+      "T8_48": {
+        "profile": "tube",
+        "length_in": 47.78,
+        "base": "G13",
+        "equivalents_w": [
+          32
+        ]
+      }
     },
-    "lumens_for_equivalent_w": {"25": 250, "35": 350, "40": 450, "45": 450, "50": 500, "60": 800, "65": 650, "75": 1100,
-                                "90": 1300, "100": 1600, "120": 1600, "150": 2600, "32": 2800},
+    "lumens_for_equivalent_w": {
+      "25": 250,
+      "35": 350,
+      "40": 450,
+      "45": 450,
+      "50": 500,
+      "60": 800,
+      "65": 650,
+      "75": 1100,
+      "90": 1300,
+      "100": 1600,
+      "120": 1600,
+      "150": 2600,
+      "32": 2800
+    },
     "bases": {
-      "E26":  {"kind": "screw", "thread_d_mm": 26.0, "length_mm": 25.0, "pitch_mm": 3.629, "_note": "Edison medium screw"},
-      "E12":  {"kind": "screw", "thread_d_mm": 12.0, "length_mm": 20.0, "pitch_mm": 2.822, "_note": "candelabra screw"},
-      "GU10": {"kind": "twist_pin", "pin_spacing_mm": 10.0, "pin_d_mm": 5.0, "pin_len_mm": 6.0, "_note": "line-voltage bi-pin, twist-lock heads"},
-      "G13":  {"kind": "bi_pin", "pin_spacing_mm": 12.7, "pin_d_mm": 2.4, "pin_len_mm": 6.6, "_note": "medium bi-pin (T8/T12)"}
+      "E26": {
+        "kind": "screw",
+        "thread_d_mm": 26.0,
+        "length_mm": 25.0,
+        "pitch_mm": 3.629,
+        "_note": "Edison medium screw"
+      },
+      "E12": {
+        "kind": "screw",
+        "thread_d_mm": 12.0,
+        "length_mm": 20.0,
+        "pitch_mm": 2.822,
+        "_note": "candelabra screw"
+      },
+      "GU10": {
+        "kind": "twist_pin",
+        "pin_spacing_mm": 10.0,
+        "pin_d_mm": 5.0,
+        "pin_len_mm": 6.0,
+        "_note": "line-voltage bi-pin, twist-lock heads"
+      },
+      "G13": {
+        "kind": "bi_pin",
+        "pin_spacing_mm": 12.7,
+        "pin_d_mm": 2.4,
+        "pin_len_mm": 6.6,
+        "_note": "medium bi-pin (T8/T12)"
+      }
     },
     "technologies": {
-      "led":          {"efficacy_lm_w": 90, "life_h": 15000, "styles": ["frosted", "clear_filament", "smart_color"], "tube_efficacy_lm_w": 120},
-      "incandescent": {"efficacy_lm_w": 14, "life_h": 1000, "styles": ["frosted", "clear"], "shapes": ["A19", "A21", "BR30", "PAR38", "G25", "ST19", "B11"], "cct_fixed": 2700},
-      "halogen":      {"efficacy_lm_w": 20, "life_h": 2000, "styles": ["clear"], "shapes": ["PAR38", "MR16"], "cct_fixed": 3000},
-      "fluorescent":  {"efficacy_lm_w": 85, "life_h": 24000, "styles": ["frosted"], "shapes": ["T8_48"]}
+      "led": {
+        "efficacy_lm_w": 90,
+        "life_h": 15000,
+        "styles": [
+          "frosted",
+          "clear_filament",
+          "smart_color"
+        ],
+        "tube_efficacy_lm_w": 120
+      },
+      "incandescent": {
+        "efficacy_lm_w": 14,
+        "life_h": 1000,
+        "styles": [
+          "frosted",
+          "clear"
+        ],
+        "shapes": [
+          "A19",
+          "A21",
+          "BR30",
+          "PAR38",
+          "G25",
+          "ST19",
+          "B11"
+        ],
+        "cct_fixed": 2700
+      },
+      "halogen": {
+        "efficacy_lm_w": 20,
+        "life_h": 2000,
+        "styles": [
+          "clear"
+        ],
+        "shapes": [
+          "PAR38",
+          "MR16"
+        ],
+        "cct_fixed": 3000
+      },
+      "fluorescent": {
+        "efficacy_lm_w": 85,
+        "life_h": 24000,
+        "styles": [
+          "frosted"
+        ],
+        "shapes": [
+          "T8_48"
+        ]
+      }
     },
     "styles": {
-      "frosted":        {"glass": "frosted", "shapes": "*"},
-      "clear":          {"glass": "clear", "shapes": ["A19", "G25", "B11", "ST19", "PAR38", "MR16"]},
-      "clear_filament": {"glass": "clear", "filament": true, "shapes": ["A19", "G25", "ST19", "B11"]},
-      "smart_color":    {"glass": "frosted", "smart": true, "shapes": ["A19", "BR30", "A21"]}
+      "frosted": {
+        "glass": "frosted",
+        "shapes": "*"
+      },
+      "clear": {
+        "glass": "clear",
+        "shapes": [
+          "A19",
+          "G25",
+          "B11",
+          "ST19",
+          "PAR38",
+          "MR16"
+        ]
+      },
+      "clear_filament": {
+        "glass": "clear",
+        "filament": true,
+        "shapes": [
+          "A19",
+          "G25",
+          "ST19",
+          "B11"
+        ]
+      },
+      "smart_color": {
+        "glass": "frosted",
+        "smart": true,
+        "shapes": [
+          "A19",
+          "BR30",
+          "A21"
+        ]
+      }
     },
-    "cct_k": {"2700": "Soft White", "3000": "Bright White", "4000": "Cool White", "5000": "Daylight"},
-    "pack_sizes": [1, 2, 4, 6, 8, 12, 16]
+    "cct_k": {
+      "2700": "Soft White",
+      "3000": "Bright White",
+      "4000": "Cool White",
+      "5000": "Daylight"
+    },
+    "pack_sizes": [
+      1,
+      2,
+      4,
+      6,
+      8,
+      12,
+      16
+    ]
   },
-
   "batteries": {
     "_source": "IEC 60086-2 dimensions; typical datasheet capacity at moderate drain",
     "sizes": {
-      "AA":     {"iec": "R6",   "shape": "cylinder", "d_mm": 14.5, "h_mm": 50.5},
-      "AAA":    {"iec": "R03",  "shape": "cylinder", "d_mm": 10.5, "h_mm": 44.5},
-      "C":      {"iec": "R14",  "shape": "cylinder", "d_mm": 26.2, "h_mm": 50.0},
-      "D":      {"iec": "R20",  "shape": "cylinder", "d_mm": 34.2, "h_mm": 61.5},
-      "9V":     {"iec": "R61", "cells": 6, "shape": "prism", "w_mm": 26.5, "d_mm": 17.5, "h_mm": 48.5, "snap_spacing_mm": 12.7},
-      "CR2032": {"iec": "CR2032", "shape": "coin", "d_mm": 20.0, "h_mm": 3.2}
+      "AA": {
+        "iec": "R6",
+        "shape": "cylinder",
+        "d_mm": 14.5,
+        "h_mm": 50.5
+      },
+      "AAA": {
+        "iec": "R03",
+        "shape": "cylinder",
+        "d_mm": 10.5,
+        "h_mm": 44.5
+      },
+      "C": {
+        "iec": "R14",
+        "shape": "cylinder",
+        "d_mm": 26.2,
+        "h_mm": 50.0
+      },
+      "D": {
+        "iec": "R20",
+        "shape": "cylinder",
+        "d_mm": 34.2,
+        "h_mm": 61.5
+      },
+      "9V": {
+        "iec": "R61",
+        "cells": 6,
+        "shape": "prism",
+        "w_mm": 26.5,
+        "d_mm": 17.5,
+        "h_mm": 48.5,
+        "snap_spacing_mm": 12.7
+      },
+      "CR2032": {
+        "iec": "CR2032",
+        "shape": "coin",
+        "d_mm": 20.0,
+        "h_mm": 3.2
+      }
     },
     "chemistries": {
-      "alkaline":     {"prefix": "L", "v": 1.5, "sizes": {"AA": [2500, 23], "AAA": [1150, 11.5], "C": [7800, 66], "D": [15000, 140], "9V": [550, 45]}},
-      "lithium":      {"prefix": "FR", "v": 1.5, "sizes": {"AA": [3000, 15], "AAA": [1200, 7.6]}},
-      "nimh":         {"prefix": "H", "v": 1.2, "rechargeable": true, "sizes": {"AA": [2000, 27], "AAA": [800, 12]}},
-      "lithium_coin": {"prefix": "CR", "v": 3.0, "sizes": {"CR2032": [225, 3.0]}}
+      "alkaline": {
+        "prefix": "L",
+        "v": 1.5,
+        "sizes": {
+          "AA": [
+            2500,
+            23
+          ],
+          "AAA": [
+            1150,
+            11.5
+          ],
+          "C": [
+            7800,
+            66
+          ],
+          "D": [
+            15000,
+            140
+          ],
+          "9V": [
+            550,
+            45
+          ]
+        }
+      },
+      "lithium": {
+        "prefix": "FR",
+        "v": 1.5,
+        "sizes": {
+          "AA": [
+            3000,
+            15
+          ],
+          "AAA": [
+            1200,
+            7.6
+          ]
+        }
+      },
+      "nimh": {
+        "prefix": "H",
+        "v": 1.2,
+        "rechargeable": true,
+        "sizes": {
+          "AA": [
+            2000,
+            27
+          ],
+          "AAA": [
+            800,
+            12
+          ]
+        }
+      },
+      "lithium_coin": {
+        "prefix": "CR",
+        "v": 3.0,
+        "sizes": {
+          "CR2032": [
+            225,
+            3.0
+          ]
+        }
+      }
     },
     "_capacity_note": "sizes value = [mAh, mass_g]",
-    "pack_sizes": [1, 2, 4, 8, 12, 24]
+    "pack_sizes": [
+      1,
+      2,
+      4,
+      8,
+      12,
+      24
+    ]
   },
-
   "hardware": {
     "_source": "NEMA WD-6 5-15P/5-15R nominal blade and pin geometry; UL 817 / NEC 400.5 cord ratings; typical SJTW jacket ODs",
-    "nema_5_15": {"blade_w_in": 0.250, "blade_t_in": 0.060, "blade_len_in": 0.625, "blade_spacing_in": 0.500,
-                  "ground_d_in": 0.187, "ground_len_in": 0.750, "ground_offset_in": 0.468},
-    "cord_jacket": {"type": "SJTW", "od_in": {"16": 0.31, "14": 0.36, "12": 0.43},
-                    "rgba": {"16": [0.20, 0.55, 0.25, 1], "14": [0.95, 0.45, 0.08, 1], "12": [0.95, 0.80, 0.10, 1]},
-                    "_note": "common US colour coding by gauge: green indoor/outdoor 16/3, orange 14/3, yellow 12/3"},
-    "coil": {"loop_d_in": 11.0, "turns": 6, "_note": "retail coil as hung on a peg / sold banded; one geometry for every length (RT2)"},
-    "duct_tape": {"cloth_scrim": true, "rgba": [0.62, 0.63, 0.65, 1], "density_g_cc": 1.1},
-    "materials": {"copper_g_cc": 8.96, "pvc_g_cc": 1.38, "_awg": "d_in = 0.005 * 92 ** ((36 - awg) / 39) (ASTM B258)"}
+    "nema_5_15": {
+      "blade_w_in": 0.25,
+      "blade_t_in": 0.06,
+      "blade_len_in": 0.625,
+      "blade_spacing_in": 0.5,
+      "ground_d_in": 0.187,
+      "ground_len_in": 0.75,
+      "ground_offset_in": 0.468
+    },
+    "cord_jacket": {
+      "type": "SJTW",
+      "od_in": {
+        "16": 0.31,
+        "14": 0.36,
+        "12": 0.43
+      },
+      "rgba": {
+        "16": [
+          0.2,
+          0.55,
+          0.25,
+          1
+        ],
+        "14": [
+          0.95,
+          0.45,
+          0.08,
+          1
+        ],
+        "12": [
+          0.95,
+          0.8,
+          0.1,
+          1
+        ]
+      },
+      "_note": "common US colour coding by gauge: green indoor/outdoor 16/3, orange 14/3, yellow 12/3"
+    },
+    "coil": {
+      "loop_d_in": 11.0,
+      "turns": 6,
+      "_note": "retail coil as hung on a peg / sold banded; one geometry for every length (RT2)"
+    },
+    "duct_tape": {
+      "cloth_scrim": true,
+      "rgba": [
+        0.62,
+        0.63,
+        0.65,
+        1
+      ],
+      "density_g_cc": 1.1
+    },
+    "materials": {
+      "copper_g_cc": 8.96,
+      "pvc_g_cc": 1.38,
+      "_awg": "d_in = 0.005 * 92 ** ((36 - awg) / 39) (ASTM B258)"
+    }
   },
-
   "tableware": {
     "_source": "typical US retail dinnerware and flatware sizes (nominal)",
     "pieces": {
-      "mug":     {"kind": "mug", "od_in": 3.25, "h_in": 3.75, "wall_in": 0.22, "foot_frac": 0.82, "capacity_fl_oz": 12},
-      "saucer":  {"kind": "saucer", "d_in": 6.0, "h_in": 0.75, "well_fits": "mug"},
-      "plate":   {"kind": "plate", "d_in": 10.5, "h_in": 1.0, "rim_w_in": 1.25, "foot_frac": 0.62},
-      "bowl":    {"kind": "bowl", "d_in": 6.25, "h_in": 2.5, "wall_in": 0.20, "foot_frac": 0.45, "capacity_fl_oz": 20},
-      "pitcher": {"kind": "pitcher", "od_in": 5.0, "h_in": 9.0, "wall_in": 0.25, "foot_frac": 0.78, "capacity_fl_oz": 64},
-      "spoon":   {"kind": "spoon", "length_in": 6.0, "bowl_w_in": 1.25, "bowl_l_in": 1.9, "handle_w_in": 0.45, "t_in": 0.06}
+      "mug": {
+        "kind": "mug",
+        "od_in": 3.25,
+        "h_in": 3.75,
+        "wall_in": 0.22,
+        "foot_frac": 0.82,
+        "capacity_fl_oz": 12
+      },
+      "saucer": {
+        "kind": "saucer",
+        "d_in": 6.0,
+        "h_in": 0.75,
+        "well_fits": "mug"
+      },
+      "plate": {
+        "kind": "plate",
+        "d_in": 10.5,
+        "h_in": 1.0,
+        "rim_w_in": 1.25,
+        "foot_frac": 0.62
+      },
+      "bowl": {
+        "kind": "bowl",
+        "d_in": 6.25,
+        "h_in": 2.5,
+        "wall_in": 0.2,
+        "foot_frac": 0.45,
+        "capacity_fl_oz": 20
+      },
+      "pitcher": {
+        "kind": "pitcher",
+        "od_in": 5.0,
+        "h_in": 9.0,
+        "wall_in": 0.25,
+        "foot_frac": 0.78,
+        "capacity_fl_oz": 64
+      },
+      "spoon": {
+        "kind": "spoon",
+        "length_in": 6.0,
+        "bowl_w_in": 1.25,
+        "bowl_l_in": 1.9,
+        "handle_w_in": 0.45,
+        "t_in": 0.06
+      }
     },
     "materials": {
-      "stoneware": {"density_g_cc": 2.3, "roughness": 0.35},
-      "porcelain": {"density_g_cc": 2.4, "roughness": 0.20},
-      "melamine":  {"density_g_cc": 1.5, "roughness": 0.30},
-      "stainless_18_8": {"density_g_cc": 7.9, "roughness": 0.22, "metallic": 1.0}
+      "stoneware": {
+        "density_g_cc": 2.3,
+        "roughness": 0.35
+      },
+      "porcelain": {
+        "density_g_cc": 2.4,
+        "roughness": 0.2
+      },
+      "melamine": {
+        "density_g_cc": 1.5,
+        "roughness": 0.3
+      },
+      "stainless_18_8": {
+        "density_g_cc": 7.9,
+        "roughness": 0.22,
+        "metallic": 1.0
+      }
     },
     "flatware_material": "stainless_18_8"
   },
-
   "containers": {
     "_source": "US can-maker codes (dia x height, inches + sixteenths); typical US retail packaging (nominal, in)",
     "cans": {
-      "202x214": {"use": "tomato paste 6 oz"},
-      "211x400": {"use": "condensed soup 10.75 oz"},
-      "300x407": {"use": "beans 15 oz"},
-      "303x406": {"use": "vegetables / fruit 14.5-16 oz"},
-      "401x411": {"use": "crushed tomatoes 28 oz (No. 2-1/2)"},
-      "603x700": {"use": "food service No. 10"},
-      "404x414": {"use": "paint quart", "style": "paint"},
-      "610x711": {"use": "paint gallon", "style": "paint"}
+      "202x214": {
+        "use": "tomato paste 6 oz"
+      },
+      "211x400": {
+        "use": "condensed soup 10.75 oz"
+      },
+      "300x407": {
+        "use": "beans 15 oz"
+      },
+      "303x406": {
+        "use": "vegetables / fruit 14.5-16 oz"
+      },
+      "401x411": {
+        "use": "crushed tomatoes 28 oz (No. 2-1/2)"
+      },
+      "603x700": {
+        "use": "food service No. 10"
+      },
+      "404x414": {
+        "use": "paint quart",
+        "style": "paint"
+      },
+      "610x711": {
+        "use": "paint gallon",
+        "style": "paint"
+      }
     },
     "beverage": {
-      "can_12oz":         {"shape": "bev_can", "body_code": "211", "end_code": "202", "h_code": "413", "fl_oz": 12},
-      "bottle_pet_500ml": {"shape": "pet_bottle", "d_in": 2.60, "h_in": 8.10, "neck_d_in": 1.10, "fl_oz": 16.9},
-      "bottle_pet_2l":    {"shape": "pet_bottle", "d_in": 4.30, "h_in": 12.40, "neck_d_in": 1.10, "fl_oz": 67.6}
+      "can_12oz": {
+        "shape": "bev_can",
+        "body_code": "211",
+        "end_code": "202",
+        "h_code": "413",
+        "fl_oz": 12
+      },
+      "bottle_pet_500ml": {
+        "shape": "pet_bottle",
+        "d_in": 2.6,
+        "h_in": 8.1,
+        "neck_d_in": 1.1,
+        "fl_oz": 16.9
+      },
+      "bottle_pet_2l": {
+        "shape": "pet_bottle",
+        "d_in": 4.3,
+        "h_in": 12.4,
+        "neck_d_in": 1.1,
+        "fl_oz": 67.6
+      }
     },
     "boxes": {
-      "box_cereal":   {"w_in": 7.75, "d_in": 2.75, "h_in": 12.00, "board": "SBS 0.018 in"},
-      "box_pasta":    {"w_in": 9.90, "d_in": 2.75, "h_in": 1.50, "board": "SBS 0.016 in"},
-      "box_crackers": {"w_in": 7.50, "d_in": 2.50, "h_in": 8.75, "board": "SBS 0.016 in"}
+      "box_cereal": {
+        "w_in": 7.75,
+        "d_in": 2.75,
+        "h_in": 12.0,
+        "board": "SBS 0.018 in"
+      },
+      "box_pasta": {
+        "w_in": 9.9,
+        "d_in": 2.75,
+        "h_in": 1.5,
+        "board": "SBS 0.016 in"
+      },
+      "box_crackers": {
+        "w_in": 7.5,
+        "d_in": 2.5,
+        "h_in": 8.75,
+        "board": "SBS 0.016 in"
+      }
     },
     "jugs": {
-      "jug_gallon_hdpe":     {"w_in": 6.00, "d_in": 6.00, "h_in": 10.25, "cap_d_in": 1.50, "handle": true, "fl_oz": 128},
-      "jug_detergent_100oz": {"w_in": 7.00, "d_in": 4.25, "h_in": 11.00, "cap_d_in": 2.25, "handle": true, "fl_oz": 100}
+      "jug_gallon_hdpe": {
+        "w_in": 6.0,
+        "d_in": 6.0,
+        "h_in": 10.25,
+        "cap_d_in": 1.5,
+        "handle": true,
+        "fl_oz": 128
+      },
+      "jug_detergent_100oz": {
+        "w_in": 7.0,
+        "d_in": 4.25,
+        "h_in": 11.0,
+        "cap_d_in": 2.25,
+        "handle": true,
+        "fl_oz": 100
+      }
     },
     "cartons": {
-      "carton_egg_12": {"w_in": 12.00, "d_in": 4.00, "h_in": 2.75, "cells": [6, 2], "material": "molded pulp"}
+      "carton_egg_12": {
+        "w_in": 12.0,
+        "d_in": 4.0,
+        "h_in": 2.75,
+        "cells": [
+          6,
+          2
+        ],
+        "material": "molded pulp"
+      }
     },
     "rolls": {
-      "roll_paper_towel": {"w_in": 11.0, "od_in": 5.9, "core_d_in": 1.75},
-      "roll_bath_tissue": {"w_in": 4.0, "od_in": 4.5, "core_d_in": 1.65},
-      "roll_duct_tape":   {"w_in": 1.88, "od_in": 4.6, "core_d_in": 3.0}
+      "roll_paper_towel": {
+        "w_in": 11.0,
+        "od_in": 5.9,
+        "core_d_in": 1.75
+      },
+      "roll_bath_tissue": {
+        "w_in": 4.0,
+        "od_in": 4.5,
+        "core_d_in": 1.65
+      },
+      "roll_duct_tape": {
+        "w_in": 1.88,
+        "od_in": 4.6,
+        "core_d_in": 3.0
+      }
     }
   },
-
   "makes": {
     "_doc": "Fictional brands. tier: value | standard | premium | pro. palette = label/body colours (RGBA 0-1), the material variant a GLB carries for that make.",
-    "lumio":           {"name": "Lumio", "tier": "premium", "palette": [[0.10, 0.12, 0.20, 1], [0.95, 0.75, 0.20, 1]]},
-    "brightwell":      {"name": "Brightwell", "tier": "standard", "palette": [[0.85, 0.20, 0.15, 1], [0.98, 0.98, 0.96, 1]]},
-    "kestrel":         {"name": "Kestrel Pro", "tier": "pro", "palette": [[0.15, 0.30, 0.45, 1], [0.85, 0.88, 0.90, 1]]},
-    "voltcore":        {"name": "VoltCore", "tier": "premium", "palette": [[0.05, 0.05, 0.05, 1], [0.95, 0.55, 0.10, 1]]},
-    "everpeak":        {"name": "Everpeak", "tier": "standard", "palette": [[0.10, 0.35, 0.70, 1], [0.80, 0.82, 0.85, 1]]},
-    "meadowfield":     {"name": "Meadowfield", "tier": "premium", "palette": [[0.20, 0.45, 0.20, 1], [0.96, 0.92, 0.80, 1]]},
-    "harbor_pantry":   {"name": "Harbor Pantry", "tier": "standard", "palette": [[0.10, 0.25, 0.50, 1], [0.95, 0.95, 0.95, 1]]},
-    "golden_acre":     {"name": "Golden Acre", "tier": "standard", "palette": [[0.80, 0.55, 0.10, 1], [0.35, 0.15, 0.05, 1]]},
-    "fizzwick":        {"name": "Fizzwick", "tier": "standard", "palette": [[0.75, 0.05, 0.10, 1], [0.98, 0.98, 0.98, 1]]},
-    "clearbrook":      {"name": "Clearbrook", "tier": "premium", "palette": [[0.40, 0.70, 0.90, 1], [0.98, 0.98, 1.00, 1]]},
-    "sunny_pasture":   {"name": "Sunny Pasture", "tier": "standard", "palette": [[0.95, 0.85, 0.30, 1], [0.30, 0.55, 0.25, 1]]},
-    "softleaf":        {"name": "Softleaf", "tier": "standard", "palette": [[0.55, 0.75, 0.55, 1], [0.98, 0.98, 0.98, 1]]},
-    "coverall":        {"name": "Coverall Paints", "tier": "premium", "palette": [[0.20, 0.20, 0.25, 1], [0.90, 0.20, 0.25, 1]]},
-    "hearthstone":     {"name": "Hearthstone Pottery", "tier": "premium", "palette": [[0.76, 0.71, 0.63, 1], [0.35, 0.30, 0.26, 1]]},
-    "everyday_table":  {"name": "Everyday Table", "tier": "standard", "palette": [[0.96, 0.96, 0.94, 1], [0.20, 0.35, 0.60, 1]]},
-    "hearthway_basics": {"name": "Hearthway Basics", "tier": "value", "palette": [[0.95, 0.95, 0.92, 1], [0.15, 0.40, 0.35, 1]], "store_brand": true}
+    "lumio": {
+      "name": "Lumio",
+      "tier": "premium",
+      "palette": [
+        [
+          0.1,
+          0.12,
+          0.2,
+          1
+        ],
+        [
+          0.95,
+          0.75,
+          0.2,
+          1
+        ]
+      ]
+    },
+    "brightwell": {
+      "name": "Brightwell",
+      "tier": "standard",
+      "palette": [
+        [
+          0.85,
+          0.2,
+          0.15,
+          1
+        ],
+        [
+          0.98,
+          0.98,
+          0.96,
+          1
+        ]
+      ]
+    },
+    "kestrel": {
+      "name": "Kestrel Pro",
+      "tier": "pro",
+      "palette": [
+        [
+          0.15,
+          0.3,
+          0.45,
+          1
+        ],
+        [
+          0.85,
+          0.88,
+          0.9,
+          1
+        ]
+      ]
+    },
+    "voltcore": {
+      "name": "VoltCore",
+      "tier": "premium",
+      "palette": [
+        [
+          0.05,
+          0.05,
+          0.05,
+          1
+        ],
+        [
+          0.95,
+          0.55,
+          0.1,
+          1
+        ]
+      ]
+    },
+    "everpeak": {
+      "name": "Everpeak",
+      "tier": "standard",
+      "palette": [
+        [
+          0.1,
+          0.35,
+          0.7,
+          1
+        ],
+        [
+          0.8,
+          0.82,
+          0.85,
+          1
+        ]
+      ]
+    },
+    "meadowfield": {
+      "name": "Meadowfield",
+      "tier": "premium",
+      "palette": [
+        [
+          0.2,
+          0.45,
+          0.2,
+          1
+        ],
+        [
+          0.96,
+          0.92,
+          0.8,
+          1
+        ]
+      ]
+    },
+    "harbor_pantry": {
+      "name": "Harbor Pantry",
+      "tier": "standard",
+      "palette": [
+        [
+          0.1,
+          0.25,
+          0.5,
+          1
+        ],
+        [
+          0.95,
+          0.95,
+          0.95,
+          1
+        ]
+      ]
+    },
+    "golden_acre": {
+      "name": "Golden Acre",
+      "tier": "standard",
+      "palette": [
+        [
+          0.8,
+          0.55,
+          0.1,
+          1
+        ],
+        [
+          0.35,
+          0.15,
+          0.05,
+          1
+        ]
+      ]
+    },
+    "fizzwick": {
+      "name": "Fizzwick",
+      "tier": "standard",
+      "palette": [
+        [
+          0.75,
+          0.05,
+          0.1,
+          1
+        ],
+        [
+          0.98,
+          0.98,
+          0.98,
+          1
+        ]
+      ]
+    },
+    "clearbrook": {
+      "name": "Clearbrook",
+      "tier": "premium",
+      "palette": [
+        [
+          0.4,
+          0.7,
+          0.9,
+          1
+        ],
+        [
+          0.98,
+          0.98,
+          1.0,
+          1
+        ]
+      ]
+    },
+    "sunny_pasture": {
+      "name": "Sunny Pasture",
+      "tier": "standard",
+      "palette": [
+        [
+          0.95,
+          0.85,
+          0.3,
+          1
+        ],
+        [
+          0.3,
+          0.55,
+          0.25,
+          1
+        ]
+      ]
+    },
+    "softleaf": {
+      "name": "Softleaf",
+      "tier": "standard",
+      "palette": [
+        [
+          0.55,
+          0.75,
+          0.55,
+          1
+        ],
+        [
+          0.98,
+          0.98,
+          0.98,
+          1
+        ]
+      ]
+    },
+    "coverall": {
+      "name": "Coverall Paints",
+      "tier": "premium",
+      "palette": [
+        [
+          0.2,
+          0.2,
+          0.25,
+          1
+        ],
+        [
+          0.9,
+          0.2,
+          0.25,
+          1
+        ]
+      ]
+    },
+    "hearthstone": {
+      "name": "Hearthstone Pottery",
+      "tier": "premium",
+      "palette": [
+        [
+          0.76,
+          0.71,
+          0.63,
+          1
+        ],
+        [
+          0.35,
+          0.3,
+          0.26,
+          1
+        ]
+      ]
+    },
+    "everyday_table": {
+      "name": "Everyday Table",
+      "tier": "standard",
+      "palette": [
+        [
+          0.96,
+          0.96,
+          0.94,
+          1
+        ],
+        [
+          0.2,
+          0.35,
+          0.6,
+          1
+        ]
+      ]
+    },
+    "hearthway_basics": {
+      "name": "Hearthway Basics",
+      "tier": "value",
+      "palette": [
+        [
+          0.95,
+          0.95,
+          0.92,
+          1
+        ],
+        [
+          0.15,
+          0.4,
+          0.35,
+          1
+        ]
+      ],
+      "store_brand": true
+    },
+    "willowmere": {
+      "name": "Willowmere Linens",
+      "tier": "premium",
+      "palette": [
+        [
+          0.86,
+          0.83,
+          0.76,
+          1
+        ],
+        [
+          0.55,
+          0.6,
+          0.52,
+          1
+        ]
+      ]
+    },
+    "cloudnest": {
+      "name": "Cloudnest Home",
+      "tier": "standard",
+      "palette": [
+        [
+          0.94,
+          0.94,
+          0.96,
+          1
+        ],
+        [
+          0.47,
+          0.58,
+          0.7,
+          1
+        ]
+      ]
+    }
   },
-
   "types": {
     "_doc": "Each retail type: which factory makes its geometry, how a SKU maps to a geometry product id, and which makes carry which model options. Options listed per make are crossed into models (RT3).",
     "light_bulb": {
-      "department": "lighting", "factory": "consumer_lighting", "product_id": "ret_bulb_{shape}_{base}",
+      "department": "lighting",
+      "factory": "consumer_lighting",
+      "product_id": "ret_bulb_{shape}_{base}",
       "makes": {
-        "lumio":            {"tech": ["led"], "styles": ["frosted", "clear_filament", "smart_color"], "cct": [2700, 3000, 5000], "shapes": "*", "packs": [1, 4]},
-        "brightwell":       {"tech": ["led", "incandescent"], "styles": ["frosted", "clear"], "cct": [2700, 5000], "shapes": ["A19", "A21", "BR30", "PAR38", "G25", "B11"], "packs": [4, 8]},
-        "kestrel":          {"tech": ["led", "halogen", "fluorescent"], "styles": ["frosted", "clear"], "cct": [3000, 4000, 5000], "shapes": ["PAR38", "BR30", "MR16", "T8_48", "A21"], "packs": [6, 12]},
-        "hearthway_basics": {"tech": ["led"], "styles": ["frosted"], "cct": [2700, 5000], "shapes": ["A19", "BR30", "B11", "G25", "T8_48"], "packs": [4, 16]}
+        "lumio": {
+          "tech": [
+            "led"
+          ],
+          "styles": [
+            "frosted",
+            "clear_filament",
+            "smart_color"
+          ],
+          "cct": [
+            2700,
+            3000,
+            5000
+          ],
+          "shapes": "*",
+          "packs": [
+            1,
+            4
+          ]
+        },
+        "brightwell": {
+          "tech": [
+            "led",
+            "incandescent"
+          ],
+          "styles": [
+            "frosted",
+            "clear"
+          ],
+          "cct": [
+            2700,
+            5000
+          ],
+          "shapes": [
+            "A19",
+            "A21",
+            "BR30",
+            "PAR38",
+            "G25",
+            "B11"
+          ],
+          "packs": [
+            4,
+            8
+          ]
+        },
+        "kestrel": {
+          "tech": [
+            "led",
+            "halogen",
+            "fluorescent"
+          ],
+          "styles": [
+            "frosted",
+            "clear"
+          ],
+          "cct": [
+            3000,
+            4000,
+            5000
+          ],
+          "shapes": [
+            "PAR38",
+            "BR30",
+            "MR16",
+            "T8_48",
+            "A21"
+          ],
+          "packs": [
+            6,
+            12
+          ]
+        },
+        "hearthway_basics": {
+          "tech": [
+            "led"
+          ],
+          "styles": [
+            "frosted"
+          ],
+          "cct": [
+            2700,
+            5000
+          ],
+          "shapes": [
+            "A19",
+            "BR30",
+            "B11",
+            "G25",
+            "T8_48"
+          ],
+          "packs": [
+            4,
+            16
+          ]
+        }
       }
     },
     "battery": {
-      "department": "batteries", "factory": "batteries", "product_id": "ret_batt_{size}",
+      "department": "batteries",
+      "factory": "batteries",
+      "product_id": "ret_batt_{size}",
       "makes": {
-        "voltcore":         {"chem": ["alkaline", "lithium", "nimh"], "sizes": "*", "packs": [4, 8, 24]},
-        "everpeak":         {"chem": ["alkaline", "lithium_coin"], "sizes": "*", "packs": [2, 4, 12]},
-        "hearthway_basics": {"chem": ["alkaline", "lithium_coin"], "sizes": "*", "packs": [8, 24]}
+        "voltcore": {
+          "chem": [
+            "alkaline",
+            "lithium",
+            "nimh"
+          ],
+          "sizes": "*",
+          "packs": [
+            4,
+            8,
+            24
+          ]
+        },
+        "everpeak": {
+          "chem": [
+            "alkaline",
+            "lithium_coin"
+          ],
+          "sizes": "*",
+          "packs": [
+            2,
+            4,
+            12
+          ]
+        },
+        "hearthway_basics": {
+          "chem": [
+            "alkaline",
+            "lithium_coin"
+          ],
+          "sizes": "*",
+          "packs": [
+            8,
+            24
+          ]
+        }
       }
     },
     "canned_food": {
-      "department": "grocery", "factory": "packaged_goods", "product_id": "ret_pkg_can_{container}",
+      "department": "grocery",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_can_{container}",
       "contents": {
-        "condensed_soup":    {"can": "211x400", "net_oz": 10.75, "flavors": ["tomato", "chicken_noodle", "cream_of_mushroom", "vegetable_beef"]},
-        "beans":             {"can": "300x407", "net_oz": 15.0, "flavors": ["black", "kidney", "pinto", "baked"]},
-        "vegetables":        {"can": "303x406", "net_oz": 14.5, "flavors": ["sweet_corn", "cut_green_beans", "sweet_peas", "sliced_carrots"]},
-        "fruit":             {"can": "303x406", "net_oz": 15.25, "flavors": ["peach_halves", "pear_halves", "fruit_cocktail"]},
-        "tomato_paste":      {"can": "202x214", "net_oz": 6.0, "flavors": ["plain"]},
-        "crushed_tomatoes":  {"can": "401x411", "net_oz": 28.0, "flavors": ["plain", "basil"]},
-        "food_service_corn": {"can": "603x700", "net_oz": 106.0, "flavors": ["sweet_corn"]}
+        "condensed_soup": {
+          "can": "211x400",
+          "net_oz": 10.75,
+          "flavors": [
+            "tomato",
+            "chicken_noodle",
+            "cream_of_mushroom",
+            "vegetable_beef"
+          ]
+        },
+        "beans": {
+          "can": "300x407",
+          "net_oz": 15.0,
+          "flavors": [
+            "black",
+            "kidney",
+            "pinto",
+            "baked"
+          ]
+        },
+        "vegetables": {
+          "can": "303x406",
+          "net_oz": 14.5,
+          "flavors": [
+            "sweet_corn",
+            "cut_green_beans",
+            "sweet_peas",
+            "sliced_carrots"
+          ]
+        },
+        "fruit": {
+          "can": "303x406",
+          "net_oz": 15.25,
+          "flavors": [
+            "peach_halves",
+            "pear_halves",
+            "fruit_cocktail"
+          ]
+        },
+        "tomato_paste": {
+          "can": "202x214",
+          "net_oz": 6.0,
+          "flavors": [
+            "plain"
+          ]
+        },
+        "crushed_tomatoes": {
+          "can": "401x411",
+          "net_oz": 28.0,
+          "flavors": [
+            "plain",
+            "basil"
+          ]
+        },
+        "food_service_corn": {
+          "can": "603x700",
+          "net_oz": 106.0,
+          "flavors": [
+            "sweet_corn"
+          ]
+        }
       },
       "makes": {
-        "meadowfield":      {"contents": ["condensed_soup", "vegetables", "fruit", "crushed_tomatoes"]},
-        "harbor_pantry":    {"contents": ["condensed_soup", "beans", "vegetables", "tomato_paste"]},
-        "golden_acre":      {"contents": ["beans", "vegetables", "fruit", "food_service_corn"]},
-        "hearthway_basics": {"contents": "*"}
+        "meadowfield": {
+          "contents": [
+            "condensed_soup",
+            "vegetables",
+            "fruit",
+            "crushed_tomatoes"
+          ]
+        },
+        "harbor_pantry": {
+          "contents": [
+            "condensed_soup",
+            "beans",
+            "vegetables",
+            "tomato_paste"
+          ]
+        },
+        "golden_acre": {
+          "contents": [
+            "beans",
+            "vegetables",
+            "fruit",
+            "food_service_corn"
+          ]
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
       }
     },
     "beverage": {
-      "department": "grocery", "factory": "packaged_goods", "product_id": "ret_pkg_bev_{container}",
+      "department": "grocery",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_bev_{container}",
       "contents": {
-        "cola":           {"containers": ["can_12oz", "bottle_pet_500ml", "bottle_pet_2l"]},
-        "lemon_lime":     {"containers": ["can_12oz", "bottle_pet_2l"]},
-        "root_beer":      {"containers": ["can_12oz", "bottle_pet_2l"]},
-        "sparkling_water": {"containers": ["can_12oz"], "flavors": ["plain", "lime", "berry"]},
-        "spring_water":   {"containers": ["bottle_pet_500ml"]},
-        "iced_tea":       {"containers": ["bottle_pet_500ml"], "flavors": ["sweet", "unsweetened", "lemon"]}
+        "cola": {
+          "containers": [
+            "can_12oz",
+            "bottle_pet_500ml",
+            "bottle_pet_2l"
+          ]
+        },
+        "lemon_lime": {
+          "containers": [
+            "can_12oz",
+            "bottle_pet_2l"
+          ]
+        },
+        "root_beer": {
+          "containers": [
+            "can_12oz",
+            "bottle_pet_2l"
+          ]
+        },
+        "sparkling_water": {
+          "containers": [
+            "can_12oz"
+          ],
+          "flavors": [
+            "plain",
+            "lime",
+            "berry"
+          ]
+        },
+        "spring_water": {
+          "containers": [
+            "bottle_pet_500ml"
+          ]
+        },
+        "iced_tea": {
+          "containers": [
+            "bottle_pet_500ml"
+          ],
+          "flavors": [
+            "sweet",
+            "unsweetened",
+            "lemon"
+          ]
+        }
       },
       "makes": {
-        "fizzwick":         {"contents": ["cola", "lemon_lime", "root_beer"]},
-        "clearbrook":       {"contents": ["sparkling_water", "spring_water", "iced_tea"]},
-        "hearthway_basics": {"contents": "*"}
+        "fizzwick": {
+          "contents": [
+            "cola",
+            "lemon_lime",
+            "root_beer"
+          ]
+        },
+        "clearbrook": {
+          "contents": [
+            "sparkling_water",
+            "spring_water",
+            "iced_tea"
+          ]
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
       }
     },
     "boxed_food": {
-      "department": "grocery", "factory": "packaged_goods", "product_id": "ret_pkg_{container}",
+      "department": "grocery",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_{container}",
       "contents": {
-        "cereal":  {"box": "box_cereal", "net_oz": 18.0, "flavors": ["corn_flakes", "toasted_oats", "honey_nut_rings", "bran_flakes"]},
-        "pasta":   {"box": "box_pasta", "net_oz": 16.0, "flavors": ["spaghetti", "linguine", "angel_hair"]},
-        "crackers": {"box": "box_crackers", "net_oz": 13.7, "flavors": ["saltine", "butter_round", "wheat_square"]}
+        "cereal": {
+          "box": "box_cereal",
+          "net_oz": 18.0,
+          "flavors": [
+            "corn_flakes",
+            "toasted_oats",
+            "honey_nut_rings",
+            "bran_flakes"
+          ]
+        },
+        "pasta": {
+          "box": "box_pasta",
+          "net_oz": 16.0,
+          "flavors": [
+            "spaghetti",
+            "linguine",
+            "angel_hair"
+          ]
+        },
+        "crackers": {
+          "box": "box_crackers",
+          "net_oz": 13.7,
+          "flavors": [
+            "saltine",
+            "butter_round",
+            "wheat_square"
+          ]
+        }
       },
       "makes": {
-        "golden_acre":      {"contents": ["cereal", "crackers"]},
-        "meadowfield":      {"contents": ["pasta", "crackers"]},
-        "hearthway_basics": {"contents": "*"}
+        "golden_acre": {
+          "contents": [
+            "cereal",
+            "crackers"
+          ]
+        },
+        "meadowfield": {
+          "contents": [
+            "pasta",
+            "crackers"
+          ]
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
       }
     },
     "dairy": {
-      "department": "grocery", "factory": "packaged_goods", "product_id": "ret_pkg_{container}",
+      "department": "grocery",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_{container}",
       "contents": {
-        "milk": {"container": "jug_gallon_hdpe", "flavors": ["whole", "reduced_fat_2pct", "low_fat_1pct", "fat_free"],
-                 "_cap_colors": "US dairy convention varies by region; whole=red, 2%=blue, 1%=light blue, fat free=pink"},
-        "eggs": {"container": "carton_egg_12", "flavors": ["large_white", "large_brown", "xl_white"]}
+        "milk": {
+          "container": "jug_gallon_hdpe",
+          "flavors": [
+            "whole",
+            "reduced_fat_2pct",
+            "low_fat_1pct",
+            "fat_free"
+          ],
+          "_cap_colors": "US dairy convention varies by region; whole=red, 2%=blue, 1%=light blue, fat free=pink"
+        },
+        "eggs": {
+          "container": "carton_egg_12",
+          "flavors": [
+            "large_white",
+            "large_brown",
+            "xl_white"
+          ]
+        }
       },
-      "makes": {"sunny_pasture": {"contents": "*"}, "hearthway_basics": {"contents": "*"}}
+      "makes": {
+        "sunny_pasture": {
+          "contents": "*"
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
+      }
     },
     "household_paper": {
-      "department": "household", "factory": "packaged_goods", "product_id": "ret_pkg_{container}",
+      "department": "household",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_{container}",
       "contents": {
-        "paper_towels": {"container": "roll_paper_towel", "flavors": ["select_a_size", "full_sheet"]},
-        "bath_tissue":  {"container": "roll_bath_tissue", "flavors": ["1_ply", "2_ply"]}
+        "paper_towels": {
+          "container": "roll_paper_towel",
+          "flavors": [
+            "select_a_size",
+            "full_sheet"
+          ]
+        },
+        "bath_tissue": {
+          "container": "roll_bath_tissue",
+          "flavors": [
+            "1_ply",
+            "2_ply"
+          ]
+        }
       },
-      "makes": {"softleaf": {"contents": "*"}, "hearthway_basics": {"contents": "*"}}
+      "makes": {
+        "softleaf": {
+          "contents": "*"
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
+      }
     },
     "cleaning": {
-      "department": "household", "factory": "packaged_goods", "product_id": "ret_pkg_{container}",
-      "contents": {"laundry_detergent": {"container": "jug_detergent_100oz", "flavors": ["original", "free_clear", "spring"]}},
-      "makes": {"softleaf": {"contents": "*"}, "hearthway_basics": {"contents": "*"}}
+      "department": "household",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_{container}",
+      "contents": {
+        "laundry_detergent": {
+          "container": "jug_detergent_100oz",
+          "flavors": [
+            "original",
+            "free_clear",
+            "spring"
+          ]
+        }
+      },
+      "makes": {
+        "softleaf": {
+          "contents": "*"
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
+      }
     },
     "paint": {
-      "department": "paint", "factory": "packaged_goods", "product_id": "ret_pkg_can_{container}",
+      "department": "paint",
+      "factory": "packaged_goods",
+      "product_id": "ret_pkg_can_{container}",
       "contents": {
-        "interior_latex_gal": {"can": "610x711", "flavors": ["flat", "eggshell", "satin", "semi_gloss"]},
-        "interior_latex_qt":  {"can": "404x414", "flavors": ["eggshell", "semi_gloss"]}
+        "interior_latex_gal": {
+          "can": "610x711",
+          "flavors": [
+            "flat",
+            "eggshell",
+            "satin",
+            "semi_gloss"
+          ]
+        },
+        "interior_latex_qt": {
+          "can": "404x414",
+          "flavors": [
+            "eggshell",
+            "semi_gloss"
+          ]
+        }
       },
-      "makes": {"coverall": {"contents": "*"}, "hearthway_basics": {"contents": ["interior_latex_gal"]}}
+      "makes": {
+        "coverall": {
+          "contents": "*"
+        },
+        "hearthway_basics": {
+          "contents": [
+            "interior_latex_gal"
+          ]
+        }
+      }
     },
     "duct_tape": {
-      "department": "hardware", "factory": "hardware_goods", "product_id": "ret_hw_{container}",
-      "contents": {"duct_tape": {"container": "roll_duct_tape", "flavors": ["silver_60yd", "black_35yd"]}},
-      "makes": {"kestrel": {"contents": "*"}, "hearthway_basics": {"contents": "*"}}
+      "department": "hardware",
+      "factory": "hardware_goods",
+      "product_id": "ret_hw_{container}",
+      "contents": {
+        "duct_tape": {
+          "container": "roll_duct_tape",
+          "flavors": [
+            "silver_60yd",
+            "black_35yd"
+          ]
+        }
+      },
+      "makes": {
+        "kestrel": {
+          "contents": "*"
+        },
+        "hearthway_basics": {
+          "contents": "*"
+        }
+      }
     },
     "tableware": {
-      "department": "housewares", "factory": "tableware", "product_id": "hearth_{piece}",
+      "department": "housewares",
+      "factory": "tableware",
+      "product_id": "hearth_{piece}",
       "_doc": "Ids keep the legacy hearth_* names and /models/hearth/ URLs (onboarded line, X2).",
-      "glazes": {"oatmeal": [0.76, 0.71, 0.63, 1], "slate": [0.32, 0.36, 0.40, 1], "sage": [0.58, 0.66, 0.55, 1],
-                 "bright_white": [0.97, 0.97, 0.95, 1], "cobalt_rim": [0.20, 0.35, 0.60, 1], "speckled_cream": [0.90, 0.86, 0.76, 1],
-                 "brushed": [0.80, 0.80, 0.80, 1]},
+      "glazes": {
+        "oatmeal": [
+          0.76,
+          0.71,
+          0.63,
+          1
+        ],
+        "slate": [
+          0.32,
+          0.36,
+          0.4,
+          1
+        ],
+        "sage": [
+          0.58,
+          0.66,
+          0.55,
+          1
+        ],
+        "bright_white": [
+          0.97,
+          0.97,
+          0.95,
+          1
+        ],
+        "cobalt_rim": [
+          0.2,
+          0.35,
+          0.6,
+          1
+        ],
+        "speckled_cream": [
+          0.9,
+          0.86,
+          0.76,
+          1
+        ],
+        "brushed": [
+          0.8,
+          0.8,
+          0.8,
+          1
+        ]
+      },
       "makes": {
-        "hearthstone":      {"material": "stoneware", "glazes": ["oatmeal", "slate", "sage"], "pieces": "*"},
-        "everyday_table":   {"material": "porcelain", "glazes": ["bright_white", "cobalt_rim"], "pieces": ["mug", "saucer", "plate", "bowl", "spoon"]},
-        "hearthway_basics": {"material": "melamine", "glazes": ["speckled_cream", "slate"], "pieces": ["mug", "plate", "bowl", "spoon"]}
+        "hearthstone": {
+          "material": "stoneware",
+          "glazes": [
+            "oatmeal",
+            "slate",
+            "sage"
+          ],
+          "pieces": "*"
+        },
+        "everyday_table": {
+          "material": "porcelain",
+          "glazes": [
+            "bright_white",
+            "cobalt_rim"
+          ],
+          "pieces": [
+            "mug",
+            "saucer",
+            "plate",
+            "bowl",
+            "spoon"
+          ]
+        },
+        "hearthway_basics": {
+          "material": "melamine",
+          "glazes": [
+            "speckled_cream",
+            "slate"
+          ],
+          "pieces": [
+            "mug",
+            "plate",
+            "bowl",
+            "spoon"
+          ]
+        }
       }
     },
     "extension_cord": {
-      "department": "hardware", "factory": "hardware_goods", "product_id": "ret_hw_ext_cord_{awg}awg",
+      "department": "hardware",
+      "factory": "hardware_goods",
+      "product_id": "ret_hw_ext_cord_{awg}awg",
       "_source": "NEMA 5-15 plug/receptacle, UL 817 cord ratings (16/3 = 13 A, 14/3 = 15 A, 12/3 = 15 A outdoor)",
-      "models": [{"awg": 16, "amps": 13, "len_ft": [25, 50]}, {"awg": 14, "amps": 15, "len_ft": [25, 50, 100]}, {"awg": 12, "amps": 15, "len_ft": [50, 100]}],
-      "makes": {"kestrel": {}, "hearthway_basics": {}}
+      "models": [
+        {
+          "awg": 16,
+          "amps": 13,
+          "len_ft": [
+            25,
+            50
+          ]
+        },
+        {
+          "awg": 14,
+          "amps": 15,
+          "len_ft": [
+            25,
+            50,
+            100
+          ]
+        },
+        {
+          "awg": 12,
+          "amps": 15,
+          "len_ft": [
+            50,
+            100
+          ]
+        }
+      ],
+      "makes": {
+        "kestrel": {},
+        "hearthway_basics": {}
+      }
+    },
+    "linen": {
+      "department": "bed_bath",
+      "factory": "linen",
+      "product_id": "ret_lin_{item}",
+      "_doc": "one geometry per standard size class (RT2); makes x colorways are material variants",
+      "colorways": {
+        "natural": [
+          0.86,
+          0.82,
+          0.74,
+          1
+        ],
+        "white": [
+          0.95,
+          0.95,
+          0.94,
+          1
+        ],
+        "sage": [
+          0.6,
+          0.67,
+          0.57,
+          1
+        ],
+        "slate_blue": [
+          0.42,
+          0.5,
+          0.6,
+          1
+        ],
+        "terracotta": [
+          0.72,
+          0.45,
+          0.35,
+          1
+        ],
+        "charcoal": [
+          0.25,
+          0.26,
+          0.28,
+          1
+        ]
+      },
+      "makes": {
+        "willowmere": {
+          "fiber": "linen",
+          "weave": "linen",
+          "colorways": [
+            "natural",
+            "sage",
+            "terracotta"
+          ],
+          "items": "*"
+        },
+        "cloudnest": {
+          "fiber": "cotton",
+          "weave": "sateen",
+          "colorways": [
+            "white",
+            "slate_blue",
+            "sage"
+          ],
+          "items": "*"
+        },
+        "hearthway_basics": {
+          "fiber": "polyester",
+          "weave": "percale",
+          "colorways": [
+            "white",
+            "charcoal"
+          ],
+          "items": [
+            "sheet_set",
+            "pillow",
+            "towel",
+            "curtain",
+            "tablecloth"
+          ]
+        }
+      }
     }
+  },
+  "linen": {
+    "_source": "US mattress industry nominal sizes (ISPA consumer guide), common US bedding / towel / window / rug / tablecloth retail sizes; fabric weights as GSM classes; fiber densities from textile handbooks",
+    "mattress_in": {
+      "twin": [
+        38,
+        75
+      ],
+      "twin_xl": [
+        38,
+        80
+      ],
+      "full": [
+        54,
+        75
+      ],
+      "queen": [
+        60,
+        80
+      ],
+      "king": [
+        76,
+        80
+      ],
+      "cal_king": [
+        72,
+        84
+      ]
+    },
+    "mattress_depth_in": 12,
+    "sheet_pocket_in": 15,
+    "duvet_drop_in": 12,
+    "pillow_in": {
+      "standard": [
+        20,
+        26
+      ],
+      "queen": [
+        20,
+        30
+      ],
+      "king": [
+        20,
+        36
+      ]
+    },
+    "pillow_loft_in": 6.0,
+    "duvet_for": {
+      "twin": "twin",
+      "full_queen": "queen",
+      "king": "king"
+    },
+    "towel_in": {
+      "washcloth": [
+        13,
+        13
+      ],
+      "hand": [
+        16,
+        30
+      ],
+      "bath": [
+        27,
+        52
+      ],
+      "bath_sheet": [
+        35,
+        60
+      ]
+    },
+    "towel_stack": {
+      "washcloth": 6,
+      "hand": 4,
+      "bath": 3,
+      "bath_sheet": 2
+    },
+    "curtain_panel": {
+      "width_in": 50,
+      "lengths_in": [
+        63,
+        84,
+        95,
+        108
+      ],
+      "rod_pocket_in": 3
+    },
+    "rug_ft": {
+      "5x8": [
+        5,
+        8
+      ],
+      "8x10": [
+        8,
+        10
+      ],
+      "runner_2x8": [
+        2.5,
+        8
+      ]
+    },
+    "rug_pile_in": 0.375,
+    "tablecloth_in": {
+      "rect_52x70": [
+        52,
+        70
+      ],
+      "rect_60x84": [
+        60,
+        84
+      ],
+      "round_60": [
+        60,
+        60
+      ]
+    },
+    "fold": {
+      "sheet_set": [
+        12,
+        10
+      ],
+      "duvet": [
+        18,
+        16
+      ],
+      "tablecloth": [
+        11,
+        9
+      ],
+      "towel_fold": [
+        3,
+        3
+      ]
+    },
+    "gsm": {
+      "percale": 120,
+      "sateen": 140,
+      "flannel": 170,
+      "linen": 160,
+      "duvet": 600,
+      "towel_light": 450,
+      "towel_plush": 650,
+      "curtain": 220,
+      "rug_pile": 2200,
+      "tablecloth": 200,
+      "pillow_total": 1100
+    },
+    "fibers_g_cc": {
+      "cotton": 1.54,
+      "linen": 1.5,
+      "polyester": 1.38,
+      "wool": 1.31
+    },
+    "_fold_doc": "folded footprint in inches for packaged / shelf items (w x d); thickness = layers x fabric thickness"
   }
 }

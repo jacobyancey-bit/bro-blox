@@ -1,0 +1,92 @@
+{
+  "_doc": "Overnight work backlog (user request 2026-12-21). Each 30-min check-in takes the first item with status 'todo' only when the failed queue is empty and no build is running. Recipe per line: standards JSON (sources cited) -> catalog -> parametric factory (p12 factory new) -> hub/store demand -> physics/fit band -> Plant tests -> build in background. Fictional makes only (L2, RT6).",
+  "stop_local": "07:00",
+  "push": "morning, after user review",
+  "items": [
+    {
+      "id": "linen",
+      "sector": "residential",
+      "status": "done",
+      "factories": [
+        "linen"
+      ],
+      "standards": "US mattress sizes twin..cal king, pillow sizes, towel classes, curtain lengths 84/95/108 in, fabric GSM, fiber densities",
+      "products": "folded sheet sets, duvets, pillows, towel stacks, curtain panels, rugs 5x8/8x10, tablecloths",
+      "test": "fits the bed/window it serves; mass = GSM x area",
+      "store_aisle": "bed_bath",
+      "progress": "26 geometries / 196 SKUs built and verified (rugs reworked once via the queue); bed_bath aisle 196/196 stocked"
+    },
+    {
+      "id": "marine",
+      "sector": "industrial",
+      "status": "in_progress",
+      "factories": [
+        "hull",
+        "outboard",
+        "marine_hardware"
+      ],
+      "standards": "hull class ratios (LOA/beam, deadrise 12-24 deg), outboard shaft 15/20/25 in, prop dia/pitch by HP class, cleat sizes",
+      "products": "12 ft jon boat, 16 ft aluminum fishing boat, 20 ft center console, canoe, kayak, sailing dinghy",
+      "test": "buoyancy: displaced volume >= loaded mass; freeboard band; transom height == shaft length",
+      "progress": "SSOT + hull hydrostatics prepped (marine_standards.json, _shared/marine.py); next: hull/outboard/marine_hardware factories"
+    },
+    {
+      "id": "aerospace",
+      "sector": "industrial",
+      "status": "todo",
+      "factories": [
+        "airframe",
+        "aero_engine",
+        "landing_gear"
+      ],
+      "standards": "NACA 4-digit airfoils, tail volume coefficients, aircraft tire sizes 5.00-5/6.00-6, prop dia by HP class",
+      "products": "2-seat trainer, 4-seat high-wing, 4-seat low-wing, ultralight, glider",
+      "test": "wing loading band, CG 15-35% MAC, stall speed estimate"
+    },
+    {
+      "id": "bicycles",
+      "sector": "commercial",
+      "status": "todo",
+      "factories": [
+        "bicycle"
+      ],
+      "standards": "ISO 5775 BSD 622/584/559 mm, frame size classes, chainring/cog counts",
+      "products": "road, mountain, cruiser, kids bike",
+      "test": "wheel fits frame, standover height"
+    },
+    {
+      "id": "trailers",
+      "sector": "industrial",
+      "status": "todo",
+      "factories": [
+        "reuse wheel/suspension"
+      ],
+      "standards": "hitch ball 1-7/8, 2, 2-5/16 in; axle ratings",
+      "products": "boat trailer, utility trailer, golf cart",
+      "test": "tongue weight 10-15%, tow rating band"
+    },
+    {
+      "id": "sporting_goods",
+      "sector": "commercial",
+      "status": "todo",
+      "factories": [
+        "sporting_goods"
+      ],
+      "standards": "regulation ball sizes, 10 ft hoop, goal sizes",
+      "products": "balls, hoop, goals, bench",
+      "test": "size/mass within regulation"
+    },
+    {
+      "id": "street_town",
+      "sector": "commercial",
+      "status": "todo",
+      "factories": [
+        "signage",
+        "street_furniture"
+      ],
+      "standards": "MUTCD sign sizes, post heights, curb/hydrant classes",
+      "products": "road signs, posts, hydrants, bollards, streetlights",
+      "test": "mounting height bands"
+    }
+  ]
+}

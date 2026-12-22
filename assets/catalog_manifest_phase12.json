@@ -12702,6 +12702,750 @@
       },
       "qa_report": "assets/built/bath_vanity_sink/qa_report.json",
       "size_bytes": 58200
+    },
+    {
+      "asset_id": "ret_lin_curtain_108",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_curtain_108.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:02:17.646075+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_curtain_108/qa_report.json",
+      "last_stats": {
+        "vertices": 5002,
+        "tris": 9996,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          2.2917,
+          0.3313,
+          9.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_curtain_108/qa_report.json",
+      "size_bytes": 183580
+    },
+    {
+      "asset_id": "ret_lin_curtain_63",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_curtain_63.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:02:26.749379+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_curtain_63/qa_report.json",
+      "last_stats": {
+        "vertices": 5002,
+        "tris": 9996,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          2.2917,
+          0.3313,
+          5.25
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_curtain_63/qa_report.json",
+      "size_bytes": 183584
+    },
+    {
+      "asset_id": "ret_lin_curtain_84",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_curtain_84.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:02:35.659055+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_curtain_84/qa_report.json",
+      "last_stats": {
+        "vertices": 5002,
+        "tris": 9996,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          2.2917,
+          0.3313,
+          7.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_curtain_84/qa_report.json",
+      "size_bytes": 183576
+    },
+    {
+      "asset_id": "ret_lin_curtain_95",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_curtain_95.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:02:44.586780+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_curtain_95/qa_report.json",
+      "last_stats": {
+        "vertices": 5002,
+        "tris": 9996,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          2.2917,
+          0.3313,
+          7.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_curtain_95/qa_report.json",
+      "size_bytes": 183624
+    },
+    {
+      "asset_id": "ret_lin_duvet_full_queen",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_duvet_full_queen.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:02:53.612195+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_duvet_full_queen/qa_report.json",
+      "last_stats": {
+        "vertices": 912,
+        "tris": 1800,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.5129,
+          1.3518,
+          0.5133
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_duvet_full_queen/qa_report.json",
+      "size_bytes": 30288
+    },
+    {
+      "asset_id": "ret_lin_duvet_king",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_duvet_king.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
+      "last_checked_utc": "2026-12-22T03:08:43.389672+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_duvet_king/qa_report.json",
+      "last_stats": {
+        "vertices": 912,
+        "tris": 1800,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.5127,
+          1.3462,
+          0.5362
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_duvet_king/qa_report.json",
+      "size_bytes": 30292
+    },
+    {
+      "asset_id": "ret_lin_duvet_twin",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_duvet_twin.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:03:11.590693+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_duvet_twin/qa_report.json",
+      "last_stats": {
+        "vertices": 912,
+        "tris": 1800,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.5207,
+          1.3456,
+          0.5133
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_duvet_twin/qa_report.json",
+      "size_bytes": 30284
+    },
+    {
+      "asset_id": "ret_lin_pillow_king",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_pillow_king.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:03:20.549109+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_pillow_king/qa_report.json",
+      "last_stats": {
+        "vertices": 1154,
+        "tris": 2302,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          3.0,
+          1.6667,
+          0.495
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_pillow_king/qa_report.json",
+      "size_bytes": 44360
+    },
+    {
+      "asset_id": "ret_lin_pillow_queen",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_pillow_queen.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:03:29.464398+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_pillow_queen/qa_report.json",
+      "last_stats": {
+        "vertices": 1154,
+        "tris": 2302,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          2.5,
+          1.6667,
+          0.495
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_pillow_queen/qa_report.json",
+      "size_bytes": 44364
+    },
+    {
+      "asset_id": "ret_lin_pillow_standard",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_pillow_standard.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:03:38.356190+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_pillow_standard/qa_report.json",
+      "last_stats": {
+        "vertices": 1154,
+        "tris": 2302,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          2.1667,
+          1.6667,
+          0.495
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_pillow_standard/qa_report.json",
+      "size_bytes": 44396
+    },
+    {
+      "asset_id": "ret_lin_rug_5x8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_rug_5x8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
+      "last_checked_utc": "2026-12-22T03:09:41.296215+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_rug_5x8/qa_report.json",
+      "last_stats": {
+        "vertices": 2466,
+        "tris": 4924,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          8.0,
+          5.0,
+          0.0587
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/ret_lin_rug_5x8/qa_report.json",
+      "size_bytes": 92500
+    },
+    {
+      "asset_id": "ret_lin_rug_8x10",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_rug_8x10.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
+      "last_checked_utc": "2026-12-22T03:09:56.705371+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_rug_8x10/qa_report.json",
+      "last_stats": {
+        "vertices": 4852,
+        "tris": 9696,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          10.0,
+          8.0,
+          0.0598
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/ret_lin_rug_8x10/qa_report.json",
+      "size_bytes": 178392
+    },
+    {
+      "asset_id": "ret_lin_rug_runner_2x8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_rug_runner_2x8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
+      "last_checked_utc": "2026-12-22T03:10:11.910703+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_rug_runner_2x8/qa_report.json",
+      "last_stats": {
+        "vertices": 1284,
+        "tris": 2560,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          8.0,
+          2.5,
+          0.0592
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/ret_lin_rug_runner_2x8/qa_report.json",
+      "size_bytes": 49944
+    },
+    {
+      "asset_id": "ret_lin_sheets_cal_king",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_sheets_cal_king.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:04:14.193731+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_sheets_cal_king/qa_report.json",
+      "last_stats": {
+        "vertices": 1768,
+        "tris": 3488,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.0202,
+          0.875,
+          0.2949
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_sheets_cal_king/qa_report.json",
+      "size_bytes": 56548
+    },
+    {
+      "asset_id": "ret_lin_sheets_full",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_sheets_full.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:04:23.296144+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_sheets_full/qa_report.json",
+      "last_stats": {
+        "vertices": 1616,
+        "tris": 3188,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.0162,
+          0.875,
+          0.2703
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_sheets_full/qa_report.json",
+      "size_bytes": 52176
+    },
+    {
+      "asset_id": "ret_lin_sheets_king",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_sheets_king.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:04:32.492836+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_sheets_king/qa_report.json",
+      "last_stats": {
+        "vertices": 1768,
+        "tris": 3488,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.0144,
+          0.875,
+          0.2949
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_sheets_king/qa_report.json",
+      "size_bytes": 56540
+    },
+    {
+      "asset_id": "ret_lin_sheets_queen",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_sheets_queen.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
+      "last_checked_utc": "2026-12-22T03:08:52.395001+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_sheets_queen/qa_report.json",
+      "last_stats": {
+        "vertices": 1768,
+        "tris": 3488,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.0134,
+          0.875,
+          0.3095
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_sheets_queen/qa_report.json",
+      "size_bytes": 56540
+    },
+    {
+      "asset_id": "ret_lin_sheets_twin",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_sheets_twin.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:04:50.657894+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_sheets_twin/qa_report.json",
+      "last_stats": {
+        "vertices": 1464,
+        "tris": 2888,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.017,
+          0.875,
+          0.2458
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_sheets_twin/qa_report.json",
+      "size_bytes": 47800
+    },
+    {
+      "asset_id": "ret_lin_sheets_twin_xl",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_sheets_twin_xl.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:04:59.575002+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_sheets_twin_xl/qa_report.json",
+      "last_stats": {
+        "vertices": 1464,
+        "tris": 2888,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          1.0136,
+          0.875,
+          0.2458
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_sheets_twin_xl/qa_report.json",
+      "size_bytes": 47800
+    },
+    {
+      "asset_id": "ret_lin_tablecloth_rect_52x70",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_tablecloth_rect_52x70.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "a46866b74dbad97b829351778ed085ec5fa07c97ac688d777ebdf7cdad528f6d",
+      "last_checked_utc": "2026-12-22T03:09:01.484702+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_tablecloth_rect_52x70/qa_report.json",
+      "last_stats": {
+        "vertices": 1920,
+        "tris": 3788,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          0.9334,
+          0.7917,
+          0.2384
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_tablecloth_rect_52x70/qa_report.json",
+      "size_bytes": 60940
+    },
+    {
+      "asset_id": "ret_lin_tablecloth_rect_60x84",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_tablecloth_rect_60x84.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:05:17.533909+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_tablecloth_rect_60x84/qa_report.json",
+      "last_stats": {
+        "vertices": 1920,
+        "tris": 3788,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          0.9378,
+          0.7917,
+          0.2274
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_tablecloth_rect_60x84/qa_report.json",
+      "size_bytes": 60944
+    },
+    {
+      "asset_id": "ret_lin_tablecloth_round_60",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_tablecloth_round_60.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:05:26.473814+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_tablecloth_round_60/qa_report.json",
+      "last_stats": {
+        "vertices": 1920,
+        "tris": 3788,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_linen_natural"
+        ],
+        "bbox_xyz": [
+          0.9317,
+          0.7917,
+          0.2274
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_tablecloth_round_60/qa_report.json",
+      "size_bytes": 60948
+    },
+    {
+      "asset_id": "ret_lin_towel_bath",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_towel_bath.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:05:35.395614+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_towel_bath/qa_report.json",
+      "last_stats": {
+        "vertices": 816,
+        "tris": 1608,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_cotton_natural"
+        ],
+        "bbox_xyz": [
+          1.449,
+          0.758,
+          0.2886
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_towel_bath/qa_report.json",
+      "size_bytes": 29460
+    },
+    {
+      "asset_id": "ret_lin_towel_bath_sheet",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_towel_bath_sheet.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:05:44.217867+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_towel_bath_sheet/qa_report.json",
+      "last_stats": {
+        "vertices": 544,
+        "tris": 1072,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_cotton_natural"
+        ],
+        "bbox_xyz": [
+          1.6688,
+          0.9799,
+          0.196
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_towel_bath_sheet/qa_report.json",
+      "size_bytes": 21592
+    },
+    {
+      "asset_id": "ret_lin_towel_hand",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_towel_hand.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:05:53.199675+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_towel_hand/qa_report.json",
+      "last_stats": {
+        "vertices": 1088,
+        "tris": 2144,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_cotton_natural"
+        ],
+        "bbox_xyz": [
+          0.8555,
+          0.4543,
+          0.3812
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_towel_hand/qa_report.json",
+      "size_bytes": 37300
+    },
+    {
+      "asset_id": "ret_lin_towel_washcloth",
+      "script": "blender/scripts/phase12_vehicles/build_factory_linen.py",
+      "output_glb": "public/models/phase12_vehicles/ret_lin_towel_washcloth.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
+      "last_checked_utc": "2026-12-22T03:06:02.176915+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/ret_lin_towel_washcloth/qa_report.json",
+      "last_stats": {
+        "vertices": 1632,
+        "tris": 3216,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Accent_Band",
+          "Fabric_cotton_natural"
+        ],
+        "bbox_xyz": [
+          0.3799,
+          0.3698,
+          0.5665
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/ret_lin_towel_washcloth/qa_report.json",
+      "size_bytes": 53096
     }
   ]
 }

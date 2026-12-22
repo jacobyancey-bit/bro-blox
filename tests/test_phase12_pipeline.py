@@ -338,6 +338,29 @@ class Plant(unittest.TestCase):
             if "ASSET_ID" in src and "export_scene.gltf" not in src:
                 self.assertIn("_plant_finish()", src, py.name)
 
+    def test_linen_line(self):
+        """Night backlog 'linen': sizes from the US classes, bedding fits the mattress it serves, mass = GSM x area."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import retail_catalog  # noqa: E402
+        geo = retail_catalog.geometry_products("linen")
+        self.assertEqual(len(geo), 26)
+        q = geo["ret_lin_sheets_queen"]
+        self.assertEqual(q["fits_mattress_in"], [60, 80])
+        self.assertEqual(q["flat_in"], [90, 102], "US queen flat sheet")
+        for pid, g in geo.items():
+            if g["category"] == "sheet_set":                 # fitted corners wrap the mattress depth with room to spare
+                w, l = g["fits_mattress_in"]
+                self.assertGreaterEqual(g["fitted_in"][0] - w, 2 * 12, pid)
+                self.assertGreaterEqual(g["fitted_in"][1] - l, 2 * 12, pid)
+            if g["category"] == "duvet":                     # drops over both sides
+                self.assertGreater(g["cover_in"][0], g["fits_mattress_in"][0] + 18, pid)
+            self.assertGreater(g["mass_lb"], 0, pid)
+        self.assertTrue(1.0 < geo["ret_lin_towel_bath"]["mass_lb"] / 3 < 1.8, "plush bath towel ~1-1.8 lb")
+        self.assertTrue(4 < geo["ret_lin_duvet_king"]["mass_lb"] < 10, "king duvet 4-10 lb")
+        self.assertTrue(20 < geo["ret_lin_rug_8x10"]["mass_lb"] < 50, "8x10 rug 20-50 lb")
+        makes = {r["make"] for r in retail_catalog.skus() if r["type"] == "linen"}
+        self.assertEqual(makes, {"willowmere", "cloudnest", "hearthway_basics"})
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))

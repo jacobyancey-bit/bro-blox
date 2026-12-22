@@ -160,6 +160,10 @@ The chassis (platform layout) is in progress.
   makes with their glazes are material variants, and mass is lathe volume x material density. It stocks the store's
   housewares aisle.
 
+- **Residential (linen, night shift):** the `linen` factory makes bed, bath, window, floor and table textiles from
+  `retail_standards.json` "linen" (US mattress, pillow, towel, curtain, rug and tablecloth classes). Sheets and duvets
+  are sized from the mattress they fit (queen flat sheet 90 x 102 in); mass is fabric GSM x area. 26 geometries,
+  196 SKUs from 3 fictional makes; the store's bed & bath aisle is fully stocked.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),

@@ -1660,6 +1660,26 @@
         "rules"
       ],
       "notes": "onboarded legacy line residential.bathroom (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "linen": {
+      "prefixes": [
+        "ret_lin_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_linen.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

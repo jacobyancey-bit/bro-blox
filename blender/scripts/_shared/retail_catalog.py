@@ -131,6 +131,77 @@ def _tableware(t, makes):
     return out
 
 
+LINEN_ITEMS = {   # category -> (standards table, product-id key fn); one geometry per standard size class (RT2)
+    "sheet_set": "mattress_in", "duvet": "duvet_for", "pillow": "pillow_in", "towel": "towel_in",
+    "curtain": "curtain_panel", "rug": "rug_ft", "tablecloth": "tablecloth_in"}
+
+
+def _linen_sizes(cat):
+    L = standards.retail()["linen"]
+    if cat == "curtain":
+        return [str(n) for n in L["curtain_panel"]["lengths_in"]]
+    return list(L[LINEN_ITEMS[cat]])
+
+
+def _linen(t, makes):
+    out = []
+    for mid, cfg in t["makes"].items():
+        for cat in _sel(cfg.get("items", "*"), {k: 1 for k in LINEN_ITEMS}):
+            fiber = "cotton" if cat == "towel" and cfg["fiber"] == "linen" else cfg["fiber"]   # towels are terry cotton
+            for size in _linen_sizes(cat):
+                for cw in cfg["colorways"]:
+                    item = {"sheet_set": "sheets"}.get(cat, cat)
+                    out.append({"type": "linen", "make": mid,
+                                "model": f"{_code(mid)}-{_tok(cat)[:4]}-{_tok(size)[:8]}-{_tok(cw)[:6]}",
+                                "name": f"{makes[mid]['name']} {cat.replace('_', ' ')} {size.replace('_', ' ')} - {cw.replace('_', ' ')} {fiber}",
+                                "product": t["product_id"].format(item=f"{item}_{size}"),
+                                "spec": {"category": cat, "size": size, "fiber": fiber, "weave": cfg["weave"], "colorway": cw,
+                                         "rgba": t["colorways"][cw]}})
+    return out
+
+
+def _linen_geometry(sp):
+    """Dims (in), fit and mass from the linen SSOT: sheets/duvets derive from the mattress they serve (interface fit)."""
+    L = standards.retail()["linen"]
+    cat, size, g = sp["category"], sp["size"], {"kind": "linen", "category": sp["category"], "size": sp["size"]}
+    m2 = lambda w, l: w * l * 0.00064516  # noqa: E731  (in^2 -> m^2)
+    if cat == "sheet_set":
+        w, l = L["mattress_in"][size]
+        pk = L["sheet_pocket_in"]
+        fitted = (w + 2 * pk, l + 2 * pk)
+        dp = L["mattress_depth_in"]
+        flat = (w + 2 * (dp + 3), l + dp + 10)       # side drop + tuck, head fold-over (queen -> 90 x 102, US standard)
+        g.update(fits_mattress_in=[w, l], fitted_in=list(fitted), flat_in=list(flat), fold_in=L["fold"]["sheet_set"],
+                 layers=8 + w // 20, gsm=L["gsm"]["percale"], area_m2=round(m2(*fitted) + m2(*flat), 3))
+    elif cat == "duvet":
+        w, l = L["mattress_in"][L["duvet_for"][size]]
+        d = L["duvet_drop_in"]
+        g.update(fits_mattress_in=[w, l], cover_in=[w + 2 * d, l + d], fold_in=L["fold"]["duvet"], layers=6,
+                 gsm=L["gsm"]["duvet"], area_m2=round(m2(w + 2 * d, l + d), 3))
+    elif cat == "pillow":
+        w, l = L["pillow_in"][size]
+        g.update(pillow_in=[w, l], loft_in=L["pillow_loft_in"], gsm=L["gsm"]["pillow_total"], area_m2=round(2 * m2(w, l), 3))
+    elif cat == "towel":
+        w, l = L["towel_in"][size]
+        n = L["towel_stack"][size]
+        fw = L["fold"]["towel_fold"]
+        g.update(towel_in=[w, l], stack=n, folded_in=[round(w / fw[0], 2), round(l / fw[1], 2)], gsm=L["gsm"]["towel_plush"],
+                 area_m2=round(n * m2(w, l), 3), fold_layers=fw[0] * fw[1])
+    elif cat == "curtain":
+        C = L["curtain_panel"]
+        g.update(panel_in=[C["width_in"], int(size)], rod_pocket_in=C["rod_pocket_in"], gsm=L["gsm"]["curtain"],
+                 area_m2=round(m2(C["width_in"], int(size)), 3))
+    elif cat == "rug":
+        w, l = L["rug_ft"][size]
+        g.update(rug_in=[w * 12, l * 12], pile_in=L["rug_pile_in"], gsm=L["gsm"]["rug_pile"], area_m2=round(m2(w * 12, l * 12), 3))
+    elif cat == "tablecloth":
+        w, l = L["tablecloth_in"][size]
+        g.update(cloth_in=[w, l], round=size.startswith("round"), fold_in=L["fold"]["tablecloth"], layers=12,
+                 gsm=L["gsm"]["tablecloth"], area_m2=round(m2(w, l) * (0.785 if size.startswith("round") else 1), 3))
+    g["mass_lb"] = round(g["gsm"] * g["area_m2"] / 453.592, 3)
+    return g
+
+
 def _models(tid, t, makes):
     out = []
     for mid in t["makes"]:
@@ -157,6 +228,8 @@ def _skus() -> tuple:
             rows = _batteries(t, makes)
         elif tid == "tableware":
             rows = _tableware(t, makes)
+        elif tid == "linen":
+            rows = _linen(t, makes)
         elif "models" in t:
             rows = _models(tid, t, makes)
         else:
@@ -205,6 +278,8 @@ def _geometry(pid: str, row: dict) -> dict:
             fit = T["pieces"][pc["well_fits"]]
             pc["well_d_in"] = round(fit["od_in"] * fit["foot_frac"], 4)
         return {**pc, "piece": sp["piece"], "materials": T["materials"]}
+    if row["type"] == "linen":
+        return _linen_geometry(sp)
     group, spec = container(sp["container"])
     if group == "cans":
         d, h = standards.can_code(sp["container"])
