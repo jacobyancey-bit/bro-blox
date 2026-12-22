@@ -318,3 +318,126 @@ def detailed_skeleton(prefix, base, height, dbh_ft, crown_base, crown_w, form, b
     top = (bx + lean[0], by + lean[1], bz + height * 0.97)
     frames.append((top, (0, 0, 1)))
     return objs, frames
+
+
+# ------------------------------------------------------------------ palms (same method: one master unit, multiplied)
+def _grid_faces(bm, grid):
+    for j in range(len(grid) - 1):
+        for i in range(len(grid[0]) - 1):
+            q = [grid[j][i], grid[j][i + 1], grid[j + 1][i + 1], grid[j + 1][i]]
+            if len({tuple(round(c, 7) for c in v.co) for v in q}) == 4:
+                bm.faces.new(q)
+
+
+def _tube_rings(bm, pts, radii, sides=12):
+    """Open tapered tube through pts (parallel-transport frames) added to bm."""
+    P = [Vector(p) for p in pts]
+    n = len(P)
+    tans = [(P[min(i + 1, n - 1)] - P[max(i - 1, 0)]).normalized() for i in range(n)]
+    nrm = tans[0].cross(Vector((0, 0, 1)))
+    if nrm.length < 1e-6:
+        nrm = tans[0].orthogonal()
+    nrm.normalize()
+    rings = []
+    for i, (p, t) in enumerate(zip(P, tans)):
+        if i:
+            nrm = (nrm - t * nrm.dot(t)).normalized()
+        bn = t.cross(nrm).normalized()
+        rings.append([bm.verts.new(p + nrm * radii[i] * math.cos(2 * math.pi * k / sides) + bn * radii[i] * math.sin(2 * math.pi * k / sides))
+                      for k in range(sides)])
+    for a, b in zip(rings, rings[1:]):
+        for k in range(sides):
+            bm.faces.new([a[k], a[(k + 1) % sides], b[(k + 1) % sides], b[k]])
+    return rings
+
+
+def pinna_bm(length_in=30.0, width_in=1.6, res="high"):
+    """Feather-palm leaflet (pinna) at true size: lanceolate blade along +Y, rounded induplicate V (cupped, not
+    creased, so neighbouring faces stay well under the 40 deg coarse limit), gentle droop toward the tip."""
+    nu, nv = (48, 9) if res == "high" else (10, 3)
+    L, W = length_in * IN, width_in * IN
+    bm = bmesh.new()
+    grid = []
+    for j in range(nu + 1):
+        t = j / nu
+        hw = W / 2 * max(0.05, (math.sin(math.pi * min(1.0, t * 1.04)) ** 0.7) * (1 - 0.35 * t))
+        row = []
+        for i in range(nv + 1):
+            u = -1 + 2 * i / nv
+            z = 0.22 * W * u * u - 0.10 * L * t ** 2                  # cup + droop
+            row.append(bm.verts.new((u * hw, L * t, z)))
+        grid.append(row)
+    _grid_faces(bm, grid)
+    return bm
+
+
+def fan_leaf_bm(petiole_ft=3.0, blade_dia_ft=4.0, segments=60, res="high", spread_deg=125):
+    """Costapalmate fan leaf at true size: petiole along +Y, pleated fan blade (ridge/valley per segment, folds
+    kept shallow), outer ~30% of each segment split at the valleys, outer segments drooping."""
+    if res != "high":
+        segments = max(18, segments // 2)
+    sps = 4 if res == "high" else 2                                   # samples per segment: pleat = smooth cosine wave
+    na, nr = sps * segments + 1, (16 if res == "high" else 6)
+    R0, th = blade_dia_ft / 2, math.radians(spread_deg)
+    dth = 2 * th / segments
+    amp = 0.07 if sps == 4 else 0.03                                  # adjacent faces stay < 40 deg apart
+    bm = bmesh.new()
+    pts = [(0, petiole_ft * s / 8, 0.04 * petiole_ft * math.sin(math.pi * s / 8)) for s in range(9)]
+    rp = 0.045 * petiole_ft / 3
+    _tube_rings(bm, pts, [rp * (1 - 0.35 * s / 8) for s in range(9)], sides=10)
+    cy = petiole_ft
+    grid = []
+    for j in range(nr + 1):
+        s = 0.06 + 0.94 * j / nr
+        row = []
+        for i in range(na):
+            a = -th + 2 * th * i / (na - 1)
+            wave = math.cos(2 * math.pi * i / sps)                    # +1 ridge .. -1 valley
+            valley = max(0.0, -wave)
+            notch = 0.3 * max(0.0, min(1.0, (s - 0.68) / 0.32)) * valley
+            r = R0 * s * (1 - notch) * (0.8 + 0.2 * math.cos(a * 0.8))
+            pleat = amp * r * dth * wave
+            droop = -0.32 * R0 * (r / R0) ** 2 * (0.35 + 0.65 * abs(a) / th)
+            costa = -0.18 * r * abs(math.sin(a))                      # blade bends down along the costa
+            row.append(bm.verts.new((r * math.sin(a), cy + 0.25 * R0 * s + r * math.cos(a) * 0.85, pleat + droop + costa)))
+        grid.append(row)
+    _grid_faces(bm, grid)
+    return bm
+
+
+def palm_unit_mesh(kind, name=None, **kw):
+    """Master palm unit as a mesh: kind 'pinna' (coconut leaflet) or 'fan' (fan leaf)."""
+    bm = pinna_bm(**kw) if kind == "pinna" else fan_leaf_bm(**kw)
+    return _mesh_from_bm(name or f"Leaf_palm_{kind}", bm)
+
+
+def frond_mesh(length_ft, pinnae_per_side, pinna_len_in, pinna_wid_in, scale=1.0, arch=0.25, seed=1, name=None,
+               res="mid"):
+    """Feather frond: arching rachis along +Y carrying 2 x pinnae_per_side copies of the master pinna, shrunk by
+    `scale` (stage) - short at the base and tip, longest mid-frond, angled forward and hanging slightly."""
+    R = flora.rng(seed)
+    src = pinna_bm(pinna_len_in, pinna_wid_in, res=res)
+    bm = bmesh.new()
+    L = length_ft
+    def rach(t):
+        return Vector((0.0, L * t * (1 - 0.15 * arch * t), L * (0.18 * t - arch * t * t)))
+    pts = [rach(i / 30) for i in range(31)]
+    r0 = 0.055 * L / 16 * 1.0
+    _tube_rings(bm, pts, [r0 * (1.6 - 1.4 * (i / 30) ** 0.7) if i < 3 else r0 * (1.1 - 0.95 * (i / 30)) for i in range(31)], sides=12)
+    for k in range(pinnae_per_side):
+        t = 0.1 + 0.88 * (k + 0.5) / pinnae_per_side
+        p = rach(t)
+        tan = (rach(min(1.0, t + 0.01)) - rach(max(0.0, t - 0.01))).normalized()
+        lk = (0.4 + 0.6 * math.sin(math.pi * min(1.0, (t - 0.05) / 0.9)) ** 0.8) * scale
+        for side in (-1, 1):
+            m = (Matrix.Translation(p)
+                 @ tan.to_track_quat("Y", "Z").to_matrix().to_4x4()
+                 @ Matrix.Rotation(side * math.radians(62 + 8 * R()), 4, "Z")   # out to the side, swept forward
+                 @ Matrix.Rotation(math.radians(-14 - 10 * t), 4, "X")         # hanging a little
+                 @ Matrix.Rotation(side * math.radians(8), 4, "Y")
+                 @ Matrix.Scale(lk, 4))
+            vmap = {v: bm.verts.new(m @ v.co) for v in src.verts}
+            for f in src.faces:
+                bm.faces.new([vmap[v] for v in f.verts])
+    src.free()
+    return _mesh_from_bm(name or "Frond", bm)

@@ -7,6 +7,7 @@ One set of numbers feeds the five landscaping factories and the test line:
   shrub(sid)             height/spread from the nursery container class (or the hedge/tuft dimensions)
   debris(did)            dimensions + mass (green wood density x seasoned fraction x volume)
   rock(rid)              a/b/c axes from the Wentworth class b-axis; mass = ellipsoid-ish volume x granite density
+  palm(species, stage)   Z60.1 clear trunk + overall height, constant trunk diameter, crown from frond length
   ground(gid)            patch size, depth, mass = area x depth x bulk density
 """
 from __future__ import annotations
@@ -111,7 +112,35 @@ def ground(gid: str) -> dict:
     return g
 
 
+def palm(species: str, stage: str) -> dict:
+    """Palm by Z60.1 grading: clear trunk (CT) per stage, overall height OA = CT + crown rise above the trunk.
+    Trunk diameter = species diameter x stage fraction (monocot: set at establishment, no thickening with height).
+    Feather palms size the crown from frond length; fan palms from petiole + blade."""
+    S = spec()
+    P = S["palms"]
+    sp, sg = P["species"][species], P["stages"][stage]
+    k = sp["stage_scale"][stage]
+    leaf_len = (sp["frond_len_ft"] if sp["leaf"] == "pinnate" else sp["petiole_ft"] + sp["blade_dia_ft"]) * k
+    ct = sg["ct_ft"]
+    rise = (sp.get("sapling_rise_per_len", sp["rise_per_len"]) if stage == "sapling" else sp["rise_per_len"]) * leaf_len   # nursery fronds stand upright
+    dia_in = sp["trunk_dia_in"] * sg["dia_frac"]
+    cw = sp["crown_w_per_len"] * leaf_len
+    oa = ct + rise
+    r = dia_in / 24.0
+    trunk_lb = sp["stem_density_green"] * 0.9 * math.pi * r * r * ct           # near-cylindrical stem, form ~0.9
+    crown_lb = sp["fronds"] * sp["frond_mass_lb"] * k * k
+    out = {"species": species, "stage": stage, "leaf": sp["leaf"], "ct_ft": ct, "oa_ft": oa, "trunk_dia_in": dia_in,
+           "leaf_len_ft": leaf_len, "crown_w_ft": cw, "crown_rise_ft": rise, "scale": k,
+           "slenderness": oa / (dia_in / 12.0), "crown_ratio": cw / oa, "fronds": sp["fronds"],
+           "mass_lb": trunk_lb + crown_lb}
+    if "container" in sg:
+        c = S["containers"][sg["container"]]
+        out.update({"container": sg["container"], "plant_h_in": rise * 12, "mass_lb": out["mass_lb"] + 80 * math.pi * (c["top_dia_in"] / 24) ** 2 * c["h_in"] / 12 * 0.8})
+    return out
+
+
 TREES = [(sp, st) for sp in ("oak", "maple", "birch", "pine", "spruce") for st in ("sapling", "young", "mature", "old")]
+PALMS = [(sp, st) for sp in ("coconut_palm", "fan_palm") for st in ("sapling", "young", "mature", "old")]
 
 
 if __name__ == "__main__":

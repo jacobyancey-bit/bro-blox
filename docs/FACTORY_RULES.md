@@ -189,7 +189,10 @@ The chassis (platform layout) is in progress.
   wood is modelled in detail (`_shared/foliage.py` flared trunk, scaffold/secondary/tertiary limbs), one high-res
   master leaf per species ships as `land_leaf_*`, and a shrunk copy is multiplied onto one shared sprig mesh scattered
   as linked duplicates under a vertex budget. Keep needle/leaf normals under the 40 deg coarse limit (V-fold 0.14,
-  twig tubes >= 10 sides). 59 products; saplings, potted shrubs, mulch, sod and small rock stock the garden center.
+  twig tubes >= 10 sides). Palms (`landscape.palm`) are graded by Z60.1 clear trunk + overall height, not DBH: the
+  trunk keeps its diameter (monocot), coconut fronds multiply one master pinna along an arching rachis, fan palms
+  multiply one pleated fan leaf (pleats as a smooth cosine wave, never a one-step fold) and old fan palms wear a skirt
+  of folded dead leaves. 70 products; saplings, potted palms and shrubs, mulch, sod and small rock stock the garden center.
 - **Commercial (avatar body, night shift, kids game):** `avatar_body` reads `avatar_standards.json` (head-height
   proportions for Classic A / Classic B / Petite / Kid, UAL1 bone names, seam rings, fit cages, cover masks).
   `_shared/avatar_body.py` lofts smooth neutral mannequin parts from monotone-cubic key sections (no bulges, no folds,

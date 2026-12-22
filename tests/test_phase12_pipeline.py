@@ -532,6 +532,22 @@ class Plant(unittest.TestCase):
             self.assertGreater(r["mass_lb"], 0)
         g = landscape.ground("dirt_4x4")
         self.assertAlmostEqual(g["mass_lb"], 4 * 4 * 3 / 12 * 80)               # area x depth x topsoil density
+        P = S["palms"]                                                         # palms: Z60.1 clear trunk grading
+        for sp, st in landscape.PALMS:
+            t = landscape.palm(sp, st)
+            self.assertEqual(t["ct_ft"], P["stages"][st]["ct_ft"])
+            self.assertAlmostEqual(t["oa_ft"], t["ct_ft"] + t["crown_rise_ft"], places=9)
+            mature = landscape.palm(sp, "mature")["trunk_dia_in"]             # monocot: no thickening with height
+            if st != "sapling":
+                self.assertGreaterEqual(t["trunk_dia_in"], B["palm_dia_constancy"] * mature, f"{sp} {st}")
+                lo, hi = B["palm_crown_ratio"]
+                self.assertTrue(lo <= t["crown_ratio"] <= hi, f"{sp} {st} crown ratio {t['crown_ratio']:.2f}")
+            else:
+                lo, hi = S["containers"][t["container"]]["plant_h_in"]
+                self.assertTrue(lo <= t["plant_h_in"] <= hi, f"{sp} sapling {t['plant_h_in']:.1f} in")
+            lo, hi = B["palm_slenderness"]
+            self.assertTrue(lo <= t["slenderness"] <= hi, f"{sp} {st} slenderness {t['slenderness']:.1f}")
+            self.assertGreater(t["mass_lb"], 0)
         man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
         total = 0
         for fac in ("trees", "shrubs", "woody_debris", "rocks", "ground_cover"):
@@ -542,7 +558,7 @@ class Plant(unittest.TestCase):
             for aid in ids:
                 self.assertIn(aid, man)
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
-        self.assertEqual(total, 59)
+        self.assertEqual(total, 70)                                              # 59 + 8 palms + 3 palm leaves
 
     def test_avatar_body_line(self):
         """Night backlog 'avatar_body' (kids game): proportions in head-heights per class, arm span band, seam rings that

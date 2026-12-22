@@ -20490,6 +20490,336 @@
       },
       "qa_report": "assets/built/street_light_post_top_12ft/qa_report.json",
       "size_bytes": 31996
+    },
+    {
+      "asset_id": "land_tree_coconut_palm_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7e3827755ffd8a1fe5532609cabb249952bb19ed2d39068063317ee514763b2b",
+      "last_checked_utc": "2026-12-22T13:23:15.913669+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_coconut_palm_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 169058,
+        "tris": 237080,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_coconut_palm",
+          "Boots_coconut_palm",
+          "Foliage_coconut_palm",
+          "Pot_Black"
+        ],
+        "bbox_xyz": [
+          7.4609,
+          7.5318,
+          6.5536
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_coconut_palm_sapling/qa_report.json",
+      "size_bytes": 528920
+    },
+    {
+      "asset_id": "land_tree_coconut_palm_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
+      "last_checked_utc": "2026-12-22T13:20:21.503353+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_coconut_palm_young/qa_report.json",
+      "last_stats": {
+        "vertices": 212104,
+        "tris": 296520,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_coconut_palm",
+          "Boots_coconut_palm",
+          "Foliage_coconut_palm"
+        ],
+        "bbox_xyz": [
+          23.5231,
+          22.7649,
+          18.451
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_coconut_palm_young/qa_report.json",
+      "size_bytes": 689680
+    },
+    {
+      "asset_id": "land_tree_coconut_palm_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "70a3179657c6143c16497c8d0d5b50ae405e3fd6a661bf3087ed0ca4234f2b64",
+      "last_checked_utc": "2026-12-22T13:17:50.106672+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_coconut_palm_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 239416,
+        "tris": 337000,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_coconut_palm",
+          "Boots_coconut_palm",
+          "Coconut_Fruit",
+          "Foliage_coconut_palm"
+        ],
+        "bbox_xyz": [
+          30.9702,
+          31.225,
+          29.2552
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_coconut_palm_mature/qa_report.json",
+      "size_bytes": 926952
+    },
+    {
+      "asset_id": "land_tree_coconut_palm_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
+      "last_checked_utc": "2026-12-22T13:21:15.569998+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_coconut_palm_old/qa_report.json",
+      "last_stats": {
+        "vertices": 241528,
+        "tris": 344360,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_coconut_palm",
+          "Boots_coconut_palm",
+          "Coconut_Fruit",
+          "Foliage_coconut_palm"
+        ],
+        "bbox_xyz": [
+          28.8203,
+          29.5884,
+          50.4878
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_coconut_palm_old/qa_report.json",
+      "size_bytes": 1166252
+    },
+    {
+      "asset_id": "land_tree_fan_palm_sapling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_sapling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
+      "last_checked_utc": "2026-12-22T13:21:30.889482+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_fan_palm_sapling/qa_report.json",
+      "last_stats": {
+        "vertices": 12320,
+        "tris": 21240,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_fan_palm",
+          "Boots_fan_palm",
+          "Foliage_fan_palm",
+          "Pot_Black"
+        ],
+        "bbox_xyz": [
+          6.5266,
+          6.4625,
+          4.9777
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/land_tree_fan_palm_sapling/qa_report.json",
+      "size_bytes": 61616
+    },
+    {
+      "asset_id": "land_tree_fan_palm_young",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_young.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
+      "last_checked_utc": "2026-12-22T13:21:45.887850+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_fan_palm_young/qa_report.json",
+      "last_stats": {
+        "vertices": 15398,
+        "tris": 27400,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_fan_palm",
+          "Boots_fan_palm",
+          "Foliage_fan_palm"
+        ],
+        "bbox_xyz": [
+          8.3501,
+          8.2912,
+          10.3838
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_fan_palm_young/qa_report.json",
+      "size_bytes": 171512
+    },
+    {
+      "asset_id": "land_tree_fan_palm_mature",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_mature.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
+      "last_checked_utc": "2026-12-22T13:18:43.745967+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_fan_palm_mature/qa_report.json",
+      "last_stats": {
+        "vertices": 30316,
+        "tris": 55080,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_fan_palm",
+          "Boots_fan_palm",
+          "Foliage_fan_palm",
+          "Foliage_fan_palm_dead"
+        ],
+        "bbox_xyz": [
+          10.9898,
+          10.9199,
+          23.6933
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_tree_fan_palm_mature/qa_report.json",
+      "size_bytes": 469472
+    },
+    {
+      "asset_id": "land_tree_fan_palm_old",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_old.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
+      "last_checked_utc": "2026-12-22T13:22:01.492419+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_tree_fan_palm_old/qa_report.json",
+      "last_stats": {
+        "vertices": 49566,
+        "tris": 92040,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bark_fan_palm",
+          "Boots_fan_palm",
+          "Foliage_fan_palm",
+          "Foliage_fan_palm_dead"
+        ],
+        "bbox_xyz": [
+          10.4584,
+          10.3441,
+          45.3951
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/land_tree_fan_palm_old/qa_report.json",
+      "size_bytes": 978372
+    },
+    {
+      "asset_id": "land_leaf_coconut_pinna",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_coconut_pinna.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e4252652597f20705c3a0117b3119a11620c2fadbc3b5131bd0e7b6e7a38d835",
+      "last_checked_utc": "2026-12-22T13:15:33.629880+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_coconut_pinna/qa_report.json",
+      "last_stats": {
+        "vertices": 490,
+        "tris": 864,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_coconut_palm"
+        ],
+        "bbox_xyz": [
+          0.1121,
+          2.5,
+          0.279
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_leaf_coconut_pinna/qa_report.json",
+      "size_bytes": 19756
+    },
+    {
+      "asset_id": "land_leaf_coconut_frond",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_coconut_frond.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e4252652597f20705c3a0117b3119a11620c2fadbc3b5131bd0e7b6e7a38d835",
+      "last_checked_utc": "2026-12-22T13:15:50.536303+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_coconut_frond/qa_report.json",
+      "last_stats": {
+        "vertices": 88572,
+        "tris": 156240,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_coconut_palm"
+        ],
+        "bbox_xyz": [
+          4.2997,
+          15.2982,
+          2.8363
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_leaf_coconut_frond/qa_report.json",
+      "size_bytes": 4003512
+    },
+    {
+      "asset_id": "land_leaf_fan_palm",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trees.py",
+      "output_glb": "public/models/phase12_vehicles/land_leaf_fan_palm.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e4252652597f20705c3a0117b3119a11620c2fadbc3b5131bd0e7b6e7a38d835",
+      "last_checked_utc": "2026-12-22T13:16:37.412975+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/land_leaf_fan_palm/qa_report.json",
+      "last_stats": {
+        "vertices": 4187,
+        "tris": 7840,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Foliage_fan_palm"
+        ],
+        "bbox_xyz": [
+          3.4969,
+          5.2052,
+          0.8572
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/land_leaf_fan_palm/qa_report.json",
+      "size_bytes": 150400
     }
   ]
 }

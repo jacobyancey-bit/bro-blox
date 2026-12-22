@@ -30,12 +30,16 @@ from lathe import sweep  # noqa: E402
 import flora  # noqa: E402
 import foliage  # noqa: E402
 import landscape  # noqa: E402
+from mathutils import Vector  # noqa: E402
 
 FACTORY = "trees"
 PRODUCTS = {f"land_tree_{sp}_{st}": (sp, st) for sp, st in landscape.TREES}
 LEAVES = {"land_leaf_oak": "oak", "land_leaf_maple": "maple", "land_leaf_birch": "birch",
           "land_leaf_pine_fascicle": "pine", "land_leaf_spruce_shoot": "spruce"}
 PRODUCTS.update({k: ("leaf", v) for k, v in LEAVES.items()})
+PRODUCTS.update({f"land_tree_{sp}_{st}": ("palm", sp, st) for sp, st in landscape.PALMS})
+PALM_LEAVES = {"land_leaf_coconut_pinna": "pinna", "land_leaf_coconut_frond": "frond", "land_leaf_fan_palm": "fan"}
+PRODUCTS.update({k: ("palm_leaf", v) for k, v in PALM_LEAVES.items()})
 # explicit ids (script_declares_asset needs the literals):
 # "land_tree_oak_sapling" "land_tree_oak_young" "land_tree_oak_mature" "land_tree_oak_old"
 # "land_tree_maple_sapling" "land_tree_maple_young" "land_tree_maple_mature" "land_tree_maple_old"
@@ -43,6 +47,10 @@ PRODUCTS.update({k: ("leaf", v) for k, v in LEAVES.items()})
 # "land_tree_pine_sapling" "land_tree_pine_young" "land_tree_pine_mature" "land_tree_pine_old"
 # "land_tree_spruce_sapling" "land_tree_spruce_young" "land_tree_spruce_mature" "land_tree_spruce_old"
 # "land_leaf_oak" "land_leaf_maple" "land_leaf_birch" "land_leaf_pine_fascicle" "land_leaf_spruce_shoot"
+# palms (Z60.1 clear trunk grading, landscape.palm):
+# "land_tree_coconut_palm_sapling" "land_tree_coconut_palm_young" "land_tree_coconut_palm_mature" "land_tree_coconut_palm_old"
+# "land_tree_fan_palm_sapling" "land_tree_fan_palm_young" "land_tree_fan_palm_mature" "land_tree_fan_palm_old"
+# "land_leaf_coconut_pinna" "land_leaf_coconut_frond" "land_leaf_fan_palm"
 
 
 def build_leaf(aid):
@@ -120,8 +128,147 @@ def build_tree(aid):
         "standards": ["Chapman-Richards height-DBH", "open-grown crown width", "ANSI Z60.1 root ball (saplings)", "USDA Wood Handbook density"]})
 
 
+def _palm_spec(sp):
+    return landscape.spec()["palms"]["species"][sp]
+
+
+def build_palm_leaf(aid):
+    """Palm master units at true size: the coconut leaflet (pinna), one whole coconut frond (pinna multiplied along
+    the rachis - also a fallen-frond prop) and the fan-palm leaf."""
+    kind = PRODUCTS[aid][1]
+    reset_scene()
+    root = add_empty(aid, (0, 0, 0))
+    if kind == "fan":
+        sp = _palm_spec("fan_palm")
+        me = foliage.palm_unit_mesh("fan", name="Leaf_fan_palm", petiole_ft=sp["petiole_ft"], blade_dia_ft=sp["blade_dia_ft"], segments=sp["segments"])
+        rgb, mass, size = sp["leaf_rgb"], sp["frond_mass_lb"], {"petiole_ft": sp["petiole_ft"], "blade_dia_ft": sp["blade_dia_ft"], "segments": sp["segments"]}
+    else:
+        sp = _palm_spec("coconut_palm")
+        rgb = sp["leaf_rgb"]
+        if kind == "pinna":
+            me = foliage.palm_unit_mesh("pinna", name="Leaf_coconut_pinna", length_in=sp["pinna_len_in"], width_in=sp["pinna_wid_in"])
+            mass, size = 0.05, {"length_in": sp["pinna_len_in"], "width_in": sp["pinna_wid_in"]}
+        else:
+            me = foliage.frond_mesh(sp["frond_len_ft"], sp["pinnae_per_side"], sp["pinna_len_in"], sp["pinna_wid_in"], arch=0.3, seed=7, name="Frond_coconut", res="high")
+            mass, size = sp["frond_mass_lb"], {"length_ft": sp["frond_len_ft"], "pinnae": 2 * sp["pinnae_per_side"]}
+    me.materials.append(make_mat(f"Foliage_{'fan_palm' if kind == 'fan' else 'coconut_palm'}", (*rgb, 1), roughness=0.6))
+    ob = bpy.data.objects.new("Foliage_Leaf", me)
+    bpy.context.collection.objects.link(ob)
+    objs = [ob, add_empty("Socket_Petiole", (0, 0, 0))]
+    for o in objs:
+        parent_to(o, root)
+    bpy.context.view_layer.update()
+    lo = [min(v.co[i] for v in me.vertices) for i in range(3)]
+    hi = [max(v.co[i] for v in me.vertices) for i in range(3)]
+    finish(root, aid, tuple(max(hi[i] - lo[i], 0.02) for i in range(3)), tuple((hi[i] + lo[i]) / 2 for i in range(3)))
+    write_product_sheet(aid, {"factory": FACTORY, "leaf": f"palm_{kind}", "mass_lb": mass, "size": size,
+                              "standards": ["palm leaf form at true size (extension fact sheets via landscape_standards.json palms)"]})
+
+
+def _palm_trunk_path(ct, lean_deg, z0, n):
+    """Trunk centreline: straight (fan) or a leaning curve that bends back toward vertical near the crown (coconut)."""
+    off = ct * math.sin(math.radians(lean_deg))
+    return [(off * (3 * (i / n) ** 2 - 2 * (i / n) ** 3) * 0.9 + off * 0.1 * (i / n), 0.0, z0 + ct * i / n) for i in range(n + 1)]
+
+
+def build_palm(aid):
+    _, sp, st = PRODUCTS[aid]
+    t = landscape.palm(sp, st)
+    P = _palm_spec(sp)
+    seed = sum(ord(c) for c in aid)
+    R = flora.rng(seed)
+    reset_scene()
+    root = add_empty(aid, (0, 0, 0))
+    bark = make_mat(f"Bark_{sp}", (*P["bark"], 1), roughness=0.92)
+    leafm = make_mat(f"Foliage_{sp}", (*P["leaf_rgb"], 1), roughness=0.7)
+    objs = []
+    k, ct, dia = t["scale"], t["ct_ft"], t["trunk_dia_in"] / 12
+    z0 = 0.0
+    if "container" in t:                                       # container nursery stock (Z60.1 class #15)
+        c = landscape.spec()["containers"][t["container"]]
+        objs.append(flora.pot("Nursery_Pot", c, make_mat("Pot_Black", (0.05, 0.05, 0.05, 1), roughness=0.6)))
+        z0 = c["h_in"] / 12 * 0.88
+    # trunk: leaf-scar rings at the species pitch, swollen base, slight taper to the crown (no DBH growth)
+    th = max(ct, 0.55)
+    ring = P["ring_in"] / 12
+    n = max(24, int(th / ring * 4))
+    path = _palm_trunk_path(th, P["lean_deg"], z0, n)
+    amp = 0.03 if P["leaf"] == "pinnate" else 0.016
+    radii = []
+    for i in range(n + 1):
+        z = th * i / n
+        base = 1 + (P["base_bulb"] - 1) * math.exp(-z / max(0.6, dia * 1.4))
+        radii.append(dia / 2 * base * (1 - 0.1 * i / n) * (1 + amp * math.cos(2 * math.pi * z / ring)))
+    objs.append(sweep("Trunk", path, dia / 2, bark, segs=20, radii=radii))
+    top = Vector(path[-1])
+    # crown: bud of frond bases, then the fronds as linked duplicates of a few master frond meshes
+    boot = make_mat(f"Boots_{sp}", (*[c * 0.85 for c in P["bark"]], 1), roughness=0.95)
+    objs.append(flora.blob("Crown_Boots", (top.x, top.y, top.z + dia * 0.45), (dia * 1.5, dia * 1.5, dia * 1.6), boot, seed=seed, subdiv=3, rough=0.08))
+    crown_c = top + Vector((0, 0, dia * 0.8))
+    nf = P["fronds"]
+    golden = math.pi * (3 - math.sqrt(5))
+    if P["leaf"] == "pinnate":
+        variants = [foliage.frond_mesh(t["leaf_len_ft"], max(30, int(P["pinnae_per_side"] * (0.6 + 0.4 * k))), P["pinna_len_in"], P["pinna_wid_in"],
+                                       scale=k, arch=a, seed=seed + j, name=f"Frond_{sp}_{j}") for j, a in enumerate((0.08, 0.14, 0.2) if st == "sapling" else (0.3, 0.5, 0.72))]
+    else:
+        fan = foliage.palm_unit_mesh("fan", name=f"Leaf_{sp}", petiole_ft=P["petiole_ft"] * k, blade_dia_ft=P["blade_dia_ft"] * k, segments=P["segments"], res="mid")
+        variants = [fan]
+    groups = [[] for _ in variants]
+    for i in range(nf):
+        age = i / max(1, nf - 1)                               # 0 = newest (upright) .. 1 = oldest (drooping)
+        if P["leaf"] == "pinnate":                             # nursery fronds stand up; grown fronds spread and droop
+            el = math.radians(80 - 50 * age) if st == "sapling" else math.radians(48 - 80 * age)
+        else:
+            el = math.radians(72 - 75 * age)
+        az = i * golden
+        d = (math.cos(az) * math.cos(el), math.sin(az) * math.cos(el), math.sin(el))
+        p = crown_c + Vector((math.cos(az), math.sin(az), 0)) * dia * 0.35
+        groups[min(len(variants) - 1, int(age * len(variants)))].append((tuple(p), d))
+    for j, (me, fr) in enumerate(zip(variants, groups)):
+        objs += foliage.scatter_sprigs(f"Foliage_Frond{j}", me, fr, leafm, seed + j)
+    extra = {}
+    if P["leaf"] == "pinnate" and st in ("mature", "old"):     # coconut cluster under the crown
+        fruit = make_mat("Coconut_Fruit", (*P["fruit_rgb"], 1), roughness=0.55)
+        fd = P["fruit_dia_in"] / 12
+        for i in range(P["fruits"]):
+            a = 2 * math.pi * i / P["fruits"] + R() * 0.4
+            c = top + Vector((math.cos(a) * dia * 0.75, math.sin(a) * dia * 0.75, dia * 0.15 - fd * 0.4 * (i % 2)))
+            objs.append(flora.blob(f"Fruit_{i:02d}", tuple(c), (fd, fd * 0.92, fd * 1.08), fruit, seed=seed + i, subdiv=3, rough=0.04))
+        extra["fruits"] = P["fruits"]
+    skirt = P.get("skirt_fronds", {}).get(st, 0)
+    if skirt:                                                  # fan palm: dead leaves hang as a skirt below the crown
+        # dead leaves fold shut and hang tight against the trunk: stub petiole, closed fan, stacked in layers
+        dead_me = foliage.palm_unit_mesh("fan", name=f"Leaf_{sp}_dead", petiole_ft=0.35 * k, blade_dia_ft=P["blade_dia_ft"] * k,
+                                         segments=P["segments"], res="mid", spread_deg=38)
+        dead_me.materials.append(make_mat(f"Foliage_{sp}_dead", (*P["dead_rgb"], 1), roughness=0.9))
+        layers = 3 if skirt < 20 else 4
+        step = P["blade_dia_ft"] * k * 0.3
+        fr = []
+        for i in range(skirt):
+            az = i * golden + 0.3
+            layer = i % layers
+            d = (math.cos(az) * 0.12, math.sin(az) * 0.12, -1.0)
+            rad = dia * (0.55 + 0.08 * layer)
+            p = top + Vector((math.cos(az) * rad, math.sin(az) * rad, dia * 0.3 - layer * step))
+            fr.append((tuple(p), d))
+        objs += foliage.scatter_sprigs("Foliage_Skirt", dead_me, fr, None, seed + 50)
+        extra["skirt_fronds"] = skirt
+    objs.append(add_empty("Socket_Base", (0, 0, 0)))
+    for ob in objs:
+        parent_to(ob, root)
+    lean_x = path[-1][0]
+    finish(root, aid, (max(dia * 1.3, abs(lean_x) + dia), dia * 1.3, z0 + th), (lean_x / 2, 0, (z0 + th) / 2))
+    write_product_sheet(aid, {
+        "factory": FACTORY, "species": sp, "stage": st, "mass_lb": round(t["mass_lb"], 1),
+        "size": {kk: round(t[kk], 3) for kk in ("ct_ft", "oa_ft", "trunk_dia_in", "leaf_len_ft", "crown_w_ft", "slenderness", "crown_ratio")},
+        "nursery": {"container": t["container"]} if "container" in t else None, **extra,
+        "standards": ["ANSI Z60.1 palms (clear trunk / overall height)", "monocot constant trunk diameter",
+                      "species frond/leaf sizes (landscape_standards.json palms)"]})
+
+
 def _builder(aid):
-    fn = (lambda: build_leaf(aid)) if PRODUCTS[aid][0] == "leaf" else (lambda: build_tree(aid))
+    kind = PRODUCTS[aid][0]
+    fn = {"leaf": lambda: build_leaf(aid), "palm": lambda: build_palm(aid), "palm_leaf": lambda: build_palm_leaf(aid)}.get(kind, lambda: build_tree(aid))
     fn.__name__ = f"build_{aid}"
     return fn
 
@@ -130,7 +277,7 @@ def main():
     want, _ = cli_target()
     ids = [want] if want in PRODUCTS else sorted(PRODUCTS)      # single-asset mode builds only the target (P4)
     run_builders([_builder(a) for a in ids])
-    print(f"[plant] {FACTORY}: built {len(ids)} of {len(PRODUCTS)} trees + leaves.")
+    print(f"[plant] {FACTORY}: built {len(ids)} of {len(PRODUCTS)} trees, palms + leaves.")
 
 
 if __name__ == "__main__":
