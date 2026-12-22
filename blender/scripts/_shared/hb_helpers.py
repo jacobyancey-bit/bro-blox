@@ -445,14 +445,38 @@ def _ease_hard_edges(obj, hard_deg=60.0, coarse_deg=40.0, ease_ft=0.012, frac=0.
     bm.free()
 
 
-def finish_smooth():
-    """Kit finishing pass for standalone legacy builders (private helper copies that never smooth-shade): every visible
-    mesh gets smooth faces + an applied WeightedNormal (keep_sharp), so beveled boxes read as eased solids and flat
-    faces stay flat. Colliders (hide_render) are left alone. Same finish as hb_build_kit._smooth_weighted."""
-    prev = bpy.context.view_layer.objects.active
+def _finish_targets(only_flat):
     for obj in list(bpy.context.scene.objects):
-        if obj.type != 'MESH' or obj.hide_render or obj.name.lower().startswith("collider"):
+        if obj.type != 'MESH' or obj.hide_render or obj.name.lower().startswith("collider") or not obj.data.polygons:
             continue
+        if only_flat:
+            polys = obj.data.polygons
+            smooth = sum(p.area for p in polys if p.use_smooth)
+            if smooth >= 0.5 * max(sum(p.area for p in polys), 1e-12):
+                _clean_degenerate(obj)            # already shaded by its builder: only remove collapsed faces
+                continue
+        yield obj
+
+
+def _clean_degenerate(obj):
+    """Bevel clamp pattern: merge coincident verts and dissolve zero-area faces, only where some exist."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    if any(f.calc_area() < 1e-10 for f in bm.faces):
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
+        bm.to_mesh(obj.data)
+    bm.free()
+
+
+def finish_smooth(only_flat=False):
+    """Kit finishing pass: every visible mesh is eased (_ease_hard_edges) and gets smooth faces + an applied
+    WeightedNormal (keep_sharp), so beveled boxes read as eased solids and flat faces stay flat. Colliders
+    (hide_render) are left alone. Same finish as hb_build_kit._smooth_weighted. only_flat=True (export_glb's
+    pre-export pass) touches only meshes their builder left flat-shaded, e.g. raw bpy.ops spheres/tori/cones."""
+    prev = bpy.context.view_layer.objects.active
+    for obj in _finish_targets(only_flat):
         _ease_hard_edges(obj)
         obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
         mod = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
@@ -489,6 +513,7 @@ def export_glb(filepath, phase_folder=None):
         if out:
             filepath = out if os.path.isabs(out) else os.path.join(REPO_ROOT, out)
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
+    finish_smooth(only_flat=True)   # raw primitives a builder never shaded + collapsed bevels (geometry gate, G1)
     bpy.ops.export_scene.gltf(
         filepath=filepath,
         export_format='GLB',

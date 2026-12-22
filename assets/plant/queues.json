@@ -1,6 +1,159 @@
 {
   "_doc": "Durable plant queues (Q1-Q4). failed: auto-filled by `plant.py workers`. fixed: an agent fixed the cause in a factory/standard and moved it here (`plant.py queue fixed`). The next `plant.py workers --run` rebuilds fixed items: pass -> history, fail -> failed (attempts + 1).",
-  "failed": {},
+  "failed": {
+    "arch_floor_tile_4x4": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "arch_trim_foundation_4": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "base_beam_box": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "base_beam_round_log": {
+      "source": "build",
+      "detail": "QA topology gate (130 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "bath_trim_tile_4": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "bathroom",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "liv_rug_woven_6x4": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "living",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "mod_guitar_pickup_active": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "consumer_goods_instruments",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "mod_trim_baseboard_modern": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "mod_trim_casing_minimal": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "mod_trim_chair_rail_bevel": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "mod_trim_chair_rail_bullnose": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "mod_trim_chair_rail_flat": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "architecture",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "part_chest_lid_flat": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "structural_steel",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "part_counter_butcher": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "garage_storage",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "part_door_slab": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "garage_storage",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "part_glass_clear": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "garage_storage",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "part_glass_frosted": {
+      "source": "build",
+      "detail": "QA topology gate (116 verts)",
+      "factory": "garage_storage",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "part_veh_roof_solid": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "structural_steel",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    },
+    "town_awning_stripe_4": {
+      "source": "build",
+      "detail": "QA topology gate (115 verts)",
+      "factory": "site_furnishings",
+      "first_seen_utc": "2026-12-22T01:38:26+00:00",
+      "last_seen_utc": "2026-12-22T03:00:04+00:00",
+      "attempts": 0
+    }
+  },
   "fixed": {},
   "history": [
     {
@@ -484,6 +637,330 @@
       "utc": "2026-12-21T23:58:03+00:00",
       "where": "blender/scripts/phase12_vehicles/build_factory_home_props.py",
       "note": "UV-sphere body was never smooth-shaded",
+      "attempts": 1
+    },
+    {
+      "id": "base_win_arched_transom",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "inst_french_horn",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "inst_saxophone_stand",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "liv_lamp_floor",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "part_hw_ring_pull",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "part_hw_wood_knob",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "part_inst_brass_mute",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "part_inst_cowbell",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "part_inst_flower_garland",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "part_inst_metronome",
+      "event": "failed",
+      "utc": "2026-12-22T01:37:42+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "arch_floor_tile_4x4",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "arch_trim_foundation_4",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "base_beam_box",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "base_beam_round_log",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (130 verts)"
+    },
+    {
+      "id": "bath_trim_tile_4",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "liv_rug_woven_6x4",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "mod_guitar_pickup_active",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "mod_trim_baseboard_modern",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "mod_trim_casing_minimal",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "mod_trim_chair_rail_bevel",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "mod_trim_chair_rail_bullnose",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "mod_trim_chair_rail_flat",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "part_chest_lid_flat",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "part_counter_butcher",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "part_door_slab",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "part_glass_clear",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "part_glass_frosted",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (116 verts)"
+    },
+    {
+      "id": "part_veh_roof_solid",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "town_awning_stripe_4",
+      "event": "failed",
+      "utc": "2026-12-22T01:38:26+00:00",
+      "detail": "QA topology gate (115 verts)"
+    },
+    {
+      "id": "part_hw_ring_pull",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "part_hw_wood_knob",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "inst_french_horn",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "inst_saxophone_stand",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "part_inst_flower_garland",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "part_inst_metronome",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "liv_lamp_floor",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "base_win_arched_transom",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)"
+    },
+    {
+      "id": "part_inst_brass_mute",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/phase10_instruments/build_instruments.py",
+      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)"
+    },
+    {
+      "id": "part_inst_cowbell",
+      "event": "fixed",
+      "utc": "2026-12-22T01:43:48+00:00",
+      "where": "blender/scripts/phase10_instruments/build_instruments.py",
+      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)"
+    },
+    {
+      "id": "inst_french_horn",
+      "event": "passed",
+      "utc": "2026-12-22T02:57:22+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "inst_saxophone_stand",
+      "event": "passed",
+      "utc": "2026-12-22T02:57:22+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "part_inst_flower_garland",
+      "event": "passed",
+      "utc": "2026-12-22T02:57:22+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "part_inst_metronome",
+      "event": "passed",
+      "utc": "2026-12-22T02:57:22+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "part_hw_ring_pull",
+      "event": "passed",
+      "utc": "2026-12-22T03:00:03+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "part_hw_wood_knob",
+      "event": "passed",
+      "utc": "2026-12-22T03:00:03+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "liv_lamp_floor",
+      "event": "passed",
+      "utc": "2026-12-22T03:00:03+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "base_win_arched_transom",
+      "event": "passed",
+      "utc": "2026-12-22T03:00:03+00:00",
+      "where": "blender/scripts/_shared/hb_helpers.py",
+      "note": "export_glb pre-export finish: raw bpy.ops primitives left flat-shaded get eased + weighted normals; collapsed bevels cleaned (remove_doubles + dissolve_degenerate)",
+      "attempts": 1
+    },
+    {
+      "id": "part_inst_brass_mute",
+      "event": "passed",
+      "utc": "2026-12-22T03:00:03+00:00",
+      "where": "blender/scripts/phase10_instruments/build_instruments.py",
+      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)",
+      "attempts": 1
+    },
+    {
+      "id": "part_inst_cowbell",
+      "event": "passed",
+      "utc": "2026-12-22T03:00:03+00:00",
+      "where": "blender/scripts/phase10_instruments/build_instruments.py",
+      "note": "real anatomy: mute cork strips/rim/cap/tip; cowbell rounded body, mouth band, mount, rod, wing screw (were 24-108 vert stand-ins)",
       "attempts": 1
     }
   ]

@@ -167,7 +167,10 @@ The chassis (platform layout) is in progress.
   URLs are unchanged. Legacy builders still own their geometry: `hb_helpers.export_glb` writes only the target asset
   under a plant build, and the 18 standalone one-product scripts route through it after the shared
   `hb_helpers.finish_smooth()` pass, which merges collapsed bevels, eases hard edges, splits single chamfers and
-  applies weighted normals. Converting these factories to SSOT parametric products (the table below) is kaizen work.
+  applies weighted normals. Every legacy `export_glb` also runs `finish_smooth(only_flat=True)` first: raw `bpy.ops`
+  primitives a builder left flat-shaded get the same finish, and collapsed bevels are cleaned. Open: OVR-001 (A2),
+  a vertex floor for single-solid parts that scales with complexity; until it is adopted, 19 honest single-solid parts
+  stay in the failed queue on `min_vertices`. Converting these factories to SSOT parametric products (the table below) is kaizen work.
   The store is fully stocked: 597/597 shelf needs.
 
 **Needed to make every object in the game.** Each one follows section 4. Build them in this order; the order is
@@ -417,7 +420,7 @@ rule stands.
 
 ### Open override proposals
 
-- none
+- **OVR-001** -> A2: 0/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).
 <!-- RULES:END -->
 
 ## 8. Quick reference

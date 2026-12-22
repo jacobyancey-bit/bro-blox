@@ -2,7 +2,7 @@
   "_doc": "Improvement backlog written by `factory.py kaizen`. Scope 'factory' = fix once in that factory; scope 'contract' = the same rule fires in >= 2 factories, fix the shared helper/standard. Status: open | done (set by hand) | resolved (no longer found).",
   "items": {
     "contract|geometry:vision": {
-      "status": "open",
+      "status": "resolved",
       "first_seen_utc": "2026-12-21T22:29:07.784741+00:00",
       "scope": "contract",
       "rule": "geometry:vision",
@@ -37,7 +37,7 @@
       "last_seen_utc": "2026-12-22T00:17:07.861400+00:00"
     },
     "cockpit|geometry:geometry": {
-      "status": "open",
+      "status": "resolved",
       "first_seen_utc": "2026-12-21T22:29:07.784781+00:00",
       "scope": "factory",
       "rule": "geometry:geometry",
@@ -68,7 +68,7 @@
       "severity": "fail",
       "fix": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
       "example": "floating ['Accent_CBMic']",
-      "last_seen_utc": "2026-12-22T00:17:07.861393+00:00"
+      "last_seen_utc": "2026-12-22T03:00:03.485328+00:00"
     },
     "interior|assembly:clip": {
       "status": "resolved",
@@ -153,7 +153,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 16.6%",
-      "last_seen_utc": "2026-12-22T00:17:07.861405+00:00"
+      "last_seen_utc": "2026-12-22T03:00:03.485337+00:00"
     },
     "chassis|conformance:height_ft": {
       "status": "open",
@@ -170,7 +170,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 14.7%",
-      "last_seen_utc": "2026-12-22T00:17:07.861410+00:00"
+      "last_seen_utc": "2026-12-22T03:00:03.485343+00:00"
     },
     "contract|assembly:gap": {
       "status": "resolved",
@@ -260,7 +260,46 @@
       "severity": "warn",
       "fix": "reuse an existing family member (part_families.json) or add the part to a family",
       "example": "R1 unowned_part: base_chassis_truck looks like a chassis_platform part but belongs to no family member",
-      "last_seen_utc": "2026-12-22T00:17:07.861415+00:00"
+      "last_seen_utc": "2026-12-22T03:00:03.485348+00:00"
+    },
+    "contract|geometry:geometry": {
+      "status": "open",
+      "first_seen_utc": "2026-12-22T01:37:41.854095+00:00",
+      "scope": "contract",
+      "rule": "geometry:geometry",
+      "factories": [
+        "cockpit",
+        "consumer_goods_instruments"
+      ],
+      "assets": [
+        "base_guitar_body",
+        "base_guitar_body_lp",
+        "base_guitar_body_offset",
+        "base_guitar_body_superstrat",
+        "mod_radio_cb_trucker"
+      ],
+      "occurrences": 1,
+      "severity": "warn",
+      "fix": "tighten the factory primitive so the geometry gate passes by construction",
+      "example": "geometry: detached Accent_CBMic -> nearest Interior_CBUnit gap 0.02 ft",
+      "last_seen_utc": "2026-12-22T03:00:03.485322+00:00"
+    },
+    "architecture|geometry:vision": {
+      "status": "open",
+      "first_seen_utc": "2026-12-22T03:00:03.485307+00:00",
+      "scope": "factory",
+      "rule": "geometry:vision",
+      "factories": [
+        "architecture"
+      ],
+      "assets": [
+        "base_win_arched_transom"
+      ],
+      "occurrences": 1,
+      "severity": "warn",
+      "fix": "tighten the factory primitive so the geometry gate passes by construction",
+      "example": "vision: Visible low-poly faceting on the curved surfaces [not corroborated: smooth/curvature metrics OK]",
+      "last_seen_utc": "2026-12-22T03:00:03.485312+00:00"
     }
   }
 }

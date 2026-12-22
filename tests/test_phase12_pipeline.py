@@ -327,6 +327,12 @@ class Plant(unittest.TestCase):
             for aid in f["prefixes"]:
                 src = (ROOT / manifest[aid]["script"]).read_text(encoding="utf-8", errors="ignore")
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
+        kit = (ROOT / "blender/scripts/_shared/hb_helpers.py").read_text(encoding="utf-8")
+        exp = kit[kit.index("def export_glb("):]
+        self.assertLess(exp.index("finish_smooth(only_flat=True)"), exp.index("export_scene.gltf"),
+                        "legacy exports must finish flat raw primitives + collapsed bevels before writing (run 2026-12-21)")
+        st = plant.product_status("x", {"status": "needs_review", "last_qa_reason": "approved", "last_stats": {"vertices": 99}})
+        self.assertEqual(st["status"], "failed", "topology-gate rejects must reach the failed queue")
         for py in ROOT.glob("blender/scripts/phase[1-6]_*/*.py"):        # standalone builders route through the plant export
             src = py.read_text(encoding="utf-8")
             if "ASSET_ID" in src and "export_scene.gltf" not in src:

@@ -196,13 +196,15 @@ def product_status(aid: str, entry: dict) -> dict:
     reason = entry.get("last_qa_reason")
     if reason not in (None, "approved"):          # the last build attempt did not pass (promoted GLB may be older)
         status = "failed"
+    elif entry.get("status") == "needs_review":  # QA approved but the topology/material gate rejected it (verts, mats)
+        status, reason = "failed", f"topology gate ({(entry.get('last_stats') or {}).get('vertices')} verts)"
     elif rep.get("approved") and glb.is_file():
         status = "ready"
     elif glb.is_file():
         status = "unverified"
     else:
         status = "unbuilt"
-    return {"status": status, "qa_reason": entry.get("last_qa_reason"), "glb": str(glb.relative_to(ROOT)).replace("\\", "/"),
+    return {"status": status, "qa_reason": reason, "glb": str(glb.relative_to(ROOT)).replace("\\", "/"),
             "built_utc": rep.get("timestamp_utc"), "mass_lb": (sheet or {}).get("mass_lb"), "bom": (sheet or {}).get("bom", [])}
 
 
@@ -377,9 +379,10 @@ def cmd_queue(a) -> int:
             it = q["failed"].pop(aid, None)
             if it is None:
                 print(f"{aid} is not in the failed queue"); rc = 1; continue
-            built = next((e.get("last_checked_utc") for e in load(MANIFEST)["assets"] if e["asset_id"] == aid), None)
+            ent = next((e for e in load(MANIFEST)["assets"] if e["asset_id"] == aid), {})
+            built = ent.get("last_checked_utc") if ent.get("status") != "verified" else None   # a passing rebuild proves the fix
             seen = datetime.fromisoformat(built or it["last_seen_utc"]).timestamp()   # when the failing BUILD ran
-            if p.stat().st_mtime < seen - 5:
+            if built and p.stat().st_mtime < seen - 5:
                 print(f"warning: {where} was not modified after {aid} last failed - is this the real fix?")
             q["fixed"][aid] = {**it, "where": where, "note": a.note, "fixed_utc": now()}
             _hist(q, aid, "fixed", where=where, note=a.note)
@@ -721,6 +724,7 @@ def cmd_run(a) -> int:
     fh_line = subprocess.run([sys.executable, "scripts/p12.py", "line"], cwd=ROOT, capture_output=True, text=True)
     q = queues()
     hub = build_hub()
+    passed, back = reconcile(q, hub)       # fixed items this run rebuilt: pass -> history, fail -> failed (attempts + 1)
     added = ingest(q, hub)
     save(QUEUES, q)
     orders = work_orders(hub, q)
@@ -739,6 +743,7 @@ def cmd_run(a) -> int:
     report = {"run": stamp, "forced": a.all, "vision": a.vision, "minutes": round((time.time() - t0) / 60, 1), "build_rc": build_rc,
               "promoted": text.count("\n[PASS]") + text.startswith("[PASS]"), "failed": text.count("\n[FAIL]"),
               "line_rc": fh_line.returncode, "queue_failed": len(q["failed"]), "queue_new": added,
+              "fixed_passed": passed, "fixed_back": back,
               "orders": {t: sum(1 for o in orders if o["type"] == t) for t in sorted({o["type"] for o in orders})},
               "factories": dict(sorted(by_fac.items())), "log": str(log.relative_to(ROOT))}
     save(RUNS / f"{stamp}.json", report)
@@ -750,7 +755,8 @@ def cmd_run(a) -> int:
 def print_report(r: dict) -> None:
     print(f"== plant run {r['run']} ({r['minutes']} min, {'forced' if r['forced'] else 'incremental'}): "
           f"built {r['promoted']} passed, {r['failed']} failed; vehicle line rc={r['line_rc']}")
-    print(f"   failed queue {r['queue_failed']} (new {len(r['queue_new'])}); orders {r['orders']}")
+    print(f"   failed queue {r['queue_failed']} (new {len(r['queue_new'])}); fixed queue: {len(r.get('fixed_passed', []))} passed, "
+          f"{len(r.get('fixed_back', []))} back to failed; orders {r['orders']}")
     for fid, f in r["factories"].items():
         flag = "  (hold: own pipeline)" if f.get("hold") else "" if not f["failed"] else f"  <- {len(f['failed'])} not verified: {', '.join(f['failed'][:4])}{' ...' if len(f['failed']) > 4 else ''}"
         print(f"   {fid:24s} {f['verified']:3d}/{f['products']:<3d}{flag}")
