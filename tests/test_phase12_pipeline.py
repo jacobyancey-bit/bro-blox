@@ -560,6 +560,26 @@ class Plant(unittest.TestCase):
                 self.assertTrue(batch.script_declares_asset(src, aid), aid)
         self.assertEqual(total, 70)                                              # 59 + 8 palms + 3 palm leaves
 
+    def test_furniture_line(self):
+        """Home furniture (Starter Home, 2026-12-22): every product the house places from the furniture families is
+        declared by the factory, has a real size, a finish and sane ergonomics (seat 15-19 in except stools/beanbags,
+        nightstand within 2 in of its bed's mattress top, bunk guard >= 5 in over the mattress)."""
+        H = json.loads((ROOT / "assets/standards/home_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_furniture.py").read_text(encoding="utf-8")
+        fam = json.loads(re.search(r'"furniture": (\[[^\]]*\])', (ROOT / "scripts/factory.py").read_text(encoding="utf-8")).group(1))
+        ids = re.findall(r'"(home_[a-z0-9_]+)"', src.split('"""')[1])
+        self.assertEqual(len(ids), 38)
+        for aid in ids:
+            it = H["items"][aid]
+            self.assertTrue(any(aid.startswith(p) for p in fam), aid)
+            self.assertTrue(it.get("wood") or it.get("fabric"), aid)
+            if "seat_h" in it and aid not in ("home_stool_counter",):
+                self.assertTrue(15 <= it["seat_h"] <= 19, aid)
+        self.assertLessEqual(abs(H["items"]["home_nightstand"]["h"] - H["items"]["home_bed_queen"]["top_h"]), 2)
+        b = H["items"]["home_bed_bunk_twin"]
+        self.assertGreaterEqual(b["h"] - b["upper_top_h"], H["construction"]["bunk"]["rail_h_in"] - 0.01)
+        self.assertLess(H["construction"]["bunk"]["guard_gap_max_in"], 3.51)
+
     def test_starter_home(self):
         """Starter Home (user 2026-12-22): the house file passes every rule the plant and game share - uniform rooms (U1-U4),
         building code (egress, garage separation, alarms, stairs, exterior equipment), NKBA kitchen, placement clearances,

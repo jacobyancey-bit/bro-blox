@@ -21144,6 +21144,1112 @@
       },
       "qa_report": "assets/built/golf_wheel_205_50_10/qa_report.json",
       "size_bytes": 146916
+    },
+    {
+      "asset_id": "home_sofa_3seat",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_sofa_3seat.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:48:24.853174+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_sofa_3seat/qa_report.json",
+      "last_stats": {
+        "vertices": 3560,
+        "tris": 7016,
+        "smooth_shaded_ratio": 0.9952,
+        "materials": [
+          "Fabric_oat_linen",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          7.0,
+          3.125,
+          2.7498
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_sofa_3seat/qa_report.json",
+      "size_bytes": 105164
+    },
+    {
+      "asset_id": "home_sectional_l",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_sectional_l.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:48:39.786276+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_sectional_l/qa_report.json",
+      "last_stats": {
+        "vertices": 5212,
+        "tris": 10248,
+        "smooth_shaded_ratio": 0.9922,
+        "materials": [
+          "Fabric_slate_weave",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          9.3333,
+          7.125,
+          2.7498
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_sectional_l/qa_report.json",
+      "size_bytes": 151812
+    },
+    {
+      "asset_id": "home_armchair",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_armchair.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:48:54.960351+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_armchair/qa_report.json",
+      "last_stats": {
+        "vertices": 2376,
+        "tris": 4664,
+        "smooth_shaded_ratio": 0.9935,
+        "materials": [
+          "Fabric_rust_velvet",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          2.8333,
+          2.9583,
+          2.7498
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_armchair/qa_report.json",
+      "size_bytes": 74704
+    },
+    {
+      "asset_id": "home_ottoman",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_ottoman.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:49:03.682248+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_ottoman/qa_report.json",
+      "last_stats": {
+        "vertices": 1724,
+        "tris": 3404,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_cream_boucle",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          3.0,
+          2.0,
+          1.45
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_ottoman/qa_report.json",
+      "size_bytes": 57272
+    },
+    {
+      "asset_id": "home_bench_bed",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bench_bed.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:49:18.370290+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bench_bed/qa_report.json",
+      "last_stats": {
+        "vertices": 1060,
+        "tris": 2056,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_charcoal_tweed",
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          4.1666,
+          1.3333,
+          1.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bench_bed/qa_report.json",
+      "size_bytes": 39104
+    },
+    {
+      "asset_id": "home_beanbag",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_beanbag.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:49:26.931205+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_beanbag/qa_report.json",
+      "last_stats": {
+        "vertices": 242,
+        "tris": 480,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_leaf_green"
+        ],
+        "bbox_xyz": [
+          3.0,
+          3.0,
+          2.0
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_beanbag/qa_report.json",
+      "size_bytes": 11316
+    },
+    {
+      "asset_id": "home_table_coffee",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_table_coffee.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:49:41.663360+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_table_coffee/qa_report.json",
+      "last_stats": {
+        "vertices": 1344,
+        "tris": 2408,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          4.0,
+          2.0,
+          1.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_table_coffee/qa_report.json",
+      "size_bytes": 51748
+    },
+    {
+      "asset_id": "home_table_end",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_table_end.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:49:56.673362+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_table_end/qa_report.json",
+      "last_stats": {
+        "vertices": 1344,
+        "tris": 2408,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          1.8333,
+          1.8333,
+          2.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_table_end/qa_report.json",
+      "size_bytes": 52192
+    },
+    {
+      "asset_id": "home_table_console_48",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_table_console_48.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:50:11.503360+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_table_console_48/qa_report.json",
+      "last_stats": {
+        "vertices": 1344,
+        "tris": 2408,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          4.0,
+          1.1667,
+          2.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_table_console_48/qa_report.json",
+      "size_bytes": 51952
+    },
+    {
+      "asset_id": "home_table_dining_72",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_table_dining_72.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:50:26.282155+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_table_dining_72/qa_report.json",
+      "last_stats": {
+        "vertices": 1228,
+        "tris": 2220,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          6.0,
+          3.3333,
+          2.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_table_dining_72/qa_report.json",
+      "size_bytes": 46316
+    },
+    {
+      "asset_id": "home_table_game",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_table_game.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:50:41.130479+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_table_game/qa_report.json",
+      "last_stats": {
+        "vertices": 1344,
+        "tris": 2408,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Felt_Green",
+          "Wood_maple_light"
+        ],
+        "bbox_xyz": [
+          3.0,
+          3.0,
+          2.5083
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_table_game/qa_report.json",
+      "size_bytes": 51956
+    },
+    {
+      "asset_id": "home_table_folding",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_table_folding.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:50:56.231157+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_table_folding/qa_report.json",
+      "last_stats": {
+        "vertices": 416,
+        "tris": 764,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Plastic_Granite_Gray",
+          "Wood_black_steel"
+        ],
+        "bbox_xyz": [
+          4.0,
+          2.0,
+          2.5029
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_table_folding/qa_report.json",
+      "size_bytes": 18960
+    },
+    {
+      "asset_id": "home_desk_kid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_desk_kid.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:51:11.286785+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_desk_kid/qa_report.json",
+      "last_stats": {
+        "vertices": 1590,
+        "tris": 2852,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_white_paint"
+        ],
+        "bbox_xyz": [
+          3.5,
+          1.9375,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_desk_kid/qa_report.json",
+      "size_bytes": 63244
+    },
+    {
+      "asset_id": "home_chair_dining",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_chair_dining.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:51:26.160059+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_chair_dining/qa_report.json",
+      "last_stats": {
+        "vertices": 1872,
+        "tris": 3372,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_oat_linen",
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          1.5833,
+          1.8333,
+          3.1667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_chair_dining/qa_report.json",
+      "size_bytes": 71456
+    },
+    {
+      "asset_id": "home_stool_counter",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_stool_counter.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:51:35.305515+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_stool_counter/qa_report.json",
+      "last_stats": {
+        "vertices": 1222,
+        "tris": 2412,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_charcoal_tweed",
+          "Wood_black_steel"
+        ],
+        "bbox_xyz": [
+          1.4167,
+          1.4167,
+          2.8425
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_stool_counter/qa_report.json",
+      "size_bytes": 48596
+    },
+    {
+      "asset_id": "home_chair_desk_kid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_chair_desk_kid.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:51:50.098772+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_chair_desk_kid/qa_report.json",
+      "last_stats": {
+        "vertices": 1460,
+        "tris": 2596,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_sage_paint"
+        ],
+        "bbox_xyz": [
+          1.3333,
+          1.3333,
+          2.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_chair_desk_kid/qa_report.json",
+      "size_bytes": 56788
+    },
+    {
+      "asset_id": "home_bed_queen",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bed_queen.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:52:05.397254+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bed_queen/qa_report.json",
+      "last_stats": {
+        "vertices": 2320,
+        "tris": 4308,
+        "smooth_shaded_ratio": 0.9963,
+        "materials": [
+          "Bedding_White",
+          "Fabric_cream_boucle",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          5.3333,
+          7.1667,
+          4.1667
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_bed_queen/qa_report.json",
+      "size_bytes": 82456
+    },
+    {
+      "asset_id": "home_bed_full",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bed_full.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:52:20.424546+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bed_full/qa_report.json",
+      "last_stats": {
+        "vertices": 2320,
+        "tris": 4308,
+        "smooth_shaded_ratio": 0.9964,
+        "materials": [
+          "Bedding_White",
+          "Fabric_oat_linen",
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          4.8333,
+          6.75,
+          3.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bed_full/qa_report.json",
+      "size_bytes": 84872
+    },
+    {
+      "asset_id": "home_bed_twin",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bed_twin.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:52:35.288805+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bed_twin/qa_report.json",
+      "last_stats": {
+        "vertices": 2024,
+        "tris": 3720,
+        "smooth_shaded_ratio": 0.9964,
+        "materials": [
+          "Bedding_White",
+          "Fabric_blush_cotton",
+          "Wood_white_paint"
+        ],
+        "bbox_xyz": [
+          3.5,
+          6.75,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bed_twin/qa_report.json",
+      "size_bytes": 75880
+    },
+    {
+      "asset_id": "home_bed_bunk_twin",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bed_bunk_twin.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:52:50.220723+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bed_bunk_twin/qa_report.json",
+      "last_stats": {
+        "vertices": 4064,
+        "tris": 7296,
+        "smooth_shaded_ratio": 0.9954,
+        "materials": [
+          "Bedding_White",
+          "Fabric_sky_cotton",
+          "Wood_maple_light"
+        ],
+        "bbox_xyz": [
+          3.9792,
+          7.0,
+          5.3333
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_bed_bunk_twin/qa_report.json",
+      "size_bytes": 142584
+    },
+    {
+      "asset_id": "home_nightstand",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_nightstand.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:53:05.475396+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_nightstand/qa_report.json",
+      "last_stats": {
+        "vertices": 1720,
+        "tris": 3108,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          2.125,
+          1.6667,
+          2.0833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_nightstand/qa_report.json",
+      "size_bytes": 65924
+    },
+    {
+      "asset_id": "home_nightstand_kid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_nightstand_kid.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:53:20.868528+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_nightstand_kid/qa_report.json",
+      "last_stats": {
+        "vertices": 1474,
+        "tris": 2664,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_white_paint"
+        ],
+        "bbox_xyz": [
+          1.625,
+          1.5,
+          1.75
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_nightstand_kid/qa_report.json",
+      "size_bytes": 57768
+    },
+    {
+      "asset_id": "home_dresser_6drawer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_dresser_6drawer.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:53:36.253827+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_dresser_6drawer/qa_report.json",
+      "last_stats": {
+        "vertices": 2952,
+        "tris": 5328,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          5.125,
+          1.6667,
+          2.6667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_dresser_6drawer/qa_report.json",
+      "size_bytes": 108408
+    },
+    {
+      "asset_id": "home_dresser_4drawer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_dresser_4drawer.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:53:51.604033+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_dresser_4drawer/qa_report.json",
+      "last_stats": {
+        "vertices": 2200,
+        "tris": 3928,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_white_paint"
+        ],
+        "bbox_xyz": [
+          3.125,
+          1.6667,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_dresser_4drawer/qa_report.json",
+      "size_bytes": 83076
+    },
+    {
+      "asset_id": "home_chest_5drawer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_chest_5drawer.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:54:06.999796+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_chest_5drawer/qa_report.json",
+      "last_stats": {
+        "vertices": 2576,
+        "tris": 4628,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          2.9583,
+          1.6667,
+          4.1667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_chest_5drawer/qa_report.json",
+      "size_bytes": 93972
+    },
+    {
+      "asset_id": "home_sideboard_60",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_sideboard_60.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:54:22.428946+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_sideboard_60/qa_report.json",
+      "last_stats": {
+        "vertices": 2218,
+        "tris": 3924,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          5.125,
+          1.6846,
+          2.8333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_sideboard_60/qa_report.json",
+      "size_bytes": 86868
+    },
+    {
+      "asset_id": "home_media_console_72",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_media_console_72.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:54:37.842912+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_media_console_72/qa_report.json",
+      "last_stats": {
+        "vertices": 2120,
+        "tris": 3732,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Shadow_Recess",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          6.125,
+          1.6846,
+          2.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_media_console_72/qa_report.json",
+      "size_bytes": 80428
+    },
+    {
+      "asset_id": "home_media_console_60",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_media_console_60.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:54:53.189612+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_media_console_60/qa_report.json",
+      "last_stats": {
+        "vertices": 2120,
+        "tris": 3732,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Shadow_Recess",
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          5.125,
+          1.6846,
+          2.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_media_console_60/qa_report.json",
+      "size_bytes": 80440
+    },
+    {
+      "asset_id": "home_bookcase_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bookcase_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:55:08.005681+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bookcase_36/qa_report.json",
+      "last_stats": {
+        "vertices": 1160,
+        "tris": 1880,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          3.0417,
+          1.125,
+          6.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bookcase_36/qa_report.json",
+      "size_bytes": 50900
+    },
+    {
+      "asset_id": "home_bookcase_kid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bookcase_kid.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:55:22.965765+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bookcase_kid/qa_report.json",
+      "last_stats": {
+        "vertices": 928,
+        "tris": 1504,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_sage_paint"
+        ],
+        "bbox_xyz": [
+          2.5417,
+          1.0417,
+          4.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bookcase_kid/qa_report.json",
+      "size_bytes": 42204
+    },
+    {
+      "asset_id": "home_toy_chest",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_toy_chest.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:55:38.305915+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_toy_chest/qa_report.json",
+      "last_stats": {
+        "vertices": 1936,
+        "tris": 3584,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Wood_navy_paint"
+        ],
+        "bbox_xyz": [
+          3.0833,
+          1.5833,
+          1.6667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_toy_chest/qa_report.json",
+      "size_bytes": 71264
+    },
+    {
+      "asset_id": "home_vanity_24",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_vanity_24.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:55:53.653226+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_vanity_24/qa_report.json",
+      "last_stats": {
+        "vertices": 1848,
+        "tris": 3152,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Shadow_Recess",
+          "Stone_quartz_white",
+          "Wood_white_paint"
+        ],
+        "bbox_xyz": [
+          2.125,
+          1.9349,
+          2.8467
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_vanity_24/qa_report.json",
+      "size_bytes": 80516
+    },
+    {
+      "asset_id": "home_vanity_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_vanity_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:56:09.119688+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_vanity_36/qa_report.json",
+      "last_stats": {
+        "vertices": 1848,
+        "tris": 3152,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Shadow_Recess",
+          "Stone_quartz_white",
+          "Wood_navy_paint"
+        ],
+        "bbox_xyz": [
+          3.125,
+          1.9349,
+          2.8467
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_vanity_36/qa_report.json",
+      "size_bytes": 79256
+    },
+    {
+      "asset_id": "home_vanity_60_double",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_vanity_60_double.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:56:24.439625+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_vanity_60_double/qa_report.json",
+      "last_stats": {
+        "vertices": 2308,
+        "tris": 3976,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Shadow_Recess",
+          "Stone_quartz_white",
+          "Wood_walnut"
+        ],
+        "bbox_xyz": [
+          5.125,
+          1.9349,
+          2.8467
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_vanity_60_double/qa_report.json",
+      "size_bytes": 95992
+    },
+    {
+      "asset_id": "home_kitchen_island_4",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_kitchen_island_4.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:56:40.004107+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_kitchen_island_4/qa_report.json",
+      "last_stats": {
+        "vertices": 2222,
+        "tris": 3852,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Hardware_SatinNickel",
+          "Shadow_Recess",
+          "Stone_quartz_white",
+          "Wood_navy_paint"
+        ],
+        "bbox_xyz": [
+          4.125,
+          3.0208,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_kitchen_island_4/qa_report.json",
+      "size_bytes": 92676
+    },
+    {
+      "asset_id": "home_bench_shoe",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_bench_shoe.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:56:55.030655+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bench_shoe/qa_report.json",
+      "last_stats": {
+        "vertices": 1224,
+        "tris": 2092,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Fabric_oat_linen",
+          "Wood_oak_natural"
+        ],
+        "bbox_xyz": [
+          3.0,
+          1.1875,
+          1.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bench_shoe/qa_report.json",
+      "size_bytes": 53856
+    },
+    {
+      "asset_id": "home_shelving_wire_48",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_shelving_wire_48.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:57:04.524510+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_shelving_wire_48/qa_report.json",
+      "last_stats": {
+        "vertices": 2200,
+        "tris": 4224,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_chrome"
+        ],
+        "bbox_xyz": [
+          4.0,
+          1.5,
+          6.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_shelving_wire_48/qa_report.json",
+      "size_bytes": 78236
+    },
+    {
+      "asset_id": "home_pantry_shelving",
+      "script": "blender/scripts/phase12_vehicles/build_factory_furniture.py",
+      "output_glb": "public/models/phase12_vehicles/home_pantry_shelving.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
+      "last_checked_utc": "2026-12-22T14:57:19.389084+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_pantry_shelving/qa_report.json",
+      "last_stats": {
+        "vertices": 1160,
+        "tris": 1880,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Wood_maple_light"
+        ],
+        "bbox_xyz": [
+          3.375,
+          1.2083,
+          7.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_pantry_shelving/qa_report.json",
+      "size_bytes": 52448
     }
   ]
 }

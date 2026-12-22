@@ -1,129 +1,159 @@
 {
-  "_doc": "Overnight work backlog (user request 2026-12-21). Each 30-min check-in takes the first item with status 'todo' only when the failed queue is empty and no build is running. Recipe per line: standards JSON (sources cited) -> catalog -> parametric factory (p12 factory new) -> hub/store demand -> physics/fit band -> Plant tests -> build in background. Fictional makes only (L2, RT6).",
-  "stop_local": "07:00",
-  "push": "morning, after user review",
-  "items": [
-    {
-      "id": "linen",
-      "sector": "residential",
-      "status": "done",
-      "factories": [
-        "linen"
-      ],
-      "standards": "US mattress sizes twin..cal king, pillow sizes, towel classes, curtain lengths 84/95/108 in, fabric GSM, fiber densities",
-      "products": "folded sheet sets, duvets, pillows, towel stacks, curtain panels, rugs 5x8/8x10, tablecloths",
-      "test": "fits the bed/window it serves; mass = GSM x area",
-      "store_aisle": "bed_bath",
-      "progress": "26 geometries / 196 SKUs built and verified (rugs reworked once via the queue); bed_bath aisle 196/196 stocked"
-    },
-    {
-      "id": "marine",
-      "sector": "industrial",
-      "status": "done",
-      "factories": [
-        "hull",
-        "outboard",
-        "marine_hardware"
-      ],
-      "standards": "hull class ratios (LOA/beam, deadrise 12-24 deg), outboard shaft 15/20/25 in, prop dia/pitch by HP class, cleat sizes",
-      "products": "12 ft jon boat, 16 ft aluminum fishing boat, 20 ft center console, canoe, kayak, sailing dinghy",
-      "test": "buoyancy: displaced volume >= loaded mass; freeboard band; transom height == shaft length",
-      "progress": "17 products (6 boats, 4 outboards, 7 hardware) verified except mar_boat_jon_12 parked x3 on OVR-002 (vision-faceting corroboration); outdoors_marine aisle 9/9"
-    },
-    {
-      "id": "aerospace",
-      "sector": "industrial",
-      "status": "done",
-      "factories": [
-        "airframe",
-        "aero_engine",
-        "landing_gear"
-      ],
-      "standards": "NACA 4-digit airfoils, tail volume coefficients, aircraft tire sizes 5.00-5/6.00-6, prop dia by HP class",
-      "products": "2-seat trainer, 4-seat high-wing, 4-seat low-wing, ultralight, glider",
-      "test": "wing loading band, CG 15-35% MAC, stall speed estimate",
-      "progress": "11 products verified (5 planes, 3 engines, 3 gear); planes failed first pass on an aero_parts loft bug (fixed in the shared part), engines re-proportioned after render review"
-    },
-    {
-      "id": "bicycles",
-      "sector": "commercial",
-      "status": "done",
-      "factories": [
-        "bicycle"
-      ],
-      "standards": "ISO 5775 BSD 622/584/559 mm, frame size classes, chainring/cog counts",
-      "products": "road, mountain, cruiser, kids bike",
-      "test": "wheel fits frame, standover height",
-      "progress": "7 products verified first pass (5 bikes, 2 wheels); kids bikes tuned in the standard to pass standover/seatpost; cruiser top tube smoothed after render review; sporting_bikes aisle 7/7"
-    },
-    {
-      "id": "trailers",
-      "sector": "industrial",
-      "status": "done",
-      "factories": [
-        "reuse wheel/suspension"
-      ],
-      "standards": "hitch ball 1-7/8, 2, 2-5/16 in; axle ratings",
-      "products": "boat trailer, utility trailer, golf cart",
-      "test": "tongue weight 10-15%, tow rating band",
-      "progress": "8 products verified (4 trailers, 3 balls, 1 ball mount); trailers failed first pass on duplicate tire bead points (degenerate faces) -> fixed in factory; receivers bumped III/IV by the tongue-rating check; golf cart built 2026-12-22 as its own golf_car factory (golf_car_standards.json: Z130.1 / Z135.1 / FMVSS 500), 10 products"
-    },
-    {
-      "id": "landscaping",
-      "sector": "commercial",
-      "status": "done",
-      "requested_by": "user 2026-12-21 (priority: after trailers)",
-      "factories": [
-        "trees",
-        "shrubs",
-        "woody_debris",
-        "rocks",
-        "ground_cover"
-      ],
-      "standards": "ANSI Z60.1 nursery stock (caliper/height/container #1-#15 gal, B&B root ball), tree allometry (height + crown from DBH by species group), Wentworth grain-size scale (pebble 4-64 mm, cobble 64-256 mm, boulder >256 mm) + landscape rock classes, mulch/bark grades, sod roll sizes, soil/mud bulk density",
-      "products": "trees (oak, maple, birch, pine, spruce, palm) at sapling/young/mature/old; bushes, hedges, ferns, grass tufts, flowers by container size; bark chips, sticks, limbs, logs, stumps by diameter class; pebbles, cobbles, boulders, outcrops by Wentworth class; ground patches/decals for grass, dirt, mud, mulch, gravel",
-      "test": "height/crown/DBH within species allometry band, root ball = Z60.1 for caliper, rock size inside its Wentworth class and mass = volume x density, debris mass by wood density; terrain sector + store garden center aisle",
-      "replaces": "terrain family row 16 (no factory yet); existing CC0 fallen_log/reeds GLBs stay as references",
-      "progress": "59 products verified: 20 trees (oak/maple/birch/pine/spruce x sapling/young/mature/old) built with the user's method (detailed wood skeleton + one hi-res master leaf shrunk/multiplied on shared sprigs, linked duplicates under a 250k vertex budget), 5 master leaves, 11 shrubs (broadleaf ones use leaf sprigs too), 10 woody debris, 7 rocks, 6 ground patches. Fixed in factories: needle V-fold > 40 deg, bmesh solidify degenerate faces (bark slab, sod), 8-side tubes, rock rotation vs framing, ground hidden flat bottom. Palms added 2026-12-22 (user request): Z60.1 clear-trunk grading, constant monocot trunk diameter, coconut (master pinna multiplied on arching fronds, coconut cluster) + fan palm (master pleated fan leaf, dead-frond skirt) x 4 stages + 3 master units = 70 products; saplings stocked in the garden center."
-    },
-    {
-      "id": "avatar_body",
-      "sector": "commercial",
-      "status": "done",
-      "requested_by": "user 2026-12-21 (priority: after landscaping)",
-      "factories": [
-        "avatar_body"
-      ],
-      "standards": "avatar_standards.json: kid-safe stylized proportions in head-heights per body class; UAL/mannequin bone names (pelvis, spine_01-03, clavicle, upperarm, lowerarm, hand, fingers, thigh, calf, foot, ball) so existing animations drive every part; fixed SEAM rings (neck, shoulder, wrist, waist, ankle) with identical vertex count + radius per class; one 'Skin' material name for a single skin-tone swap; outfit FIT CAGES (base/mid/outer layers offset from the body) that clothing factories conform to; per-part cover masks so an outfit hides what it covers (no poke-through)",
-      "products": "neutral mannequin parts per body class (Classic A, Classic B, Petite + kid): head (+ ear variants), neck, torso, upper arm, forearm, hands (mitten / 4-finger / 5-finger), thigh, shin, feet; fit cages; skinned to the shared skeleton",
-      "safety": "kids game: smooth non-anatomical mannequin forms only (no anatomical detail); a test checks torso/pelvis profiles stay within a smooth envelope and the vision QA prompt asks for kid-safe neutral forms",
-      "test": "seam rings match across every part pair, all parts weight to existing UAL bone names, skin material uniform, cage offsets >= layer thickness everywhere, outfit cover masks complete; avatar self-check loop (pose tests + avatar:snap PNG review) before reporting",
-      "note": "separate from the held 'characters' factory (avatar_base_blended stays untouched); runtime wiring into ModularAvatar is a follow-up step reviewed with the user",
-      "progress": "98 products verified: 4 body classes x 20 parts (head, neck, torso, pelvis, upper arm/forearm/thigh/shin/foot L+R, mitten/4/5-finger hands L+R), 12 fit cages, 4 assembled previews, 2 ears. Pose test (elbows/knees/head/spine bent) shows no seam gaps; seam ends closed by recessed plug caps. First build 0/98 from a QA tooling bug (glTF importer bone-shape Icosphere) -> fixed at all audit import sites + regression test. Runtime wiring into ModularAvatar is a follow-up with the user."
-    },
-    {
-      "id": "sporting_goods",
-      "sector": "commercial",
-      "status": "done",
-      "factories": [
-        "sporting_goods"
-      ],
-      "standards": "regulation ball sizes, 10 ft hoop, goal sizes",
-      "products": "balls, hoop, goals, bench",
-      "test": "size/mass within regulation",
-      "progress": "20 products verified: 12 regulation balls (basketball 7/6/5, soccer 5/4/3, volleyball, tennis, baseball, softball, football, kickball), in-ground + portable hoops (18 in ring at 10 ft, 6 in off the board), 4 goals (regulation inside opening), 2 team benches. Fixed in factory: net cords folding round corners (coarse > 40 deg) -> split at corners, frame corner arcs; soccer panels -> true pentagons with snapped edges."
-    },
-    {
-      "id": "street_town",
-      "sector": "commercial",
-      "status": "done",
-      "factories": [
-        "signage",
-        "street_furniture"
-      ],
-      "standards": "MUTCD sign sizes, post heights, curb/hydrant classes",
-      "products": "road signs, posts, hydrants, bollards, streetlights",
-      "test": "mounting height bands"
-    }
-  ]
+ "_doc": "Overnight work backlog (user request 2026-12-21). Each 30-min check-in takes the first item with status 'todo' only when the failed queue is empty and no build is running. Recipe per line: standards JSON (sources cited) -> catalog -> parametric factory (p12 factory new) -> hub/store demand -> physics/fit band -> Plant tests -> build in background. Fictional makes only (L2, RT6).",
+ "stop_local": "07:00",
+ "push": "morning, after user review",
+ "items": [
+  {
+   "id": "linen",
+   "sector": "residential",
+   "status": "done",
+   "factories": [
+    "linen"
+   ],
+   "standards": "US mattress sizes twin..cal king, pillow sizes, towel classes, curtain lengths 84/95/108 in, fabric GSM, fiber densities",
+   "products": "folded sheet sets, duvets, pillows, towel stacks, curtain panels, rugs 5x8/8x10, tablecloths",
+   "test": "fits the bed/window it serves; mass = GSM x area",
+   "store_aisle": "bed_bath",
+   "progress": "26 geometries / 196 SKUs built and verified (rugs reworked once via the queue); bed_bath aisle 196/196 stocked"
+  },
+  {
+   "id": "marine",
+   "sector": "industrial",
+   "status": "done",
+   "factories": [
+    "hull",
+    "outboard",
+    "marine_hardware"
+   ],
+   "standards": "hull class ratios (LOA/beam, deadrise 12-24 deg), outboard shaft 15/20/25 in, prop dia/pitch by HP class, cleat sizes",
+   "products": "12 ft jon boat, 16 ft aluminum fishing boat, 20 ft center console, canoe, kayak, sailing dinghy",
+   "test": "buoyancy: displaced volume >= loaded mass; freeboard band; transom height == shaft length",
+   "progress": "17 products (6 boats, 4 outboards, 7 hardware) verified except mar_boat_jon_12 parked x3 on OVR-002 (vision-faceting corroboration); outdoors_marine aisle 9/9"
+  },
+  {
+   "id": "aerospace",
+   "sector": "industrial",
+   "status": "done",
+   "factories": [
+    "airframe",
+    "aero_engine",
+    "landing_gear"
+   ],
+   "standards": "NACA 4-digit airfoils, tail volume coefficients, aircraft tire sizes 5.00-5/6.00-6, prop dia by HP class",
+   "products": "2-seat trainer, 4-seat high-wing, 4-seat low-wing, ultralight, glider",
+   "test": "wing loading band, CG 15-35% MAC, stall speed estimate",
+   "progress": "11 products verified (5 planes, 3 engines, 3 gear); planes failed first pass on an aero_parts loft bug (fixed in the shared part), engines re-proportioned after render review"
+  },
+  {
+   "id": "bicycles",
+   "sector": "commercial",
+   "status": "done",
+   "factories": [
+    "bicycle"
+   ],
+   "standards": "ISO 5775 BSD 622/584/559 mm, frame size classes, chainring/cog counts",
+   "products": "road, mountain, cruiser, kids bike",
+   "test": "wheel fits frame, standover height",
+   "progress": "7 products verified first pass (5 bikes, 2 wheels); kids bikes tuned in the standard to pass standover/seatpost; cruiser top tube smoothed after render review; sporting_bikes aisle 7/7"
+  },
+  {
+   "id": "trailers",
+   "sector": "industrial",
+   "status": "done",
+   "factories": [
+    "reuse wheel/suspension"
+   ],
+   "standards": "hitch ball 1-7/8, 2, 2-5/16 in; axle ratings",
+   "products": "boat trailer, utility trailer, golf cart",
+   "test": "tongue weight 10-15%, tow rating band",
+   "progress": "8 products verified (4 trailers, 3 balls, 1 ball mount); trailers failed first pass on duplicate tire bead points (degenerate faces) -> fixed in factory; receivers bumped III/IV by the tongue-rating check; golf cart built 2026-12-22 as its own golf_car factory (golf_car_standards.json: Z130.1 / Z135.1 / FMVSS 500), 10 products"
+  },
+  {
+   "id": "landscaping",
+   "sector": "commercial",
+   "status": "done",
+   "requested_by": "user 2026-12-21 (priority: after trailers)",
+   "factories": [
+    "trees",
+    "shrubs",
+    "woody_debris",
+    "rocks",
+    "ground_cover"
+   ],
+   "standards": "ANSI Z60.1 nursery stock (caliper/height/container #1-#15 gal, B&B root ball), tree allometry (height + crown from DBH by species group), Wentworth grain-size scale (pebble 4-64 mm, cobble 64-256 mm, boulder >256 mm) + landscape rock classes, mulch/bark grades, sod roll sizes, soil/mud bulk density",
+   "products": "trees (oak, maple, birch, pine, spruce, palm) at sapling/young/mature/old; bushes, hedges, ferns, grass tufts, flowers by container size; bark chips, sticks, limbs, logs, stumps by diameter class; pebbles, cobbles, boulders, outcrops by Wentworth class; ground patches/decals for grass, dirt, mud, mulch, gravel",
+   "test": "height/crown/DBH within species allometry band, root ball = Z60.1 for caliper, rock size inside its Wentworth class and mass = volume x density, debris mass by wood density; terrain sector + store garden center aisle",
+   "replaces": "terrain family row 16 (no factory yet); existing CC0 fallen_log/reeds GLBs stay as references",
+   "progress": "59 products verified: 20 trees (oak/maple/birch/pine/spruce x sapling/young/mature/old) built with the user's method (detailed wood skeleton + one hi-res master leaf shrunk/multiplied on shared sprigs, linked duplicates under a 250k vertex budget), 5 master leaves, 11 shrubs (broadleaf ones use leaf sprigs too), 10 woody debris, 7 rocks, 6 ground patches. Fixed in factories: needle V-fold > 40 deg, bmesh solidify degenerate faces (bark slab, sod), 8-side tubes, rock rotation vs framing, ground hidden flat bottom. Palms added 2026-12-22 (user request): Z60.1 clear-trunk grading, constant monocot trunk diameter, coconut (master pinna multiplied on arching fronds, coconut cluster) + fan palm (master pleated fan leaf, dead-frond skirt) x 4 stages + 3 master units = 70 products; saplings stocked in the garden center."
+  },
+  {
+   "id": "avatar_body",
+   "sector": "commercial",
+   "status": "done",
+   "requested_by": "user 2026-12-21 (priority: after landscaping)",
+   "factories": [
+    "avatar_body"
+   ],
+   "standards": "avatar_standards.json: kid-safe stylized proportions in head-heights per body class; UAL/mannequin bone names (pelvis, spine_01-03, clavicle, upperarm, lowerarm, hand, fingers, thigh, calf, foot, ball) so existing animations drive every part; fixed SEAM rings (neck, shoulder, wrist, waist, ankle) with identical vertex count + radius per class; one 'Skin' material name for a single skin-tone swap; outfit FIT CAGES (base/mid/outer layers offset from the body) that clothing factories conform to; per-part cover masks so an outfit hides what it covers (no poke-through)",
+   "products": "neutral mannequin parts per body class (Classic A, Classic B, Petite + kid): head (+ ear variants), neck, torso, upper arm, forearm, hands (mitten / 4-finger / 5-finger), thigh, shin, feet; fit cages; skinned to the shared skeleton",
+   "safety": "kids game: smooth non-anatomical mannequin forms only (no anatomical detail); a test checks torso/pelvis profiles stay within a smooth envelope and the vision QA prompt asks for kid-safe neutral forms",
+   "test": "seam rings match across every part pair, all parts weight to existing UAL bone names, skin material uniform, cage offsets >= layer thickness everywhere, outfit cover masks complete; avatar self-check loop (pose tests + avatar:snap PNG review) before reporting",
+   "note": "separate from the held 'characters' factory (avatar_base_blended stays untouched); runtime wiring into ModularAvatar is a follow-up step reviewed with the user",
+   "progress": "98 products verified: 4 body classes x 20 parts (head, neck, torso, pelvis, upper arm/forearm/thigh/shin/foot L+R, mitten/4/5-finger hands L+R), 12 fit cages, 4 assembled previews, 2 ears. Pose test (elbows/knees/head/spine bent) shows no seam gaps; seam ends closed by recessed plug caps. First build 0/98 from a QA tooling bug (glTF importer bone-shape Icosphere) -> fixed at all audit import sites + regression test. Runtime wiring into ModularAvatar is a follow-up with the user."
+  },
+  {
+   "id": "sporting_goods",
+   "sector": "commercial",
+   "status": "done",
+   "factories": [
+    "sporting_goods"
+   ],
+   "standards": "regulation ball sizes, 10 ft hoop, goal sizes",
+   "products": "balls, hoop, goals, bench",
+   "test": "size/mass within regulation",
+   "progress": "20 products verified: 12 regulation balls (basketball 7/6/5, soccer 5/4/3, volleyball, tennis, baseball, softball, football, kickball), in-ground + portable hoops (18 in ring at 10 ft, 6 in off the board), 4 goals (regulation inside opening), 2 team benches. Fixed in factory: net cords folding round corners (coarse > 40 deg) -> split at corners, frame corner arcs; soccer panels -> true pentagons with snapped edges."
+  },
+  {
+   "id": "street_town",
+   "sector": "commercial",
+   "status": "done",
+   "factories": [
+    "signage",
+    "street_furniture"
+   ],
+   "standards": "MUTCD sign sizes, post heights, curb/hydrant classes",
+   "products": "road signs, posts, hydrants, bollards, streetlights",
+   "test": "mounting height bands"
+  },
+  {
+   "id": "starter_home_line",
+   "status": "in_progress",
+   "what": "Starter Home takeoff products: structure (res_window_, res_door_, res_cased_opening_, stair_straight_), plumbing (plumb_), electrical (elec_ receptacles incl. USB-A/C, 14-30R, 14-50R, charger brick, cords/plugs kit), HVAC (hvac_), lighting (light_), gas (gas_), irrigation (irr_), appliances/cabinets, decor/textiles, yard. Wire residential.starter_home in sectors.json once every takeoff product has a factory.",
+   "sources": "house.py takeoff(); mep_standards.json; home_standards.json"
+  },
+  {
+   "id": "depth_queue",
+   "status": "in_progress",
+   "what": "Depth approvals D1-D5 (scripts/depth_audit.py, depth_cards.json priority order); OVR-003 proofs",
+   "sources": "depth_cards.json _sources"
+  },
+  {
+   "id": "decades_foundation",
+   "status": "in_progress",
+   "what": "era_standards.json (code timeline, device swaps, intro years, per-decade styles/palettes/patterns/electrical/kitchen/electronics/exterior/garage/vehicles); house.py era layer (code_year, device swaps, ERA1 anachronism); pattern factory (pat_) over _shared/patterns.py with packed colour+normal images; brand guard test",
+   "sources": "era_standards.json _sources"
+  },
+  {
+   "id": "decade_1950",
+   "status": "todo",
+   "what": "1950s ranch end to end: assets/houses/ranch_1950.json (original plan, era 1950 as_built), finish sets (pink bath, atomic wall, checkerboard kitchen, knotty pine den, terrazzo), era products: elec_receptacle_2prong_e1950, elec_switch_toggle_e1950, elec_fuse_box_e1950, light_ceiling_flush_e1950, appl_fridge_rounded_e1950, appl_range_chrome_double_oven_e1950, home_dinette_chrome_e1950, tech_tv_console_bw_e1950 (twin-lead + antenna), tech_radio_transistor_e1950, tech_phone_rotary_wall_e1950, tech_turntable_hifi_e1950, yard_tv_antenna_e1950, yard_carport_e1950, yard_clothesline_e1950, furniture era variants; finned sedan + stepside pickup platforms with era parts; depth cards for each; house.issues()==[] and depth pass",
+   "sources": "era_standards.json decades.1950"
+  },
+  {
+   "id": "decades_rest",
+   "status": "todo",
+   "what": "one or two decades per night outward from 1950 (1960, 1940, 1970, 1930, 1980, 1920, 1990, 1910, 2000, 1900, 2010, 2020)",
+   "sources": "era_standards.json"
+  }
+ ]
 }

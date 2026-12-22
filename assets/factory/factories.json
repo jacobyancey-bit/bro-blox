@@ -2046,6 +2046,52 @@
         "conformance",
         "rules"
       ]
+    },
+    "furniture": {
+      "prefixes": [
+        "home_sofa_",
+        "home_sectional_",
+        "home_armchair",
+        "home_ottoman",
+        "home_bench_",
+        "home_beanbag",
+        "home_table_",
+        "home_desk_",
+        "home_chair_",
+        "home_stool_",
+        "home_bed_",
+        "home_nightstand",
+        "home_dresser_",
+        "home_chest_",
+        "home_sideboard_",
+        "home_media_console_",
+        "home_bookcase_",
+        "home_toy_chest",
+        "home_vanity_",
+        "home_kitchen_island_",
+        "home_shelving_",
+        "home_pantry_shelving"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_furniture.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "home.items",
+          "home.construction",
+          "home.materials",
+          "home.density_lb_ft3"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

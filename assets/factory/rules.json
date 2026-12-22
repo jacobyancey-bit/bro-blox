@@ -557,6 +557,18 @@
       ],
       "disproofs": [],
       "created_utc": "2026-12-22T03:20:49+00:00"
+    },
+    "OVR-003": {
+      "rule": "A2",
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). Depth approvals: a product with a depth card (assets/standards/depth_cards.json) must also pass D1 identity (every real part, named), D2 connections (cords + plugs with a verified matching receptacle, ports, valves, handles), D3 support (feet/stand/mount; rests on z=0 with the centre of mass over the footprint), D4 surface detail (vertex floors, feature counts, normal maps) and D5 budget (triangle budget or an LOD1); the vision critique of the renders lists missing features as advisory work orders. A failing item is rebuilt from its factory (G1) until all five pass; after 3 failed attempts the fix moves to a shared helper (Q4/K1), after 5 it is parked with the reason.",
+      "metric": "depth_score",
+      "better": "higher",
+      "why": "User-requested stricter item approvals (2026-12-22): the numeric geometry gates pass items that are missing real parts (lamps without cords/plugs, balls without valves or pebble grip, leaves without veins/petiole, drawers without boxes). depth_audit.py measures this deterministically, so A2's numeric-gate principle holds.",
+      "enforced_by": "scripts/depth_audit.py + scripts/factory.py findings",
+      "status": "open",
+      "proofs": [],
+      "disproofs": [],
+      "created_utc": "2026-12-22T14:51:44+00:00"
     }
   }
 }

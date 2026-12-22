@@ -8,7 +8,8 @@
   "install": "NEC 334.10/334.12 (NM cable: dwellings, concealed; not exposed to damage, not in commercial over 3 floors), 358 (EMT exposed/concealed), 344 (RMC: physical damage, industrial), 392 (cable tray), 314 (boxes: pull box 8x trade size straight / 6x angle), 300.11 (support independent of ceiling grid), IPC 308 (pipe support spacing), UMC 603 (duct)",
   "switching": "NEC 404.2 (switched conductor, neutral at every switch location 404.2(C)), 210.70 (lighting outlet + switch at each room entry, stairs with 6+ risers switched at each floor level -> 3-way), 404.4 (damp), occupancy sensors per IECC C405.2 (commercial auto-off), 210.8 GFCI / 210.12 AFCI",
   "fixtures": "IPC 405 (fixture clearances: 15 in center to side wall, 21 in in front of toilet), 419 (lavatory), 421 (tub: 60x30 alcove), 417 (shower 30x30 min), 607.3 (hot water max 120 F at fixtures), hose bibb with vacuum breaker IPC 608.15.4.2, frost-free sillcock slope to outside",
-  "irrigation": "IPC 608.16.5 / ASSE 1013/1020 (backflow: PVB 12 in above highest head), heads: spray 15 ft radius @ 30 psi, rotor 30 ft @ 45 psi, head-to-head spacing (spacing = radius), drip 0.5-2 gph emitters, zones <= 80% of supply gpm"
+  "irrigation": "IPC 608.16.5 / ASSE 1013/1020 (backflow: PVB 12 in above highest head), heads: spray 15 ft radius @ 30 psi, rotor 30 ft @ 45 psi, head-to-head spacing (spacing = radius), drip 0.5-2 gph emitters, zones <= 80% of supply gpm",
+  "pipe_sizes": "ASTM D2665 PVC-DWV (sch 40 OD/wall), ASTM D3034, ASTM F876/F877 PEX (CTS OD), ASTM B88 copper type L, ASME A112.19.2 vitreous fixtures (12 in rough-in, 15 in rim), ASME A112.18.1 faucets, ANSI Z21.10.1 water heaters, ASSE 1003 PRV, ASSE 1001 AAV"
  },
  "electrical": {
   "service_a": 200,
@@ -1160,6 +1161,245 @@
    "location": "garage_wall",
    "smart": true,
    "rain_skip": true
+  }
+ },
+ "pipe": {
+  "pvc_dwv": {
+   "1.5": {
+    "od": 1.9,
+    "wall": 0.145,
+    "socket": 0.688
+   },
+   "2": {
+    "od": 2.375,
+    "wall": 0.154,
+    "socket": 0.75
+   },
+   "3": {
+    "od": 3.5,
+    "wall": 0.216,
+    "socket": 1.5
+   },
+   "4": {
+    "od": 4.5,
+    "wall": 0.237,
+    "socket": 1.75
+   }
+  },
+  "pex": {
+   "0.5": {
+    "od": 0.625,
+    "wall": 0.07
+   },
+   "0.75": {
+    "od": 0.875,
+    "wall": 0.097
+   },
+   "1": {
+    "od": 1.125,
+    "wall": 0.125
+   }
+  },
+  "copper_l": {
+   "0.5": {
+    "od": 0.625,
+    "wall": 0.04
+   },
+   "0.75": {
+    "od": 0.875,
+    "wall": 0.045
+   },
+   "1": {
+    "od": 1.125,
+    "wall": 0.05
+   }
+  },
+  "colors": {
+   "pvc_dwv": [
+    0.93,
+    0.93,
+    0.91
+   ],
+   "pex_red": [
+    0.78,
+    0.12,
+    0.1
+   ],
+   "pex_blue": [
+    0.12,
+    0.3,
+    0.75
+   ],
+   "pex_white": [
+    0.92,
+    0.92,
+    0.9
+   ],
+   "copper": [
+    0.78,
+    0.45,
+    0.28
+   ],
+   "brass": [
+    0.78,
+    0.62,
+    0.3
+   ],
+   "chrome": [
+    0.82,
+    0.83,
+    0.85
+   ],
+   "cast_iron": [
+    0.18,
+    0.18,
+    0.19
+   ],
+   "vitreous": [
+    0.96,
+    0.96,
+    0.95
+   ],
+   "stainless": [
+    0.7,
+    0.71,
+    0.72
+   ],
+   "acrylic": [
+    0.97,
+    0.97,
+    0.96
+   ]
+  },
+  "display_len_in": 24
+ },
+ "fixture_products": {
+  "plumb_toilet_two_piece": {
+   "rough_in": 12,
+   "rim_h": 15,
+   "bowl": "elongated",
+   "bowl_l": 18.5,
+   "bowl_w": 14.5,
+   "tank": [
+    19,
+    7.5,
+    15
+   ],
+   "tank_bottom_h": 16,
+   "w": 20,
+   "d": 29,
+   "h": 30,
+   "gpf": 1.28
+  },
+  "plumb_sink_bath_undermount": {
+   "w": 19,
+   "d": 15,
+   "depth": 6.5,
+   "drain": 1.25,
+   "material": "vitreous"
+  },
+  "plumb_sink_kitchen_double": {
+   "w": 33,
+   "d": 22,
+   "depth": 9,
+   "bowls": 2,
+   "drain": 1.5,
+   "material": "stainless",
+   "rim": 0.75
+  },
+  "plumb_laundry_sink": {
+   "w": 24,
+   "d": 22,
+   "h": 34,
+   "depth": 13,
+   "material": "acrylic"
+  },
+  "plumb_tub_shower_combo_60": {
+   "w": 60,
+   "d": 30,
+   "tub_h": 15,
+   "wall_h": 72,
+   "material": "acrylic",
+   "drain_end": "left"
+  },
+  "plumb_shower_stall_36": {
+   "w": 36,
+   "d": 36,
+   "base_h": 4,
+   "wall_h": 74,
+   "material": "acrylic",
+   "glass_door_w": 24
+  },
+  "plumb_faucet_bath_widespread": {
+   "spread": 8,
+   "spout_h": 5,
+   "material": "chrome"
+  },
+  "plumb_faucet_kitchen_pulldown": {
+   "h": 16,
+   "reach": 9,
+   "material": "stainless"
+  },
+  "plumb_showerhead": {
+   "dia": 5,
+   "arm": 8,
+   "material": "chrome",
+   "gpm": 1.8
+  },
+  "plumb_tub_spout": {
+   "reach": 6,
+   "material": "chrome"
+  },
+  "plumb_valve_shower_mixing": {
+   "plate": 7,
+   "material": "chrome"
+  },
+  "plumb_water_heater_50gal": {
+   "dia": 22,
+   "h": 60,
+   "material": "white_enamel",
+   "vent": "power_vent_pvc_3in",
+   "t_and_p": true,
+   "first_hour_gal": 85
+  },
+  "plumb_sump_basin_pump": {
+   "basin_dia": 18,
+   "basin_depth": 22,
+   "pump_hp": 0.33,
+   "discharge": 1.5
+  },
+  "plumb_spigot_frostfree": {
+   "length": 10,
+   "material": "brass",
+   "vacuum_breaker": true
+  },
+  "plumb_disposer": {
+   "dia": 8.5,
+   "h": 13,
+   "hp": 0.5
+  },
+  "plumb_water_main_set": {
+   "service": 1.0,
+   "meter": true,
+   "valves": 2
+  },
+  "plumb_pex_manifold_12": {
+   "ports": 12,
+   "header_dia": 1.0,
+   "pitch": 2.0
+  },
+  "plumb_expansion_tank": {
+   "dia": 8,
+   "h": 12,
+   "gal": 2
+  },
+  "plumb_aav": {
+   "dia": 2.75,
+   "h": 5
+  },
+  "plumb_vent_roof_boot": {
+   "pipe": 3,
+   "flange": 14
   }
  }
 }

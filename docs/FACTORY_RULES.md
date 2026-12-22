@@ -204,6 +204,13 @@ The chassis (platform layout) is in progress.
   prolate spheroid from long axis + short circumference) at the nominal mass; hoops put the 18 in ring at 10 ft and
   6 in off the board; goals keep the regulation inside opening. Cords/nets break at corners > 30 deg so tubes never
   fold past the 40 deg coarse limit. 20 products; balls, the portable hoop and small goals stock the sporting aisle.
+- **Residential (home furniture + Starter Home):** `furniture` reads `home_standards.json` (items: real sizes, seat /
+  mattress heights, drawers, wood + fabric; construction: AWI case/top/shelf thicknesses, reveals, leg diameters,
+  cushion depths, ASTM F1427 bunk guards; densities for the mass on every product sheet). 38 products. The house
+  itself is `_shared/house.py` over `assets/houses/starter_home.json`: `issues()` must be empty (U1-U4, IRC, NKBA,
+  clearances, NEC switching, end-to-end MEP trace, garage fit, smart home), `fit()` resizes rooms by the
+  placement_rules `fit_loop`, `cells()` exports the game's room map (`public/houses/*.cells.json`), `takeoff()` lists
+  every product the showcase needs.
 - **Industrial (golf cars):** `golf_car` reads `golf_car_standards.json` (ANSI/ILTVA Z130.1 golf cars <= 15 mph,
   Z135.1 PTVs < 20 mph, FMVSS 500 LSVs 20-25 mph with their required lamps/mirrors/windshield/belts, BCI GC2/GC8 and
   48 V LiFePO4 batteries, golf tire load ratings). `_shared/golf_car.py` lays out axles, deck, seat rows, fender line and
@@ -476,6 +483,7 @@ rule stands.
 ### Open override proposals
 
 - **OVR-002** -> A2: 1/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.
+- **OVR-003** -> A2: 0/3 proofs, metric `depth_score` (higher is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). Depth approvals: a product with a depth card (assets/standards/depth_cards.json) must also pass D1 identity (every real part, named), D2 connections (cords + plugs with a verified matching receptacle, ports, valves, handles), D3 support (feet/stand/mount; rests on z=0 with the centre of mass over the footprint), D4 surface detail (vertex floors, feature counts, normal maps) and D5 budget (triangle budget or an LOD1); the vision critique of the renders lists missing features as advisory work orders. A failing item is rebuilt from its factory (G1) until all five pass; after 3 failed attempts the fix moves to a shared helper (Q4/K1), after 5 it is parked with the reason.
 <!-- RULES:END -->
 
 ## 8. Quick reference

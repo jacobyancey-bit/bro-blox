@@ -30,6 +30,7 @@ finished floor (z_in) unless named otherwise. Wall sides of a room: front (min y
 from __future__ import annotations
 
 import json
+import re
 import math
 from pathlib import Path
 
@@ -70,6 +71,12 @@ class House:
         self.levels = {lv["id"]: lv for lv in data["levels"]}
         self.openings = data["openings"]
         self.occupancy = data.get("occupancy", "residential")
+        # era (era_standards.json): decade + code_mode. No era = today's house under today's code.
+        self.eras = _j("assets/standards/era_standards.json")
+        era = data.get("era") or {}
+        self.decade = int(era.get("decade", 2020))
+        self.code_mode = era.get("code_mode", self.eras.get("code_mode_default", "as_built") if era else "renovated")
+        self.code_year = 2100 if self.code_mode == "renovated" else int(era.get("built_year", self.decade + 5))
         self._cache: dict = {}
 
     # ------------------------------------------------------------------ geometry
@@ -497,8 +504,57 @@ class House:
     def electrical(self) -> dict:
         if "electrical" in self._cache:
             return self._cache["electrical"]
-        self._cache["electrical"] = _Electrical(self).design()
+        self._cache["electrical"] = self._era_swap(_Electrical(self).design())
         return self._cache["electrical"]
+
+    # ------------------------------------------------------------------ era
+    def era_product(self, product: str | None) -> str | None:
+        """Today's device -> the one an as-built house of this era has (era_standards.device_swaps); None = absent."""
+        for until, era_pid in (self.eras["device_swaps"].get(product or "") or []):
+            if self.code_year < until:
+                return era_pid
+        return product
+
+    def _era_swap(self, e: dict) -> dict:
+        if self.code_year >= 2100:
+            return e
+        keep = []
+        for d in e["devices"]:
+            pid = self.era_product(d.get("product"))
+            if pid is None and d.get("product") in self.eras["device_swaps"]:
+                continue                                   # e.g. no smoke alarm in a 1950 as-built house
+            d["product"] = pid
+            keep.append(d)
+        e["devices"] = keep
+        return e
+
+    def intro_year(self, product: str) -> int | None:
+        for rx, yr in self.eras["intro_year"].items():
+            if not rx.startswith("_") and re.search(rf"^(?:{rx})", product):
+                return yr
+        return None
+
+    def _check_era(self) -> list:
+        """ERA1: nothing in the house may postdate its decade (an heirloom may be older, never newer)."""
+        if not self.d.get("era"):
+            return []
+        end = self.decade + 9
+        out, seen = [], set()
+        items = [(p.get("product"), p.get("room")) for p in self.placements()]
+        items += [(d.get("product"), d.get("room")) for d in self.electrical()["devices"]]
+        for pid, room in items:
+            if not pid or pid in seen:
+                continue
+            seen.add(pid)
+            m = re.search(r"_e(\d{4})$", pid)
+            yr = int(m.group(1)) if m else self.intro_year(pid)
+            if yr is not None and yr > end:
+                out.append(("ERA1", pid, f"{pid} ({yr}) in a {self.decade}s house ({room})"))
+        return out
+
+    def _code_applies(self, code: str) -> bool:
+        since = self.eras["code_timeline"].get(code)
+        return since is None or self.code_year >= since
 
     def plumbing(self) -> dict:
         if "plumbing" not in self._cache:
@@ -585,7 +641,8 @@ class House:
         out += self._check_yard()
         sh = SmartHome(self)
         out += sh.issues()
-        return out
+        out += self._check_era()
+        return [i for i in out if self._code_applies(i[0])]
 
     def yard_points(self) -> list[dict]:
         """Yard items with an 'at' point (lot ft). Multi-point and counted items expand."""

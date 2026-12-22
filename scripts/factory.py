@@ -45,7 +45,7 @@ FAMILY_PREFIXES = {
     "cockpit": ["mod_dash", "mod_gauges_", "mod_console_", "mod_pedals_", "mod_doorpanel_", "mod_shifter", "mod_hvac", "mod_radio", "mod_mirror", "mod_floormat_", "mod_overhead_", "mod_sunvisors_"],
     "accessory": ["mod_acc_", "mod_antenna_", "mod_bed_", "mod_fender_", "mod_roof", "mod_hitch", "mod_mudflap", "mod_step", "mod_winch", "mod_sidesteps_", "mod_wipers_"],
     "ev_powertrain": ["mod_ev_"], "wall_framing": ["res_wall_"],
-    "consumer_lighting": ["ret_bulb_"], "batteries": ["ret_batt_"], "packaged_goods": ["ret_pkg_"], "hardware_goods": ["ret_hw_"], "tableware": ["hearth_"], "linen": ["ret_lin_"], "marine_hull": ["mar_boat_"], "outboard": ["mar_ob_"], "marine_hardware": ["mar_hw_"], "airframe": ["aero_plane_"], "aero_engine": ["aero_eng_"], "landing_gear": ["aero_gear_"], "bicycle": ["bike_"], "trailer": ["trl_"], "golf_car": ["golf_car_", "golf_battery_", "golf_wheel_"], "trees": ["land_tree_", "land_leaf_"], "shrubs": ["land_shrub_"], "woody_debris": ["land_debris_"], "rocks": ["land_rock_"], "ground_cover": ["land_ground_"], "avatar_body": ["ava_"], "sporting_goods": ["sport_"], "signage": ["street_sign_", "street_post_"], "street_furniture": ["street_hydrant_", "street_bollard_", "street_light_"], "decor": ["decor_"], "underbody": ["mod_skid", "mod_diff", "mod_driveshaft", "mod_driveline_", "mod_axle"], "prop": ["prop_"],
+    "consumer_lighting": ["ret_bulb_"], "batteries": ["ret_batt_"], "packaged_goods": ["ret_pkg_"], "hardware_goods": ["ret_hw_"], "tableware": ["hearth_"], "linen": ["ret_lin_"], "marine_hull": ["mar_boat_"], "outboard": ["mar_ob_"], "marine_hardware": ["mar_hw_"], "airframe": ["aero_plane_"], "aero_engine": ["aero_eng_"], "landing_gear": ["aero_gear_"], "bicycle": ["bike_"], "trailer": ["trl_"], "golf_car": ["golf_car_", "golf_battery_", "golf_wheel_"], "furniture": ["home_sofa_", "home_sectional_", "home_armchair", "home_ottoman", "home_bench_", "home_beanbag", "home_table_", "home_desk_", "home_chair_", "home_stool_", "home_bed_", "home_nightstand", "home_dresser_", "home_chest_", "home_sideboard_", "home_media_console_", "home_bookcase_", "home_toy_chest", "home_vanity_", "home_kitchen_island_", "home_shelving_", "home_pantry_shelving"], "trees": ["land_tree_", "land_leaf_"], "shrubs": ["land_shrub_"], "woody_debris": ["land_debris_"], "rocks": ["land_rock_"], "ground_cover": ["land_ground_"], "avatar_body": ["ava_"], "sporting_goods": ["sport_"], "signage": ["street_sign_", "street_post_"], "street_furniture": ["street_hydrant_", "street_bollard_", "street_light_"], "decor": ["decor_"], "underbody": ["mod_skid", "mod_diff", "mod_driveshaft", "mod_driveline_", "mod_axle"], "prop": ["prop_"],
 }
 FAMILY_STANDARDS = {
     "chassis": ["platforms.*.wheelbase_in", "platforms.*.track_*", "platforms.*.frame", "interfaces.wheel_bolt_patterns"],
@@ -54,7 +54,7 @@ FAMILY_STANDARDS = {
     "bumper": ["interfaces.hitch_receivers", "interfaces.license_plate_na_in"],
     "ev_powertrain": ["ev.pack", "ev.drive_units", "ev.charge_ports"],
     "wall_framing": ["residential.framing", "residential.rough_openings_in", "commodity.lumber", "commodity.sheet_goods"], 
-    "consumer_lighting": ["retail.lighting"], "batteries": ["retail.batteries"], "packaged_goods": ["retail.containers"], "hardware_goods": ["retail.hardware"], "tableware": ["retail.tableware"], "linen": ["retail.linen"], "marine_hull": ["marine.hulls"], "outboard": ["marine.outboards"], "marine_hardware": ["marine.hardware"], "airframe": ["aero.aircraft", "aero.bands"], "aero_engine": ["aero.engines"], "landing_gear": ["aero.tires"], "bicycle": ["bicycle.bikes", "bicycle.wheels", "bicycle.bands"], "trailer": ["trailer.trailers", "trailer.balls", "trailer.receivers", "trailer.bands"], "golf_car": ["golf_car.vehicles", "golf_car.batteries", "golf_car.tires", "golf_car.bands"], "trees": ["landscape.species", "landscape.z60_rootball_in"], "shrubs": ["landscape.shrubs", "landscape.containers"], "woody_debris": ["landscape.debris"], "rocks": ["landscape.rocks", "landscape.wentworth_mm"], "ground_cover": ["landscape.ground"], "avatar_body": ["avatar.classes", "avatar.seam", "avatar.fit_cages", "avatar.bones"], "sporting_goods": ["sport.balls", "sport.hoops", "sport.goals", "sport.benches", "sport.bands"], "signage": ["street.signs", "street.posts", "street.mounting", "street.colors"], "street_furniture": ["street.hydrants", "street.hydrant_body", "street.bollards", "street.streetlights", "street.bands"], "rear_body": ["platforms.*.bed"],
+    "consumer_lighting": ["retail.lighting"], "batteries": ["retail.batteries"], "packaged_goods": ["retail.containers"], "hardware_goods": ["retail.hardware"], "tableware": ["retail.tableware"], "linen": ["retail.linen"], "marine_hull": ["marine.hulls"], "outboard": ["marine.outboards"], "marine_hardware": ["marine.hardware"], "airframe": ["aero.aircraft", "aero.bands"], "aero_engine": ["aero.engines"], "landing_gear": ["aero.tires"], "bicycle": ["bicycle.bikes", "bicycle.wheels", "bicycle.bands"], "trailer": ["trailer.trailers", "trailer.balls", "trailer.receivers", "trailer.bands"], "golf_car": ["golf_car.vehicles", "golf_car.batteries", "golf_car.tires", "golf_car.bands"], "furniture": ["home.items", "home.construction", "home.materials", "home.density_lb_ft3"], "trees": ["landscape.species", "landscape.z60_rootball_in"], "shrubs": ["landscape.shrubs", "landscape.containers"], "woody_debris": ["landscape.debris"], "rocks": ["landscape.rocks", "landscape.wentworth_mm"], "ground_cover": ["landscape.ground"], "avatar_body": ["avatar.classes", "avatar.seam", "avatar.fit_cages", "avatar.bones"], "sporting_goods": ["sport.balls", "sport.hoops", "sport.goals", "sport.benches", "sport.bands"], "signage": ["street.signs", "street.posts", "street.mounting", "street.colors"], "street_furniture": ["street.hydrants", "street.hydrant_body", "street.bollards", "street.streetlights", "street.bands"], "rear_body": ["platforms.*.bed"],
 }
 DEFAULT_AUDITS = ["geometry", "assembly", "test_line", "conformance", "rules"]
 
@@ -62,6 +62,11 @@ FIX_HINTS = {  # rule prefix -> how to fix it at the FACTORY level (so every pro
     "geometry:zero_area_faces": "clamp bevels/insets in the factory primitive (hb_helpers bevel clamp pattern)",
     "geometry:detached_unpaired": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
     "geometry:": "tighten the factory primitive so the geometry gate passes by construction",
+    "depth:D1": "build + NAME the missing real part in the factory (assets/standards/depth_cards.json lists it)",
+    "depth:D2": "add the connection in the factory from the shared kits (cords/plugs/ports/valves); plugs need a verified receptacle product",
+    "depth:D3": "add feet/stand/mount in the factory; rest on z=0 with the centre of mass over the footprint",
+    "depth:D4": "add surface detail in the factory or a shared helper (veins, pebbles via normal map, seams, threads)",
+    "depth:D5": "export an LOD1 (public/models/lod/<id>_lod1.glb) or cut triangles in the factory",
     "assembly:clip": "derive the clearance from the mating part's measured geometry or the SSOT and make it a factory constraint",
     "assembly:gap": "generate a connector between the two ports (pipe_route) or move the socket to the measured contact",
     "assembly:warn": "model the connector this joint is waiting for (typed port -> generated part)",
@@ -301,6 +306,20 @@ def collect(reg: dict) -> list[dict]:
             out.append(_f("rules", asset, rule, "fail" if line.startswith("ERROR") else "warn", body, reg=reg))
     for aid in reg.get("unassigned", []):
         out.append(_f("rules", aid, "no_factory", "warn", "no factory owns this part", reg=reg))
+    # depth audit (scripts/depth_audit.py): one finding per failing D-step. Severity is "fail" once rule A2 carries the
+    # depth approvals (adopted through the 3-proof protocol); until then the steps are "warn" work orders.
+    a2 = (load(RULES).get("rules", {}).get("A2", {}) or {}).get("text", "")
+    sev = "fail" if "depth approvals" in a2.lower() else "warn"
+    for rp in sorted((ROOT / ".work/depth").glob("*.json")):
+        if rp.name in ("summary.json", "vision_cache.json"):
+            continue
+        rep = load(rp)
+        for step, miss in (rep.get("steps") or {}).items():
+            if miss:
+                out.append(_f("depth", rep["asset"], step, sev, f"{rep['card']}: " + "; ".join(miss)[:300],
+                              rep.get("depth_score"), 100, reg))
+        for adv in rep.get("advice", []):
+            out.append(_f("depth", rep["asset"], "D5_vision", "info", f"advisory: {adv}"[:200], reg=reg))
     return out
 
 
