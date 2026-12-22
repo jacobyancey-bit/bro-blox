@@ -454,6 +454,37 @@ class Plant(unittest.TestCase):
             self.assertTrue(batch.script_declares_asset(src, aid), aid)
             self.assertIn(aid, store["departments"]["sporting_bikes"]["products"])
 
+    def test_trailer_line(self):
+        """Night backlog 'trailers': tongue weight 10-15% of GTW with the axle where the factory puts it, GTW/tongue
+        within the receiver class and ball rating (SAE J684), axle load within axle + ST tire ratings, deck height
+        band, boat trailers sized to the marine hull they carry, clearance lamps at >= 80 in; ids declared."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import trailer  # noqa: E402
+        S = trailer.spec()
+        B = S["bands"]
+        for tid, t in S["trailers"].items():
+            r = trailer.report(tid)
+            lo, hi = B["tongue_frac"]
+            self.assertTrue(lo <= r["tongue_frac"] <= hi, f"{tid} tongue {r['tongue_frac']}")
+            self.assertLessEqual(r["gtw_lb"], min(r["receiver_gtw_lb"], r["ball_rating_lb"]), f"{tid} GTW over hitch rating")
+            self.assertLessEqual(r["tongue_lb"], r["receiver_tw_lb"], f"{tid} tongue over receiver rating")
+            self.assertLessEqual(r["axle_load_lb"], min(r["axle_rating_lb"], r["tire_rating_lb"]), f"{tid} axle overloaded")
+            self.assertLess(r["x_axle_ft"], r["deck_end_ft"], f"{tid} axle behind the deck")
+            self.assertTrue(B["deck_height_in"][0] <= r["deck_h_in"] <= B["deck_height_in"][1], f"{tid} deck height")
+            self.assertEqual(r["needs_clearance_lamps"], r["width_in"] >= B["clearance_lamp_width_in"])
+            if t["kind"] == "boat":
+                self.assertLess(r["bunk_span_ft"], r["hull_bottom_ft"], f"{tid} bunks wider than the hull bottom")
+                self.assertGreaterEqual(r["deck_end_ft"] - t["tongue_ft"] + 0.8, r["hull_length_ft"] - 0.01)
+            else:
+                self.assertLessEqual(r["gtw_lb"], r["gvwr_lb"])
+        man = {a["asset_id"] for a in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_trailer.py").read_text(encoding="utf-8")
+        ids = re.findall(r'"(trl_[a-z0-9_]+)":', src)
+        self.assertEqual(len(ids), 8)
+        for aid in ids:
+            self.assertIn(aid, man)
+            self.assertTrue(batch.script_declares_asset(src, aid), aid)
+
     def test_props_decor_onboarded(self):
         """props_decor line: home props + wall decor builders live with the plant factories and stock the store."""
         sys.path.insert(0, str(ROOT / "scripts"))

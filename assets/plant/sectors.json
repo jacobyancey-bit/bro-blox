@@ -83,6 +83,15 @@
           "products_from": "assets/catalog_manifest_phase12.json",
           "standards": "assets/standards/aero_standards.json (NACA 4-digit, tail volume Vh/Vv, 14 CFR 23/103 stall bands, CG 15-35% MAC, TRA tires)",
           "notes": "night shift 2026-12-21: 5 light-aircraft classes + 3 engines + 3 gear parts; physics = wing loading, stall, CG range on the same layout the factory lofts"
+        },
+        "trailers": {
+          "plant_wired": true,
+          "factories": [
+            "trailer"
+          ],
+          "products_from": "assets/catalog_manifest_phase12.json",
+          "standards": "assets/standards/trailer_standards.json (SAE J684 receiver classes + ball sizes, axle and ST tire load ratings, tongue 10-15%, FMVSS 108 lamps)",
+          "notes": "night shift 2026-12-21: 2 utility + 2 boat trailers (sized to the marine hulls) + hitch hardware; axle placed for 12.5% tongue weight"
         }
       }
     },

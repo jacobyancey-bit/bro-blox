@@ -59,13 +59,31 @@
     {
       "id": "trailers",
       "sector": "industrial",
-      "status": "todo",
+      "status": "done",
       "factories": [
         "reuse wheel/suspension"
       ],
       "standards": "hitch ball 1-7/8, 2, 2-5/16 in; axle ratings",
       "products": "boat trailer, utility trailer, golf cart",
-      "test": "tongue weight 10-15%, tow rating band"
+      "test": "tongue weight 10-15%, tow rating band",
+      "progress": "8 products verified (4 trailers, 3 balls, 1 ball mount); trailers failed first pass on duplicate tire bead points (degenerate faces) -> fixed in factory; receivers bumped III/IV by the tongue-rating check; golf cart deferred (own LSV standard, not a trailer)"
+    },
+    {
+      "id": "landscaping",
+      "sector": "commercial",
+      "status": "todo",
+      "requested_by": "user 2026-12-21 (priority: after trailers)",
+      "factories": [
+        "trees",
+        "shrubs",
+        "woody_debris",
+        "rocks",
+        "ground_cover"
+      ],
+      "standards": "ANSI Z60.1 nursery stock (caliper/height/container #1-#15 gal, B&B root ball), tree allometry (height + crown from DBH by species group), Wentworth grain-size scale (pebble 4-64 mm, cobble 64-256 mm, boulder >256 mm) + landscape rock classes, mulch/bark grades, sod roll sizes, soil/mud bulk density",
+      "products": "trees (oak, maple, birch, pine, spruce, palm) at sapling/young/mature/old; bushes, hedges, ferns, grass tufts, flowers by container size; bark chips, sticks, limbs, logs, stumps by diameter class; pebbles, cobbles, boulders, outcrops by Wentworth class; ground patches/decals for grass, dirt, mud, mulch, gravel",
+      "test": "height/crown/DBH within species allometry band, root ball = Z60.1 for caliper, rock size inside its Wentworth class and mass = volume x density, debris mass by wood density; terrain sector + store garden center aisle",
+      "replaces": "terrain family row 16 (no factory yet); existing CC0 fallen_log/reeds GLBs stay as references"
     },
     {
       "id": "sporting_goods",

@@ -179,6 +179,10 @@ The chassis (platform layout) is in progress.
   stack/reach frame geometry, saddle 0.883 x inseam, 1/2 in chain pitch, gear-inch bands). `_shared/bicycle.py`
   derives the head tube so both axles sit level and gives the factory and the fit test the same frame points
   (standover, pedal and tire clearance, seatpost insertion, gearing). 5 bikes + 2 wheels; the store has a bike aisle.
+- **Industrial (trailers, night shift):** `trailer` reads `trailer_standards.json` (SAE J684 receiver classes and
+  ball sizes, axle and ST tire load ratings, FMVSS 108 lamps). `_shared/trailer.py` places the axle where the loaded
+  tongue weight is 12.5% of GTW; the test line checks tongue 10-15%, hitch/axle/tire ratings and deck height. Boat
+  trailers are sized to the marine hulls they carry. 8 products; hitch hardware stocks the automotive aisle.
 - **Every phase image set has a factory (onboarded legacy lines, X2):** `p12 onboard --all` wired the 11 remaining
   legacy lines. Each line became one factory that owns exactly its asset ids (`exact: true`): garage_storage (29),
   machinery_workshop (23), structural_steel (31), consumer_goods_instruments (45), site_furnishings (11),
@@ -323,8 +327,8 @@ rule stands.
 
 - **A1** Every audit reports into the findings bus with one schema: {audit, asset, factory, rule, severity, measured, limit, detail, fix}.  
   _enforced by:_ `scripts/factory.py findings`
-- **A2** Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate.  
-  _enforced by:_ `p12 check`
+- **A2** (v2) Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).  
+  _enforced by:_ `scripts/run_catalog_batch.py topology gate`
 - **A3** Every fixed bug gets a regression check in `p12 check` (test, gate or regression asset) so it cannot come back.  
   _enforced by:_ `tests/test_phase12_pipeline.py`
 - **A4** Tolerances live in one place (contract constants such as TOUCH_TOL/CLIP_TOL, standards tolerance_pct, test-line bands), never per call site.  
@@ -439,8 +443,7 @@ rule stands.
 
 ### Open override proposals
 
-- **OVR-001** -> A2: 0/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).
-- **OVR-002** -> A2: 0/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.
+- **OVR-002** -> A2: 1/3 proofs, metric `false_rejects` (lower is better) - Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.
 <!-- RULES:END -->
 
 ## 8. Quick reference

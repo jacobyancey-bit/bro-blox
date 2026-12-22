@@ -1,171 +1,6 @@
 {
   "_doc": "Durable plant queues (Q1-Q4). failed: auto-filled by `plant.py workers`. fixed: an agent fixed the cause in a factory/standard and moved it here (`plant.py queue fixed`). The next `plant.py workers --run` rebuilds fixed items: pass -> history, fail -> failed (attempts + 1).",
-  "failed": {
-    "arch_floor_tile_4x4": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "arch_trim_foundation_4": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "base_beam_box": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "base_beam_round_log": {
-      "source": "build",
-      "detail": "QA topology gate (130 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "bath_trim_tile_4": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "bathroom",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "liv_rug_woven_6x4": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "living",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mod_guitar_pickup_active": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "consumer_goods_instruments",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mod_trim_baseboard_modern": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mod_trim_casing_minimal": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mod_trim_chair_rail_bevel": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mod_trim_chair_rail_bullnose": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mod_trim_chair_rail_flat": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "architecture",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "part_chest_lid_flat": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "structural_steel",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "part_counter_butcher": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "garage_storage",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "part_door_slab": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "garage_storage",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "part_glass_clear": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "garage_storage",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "part_glass_frosted": {
-      "source": "build",
-      "detail": "QA topology gate (116 verts)",
-      "factory": "garage_storage",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "part_veh_roof_solid": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "structural_steel",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "town_awning_stripe_4": {
-      "source": "build",
-      "detail": "QA topology gate (115 verts)",
-      "factory": "site_furnishings",
-      "first_seen_utc": "2026-12-22T01:38:26+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 0
-    },
-    "mar_boat_jon_12": {
-      "source": "build",
-      "detail": "QA vision",
-      "factory": "marine_hull",
-      "first_seen_utc": "2026-12-22T03:16:10+00:00",
-      "last_seen_utc": "2026-12-22T03:41:07+00:00",
-      "attempts": 3,
-      "last_fix": {
-        "where": "assets/standards/marine_standards.json",
-        "note": "fewer, broader pressed strakes (2/side, 0.5 in): striping read as faceting by vision"
-      }
-    }
-  },
+  "failed": {},
   "fixed": {},
   "history": [
     {
@@ -1210,6 +1045,390 @@
       "utc": "2026-12-22T03:41:07+00:00",
       "where": "blender/scripts/_shared/aero_parts.py",
       "note": "_loft dropped every quad (BMVert.index -1 before index_update) -> only end caps were built; dedupe by id(v). Airframe paint darkened for contrast.",
+      "attempts": 1
+    },
+    {
+      "id": "arch_floor_tile_4x4",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "arch_trim_foundation_4",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "base_beam_box",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "base_beam_round_log",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "bath_trim_tile_4",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "liv_rug_woven_6x4",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mod_guitar_pickup_active",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mod_trim_baseboard_modern",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mod_trim_casing_minimal",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mod_trim_chair_rail_bevel",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mod_trim_chair_rail_bullnose",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mod_trim_chair_rail_flat",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "part_chest_lid_flat",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "part_counter_butcher",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "part_door_slab",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:06+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "part_glass_clear",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:06+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "part_glass_frosted",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:06+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "part_veh_roof_solid",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:06+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "town_awning_stripe_4",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:06+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate"
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "fixed",
+      "utc": "2026-12-22T04:22:06+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "OVR-002 (user-approved proposal, under proof): faceting corroborated by smooth_ratio_curved (honest flat panels excluded)"
+    },
+    {
+      "id": "arch_floor_tile_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "arch_trim_foundation_4",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "base_beam_box",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "base_beam_round_log",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "bath_trim_tile_4",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "liv_rug_woven_6x4",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mod_guitar_pickup_active",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mod_trim_baseboard_modern",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mod_trim_casing_minimal",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mod_trim_chair_rail_bevel",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mod_trim_chair_rail_bullnose",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mod_trim_chair_rail_flat",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "part_chest_lid_flat",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "part_counter_butcher",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "part_door_slab",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "part_glass_clear",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "part_glass_frosted",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "part_veh_roof_solid",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "town_awning_stripe_4",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "scripts/run_catalog_batch.py",
+      "note": "OVR-001 (user-approved proposal, under proof): single-solid vertex floor 100 in the topology gate",
+      "attempts": 1
+    },
+    {
+      "id": "mar_boat_jon_12",
+      "event": "passed",
+      "utc": "2026-12-22T04:28:05+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "OVR-002 (user-approved proposal, under proof): faceting corroborated by smooth_ratio_curved (honest flat panels excluded)",
+      "attempts": 4
+    },
+    {
+      "id": "trl_boat_16",
+      "event": "failed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "trl_boat_20",
+      "event": "failed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "trl_utility_5x8",
+      "event": "failed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "trl_utility_6x12",
+      "event": "failed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "trl_utility_5x8",
+      "event": "fixed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
+    },
+    {
+      "id": "trl_utility_6x12",
+      "event": "fixed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
+    },
+    {
+      "id": "trl_boat_16",
+      "event": "fixed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
+    },
+    {
+      "id": "trl_boat_20",
+      "event": "fixed",
+      "utc": "2026-12-22T04:30:56+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates"
+    },
+    {
+      "id": "trl_utility_5x8",
+      "event": "passed",
+      "utc": "2026-12-22T04:32:42+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
+      "attempts": 1
+    },
+    {
+      "id": "trl_utility_6x12",
+      "event": "passed",
+      "utc": "2026-12-22T04:32:42+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
+      "attempts": 1
+    },
+    {
+      "id": "trl_boat_16",
+      "event": "passed",
+      "utc": "2026-12-22T04:32:42+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
+      "attempts": 1
+    },
+    {
+      "id": "trl_boat_20",
+      "event": "passed",
+      "utc": "2026-12-22T04:32:42+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "note": "tire lathe profile repeated its bead points -> 2 zero-area rings per tire (448 degenerate faces); removed the duplicates",
       "attempts": 1
     }
   ]

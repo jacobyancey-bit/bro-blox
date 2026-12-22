@@ -86,6 +86,18 @@ def rel(repo_root: Path, p: Path) -> str:
         return str(p)
 
 
+SINGLE_SOLID_MIN_VERTS = 100     # OVR-001 (A2): honest single solids need fewer verts than assemblies
+
+
+def vertex_floor(geo: dict, qa_approved: bool, min_verts: int, min_smooth: float, max_coarse: float) -> int:
+    """Topology vertex floor scaled by complexity (OVR-001): a single-solid part - one render mesh, QA approved,
+    smooth ratio >= the gate, no coarse-curvature or degenerate findings - needs SINGLE_SOLID_MIN_VERTS; everything
+    else keeps the manifest's min_vertices."""
+    single = (int(geo.get("meshes", 0)) == 1 and qa_approved and float(geo.get("smooth_ratio", 0.0)) >= min_smooth
+              and float(geo.get("coarse_smooth_edge_ratio", 0.0)) <= max_coarse and int(geo.get("zero_area_faces", 0)) == 0)
+    return min(min_verts, SINGLE_SOLID_MIN_VERTS) if single else min_verts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="assets/catalog_manifest.json")
@@ -177,7 +189,8 @@ def main() -> None:
         mats = geo.get("materials", [])
         verts = int(geo.get("verts", 0))
         smooth_ratio = float(geo.get("smooth_ratio", 0.0))
-        topo_ok = bool(geo.get("exists")) and verts >= min_verts and smooth_ratio >= min_smooth and materials_ok(mats)
+        floor = vertex_floor(geo, qa_approved, min_verts, min_smooth, float((qa.get("thresholds") or {}).get("max_coarse_ratio", 0.25)))
+        topo_ok = bool(geo.get("exists")) and verts >= floor and smooth_ratio >= min_smooth and materials_ok(mats)
         passed = loop_proc.returncode == 0 and qa_approved and topo_ok
 
         asset["source_sha256"] = current_hash

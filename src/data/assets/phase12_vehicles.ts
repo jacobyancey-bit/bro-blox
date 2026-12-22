@@ -150,6 +150,15 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('ret_hw_ext_cord_14awg', 'Extension Cord 14/3 (coiled, NEMA 5-15)', 1.21, 0.948, 0.129),
   mkPart('ret_hw_ext_cord_16awg', 'Extension Cord 16/3 (coiled, NEMA 5-15)', 1.2, 0.948, 0.111),
   mkPart('ret_hw_roll_duct_tape', 'Duct Tape Roll', 0.383, 0.383, 0.157),
+  // trailer line (night backlog 'trailers'): utility + boat trailers, hitch balls, ball mount
+  mkPart('trl_utility_5x8', 'Utility Trailer 5x8 ft', 6.735, 11.8958, 4.7125),
+  mkPart('trl_utility_6x12', 'Utility Trailer 6x12 ft (tandem)', 7.735, 16.3958, 4.7958),
+  mkPart('trl_boat_16', 'Boat Trailer (16 ft boat)', 6.385, 20.0667, 4.2917),
+  mkPart('trl_boat_20', 'Boat Trailer (20 ft center console)', 8.265, 24.5667, 4.5042),
+  mkPart('trl_hitch_ball_1_7_8', 'Hitch Ball 1-7/8 in', 0.2031, 0.2031, 0.4708),
+  mkPart('trl_hitch_ball_2', 'Hitch Ball 2 in', 0.2167, 0.2167, 0.4912),
+  mkPart('trl_hitch_ball_2_5_16', 'Hitch Ball 2-5/16 in', 0.2505, 0.2505, 0.5683),
+  mkPart('trl_ball_mount_2', 'Ball Mount 2 in Receiver', 0.2667, 1.4042, 0.5104),
   // bicycle line (night backlog 'bicycles'): road, mountain, cruiser, kids bikes + wheels
   mkPart('bike_road_54', 'Road Bike 54 cm', 1.4698, 5.449, 3.2416),
   mkPart('bike_mtb_m', 'Trail Mountain Bike M (27.5)', 2.5638, 6.203, 3.3785),

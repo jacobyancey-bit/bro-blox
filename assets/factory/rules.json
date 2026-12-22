@@ -1,6 +1,6 @@
 {
   "_doc": "Factory rulebook: the machine source of truth for docs/FACTORY_RULES.md (its rule catalogue is generated from this file by `python scripts/p12.py rules doc`). Rules change ONLY through the override protocol (K2-K4): `p12 rules propose` -> 3 independent proofs (`p12 rules prove`) -> adopted automatically. Locked rules can never be overridden.",
-  "version": 1,
+  "version": 2,
   "proofs_required": 3,
   "areas": {
     "G": "Golden rule",
@@ -191,9 +191,17 @@
     "A2": {
       "area": "A",
       "locked": false,
-      "enforced_by": "p12 check",
-      "version": 1,
-      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate."
+      "enforced_by": "scripts/run_catalog_batch.py topology gate",
+      "version": 2,
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200).",
+      "history": [
+        {
+          "version": 1,
+          "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate.",
+          "replaced_utc": "2026-12-22T04:28:19+00:00",
+          "by": "OVR-001"
+        }
+      ]
     },
     "A3": {
       "area": "A",
@@ -498,20 +506,55 @@
       "better": "lower",
       "why": "p12 run --all 2026-12-21: 19 honest single-solid parts (slab door, glass panes, trim strips, beams, rug) rejected only by min_vertices at 115-130 verts with smooth=1.0; padding segments to pass would game the gate",
       "enforced_by": "scripts/run_catalog_batch.py topology gate",
-      "status": "open",
-      "proofs": [],
+      "status": "adopted",
+      "proofs": [
+        {
+          "asset": "part_door_slab",
+          "factory": "garage_storage",
+          "before": 1.0,
+          "after": 0.0,
+          "note": "single solid (1 mesh, smooth 1.0, coarse 0) rejected only by min_vertices 200 at ~115 verts; passes the 100-vert single-solid floor with no geometry change",
+          "utc": "2026-12-22T04:28:19+00:00"
+        },
+        {
+          "asset": "base_beam_box",
+          "factory": "architecture",
+          "before": 1.0,
+          "after": 0.0,
+          "note": "single solid (1 mesh, smooth 1.0, coarse 0) rejected only by min_vertices 200 at ~115 verts; passes the 100-vert single-solid floor with no geometry change",
+          "utc": "2026-12-22T04:28:19+00:00"
+        },
+        {
+          "asset": "town_awning_stripe_4",
+          "factory": "site_furnishings",
+          "before": 1.0,
+          "after": 0.0,
+          "note": "single solid (1 mesh, smooth 1.0, coarse 0) rejected only by min_vertices 200 at ~115 verts; passes the 100-vert single-solid floor with no geometry change",
+          "utc": "2026-12-22T04:28:19+00:00"
+        }
+      ],
       "disproofs": [],
-      "created_utc": "2026-12-22T01:44:02+00:00"
+      "created_utc": "2026-12-22T01:44:02+00:00",
+      "adopted_utc": "2026-12-22T04:28:19+00:00"
     },
     "OVR-002": {
       "rule": "A2",
-      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.",
+      "text": "Gates are deterministic and numeric (measured vs limit). Vision/VLM critique is advisory and cached; it never overrides a numeric gate. The topology vertex floor scales with part complexity: a single-solid part (one render mesh, QA approved, smooth ratio >= the gate, no coarse-curvature or degenerate findings) needs >= 100 vertices; assemblies keep min_vertices (200). A vision faceting issue is corroborated only by curvature measured on curved surfaces (coarse smooth-edge ratio, smooth ratio excluding planar faces bounded by sharp edges), never by the presence of honest flat panels.",
       "metric": "false_rejects",
       "better": "lower",
-      "why": "night shift 2026-12-21: mar_boat_jon_12 passes every numeric gate (smooth 0.93 > 0.8, coarse 0.001) but its flat transom, pram bow and seat tops keep smooth_ratio < 0.95, so any VLM 'faceting' remark is auto-corroborated; 3 attempts, parked (Q4)",
+      "why": "night shift 2026-12-21: mar_boat_jon_12 passes every numeric gate (smooth 0.93 > 0.8, coarse 0.001) but its flat transom, pram bow and seat tops keep smooth_ratio < 0.95, so any VLM 'faceting' remark is auto-corroborated; 3 attempts, parked (Q4) | rebased onto A2 v2 after OVR-001 adoption (keeps the single-solid vertex floor)",
       "enforced_by": "scripts/auto_build_loop.py vision_checks",
       "status": "open",
-      "proofs": [],
+      "proofs": [
+        {
+          "asset": "mar_boat_jon_12",
+          "factory": "marine_hull",
+          "before": 1.0,
+          "after": 0.0,
+          "note": "vision 'faceting' remark was auto-corroborated by smooth_ratio 0.94 from honest flat transom/bow/seat panels; smooth_ratio_curved = 1.0, coarse 0.0002 -> not corroborated; passes with no geometry change",
+          "utc": "2026-12-22T04:28:45+00:00"
+        }
+      ],
       "disproofs": [],
       "created_utc": "2026-12-22T03:20:49+00:00"
     }

@@ -6519,10 +6519,10 @@
       "asset_id": "part_counter_butcher",
       "script": "blender/scripts/phase9_structural/build_cabinet_system.py",
       "output_glb": "public/models/structural/part_counter_butcher.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "adbb8379ec87638bdc19addfb2c0f1769a9fae8ae1acf90fdfe58db3c25139aa",
-      "last_checked_utc": "2026-12-22T02:20:59.326270+00:00",
+      "source_sha256": "646ea4ae66f128b3ea9fa4c73d498cbbf1e9c54af057c04331a5fb1f18751574",
+      "last_checked_utc": "2026-12-22T04:22:33.983958+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/part_counter_butcher/qa_report.json",
       "last_stats": {
@@ -6539,7 +6539,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/part_counter_butcher/qa_report.json",
+      "size_bytes": 6168
     },
     {
       "asset_id": "part_counter_sink_cutout",
@@ -6715,10 +6717,10 @@
       "asset_id": "part_door_slab",
       "script": "blender/scripts/phase9_structural/build_cabinet_system.py",
       "output_glb": "public/models/structural/part_door_slab.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "adbb8379ec87638bdc19addfb2c0f1769a9fae8ae1acf90fdfe58db3c25139aa",
-      "last_checked_utc": "2026-12-22T02:22:09.239923+00:00",
+      "source_sha256": "646ea4ae66f128b3ea9fa4c73d498cbbf1e9c54af057c04331a5fb1f18751574",
+      "last_checked_utc": "2026-12-22T04:22:49.758118+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/part_door_slab/qa_report.json",
       "last_stats": {
@@ -6735,16 +6737,18 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/part_door_slab/qa_report.json",
+      "size_bytes": 6268
     },
     {
       "asset_id": "part_glass_clear",
       "script": "blender/scripts/phase9_structural/build_cabinet_system.py",
       "output_glb": "public/models/structural/part_glass_clear.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "adbb8379ec87638bdc19addfb2c0f1769a9fae8ae1acf90fdfe58db3c25139aa",
-      "last_checked_utc": "2026-12-22T02:22:19.700259+00:00",
+      "source_sha256": "646ea4ae66f128b3ea9fa4c73d498cbbf1e9c54af057c04331a5fb1f18751574",
+      "last_checked_utc": "2026-12-22T04:23:06.159643+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/part_glass_clear/qa_report.json",
       "last_stats": {
@@ -6760,17 +6764,19 @@
           1.92
         ],
         "qa_approved": true,
-        "warnings": 0
-      }
+        "warnings": 1
+      },
+      "qa_report": "assets/built/part_glass_clear/qa_report.json",
+      "size_bytes": 6188
     },
     {
       "asset_id": "part_glass_frosted",
       "script": "blender/scripts/phase9_structural/build_cabinet_system.py",
       "output_glb": "public/models/structural/part_glass_frosted.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "adbb8379ec87638bdc19addfb2c0f1769a9fae8ae1acf90fdfe58db3c25139aa",
-      "last_checked_utc": "2026-12-22T02:22:30.134691+00:00",
+      "source_sha256": "646ea4ae66f128b3ea9fa4c73d498cbbf1e9c54af057c04331a5fb1f18751574",
+      "last_checked_utc": "2026-12-22T04:23:22.614126+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/part_glass_frosted/qa_report.json",
       "last_stats": {
@@ -6787,7 +6793,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/part_glass_frosted/qa_report.json",
+      "size_bytes": 6180
     },
     {
       "asset_id": "part_glass_mullion",
@@ -8154,10 +8162,10 @@
       "asset_id": "part_chest_lid_flat",
       "script": "blender/scripts/phase9_structural/build_universal_customizables.py",
       "output_glb": "public/models/structural/part_chest_lid_flat.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "379c8fac5c95ee79e91b482ca13eb2053f8a91fd22df5b69e530d5f5dda08987",
-      "last_checked_utc": "2026-12-22T02:30:02.524546+00:00",
+      "source_sha256": "98a081db3eee3c641a2cfc0805d916545c594bfa7f42027b8c7d466828cb70ea",
+      "last_checked_utc": "2026-12-22T04:23:38.927423+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/part_chest_lid_flat/qa_report.json",
       "last_stats": {
@@ -8174,7 +8182,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/part_chest_lid_flat/qa_report.json",
+      "size_bytes": 6156
     },
     {
       "asset_id": "part_chest_tray_divider",
@@ -8489,10 +8499,10 @@
       "asset_id": "part_veh_roof_solid",
       "script": "blender/scripts/phase9_structural/build_universal_customizables.py",
       "output_glb": "public/models/structural/part_veh_roof_solid.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "379c8fac5c95ee79e91b482ca13eb2053f8a91fd22df5b69e530d5f5dda08987",
-      "last_checked_utc": "2026-12-22T02:32:12.616153+00:00",
+      "source_sha256": "98a081db3eee3c641a2cfc0805d916545c594bfa7f42027b8c7d466828cb70ea",
+      "last_checked_utc": "2026-12-22T04:23:55.604644+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/part_veh_roof_solid/qa_report.json",
       "last_stats": {
@@ -8508,8 +8518,10 @@
           0.16
         ],
         "qa_approved": true,
-        "warnings": 0
-      }
+        "warnings": 1
+      },
+      "qa_report": "assets/built/part_veh_roof_solid/qa_report.json",
+      "size_bytes": 6156
     },
     {
       "asset_id": "part_veh_roof_sunroof",
@@ -9646,10 +9658,10 @@
       "asset_id": "mod_guitar_pickup_active",
       "script": "blender/scripts/phase11_guitars/build_guitar_hardware.py",
       "output_glb": "public/models/phase11_guitars/mod_guitar_pickup_active.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "30d11b77718a3de69a4c0a8ad093598b62ce48ae554d82b6b828455372de5a74",
-      "last_checked_utc": "2026-12-22T02:39:36.411991+00:00",
+      "source_sha256": "01d0304f830ceb0ce0f54fef85c4a2b3fd334b9ec856bbc4640e69fa3d561c05",
+      "last_checked_utc": "2026-12-22T04:24:11.233967+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_guitar_pickup_active/qa_report.json",
       "last_stats": {
@@ -9666,7 +9678,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/mod_guitar_pickup_active/qa_report.json",
+      "size_bytes": 7872
     },
     {
       "asset_id": "mod_guitar_pickup_p90",
@@ -10306,10 +10320,10 @@
       "asset_id": "town_awning_stripe_4",
       "script": "blender/scripts/phase6_outdoor/build_phase6_batch2.py",
       "output_glb": "public/models/outdoor/town_awning_stripe_4.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "1c9038a7a38aaa255fe3fcfb94c5b3097250be3e55b93362f32fb1fc37e12020",
-      "last_checked_utc": "2026-12-22T02:43:21.534153+00:00",
+      "source_sha256": "07c0c12bd423e37b8bcaa9a1c3752868c5f0f2733cbd8ee82efef081742f3968",
+      "last_checked_utc": "2026-12-22T04:24:26.248176+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/town_awning_stripe_4/qa_report.json",
       "last_stats": {
@@ -10326,7 +10340,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/town_awning_stripe_4/qa_report.json",
+      "size_bytes": 6176
     },
     {
       "asset_id": "town_counter_shop_4",
@@ -10486,10 +10502,10 @@
       "asset_id": "arch_floor_tile_4x4",
       "script": "blender/scripts/phase1_arch/build_phase1_batch2.py",
       "output_glb": "public/models/arch/arch_floor_tile_4x4.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "302f604fd427a53c53f43eab9605e218bb5526a8c7cccd7b1eb930fcf4c24f64",
-      "last_checked_utc": "2026-12-22T02:44:17.751603+00:00",
+      "source_sha256": "1b8ff67b0d0e25eeb5002741f63174ff2fc4a638fa1a6fee244d7dfc4e664ccf",
+      "last_checked_utc": "2026-12-22T04:24:41.558435+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/arch_floor_tile_4x4/qa_report.json",
       "last_stats": {
@@ -10505,8 +10521,10 @@
           0.065
         ],
         "qa_approved": true,
-        "warnings": 0
-      }
+        "warnings": 1
+      },
+      "qa_report": "assets/built/arch_floor_tile_4x4/qa_report.json",
+      "size_bytes": 6104
     },
     {
       "asset_id": "arch_porch_deck_4x4",
@@ -10596,10 +10614,10 @@
       "asset_id": "arch_trim_foundation_4",
       "script": "blender/scripts/phase1_arch/build_phase1_batch2.py",
       "output_glb": "public/models/arch/arch_trim_foundation_4.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "302f604fd427a53c53f43eab9605e218bb5526a8c7cccd7b1eb930fcf4c24f64",
-      "last_checked_utc": "2026-12-22T02:44:54.566379+00:00",
+      "source_sha256": "1b8ff67b0d0e25eeb5002741f63174ff2fc4a638fa1a6fee244d7dfc4e664ccf",
+      "last_checked_utc": "2026-12-22T04:24:56.729650+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/arch_trim_foundation_4/qa_report.json",
       "last_stats": {
@@ -10616,7 +10634,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/arch_trim_foundation_4/qa_report.json",
+      "size_bytes": 7644
     },
     {
       "asset_id": "arch_trim_wainscot_4",
@@ -10797,10 +10817,10 @@
       "asset_id": "base_beam_box",
       "script": "blender/scripts/phase10_architecture/build_beams_brackets.py",
       "output_glb": "public/models/arch/base_beam_box.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2c10e2eb268bb7ab37ffaa2bb2d162fa8533362e994361dedbb31516ff02d595",
-      "last_checked_utc": "2026-12-22T02:46:02.436257+00:00",
+      "source_sha256": "fa537cc10cd5e3b65b76320a3f3c5993cee583dc58ca3982248af2599907c546",
+      "last_checked_utc": "2026-12-22T04:25:12.532186+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_beam_box/qa_report.json",
       "last_stats": {
@@ -10817,7 +10837,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/base_beam_box/qa_report.json",
+      "size_bytes": 7908
     },
     {
       "asset_id": "base_beam_glulam_arched",
@@ -10879,10 +10901,10 @@
       "asset_id": "base_beam_round_log",
       "script": "blender/scripts/phase10_architecture/build_beams_brackets.py",
       "output_glb": "public/models/arch/base_beam_round_log.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2c10e2eb268bb7ab37ffaa2bb2d162fa8533362e994361dedbb31516ff02d595",
-      "last_checked_utc": "2026-12-22T02:46:30.140415+00:00",
+      "source_sha256": "fa537cc10cd5e3b65b76320a3f3c5993cee583dc58ca3982248af2599907c546",
+      "last_checked_utc": "2026-12-22T04:25:27.551673+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_beam_round_log/qa_report.json",
       "last_stats": {
@@ -10899,7 +10921,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/base_beam_round_log/qa_report.json",
+      "size_bytes": 7880
     },
     {
       "asset_id": "base_beam_truss_gable",
@@ -11588,10 +11612,10 @@
       "asset_id": "mod_trim_baseboard_modern",
       "script": "blender/scripts/phase10_architecture/build_trim_profiles.py",
       "output_glb": "public/models/arch/mod_trim_baseboard_modern.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e9c186f01a71c1e4e0ced974a0ee32b6825b20f30b0b8a14e2cea09df55f6db2",
-      "last_checked_utc": "2026-12-22T02:50:42.167150+00:00",
+      "source_sha256": "ac5415a694dfa363e7f9460760526545eb6df0170a1bb5d5a73039358345db9f",
+      "last_checked_utc": "2026-12-22T04:25:42.718434+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_trim_baseboard_modern/qa_report.json",
       "last_stats": {
@@ -11608,7 +11632,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/mod_trim_baseboard_modern/qa_report.json",
+      "size_bytes": 7812
     },
     {
       "asset_id": "mod_trim_casing_colonial",
@@ -11670,10 +11696,10 @@
       "asset_id": "mod_trim_casing_minimal",
       "script": "blender/scripts/phase10_architecture/build_trim_profiles.py",
       "output_glb": "public/models/arch/mod_trim_casing_minimal.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e9c186f01a71c1e4e0ced974a0ee32b6825b20f30b0b8a14e2cea09df55f6db2",
-      "last_checked_utc": "2026-12-22T02:51:09.955795+00:00",
+      "source_sha256": "ac5415a694dfa363e7f9460760526545eb6df0170a1bb5d5a73039358345db9f",
+      "last_checked_utc": "2026-12-22T04:25:57.757427+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_trim_casing_minimal/qa_report.json",
       "last_stats": {
@@ -11690,16 +11716,18 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/mod_trim_casing_minimal/qa_report.json",
+      "size_bytes": 7812
     },
     {
       "asset_id": "mod_trim_chair_rail_bevel",
       "script": "blender/scripts/phase10_architecture/build_trim_profiles.py",
       "output_glb": "public/models/arch/mod_trim_chair_rail_bevel.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e9c186f01a71c1e4e0ced974a0ee32b6825b20f30b0b8a14e2cea09df55f6db2",
-      "last_checked_utc": "2026-12-22T02:51:19.238520+00:00",
+      "source_sha256": "ac5415a694dfa363e7f9460760526545eb6df0170a1bb5d5a73039358345db9f",
+      "last_checked_utc": "2026-12-22T04:26:12.828303+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_trim_chair_rail_bevel/qa_report.json",
       "last_stats": {
@@ -11716,16 +11744,18 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/mod_trim_chair_rail_bevel/qa_report.json",
+      "size_bytes": 7784
     },
     {
       "asset_id": "mod_trim_chair_rail_bullnose",
       "script": "blender/scripts/phase10_architecture/build_trim_profiles.py",
       "output_glb": "public/models/arch/mod_trim_chair_rail_bullnose.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e9c186f01a71c1e4e0ced974a0ee32b6825b20f30b0b8a14e2cea09df55f6db2",
-      "last_checked_utc": "2026-12-22T02:51:28.516967+00:00",
+      "source_sha256": "ac5415a694dfa363e7f9460760526545eb6df0170a1bb5d5a73039358345db9f",
+      "last_checked_utc": "2026-12-22T04:26:27.987465+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_trim_chair_rail_bullnose/qa_report.json",
       "last_stats": {
@@ -11741,17 +11771,19 @@
           0.2
         ],
         "qa_approved": true,
-        "warnings": 0
-      }
+        "warnings": 1
+      },
+      "qa_report": "assets/built/mod_trim_chair_rail_bullnose/qa_report.json",
+      "size_bytes": 7796
     },
     {
       "asset_id": "mod_trim_chair_rail_flat",
       "script": "blender/scripts/phase10_architecture/build_trim_profiles.py",
       "output_glb": "public/models/arch/mod_trim_chair_rail_flat.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e9c186f01a71c1e4e0ced974a0ee32b6825b20f30b0b8a14e2cea09df55f6db2",
-      "last_checked_utc": "2026-12-22T02:51:37.780378+00:00",
+      "source_sha256": "ac5415a694dfa363e7f9460760526545eb6df0170a1bb5d5a73039358345db9f",
+      "last_checked_utc": "2026-12-22T04:26:43.079863+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_trim_chair_rail_flat/qa_report.json",
       "last_stats": {
@@ -11768,7 +11800,9 @@
         ],
         "qa_approved": true,
         "warnings": 0
-      }
+      },
+      "qa_report": "assets/built/mod_trim_chair_rail_flat/qa_report.json",
+      "size_bytes": 7812
     },
     {
       "asset_id": "mod_trim_crown_cove",
@@ -12273,10 +12307,10 @@
       "asset_id": "liv_rug_woven_6x4",
       "script": "blender/scripts/phase3_living/build_phase3_batch2.py",
       "output_glb": "public/models/living/liv_rug_woven_6x4.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "54d26560c8b336fe51d1f022dd0649476e41b1e709728fbe356a482dc15e89ba",
-      "last_checked_utc": "2026-12-22T02:54:16.527485+00:00",
+      "source_sha256": "a87279494b774a55bafa2ab82487582b0ecb23ad8aeaf3fc6a5e2a36939080a6",
+      "last_checked_utc": "2026-12-22T04:26:58.261848+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/liv_rug_woven_6x4/qa_report.json",
       "last_stats": {
@@ -12292,8 +12326,10 @@
           0.04
         ],
         "qa_approved": true,
-        "warnings": 0
-      }
+        "warnings": 1
+      },
+      "qa_report": "assets/built/liv_rug_woven_6x4/qa_report.json",
+      "size_bytes": 6068
     },
     {
       "asset_id": "liv_sofa_loveseat",
@@ -12621,10 +12657,10 @@
       "asset_id": "bath_trim_tile_4",
       "script": "blender/scripts/phase5_bathroom/build_phase5_batch2.py",
       "output_glb": "public/models/bathroom/bath_trim_tile_4.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "ecd2bd6d6aa7f7adbb7993182f9d3307a8ee4beffd3f81911dabd924f628d838",
-      "last_checked_utc": "2026-12-22T02:56:06.967440+00:00",
+      "source_sha256": "6199e1b57b29b7d9013e72e385fae2f43c40ddd668959cf24ccf2866a97f9745",
+      "last_checked_utc": "2026-12-22T04:27:13.173563+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bath_trim_tile_4/qa_report.json",
       "last_stats": {
@@ -12640,8 +12676,10 @@
           4.0
         ],
         "qa_approved": true,
-        "warnings": 0
-      }
+        "warnings": 1
+      },
+      "qa_report": "assets/built/bath_trim_tile_4/qa_report.json",
+      "size_bytes": 6068
     },
     {
       "asset_id": "bath_tub_clawfoot",
@@ -13451,11 +13489,11 @@
       "asset_id": "mar_boat_jon_12",
       "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
       "output_glb": "public/models/phase12_vehicles/mar_boat_jon_12.glb",
-      "status": "needs_review",
+      "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "19ab1dff49072533b4b7296be641414180062e88b14b975262c9928bb95117e1",
-      "last_checked_utc": "2026-12-22T03:19:47.325256+00:00",
-      "last_qa_reason": "vision",
+      "source_sha256": "726493808dcebb5fe168485539b2cb30bcfc66a8da951d983cd3b891d5673f00",
+      "last_checked_utc": "2026-12-22T04:27:28.781294+00:00",
+      "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_boat_jon_12/qa_report.json",
       "last_stats": {
         "vertices": 9759,
@@ -13470,11 +13508,11 @@
           12.0455,
           1.6447
         ],
-        "qa_approved": false,
-        "warnings": 0
+        "qa_approved": true,
+        "warnings": 1
       },
       "qa_report": "assets/built/mar_boat_jon_12/qa_report.json",
-      "size_bytes": 253236
+      "size_bytes": 340212
     },
     {
       "asset_id": "mar_boat_fishing_16",
@@ -14515,6 +14553,255 @@
       },
       "qa_report": "assets/built/bike_wheel_584/qa_report.json",
       "size_bytes": 417116
+    },
+    {
+      "asset_id": "trl_utility_5x8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_utility_5x8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
+      "last_checked_utc": "2026-12-22T04:31:16.689197+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_utility_5x8/qa_report.json",
+      "last_stats": {
+        "vertices": 11119,
+        "tris": 16584,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Deck_Wood",
+          "Lamp_Amber",
+          "Lamp_Red",
+          "Paint_Frame_Black",
+          "Rim_White",
+          "Steel_Galvanized",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          6.735,
+          11.8958,
+          4.7125
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_utility_5x8/qa_report.json",
+      "size_bytes": 414200
+    },
+    {
+      "asset_id": "trl_utility_6x12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_utility_6x12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
+      "last_checked_utc": "2026-12-22T04:31:33.284066+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_utility_6x12/qa_report.json",
+      "last_stats": {
+        "vertices": 15400,
+        "tris": 23680,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Deck_Wood",
+          "Lamp_Amber",
+          "Lamp_Red",
+          "Paint_Frame_Black",
+          "Rim_White",
+          "Steel_Galvanized",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.735,
+          16.3958,
+          4.7958
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_utility_6x12/qa_report.json",
+      "size_bytes": 544972
+    },
+    {
+      "asset_id": "trl_boat_16",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_boat_16.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
+      "last_checked_utc": "2026-12-22T04:31:49.121589+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_boat_16/qa_report.json",
+      "last_stats": {
+        "vertices": 8458,
+        "tris": 13612,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bunk_Carpet",
+          "Lamp_Amber",
+          "Lamp_Red",
+          "Paint_Frame_Black",
+          "Rim_White",
+          "Steel_Galvanized",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          6.385,
+          20.0667,
+          4.2917
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_boat_16/qa_report.json",
+      "size_bytes": 309632
+    },
+    {
+      "asset_id": "trl_boat_20",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_boat_20.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
+      "last_checked_utc": "2026-12-22T04:32:05.055992+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_boat_20/qa_report.json",
+      "last_stats": {
+        "vertices": 8918,
+        "tris": 14364,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Bunk_Carpet",
+          "Lamp_Amber",
+          "Lamp_Red",
+          "Paint_Frame_Black",
+          "Rim_White",
+          "Steel_Galvanized",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          8.265,
+          24.5667,
+          4.5042
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_boat_20/qa_report.json",
+      "size_bytes": 330056
+    },
+    {
+      "asset_id": "trl_hitch_ball_1_7_8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_hitch_ball_1_7_8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e7d7a42be61cb7d9e8b46a7847f9e43a69aa714bbcc40fba45fe69cf8af28bec",
+      "last_checked_utc": "2026-12-22T04:29:55.305344+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_hitch_ball_1_7_8/qa_report.json",
+      "last_stats": {
+        "vertices": 1242,
+        "tris": 2480,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Chrome"
+        ],
+        "bbox_xyz": [
+          0.2031,
+          0.2031,
+          0.4708
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_hitch_ball_1_7_8/qa_report.json",
+      "size_bytes": 47584
+    },
+    {
+      "asset_id": "trl_hitch_ball_2",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_hitch_ball_2.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e7d7a42be61cb7d9e8b46a7847f9e43a69aa714bbcc40fba45fe69cf8af28bec",
+      "last_checked_utc": "2026-12-22T04:30:09.569389+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_hitch_ball_2/qa_report.json",
+      "last_stats": {
+        "vertices": 1242,
+        "tris": 2480,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Chrome"
+        ],
+        "bbox_xyz": [
+          0.2167,
+          0.2167,
+          0.4912
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_hitch_ball_2/qa_report.json",
+      "size_bytes": 47660
+    },
+    {
+      "asset_id": "trl_hitch_ball_2_5_16",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_hitch_ball_2_5_16.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e7d7a42be61cb7d9e8b46a7847f9e43a69aa714bbcc40fba45fe69cf8af28bec",
+      "last_checked_utc": "2026-12-22T04:30:23.688325+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_hitch_ball_2_5_16/qa_report.json",
+      "last_stats": {
+        "vertices": 1242,
+        "tris": 2480,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Chrome"
+        ],
+        "bbox_xyz": [
+          0.2505,
+          0.2505,
+          0.5683
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_hitch_ball_2_5_16/qa_report.json",
+      "size_bytes": 47664
+    },
+    {
+      "asset_id": "trl_ball_mount_2",
+      "script": "blender/scripts/phase12_vehicles/build_factory_trailer.py",
+      "output_glb": "public/models/phase12_vehicles/trl_ball_mount_2.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e7d7a42be61cb7d9e8b46a7847f9e43a69aa714bbcc40fba45fe69cf8af28bec",
+      "last_checked_utc": "2026-12-22T04:30:38.978783+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/trl_ball_mount_2/qa_report.json",
+      "last_stats": {
+        "vertices": 1717,
+        "tris": 3168,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Steel_Chrome",
+          "Steel_Powdercoat_Black"
+        ],
+        "bbox_xyz": [
+          0.2667,
+          1.4042,
+          0.5104
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/trl_ball_mount_2/qa_report.json",
+      "size_bytes": 68260
     }
   ]
 }

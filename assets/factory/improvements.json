@@ -8,16 +8,25 @@
       "rule": "geometry:vision",
       "factories": [
         "architecture",
-        "linen"
+        "bathroom",
+        "garage_storage",
+        "linen",
+        "living",
+        "marine_hull",
+        "structural_steel"
       ],
       "assets": [
+        "arch_floor_tile_4x4",
         "base_win_arched_transom",
+        "bath_trim_tile_4",
         "decor_guitar_hanger",
         "decor_mirror_full",
         "decor_painting_lg",
         "decor_painting_md",
         "decor_painting_sm",
         "decor_painting_triptych",
+        "liv_rug_woven_6x4",
+        "mar_boat_jon_12",
         "mod_engine_battery",
         "mod_engine_cold_air_intake",
         "mod_engine_supercharger",
@@ -26,6 +35,9 @@
         "mod_exhaust_stock_single",
         "mod_interior_classic_bench",
         "mod_susp_heavy_leaf",
+        "mod_trim_chair_rail_bullnose",
+        "part_glass_clear",
+        "part_veh_roof_solid",
         "ret_lin_rug_5x8",
         "ret_lin_rug_8x10",
         "ret_lin_rug_runner_2x8"
@@ -34,7 +46,7 @@
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "vision: Visible low-poly faceting on the bottom surface [not corroborated: smooth/curvature metrics OK]",
-      "last_seen_utc": "2026-12-22T03:41:07.081895+00:00"
+      "last_seen_utc": "2026-12-22T04:32:41.652086+00:00"
     },
     "cockpit|geometry:geometry": {
       "status": "resolved",
@@ -153,7 +165,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 16.6%",
-      "last_seen_utc": "2026-12-22T03:41:07.081901+00:00"
+      "last_seen_utc": "2026-12-22T04:32:41.652092+00:00"
     },
     "chassis|conformance:height_ft": {
       "status": "open",
@@ -170,7 +182,7 @@
       "severity": "warn",
       "fix": "drive this dimension from standards.platform(...) instead of a hand-typed number",
       "example": "sedan_ev_reference vs compact_sedan: 14.7%",
-      "last_seen_utc": "2026-12-22T03:41:07.081907+00:00"
+      "last_seen_utc": "2026-12-22T04:32:41.652097+00:00"
     },
     "contract|assembly:gap": {
       "status": "resolved",
@@ -260,7 +272,7 @@
       "severity": "warn",
       "fix": "reuse an existing family member (part_families.json) or add the part to a family",
       "example": "R1 unowned_part: base_chassis_truck looks like a chassis_platform part but belongs to no family member",
-      "last_seen_utc": "2026-12-22T03:41:07.081912+00:00"
+      "last_seen_utc": "2026-12-22T04:32:41.652102+00:00"
     },
     "contract|geometry:geometry": {
       "status": "open",
@@ -288,7 +300,7 @@
       "severity": "warn",
       "fix": "tighten the factory primitive so the geometry gate passes by construction",
       "example": "geometry: detached Accent_CBMic -> nearest Interior_CBUnit gap 0.02 ft",
-      "last_seen_utc": "2026-12-22T03:41:07.081879+00:00"
+      "last_seen_utc": "2026-12-22T04:32:41.652053+00:00"
     },
     "architecture|geometry:vision": {
       "status": "resolved",
@@ -324,7 +336,7 @@
       "severity": "fail",
       "fix": "join pieces with connect_between / pipe_route in the factory instead of floating boxes",
       "example": "floating ['Accent_CBMic']",
-      "last_seen_utc": "2026-12-22T03:41:07.081885+00:00"
+      "last_seen_utc": "2026-12-22T04:32:41.652060+00:00"
     }
   }
 }

@@ -176,7 +176,9 @@ def vision_checks(vis: dict | None, geo: dict | None) -> tuple[list[str], list[s
         return [], [f"vision: unavailable ({vis['error']})"]
     fails, warns = [], []
     geo = geo or {}
-    faceted = geo.get("smooth_ratio", 1.0) < 0.95 or geo.get("coarse_smooth_edge_ratio", 0.0) > 0.10
+    # OVR-002: corroborate faceting with curvature measured on curved surfaces only (honest flat panels excluded)
+    curved = geo.get("smooth_ratio_curved", geo.get("smooth_ratio", 1.0))
+    faceted = curved < 0.95 or geo.get("coarse_smooth_edge_ratio", 0.0) > 0.10
     detached = bool(geo.get("detached_unpaired"))
     for issue in vis.get("issues", []):
         low = issue.lower()

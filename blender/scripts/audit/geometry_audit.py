@@ -24,6 +24,8 @@ from mathutils import Vector
 
 COLLIDER_PREFIXES = ("Collider_", "UCX_", "COL_")
 COARSE_DEG = 40.0
+FACET_MIN_DEG = 1.0        # OVR-002: flat neighbours closer than this are one planar panel
+COARSE_DEG_FLAT = 40.0     # OVR-002: flat neighbours beyond this meet at an intended crease
 
 
 def parse_args():
@@ -91,7 +93,7 @@ def audit_scene(objs, info: dict | None = None) -> dict:
     info["materials"] = sorted({m.name for o in meshes for m in o.data.materials if m})
 
     verts = tris = nan_verts = zero_faces = non_manifold = 0
-    area_total = area_smooth = 0.0
+    area_total = area_smooth = area_faceted = 0.0
     smooth_len = coarse_len = 0.0
     part_boxes, part_owner = [], []
     deps = bpy.context.evaluated_depsgraph_get()
@@ -102,17 +104,32 @@ def audit_scene(objs, info: dict | None = None) -> dict:
         bm.from_object(obj, deps)
         bm.transform(mw)
         bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
         bm.normal_update()
         verts += len(bm.verts)
         tris += sum(len(f.verts) - 2 for f in bm.faces)
         nan_verts += sum(1 for v in bm.verts if any(math.isnan(c) or math.isinf(c) for c in v.co))
+        flat_edges: dict = {}                       # OVR-002: flat faces keyed by position-rounded edges
         for f in bm.faces:
             a = f.calc_area()
             area_total += a
             if f.smooth:
                 area_smooth += a
+            elif a >= 1e-10:
+                for e in f.edges:
+                    k = tuple(sorted(tuple(round(c, 4) for c in v.co) for v in e.verts))
+                    flat_edges.setdefault(k, []).append(f.index)
             if a < 1e-10:
                 zero_faces += 1
+        faceted_faces = set()                       # flat face next to a flat face at a shallow angle = faceting
+        for fl in flat_edges.values():
+            for i in range(len(fl)):
+                for j in range(i + 1, len(fl)):
+                    fa, fb = bm.faces[fl[i]], bm.faces[fl[j]]
+                    ang = math.degrees(fa.normal.angle(fb.normal, 0.0))
+                    if FACET_MIN_DEG < ang < COARSE_DEG_FLAT:
+                        faceted_faces.update((fl[i], fl[j]))
+        area_faceted += sum(bm.faces[i].calc_area() for i in faceted_faces)
         for e in bm.edges:
             lf = e.link_faces
             if len(lf) != 2:
@@ -146,7 +163,9 @@ def audit_scene(objs, info: dict | None = None) -> dict:
     info.update({"verts": verts, "tris": tris, "nan_verts": nan_verts, "zero_area_faces": zero_faces,
                  "non_manifold_edges": non_manifold,
                  "smooth_ratio": round(area_smooth / area_total, 4) if area_total else 0.0,
-                 "coarse_smooth_edge_ratio": round(coarse_len / smooth_len, 4) if smooth_len else 0.0})
+                 "coarse_smooth_edge_ratio": round(coarse_len / smooth_len, 4) if smooth_len else 0.0,
+                 # OVR-002: shading of curved surfaces only - honest flat panels (bounded by creases) are excluded
+                 "smooth_ratio_curved": round(area_smooth / (area_smooth + area_faceted), 4) if area_smooth + area_faceted else 1.0})
     if not part_boxes:
         info.update({"bbox_size": [0, 0, 0], "islands": 0, "max_island_gap": 0.0})
         return info
