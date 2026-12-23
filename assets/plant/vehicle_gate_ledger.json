@@ -1,0 +1,83 @@
+{
+ "_about": "Vehicle verification gate results (scripts/vehicle_gate.py, clay mode). Written by the gate; do not hand-edit.",
+ "car_hatchback_5door": {
+  "avatar_fit": "5293bb1c3ec448da",
+  "date": "2026-12-23 10:57",
+  "dims": {
+   "height_in": 57.7,
+   "length_in": 168.9,
+   "width_in": 72.6
+  },
+  "factory": "8bb605820fc85f02",
+  "fails": 0,
+  "gate": "57bf396bd521792f",
+  "glb": "b2404c88f7800e60",
+  "passed": true,
+  "seed": 0,
+  "spec": "2970b51c0d8c9e41"
+ },
+ "car_pickup_crewcab": {
+  "avatar_fit": "5293bb1c3ec448da",
+  "date": "2026-12-23 10:57",
+  "dims": {
+   "height_in": 74.4,
+   "length_in": 237.2,
+   "width_in": 82.6
+  },
+  "factory": "8bb605820fc85f02",
+  "fails": 0,
+  "gate": "57bf396bd521792f",
+  "glb": "c4eabf2947d1f5f0",
+  "passed": true,
+  "seed": 0,
+  "spec": "2970b51c0d8c9e41"
+ },
+ "car_sedan_4door": {
+  "avatar_fit": "5293bb1c3ec448da",
+  "date": "2026-12-23 10:57",
+  "dims": {
+   "height_in": 58.2,
+   "length_in": 190.5,
+   "width_in": 75.2
+  },
+  "factory": "8bb605820fc85f02",
+  "fails": 0,
+  "gate": "57bf396bd521792f",
+  "glb": "341cc76ebc8c3434",
+  "passed": true,
+  "seed": 0,
+  "spec": "2970b51c0d8c9e41"
+ },
+ "car_wagon": {
+  "avatar_fit": "5293bb1c3ec448da",
+  "date": "2026-12-23 10:57",
+  "dims": {
+   "height_in": 60.3,
+   "length_in": 189.9,
+   "width_in": 74.6
+  },
+  "factory": "8bb605820fc85f02",
+  "fails": 0,
+  "gate": "57bf396bd521792f",
+  "glb": "4f24cd5a17fb0bab",
+  "passed": true,
+  "seed": 0,
+  "spec": "2970b51c0d8c9e41"
+ },
+ "veh_sedan_reference": {
+  "avatar_fit": "5293bb1c3ec448da",
+  "date": "2026-12-23 10:57",
+  "dims": {
+   "height_in": 57.6,
+   "length_in": 183.9,
+   "width_in": 73.6
+  },
+  "factory": "8bb605820fc85f02",
+  "fails": 0,
+  "gate": "57bf396bd521792f",
+  "glb": "7142b1f0a1da020a",
+  "passed": true,
+  "seed": 0,
+  "spec": "2970b51c0d8c9e41"
+ }
+}

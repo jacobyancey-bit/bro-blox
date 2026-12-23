@@ -1,0 +1,37 @@
+{
+  "_about": "Per-class reference spec for the vehicle verification gate (contract stage 5; scripts/vehicle_gate.py). Ranges are the game's pinned targets in inches. Cabins are sized from assets/standards/avatar_fit.json (the base avatar), not from adult SAE manikins, so heights run taller than the real class.",
+  "_sources": [
+    "US EPA size classes (40 CFR 600.315): interior-volume classes for compact / mid-size / large cars and small pickups",
+    "SAE J1100 interior and exterior dimension definitions (L101 wheelbase, L103 length, W103 width, H101 height, H61 effective headroom)",
+    "Game avatar fit: assets/standards/avatar_fit.json (generated from src/engine/avatarPoseRig.ts)"
+  ],
+  "gate": {
+    "contact_tol_ft": 0.05,
+    "min_arch_clearance_in": 0.75,
+    "tile_px": [900, 560],
+    "dims_exclude": ["Mirror_", "Antenna_", "Wiper_"],
+    "graph_roots": ["Body_Shell"],
+    "arch_panels": ["Body_", "Door_", "Bumper_", "Trim_", "Lamp_", "Pillar_", "Deck_", "Bed_", "Tailgate"],
+    "cabin_ignore": ["Seat_", "Steering_", "Dash_", "Mirror_Interior", "_Envelope"],
+    "cabin_cutaway": ["Door_", "Glass_Side", "Glass_Quarter", "Pillar_B", "Pillar_Quarter", "Pillar_C", "Mirror_", "Trim_Belt", "Trim_Character", "Handle_"],
+    "views": ["front34", "rear34", "side", "arch", "cabin"]
+  },
+  "classes": {
+    "sedan": {
+      "ids": ["car_sedan_4door", "veh_sedan_reference"],
+      "ranges_in": {"length_in": [180, 200], "width_in": [70, 80], "height_in": [56, 72]}
+    },
+    "hatchback": {
+      "ids": ["car_hatchback_5door"],
+      "ranges_in": {"length_in": [155, 175], "width_in": [66, 78], "height_in": [56, 74]}
+    },
+    "wagon": {
+      "ids": ["car_wagon"],
+      "ranges_in": {"length_in": [180, 200], "width_in": [70, 80], "height_in": [58, 76]}
+    },
+    "pickup": {
+      "ids": ["car_pickup_crewcab"],
+      "ranges_in": {"length_in": [215, 245], "width_in": [75, 86], "height_in": [68, 84]}
+    }
+  }
+}
