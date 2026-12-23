@@ -306,7 +306,7 @@ export const App: React.FC = () => {
               (radial menu) restores everything. */}
           {hudAll && <TopBar />}
           {hudAll && <CameraNavBar />}
-          {(hudAll || tileBuild || selectedWallId != null || (mode === 'architect' && hoveredPart != null)) && <InspectorCard />}
+          {(hudAll || selectedWallId != null || (mode === 'architect' && hoveredPart != null)) && <InspectorCard />}
           <BuilderCrosshair />
           {(hudAll || mode === 'architect' || tileBuild) && <Toolbelt />}
           {(hudAll || tileBuild) && <GridEditPanel />}

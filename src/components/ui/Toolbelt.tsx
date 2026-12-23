@@ -27,6 +27,8 @@ import { furniturePrice, MaterialId } from '../../data/interactions';
 import { FurnitureThumbnail } from './FurnitureThumbnail';
 import { DEFAULT_LOT_ID, LOTS } from '../../data/lots';
 import { WorldTileHud } from './WorldTileHud';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { useHudStore } from '../../store/useHudStore';
 
 const TOOL_MATERIAL_MAP: Partial<Record<BuilderTool, MaterialId>> = {
   sheathing: 'sheathing',
@@ -122,6 +124,8 @@ function ClearLotButton() {
 
 export const Toolbelt: React.FC = () => {
   const mode = useGameStore((s) => s.mode);
+  const tileActive = useWorldTileStore((s) => s.active);
+  const hudAll = useHudStore((s) => s.allPanels);
   const activeTool = useGameStore((s) => s.activeTool);
   const paintColor = useGameStore((s) => s.paintColor);
   const paintSheen = useGameStore((s) => s.paintSheen);
@@ -194,6 +198,15 @@ export const Toolbelt: React.FC = () => {
 
   const currentPack = DECOR_PACKS.find((p) => p.id === activeDecorPack) ?? DECOR_PACKS[0];
   const showPaintPicker = activeTab === 'carpentry' && (activeTool === 'paintbrush' || activeTool === 'roller');
+
+  // Tile Build (contextual HUD): only the tile palette, not the house tools.
+  if (mode === 'builder' && tileActive && !hudAll) {
+    return (
+      <div data-toolbelt="true" className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
+        <WorldTileHud />
+      </div>
+    );
+  }
 
   return (
     <div data-toolbelt="true" className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
