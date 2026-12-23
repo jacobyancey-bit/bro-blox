@@ -499,6 +499,55 @@ def _plant_target():
     return asset, out
 
 
+_HELPER_PREFIX = ("Collider_", "Socket_", "Mount_", "Anchor_", "Port_")
+
+
+def visual_bbox():
+    """World-space bounds of every rendered mesh in the scene (the export scope), helpers and colliders excluded."""
+    lo, hi = [float("inf")] * 3, [float("-inf")] * 3
+    for ob in bpy.context.scene.objects:
+        if ob.type != "MESH" or ob.hide_render or ob.name.startswith(_HELPER_PREFIX):
+            continue
+        for c in ob.bound_box:
+            w = ob.matrix_world @ Vector(c)
+            for k in range(3):
+                lo[k], hi[k] = min(lo[k], w[k]), max(hi[k], w[k])
+    return None if lo[0] == float("inf") else (lo, hi)
+
+
+def trim_colliders(tol=1e-4):
+    """Clamp every Collider_* box to the visible mesh just before export (all builders, legacy and contract).
+    Bot finding (fix wave 1): typed collider sizes stuck out past the mesh - invisible walls, e.g. the avatar stood
+    on air 5 in above the toy chest. Colliders smaller than the mesh (trunk-only trees, walk-under canopies) are
+    kept as they are; a collider that does not overlap the mesh at all is left alone. Returns names trimmed."""
+    vb = visual_bbox()
+    if vb is None:
+        return []
+    lo, hi = vb
+    trimmed = []
+    for ob in bpy.context.scene.objects:
+        if ob.type != "MESH" or not ob.name.startswith("Collider_"):
+            continue
+        mw = ob.matrix_world
+        pts = [mw @ v.co for v in ob.data.vertices]
+        if not pts:
+            continue
+        clo = [min(p[k] for p in pts) for k in range(3)]
+        chi = [max(p[k] for p in pts) for k in range(3)]
+        if any(min(chi[k], hi[k]) - max(clo[k], lo[k]) <= tol for k in range(3)):
+            continue  # no overlap with the mesh: leave it
+        if all(clo[k] >= lo[k] - tol and chi[k] <= hi[k] + tol for k in range(3)):
+            continue  # already inside
+        inv = mw.inverted()
+        for v, p in zip(ob.data.vertices, pts):
+            v.co = inv @ Vector(tuple(min(max(p[k], lo[k]), hi[k]) for k in range(3)))
+        ob.data.update()
+        trimmed.append(ob.name)
+    if trimmed:
+        print(f"[hb_helpers] trimmed colliders to the visible mesh: {trimmed}")
+    return trimmed
+
+
 def export_glb(filepath, phase_folder=None):
     """Export the scene as GLB. Under a plant build (--asset/--output) every legacy builder behaves like the contract:
     only the target asset is written, to the sandbox --output path; sibling products are skipped (P4)."""
@@ -513,6 +562,7 @@ def export_glb(filepath, phase_folder=None):
         if out:
             filepath = out if os.path.isabs(out) else os.path.join(REPO_ROOT, out)
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
+    trim_colliders()                # bot fix wave 1: no invisible walls past the mesh
     finish_smooth(only_flat=True)   # raw primitives a builder never shaded + collapsed bevels (geometry gate, G1)
     bpy.ops.export_scene.gltf(
         filepath=filepath,

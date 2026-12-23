@@ -18,8 +18,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 197244,
-      "source_sha256": "62392c4b9a49228c8f6115524f20e0f6923782fafd026fe0816d58801562da97",
-      "last_checked_utc": "2026-12-22T01:44:16.908484+00:00",
+      "source_sha256": "02e970a24b6888617f0953397f5e5f2a5f739d952edf4fb8a252079cd68867b5",
+      "last_checked_utc": "2026-12-23T04:15:15.382020+00:00",
       "last_stats": {
         "vertices": 4921,
         "tris": 6880,
@@ -49,8 +49,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 241764,
-      "source_sha256": "62392c4b9a49228c8f6115524f20e0f6923782fafd026fe0816d58801562da97",
-      "last_checked_utc": "2026-12-22T01:44:27.398900+00:00",
+      "source_sha256": "02e970a24b6888617f0953397f5e5f2a5f739d952edf4fb8a252079cd68867b5",
+      "last_checked_utc": "2026-12-23T04:15:25.540088+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_chassis_van/qa_report.json",
       "last_stats": {
@@ -406,8 +406,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 16900,
-      "source_sha256": "e72caf23ead32a8e0ce959c96d925d53230153b7f6485ef52dde9edc072bff49",
-      "last_checked_utc": "2026-12-22T01:46:37.683508+00:00",
+      "source_sha256": "ec76cdd2fadb91f1f9e2fae063a7f866f51b7e9b3e74dc17cd91c69b716c592d",
+      "last_checked_utc": "2026-12-23T04:15:36.239869+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_bed_toolbox_chrome/qa_report.json",
       "last_stats": {
@@ -523,8 +523,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 104524,
-      "source_sha256": "e72caf23ead32a8e0ce959c96d925d53230153b7f6485ef52dde9edc072bff49",
-      "last_checked_utc": "2026-12-22T01:47:19.371760+00:00",
+      "source_sha256": "ec76cdd2fadb91f1f9e2fae063a7f866f51b7e9b3e74dc17cd91c69b716c592d",
+      "last_checked_utc": "2026-12-23T04:15:47.120373+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_bumper_chrome_stock/qa_report.json",
       "last_stats": {
@@ -1021,8 +1021,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 18344,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T01:50:10.490927+00:00",
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:15:57.082543+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_engine_cold_air_intake/qa_report.json",
       "last_stats": {
@@ -1079,9 +1079,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_engine_inline4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 19560,
-      "source_sha256": "62392c4b9a49228c8f6115524f20e0f6923782fafd026fe0816d58801562da97",
-      "last_checked_utc": "2026-12-22T01:50:30.505361+00:00",
+      "size_bytes": 19608,
+      "source_sha256": "02e970a24b6888617f0953397f5e5f2a5f739d952edf4fb8a252079cd68867b5",
+      "last_checked_utc": "2026-12-23T04:16:07.076835+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_engine_inline4/qa_report.json",
       "last_stats": {
@@ -1139,9 +1139,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_engine_supercharger.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 40052,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T01:50:50.869056+00:00",
+      "size_bytes": 40032,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:16:17.124019+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_engine_supercharger/qa_report.json",
       "last_stats": {
@@ -1169,9 +1169,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_exhaust_dual_chrome.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 44612,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T01:51:00.953743+00:00",
+      "size_bytes": 44644,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:16:27.029055+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_exhaust_dual_chrome/qa_report.json",
       "last_stats": {
@@ -1200,8 +1200,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 32836,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T01:51:11.215241+00:00",
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:16:36.918433+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_exhaust_offroad_stack/qa_report.json",
       "last_stats": {
@@ -1228,9 +1228,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_exhaust_side_exit.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 38136,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T01:51:21.266697+00:00",
+      "size_bytes": 38192,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:16:46.883078+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_exhaust_side_exit/qa_report.json",
       "last_stats": {
@@ -1258,9 +1258,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_exhaust_stock_single.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 26912,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T01:51:31.363457+00:00",
+      "size_bytes": 26916,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:16:56.741928+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_exhaust_stock_single/qa_report.json",
       "last_stats": {
@@ -1433,8 +1433,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 29512,
-      "source_sha256": "d1b7806b7ebb855e9caff8c34d0ec351fbfcc1cccf261c8de6b628344507c605",
-      "last_checked_utc": "2026-12-22T01:52:33.241071+00:00",
+      "source_sha256": "be870a3a2237915f44d71b7c1b5be659e9e4544c5bbf0398d7a66fb146b4c3cd",
+      "last_checked_utc": "2026-12-23T04:17:07.310205+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_gauges_analog_triple/qa_report.json",
       "last_stats": {
@@ -1461,9 +1461,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_gauges_digital_hud.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 30684,
-      "source_sha256": "d1b7806b7ebb855e9caff8c34d0ec351fbfcc1cccf261c8de6b628344507c605",
-      "last_checked_utc": "2026-12-22T01:52:43.964095+00:00",
+      "size_bytes": 30688,
+      "source_sha256": "be870a3a2237915f44d71b7c1b5be659e9e4544c5bbf0398d7a66fb146b4c3cd",
+      "last_checked_utc": "2026-12-23T04:17:17.919068+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_gauges_digital_hud/qa_report.json",
       "last_stats": {
@@ -1577,8 +1577,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 735016,
-      "source_sha256": "a24c8d6ef68361999358a69a74d56baa6327dc981237c82196ce489be196241a",
-      "last_checked_utc": "2026-12-22T01:53:31.088461+00:00",
+      "source_sha256": "3c68931d94c937f2561de525b907735665609dbc4a53855741771ada8dc0ac91",
+      "last_checked_utc": "2026-12-23T04:17:32.198385+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_interior_classic_bench/qa_report.json",
       "last_stats": {
@@ -1611,9 +1611,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_interior_luxury_lounge.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 757716,
-      "source_sha256": "a24c8d6ef68361999358a69a74d56baa6327dc981237c82196ce489be196241a",
-      "last_checked_utc": "2026-12-22T01:53:45.647689+00:00",
+      "size_bytes": 757720,
+      "source_sha256": "3c68931d94c937f2561de525b907735665609dbc4a53855741771ada8dc0ac91",
+      "last_checked_utc": "2026-12-23T04:17:46.584520+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_interior_luxury_lounge/qa_report.json",
       "last_stats": {
@@ -1646,8 +1646,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 763928,
-      "source_sha256": "a24c8d6ef68361999358a69a74d56baa6327dc981237c82196ce489be196241a",
-      "last_checked_utc": "2026-12-22T01:54:00.467290+00:00",
+      "source_sha256": "3c68931d94c937f2561de525b907735665609dbc4a53855741771ada8dc0ac91",
+      "last_checked_utc": "2026-12-23T04:18:00.893722+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_interior_sport_bucket/qa_report.json",
       "last_stats": {
@@ -1677,9 +1677,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_interior_work_utility.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 719332,
-      "source_sha256": "a24c8d6ef68361999358a69a74d56baa6327dc981237c82196ce489be196241a",
-      "last_checked_utc": "2026-12-22T01:54:14.919848+00:00",
+      "size_bytes": 719336,
+      "source_sha256": "3c68931d94c937f2561de525b907735665609dbc4a53855741771ada8dc0ac91",
+      "last_checked_utc": "2026-12-23T04:18:15.212394+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_interior_work_utility/qa_report.json",
       "last_stats": {
@@ -2297,9 +2297,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_radio_cb_trucker.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 46868,
-      "source_sha256": "d1b7806b7ebb855e9caff8c34d0ec351fbfcc1cccf261c8de6b628344507c605",
-      "last_checked_utc": "2026-12-22T01:57:50.020924+00:00",
+      "size_bytes": 46864,
+      "source_sha256": "be870a3a2237915f44d71b7c1b5be659e9e4544c5bbf0398d7a66fb146b4c3cd",
+      "last_checked_utc": "2026-12-23T04:18:25.850332+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_radio_cb_trucker/qa_report.json",
       "last_stats": {
@@ -2506,9 +2506,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_seat_front_luxury_leather.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 55932,
-      "source_sha256": "c0fd06dfac74605442006f85e6ac8e4af4dfe0f4c8f85d143fe713c020fa9f14",
-      "last_checked_utc": "2026-12-22T01:59:03.400928+00:00",
+      "size_bytes": 55920,
+      "source_sha256": "f33bf803495c0201d6624852575567eba0e43ad95a3f4505dff0727a722572cf",
+      "last_checked_utc": "2026-12-23T04:18:35.842156+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_seat_front_luxury_leather/qa_report.json",
       "last_stats": {
@@ -2536,8 +2536,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 67948,
-      "source_sha256": "c0fd06dfac74605442006f85e6ac8e4af4dfe0f4c8f85d143fe713c020fa9f14",
-      "last_checked_utc": "2026-12-22T01:59:13.893958+00:00",
+      "source_sha256": "f33bf803495c0201d6624852575567eba0e43ad95a3f4505dff0727a722572cf",
+      "last_checked_utc": "2026-12-23T04:18:46.243629+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_seat_front_sport_bolster/qa_report.json",
       "last_stats": {
@@ -2565,9 +2565,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_seat_rear_bench.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 65752,
-      "source_sha256": "c0fd06dfac74605442006f85e6ac8e4af4dfe0f4c8f85d143fe713c020fa9f14",
-      "last_checked_utc": "2026-12-22T01:59:24.281542+00:00",
+      "size_bytes": 65756,
+      "source_sha256": "f33bf803495c0201d6624852575567eba0e43ad95a3f4505dff0727a722572cf",
+      "last_checked_utc": "2026-12-23T04:18:56.525027+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_seat_rear_bench/qa_report.json",
       "last_stats": {
@@ -2654,9 +2654,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_seat_rear_split_6040.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 53512,
-      "source_sha256": "c0fd06dfac74605442006f85e6ac8e4af4dfe0f4c8f85d143fe713c020fa9f14",
-      "last_checked_utc": "2026-12-22T01:59:55.256178+00:00",
+      "size_bytes": 53540,
+      "source_sha256": "f33bf803495c0201d6624852575567eba0e43ad95a3f4505dff0727a722572cf",
+      "last_checked_utc": "2026-12-23T04:19:06.466321+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_seat_rear_split_6040/qa_report.json",
       "last_stats": {
@@ -2684,8 +2684,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 45568,
-      "source_sha256": "c0fd06dfac74605442006f85e6ac8e4af4dfe0f4c8f85d143fe713c020fa9f14",
-      "last_checked_utc": "2026-12-22T02:00:05.533790+00:00",
+      "source_sha256": "f33bf803495c0201d6624852575567eba0e43ad95a3f4505dff0727a722572cf",
+      "last_checked_utc": "2026-12-23T04:19:16.697074+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_seatbelt_3pt_standard/qa_report.json",
       "last_stats": {
@@ -2714,9 +2714,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_seatbelt_racing_harness.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 31456,
-      "source_sha256": "c0fd06dfac74605442006f85e6ac8e4af4dfe0f4c8f85d143fe713c020fa9f14",
-      "last_checked_utc": "2026-12-22T02:00:15.897226+00:00",
+      "size_bytes": 31452,
+      "source_sha256": "f33bf803495c0201d6624852575567eba0e43ad95a3f4505dff0727a722572cf",
+      "last_checked_utc": "2026-12-23T04:19:26.936438+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_seatbelt_racing_harness/qa_report.json",
       "last_stats": {
@@ -2892,8 +2892,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 53632,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T02:01:18.394678+00:00",
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:19:36.897315+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_susp_heavy_leaf/qa_report.json",
       "last_stats": {
@@ -2920,9 +2920,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_susp_offroad_lift.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 91596,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T02:01:28.577040+00:00",
+      "size_bytes": 91592,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:19:46.859320+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_susp_offroad_lift/qa_report.json",
       "last_stats": {
@@ -2951,9 +2951,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_susp_sport_lowered.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 92200,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T02:01:38.722479+00:00",
+      "size_bytes": 92196,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:19:56.851854+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_susp_sport_lowered/qa_report.json",
       "last_stats": {
@@ -2982,9 +2982,9 @@
       "output_glb": "public/models/phase12_vehicles/mod_susp_stock_coil.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 91976,
-      "source_sha256": "60a069cbe2e61c4c0341217db9eec8bb1a6dfc56cde175c855a2a8d55454d08b",
-      "last_checked_utc": "2026-12-22T02:01:49.016494+00:00",
+      "size_bytes": 91972,
+      "source_sha256": "d06c19b169f850d8605404fbedacc3fe38623e34e2db1278cc7c88e50e3a5b27",
+      "last_checked_utc": "2026-12-23T04:20:06.830640+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_susp_stock_coil/qa_report.json",
       "last_stats": {
@@ -3132,8 +3132,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 18820,
-      "source_sha256": "62392c4b9a49228c8f6115524f20e0f6923782fafd026fe0816d58801562da97",
-      "last_checked_utc": "2026-12-22T02:02:39.901948+00:00",
+      "source_sha256": "02e970a24b6888617f0953397f5e5f2a5f739d952edf4fb8a252079cd68867b5",
+      "last_checked_utc": "2026-12-23T04:20:16.675974+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_trans_manual_6spd/qa_report.json",
       "last_stats": {
@@ -3527,8 +3527,8 @@
       "status": "verified",
       "material": "VehicleStandard",
       "size_bytes": 30232,
-      "source_sha256": "e72caf23ead32a8e0ce959c96d925d53230153b7f6485ef52dde9edc072bff49",
-      "last_checked_utc": "2026-12-22T02:04:56.299631+00:00",
+      "source_sha256": "ec76cdd2fadb91f1f9e2fae063a7f866f51b7e9b3e74dc17cd91c69b716c592d",
+      "last_checked_utc": "2026-12-23T04:20:27.366162+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mod_wipers_front_pair/qa_report.json",
       "last_stats": {
@@ -13531,8 +13531,8 @@
       "output_glb": "public/models/phase12_vehicles/mar_boat_jon_12.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "726493808dcebb5fe168485539b2cb30bcfc66a8da951d983cd3b891d5673f00",
-      "last_checked_utc": "2026-12-22T04:27:28.781294+00:00",
+      "source_sha256": "e908239edabb9cc3a04d35ecc33fa963ab8c4a785e882203f9cf53bce5354e08",
+      "last_checked_utc": "2026-12-23T04:20:36.491193+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_boat_jon_12/qa_report.json",
       "last_stats": {
@@ -13549,7 +13549,7 @@
           1.6447
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/mar_boat_jon_12/qa_report.json",
       "size_bytes": 340212
@@ -13558,16 +13558,16 @@
       "asset_id": "mar_boat_fishing_16",
       "script": "blender/scripts/phase12_vehicles/build_factory_marine_hull.py",
       "output_glb": "public/models/phase12_vehicles/mar_boat_fishing_16.glb",
-      "status": "verified",
+      "status": "needs_review",
       "material": "VehicleStandard",
-      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
-      "last_checked_utc": "2026-12-22T03:14:53.775112+00:00",
-      "last_qa_reason": "approved",
+      "source_sha256": "e908239edabb9cc3a04d35ecc33fa963ab8c4a785e882203f9cf53bce5354e08",
+      "last_checked_utc": "2026-12-23T04:20:45.648492+00:00",
+      "last_qa_reason": "geometry",
       "last_qa_report": ".work/attempts/mar_boat_fishing_16/qa_report.json",
       "last_stats": {
-        "vertices": 4682,
-        "tris": 8548,
-        "smooth_shaded_ratio": 0.8583,
+        "vertices": 9503,
+        "tris": 17860,
+        "smooth_shaded_ratio": 0.7697,
         "materials": [
           "Hull_aluminum_5052",
           "Trim_Vinyl_Black"
@@ -13577,7 +13577,7 @@
           16.0549,
           2.7445
         ],
-        "qa_approved": true,
+        "qa_approved": false,
         "warnings": 1
       },
       "qa_report": "assets/built/mar_boat_fishing_16/qa_report.json",
@@ -13589,14 +13589,14 @@
       "output_glb": "public/models/phase12_vehicles/mar_boat_center_console_20.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "7e331210953d4ae08d92325d022102197189bcceedb8b12769a104933cbd02f4",
-      "last_checked_utc": "2026-12-22T03:17:31.792131+00:00",
+      "source_sha256": "e908239edabb9cc3a04d35ecc33fa963ab8c4a785e882203f9cf53bce5354e08",
+      "last_checked_utc": "2026-12-23T04:20:54.455165+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_boat_center_console_20/qa_report.json",
       "last_stats": {
-        "vertices": 8410,
-        "tris": 15092,
-        "smooth_shaded_ratio": 0.8374,
+        "vertices": 10821,
+        "tris": 19748,
+        "smooth_shaded_ratio": 0.8041,
         "materials": [
           "Hull_fiberglass",
           "Seat_Vinyl_White",
@@ -13611,7 +13611,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/mar_boat_center_console_20/qa_report.json",
-      "size_bytes": 299952
+      "size_bytes": 385752
     },
     {
       "asset_id": "mar_boat_canoe_16",
@@ -13619,13 +13619,13 @@
       "output_glb": "public/models/phase12_vehicles/mar_boat_canoe_16.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
-      "last_checked_utc": "2026-12-22T03:15:12.295159+00:00",
+      "source_sha256": "e908239edabb9cc3a04d35ecc33fa963ab8c4a785e882203f9cf53bce5354e08",
+      "last_checked_utc": "2026-12-23T04:21:03.490522+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_boat_canoe_16/qa_report.json",
       "last_stats": {
-        "vertices": 4503,
-        "tris": 8372,
+        "vertices": 9215,
+        "tris": 17588,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hull_aluminum_5052",
@@ -13635,13 +13635,13 @@
         "bbox_xyz": [
           2.94,
           16.0,
-          1.7502
+          1.75
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/mar_boat_canoe_16/qa_report.json",
-      "size_bytes": 156776
+      "size_bytes": 326428
     },
     {
       "asset_id": "mar_boat_kayak_12",
@@ -13649,13 +13649,13 @@
       "output_glb": "public/models/phase12_vehicles/mar_boat_kayak_12.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
-      "last_checked_utc": "2026-12-22T03:15:21.225602+00:00",
+      "source_sha256": "e908239edabb9cc3a04d35ecc33fa963ab8c4a785e882203f9cf53bce5354e08",
+      "last_checked_utc": "2026-12-23T04:21:12.145230+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_boat_kayak_12/qa_report.json",
       "last_stats": {
-        "vertices": 3582,
-        "tris": 6708,
+        "vertices": 5930,
+        "tris": 11316,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hull_polyethylene",
@@ -13670,7 +13670,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/mar_boat_kayak_12/qa_report.json",
-      "size_bytes": 125940
+      "size_bytes": 209972
     },
     {
       "asset_id": "mar_boat_dinghy_12",
@@ -13678,14 +13678,14 @@
       "output_glb": "public/models/phase12_vehicles/mar_boat_dinghy_12.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "05a078a5c544f93c0a99475aeef780be927eef14b8b38d8b0f3dd8a1d61b3380",
-      "last_checked_utc": "2026-12-22T03:15:30.953651+00:00",
+      "source_sha256": "e908239edabb9cc3a04d35ecc33fa963ab8c4a785e882203f9cf53bce5354e08",
+      "last_checked_utc": "2026-12-23T04:21:21.253627+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_boat_dinghy_12/qa_report.json",
       "last_stats": {
-        "vertices": 5562,
-        "tris": 9764,
-        "smooth_shaded_ratio": 0.9715,
+        "vertices": 10366,
+        "tris": 19076,
+        "smooth_shaded_ratio": 0.9672,
         "materials": [
           "Hull_fiberglass",
           "Sail_Dacron",
@@ -13702,7 +13702,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/mar_boat_dinghy_12/qa_report.json",
-      "size_bytes": 197016
+      "size_bytes": 369452
     },
     {
       "asset_id": "mar_ob_9_9",
@@ -13916,8 +13916,8 @@
       "output_glb": "public/models/phase12_vehicles/mar_hw_anchor_8lb.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8571e3ad860d0000efab5d219b57f9f9f461ea2908a185be6e87ca0fae7bc9a4",
-      "last_checked_utc": "2026-12-22T03:25:13.348170+00:00",
+      "source_sha256": "726ff4ce02c95d13c421d1f883dd63faed7b3d23a77c617a40157b03390c9cd6",
+      "last_checked_utc": "2026-12-23T04:21:30.094366+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_hw_anchor_8lb/qa_report.json",
       "last_stats": {
@@ -13944,8 +13944,8 @@
       "output_glb": "public/models/phase12_vehicles/mar_hw_anchor_13lb.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8571e3ad860d0000efab5d219b57f9f9f461ea2908a185be6e87ca0fae7bc9a4",
-      "last_checked_utc": "2026-12-22T03:25:22.547013+00:00",
+      "source_sha256": "726ff4ce02c95d13c421d1f883dd63faed7b3d23a77c617a40157b03390c9cd6",
+      "last_checked_utc": "2026-12-23T04:21:38.901079+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_hw_anchor_13lb/qa_report.json",
       "last_stats": {
@@ -13972,8 +13972,8 @@
       "output_glb": "public/models/phase12_vehicles/mar_hw_paddle_canoe.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "99b873fd23ea69625453f9f35ee144f745b94e9717982215098b4da5fa526736",
-      "last_checked_utc": "2026-12-22T03:24:05.785485+00:00",
+      "source_sha256": "726ff4ce02c95d13c421d1f883dd63faed7b3d23a77c617a40157b03390c9cd6",
+      "last_checked_utc": "2026-12-23T04:21:47.660922+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/mar_hw_paddle_canoe/qa_report.json",
       "last_stats": {
@@ -13993,7 +13993,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/mar_hw_paddle_canoe/qa_report.json",
-      "size_bytes": 33308
+      "size_bytes": 33320
     },
     {
       "asset_id": "mar_hw_paddle_kayak",
@@ -14030,8 +14030,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_plane_trainer_2.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
-      "last_checked_utc": "2026-12-22T03:39:20.792079+00:00",
+      "source_sha256": "5ad7db026d1d03e421b71b77112e9004671329d828daa7af3c9382c62cd8d1c7",
+      "last_checked_utc": "2026-12-23T04:21:58.612206+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_plane_trainer_2/qa_report.json",
       "last_stats": {
@@ -14063,8 +14063,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_plane_highwing_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
-      "last_checked_utc": "2026-12-22T03:39:38.210615+00:00",
+      "source_sha256": "5ad7db026d1d03e421b71b77112e9004671329d828daa7af3c9382c62cd8d1c7",
+      "last_checked_utc": "2026-12-23T04:22:09.540008+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_plane_highwing_4/qa_report.json",
       "last_stats": {
@@ -14096,8 +14096,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_plane_lowwing_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
-      "last_checked_utc": "2026-12-22T03:39:55.605812+00:00",
+      "source_sha256": "5ad7db026d1d03e421b71b77112e9004671329d828daa7af3c9382c62cd8d1c7",
+      "last_checked_utc": "2026-12-23T04:22:20.431769+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_plane_lowwing_4/qa_report.json",
       "last_stats": {
@@ -14129,8 +14129,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_plane_ultralight.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "a8103fe29541dc4fae64c7729566db0f8612eaf1be0b2c12a153f8d7b58a402b",
-      "last_checked_utc": "2026-12-22T03:41:36.732320+00:00",
+      "source_sha256": "5ad7db026d1d03e421b71b77112e9004671329d828daa7af3c9382c62cd8d1c7",
+      "last_checked_utc": "2026-12-23T04:22:31.538631+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_plane_ultralight/qa_report.json",
       "last_stats": {
@@ -14195,8 +14195,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_eng_flat4_100.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "5e30dba45c4838615473921e3b3f518a83e61dde28293558c9ed763581879441",
-      "last_checked_utc": "2026-12-22T03:41:52.461037+00:00",
+      "source_sha256": "2ae5e6e9a392bc61c59f3634c1a96f5d75567b5dcbb966d6e6eab840375e8573",
+      "last_checked_utc": "2026-12-23T04:22:40.568468+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_eng_flat4_100/qa_report.json",
       "last_stats": {
@@ -14217,7 +14217,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/aero_eng_flat4_100/qa_report.json",
-      "size_bytes": 146812
+      "size_bytes": 146808
     },
     {
       "asset_id": "aero_eng_flat4_180",
@@ -14225,8 +14225,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_eng_flat4_180.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "5e30dba45c4838615473921e3b3f518a83e61dde28293558c9ed763581879441",
-      "last_checked_utc": "2026-12-22T03:42:08.129095+00:00",
+      "source_sha256": "2ae5e6e9a392bc61c59f3634c1a96f5d75567b5dcbb966d6e6eab840375e8573",
+      "last_checked_utc": "2026-12-23T04:22:49.583005+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_eng_flat4_180/qa_report.json",
       "last_stats": {
@@ -14247,7 +14247,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/aero_eng_flat4_180/qa_report.json",
-      "size_bytes": 146592
+      "size_bytes": 146620
     },
     {
       "asset_id": "aero_eng_twin_2stroke_50",
@@ -14255,8 +14255,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_eng_twin_2stroke_50.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "5e30dba45c4838615473921e3b3f518a83e61dde28293558c9ed763581879441",
-      "last_checked_utc": "2026-12-22T03:42:17.956098+00:00",
+      "source_sha256": "2ae5e6e9a392bc61c59f3634c1a96f5d75567b5dcbb966d6e6eab840375e8573",
+      "last_checked_utc": "2026-12-23T04:22:58.470629+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_eng_twin_2stroke_50/qa_report.json",
       "last_stats": {
@@ -14277,7 +14277,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/aero_eng_twin_2stroke_50/qa_report.json",
-      "size_bytes": 91928
+      "size_bytes": 91940
     },
     {
       "asset_id": "aero_gear_wheel_500_5",
@@ -14345,8 +14345,8 @@
       "output_glb": "public/models/phase12_vehicles/aero_gear_main_spring_500_5.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "2a91f3f11751df47a185669e4e8dd1cd9bba587ae2cefe945da0e754cd9c59f5",
-      "last_checked_utc": "2026-12-22T03:38:46.282114+00:00",
+      "source_sha256": "1c727e77139f7b52bfe7502990661110c16ff686c5eed8f3647bdd26bb7e8981",
+      "last_checked_utc": "2026-12-23T04:23:07.351021+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/aero_gear_main_spring_500_5/qa_report.json",
       "last_stats": {
@@ -14411,8 +14411,8 @@
       "output_glb": "public/models/phase12_vehicles/bike_mtb_m.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
-      "last_checked_utc": "2026-12-22T23:29:58.563589+00:00",
+      "source_sha256": "86c51eea04f52ab1cd1e560dd2c4c73256a1c26c93bf69c508ba256a8ee3e983",
+      "last_checked_utc": "2026-12-23T04:23:18.012180+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_mtb_m/qa_report.json",
       "last_stats": {
@@ -14483,8 +14483,8 @@
       "output_glb": "public/models/phase12_vehicles/bike_kids_20.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
-      "last_checked_utc": "2026-12-22T23:30:31.461642+00:00",
+      "source_sha256": "86c51eea04f52ab1cd1e560dd2c4c73256a1c26c93bf69c508ba256a8ee3e983",
+      "last_checked_utc": "2026-12-23T04:23:28.064057+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_kids_20/qa_report.json",
       "last_stats": {
@@ -14519,8 +14519,8 @@
       "output_glb": "public/models/phase12_vehicles/bike_kids_16.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
-      "last_checked_utc": "2026-12-22T23:30:47.552802+00:00",
+      "source_sha256": "86c51eea04f52ab1cd1e560dd2c4c73256a1c26c93bf69c508ba256a8ee3e983",
+      "last_checked_utc": "2026-12-23T04:23:37.839120+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_kids_16/qa_report.json",
       "last_stats": {
@@ -14547,7 +14547,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/bike_kids_16/qa_report.json",
-      "size_bytes": 508636
+      "size_bytes": 508632
     },
     {
       "asset_id": "bike_wheel_622",
@@ -14615,8 +14615,8 @@
       "output_glb": "public/models/phase12_vehicles/trl_utility_5x8.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
-      "last_checked_utc": "2026-12-22T04:31:16.689197+00:00",
+      "source_sha256": "9e8f075d966dca5b8adaa49bfb99e2506b7edcaaec2d6535b5c91f145f151890",
+      "last_checked_utc": "2026-12-23T04:23:47.700830+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/trl_utility_5x8/qa_report.json",
       "last_stats": {
@@ -14641,7 +14641,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/trl_utility_5x8/qa_report.json",
-      "size_bytes": 414200
+      "size_bytes": 414216
     },
     {
       "asset_id": "trl_utility_6x12",
@@ -14649,8 +14649,8 @@
       "output_glb": "public/models/phase12_vehicles/trl_utility_6x12.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
-      "last_checked_utc": "2026-12-22T04:31:33.284066+00:00",
+      "source_sha256": "9e8f075d966dca5b8adaa49bfb99e2506b7edcaaec2d6535b5c91f145f151890",
+      "last_checked_utc": "2026-12-23T04:23:57.909912+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/trl_utility_6x12/qa_report.json",
       "last_stats": {
@@ -14675,7 +14675,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/trl_utility_6x12/qa_report.json",
-      "size_bytes": 544972
+      "size_bytes": 544988
     },
     {
       "asset_id": "trl_boat_16",
@@ -14683,8 +14683,8 @@
       "output_glb": "public/models/phase12_vehicles/trl_boat_16.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
-      "last_checked_utc": "2026-12-22T04:31:49.121589+00:00",
+      "source_sha256": "9e8f075d966dca5b8adaa49bfb99e2506b7edcaaec2d6535b5c91f145f151890",
+      "last_checked_utc": "2026-12-23T04:24:07.338670+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/trl_boat_16/qa_report.json",
       "last_stats": {
@@ -14717,8 +14717,8 @@
       "output_glb": "public/models/phase12_vehicles/trl_boat_20.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "62b63faf99ec89edd74718916a128052349caa1a480c1b16d146b9d4fa700dce",
-      "last_checked_utc": "2026-12-22T04:32:05.055992+00:00",
+      "source_sha256": "9e8f075d966dca5b8adaa49bfb99e2506b7edcaaec2d6535b5c91f145f151890",
+      "last_checked_utc": "2026-12-23T04:24:16.890232+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/trl_boat_20/qa_report.json",
       "last_stats": {
@@ -14743,7 +14743,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/trl_boat_20/qa_report.json",
-      "size_bytes": 330056
+      "size_bytes": 330048
     },
     {
       "asset_id": "trl_hitch_ball_1_7_8",
@@ -14835,8 +14835,8 @@
       "output_glb": "public/models/phase12_vehicles/trl_ball_mount_2.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e7d7a42be61cb7d9e8b46a7847f9e43a69aa714bbcc40fba45fe69cf8af28bec",
-      "last_checked_utc": "2026-12-22T04:30:38.978783+00:00",
+      "source_sha256": "9e8f075d966dca5b8adaa49bfb99e2506b7edcaaec2d6535b5c91f145f151890",
+      "last_checked_utc": "2026-12-23T04:24:25.712202+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/trl_ball_mount_2/qa_report.json",
       "last_stats": {
@@ -14981,8 +14981,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_maple_sapling.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
-      "last_checked_utc": "2026-12-22T05:25:36.797444+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:24:38.002749+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_maple_sapling/qa_report.json",
       "last_stats": {
@@ -15040,8 +15040,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_maple_mature.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
-      "last_checked_utc": "2026-12-22T05:26:39.320484+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:25:11.682618+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_maple_mature/qa_report.json",
       "last_stats": {
@@ -15215,8 +15215,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_pine_sapling.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
-      "last_checked_utc": "2026-12-22T06:14:08.921505+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:26:56.013439+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_pine_sapling/qa_report.json",
       "last_stats": {
@@ -15234,7 +15234,7 @@
           8.3681
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_tree_pine_sapling/qa_report.json",
       "size_bytes": 141460
@@ -15245,8 +15245,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_pine_young.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
-      "last_checked_utc": "2026-12-22T06:16:19.084679+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:28:59.357803+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_pine_young/qa_report.json",
       "last_stats": {
@@ -15263,7 +15263,7 @@
           13.9974
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_tree_pine_young/qa_report.json",
       "size_bytes": 136616
@@ -15274,8 +15274,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_pine_mature.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
-      "last_checked_utc": "2026-12-22T06:17:28.624486+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:30:02.189139+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_pine_mature/qa_report.json",
       "last_stats": {
@@ -15303,8 +15303,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_pine_old.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "981e5b2838c3c69f9b2a9205470cf0ea11613353cc17369a424a2f9ae9f8ccb0",
-      "last_checked_utc": "2026-12-22T06:20:01.392211+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:32:28.019744+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_pine_old/qa_report.json",
       "last_stats": {
@@ -15332,8 +15332,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_spruce_sapling.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
-      "last_checked_utc": "2026-12-22T05:40:34.839738+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:37:39.564669+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_spruce_sapling/qa_report.json",
       "last_stats": {
@@ -15354,7 +15354,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_tree_spruce_sapling/qa_report.json",
-      "size_bytes": 137548
+      "size_bytes": 137552
     },
     {
       "asset_id": "land_tree_spruce_young",
@@ -15362,8 +15362,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_spruce_young.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
-      "last_checked_utc": "2026-12-22T05:46:58.780600+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:43:53.492873+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_spruce_young/qa_report.json",
       "last_stats": {
@@ -15420,8 +15420,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_spruce_old.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8f59f283c678d281f7350bd5c2b89dac9c33bde426d4802996f3f3a39522908b",
-      "last_checked_utc": "2026-12-22T05:57:51.952607+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:48:44.073622+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_spruce_old/qa_report.json",
       "last_stats": {
@@ -15438,7 +15438,7 @@
           48.1188
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_tree_spruce_old/qa_report.json",
       "size_bytes": 235440
@@ -15592,8 +15592,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_fern_1.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "afe82aee0d520387026990eefc423eb354c55dfe13d200ba9bd07fb6f13385f4",
-      "last_checked_utc": "2026-12-22T21:45:32.391870+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:48:53.804234+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_fern_1/qa_report.json",
       "last_stats": {
@@ -15613,7 +15613,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_fern_1/qa_report.json",
-      "size_bytes": 29984
+      "size_bytes": 30024
     },
     {
       "asset_id": "land_shrub_flowering_7",
@@ -15652,8 +15652,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_grass_ornamental_3.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:20:41.092703+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:49:03.846381+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_grass_ornamental_3/qa_report.json",
       "last_stats": {
@@ -15673,7 +15673,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_grass_ornamental_3/qa_report.json",
-      "size_bytes": 52420
+      "size_bytes": 52432
     },
     {
       "asset_id": "land_shrub_hedge_4ft",
@@ -15709,8 +15709,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_perennial_1.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:20:58.573415+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:49:14.223885+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_perennial_1/qa_report.json",
       "last_stats": {
@@ -15733,7 +15733,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_perennial_1/qa_report.json",
-      "size_bytes": 60004
+      "size_bytes": 60052
     },
     {
       "asset_id": "land_shrub_round_15",
@@ -15801,8 +15801,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_spreading_3.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:22:04.839131+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:49:32.099023+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_spreading_3/qa_report.json",
       "last_stats": {
@@ -15820,7 +15820,7 @@
           3.6064
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_spreading_3/qa_report.json",
       "size_bytes": 107308
@@ -15831,8 +15831,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_tuft_lawn.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:22:13.354575+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:49:41.743170+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_tuft_lawn/qa_report.json",
       "last_stats": {
@@ -15851,7 +15851,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_tuft_lawn/qa_report.json",
-      "size_bytes": 20996
+      "size_bytes": 21056
     },
     {
       "asset_id": "land_shrub_tuft_tall",
@@ -15859,8 +15859,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_tuft_tall.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:22:21.896559+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:49:51.343654+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_tuft_tall/qa_report.json",
       "last_stats": {
@@ -15879,7 +15879,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_shrub_tuft_tall/qa_report.json",
-      "size_bytes": 27832
+      "size_bytes": 27848
     },
     {
       "asset_id": "land_shrub_upright_5",
@@ -15887,8 +15887,8 @@
       "output_glb": "public/models/phase12_vehicles/land_shrub_upright_5.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "068612dd97f83f8fe4019f54b58070924a39bfb17c872ea85a95d156e23d8879",
-      "last_checked_utc": "2026-12-22T06:22:43.962278+00:00",
+      "source_sha256": "eccd4014652e3a11f3a2efc420c095b35938054c21be0ef82c33e816e08f0ce6",
+      "last_checked_utc": "2026-12-23T04:50:08.042493+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_shrub_upright_5/qa_report.json",
       "last_stats": {
@@ -15917,8 +15917,8 @@
       "output_glb": "public/models/phase12_vehicles/land_debris_bark_slab.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
-      "last_checked_utc": "2026-12-22T06:07:40.262235+00:00",
+      "source_sha256": "f00a2e84a987833e48f0809e15a209db6ce6d5975646f61dc10147312eb958a4",
+      "last_checked_utc": "2026-12-23T04:50:16.990718+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_debris_bark_slab/qa_report.json",
       "last_stats": {
@@ -15937,7 +15937,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_debris_bark_slab/qa_report.json",
-      "size_bytes": 58580
+      "size_bytes": 58584
     },
     {
       "asset_id": "land_debris_limb_large",
@@ -15945,8 +15945,8 @@
       "output_glb": "public/models/phase12_vehicles/land_debris_limb_large.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
-      "last_checked_utc": "2026-12-22T06:07:55.158903+00:00",
+      "source_sha256": "f00a2e84a987833e48f0809e15a209db6ce6d5975646f61dc10147312eb958a4",
+      "last_checked_utc": "2026-12-23T04:50:25.573636+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_debris_limb_large/qa_report.json",
       "last_stats": {
@@ -15962,10 +15962,10 @@
           0.6065
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_debris_limb_large/qa_report.json",
-      "size_bytes": 16644
+      "size_bytes": 16704
     },
     {
       "asset_id": "land_debris_limb_small",
@@ -15973,8 +15973,8 @@
       "output_glb": "public/models/phase12_vehicles/land_debris_limb_small.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
-      "last_checked_utc": "2026-12-22T06:08:09.950910+00:00",
+      "source_sha256": "f00a2e84a987833e48f0809e15a209db6ce6d5975646f61dc10147312eb958a4",
+      "last_checked_utc": "2026-12-23T04:50:34.078657+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_debris_limb_small/qa_report.json",
       "last_stats": {
@@ -15990,10 +15990,10 @@
           0.3553
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_debris_limb_small/qa_report.json",
-      "size_bytes": 16656
+      "size_bytes": 16712
     },
     {
       "asset_id": "land_debris_log_14in_12ft",
@@ -16087,8 +16087,8 @@
       "output_glb": "public/models/phase12_vehicles/land_debris_stick_large.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
-      "last_checked_utc": "2026-12-22T06:08:25.285106+00:00",
+      "source_sha256": "f00a2e84a987833e48f0809e15a209db6ce6d5975646f61dc10147312eb958a4",
+      "last_checked_utc": "2026-12-23T04:50:42.485134+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_debris_stick_large/qa_report.json",
       "last_stats": {
@@ -16104,7 +16104,7 @@
           0.127
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_debris_stick_large/qa_report.json",
       "size_bytes": 11956
@@ -16115,8 +16115,8 @@
       "output_glb": "public/models/phase12_vehicles/land_debris_stick_small.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "041098d00b37415c3342f9ca2365213592e19f2d27a4d26c1f5f7b951edcb602",
-      "last_checked_utc": "2026-12-22T06:08:40.409627+00:00",
+      "source_sha256": "f00a2e84a987833e48f0809e15a209db6ce6d5975646f61dc10147312eb958a4",
+      "last_checked_utc": "2026-12-23T04:50:50.890325+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_debris_stick_small/qa_report.json",
       "last_stats": {
@@ -16132,7 +16132,7 @@
           0.0802
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_debris_stick_small/qa_report.json",
       "size_bytes": 11960
@@ -16201,8 +16201,8 @@
       "output_glb": "public/models/phase12_vehicles/land_rock_boulder_1m.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
-      "last_checked_utc": "2026-12-22T06:04:06.205448+00:00",
+      "source_sha256": "aeaaa4fa80ba24efb28fd704d07626e93c5da4e29eb6ea613584c2541df02a91",
+      "last_checked_utc": "2026-12-23T04:50:59.460855+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_rock_boulder_1m/qa_report.json",
       "last_stats": {
@@ -16213,15 +16213,15 @@
           "Stone_angular"
         ],
         "bbox_xyz": [
-          3.8691,
-          4.5561,
+          4.7798,
+          3.0936,
           2.2344
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/land_rock_boulder_1m/qa_report.json",
-      "size_bytes": 25960
+      "size_bytes": 25904
     },
     {
       "asset_id": "land_rock_boulder_2m",
@@ -16229,8 +16229,8 @@
       "output_glb": "public/models/phase12_vehicles/land_rock_boulder_2m.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f878b46a767251622e4afcba1ca2189de4f0ea793a9d3e50245ae4f9101e5728",
-      "last_checked_utc": "2026-12-22T06:08:55.623254+00:00",
+      "source_sha256": "aeaaa4fa80ba24efb28fd704d07626e93c5da4e29eb6ea613584c2541df02a91",
+      "last_checked_utc": "2026-12-23T04:51:07.988237+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_rock_boulder_2m/qa_report.json",
       "last_stats": {
@@ -16257,8 +16257,8 @@
       "output_glb": "public/models/phase12_vehicles/land_rock_boulder_450mm.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
-      "last_checked_utc": "2026-12-22T06:04:29.431224+00:00",
+      "source_sha256": "aeaaa4fa80ba24efb28fd704d07626e93c5da4e29eb6ea613584c2541df02a91",
+      "last_checked_utc": "2026-12-23T04:51:16.475575+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_rock_boulder_450mm/qa_report.json",
       "last_stats": {
@@ -16269,15 +16269,15 @@
           "Stone_rounded"
         ],
         "bbox_xyz": [
-          1.4674,
-          2.0023,
+          2.0015,
+          1.4676,
           1.0706
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/land_rock_boulder_450mm/qa_report.json",
-      "size_bytes": 25972
+      "size_bytes": 25920
     },
     {
       "asset_id": "land_rock_cobble_150mm",
@@ -16313,8 +16313,8 @@
       "output_glb": "public/models/phase12_vehicles/land_rock_cobble_220mm_angular.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
-      "last_checked_utc": "2026-12-22T06:04:52.732612+00:00",
+      "source_sha256": "aeaaa4fa80ba24efb28fd704d07626e93c5da4e29eb6ea613584c2541df02a91",
+      "last_checked_utc": "2026-12-23T04:51:25.085387+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_rock_cobble_220mm_angular/qa_report.json",
       "last_stats": {
@@ -16325,15 +16325,15 @@
           "Stone_angular"
         ],
         "bbox_xyz": [
-          0.8244,
-          1.0524,
+          1.0507,
+          0.7775,
           0.5588
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/land_rock_cobble_220mm_angular/qa_report.json",
-      "size_bytes": 25976
+      "size_bytes": 25920
     },
     {
       "asset_id": "land_rock_outcrop_3m",
@@ -16341,8 +16341,8 @@
       "output_glb": "public/models/phase12_vehicles/land_rock_outcrop_3m.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b7a8eb7dcf0585b91823b9a7b7c77ae7ffbe1760b0370b3da0b43ad7177bb38e",
-      "last_checked_utc": "2026-12-22T06:05:07.548882+00:00",
+      "source_sha256": "aeaaa4fa80ba24efb28fd704d07626e93c5da4e29eb6ea613584c2541df02a91",
+      "last_checked_utc": "2026-12-23T04:51:33.735898+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_rock_outcrop_3m/qa_report.json",
       "last_stats": {
@@ -16354,15 +16354,15 @@
           "Stone_slab"
         ],
         "bbox_xyz": [
-          10.2286,
-          18.8463,
+          18.8565,
+          9.8104,
           3.1496
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_rock_outcrop_3m/qa_report.json",
-      "size_bytes": 103364
+      "size_bytes": 103308
     },
     {
       "asset_id": "land_rock_pebble_40mm",
@@ -16543,8 +16543,8 @@
       "output_glb": "public/models/phase12_vehicles/land_ground_sod_roll.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "c888b240c8c15349aa3d16648fbd2b198437b5ae28653d525e5ff49a28242004",
-      "last_checked_utc": "2026-12-22T23:31:02.638533+00:00",
+      "source_sha256": "b7f894fb368dcd813b02af457195f31ac2f7f14cf7b86a64c919e98acf0822c3",
+      "last_checked_utc": "2026-12-23T04:51:42.352310+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_ground_sod_roll/qa_report.json",
       "last_stats": {
@@ -19884,8 +19884,8 @@
       "output_glb": "public/models/phase12_vehicles/sport_bench_team_15_back.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "4ee986c64de369dffed92117bbda2e52624eb53ee0ce86510c76a44dd6a00f8d",
-      "last_checked_utc": "2026-12-22T07:20:05.841153+00:00",
+      "source_sha256": "c8006e2c159efeeb453c69510cd9180062bd351056659a7e963d97150f872f06",
+      "last_checked_utc": "2026-12-23T04:51:51.299531+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/sport_bench_team_15_back/qa_report.json",
       "last_stats": {
@@ -19979,8 +19979,8 @@
       "output_glb": "public/models/phase12_vehicles/street_sign_yield_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8fdb265e87658c31735ddb34f89d93b7e561f50cf526f6f1fda51cd297799e5a",
-      "last_checked_utc": "2026-12-22T07:34:33.084639+00:00",
+      "source_sha256": "05b7728843625349c555adfbe60db9e1ef28e3e2ed14bd6cf98f006630224a98",
+      "last_checked_utc": "2026-12-23T04:52:01.169607+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_sign_yield_36/qa_report.json",
       "last_stats": {
@@ -20004,7 +20004,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/street_sign_yield_36/qa_report.json",
-      "size_bytes": 219192
+      "size_bytes": 219248
     },
     {
       "asset_id": "street_sign_speed_limit_25",
@@ -20269,8 +20269,8 @@
       "output_glb": "public/models/phase12_vehicles/street_hydrant_class_aa.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:36:54.732935+00:00",
+      "source_sha256": "458876843bde88e787fab1dd00c2349a4d2eced114305697ba35b02182b81a1a",
+      "last_checked_utc": "2026-12-23T04:52:10.213544+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_hydrant_class_aa/qa_report.json",
       "last_stats": {
@@ -20299,8 +20299,8 @@
       "output_glb": "public/models/phase12_vehicles/street_hydrant_class_a.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:37:09.800027+00:00",
+      "source_sha256": "458876843bde88e787fab1dd00c2349a4d2eced114305697ba35b02182b81a1a",
+      "last_checked_utc": "2026-12-23T04:52:19.150277+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_hydrant_class_a/qa_report.json",
       "last_stats": {
@@ -20329,8 +20329,8 @@
       "output_glb": "public/models/phase12_vehicles/street_hydrant_class_b.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:37:24.947887+00:00",
+      "source_sha256": "458876843bde88e787fab1dd00c2349a4d2eced114305697ba35b02182b81a1a",
+      "last_checked_utc": "2026-12-23T04:52:28.066514+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_hydrant_class_b/qa_report.json",
       "last_stats": {
@@ -20359,8 +20359,8 @@
       "output_glb": "public/models/phase12_vehicles/street_hydrant_class_c.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "50e8b4f8ba024b9031d8e2482cd70db168103442287c1938dabbf376d5dfdae4",
-      "last_checked_utc": "2026-12-22T07:37:40.193402+00:00",
+      "source_sha256": "458876843bde88e787fab1dd00c2349a4d2eced114305697ba35b02182b81a1a",
+      "last_checked_utc": "2026-12-23T04:52:37.130769+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_hydrant_class_c/qa_report.json",
       "last_stats": {
@@ -20479,8 +20479,8 @@
       "output_glb": "public/models/phase12_vehicles/street_light_cobra_30ft.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "94f9851073134321e3b55eb2890f8729aac57b23ef2a58c699a8c35d3e8a4ec6",
-      "last_checked_utc": "2026-12-22T16:28:25.210323+00:00",
+      "source_sha256": "458876843bde88e787fab1dd00c2349a4d2eced114305697ba35b02182b81a1a",
+      "last_checked_utc": "2026-12-23T04:52:46.074395+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_light_cobra_30ft/qa_report.json",
       "last_stats": {
@@ -20508,8 +20508,8 @@
       "output_glb": "public/models/phase12_vehicles/street_light_cobra_twin_30ft.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "94f9851073134321e3b55eb2890f8729aac57b23ef2a58c699a8c35d3e8a4ec6",
-      "last_checked_utc": "2026-12-22T16:28:43.191650+00:00",
+      "source_sha256": "458876843bde88e787fab1dd00c2349a4d2eced114305697ba35b02182b81a1a",
+      "last_checked_utc": "2026-12-23T04:52:55.009393+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/street_light_cobra_twin_30ft/qa_report.json",
       "last_stats": {
@@ -20566,8 +20566,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_sapling.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "7e3827755ffd8a1fe5532609cabb249952bb19ed2d39068063317ee514763b2b",
-      "last_checked_utc": "2026-12-22T13:23:15.913669+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:53:24.663793+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_coconut_palm_sapling/qa_report.json",
       "last_stats": {
@@ -20597,8 +20597,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_young.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
-      "last_checked_utc": "2026-12-22T13:20:21.503353+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:54:06.206490+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_coconut_palm_young/qa_report.json",
       "last_stats": {
@@ -20627,8 +20627,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_mature.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "70a3179657c6143c16497c8d0d5b50ae405e3fd6a661bf3087ed0ca4234f2b64",
-      "last_checked_utc": "2026-12-22T13:17:50.106672+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:54:55.449987+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_coconut_palm_mature/qa_report.json",
       "last_stats": {
@@ -20658,8 +20658,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_coconut_palm_old.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
-      "last_checked_utc": "2026-12-22T13:21:15.569998+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:55:43.056108+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_coconut_palm_old/qa_report.json",
       "last_stats": {
@@ -20689,8 +20689,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_sapling.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
-      "last_checked_utc": "2026-12-22T13:21:30.889482+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:55:51.722570+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_fan_palm_sapling/qa_report.json",
       "last_stats": {
@@ -20709,7 +20709,7 @@
           4.9777
         ],
         "qa_approved": true,
-        "warnings": 2
+        "warnings": 0
       },
       "qa_report": "assets/built/land_tree_fan_palm_sapling/qa_report.json",
       "size_bytes": 61616
@@ -20720,8 +20720,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_young.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
-      "last_checked_utc": "2026-12-22T13:21:45.887850+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:56:00.411219+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_fan_palm_young/qa_report.json",
       "last_stats": {
@@ -20750,8 +20750,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_mature.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
-      "last_checked_utc": "2026-12-22T13:18:43.745967+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:56:09.359467+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_fan_palm_mature/qa_report.json",
       "last_stats": {
@@ -20781,8 +20781,8 @@
       "output_glb": "public/models/phase12_vehicles/land_tree_fan_palm_old.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "31ddd6cc282303ba085f937bfe89d8cc254fd5ed70ab0acf3e488f14e8ee7eec",
-      "last_checked_utc": "2026-12-22T13:22:01.492419+00:00",
+      "source_sha256": "7bed3dcf8dac65f30cd93840c1094e86870b6c1809f0542ff1eb87b973895d0e",
+      "last_checked_utc": "2026-12-23T04:56:18.595521+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_tree_fan_palm_old/qa_report.json",
       "last_stats": {
@@ -20801,7 +20801,7 @@
           45.3951
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/land_tree_fan_palm_old/qa_report.json",
       "size_bytes": 978372
@@ -21220,8 +21220,8 @@
       "output_glb": "public/models/phase12_vehicles/home_sofa_3seat.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:22:08.112859+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:56:27.333032+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_sofa_3seat/qa_report.json",
       "last_stats": {
@@ -21249,8 +21249,8 @@
       "output_glb": "public/models/phase12_vehicles/home_sectional_l.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:22:23.529112+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:56:36.203547+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_sectional_l/qa_report.json",
       "last_stats": {
@@ -21278,8 +21278,8 @@
       "output_glb": "public/models/phase12_vehicles/home_armchair.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:22:39.321220+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:56:45.067701+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_armchair/qa_report.json",
       "last_stats": {
@@ -21299,7 +21299,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_armchair/qa_report.json",
-      "size_bytes": 84516
+      "size_bytes": 84528
     },
     {
       "asset_id": "home_ottoman",
@@ -21563,8 +21563,8 @@
       "output_glb": "public/models/phase12_vehicles/home_desk_kid.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "57a8505c5e7a7d88fb03cc8512b9c30111239e871fb5b6de5b60be02ce3cd1e3",
-      "last_checked_utc": "2026-12-22T21:45:50.714795+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:56:54.188500+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_desk_kid/qa_report.json",
       "last_stats": {
@@ -21592,8 +21592,8 @@
       "output_glb": "public/models/phase12_vehicles/home_chair_dining.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:51:26.160059+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:02.810937+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_chair_dining/qa_report.json",
       "last_stats": {
@@ -21650,8 +21650,8 @@
       "output_glb": "public/models/phase12_vehicles/home_chair_desk_kid.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:51:50.098772+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:11.391313+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_chair_desk_kid/qa_report.json",
       "last_stats": {
@@ -21678,8 +21678,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bed_queen.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:52:05.397254+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:20.112646+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bed_queen/qa_report.json",
       "last_stats": {
@@ -21697,10 +21697,10 @@
           4.1667
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/home_bed_queen/qa_report.json",
-      "size_bytes": 82456
+      "size_bytes": 82444
     },
     {
       "asset_id": "home_bed_full",
@@ -21708,8 +21708,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bed_full.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:52:20.424546+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:28.828364+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bed_full/qa_report.json",
       "last_stats": {
@@ -21738,8 +21738,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bed_twin.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:52:35.288805+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:37.426342+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bed_twin/qa_report.json",
       "last_stats": {
@@ -21768,8 +21768,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bed_bunk_twin.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "6c5ef84eb98892a1f42a0ba62fb62340edde93cdffb03c0bab29c49c8f4c5cf4",
-      "last_checked_utc": "2026-12-22T16:49:30.001748+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:46.263599+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bed_bunk_twin/qa_report.json",
       "last_stats": {
@@ -21790,7 +21790,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/home_bed_bunk_twin/qa_report.json",
-      "size_bytes": 162704
+      "size_bytes": 162708
     },
     {
       "asset_id": "home_nightstand",
@@ -21798,8 +21798,8 @@
       "output_glb": "public/models/phase12_vehicles/home_nightstand.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:22:55.233445+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:57:55.401509+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_nightstand/qa_report.json",
       "last_stats": {
@@ -21827,8 +21827,8 @@
       "output_glb": "public/models/phase12_vehicles/home_nightstand_kid.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "28de2d3e67a0caf02d35525803f2cad8973d158a5c6ed961ef02a0f29eddd8fc",
-      "last_checked_utc": "2026-12-22T23:24:06.673649+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:58:04.508633+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_nightstand_kid/qa_report.json",
       "last_stats": {
@@ -21856,8 +21856,8 @@
       "output_glb": "public/models/phase12_vehicles/home_dresser_6drawer.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:23:27.201204+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:58:14.129014+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_dresser_6drawer/qa_report.json",
       "last_stats": {
@@ -21885,8 +21885,8 @@
       "output_glb": "public/models/phase12_vehicles/home_dresser_4drawer.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:23:43.444898+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:58:23.920372+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_dresser_4drawer/qa_report.json",
       "last_stats": {
@@ -21914,8 +21914,8 @@
       "output_glb": "public/models/phase12_vehicles/home_chest_5drawer.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:23:59.297231+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:58:33.837136+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_chest_5drawer/qa_report.json",
       "last_stats": {
@@ -21943,8 +21943,8 @@
       "output_glb": "public/models/phase12_vehicles/home_sideboard_60.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:54:22.428946+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:58:43.351186+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_sideboard_60/qa_report.json",
       "last_stats": {
@@ -21972,8 +21972,8 @@
       "output_glb": "public/models/phase12_vehicles/home_media_console_72.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:54:37.842912+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:58:52.860803+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_media_console_72/qa_report.json",
       "last_stats": {
@@ -22002,8 +22002,8 @@
       "output_glb": "public/models/phase12_vehicles/home_media_console_60.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:54:53.189612+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:02.041374+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_media_console_60/qa_report.json",
       "last_stats": {
@@ -22032,8 +22032,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bookcase_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:55:08.005681+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:10.623242+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bookcase_36/qa_report.json",
       "last_stats": {
@@ -22060,8 +22060,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bookcase_kid.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:55:22.965765+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:19.222213+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bookcase_kid/qa_report.json",
       "last_stats": {
@@ -22088,8 +22088,8 @@
       "output_glb": "public/models/phase12_vehicles/home_toy_chest.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "57a8505c5e7a7d88fb03cc8512b9c30111239e871fb5b6de5b60be02ce3cd1e3",
-      "last_checked_utc": "2026-12-22T21:46:00.076636+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:28.443108+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_toy_chest/qa_report.json",
       "last_stats": {
@@ -22109,7 +22109,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_toy_chest/qa_report.json",
-      "size_bytes": 75440
+      "size_bytes": 75424
     },
     {
       "asset_id": "home_vanity_24",
@@ -22117,8 +22117,8 @@
       "output_glb": "public/models/phase12_vehicles/home_vanity_24.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
-      "last_checked_utc": "2026-12-22T21:31:24.615421+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:37.561943+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_vanity_24/qa_report.json",
       "last_stats": {
@@ -22148,8 +22148,8 @@
       "output_glb": "public/models/phase12_vehicles/home_vanity_36.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
-      "last_checked_utc": "2026-12-22T21:31:34.054533+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:46.745995+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_vanity_36/qa_report.json",
       "last_stats": {
@@ -22179,8 +22179,8 @@
       "output_glb": "public/models/phase12_vehicles/home_vanity_60_double.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "cba937bead4f7cb5f220f70835261b7c397f41138ecda3830ca39e38e7225703",
-      "last_checked_utc": "2026-12-22T21:31:43.355831+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T04:59:56.199309+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_vanity_60_double/qa_report.json",
       "last_stats": {
@@ -22210,8 +22210,8 @@
       "output_glb": "public/models/phase12_vehicles/home_kitchen_island_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:29:19.628954+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T05:00:05.402907+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_kitchen_island_4/qa_report.json",
       "last_stats": {
@@ -22241,8 +22241,8 @@
       "output_glb": "public/models/phase12_vehicles/home_bench_shoe.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:56:55.030655+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T05:00:13.993479+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_bench_shoe/qa_report.json",
       "last_stats": {
@@ -22298,8 +22298,8 @@
       "output_glb": "public/models/phase12_vehicles/home_pantry_shelving.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "9697153cf4ebecc46a20cb8a34c1cc2800dabad1bc88854dbc855b50fcb475c6",
-      "last_checked_utc": "2026-12-22T14:57:19.389084+00:00",
+      "source_sha256": "5026286f7845f428f16a4e71fed50eca9677a93f031b7866161f52095c3b4f75",
+      "last_checked_utc": "2026-12-23T05:00:22.636264+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_pantry_shelving/qa_report.json",
       "last_stats": {
@@ -32741,13 +32741,13 @@
       "output_glb": "public/models/phase12_vehicles/sec_key_ring.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "186cacde0957fd33d780af014a4d0aead4a7bec1da5cda730845714b4e5762ac",
-      "last_checked_utc": "2026-12-22T22:49:46.104341+00:00",
+      "source_sha256": "1c31730a219125f44512f5a2529c4ad9cf32d5fd2c1f09afde277c049cdfae03",
+      "last_checked_utc": "2026-12-23T05:00:31.693517+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/sec_key_ring/qa_report.json",
       "last_stats": {
-        "vertices": 2066,
-        "tris": 3940,
+        "vertices": 2576,
+        "tris": 4960,
         "smooth_shaded_ratio": 0.8985,
         "materials": [
           "Elec_SlotShadow",
@@ -32766,7 +32766,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/sec_key_ring/qa_report.json",
-      "size_bytes": 70092
+      "size_bytes": 85696
     },
     {
       "asset_id": "sec_lockbox_key",

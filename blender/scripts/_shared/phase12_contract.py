@@ -34,6 +34,7 @@ if _SHARED_DIR not in sys.path:
 from hb_helpers import (  # noqa: E402,F401
     add_beveled_box,
     add_collider_box,
+    trim_colliders,
     add_cylinder,
     add_empty,
     add_pillowy_box,
@@ -338,6 +339,7 @@ def export_glb(filepath, phase_folder=None) -> Path | None:
     except Exception as exc:  # the check must never block an export
         print(f"[{aid}] connectivity check skipped: {exc}")
 
+    trim_colliders()  # bot fix wave 1: no invisible walls past the mesh
     target.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(**gltf_kwargs(target))
     EXPORTED.append(target)
@@ -374,7 +376,7 @@ def run_builders(builders) -> int:
 
 
 def finish(root, aid, size=None, center=None, out_dir: str | Path | None = None) -> Path | None:
-    """Standard builder tail: optional collider box parented to root, then export."""
+    """Standard builder tail: optional collider box parented to root, then export (export trims it to the mesh)."""
     if size is not None:
         parent_to(add_collider_box("Collider_Box_01", size, center or (0, 0, 0)), root)
     return export_glb(Path(out_dir or default_out_dir()) / f"{aid}.glb")
