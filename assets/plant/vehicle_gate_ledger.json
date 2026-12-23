@@ -2,7 +2,7 @@
  "_about": "Vehicle verification gate results (scripts/vehicle_gate.py, clay mode). Written by the gate; do not hand-edit.",
  "car_hatchback_5door": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 10:57",
+  "date": "2026-12-23 11:08",
   "dims": {
    "height_in": 57.7,
    "length_in": 168.9,
@@ -14,11 +14,11 @@
   "glb": "b2404c88f7800e60",
   "passed": true,
   "seed": 0,
-  "spec": "2970b51c0d8c9e41"
+  "spec": "61faef81efd22cfc"
  },
  "car_pickup_crewcab": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 10:57",
+  "date": "2026-12-23 11:08",
   "dims": {
    "height_in": 74.4,
    "length_in": 237.2,
@@ -30,11 +30,11 @@
   "glb": "c4eabf2947d1f5f0",
   "passed": true,
   "seed": 0,
-  "spec": "2970b51c0d8c9e41"
+  "spec": "61faef81efd22cfc"
  },
  "car_sedan_4door": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 10:57",
+  "date": "2026-12-23 11:08",
   "dims": {
    "height_in": 58.2,
    "length_in": 190.5,
@@ -46,11 +46,11 @@
   "glb": "341cc76ebc8c3434",
   "passed": true,
   "seed": 0,
-  "spec": "2970b51c0d8c9e41"
+  "spec": "61faef81efd22cfc"
  },
  "car_wagon": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 10:57",
+  "date": "2026-12-23 11:08",
   "dims": {
    "height_in": 60.3,
    "length_in": 189.9,
@@ -62,11 +62,11 @@
   "glb": "4f24cd5a17fb0bab",
   "passed": true,
   "seed": 0,
-  "spec": "2970b51c0d8c9e41"
+  "spec": "61faef81efd22cfc"
  },
  "veh_sedan_reference": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 10:57",
+  "date": "2026-12-23 11:08",
   "dims": {
    "height_in": 57.6,
    "length_in": 183.9,
@@ -78,6 +78,6 @@
   "glb": "7142b1f0a1da020a",
   "passed": true,
   "seed": 0,
-  "spec": "2970b51c0d8c9e41"
+  "spec": "61faef81efd22cfc"
  }
 }
