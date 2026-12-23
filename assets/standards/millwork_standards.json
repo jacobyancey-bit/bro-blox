@@ -1,0 +1,35 @@
+{
+  "_doc": "Residential doors, windows and cased openings for house.py openings (house.opening_product: res_<type>_<size code> / res_cased_opening_<width in>). Size codes are rough-opening nominal: '2868' = 2'8\" x 6'8\" (house.size_code). Inches. Generic archetypes, no makes (L2). Frame: the unit stands in the wall plane, centred on the wall thickness, origin at the bottom centre of the opening (doors: floor; windows: the sill line), face -Y = the side house.py's room faces (ROT).",
+  "_sources": {
+    "irc_r311": "IRC 2021 R311.2 egress door (36 x 80 in side-hinged), R311.3 landings/threshold; R302.5.1 garage-dwelling door: solid wood or steel 1-3/8 in, or 20-min rated, self-closing",
+    "irc_r310": "IRC 2021 R310 emergency escape openings: 5.7 sq ft net (5.0 at grade), 24 in net height, 20 in net width, sill <= 44 in",
+    "wdma_doors": "WDMA I.S.1A interior doors: 1-3/8 in passage slabs, 1-3/4 in exterior; 4-9/16 in jambs on 2x4 walls, 6-9/16 in on 2x6; three 3-1/2 in hinges on 80 in doors; 2-3/8 in backset, lever at 36 in",
+    "wdma_windows": "AAMA/WDMA/CSA 101/I.S.2/A440 windows: vinyl frames 3-1/4 in, double-hung meeting rail at mid height, casement + awning crank operators, sliders on a sill track; colonial grilles between the glass",
+    "dasma_overhead": "DASMA 102 sectional garage doors: 4 horizontal sections 21 in, 2 in vertical track each side with 2 in rollers, torsion spring on the header, weather seal at the bottom",
+    "casing": "Colonial casing 2-1/4 x 11/16 in on both faces with a 3/16 in reveal; window stool + apron inside, brick-mould trim outside"
+  },
+  "wall_in": {"exterior": 6.5, "interior": 4.5},
+  "slab_t_in": {"interior": 1.375, "exterior": 1.75},
+  "casing_w_in": 2.25,
+  "casing_t_in": 0.6875,
+  "frame_in": 1.5,
+  "colors": {"trim_white": [0.96, 0.96, 0.94], "door_red": [0.55, 0.12, 0.12], "vinyl_white": [0.95, 0.95, 0.93], "glass": [0.7, 0.82, 0.88], "nickel": [0.66, 0.65, 0.62], "steel_track": [0.6, 0.6, 0.62], "garage_white": [0.93, 0.93, 0.91], "seal_black": [0.08, 0.08, 0.08]},
+  "kinds": {
+    "door_passage": {"wall": "interior", "style": "shaker_2panel"},
+    "door_pocket": {"wall": "interior", "style": "shaker_2panel", "pocket": true},
+    "door_bifold": {"wall": "interior", "style": "shaker_2panel", "leaves": 4},
+    "door_fire_rated": {"wall": "interior", "style": "flush_steel", "closer": true, "rating_min": 20},
+    "door_entry_6panel": {"wall": "exterior", "style": "six_panel", "color": "door_red", "deadbolt": true},
+    "door_exterior_halflite": {"wall": "exterior", "style": "half_lite", "deadbolt": true},
+    "door_patio_slider": {"wall": "exterior", "style": "slider"},
+    "door_overhead": {"wall": "exterior", "style": "sectional", "sections": 4},
+    "window_double_hung": {"wall": "exterior", "style": "double_hung", "grille": "colonial"},
+    "window_casement": {"wall": "exterior", "style": "casement"},
+    "window_awning": {"wall": "exterior", "style": "awning"},
+    "window_hopper": {"wall": "exterior", "style": "hopper"},
+    "window_slider": {"wall": "exterior", "style": "slider"},
+    "window_egress_slider": {"wall": "exterior", "style": "slider", "egress": true},
+    "window_bay": {"wall": "exterior", "style": "bay", "angle_deg": 30},
+    "cased_opening": {"wall": "interior", "style": "cased"}
+  }
+}

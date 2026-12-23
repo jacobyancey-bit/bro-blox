@@ -204,6 +204,153 @@
   ],
   "cards": [
     {
+      "id": "garage_overhead_door",
+      "label": "sectional garage door",
+      "match": [
+        "^res_door_overhead_"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "sections": "section_\\d$|section_\\d\\.",
+          "jamb": "jamb_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "tracks": "track_vertical",
+          "torsion spring": "torsion_spring",
+          "bottom seal": "bottom_seal",
+          "lift handle": "lift_handle"
+        },
+        "ports": {
+          "opener": "port_opener"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "section_\\d_panel",
+            "min": 8,
+            "why": "raised panels across each section"
+          },
+          {
+            "count": "track_",
+            "min": 4,
+            "why": "vertical + horizontal track both sides"
+          }
+        ]
+      }
+    },
+    {
+      "id": "res_door",
+      "label": "residential door in its jamb",
+      "match": [
+        "^res_door_"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "jamb": "jamb_",
+          "casing": "casing_",
+          "door / leaves / panels": "door_|panel_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hardware": "lever|knob|pull|handle|closer"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "casing_",
+            "min": 4,
+            "why": "casing on both faces"
+          }
+        ]
+      }
+    },
+    {
+      "id": "res_window",
+      "label": "residential window with trim",
+      "match": [
+        "^res_window_"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "sash": "sash_",
+          "glass": "glass",
+          "casing": "casing_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "stool / seat board": "stool|seat_board",
+          "operator / lock / latch": "lock|latch|crank|sash_"
+        },
+        "ports": {
+          "glazing": "port_glazing"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "jamb_|casing_|frame_"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "_stile_",
+            "min": 2,
+            "why": "sash stiles"
+          },
+          {
+            "count": "casing_",
+            "min": 3,
+            "why": "inside casing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "res_cased_opening",
+      "label": "cased opening",
+      "match": [
+        "^res_cased_opening_"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "jamb": "jamb_",
+          "casing": "casing_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "plinth blocks": "plinth_block"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "casing_",
+            "min": 6,
+            "why": "legs + head casing on both faces"
+          }
+        ]
+      }
+    },
+    {
       "id": "occupancy_sensor_ceiling",
       "label": "ceiling PIR occupancy sensor",
       "match": [

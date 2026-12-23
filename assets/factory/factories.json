@@ -2836,6 +2836,62 @@
         "rules",
         "depth"
       ]
+    },
+    "millwork": {
+      "prefixes": [
+        "res_door_",
+        "res_window_",
+        "res_cased_opening_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_millwork.py"
+      ],
+      "products": [
+        "res_cased_opening_30",
+        "res_cased_opening_33",
+        "res_cased_opening_48",
+        "res_cased_opening_60",
+        "res_cased_opening_72",
+        "res_door_bifold_5068",
+        "res_door_entry_6panel_3068",
+        "res_door_exterior_halflite_2868",
+        "res_door_exterior_halflite_3068",
+        "res_door_fire_rated_3068",
+        "res_door_overhead_8070",
+        "res_door_overhead_9070",
+        "res_door_passage_2068",
+        "res_door_passage_2468",
+        "res_door_passage_2868",
+        "res_door_passage_3068",
+        "res_door_patio_slider_6068",
+        "res_door_pocket_2468",
+        "res_window_awning_2020",
+        "res_window_awning_2420",
+        "res_window_bay_bay72x60",
+        "res_window_casement_2848",
+        "res_window_double_hung_2446",
+        "res_window_double_hung_3046",
+        "res_window_double_hung_3050",
+        "res_window_egress_slider_4040",
+        "res_window_hopper_3216",
+        "res_window_slider_4030"
+      ],
+      "consumes": {
+        "standards": [
+          "millwork.kinds",
+          "millwork.wall_in",
+          "millwork.casing"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
     }
   },
   "unassigned": []

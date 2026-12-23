@@ -37497,6 +37497,847 @@
       },
       "qa_report": "assets/built/home_cab_filler_upper/qa_report.json",
       "size_bytes": 28692
+    },
+    {
+      "asset_id": "res_cased_opening_30",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_cased_opening_30.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:19:53.761087+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_cased_opening_30/qa_report.json",
+      "last_stats": {
+        "vertices": 3256,
+        "tris": 6468,
+        "smooth_shaded_ratio": 0.8413,
+        "materials": [
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.0833,
+          0.5,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_cased_opening_30/qa_report.json",
+      "size_bytes": 89368
+    },
+    {
+      "asset_id": "res_cased_opening_33",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_cased_opening_33.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:20:08.266188+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_cased_opening_33/qa_report.json",
+      "last_stats": {
+        "vertices": 3256,
+        "tris": 6468,
+        "smooth_shaded_ratio": 0.8412,
+        "materials": [
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.3333,
+          0.5,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_cased_opening_33/qa_report.json",
+      "size_bytes": 89372
+    },
+    {
+      "asset_id": "res_cased_opening_48",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_cased_opening_48.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:20:22.783808+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_cased_opening_48/qa_report.json",
+      "last_stats": {
+        "vertices": 3256,
+        "tris": 6468,
+        "smooth_shaded_ratio": 0.8406,
+        "materials": [
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          4.5833,
+          0.5,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_cased_opening_48/qa_report.json",
+      "size_bytes": 89356
+    },
+    {
+      "asset_id": "res_cased_opening_60",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_cased_opening_60.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:20:37.261011+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_cased_opening_60/qa_report.json",
+      "last_stats": {
+        "vertices": 3256,
+        "tris": 6468,
+        "smooth_shaded_ratio": 0.8402,
+        "materials": [
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          5.5833,
+          0.5,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_cased_opening_60/qa_report.json",
+      "size_bytes": 89364
+    },
+    {
+      "asset_id": "res_cased_opening_72",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_cased_opening_72.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:20:51.731009+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_cased_opening_72/qa_report.json",
+      "last_stats": {
+        "vertices": 3256,
+        "tris": 6468,
+        "smooth_shaded_ratio": 0.8398,
+        "materials": [
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          6.5833,
+          0.5,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_cased_opening_72/qa_report.json",
+      "size_bytes": 89356
+    },
+    {
+      "asset_id": "res_door_bifold_5068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_bifold_5068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:14:21.514075+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_bifold_5068/qa_report.json",
+      "last_stats": {
+        "vertices": 11892,
+        "tris": 23624,
+        "smooth_shaded_ratio": 0.801,
+        "materials": [
+          "MW_nickel",
+          "MW_steel_track",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          5.4683,
+          0.4896,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_bifold_5068/qa_report.json",
+      "size_bytes": 316908
+    },
+    {
+      "asset_id": "res_door_entry_6panel_3068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_entry_6panel_3068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:14:36.948936+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_entry_6panel_3068/qa_report.json",
+      "last_stats": {
+        "vertices": 8106,
+        "tris": 16084,
+        "smooth_shaded_ratio": 0.81,
+        "materials": [
+          "MW_door_red",
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.4683,
+          0.7031,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_entry_6panel_3068/qa_report.json",
+      "size_bytes": 223928
+    },
+    {
+      "asset_id": "res_door_exterior_halflite_2868",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_exterior_halflite_2868.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:14:54.120032+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_exterior_halflite_2868/qa_report.json",
+      "last_stats": {
+        "vertices": 5738,
+        "tris": 11380,
+        "smooth_shaded_ratio": 0.8054,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.135,
+          0.7031,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_exterior_halflite_2868/qa_report.json",
+      "size_bytes": 162696
+    },
+    {
+      "asset_id": "res_door_exterior_halflite_3068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_exterior_halflite_3068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:15:11.197745+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_exterior_halflite_3068/qa_report.json",
+      "last_stats": {
+        "vertices": 5738,
+        "tris": 11380,
+        "smooth_shaded_ratio": 0.8059,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.4683,
+          0.7031,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_exterior_halflite_3068/qa_report.json",
+      "size_bytes": 162516
+    },
+    {
+      "asset_id": "res_door_fire_rated_3068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_fire_rated_3068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:21:06.678795+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_fire_rated_3068/qa_report.json",
+      "last_stats": {
+        "vertices": 4704,
+        "tris": 9328,
+        "smooth_shaded_ratio": 0.8269,
+        "materials": [
+          "MW_garage_white",
+          "MW_nickel",
+          "MW_steel_track",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.4683,
+          0.5771,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_fire_rated_3068/qa_report.json",
+      "size_bytes": 136248
+    },
+    {
+      "asset_id": "res_door_overhead_8070",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_overhead_8070.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:15:35.589545+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_overhead_8070/qa_report.json",
+      "last_stats": {
+        "vertices": 10618,
+        "tris": 21092,
+        "smooth_shaded_ratio": 0.8075,
+        "materials": [
+          "MW_garage_white",
+          "MW_nickel",
+          "MW_seal_black",
+          "MW_steel_track",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          8.4683,
+          5.75,
+          7.575
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_overhead_8070/qa_report.json",
+      "size_bytes": 283340
+    },
+    {
+      "asset_id": "res_door_overhead_9070",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_overhead_9070.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:15:50.873957+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_overhead_9070/qa_report.json",
+      "last_stats": {
+        "vertices": 10618,
+        "tris": 21092,
+        "smooth_shaded_ratio": 0.8077,
+        "materials": [
+          "MW_garage_white",
+          "MW_nickel",
+          "MW_seal_black",
+          "MW_steel_track",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          9.4683,
+          5.75,
+          7.575
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_overhead_9070/qa_report.json",
+      "size_bytes": 283344
+    },
+    {
+      "asset_id": "res_door_passage_2068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_passage_2068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:21:21.712464+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_passage_2068/qa_report.json",
+      "last_stats": {
+        "vertices": 5838,
+        "tris": 11584,
+        "smooth_shaded_ratio": 0.8328,
+        "materials": [
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          2.4683,
+          0.5479,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_passage_2068/qa_report.json",
+      "size_bytes": 163916
+    },
+    {
+      "asset_id": "res_door_passage_2468",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_passage_2468.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:21:36.712230+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_passage_2468/qa_report.json",
+      "last_stats": {
+        "vertices": 5838,
+        "tris": 11584,
+        "smooth_shaded_ratio": 0.8317,
+        "materials": [
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          2.8017,
+          0.5479,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_passage_2468/qa_report.json",
+      "size_bytes": 164024
+    },
+    {
+      "asset_id": "res_door_passage_2868",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_passage_2868.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:21:51.718579+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_passage_2868/qa_report.json",
+      "last_stats": {
+        "vertices": 5838,
+        "tris": 11584,
+        "smooth_shaded_ratio": 0.8309,
+        "materials": [
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.135,
+          0.5479,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_passage_2868/qa_report.json",
+      "size_bytes": 164028
+    },
+    {
+      "asset_id": "res_door_passage_3068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_passage_3068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:22:06.755113+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_passage_3068/qa_report.json",
+      "last_stats": {
+        "vertices": 5838,
+        "tris": 11584,
+        "smooth_shaded_ratio": 0.8302,
+        "materials": [
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          3.4683,
+          0.5479,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_passage_3068/qa_report.json",
+      "size_bytes": 163944
+    },
+    {
+      "asset_id": "res_door_patio_slider_6068",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_patio_slider_6068.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:22:24.306229+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_patio_slider_6068/qa_report.json",
+      "last_stats": {
+        "vertices": 7104,
+        "tris": 14112,
+        "smooth_shaded_ratio": 0.849,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          6.4683,
+          0.7031,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_patio_slider_6068/qa_report.json",
+      "size_bytes": 189140
+    },
+    {
+      "asset_id": "res_door_pocket_2468",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_door_pocket_2468.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:22:39.331521+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_door_pocket_2468/qa_report.json",
+      "last_stats": {
+        "vertices": 4932,
+        "tris": 9792,
+        "smooth_shaded_ratio": 0.8308,
+        "materials": [
+          "MW_nickel",
+          "MW_trim_white"
+        ],
+        "bbox_xyz": [
+          2.8017,
+          0.4896,
+          6.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_door_pocket_2468/qa_report.json",
+      "size_bytes": 135240
+    },
+    {
+      "asset_id": "res_window_awning_2020",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_awning_2020.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:17:04.379962+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_awning_2020/qa_report.json",
+      "last_stats": {
+        "vertices": 6254,
+        "tris": 12420,
+        "smooth_shaded_ratio": 0.8111,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          2.5,
+          0.8804,
+          2.5479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_awning_2020/qa_report.json",
+      "size_bytes": 168232
+    },
+    {
+      "asset_id": "res_window_awning_2420",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_awning_2420.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:17:21.566512+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_awning_2420/qa_report.json",
+      "last_stats": {
+        "vertices": 6254,
+        "tris": 12420,
+        "smooth_shaded_ratio": 0.8112,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          2.8333,
+          0.8804,
+          2.5479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_awning_2420/qa_report.json",
+      "size_bytes": 168556
+    },
+    {
+      "asset_id": "res_window_bay_bay72x60",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_bay_bay72x60.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:22:56.812936+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_bay_bay72x60/qa_report.json",
+      "last_stats": {
+        "vertices": 13320,
+        "tris": 26460,
+        "smooth_shaded_ratio": 0.8397,
+        "materials": [
+          "MW_glass",
+          "MW_seal_black",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          6.5,
+          1.7448,
+          5.6333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_bay_bay72x60/qa_report.json",
+      "size_bytes": 350808
+    },
+    {
+      "asset_id": "res_window_casement_2848",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_casement_2848.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:23:13.899461+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_casement_2848/qa_report.json",
+      "last_stats": {
+        "vertices": 6254,
+        "tris": 12420,
+        "smooth_shaded_ratio": 0.8457,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          3.1667,
+          0.8804,
+          5.2146
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_casement_2848/qa_report.json",
+      "size_bytes": 168784
+    },
+    {
+      "asset_id": "res_window_double_hung_2446",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_double_hung_2446.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:18:01.208578+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_double_hung_2446/qa_report.json",
+      "last_stats": {
+        "vertices": 9472,
+        "tris": 18816,
+        "smooth_shaded_ratio": 0.8121,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          2.8333,
+          0.875,
+          5.0479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_double_hung_2446/qa_report.json",
+      "size_bytes": 250796
+    },
+    {
+      "asset_id": "res_window_double_hung_3046",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_double_hung_3046.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:18:18.489017+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_double_hung_3046/qa_report.json",
+      "last_stats": {
+        "vertices": 9472,
+        "tris": 18816,
+        "smooth_shaded_ratio": 0.8124,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          3.5,
+          0.875,
+          5.0479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_double_hung_3046/qa_report.json",
+      "size_bytes": 250464
+    },
+    {
+      "asset_id": "res_window_double_hung_3050",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_double_hung_3050.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:18:35.776496+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_double_hung_3050/qa_report.json",
+      "last_stats": {
+        "vertices": 9472,
+        "tris": 18816,
+        "smooth_shaded_ratio": 0.8124,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          3.5,
+          0.875,
+          5.5479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_double_hung_3050/qa_report.json",
+      "size_bytes": 250452
+    },
+    {
+      "asset_id": "res_window_egress_slider_4040",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_egress_slider_4040.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "7c2efbd0fa545ee5c8bd66adc9759487937457e24bdb6cf2c077be06503ba8c5",
+      "last_checked_utc": "2026-12-23T02:23:31.499244+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_egress_slider_4040/qa_report.json",
+      "last_stats": {
+        "vertices": 7696,
+        "tris": 15288,
+        "smooth_shaded_ratio": 0.8473,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          4.5,
+          0.875,
+          4.5479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_egress_slider_4040/qa_report.json",
+      "size_bytes": 204372
+    },
+    {
+      "asset_id": "res_window_hopper_3216",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_hopper_3216.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:19:04.389298+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_hopper_3216/qa_report.json",
+      "last_stats": {
+        "vertices": 6216,
+        "tris": 12348,
+        "smooth_shaded_ratio": 0.8108,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          3.6667,
+          0.875,
+          2.0479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_hopper_3216/qa_report.json",
+      "size_bytes": 166528
+    },
+    {
+      "asset_id": "res_window_slider_4030",
+      "script": "blender/scripts/phase12_vehicles/build_factory_millwork.py",
+      "output_glb": "public/models/phase12_vehicles/res_window_slider_4030.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "02163de6327c8cea5003ac95ae10d5be8b6e110368cda8ddc3503fbddeb3a0e1",
+      "last_checked_utc": "2026-12-23T02:19:22.035621+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/res_window_slider_4030/qa_report.json",
+      "last_stats": {
+        "vertices": 7696,
+        "tris": 15288,
+        "smooth_shaded_ratio": 0.8123,
+        "materials": [
+          "MW_glass",
+          "MW_nickel",
+          "MW_trim_white",
+          "MW_vinyl_white"
+        ],
+        "bbox_xyz": [
+          4.5,
+          0.875,
+          3.5479
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/res_window_slider_4030/qa_report.json",
+      "size_bytes": 204368
     }
   ]
 }

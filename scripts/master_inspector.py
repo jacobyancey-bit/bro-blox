@@ -100,6 +100,9 @@ def demo_products() -> dict:
     for pc in HOUSE.get("kitchen", {}).get("pieces", []):               # cabinets + uppers house.kitchen() lays out
         if pc.get("product"):
             p.setdefault(pc["product"], "starter home kitchen")
+    for o in HOUSE.get("openings", []):                                 # doors, windows, cased openings (millwork, house.opening_product)
+        pid = f"res_cased_opening_{int(o.get('w_in') or o.get('width_ft', 0) * 12)}" if o["type"] == "cased_opening" else f"res_{o['type']}_{o['size'].lower()}"
+        p.setdefault(pid, "starter home openings")
     for d in HOUSE.get("electrical", {}).get("devices", []):            # lights, switches, receptacles, sensors house.py designs
         if d.get("product"):
             p.setdefault(d["product"], "starter home electrical")
