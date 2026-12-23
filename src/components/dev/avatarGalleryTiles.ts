@@ -6,6 +6,7 @@ import {
   type StudioPoseId,
 } from '../../types/character';
 import type { Pose } from '../../data/interactions';
+import { NPC_ROLES, makeNpc } from '../../engine/npcFactory';
 import type { HeldOverride } from '../canvas/CozyAvatar';
 import { AVATAR_EXPRESSIONS, type AvatarExpression } from '../../engine/avatarExpression';
 import {
@@ -23,7 +24,7 @@ export interface GalleryTile {
   /** Stable id, also the PNG file name written by `npm run avatar:snap` */
   id: string;
   label: string;
-  group: 'poses' | 'outfits' | 'faces' | 'modular' | 'hairmodels' | 'hands' | 'feet';
+  group: 'poses' | 'outfits' | 'faces' | 'modular' | 'hairmodels' | 'hands' | 'feet' | 'npcs';
   /** Forced live expression (modular avatar tiles) */
   expression?: AvatarExpression;
   view: GalleryView;
@@ -234,5 +235,13 @@ export const FEET_TILES: GalleryTile[] = [
   { id: 'feet-boots-walk', label: 'Boots walk · side', group: 'feet', view: 'side', appearance: { ...GALLERY_BASE_APPEARANCE, modularLoadout: { ...(GALLERY_BASE_APPEARANCE.modularLoadout ?? {}), shoes: { itemId: 'boots', color: '#7a5a3c' } } }, gamePose: { pose: 'stand', isMoving: true, walkPhase: 2.4 }, held: 'none', t: 0 },
   { id: 'feet-loafers-walk', label: 'Loafers walk · side', group: 'feet', view: 'side', appearance: { ...GALLERY_BASE_APPEARANCE, modularLoadout: { ...(GALLERY_BASE_APPEARANCE.modularLoadout ?? {}), shoes: { itemId: 'loafers', color: '#5a4a6a' } } }, gamePose: { pose: 'stand', isMoving: true, walkPhase: 2.4 }, held: 'none', t: 0 },
 ];
+
+/** Base NPC factory review: two seeded NPCs per role, all on the base avatar (sheet only, no per-tile PNGs). */
+export const NPC_TILES: GalleryTile[] = NPC_ROLES.flatMap((role, ri) =>
+  [0, 1].map<GalleryTile>((k) => {
+    const npc = makeNpc(9001 + ri * 131 + k * 17, role);
+    return { id: npc.id, label: role.replace('_', ' '), group: 'npcs', view: 'front', appearance: npc.appearance, studioPose: 'idle', held: 'none', t: 0 };
+  })
+);
 
 export const ALL_GALLERY_TILES: GalleryTile[] = [...GALLERY_TILES, ...FACE_TILES, ...MODULAR_TILES, ...HAIR_MODEL_TILES, ...HAND_TILES, ...FEET_TILES];

@@ -195,6 +195,8 @@ class TerrainFoleyEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private footSide = 1;
+  /** Step log for tests and the bot (kept even when muted): count, feet in order (last 16), last voice. */
+  readonly stepLog = { count: 0, feet: [] as ('l' | 'r' | '?')[], pitch: 1 };
 
   private ensureCtx(): AudioContext | null {
     if (soundFX.muted) return null;
@@ -305,12 +307,26 @@ class TerrainFoleyEngine {
     }
   }
 
-  playFootstep(terrain: TerrainCategory, cadence: StepCadence, isIndoorsWood = false) {
+  /**
+   * `voice` (avatarLocomotionFx.footstepVoice) shapes the step for the walker's shoe and body; `foot` pins the
+   * left/right pitch offset to the foot that actually struck (otherwise the sides alternate).
+   */
+  playFootstep(
+    terrain: TerrainCategory,
+    cadence: StepCadence,
+    isIndoorsWood = false,
+    voice?: { pitch: number; volume: number; brightness: number },
+    foot?: 'l' | 'r'
+  ) {
+    this.stepLog.count++;
+    this.stepLog.feet.push(foot ?? '?');
+    if (this.stepLog.feet.length > 16) this.stepLog.feet.shift();
+    this.stepLog.pitch = voice?.pitch ?? 1;
     if (soundFX.muted) return;
     const banks = resolveKenneyTerrainBanks(terrain, isIndoorsWood);
-    const intensity = cadence === 'crouch' ? 0.34 : cadence === 'run' ? 0.88 : 0.6;
-    this.footSide *= -1;
-    const sideShift = this.footSide > 0 ? 1.03 : 0.97;
+    const intensity = (cadence === 'crouch' ? 0.34 : cadence === 'run' ? 0.88 : 0.6) * (voice?.volume ?? 1);
+    this.footSide = foot ? (foot === 'l' ? 1 : -1) : -this.footSide;
+    const sideShift = (this.footSide > 0 ? 1.03 : 0.97) * (voice?.pitch ?? 1);
 
     // 1) Real studio surface footstep with 165Hz highpass so it never sounds boomy/drum-like
     const playedSample = kenneySamples.playBank(banks.stepBank, {
@@ -318,7 +334,7 @@ class TerrainFoleyEngine {
       pitchMin: banks.pitchShift * sideShift * 0.94,
       pitchMax: banks.pitchShift * sideShift * 1.06,
       highpassHz: 165,
-      lowpassHz: banks.lowpassHz,
+      lowpassHz: banks.lowpassHz && banks.lowpassHz * (voice?.brightness ?? 1),
     });
 
     // 2) Real Sonniss clothing rustle micro-layer (the secret to living-character movement!)

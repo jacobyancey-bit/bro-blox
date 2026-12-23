@@ -4,7 +4,7 @@ import { evaluateTerrainRuleset } from '../../data/terrainRulesets';
 import { useBiomeProgressionStore } from '../../store/useBiomeProgressionStore';
 import { useWeatherStore } from '../../store/useWeatherStore';
 import { useClockStore } from '../../store/useClockStore';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
@@ -134,6 +134,8 @@ import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/ca
 import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
 import { cameraInterestState, clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
+import { footContactPhases, footstepVoice, shoeIdFor, stepsBetween } from '../../engine/avatarLocomotionFx';
+import { resolveModularLoadout } from '../../engine/avatarSockets';
 import { PRESETS, PRESET_KEYS, choosePreset, triggerAction, type PresetShape } from '../../engine/actionCamera';
 
 import MOVE_TUNING from '../../data/tuning/movement.json';
@@ -306,6 +308,7 @@ export const BuilderController: React.FC = () => {
   const activeTool = useGameStore((s) => s.activeTool);
   const paintColor = useGameStore((s) => s.paintColor);
   const character = useGameStore((s) => s.character);
+  const playerShoe = useMemo(() => shoeIdFor(resolveModularLoadout(character).shoes.itemId), [character]);
   const cameraPerspective = useGameStore((s) => s.cameraPerspective);
   const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
   const builderWarpRequest = useGameStore((s) => s.builderWarpRequest);
@@ -443,6 +446,7 @@ export const BuilderController: React.FC = () => {
   const lastHoverCheckRef = useRef(0);
   const lastTerrainHudRef = useRef(0);
   const lastStepPhaseRef = useRef(0);
+  const lastStepFootRef = useRef<'l' | 'r' | null>(null);
   const wasGlidingRef = useRef(false);
   const moveBlendRef = useRef(0);
   const runBlendRef = useRef(0);
@@ -1882,14 +1886,23 @@ export const BuilderController: React.FC = () => {
       const strideFt =
         THREE.MathUtils.lerp(4.73, 7.83, runBlendRef.current) *
         THREE.MathUtils.lerp(1, 0.72, crouchBlendRef.current);
+      const prevBob = walkBobRef.current;
       walkBobRef.current += dt * (speed / strideFt) * Math.PI * 2;
-      const stepPhase = Math.floor(walkBobRef.current / Math.PI);
-      if (grounded && stepPhase !== lastStepPhaseRef.current) {
-        lastStepPhaseRef.current = stepPhase;
+      // Footsteps fire when a sole actually strikes the ground (phases read off the base skeleton), not on a timer.
+      const stepGait = crouchBlendRef.current > 0.5 ? 'crouchwalk' : runBlendRef.current > 0.5 ? 'run' : 'walk';
+      const shoe = playerShoe;
+      // Switching gait (walk <-> run contact phases) can bring the same foot round twice: feet always alternate.
+      const struck = (grounded ? stepsBetween(prevBob, walkBobRef.current, footContactPhases(stepGait, shoe)) : []).filter(
+        (f) => f !== lastStepFootRef.current && ((lastStepFootRef.current = f), true)
+      );
+      if (struck.length) {
         // A rug softens footsteps to the quiet (crouch) level.
         const onRug = softFootstepsAt(avatarTileWorld(), playerPosRef.current.x, playerPosRef.current.z);
         const cadence = isCrouching || onRug ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
-        terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow);
+        const av = character.avatar;
+        const voice = footstepVoice(shoe, av?.bodyType, av?.heightScale);
+        terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow, voice, struck[struck.length - 1]);
+        lastStepPhaseRef.current += struck.length;
       }
     }
 

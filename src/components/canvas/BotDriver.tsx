@@ -4,6 +4,7 @@
  * keyboard (the runner presses W/E/Space), so the bot tests the same code path a player uses.
  */
 import React, { useEffect, useRef } from 'react';
+import { terrainFoley } from '../../engine/terrainFoley';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -22,7 +23,7 @@ export { BOT_ACTIVE } from '../../testing/botFlags';
 interface BotObject { name: string; x: number; y: number; z: number; dist: number }
 interface BotApi {
   version: 1;
-  state: () => { x: number; y: number; z: number; avatarYaw: number; camYaw: number; mode: string; floor: number; feet: number };
+  state: () => { x: number; y: number; z: number; avatarYaw: number; camYaw: number; mode: string; floor: number; feet: number; steps: number; stepFeet: string };
   ground: (x: number, z: number) => { y: number; walk: number };
   /** Face yaw (radians, camera convention) at the current spot without moving. */
   face: (yaw: number) => void;
@@ -94,6 +95,8 @@ export const BotDriver: React.FC = () => {
         mode: useGameStore.getState().mode,
         floor: avatarFloor.level,
         feet: avatarFloor.feetRel,
+        steps: terrainFoley.stepLog.count,
+        stepFeet: terrainFoley.stepLog.feet.join(''),
       }),
       ground: (x, z) => ({ y: getGroundHeight(x, z), walk: getWalkHeight(x, z) }),
       // Turning in place keeps her feet where they are (on a stair or an upper floor).

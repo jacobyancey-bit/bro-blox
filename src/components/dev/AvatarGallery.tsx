@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { CozyAvatar } from '../canvas/CozyAvatar';
-import { ALL_GALLERY_TILES, type GalleryTile } from './avatarGalleryTiles';
+import { ALL_GALLERY_TILES, NPC_TILES, type GalleryTile } from './avatarGalleryTiles';
 import { hairModelCache } from '../canvas/HairModelMesh';
 
 declare global {
@@ -260,6 +260,9 @@ export const AvatarGallery: React.FC = () => {
       )}
       {show('hands') && (
         <AvatarSheet title="Hands: fingers + thumb per action" tiles={handTiles} cols={4} cellW={240} cellH={240} testId="avatar-sheet-hands" {...HANDS_FRAME} />
+      )}
+      {show('npcs') && (
+        <AvatarSheet title="Base NPC factory: 2 seeded NPCs per role" tiles={NPC_TILES} cols={7} cellW={180} cellH={280} testId="avatar-sheet-npcs" worldH={CELL_WORLD_H * 1.15} />
       )}
       {show('feet') && (
         <AvatarSheet title="Feet: toes + shoes through the walk cycle" tiles={feetTiles} cols={4} cellW={240} cellH={200} testId="avatar-sheet-feet" {...FEET_FRAME} />

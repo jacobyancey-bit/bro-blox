@@ -1,0 +1,19 @@
+{
+ "id": "footsteps",
+ "url": "square=0,0",
+ "steps": [
+  { "do": "wait", "frames": 30 },
+  { "do": "teleport", "x": 50, "z": 40, "yaw": 0 },
+  { "do": "wait", "ms": 800 },
+  { "do": "assert", "expr": "(() => { window.__s0 = window.__bot.state().steps; return true; })()" },
+  { "do": "walkTo", "x": 50, "z": 26, "tol": 1.5, "timeoutMs": 9000 },
+  { "do": "assert", "expr": "(() => { const s = window.__bot.state(); const n = s.steps - window.__s0; return n >= 4 && !/ll|rr|\\?/.test(s.stepFeet); })()", "show": "(() => { const s = window.__bot.state(); return { steps: s.steps - window.__s0, feet: s.stepFeet }; })()" },
+  { "do": "assert", "expr": "(() => { window.__s1 = window.__bot.state().steps; return true; })()" },
+  { "do": "walkTo", "x": 50, "z": 44, "tol": 1.5, "timeoutMs": 9000, "run": true },
+  { "do": "assert", "expr": "(() => { const s = window.__bot.state(); return s.steps - window.__s1 >= 4 && !/ll|rr/.test(s.stepFeet); })()", "show": "(() => { const s = window.__bot.state(); return { steps: s.steps - window.__s1, feet: s.stepFeet }; })()" },
+  { "do": "wait", "ms": 600 },
+  { "do": "assert", "expr": "(() => { window.__s2 = window.__bot.state().steps; return true; })()" },
+  { "do": "wait", "ms": 1000 },
+  { "do": "assert", "expr": "window.__bot.state().steps === window.__s2", "show": "window.__bot.state().steps - window.__s2" }
+ ]
+}

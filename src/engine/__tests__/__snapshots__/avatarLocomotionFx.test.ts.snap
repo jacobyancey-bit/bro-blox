@@ -1,0 +1,22 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`foot contact from the base skeleton > crouchwalk: each foot strikes once per cycle, about half a cycle apart, on the ground 1`] = `
+[
+  3.455751918948773,
+  0.3141592653589793,
+]
+`;
+
+exports[`foot contact from the base skeleton > run: each foot strikes once per cycle, about half a cycle apart, on the ground 1`] = `
+[
+  5.759586531581287,
+  2.6179938779914944,
+]
+`;
+
+exports[`foot contact from the base skeleton > walk: each foot strikes once per cycle, about half a cycle apart, on the ground 1`] = `
+[
+  3.691371367968007,
+  0.5497787143782138,
+]
+`;

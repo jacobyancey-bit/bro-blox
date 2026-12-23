@@ -2250,14 +2250,20 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
           {/* === HEAD_TOP SOCKET (hats, bows, beanie, catears, crowns) === */}
           {headTopItem === 'hardhat' && (
-            <group position={[0, 0.56, 0]}>
-              <mesh castShadow>
-                <sphereGeometry args={[0.64, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-                <meshStandardMaterial color="#f5b82e" roughness={0.35} />
+            // Fitted like the cap: rim just above the brows, shell a little roomier than the cap so hair sits inside,
+            // a ridge over the crown and a short brim all round (longer at the front).
+            <group position={[0, CAP_RIM_Y - 0.02, -0.02]}>
+              <mesh scale={[1.12, 1.04, 1.1]} castShadow>
+                <sphereGeometry args={[CAP_CROWN_R + 0.04, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+                <meshStandardMaterial color={loadout.headTop.color || '#f5b82e'} roughness={0.35} side={THREE.DoubleSide} />
               </mesh>
-              <mesh position={[0, 0.02, 0.14]} castShadow>
-                <cylinderGeometry args={[0.72, 0.72, 0.08, 18]} />
-                <meshStandardMaterial color="#f5b82e" roughness={0.35} />
+              <mesh position={[0, (CAP_CROWN_R + 0.04) * 1.04 - 0.05, 0]} scale={[0.16, 0.1, 1.05]}>
+                <sphereGeometry args={[CAP_CROWN_R, 16, 10]} />
+                <meshStandardMaterial color={loadout.headTop.color || '#f5b82e'} roughness={0.35} />
+              </mesh>
+              <mesh position={[0, 0.01, 0.06]} scale={[1.1, 1, 1.16]} castShadow>
+                <cylinderGeometry args={[CAP_CROWN_R + 0.1, CAP_CROWN_R + 0.12, 0.05, 28]} />
+                <meshStandardMaterial color={loadout.headTop.color || '#f5b82e'} roughness={0.35} />
               </mesh>
             </group>
           )}

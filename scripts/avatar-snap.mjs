@@ -65,15 +65,19 @@ try {
     if (m.type() === 'error') errors.push(`console: ${m.text()}`);
   });
 
-  for (const sheet of ['poses', 'outfits', 'faces', 'modular', 'hairmodels', 'hands', 'feet']) {
+  // --sheets a,b renders only those contact sheets (no per-tile PNGs): quick review of one area.
+  const sheetsArg = process.argv.indexOf('--sheets');
+  const onlySheets = sheetsArg > 0 ? process.argv[sheetsArg + 1].split(',') : null;
+  for (const sheet of onlySheets ?? ['poses', 'outfits', 'faces', 'modular', 'hairmodels', 'hands', 'feet', 'npcs']) {
     await openGallery(page, `&sheet=${sheet}`);
     const file = path.join(outDir, `sheet-${sheet}.png`);
     await page.getByTestId(`avatar-sheet-${sheet}`).screenshot({ path: file });
     written.push(file);
   }
 
-  const tileIds = await page.evaluate(() => window.__avatarGalleryTiles ?? []);
-  if (tileIds.length === 0) throw new Error('Gallery exposed no tile ids');
+  const tileIds = onlySheets ? ['-'] : await page.evaluate(() => window.__avatarGalleryTiles ?? []);
+  if (onlySheets) tileIds.length = 0;
+  else if (tileIds.length === 0) throw new Error('Gallery exposed no tile ids');
   for (const id of tileIds) {
     await openGallery(page, `&tile=${encodeURIComponent(id)}`);
     const file = path.join(outDir, `${id}.png`);
