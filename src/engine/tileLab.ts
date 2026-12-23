@@ -1,8 +1,8 @@
 /**
  * Tile Lab (`?tile-lab`): a bare test scene for approving tile rules one step at a time.
  * A 48 × 48 ft empty test lot (owner spec) on a flat y = 0 plane, the real avatar and controller, and an
- * in-memory tile world that never touches the player's save. It starts EMPTY on every load (tileLabSave.ts;
- * `?keep=1` reloads the last lab instead).
+ * tile world kept in its own save (never the player's): placed items persist across reloads (tileLabSave.ts;
+ * `?fresh=1` or Reset lab empties it). Old caches were cleared once at boot (boot/purgeOldCaches.ts).
  *
  * The lab spans x 56…104, z 40…88 ft: clear of the house and the lot fence (|x| ≤ 37.5) so their collision and
  * indoor checks never interfere, and inside the town bounds the avatar controller clamps to

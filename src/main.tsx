@@ -1,3 +1,5 @@
+// Must run before any store module reads its save (one-time cache cleanup).
+import './boot/purgeOldCaches';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { bootstrapTestSaveFromUrl, installWindowTestApi } from './testing/testSaveManager';

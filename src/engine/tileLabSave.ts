@@ -58,23 +58,13 @@ function freshParam(): boolean {
 
 let freshHandled = false;
 
-/** `?keep=1` reloads the last saved lab; without it the test lot starts empty every time (owner spec). */
-function keepParam(): boolean {
-  if (typeof window === 'undefined' || !window.location) return false;
-  const raw = new URLSearchParams(window.location.search).get('keep');
-  return raw === '1' || raw?.toLowerCase() === 'true';
-}
-
 /**
- * The lab world to boot with: EMPTY on every load (the test lot is a clean slate), unless `?keep=1` asks for
- * the saved lab. `?fresh=1` also clears the save and drops `fresh` from the URL.
+ * The lab world to boot with: the saved lab (items you placed persist across reloads). `?fresh=1` clears
+ * the save and drops `fresh` from the URL; `keep: false` boots empty without touching the save.
  */
 export function loadLabWorld(opts: { keep?: boolean } = {}): WorldTiles {
   const ls = storage();
-  if (!(opts.keep ?? keepParam())) {
-    if (!freshHandled && freshParam()) { freshHandled = true; ls?.removeItem(TILE_LAB_STORAGE_KEY); }
-    return newEmptyLabWorld();
-  }
+  if (opts.keep === false) return newEmptyLabWorld();
   if (!freshHandled && freshParam()) {
     freshHandled = true;
     ls?.removeItem(TILE_LAB_STORAGE_KEY);
