@@ -18,6 +18,10 @@
    "dz": 20
   },
   {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
    "do": "record"
   },
   {
@@ -38,6 +42,10 @@
    "do": "faceToward",
    "dx": 0,
    "dz": 0
+  },
+  {
+   "do": "wait",
+   "ms": 1500
   },
   {
    "do": "record"
@@ -61,6 +69,10 @@
    "do": "faceToward",
    "dx": 12,
    "dz": 2
+  },
+  {
+   "do": "wait",
+   "ms": 1500
   },
   {
    "do": "record"

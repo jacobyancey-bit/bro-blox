@@ -124,6 +124,8 @@ import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { isModularRigModelId } from '../../engine/appearanceMigration';
 import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
 import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
+import { springQuat, springStepAngle } from '../../engine/spring';
+import CAM_TUNING from '../../data/tuning/camera.json';
 import { useLifeStore } from '../../store/useLifeStore';
 import {
   handleInteractKey,
@@ -347,6 +349,12 @@ export const BuilderController: React.FC = () => {
 
   // Mode-switch blend (glide from wherever the camera was)
   const blendTRef = useRef(1);
+  // Third-person view springs (docs/GAME_FEEL_MATH.md): input yaw (camYawRef) stays instant for movement,
+  // the boom follows it through a critically damped spring, and the final view rotation is springed too,
+  // so A/D turns and wall pull-ins ease in and out instead of jerking.
+  const viewYawRef = useRef<number | null>(null);
+  const viewYawVelRef = useRef(0);
+  const camAngVelRef = useRef(new THREE.Vector3());
   const blendFromPos = useRef(new THREE.Vector3());
   const blendFromQuat = useRef(new THREE.Quaternion());
 
@@ -1949,6 +1957,14 @@ export const BuilderController: React.FC = () => {
 
     // ---------- Camera ----------
     if (state.cameraPerspective === 'third') {
+      if (viewYawRef.current === null || Math.abs(angleDelta(viewYawRef.current, camYawRef.current)) > CAM_TUNING.view_rot_snap_rad) {
+        viewYawRef.current = camYawRef.current; // first frame, warp or big jump: no slow swing
+        viewYawVelRef.current = 0;
+      } else {
+        [viewYawRef.current, viewYawVelRef.current] = springStepAngle(
+          viewYawRef.current, viewYawVelRef.current, camYawRef.current, CAM_TUNING.yaw_omega, dt);
+      }
+      const viewYaw = viewYawRef.current;
       // Smoothed focus point: quick sideways, softer vertically so jumps don't jolt the view
       const focusTargetY =
         playerPosRef.current.y + THREE.MathUtils.lerp(3.9, 2.8, crouchBlendRef.current) - landDipRef.current;
@@ -1969,8 +1985,8 @@ export const BuilderController: React.FC = () => {
 
       // Over-the-right-shoulder framing: shift the camera pivot to the avatar's right shoulder
       // (clamped against nearby tile walls on the right so it never clips through a wall).
-      const rightX = Math.cos(camYawRef.current);
-      const rightZ = -Math.sin(camYawRef.current);
+      const rightX = Math.cos(viewYaw);
+      const rightZ = -Math.sin(viewYaw);
       const tileWorld = useWorldTileStore.getState().world;
       const tileGroundY = tileGroundHeight(focus.x, focus.z);
       const wallClearRight = clampCameraBoomToTileWalls(
@@ -1997,9 +2013,9 @@ export const BuilderController: React.FC = () => {
       const boomDir = (p: number, out: THREE.Vector3) =>
         out
           .set(
-            Math.sin(camYawRef.current) * Math.cos(p),
+            Math.sin(viewYaw) * Math.cos(p),
             -Math.sin(p) + 1.0 / Math.max(camDistRef.current, 1),
-            Math.cos(camYawRef.current) * Math.cos(p)
+            Math.cos(viewYaw) * Math.cos(p)
           )
           .normalize();
       const tileBoom = (d: THREE.Vector3) =>
@@ -2139,9 +2155,15 @@ export const BuilderController: React.FC = () => {
       const e = easeInOutCubic(blendTRef.current);
       camera.position.lerpVectors(blendFromPos.current, desiredPos.current, e);
       camera.quaternion.slerpQuaternions(blendFromQuat.current, desiredQuat.current, e);
+      camAngVelRef.current.set(0, 0, 0);
     } else {
       camera.position.copy(desiredPos.current);
-      camera.quaternion.copy(desiredQuat.current);
+      if (state.cameraPerspective === 'third') {
+        // Position stays hard-clamped (never inside a wall); only the rotation is springed.
+        springQuat(camera.quaternion, camAngVelRef.current, desiredQuat.current, CAM_TUNING.view_rot_omega, dt, CAM_TUNING.view_rot_snap_rad);
+      } else {
+        camera.quaternion.copy(desiredQuat.current); // first-person mouse look stays 1:1
+      }
     }
 
     // First-Person In-Hand Tool Viewmodel

@@ -1,0 +1,6 @@
+{
+  "_doc": "Third-person camera springs (docs/GAME_FEEL_MATH.md section 2). omega = natural frequency in rad/s of a critically damped spring: settle time ~ 4.6/omega. Higher = snappier. Measured by scripts/bot/scenarios/feel_baseline.json (camera.ang_vel_peak_dps, camera.ang_jerk_rms).",
+  "yaw_omega": 9.0,
+  "view_rot_omega": 14.0,
+  "view_rot_snap_rad": 1.2
+}
