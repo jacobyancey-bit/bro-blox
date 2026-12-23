@@ -2,6 +2,7 @@
  * World tile layer state: the WorldTiles grid, the chosen asset and rotation, Tile Build mode,
  * undo, and saving to localStorage. Placement itself is decided by engine/worldTiles.
  */
+import { LEVEL_COUNT, avatarFloor, emptyLevelLike } from '../engine/worldTiles/levels';
 import { create } from 'zustand';
 import { WALL_FLAG_OPEN, type PlaceCheck, type PlayerCircle, type Rotation, type TileCoord } from '../types/worldTiles';
 import { DEFAULT_TILE_ASSETS, createDefaultTileRegistry } from '../engine/worldTiles/registry';
@@ -52,7 +53,14 @@ export interface TilePlaceResult {
 }
 
 interface WorldTileState {
+  /** The active floor's world (levels[level]); every edit goes here. */
   world: WorldTiles;
+  /** Building floors, ground first (levels.ts). Upper floors are created on first visit. */
+  levels: WorldTiles[];
+  /** Active floor index (0 = ground). */
+  level: number;
+  /** Switches the active floor (clamped to 0..LEVEL_COUNT-1); clears undo. */
+  setLevel: (level: number) => void;
   /** Mirrors world.version so components re-render after edits. */
   version: number;
   /** Tile Build mode (Builder mode only): shows the ghost and routes clicks / keys to tile placement. */
@@ -205,6 +213,9 @@ function saveTileEditActive(on: boolean): void {
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleSave(world: WorldTiles) {
   if (!hasStorage()) return;
+  // Only the ground floor is the player's tile save; upper floors (levels.ts) live in memory for now.
+  const ground = useWorldTileStore.getState().levels[0];
+  if (ground && world !== ground) return;
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
@@ -421,8 +432,21 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       }
     };
 
+    const initialWorld = loadWorld();
     return {
-      world: loadWorld(),
+      world: initialWorld,
+      levels: [initialWorld],
+      level: 0,
+      setLevel: (next) => {
+        const { levels, level } = get();
+        const target = Math.max(0, Math.min(LEVEL_COUNT - 1, Math.round(next)));
+        if (target === level) return;
+        const grown = levels.slice();
+        for (let i = grown.length; i <= target; i++) grown.push(emptyLevelLike(grown[0]));
+        stroke = null;
+        const world = grown[target];
+        set({ levels: grown, level: target, world, version: world.version + 1, history: [], redoStack: [], lastPlaced: null });
+      },
       version: 0,
       active: loadInitialTileEditActive(),
       assetId: 'fence_wood',
@@ -454,7 +478,7 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
         }
         const fresh = buildBaselineWorld();
         stroke = null;
-        set({ world: fresh, version: fresh.version + 1, history: [], lastPlaced: null });
+        set({ world: fresh, levels: [fresh], level: 0, version: fresh.version + 1, history: [], lastPlaced: null });
       },
       selectAsset: (id) => {
         if (get().world.registry.get(id)) set({ assetId: id });
@@ -630,11 +654,17 @@ export const useWorldTileStore = hmrSingleton('useWorldTileStore', () =>
       loadSave: (save) => {
         const registry = createDefaultTileRegistry();
         const world = save ? WorldTiles.deserialize(save, registry).world : new WorldTiles(registry);
-        set({ world, version: world.version, history: [], redoStack: [], lastPlaced: null });
+        set({ world, levels: [world], level: 0, version: world.version, history: [], redoStack: [], lastPlaced: null });
         scheduleSave(world);
       },
 
-      setWorld: (world) => set({ world, version: world.version, history: [], redoStack: [], lastPlaced: null }),
+      setWorld: (world) => set({ world, levels: [world], level: 0, version: world.version, history: [], redoStack: [], lastPlaced: null }),
     };
   })
 );
+
+/** The tile world of the floor the avatar stands on (her collisions, seats, doors and footsteps). */
+export function avatarTileWorld(): WorldTiles {
+  const s = useWorldTileStore.getState();
+  return s.levels[Math.min(avatarFloor.level, s.levels.length - 1)] ?? s.world;
+}

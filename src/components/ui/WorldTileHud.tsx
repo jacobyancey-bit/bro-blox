@@ -2,6 +2,7 @@ import React from 'react';
 import { useGameStore } from '../../store/useGameStore';
 import { TILE_PALETTE, useWorldTileStore } from '../../store/useWorldTileStore';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
+import { LEVEL_COUNT, avatarFloor } from '../../engine/worldTiles/levels';
 
 const LABELS: Record<string, string> = {
   grass: 'Grass',
@@ -16,6 +17,7 @@ const LABELS: Record<string, string> = {
   flower_patch: 'Flowers',
   bench: 'Bench',
   picnic_table: 'Picnic Table',
+  stairs: 'Stairs',
 };
 
 const ARROWS = ['↑', '→', '↓', '←'];
@@ -37,11 +39,14 @@ export const WorldTileHud: React.FC = () => {
   const world = useWorldTileStore((s) => s.world);
   const selectAsset = useWorldTileStore((s) => s.selectAsset);
   const rotate = useWorldTileStore((s) => s.rotate);
-  const setActive = useWorldTileStore((s) => s.setActive);
+  const level = useWorldTileStore((s) => s.level);
+  const setLevel = useWorldTileStore((s) => s.setLevel);
   const [group, setGroup] = React.useState<Group | null>(null);
   const [showHint, setShowHint] = React.useState(true);
   React.useEffect(() => {
     if (!active) return;
+    // Build on the floor she is standing on.
+    useWorldTileStore.getState().setLevel(avatarFloor.level);
     setShowHint(true);
     const t = window.setTimeout(() => setShowHint(false), 5000);
     return () => window.clearTimeout(t);
@@ -88,11 +93,12 @@ export const WorldTileHud: React.FC = () => {
         </button>
         <button
           type="button"
-          onClick={() => setActive(false)}
-          title="Done (T)"
-          className="h-9 px-3 rounded-xl bg-[#5c7c66] hover:bg-[#4f6d59] text-white text-xs font-extrabold cursor-pointer"
+          onClick={(e) => setLevel(e.shiftKey ? (level + LEVEL_COUNT - 1) % LEVEL_COUNT : (level + 1) % LEVEL_COUNT)}
+          title="Floor: click up, Shift+click down (PgUp / PgDn)"
+          aria-label={`Floor ${level + 1} of ${LEVEL_COUNT}`}
+          className="h-9 px-3 rounded-xl bg-[#3c2f2f] hover:bg-[#2c2121] text-white text-xs font-extrabold cursor-pointer"
         >
-          Done
+          Floor {level + 1}
         </button>
       </div>
       <div className="flex items-center gap-1.5 overflow-x-auto">
@@ -120,7 +126,7 @@ export const WorldTileHud: React.FC = () => {
       </div>
       {showHint && (
         <div className="text-[11px] font-semibold text-[#4a3728] text-center">
-          Click place • Shift+click line • X remove • R rotate • Ctrl+Z undo
+          Click place • Shift+click line • X remove • R rotate • PgUp/PgDn floor • B done
         </div>
       )}
     </div>

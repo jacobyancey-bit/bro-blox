@@ -76,7 +76,8 @@ import {
 } from '../../engine/fabricPhysics';
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
-import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarTileWorld, useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarFloor, levelOffsetFt } from '../../engine/worldTiles/levels';
 import { tileColliderRects, type ColliderRect } from '../../engine/worldTiles/tileColliders';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
 import { tileGroundHeight } from '../../engine/worldTiles/tileGround';
@@ -595,14 +596,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         const wx = headWorldPosRef.current.x;
         const wy = rootWorldPosRef.current.y;
         const wz = headWorldPosRef.current.z;
-        const world = useWorldTileStore.getState().world;
+        const world = avatarTileWorld();
         const [ox, oz] = world.origin;
         const cix = Math.floor((wx - ox) / TILE_SIZE_FT);
         const ciz = Math.floor((wz - oz) / TILE_SIZE_FT);
         const rects = tileRectScratchRef.current;
         rects.length = 0;
         const sizedTileRects: { x0: number; z0: number; x1: number; z1: number; topY: number; bottomY?: number }[] = [];
-        const baseY = tileGroundHeight(wx, wz);
+        const baseY = tileGroundHeight(wx, wz) + levelOffsetFt(avatarFloor.level);
 
         for (let ix = cix - 2; ix <= cix + 2; ix++) {
           for (let iz = ciz - 2; iz <= ciz + 2; iz++) {

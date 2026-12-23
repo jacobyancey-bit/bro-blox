@@ -15,7 +15,7 @@
 //           check of one built product; screenshot only on failure; draw calls recorded (advisory)
 //         click {text, exact?} · ui {name, idleMs?, bands?:{coverage:[lo,hi], controls:[lo,hi], text_chars:[lo,hi], small_targets:[lo,hi], low_contrast:[lo,hi]}}
 //           interface gates: HUD share of the screen (elementFromPoint grid), visible controls, idle text, targets < 32 px, text below WCAG AA
-//         assert {near:{x,z,r}} | {object:"regex",r} | {spawned:id,minSize?:[x,y,z],maxSize?:[x,y,z]} | {expr:"js -> bool"}
+//         assert {near:{x,z,r}} | {object:"regex",r} | {spawned:id,minSize?:[x,y,z],maxSize?:[x,y,z]} | {expr:"js -> bool", show?:"js (value printed)"}
 // Each scenario writes <out>/<id>/result.json + PNGs; prints PASS/FAIL per step and RESULT PASS|FAIL (exit 1 on fail).
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
@@ -297,7 +297,9 @@ async function runOne(file) {
               const okMax = !step.maxSize || size.every((v, k) => v <= step.maxSize[k]);
               record(i, step, okMin && okMax, `size ${size.map((v) => v.toFixed(2)).join('x')}`, { size });
             } else if (step.expr) {
-              const ok = await ev(`return !!(${step.expr});`); record(i, step, ok, step.expr);
+              // `show`: a JS expression whose JSON value is printed in the detail (what the check saw).
+              const shown = step.show ? ` -> ${JSON.stringify(await ev(`return (${step.show});`))}` : '';
+              const ok = await ev(`return !!(${step.expr});`); record(i, step, ok, step.expr + shown);
             } else record(i, step, false, 'unknown assert');
             break;
           }

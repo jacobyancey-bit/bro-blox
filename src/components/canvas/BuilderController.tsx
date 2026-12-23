@@ -27,11 +27,12 @@ import {
 import { playTileSound } from '../../engine/juice/tileSfx';
 import { findTileDoor, findTileSeat } from '../../engine/worldTiles/tileSeats';
 import { kenneySamples } from '../../engine/kenneySamplePlayer';
-import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarTileWorld, useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarFloor, floorSupportAt, levelOfHeight } from '../../engine/worldTiles/levels';
 
 /** Surface lift of the ground tile under (x, z): step_over slabs, paving and thresholds (eased per frame). */
 function tileStepTargetAt(wx: number, wz: number): number {
-  return groundSurfaceOffsetAt(useWorldTileStore.getState().world, wx, wz, GROUND_LIFT_FT);
+  return groundSurfaceOffsetAt(avatarTileWorld(), wx, wz, GROUND_LIFT_FT);
 }
 
 /**
@@ -40,7 +41,7 @@ function tileStepTargetAt(wx: number, wz: number): number {
  */
 function sitOnTileSeat(): boolean {
   const p = cameraHandoff.playerPos;
-  const world = useWorldTileStore.getState().world;
+  const world = avatarTileWorld();
   const seat = findTileSeat(world, p.x, p.z, PLAYER_RADIUS_FT);
   if (!seat) return false;
   const lie = seat.pose === 'lie';
@@ -65,7 +66,7 @@ function sitOnTileSeat(): boolean {
 function toggleNearbyTileDoor(): boolean {
   const p = cameraHandoff.playerPos;
   const st = useWorldTileStore.getState();
-  const door = findTileDoor(st.world, p.x, p.z);
+  const door = findTileDoor(avatarTileWorld(), p.x, p.z);
   if (!door) return false;
   const open = st.toggleDoor(door.tile);
   if (open === null) return false;
@@ -84,8 +85,13 @@ const tileWallHeightFt = (id: string) => visualSpecOf(id).heightFt;
 const tileWallHeightPadded = (id: string) => visualSpecOf(id).heightFt + 0.5;
 
 /** Terrain under the feet plus the eased step_over lift of the ground tile she stands on. */
-function walkGroundAt(wx: number, wz: number): number {
-  return getWalkHeight(wx, wz) + avatarTileBody.stepLift;
+function walkGroundAt(wx: number, wz: number, feetY: number): number {
+  const base = getWalkHeight(wx, wz);
+  // Building floors and stairs (levels.ts): the highest slab or ramp her feet can reach.
+  const support = floorSupportAt(useWorldTileStore.getState().levels, wx, wz, feetY - base);
+  avatarFloor.feetRel = feetY - base;
+  avatarFloor.level = levelOfHeight(Math.max(support, feetY - base));
+  return support > 0 ? base + support : base + avatarTileBody.stepLift;
 }
 import { tilePointerDown, tilePointerUp } from '../../store/worldTileAim';
 import {
@@ -517,7 +523,7 @@ export const BuilderController: React.FC = () => {
     }
     // Never land inside a solid world tile (fence, bench...): the nearest exit she could walk to without
     // crossing a wall, kept inside the lab / square; with none in reach she stays and walks out (ghosted).
-    const tileSafe = resolveCircleVsSolidTiles(useWorldTileStore.getState().world, bestX, bestZ, PLAYER_RADIUS_FT);
+    const tileSafe = resolveCircleVsSolidTiles(avatarTileWorld(), bestX, bestZ, PLAYER_RADIUS_FT);
     bestX = tileSafe.x;
     bestZ = tileSafe.z;
     resetAvatarTileBody(tileSafe.ghost);
@@ -1475,7 +1481,7 @@ export const BuilderController: React.FC = () => {
     const softMult = act
       ? 1
       : softPushSpeed(
-          useWorldTileStore.getState().world,
+          avatarTileWorld(),
           playerPosRef.current.x,
           playerPosRef.current.z,
           PLAYER_RADIUS_FT,
@@ -1574,7 +1580,7 @@ export const BuilderController: React.FC = () => {
             nz = f.z;
             if (wps) {
               // Tile seats: the route already avoids tile furniture; slide along it if a corner is clipped.
-              const tiled = moveCircleVsTiles(useWorldTileStore.getState().world, playerPosRef.current.x, playerPosRef.current.z, nx, nz, PLAYER_RADIUS_FT, avatarTileBody.ghost);
+              const tiled = moveCircleVsTiles(avatarTileWorld(), playerPosRef.current.x, playerPosRef.current.z, nx, nz, PLAYER_RADIUS_FT, avatarTileBody.ghost);
               nx = tiled.x;
               nz = tiled.z;
             }
@@ -1690,7 +1696,7 @@ export const BuilderController: React.FC = () => {
     // ---------- Grounded / coyote / jump buffer ----------
     // Ground = terrain under the feet + the placed ground tile's surface (step_over: eased, never snapped)
     easeStepLift(tileStepTargetAt(playerPosRef.current.x, playerPosRef.current.z), dt);
-    const groundHere = walkGroundAt(playerPosRef.current.x, playerPosRef.current.z);
+    const groundHere = walkGroundAt(playerPosRef.current.x, playerPosRef.current.z, feetYRef.current);
     const grounded = feetYRef.current <= groundHere + 0.001 && velYRef.current <= 0;
     coyoteRef.current = grounded ? COYOTE_TIME : coyoteRef.current - dt;
     jumpBufferRef.current -= dt;
@@ -1784,7 +1790,7 @@ export const BuilderController: React.FC = () => {
     const startX = playerPosRef.current.x;
     const startZ = playerPosRef.current.z;
     const intendedSpeed = Math.hypot(vel.x, vel.z);
-    const tileWorld = useWorldTileStore.getState().world;
+    const tileWorld = avatarTileWorld();
     // A blocking tile she already overlaps appeared under her (built, undone, imported): walk out of it.
     ghostTilesUnderAvatar(tileWorld, startX, startZ, PLAYER_RADIUS_FT);
     for (let i = 0; i < 2; i++) {
@@ -1863,7 +1869,7 @@ export const BuilderController: React.FC = () => {
       if (grounded && stepPhase !== lastStepPhaseRef.current) {
         lastStepPhaseRef.current = stepPhase;
         // A rug softens footsteps to the quiet (crouch) level.
-        const onRug = softFootstepsAt(useWorldTileStore.getState().world, playerPosRef.current.x, playerPosRef.current.z);
+        const onRug = softFootstepsAt(avatarTileWorld(), playerPosRef.current.x, playerPosRef.current.z);
         const cadence = isCrouching || onRug ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
         terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow);
       }
@@ -1884,7 +1890,7 @@ export const BuilderController: React.FC = () => {
     feet.feetY = feetYRef.current;
     feet.velY = velYRef.current;
     feet.grounded = wasGroundedRef.current;
-    const impact = settleFeetOnGround(feet, walkGroundAt(playerPosRef.current.x, playerPosRef.current.z));
+    const impact = settleFeetOnGround(feet, walkGroundAt(playerPosRef.current.x, playerPosRef.current.z, feetYRef.current));
     if (impact > 1.8) {
       terrainFoley.playLanding(terrainEval.terrainCategory, impact, insideHouseNow);
     }
@@ -1904,7 +1910,7 @@ export const BuilderController: React.FC = () => {
     landDipRef.current = Math.max(0, landDipRef.current - dt * 2.4);
 
     const isAirborneNow =
-      feetYRef.current - walkGroundAt(playerPosRef.current.x, playerPosRef.current.z) > 0.15 ||
+      feetYRef.current - walkGroundAt(playerPosRef.current.x, playerPosRef.current.z, feetYRef.current) > 0.15 ||
       velYRef.current > 2.5;
     const moveTarget = THREE.MathUtils.clamp(speed / (WALK_SPEED * 0.45), 0, 1);
     moveBlendRef.current += (moveTarget - moveBlendRef.current) * damp(isMoving ? 18 : 14, dt);

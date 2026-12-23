@@ -9,6 +9,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { useGameStore } from '../../store/useGameStore';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarFloor, floorSupportAt, stairHeightAt } from '../../engine/worldTiles/levels';
+import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
 import { getGroundHeight, getWalkHeight } from '../../world/terrain';
 
 export { BOT_ACTIVE } from '../../testing/botFlags';
@@ -16,7 +19,7 @@ export { BOT_ACTIVE } from '../../testing/botFlags';
 interface BotObject { name: string; x: number; y: number; z: number; dist: number }
 interface BotApi {
   version: 1;
-  state: () => { x: number; y: number; z: number; avatarYaw: number; camYaw: number; mode: string };
+  state: () => { x: number; y: number; z: number; avatarYaw: number; camYaw: number; mode: string; floor: number; feet: number };
   ground: (x: number, z: number) => { y: number; walk: number };
   /** Face yaw (radians, camera convention) at the current spot without moving. */
   face: (yaw: number) => void;
@@ -34,6 +37,14 @@ interface BotApi {
   /** Per-frame samples for game-feel metrics: t (s), avatar x/y/z + yaw, camera x/y/z + yaw/pitch, fov. */
   recordStart: () => void;
   recordStop: () => number[][];
+  /** Building floors: switch the active floor, fill ground tiles / place an object at world feet (x, z) on it. */
+  tiles: {
+    level: (n: number) => number;
+    ground: (id: string, x0: number, z0: number, x1: number, z1: number) => number;
+    place: (id: string, x: number, z: number, rotation?: number) => boolean;
+    /** Floor support at (x, z) for feet at `feetRel` ft, the ground-floor stair height there, and floor count. */
+    probe: (x: number, z: number, feetRel?: number) => { support: number; stair: number | null; levels: number };
+  };
 }
 
 declare global {
@@ -59,9 +70,9 @@ export const BotDriver: React.FC = () => {
   useEffect(() => {
     const spawned = new Map<string, THREE.Object3D>();
     const loader = new GLTFLoader();
-    const warp = (x: number, z: number, yaw: number) => {
+    const warp = (x: number, z: number, yaw: number, y?: number) => {
       const st = useGameStore.getState();
-      st.requestBuilderWarp([x, getWalkHeight(x, z), z], yaw, 'bot');
+      st.requestBuilderWarp([x, y ?? getWalkHeight(x, z), z], yaw, 'bot');
       st.clearToast?.();
     };
     const p = () => cameraHandoff.playerPos;
@@ -72,9 +83,12 @@ export const BotDriver: React.FC = () => {
         x: p().x, y: p().y, z: p().z,
         avatarYaw: cameraHandoff.avatarYaw, camYaw: cameraHandoff.camYaw,
         mode: useGameStore.getState().mode,
+        floor: avatarFloor.level,
+        feet: avatarFloor.feetRel,
       }),
       ground: (x, z) => ({ y: getGroundHeight(x, z), walk: getWalkHeight(x, z) }),
-      face: (yaw) => warp(p().x, p().z, yaw),
+      // Turning in place keeps her feet where they are (on a stair or an upper floor).
+      face: (yaw) => warp(p().x, p().z, yaw, p().y),
       teleport: (x, z, yaw) => warp(x, z, yaw ?? cameraHandoff.camYaw),
       spawn: (id, url, x, z, rotDeg = 0) =>
         new Promise((resolve) => {
@@ -140,6 +154,32 @@ export const BotDriver: React.FC = () => {
       stats: () => ({ drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles }),
       recordStart: () => { rec.current = []; },
       recordStop: () => { const r = rec.current ?? []; rec.current = null; return r; },
+      tiles: {
+        level: (n) => { useWorldTileStore.getState().setLevel(n); return useWorldTileStore.getState().level; },
+        ground: (id, x0, z0, x1, z1) => {
+          const st = useWorldTileStore.getState();
+          const w = st.world;
+          const [ox, oz] = w.origin;
+          let n = 0;
+          for (let ix = Math.floor((Math.min(x0, x1) - ox) / TILE_SIZE_FT); ix <= Math.floor((Math.max(x0, x1) - ox) / TILE_SIZE_FT); ix++)
+            for (let iz = Math.floor((Math.min(z0, z1) - oz) / TILE_SIZE_FT); iz <= Math.floor((Math.max(z0, z1) - oz) / TILE_SIZE_FT); iz++)
+              if (w.setGround(ix, iz, id).ok) n++;
+          useWorldTileStore.setState({ version: w.version });
+          return n;
+        },
+        probe: (x, z, feetRel = 0) => {
+          const st = useWorldTileStore.getState();
+          return { support: floorSupportAt(st.levels, x, z, feetRel), stair: stairHeightAt(st.levels[0], x, z), levels: st.levels.length };
+        },
+        place: (id, x, z, rotation = 0) => {
+          const w = useWorldTileStore.getState().world;
+          const [ox, oz] = w.origin;
+          const tile = { ix: Math.floor((x - ox) / TILE_SIZE_FT), iz: Math.floor((z - oz) / TILE_SIZE_FT) };
+          const ok = w.placeObject(id, tile, (((rotation % 4) + 4) % 4) as 0 | 1 | 2 | 3).ok;
+          useWorldTileStore.setState({ version: w.version });
+          return ok;
+        },
+      },
     };
     return () => {
       spawned.forEach((o) => o.removeFromParent());

@@ -36,7 +36,8 @@ import { cursorAimAt, rayToGround } from '../../engine/worldTiles/pointerAim';
 import { BRUSH_SIZES } from '../../engine/worldTiles/areaTools';
 import { cameraHandoff } from '../../engine/cameraHandoff';
 import { tileGroundHeight as getGroundHeight } from '../../engine/worldTiles/tileGround';
-import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
+import { TILE_SIZE_FT, type WorldTiles } from '../../engine/worldTiles/worldTiles';
+import { FLOOR_SLAB_FT, levelOffsetFt } from '../../engine/worldTiles/levels';
 import { AHEAD_AIM_LEFT_FT, PLACE_REACH_FT, targetTileAhead } from '../../engine/worldTiles/placement';
 import { getTileParts, wallPieceKey, type TileVisualPart } from '../../engine/worldTiles/tileMeshes';
 import { visualSpecOf, type TileVisualSpec } from '../../engine/worldTiles/tileVisualSpecs';
@@ -234,16 +235,54 @@ const DustPuffs: React.FC = () => {
   return <instancedMesh ref={ref} args={[DUST_GEO, DUST_MAT, tileDust.capacity]} frustumCulled={false} renderOrder={5} name="world-tiles-dust" />;
 };
 
+/** Every building floor (levels.ts). While building, floors above the active one are cut away so it is visible. */
 export const TileInstancesLayer: React.FC = () => {
-  const world = useWorldTileStore((s) => s.world);
+  const levels = useWorldTileStore((s) => s.levels);
+  const level = useWorldTileStore((s) => s.level);
   const version = useWorldTileStore((s) => s.version);
+  const building = useWorldTileStore((s) => s.active);
+  const top = building ? level : levels.length - 1;
+  return (
+    <>
+      {levels.map((w, i) =>
+        i <= top ? <LevelInstances key={i} world={w} level={i} version={i === level ? version : w.version} /> : null
+      )}
+    </>
+  );
+};
+
+const SLAB_GEO = new THREE.BoxGeometry(TILE_SIZE_FT, FLOOR_SLAB_FT, TILE_SIZE_FT);
+const SLAB_MAT = new THREE.MeshStandardMaterial({ color: '#d8d2c6', roughness: 0.9 });
+
+/** Under-floor structure for an upper floor's ground tiles, so a slab reads as solid from below. */
+const LevelSlabs: React.FC<{ points: { x: number; y: number; z: number }[] }> = ({ points }) => {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    points.forEach((p, i) => {
+      _m.compose(_p.set(p.x, p.y - FLOOR_SLAB_FT / 2, p.z), _q.identity(), _s.set(1, 1, 1));
+      mesh.setMatrixAt(i, _m);
+    });
+    mesh.count = points.length;
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingSphere();
+  }, [points]);
+  if (!points.length) return null;
+  return <instancedMesh ref={ref} args={[SLAB_GEO, SLAB_MAT, capacityFor(points.length)]} castShadow receiveShadow name="world-tiles-slabs" />;
+};
+
+const LevelInstances: React.FC<{ world: WorldTiles; level: number; version: number }> = ({ world, level, version }) => {
   const prev = useRef<{ world: typeof world; info: Map<string, { x: number; y: number; z: number; batchKey: string; radius: number }> } | null>(null);
 
   const batches = useMemo(() => {
     const out: BatchData[] = [];
     const info = new Map<string, { x: number; y: number; z: number; batchKey: string; radius: number }>();
-    for (const [batchKey, instances] of buildTileInstances(world, getGroundHeight)) {
-      const keys = instances.map((it) => instanceKey(batchKey, it));
+    const lift = levelOffsetFt(level);
+    const gh = lift ? (x: number, z: number) => getGroundHeight(x, z) + lift : getGroundHeight;
+    const keyPrefix = level ? `L${level}:` : '';
+    for (const [batchKey, instances] of buildTileInstances(world, gh)) {
+      const keys = instances.map((it) => keyPrefix + instanceKey(batchKey, it));
       out.push({ batchKey, instances, keys });
       const asset = world.registry.get(assetOfKey(batchKey));
       // Dust ring radius: about half the footprint's longer side (feet).
@@ -277,10 +316,21 @@ export const TileInstancesLayer: React.FC = () => {
     }
     prev.current = { world, info };
     return out;
-  }, [world, version]);
+  }, [world, version, level]);
+
+  const slabPoints = useMemo(() => {
+    if (!level) return [];
+    const pts: { x: number; y: number; z: number }[] = [];
+    for (const b of batches) {
+      if (world.registry.get(assetOfKey(b.batchKey))?.layer !== 'ground') continue;
+      for (const it of b.instances) pts.push({ x: it.x, y: getGroundHeight(it.x, it.z) + levelOffsetFt(level), z: it.z });
+    }
+    return pts;
+  }, [batches, world, level]);
 
   return (
-    <group name="world-tiles">
+    <group name={level ? `world-tiles-L${level}` : 'world-tiles'}>
+      <LevelSlabs points={slabPoints} />
       {batches.map((b) => (
         <TileBatch key={b.batchKey} data={b} ground={world.registry.get(assetOfKey(b.batchKey))?.layer === 'ground'} />
       ))}
@@ -290,9 +340,16 @@ export const TileInstancesLayer: React.FC = () => {
 
 /** Mount inside <Physics>. Rebuilt only when the tile world changes. */
 export const TileColliders: React.FC = () => {
-  const world = useWorldTileStore((s) => s.world);
+  const levels = useWorldTileStore((s) => s.levels);
   const version = useWorldTileStore((s) => s.version);
-  const boxes = useMemo(() => buildTileColliders(world, getGroundHeight), [world, version]);
+  // Every floor's walls and furniture, at that floor's height (levels.ts).
+  const boxes = useMemo(
+    () =>
+      levels.flatMap((w, i) =>
+        buildTileColliders(w, i ? (x: number, z: number) => getGroundHeight(x, z) + levelOffsetFt(i) : getGroundHeight)
+      ),
+    [levels, version]
+  );
   const bodyRef = useRef<RapierRigidBody>(null);
   const { world: physics, rapier } = useRapier();
 
@@ -473,6 +530,9 @@ const GhostPreview: React.FC = () => {
     const g = group.current;
     if (!g) return;
     const st = useWorldTileStore.getState();
+    // The active building floor (levels.ts): aim plane, ghost and markers sit on its slab.
+    const lift = levelOffsetFt(st.level);
+    const gh = (x: number, z: number) => getGroundHeight(x, z) + lift;
     const kind = tileBuildLive();
     if (!kind) {
       g.visible = false;
@@ -504,8 +564,8 @@ const GhostPreview: React.FC = () => {
       const o = _ray.ray.origin;
       const d = _ray.ray.direction;
       // Hit the ground plane at the avatar's height, then once more at the height found there (slopes).
-      let hit = rayToGround(o, d, getGroundHeight(p.x, p.z));
-      if (hit) hit = rayToGround(o, d, getGroundHeight(hit.x, hit.z)) ?? hit;
+      let hit = rayToGround(o, d, gh(p.x, p.z));
+      if (hit) hit = rayToGround(o, d, gh(hit.x, hit.z)) ?? hit;
       if (!hit) {
         g.visible = false;
         tileGhost.visible = false;
@@ -585,7 +645,7 @@ const GhostPreview: React.FC = () => {
       am.visible = multi && !area;
       if (multi) {
         const [ax, az] = w.tileCenter(target.ix, target.iz);
-        am.position.set(ax, getGroundHeight(ax, az) + Math.max(GROUND_LIFT_FT + 0.06, groundSurfaceOffsetAt(w, ax, az, GROUND_LIFT_FT) + 0.05), az);
+        am.position.set(ax, gh(ax, az) + Math.max(GROUND_LIFT_FT + 0.06, groundSurfaceOffsetAt(w, ax, az, GROUND_LIFT_FT) + 0.05), az);
       }
     }
     if (m) m.visible = !outlineOnly;
@@ -608,7 +668,7 @@ const GhostPreview: React.FC = () => {
         topPlace?.kind === 'surface'
           ? topPlace.heightFt + 0.02
           : Math.max(GROUND_LIFT_FT + 0.04, groundSurfaceOffsetAt(w, cx, cz, GROUND_LIFT_FT) + 0.025);
-      const py = getGroundHeight(cx, cz) + topLift;
+      const py = gh(cx, cz) + topLift;
       const sw = (maxX - minX + 1) * TILE_SIZE_FT - 0.06;
       const sd = (maxZ - minZ + 1) * TILE_SIZE_FT - 0.06;
       m.position.set(cx, py, cz);
@@ -624,7 +684,7 @@ const GhostPreview: React.FC = () => {
     if (asset?.layer === 'object' && (topPlace || asset.wallMount)) {
       const [cx, cz] = w.tileCenter(target.ix, target.iz);
       if (topPlace?.kind === 'surface' || !topPlace) {
-        b.position.set(cx, getGroundHeight(cx, cz) + (topPlace?.kind === 'surface' ? topPlace.heightFt : 0), cz);
+        b.position.set(cx, gh(cx, cz) + (topPlace?.kind === 'surface' ? topPlace.heightFt : 0), cz);
         b.rotation.set(0, (st.rotation * Math.PI) / 2, 0);
       } else {
         // Wall decor faces the builder's side of the wall (same rule as placement).
@@ -632,16 +692,16 @@ const GhostPreview: React.FC = () => {
         const p = cameraHandoff.playerPos;
         const rot = alongX ? (p.z >= cz ? 0 : 2) : p.x >= cx ? 1 : 3;
         const a = (rot * Math.PI) / 2;
-        b.position.set(cx + Math.sin(a) * WALL_DECOR_OFFSET_FT, getGroundHeight(cx, cz) + WALL_DECOR_Y_FT, cz + Math.cos(a) * WALL_DECOR_OFFSET_FT);
+        b.position.set(cx + Math.sin(a) * WALL_DECOR_OFFSET_FT, gh(cx, cz) + WALL_DECOR_Y_FT, cz + Math.cos(a) * WALL_DECOR_OFFSET_FT);
         b.rotation.set(0, a, 0);
       }
     } else if (asset?.layer === 'object') {
       const fp = fpRect!;
-      b.position.set(fp.cx, getGroundHeight(fp.cx, fp.cz), fp.cz);
+      b.position.set(fp.cx, gh(fp.cx, fp.cz), fp.cz);
       b.rotation.set(0, (st.rotation * Math.PI) / 2, 0);
     } else {
       const [cx, cz] = w.tileCenter(target.ix, target.iz);
-      b.position.set(cx, getGroundHeight(cx, cz) + (asset?.layer === 'ground' ? GROUND_LIFT_FT + 0.01 : 0), cz);
+      b.position.set(cx, gh(cx, cz) + (asset?.layer === 'ground' ? GROUND_LIFT_FT + 0.01 : 0), cz);
       b.rotation.set(0, 0, 0);
     }
     const mask = asset?.layer === 'wall' ? predictedWallMask(w, st.assetId, target) : 0;
@@ -706,6 +766,12 @@ const TileBuildKeys: React.FC = () => {
         return;
       }
       if (!st.active) return;
+      if ((e.code === 'PageUp' || e.code === 'PageDown') && !e.repeat) {
+        e.preventDefault();
+        st.setLevel(st.level + (e.code === 'PageUp' ? 1 : -1));
+        game.showToast(`Floor ${useWorldTileStore.getState().level + 1}`, 900);
+        return;
+      }
       if (e.code === 'KeyR' && !e.repeat) st.rotate(e.shiftKey ? -1 : 1);
       else if (e.code === 'KeyX' && !e.repeat) removeAtAim();
       else if (e.code === 'BracketRight') st.cycleAsset(1);

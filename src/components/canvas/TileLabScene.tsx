@@ -516,7 +516,7 @@ const LabBoot: React.FC = () => {
   // Persist every mutation (debounced; flushed on unload and before a hot update swaps this module).
   useEffect(() => {
     const unsub = useWorldTileStore.subscribe((s, prev) => {
-      if (s.version !== prev.version || s.world !== prev.world) scheduleLabSave(s.world);
+      if ((s.version !== prev.version || s.world !== prev.world) && s.level === 0) scheduleLabSave(s.levels[0]);
     });
     window.addEventListener('pagehide', flushLabSave);
     window.addEventListener('beforeunload', flushLabSave);
