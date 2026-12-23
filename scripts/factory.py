@@ -467,7 +467,9 @@ def cmd_rules(a) -> int:
             print(f"{a.rule} is locked (L5): it cannot be overridden"); return 1
         if not (a.text and a.metric and a.better in ("lower", "higher")):
             print("propose needs --text, --metric and --better lower|higher"); return 1
-        oid = f"OVR-{len(book['overrides']) + 1:03d}"
+        # max existing id + 1, not count + 1: a partial checkout (gaps in OVR ids) must never reuse an id
+        nums = [int(k[4:]) for k in book["overrides"] if k.startswith("OVR-") and k[4:].isdigit()]
+        oid = f"OVR-{max(nums, default=0) + 1:03d}"
         book["overrides"][oid] = {"rule": a.rule, "text": a.text, "metric": a.metric, "better": a.better, "why": a.why or "",
                                   "enforced_by": a.enforced_by or "", "status": "open", "proofs": [], "disproofs": [],
                                   "created_utc": _now()}

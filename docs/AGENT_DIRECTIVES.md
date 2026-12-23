@@ -26,16 +26,18 @@ Every directive is a hard constraint anchored to the versioned manifest, never a
 | Read-only snapshots: freeze saved builds and production assets as read-only snapshots pinned by manifest hash. | `[TODO]` |
 | Never mutate tracked `build_*.py` files in place. A patched builder goes to `pending_review`, and a human promotes it. | `[PROPOSAL OVR-008]` (vs P2/P3: today `auto_build_loop.py` replaces the tracked script after an LLM patch passes) |
 | External quarantine: stage all generated assets and `pending_review` outputs strictly **outside** the main repository. | `[PROPOSAL OVR-009]` (vs P3: today they are staged in the git-ignored `.work/`) |
-| Contract centralization: route Blender operations through `blender/scripts/_shared/phase12_contract.py`: `reset_scene()`, `ensure_principled_material(mat)` (type-based `OUTPUT_MATERIAL`/`BSDF_PRINCIPLED` lookups), `add_empty()`, `add_beveled_box()`, `parent_to()`, RNA-filtered `export_glb()`. | `[IN FORCE]`: all six. `ensure_principled_material`, `export_glb` and `reset_scene_53` are defined in the contract. `reset_scene`, `add_empty`, `add_beveled_box` and `parent_to` are the tested `hb_helpers` primitives the contract re-exports (verified in headless Blender 5.3.1 on 2026-12-23) |
-| Banned glTF kwargs: static lint forbids `export_selected`, `export_all`, `export_mesh_type`. | `[IN FORCE]` (`FORBIDDEN_GLTF_KWARGS` in the contract, `BANNED_GLTF_KWARGS` in the loop) |
+| Contract centralization: route Blender operations through `blender/scripts/_shared/phase12_contract.py`: `reset_scene()`, `ensure_principled_material(mat)` (type-based `OUTPUT_MATERIAL`/`BSDF_PRINCIPLED` lookups), `add_empty()`, `add_beveled_box()`, `parent_to()`, RNA-filtered `export_glb()`. | `[IN FORCE]`: all six. `ensure_principled_material`, `export_glb` and `reset_scene_53` are defined in the contract. `reset_scene`, `add_empty`, `add_beveled_box` and `parent_to` are the tested `hb_helpers` primitives the contract re-exports (verified in headless Blender 5.3.1 on 2026-12-23). Check: `tests/test_phase12_pipeline.py` `Directives.test_contract_exposes_helpers_and_type_based_shader_lookup` |
+| Banned glTF kwargs: static lint forbids `export_selected`, `export_all`, `export_mesh_type`. | `[IN FORCE]` (`FORBIDDEN_GLTF_KWARGS` in the contract, `BANNED_GLTF_KWARGS` in the loop). Checks: `tests/test_phase12_pipeline.py` `StaticChecks.test_no_banned_blender_apis`, `PureLogic.test_llm_patch_validation` |
+
+**Verification record (2026-12-23).** The vehicle gate ledger `assets/plant/vehicle_gate_ledger.json` pins each gated vehicle's GLB, class spec and gate script by sha256. All 5 gated vehicles (`car_hatchback_5door`, `car_pickup_crewcab`, `car_sedan_4door`, `car_wagon`, `veh_sedan_reference`) were re-gated after `vehicle_gate_bl.py` gained `disable_bone_shape=True`. All 5 passed with 0 fails, and the ledger gate hash is now `57bf396bd521792f`. Check: `tests/test_vehicle_gate.py`. This partly covers the read-only snapshot item above, for gated vehicles only.
 
 ## 2. HITL approval & sandbox loop
 
 | Directive | Status |
 |---|---|
-| `auto_build_loop.py` retries run only in `.work/attempts/<asset_id>/attempt_N.py`. | `[IN FORCE]` |
-| `rc != 0` (crash): eligible for a `qwen2.5-coder:7b` patch. | `[IN FORCE]` |
-| `rc == 0` with a QA or coverage failure: record bbox/camera diagnostics and fresh renders. Never auto-patch it as a crash. | `[IN FORCE]` |
+| `auto_build_loop.py` retries run only in `.work/attempts/<asset_id>/attempt_N.py`. | `[IN FORCE]`. Checks: `tests/test_phase12_pipeline.py` `Directives.test_qa_failure_is_never_llm_patched` (writes `attempt_1/`, never `attempt_2/`), `BlenderSmoke.test_single_asset_export_and_qa_report` (needs Blender) |
+| `rc != 0` (crash): eligible for a `qwen2.5-coder:7b` patch. | `[IN FORCE]`. Check: `tests/test_phase12_pipeline.py` `Directives.test_build_error_is_eligible_for_llm_patch` |
+| `rc == 0` with a QA or coverage failure: record bbox/camera diagnostics and fresh renders. Never auto-patch it as a crash. | `[IN FORCE]`. Check: `tests/test_phase12_pipeline.py` `Directives.test_qa_failure_is_never_llm_patched` (mutation-checked on 2026-12-23: fails if the QA path calls the patcher) |
 | Promotion gate: export versioned, read-only approved manifests, and promote new slot assets only when `rc == 0` AND `qa_approved == True` AND HITL approval is granted. | `[PROPOSAL OVR-010]` (vs P3: today rc + QA are enough. HITL is practised for vehicles but not enforced in code) |
 
 ## 3. Visual pipeline & legacy refactoring

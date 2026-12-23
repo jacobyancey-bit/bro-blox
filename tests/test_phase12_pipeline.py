@@ -185,6 +185,85 @@ class Regressions(unittest.TestCase):
                 self.assertIn(spec["root"], specs["classes"], "no test-line class bands for this chassis")
 
 
+class Directives(unittest.TestCase):
+    """Repo checks behind the [IN FORCE] items of docs/AGENT_DIRECTIVES.md (no Blender needed)."""
+
+    def _run_loop(self, tmp: Path, rc: int, write_glb: bool, failures: list[str]) -> list:
+        """Drive auto_build_loop.main() with Blender/render/grading mocked; return the LLM patcher's calls."""
+        import contextlib, io  # noqa: E401
+        from unittest import mock
+
+        builder = tmp / "build_fake.py"
+        builder.write_text("print('fake builder')\n", encoding="utf-8")
+
+        def fake_build(blender, scratch, origin, asset, glb, bootstrap, log):
+            log.write_text("fake build log\n", encoding="utf-8")
+            if write_glb:
+                glb.write_bytes(b"glTF")
+            return rc
+
+        fix_calls: list = []
+
+        def fake_fix(*a, **k):
+            fix_calls.append(a)
+            return {"applied": False, "reason": "mock"}
+
+        argv = ["auto_build_loop.py", "--asset", "fake_asset", "--build-script", str(builder),
+                "--work-dir", str(tmp / "attempts"), "--built-dir", str(tmp / "built"),
+                "--max-retries", "3", "--vision", "off", "--llm-fix", "on"]
+        graded = {"hero": None, "orbit": [], "renders": {}, "failures": failures}
+        with mock.patch.object(sys, "argv", argv), \
+                mock.patch.object(loop, "run_build", side_effect=fake_build), \
+                mock.patch.object(loop, "run_render", return_value=0), \
+                mock.patch.object(loop, "grade_views", return_value=graded), \
+                mock.patch.object(loop, "geometry_checks", return_value=([], [])), \
+                mock.patch.object(loop, "request_build_fix", side_effect=fake_fix), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                loop.main()
+        self.assertEqual(builder.read_text(encoding="utf-8"), "print('fake builder')\n", "tracked builder was modified")
+        return fix_calls
+
+    def test_qa_failure_is_never_llm_patched(self):
+        """rc == 0 with a QA failure: no coder-model patch, no retry, diagnostics written (directives s2)."""
+        with tempfile.TemporaryDirectory(prefix="p12_dir_") as t:
+            tmp = Path(t)
+            calls = self._run_loop(tmp, rc=0, write_glb=True, failures=["framing: hero view coverage 12% < 30%"])
+            self.assertEqual(calls, [], "request_build_fix was called on a QA failure")
+            rep = json.loads((tmp / "attempts/fake_asset/attempt_1/qa_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep["build"]["rc"], 0)
+            self.assertNotEqual(rep["qa_reason"], "build_error")
+            self.assertFalse(rep["approved"])
+            self.assertFalse((tmp / "attempts/fake_asset/attempt_2").exists(), "QA failure was retried")
+
+    def test_build_error_is_eligible_for_llm_patch(self):
+        """Control for the test above: rc != 0 does reach the patcher, so the mock wiring is real."""
+        with tempfile.TemporaryDirectory(prefix="p12_dir_") as t:
+            tmp = Path(t)
+            calls = self._run_loop(tmp, rc=1, write_glb=False, failures=[])
+            self.assertEqual(len(calls), 1)
+            rep = json.loads((tmp / "attempts/fake_asset/attempt_1/qa_report.json").read_text(encoding="utf-8"))
+            self.assertEqual(rep["qa_reason"], "build_error")
+
+    def test_contract_exposes_helpers_and_type_based_shader_lookup(self):
+        """phase12_contract re-exports the four hb_helpers primitives; ensure_principled_material finds nodes by type."""
+        import ast
+        tree = ast.parse(CONTRACT.read_text(encoding="utf-8"))
+        imported = {a.name for n in tree.body if isinstance(n, ast.ImportFrom) and n.module == "hb_helpers" for a in n.names}
+        helpers = {"reset_scene", "add_empty", "add_beveled_box", "parent_to"}
+        self.assertEqual(helpers - imported, set(), "contract no longer re-exports these from hb_helpers")
+        hb = ast.parse((CONTRACT.parent / "hb_helpers.py").read_text(encoding="utf-8"))
+        defined = {n.name for n in hb.body if isinstance(n, ast.FunctionDef)}
+        self.assertEqual(helpers - defined, set(), "hb_helpers no longer defines these")
+        fn = next((n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "ensure_principled_material"), None)
+        self.assertIsNotNone(fn, "ensure_principled_material missing from the contract")
+        body = ast.get_source_segment(CONTRACT.read_text(encoding="utf-8"), fn)
+        self.assertIn('n.type == "OUTPUT_MATERIAL"', body)
+        self.assertIn('n.type == "BSDF_PRINCIPLED"', body)
+        self.assertNotIn('"Principled BSDF"', body, "name-based node lookup is not allowed (localised/renamed nodes)")
+        self.assertNotIn('"Material Output"', body, "name-based node lookup is not allowed")
+
+
 class Plant(unittest.TestCase):
     """SSOT standards, shared part families/reuse rules, factory registry. Fast, no Blender."""
 
@@ -1270,6 +1349,14 @@ class Plant(unittest.TestCase):
             self.assertEqual(b["overrides"][oid]["status"], "adopted")
             self.assertEqual(b["rules"]["E3"]["text"], "NEW")
             self.assertEqual(b["rules"]["E3"]["history"][0]["text"], book["rules"]["E3"]["text"])
+            # gap in ids (partial checkout): a new proposal takes max id + 1, never count + 1 (would reuse an id)
+            top = max(int(k[4:]) for k in b["overrides"])
+            b["overrides"].pop("OVR-001")
+            factory.RULES.write_text(json.dumps(b, indent=2) + "\n", encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(run(action="propose", rule="E3", text="GAP", metric="s", better="lower"), 0)
+            ids = json.loads(factory.RULES.read_text())["overrides"]
+            self.assertEqual(ids[f"OVR-{top + 1:03d}"]["text"], "GAP")
         finally:
             factory.RULES, factory.RULES_DOC = old
             shutil.rmtree(tmp, ignore_errors=True)
