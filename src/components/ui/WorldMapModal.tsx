@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useHudStore } from '../../store/useHudStore';
 import { Compass, Lock, MapPin, Shield, Sparkles, Users, Wrench, X } from 'lucide-react';
 import { getGroundHeight, TERRAIN_HALF, TERRAIN_SIZE } from '../../world/terrain';
 import {
@@ -91,6 +92,8 @@ export const WorldMapModal: React.FC = () => {
     setOpen(false);
   };
 
+  const hudAll = useHudStore((st) => st.allPanels);
+  if (!open && !hudAll) return null; // contextual HUD: M still opens it; the button lives in the radial menu
   if (!open) {
     // Compact live Terrain & Biome Traction Pill (only in Builder/Driving mode when liveStatus exists)
     if (mode !== 'builder' || !liveStatus) return null;

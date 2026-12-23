@@ -1,4 +1,7 @@
 import React, { Component, Suspense, lazy, useEffect } from 'react';
+import { useWorldTileStore } from './store/useWorldTileStore';
+import { useHudStore } from './store/useHudStore';
+import { RadialMenu } from './components/ui/RadialMenu';
 import { Scene } from './components/canvas/Scene';
 import { TILE_LAB_ACTIVE } from './engine/tileLab';
 import { TileLabScene } from './components/canvas/TileLabScene';
@@ -92,6 +95,8 @@ export const App: React.FC = () => {
   const togglePhysicsDebug = useGameStore((s) => s.togglePhysicsDebug);
   const toastMessage = useGameStore((s) => s.toastMessage);
   const photoMode = useGameStore((s) => s.photoMode);
+  const hudAll = useHudStore((s) => s.allPanels);
+  const tileBuild = useWorldTileStore((s) => s.active) && mode === 'builder';
   const setPhotoMode = useGameStore((s) => s.setPhotoMode);
   const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
   const characterCreatorOpen = useGameStore((s) => s.characterCreatorOpen);
@@ -292,18 +297,22 @@ export const App: React.FC = () => {
         <PhotoModeBar />
       ) : (
         <>
-          <TopBar />
-          <CameraNavBar />
-          <InspectorCard />
+          {/* Contextual HUD (docs/GAME_FEEL_MATH.md 7): walking shows only the crosshair, prompts, toasts and
+              the Menu button; building adds its tools; plan view adds the architect panels; "All panels"
+              (radial menu) restores everything. */}
+          {(hudAll || mode === 'architect') && <TopBar />}
+          {hudAll && <CameraNavBar />}
+          {(hudAll || mode === 'architect' || tileBuild) && <InspectorCard />}
           <BuilderCrosshair />
-          <Toolbelt />
-          <GridEditPanel />
-          <LifeHud />
-          <StarterJourneyCard />
-          <WeatherWidget />
-          <ControlsHintBar />
-          <WaypointCompass />
+          {(hudAll || mode === 'architect' || tileBuild) && <Toolbelt />}
+          {(hudAll || tileBuild) && <GridEditPanel />}
+          {hudAll && <LifeHud />}
+          {hudAll && <StarterJourneyCard />}
+          {hudAll && <WeatherWidget />}
+          {hudAll && <ControlsHintBar />}
+          {hudAll && <WaypointCompass />}
           <AvatarCreatorDrawer showToggle={false} />
+          <RadialMenu />
 
           {/* Shared Top-Center Stack: Tutorial Banner + Floating Toast (no transform so fixed modals stay viewport-anchored!) */}
           <div

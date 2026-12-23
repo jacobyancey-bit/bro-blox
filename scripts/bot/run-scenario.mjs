@@ -245,7 +245,9 @@ async function runOne(file) {
                 return true;
               };
               // 2. visible controls and small targets (< 32 px either side - kid-sized minimum)
-              const ctrls = [...document.querySelectorAll('button, [role=button], a[href], input, select, textarea')].filter(visible);
+              // only controls the player can actually hit: centre hit-test lands on the control (not on an overlay above it)
+              const hittable = (c) => { const r = c.getBoundingClientRect(); const el = document.elementFromPoint(Math.min(W - 1, Math.max(0, r.left + r.width / 2)), Math.min(H - 1, Math.max(0, r.top + r.height / 2))); return !!el && (el === c || c.contains(el)); };
+              const ctrls = [...document.querySelectorAll('button, [role=button], a[href], input, select, textarea')].filter((c) => visible(c) && hittable(c));
               const small = ctrls.filter((c) => { const r = c.getBoundingClientRect(); return r.width < 32 || r.height < 32; });
               // 3. on-screen text (characters) and 4. WCAG AA contrast (4.5:1, 3:1 for >= 18.66 px bold / 24 px)
               const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return { L: 0.2126 * r + 0.7152 * g + 0.0722 * b, a: m[3] == null ? 1 : Number(m[3]) }; };

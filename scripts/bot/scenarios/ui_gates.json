@@ -4,19 +4,164 @@
  "gfx": "full",
  "_targets": "docs/GAME_FEEL_MATH.md section 7: walking <= 5% HUD, <= 3 controls, no idle text, kid-sized targets (>= 32 px), WCAG AA contrast",
  "steps": [
-  {"do": "wait", "frames": 40},
-  {"do": "teleport", "x": 0, "z": 34, "yaw": 0},
-  {"do": "ui", "name": "walk_idle", "idleMs": 6000, "critical": false,
-   "bands": {"coverage": [0, 0.05], "controls": [0, 3], "text_chars": [0, 40], "small_targets": [0, 0], "low_contrast": [0, 0]}},
-  {"do": "walkTo", "dx": 0, "dz": 12, "critical": false},
-  {"do": "ui", "name": "walk_moving", "critical": false,
-   "bands": {"coverage": [0, 0.05], "controls": [0, 3], "text_chars": [0, 40]}},
-  {"do": "press", "key": "KeyB"},
-  {"do": "ui", "name": "build_mode", "critical": false,
-   "bands": {"coverage": [0, 0.15], "controls": [0, 12], "small_targets": [0, 0], "low_contrast": [0, 0]}},
-  {"do": "press", "key": "KeyB"},
-  {"do": "click", "text": "Architect Mode", "critical": false},
-  {"do": "ui", "name": "architect_mode", "critical": false,
-   "bands": {"coverage": [0, 0.15], "controls": [0, 12], "small_targets": [0, 0], "low_contrast": [0, 0]}}
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "teleport",
+   "x": 0,
+   "z": 34,
+   "yaw": 0
+  },
+  {
+   "do": "ui",
+   "name": "walk_idle",
+   "idleMs": 6000,
+   "critical": false,
+   "bands": {
+    "coverage": [
+     0,
+     0.05
+    ],
+    "controls": [
+     0,
+     3
+    ],
+    "text_chars": [
+     0,
+     40
+    ],
+    "small_targets": [
+     0,
+     0
+    ],
+    "low_contrast": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "walkTo",
+   "dx": 0,
+   "dz": 12,
+   "critical": false
+  },
+  {
+   "do": "ui",
+   "name": "walk_moving",
+   "critical": false,
+   "bands": {
+    "coverage": [
+     0,
+     0.05
+    ],
+    "controls": [
+     0,
+     3
+    ],
+    "text_chars": [
+     0,
+     40
+    ]
+   }
+  },
+  {
+   "do": "press",
+   "key": "KeyB"
+  },
+  {
+   "do": "ui",
+   "name": "build_mode",
+   "critical": false,
+   "bands": {
+    "coverage": [
+     0,
+     0.15
+    ],
+    "controls": [
+     0,
+     12
+    ],
+    "small_targets": [
+     0,
+     0
+    ],
+    "low_contrast": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "press",
+   "key": "KeyB"
+  },
+  {
+   "do": "click",
+   "text": "Menu",
+   "critical": false
+  },
+  {
+   "do": "click",
+   "text": "Plan view",
+   "critical": false
+  },
+  {
+   "do": "ui",
+   "name": "architect_mode",
+   "critical": false,
+   "bands": {
+    "coverage": [
+     0,
+     0.15
+    ],
+    "controls": [
+     0,
+     12
+    ],
+    "small_targets": [
+     0,
+     0
+    ],
+    "low_contrast": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  },
+  {
+   "do": "click",
+   "text": "Menu",
+   "critical": false
+  },
+  {
+   "do": "ui",
+   "name": "radial_open",
+   "critical": false,
+   "bands": {
+    "controls": [
+     0,
+     12
+    ],
+    "small_targets": [
+     0,
+     0
+    ],
+    "low_contrast": [
+     0,
+     0
+    ]
+   }
+  },
+  {
+   "do": "press",
+   "key": "Escape"
+  }
  ]
 }
