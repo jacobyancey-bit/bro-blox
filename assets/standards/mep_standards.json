@@ -1861,6 +1861,42 @@
    "cable_ft": 18,
    "holster_h_in": 44,
    "source": "NEC 2023 625 (625.17 cable 25 ft max, 625.40 dedicated branch circuit, 625.41 125% continuous); SAE J1772 Level 2; ADA 308 reach: holster 48 in max"
+  },
+  "occupancy_ceiling": {
+   "dia_in": 4.5,
+   "h_in": 1.6,
+   "lens_dia_in": 2.6,
+   "range_ft": 20,
+   "fov_deg": 360,
+   "timeout_s": 300,
+   "source": "Ceiling PIR occupancy sensor (NEC 404.2 / IECC C405.2.1 automatic shutoff practice): 360 deg dome lens, 4 in box mount, adjustable time delay"
+  },
+  "fan_light_control": {
+   "w": 1.31,
+   "h": 2.63,
+   "rocker_h": 1.2,
+   "plate": "decora",
+   "source": "Single-gang ceiling fan + light control (UL 1917 fan speed control): light rocker over a 3-speed fan slider, decorator plate, NEC 404.14 rated for motor loads"
+  },
+  "clap_sensor": {
+   "w_in": 2.4,
+   "d_in": 1.6,
+   "h_in": 3.6,
+   "plug": "nema_1_15p",
+   "outlets": 1,
+   "source": "Plug-in sound-activated switch: plugs into a receptacle, the lamp plugs into its face outlet; two claps toggle, mic window + sensitivity dial"
+  },
+  "timer_switch": {
+   "w": 1.31,
+   "h": 2.63,
+   "buttons": [
+    5,
+    10,
+    20,
+    30
+   ],
+   "plate": "decora",
+   "source": "Bath exhaust fan countdown timer (IRC M1505.4 / ASHRAE 62.2 local exhaust: fan runs after use to clear moisture): push-button presets 5-30 min, decorator plate"
   }
  },
  "_sources": {}

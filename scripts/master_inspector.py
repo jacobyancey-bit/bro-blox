@@ -95,8 +95,14 @@ def demo_products() -> dict:
     for n in BP.get("needed", []):
         p[n["product"]] = n.get("group", "demo")
     for f in HOUSE["furniture"]:
-        if f.get("product"):
+        if f.get("product") and f["product"] != "kitchen_run":          # the run is a group: its cabinets are listed below
             p.setdefault(f["product"], "starter home")
+    for pc in HOUSE.get("kitchen", {}).get("pieces", []):               # cabinets + uppers house.kitchen() lays out
+        if pc.get("product"):
+            p.setdefault(pc["product"], "starter home kitchen")
+    for d in HOUSE.get("electrical", {}).get("devices", []):            # lights, switches, receptacles, sensors house.py designs
+        if d.get("product"):
+            p.setdefault(d["product"], "starter home electrical")
     for y in HOUSE.get("yard", []):
         if y.get("p"):
             p.setdefault(y["p"], "yard")

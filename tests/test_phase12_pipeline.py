@@ -1009,7 +1009,10 @@ class Plant(unittest.TestCase):
         sh.voice("good night")
         self.assertEqual((sh.mode, sh.state["lock_front"]["locked"], sh.state["garage_door"]["open"]), ("night", True, False))
         tk = H.takeoff()
-        self.assertGreater(len(tk["to_build"]), 100)
+        # takeoff splits every product into catalog (built) + to_build; the to_build count shrinks as the plant builds
+        self.assertEqual(set(tk["all"]), set(tk["catalog"]) | set(tk["to_build"]))
+        self.assertFalse(set(tk["catalog"]) & set(tk["to_build"]))
+        self.assertGreater(len(tk["all"]), 150)
         # the game's room map is exported from this exact house (python -c "import house; ...cells()")
         import json as _json
         cells = _json.loads((ROOT / "public/houses/starter_home.cells.json").read_text(encoding="utf-8"))

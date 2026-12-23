@@ -204,6 +204,469 @@
   ],
   "cards": [
     {
+      "id": "occupancy_sensor_ceiling",
+      "label": "ceiling PIR occupancy sensor",
+      "match": [
+        "^elec_sensor_occupancy"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "body": "body_sensor",
+          "mounting plate": "mounting_plate"
+        }
+      },
+      "D2": {
+        "parts": {
+          "Fresnel lens": "lens_fresnel",
+          "status LED": "led",
+          "time-delay dial": "dial"
+        },
+        "ports": {
+          "leads": "port_leads"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "mounting_plate|mount_screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "lens_fresnel",
+            "min_verts": 400,
+            "why": "faceted Fresnel dome, not a smooth cap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "clap_switch",
+      "label": "plug-in clap switch",
+      "match": [
+        "^elec_sensor_clap"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "face receptacle": "receptacle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "mic grille": "mic_grille",
+          "sensitivity dial": "dial",
+          "blades": "blade"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "led|dial",
+            "min": 2,
+            "why": "listen LED + sensitivity dial"
+          }
+        ]
+      }
+    },
+    {
+      "id": "timer_switch",
+      "label": "bath fan countdown timer switch",
+      "match": [
+        "^elec_timer_switch"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "preset buttons": "switch_button",
+          "wall plate": "plate",
+          "screws": "screw"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plate|screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "switch_button",
+            "min": 5,
+            "why": "4 presets + off"
+          },
+          {
+            "count": "screw",
+            "min": 2,
+            "why": "two plate screws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cabinet_filler",
+      "label": "cabinet filler strip",
+      "match": [
+        "^home_cab_filler"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "filler strip": "filler_strip"
+        }
+      },
+      "D2": {
+        "parts": {
+          "back cleat": "filler_back_cleat",
+          "spacer": "filler_spacer"
+        }
+      },
+      "D3": {
+        "support": "none"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "filler_",
+            "min": 3,
+            "why": "strip + spacer + cleat"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock_cabinet_base",
+      "label": "stock base cabinet with countertop",
+      "match": [
+        "^home_cab_(base|sink_base|blind_corner)_"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "case sides": "case_side",
+          "countertop": "countertop",
+          "toe kick": "toe_kick"
+        }
+      },
+      "D2": {
+        "parts": {
+          "doors": "door_\\d",
+          "drawer / false front": "drawer",
+          "hinges": "hinge",
+          "pulls / tilt tray": "pull_|tilt_tray",
+          "backsplash": "backsplash"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "_stile_",
+            "min": 2,
+            "why": "shaker frames (stiles + rails), not slab doors"
+          },
+          {
+            "count": "hinge",
+            "min": 2,
+            "why": "two hinges per door"
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock_cabinet_upper",
+      "label": "stock wall cabinet",
+      "match": [
+        "^home_cab_upper"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "case sides": "case_side",
+          "top + bottom": "case_top|case_bottom",
+          "doors": "door_\\d"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hinges": "hinge",
+          "pulls": "pull_",
+          "hang rail": "hang_rail",
+          "back": "case_back"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "hang_rail|case_back"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "_stile_",
+            "min": 2,
+            "why": "shaker frames"
+          },
+          {
+            "count": "hinge",
+            "min": 2,
+            "why": "two hinges per door"
+          }
+        ]
+      }
+    },
+    {
+      "id": "recessed_light",
+      "label": "recessed can light (housing, hanger bars, trim, baffle)",
+      "match": [
+        "^light_recessed_"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "trim ring": "trim_ring",
+          "baffle": "baffle",
+          "housing": "housing_can"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hanger bars": "hanger_bar",
+          "junction box": "junction_box",
+          "LED lens": "lens"
+        },
+        "ports": {
+          "junction box": "port_junction_box"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "hanger_bar|plaster_frame"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "hanger_bar",
+            "min": 2,
+            "why": "two hanger bars span the joists"
+          },
+          {
+            "part": "baffle",
+            "min_verts": 300,
+            "why": "ribbed step baffle, not a plain cone"
+          }
+        ]
+      }
+    },
+    {
+      "id": "flush_mount_light",
+      "label": "flush dome ceiling light",
+      "match": [
+        "^light_flush_mount"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "canopy": "canopy",
+          "glass bowl": "glass_bowl"
+        }
+      },
+      "D2": {
+        "parts": {
+          "sockets": "lampholder_e26",
+          "bulbs": "bulb",
+          "finial": "finial",
+          "crossbar": "crossbar"
+        },
+        "ports": {
+          "box": "port_box"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "crossbar|canopy"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "lampholder_e26",
+            "min": 2,
+            "why": "two-lamp dome"
+          }
+        ]
+      }
+    },
+    {
+      "id": "keyless_lampholder",
+      "label": "keyless porcelain lampholder",
+      "match": [
+        "^light_keyless"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "porcelain base": "porcelain_base",
+          "bulb": "bulb"
+        }
+      },
+      "D2": {
+        "parts": {
+          "screw shell": "screw_shell",
+          "mounting screws": "box_screw"
+        },
+        "ports": {
+          "box": "port_box"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "porcelain_base|box_screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "box_screw",
+            "min": 2,
+            "why": "two screws to the 4 in box"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop_light",
+      "label": "4 ft shop light on chains (LED / T8)",
+      "match": [
+        "^light_led_shop",
+        "^light_fluorescent_shop"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "housing": "housing",
+          "end caps": "end_cap"
+        }
+      },
+      "D2": {
+        "parts": {
+          "chains": "jack_chain",
+          "ceiling hooks": "ceiling_hook",
+          "cord": "power_cord",
+          "lens or tubes": "diffuser|tube_t8"
+        },
+        "ports": {
+          "plug": "port_plug"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "ceiling_hook|jack_chain"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "jack_chain",
+            "min": 2,
+            "why": "hangs on two chains"
+          },
+          {
+            "count": "end_cap",
+            "min": 2,
+            "why": "end caps"
+          }
+        ]
+      }
+    },
+    {
+      "id": "vanity_bar_light",
+      "label": "3-light bath vanity bar",
+      "match": [
+        "^light_vanity_bar"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "backplate": "backplate",
+          "globe shades": "globe_shade"
+        }
+      },
+      "D2": {
+        "parts": {
+          "arms": "arm_",
+          "socket cups": "lamp_cup",
+          "bulbs": "bulb",
+          "crossbar": "crossbar"
+        },
+        "ports": {
+          "box": "port_box"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "backplate|crossbar"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "globe_shade",
+            "min": 3,
+            "why": "three lights"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wall_lantern",
+      "label": "exterior wall lantern",
+      "match": [
+        "^light_wall_lantern"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "backplate": "backplate",
+          "cage": "cage_",
+          "glass": "glass_pane"
+        }
+      },
+      "D2": {
+        "parts": {
+          "arm": "arm",
+          "roof cap": "roof_cap",
+          "finial": "finial",
+          "socket": "candle_socket",
+          "bulb": "bulb"
+        },
+        "ports": {
+          "box": "port_box"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "backplate"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "glass_pane",
+            "min": 4,
+            "why": "four glass panes"
+          },
+          {
+            "count": "cage_post",
+            "min": 4,
+            "why": "four corner posts"
+          }
+        ]
+      }
+    },
+    {
       "id": "npc_flagger",
       "label": "work-zone flagger NPC",
       "match": [

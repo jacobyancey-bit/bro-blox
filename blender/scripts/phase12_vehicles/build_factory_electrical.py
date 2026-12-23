@@ -19,6 +19,10 @@ ID TABLE (script_declares_asset needs the literals):
   "elec_cord_lamp_spt2" "elec_cord_appliance_5_15" "elec_cord_dryer_14_30" "elec_cord_range_14_50" "elec_cable_usb_c" "elec_cable_usb_a_c"
   "elec_smoke_co" "elec_night_light" "elec_garage_opener" "elec_tv_65"
   "garage_opener_rail_motor" "garage_opener_remote" "garage_keypad_exterior" "ev_charger_l2_pedestal"
+  "elec_sensor_occupancy_ceiling" "elec_switch_fan_light_control" "elec_sensor_clap" "elec_timer_switch_bath_fan"
+House controls (demo: devices house.py designs per room): ceiling PIR occupancy sensor (storage, pantry, closets), fan +
+light control (bedrooms with a fan), plug-in clap switch (a kid's lamp), bath fan countdown timer. Sizes: mep_standards
+.devices occupancy_ceiling / fan_light_control / clap_sensor / timer_switch.
 Garage + EV (wave 2 demo): opener rail/motor (same build as elec_garage_opener), visor remote, exterior keypad (UL 325 5 ft),
 Level 2 pedestal charger (NEC 625, J1772). Sizes: mep_standards.devices garage_remote / garage_keypad / ev_charger_l2_pedestal.
 Home devices (wave 1 demo): smoke + CO alarm (ceiling, hangs from z = h), plug-in night light, ceiling garage door opener
@@ -62,6 +66,7 @@ IDS = [
     "elec_fuse_box_e1950", "elec_receptacle_cover_flip_e1950",
     "elec_cord_lamp_spt2", "elec_cord_appliance_5_15", "elec_cord_dryer_14_30", "elec_cord_range_14_50", "elec_cable_usb_c", "elec_cable_usb_a_c",
     "elec_smoke_co", "elec_night_light", "elec_garage_opener", "elec_tv_65",
+    "elec_sensor_occupancy_ceiling", "elec_switch_fan_light_control", "elec_sensor_clap", "elec_timer_switch_bath_fan",
     "garage_opener_rail_motor", "garage_opener_remote", "garage_keypad_exterior", "ev_charger_l2_pedestal",
 ]
 PRODUCTS = {a: a for a in IDS}
@@ -254,6 +259,20 @@ def build_switch(aid, k):
     mat = k.bakelite if era else k.face
     y0 = plate(k, mat=k.bakelite if era else None)
     t = DV["toggle"]
+    if aid == "elec_switch_fan_light_control":
+        fc = DV["fan_light_control"]
+        k.add(bx("Body_Switch_Frame", (0, y0 - 0.06, 0), (fc["w"], 0.12, fc["h"]), mat, bevel=0.25))
+        k.add(bx("Switch_Rocker_Light", (0, y0 - 0.2, 0.6), (1.05, 0.18, fc["rocker_h"]), mat, bevel=0.3))
+        k.add(bx("Switch_Rocker_Split", (0, y0 - 0.21, 0.6), (1.06, 0.02, 0.04), k.dark, bevel=0.1))
+        k.add(bx("Switch_Fan_Track", (0, y0 - 0.13, -0.65), (0.95, 0.04, 0.09), k.dark, bevel=0.2))
+        k.add(bx("Switch_Fan_Slider", (-0.2, y0 - 0.2, -0.65), (0.22, 0.14, 0.34), mat, bevel=0.3))
+        for i, x in enumerate((-0.42, 0.0, 0.42)):                       # speed ticks L / M / H
+            k.add(bx(f"Accent_Speed_Tick_{i}", (x, y0 - 0.125, -0.95), (0.04, 0.02, 0.12), k.dark, bevel=0.1))
+        screw(k, "Screw_Top", 0, 1.88, y0 - 0.02, k.face)
+        screw(k, "Screw_Bot", 0, -1.88, y0 - 0.02, k.face)
+        for i, nm in enumerate(("Line", "Light", "Fan", "Neutral")):
+            k.port(f"Terminal_{nm}", (0.7 if i % 2 else -0.7, 0.6, 0.8 - i * 0.5), "wire_14awg")
+        return {"type": "fan + light control: light rocker, 3-speed fan slider (UL 1917)", "standards_extra": fc["source"]}
     if aid == "elec_switch_dimmer":
         dc = DV["decora"]
         k.add(bx("Body_Switch_Frame", (0, y0 - 0.06, 0), (dc["w"], 0.12, dc["h"]), mat, bevel=0.25))
@@ -653,12 +672,78 @@ def build_tv(aid, k):
             "mounts": ["Mount_VESA (wall)", "stand (console)"], "standards_extra": s["source"]}
 
 
+def build_occupancy_ceiling(aid, k):
+    """Ceiling PIR occupancy sensor: mounting plate on a 4 in box, low dome body, faceted (ribbed) Fresnel lens, status
+    LED and a time-delay dial under a cover. Hangs from z = h (ceiling)."""
+    s = DV["occupancy_ceiling"]
+    R, H = s["dia_in"] / 2, s["h_in"]
+    k.add(IK.lz("Mounting_Plate", [(0, 0), (R * 0.92, 0), (R * 0.92, 0.15), (0, 0.15)], k.white, (0, 0, H - 0.15), segs=48))
+    for i, a in enumerate((0, math.pi)):
+        k.add(disc(f"Mount_Screw_{i}", (1.75 * math.cos(a), 1.75 * math.sin(a), H - 0.17), 0.13, 0.05, k.steel, facing="-z", segs=32))
+    hb = H - 0.15
+    k.add(IK.lz("Body_Sensor", [(R * 0.62, 0.55), (R * 0.85, 0.62), (R, 0.95), (R, hb), (0, hb), (0, 0.55)], k.white, segs=64))
+    lr = s["lens_dia_in"] / 2
+    prof = [(0, 0.0)]
+    for j in range(1, 7):                                       # Fresnel facets: a ribbed dome
+        a = math.pi / 2 * j / 7
+        r = lr * math.sin(a)
+        z = 0.62 - 0.62 * math.cos(a)
+        prof += [(r * 0.97, z - 0.03), (r, z)]
+    prof += [(lr, 0.62), (lr * 0.9, 0.66)]
+    k.add(IK.lz("Lens_Fresnel_Dome", prof, make_mat("Elec_Lens_Milky", (0.93, 0.93, 0.9, 1), roughness=0.25), segs=40))
+    k.add(disc("LED_Status", (R * 0.72, 0, 0.6), 0.08, 0.05, k.red, facing="-z", segs=32))
+    k.add(IK.bx("Dial_Cover", (1.0, 0.6, 0.06), (-R * 0.7, 0, 0.6), k.white, 0.04))
+    k.add(disc("Dial_Time_Delay", (-R * 0.7, 0, 0.56), 0.18, 0.05, k.grey, facing="-z", segs=32))
+    k.port("Leads", (0, 0, H), "wire_14awg", "line, load, neutral")
+    k.port("Ceiling_Box", (0, 0, H), "ceiling_box_4in")
+    return {"mount": "ceiling, 4 in box", "range_ft": s["range_ft"], "fov_deg": s["fov_deg"], "timeout_s": s["timeout_s"], "standards_extra": s["source"]}
+
+
+def build_clap_sensor(aid, k):
+    """Plug-in sound-activated (clap) switch: body with a microphone grille, one face receptacle for the lamp, a
+    sensitivity dial and LED; polarized 1-15P blades on the back. Origin bottom centre, face -Y."""
+    s = DV["clap_sensor"]
+    W, D, Hh = s["w_in"], s["d_in"], s["h_in"]
+    k.add(ebox("Body_Base", (0, 0, Hh / 2), (W, D, Hh), k.white))
+    holes = [disc(f"m{i}_{j}", (-0.3 + i * 0.2, -D / 2 - 0.01, Hh - 0.55 + j * 0.2), 0.05, 0.03, k.dark, segs=32) for i in range(4) for j in range(2)]
+    k.add(IK.merge("Mic_Grille", holes))
+    duplex_face(k, Hh * 0.42, -D / 2, k.white, slots="5_15", tag="Lamp")
+    k.add(disc("Dial_Sensitivity", (W / 2 - 0.35, -D / 2, Hh - 0.4), 0.22, 0.12, k.grey, segs=32))
+    k.add(disc("LED_Listen", (-W / 2 + 0.3, -D / 2, Hh - 0.35), 0.07, 0.05, k.red, segs=32))
+    zb = Hh * 0.5
+    for o in K.plug("nema_1_15p", (0, D / 2, zb), "y", {"body": k.white, "metal": k.brass}):
+        k.add(o)
+    k.port("Plug", (0, D / 2 + 0.625, zb), "nema_1_15p")
+    return {"plug": "NEMA 1-15P", "outlets": s["outlets"], "control": "two claps toggle the lamp outlet", "standards_extra": s["source"]}
+
+
+def build_timer_switch(aid, k):
+    """Bath exhaust fan countdown timer: decorator frame with four preset buttons (5 / 10 / 20 / 30 min), an off bar
+    and a run LED. Wall plane y = 0, face -Y, origin at the plate centre."""
+    s = DV["timer_switch"]
+    y0 = plate(k)
+    k.add(bx("Body_Switch_Frame", (0, y0 - 0.06, 0), (s["w"], 0.12, s["h"]), k.face, bevel=0.25))
+    n = len(s["buttons"])
+    for i, mins in enumerate(s["buttons"]):
+        z = 0.85 - i * 0.42
+        k.add(bx(f"Switch_Button_{mins}min", (0, y0 - 0.17, z), (0.95, 0.12, 0.32), k.face, bevel=0.3))
+    k.add(bx("Switch_Button_Off", (0, y0 - 0.17, 0.85 - n * 0.42), (0.95, 0.12, 0.22), k.grey, bevel=0.3))
+    k.add(disc("LED_Run", (0.5, y0 - 0.13, 1.1), 0.05, 0.04, make_mat("Elec_LED_Green", (0.1, 0.9, 0.2, 1), roughness=0.2), segs=32))
+    screw(k, "Screw_Top", 0, 1.88, y0 - 0.02, k.face)
+    screw(k, "Screw_Bot", 0, -1.88, y0 - 0.02, k.face)
+    for i, nm in enumerate(("Line", "Load", "Neutral")):
+        k.port(f"Terminal_{nm}", (0.7 if i % 2 else -0.7, 0.6, 0.8 - i * 0.5), "wire_14awg")
+    return {"type": "countdown timer, presets " + " / ".join(f"{m}" for m in s["buttons"]) + " min", "standards_extra": s["source"]}
+
+
 def builder_for(aid):
     homedev = {"elec_smoke_co": ("alarm", build_smoke_co), "elec_night_light": ("night_light", build_night_light),
                "elec_garage_opener": ("garage_opener", build_garage_opener), "elec_tv_65": ("tv", build_tv),
                "garage_opener_rail_motor": ("garage_opener", build_garage_opener),        # R1: the same opener build
                "garage_opener_remote": ("garage_remote", build_garage_remote), "garage_keypad_exterior": ("garage_keypad", build_garage_keypad),
-               "ev_charger_l2_pedestal": ("evse", build_ev_pedestal)}
+               "ev_charger_l2_pedestal": ("evse", build_ev_pedestal),
+               "elec_sensor_occupancy_ceiling": ("occupancy_sensor", build_occupancy_ceiling), "elec_sensor_clap": ("clap_sensor", build_clap_sensor),
+               "elec_timer_switch_bath_fan": ("switch", build_timer_switch)}
     if aid in homedev:
         return homedev[aid]
     if aid.startswith("elec_receptacle_") and "cover" not in aid:

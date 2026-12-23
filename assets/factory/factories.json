@@ -2166,12 +2166,16 @@
       "products": [
         "elec_garage_opener",
         "elec_night_light",
+        "elec_sensor_clap",
+        "elec_sensor_occupancy_ceiling",
         "elec_smoke_co",
+        "elec_switch_fan_light_control",
+        "elec_timer_switch_bath_fan",
         "elec_tv_65",
-        "garage_opener_rail_motor",
-        "garage_opener_remote",
+        "ev_charger_l2_pedestal",
         "garage_keypad_exterior",
-        "ev_charger_l2_pedestal"
+        "garage_opener_rail_motor",
+        "garage_opener_remote"
       ],
       "consumes": {
         "standards": [
@@ -2655,7 +2659,15 @@
         "light_fan_52",
         "light_fan_44",
         "light_chandelier",
-        "light_lamp_table_kid"
+        "light_lamp_table_kid",
+        "light_recessed_6in",
+        "light_recessed_4in",
+        "light_flush_mount",
+        "light_keyless_porcelain",
+        "light_led_shop_4ft",
+        "light_fluorescent_shop_4ft",
+        "light_vanity_bar_3",
+        "light_wall_lantern"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_home_lighting.py"
@@ -2664,7 +2676,15 @@
         "light_chandelier",
         "light_fan_44",
         "light_fan_52",
-        "light_lamp_table_kid"
+        "light_fluorescent_shop_4ft",
+        "light_flush_mount",
+        "light_keyless_porcelain",
+        "light_lamp_table_kid",
+        "light_led_shop_4ft",
+        "light_recessed_4in",
+        "light_recessed_6in",
+        "light_vanity_bar_3",
+        "light_wall_lantern"
       ],
       "consumes": {
         "standards": [
@@ -2776,6 +2796,45 @@
         "test_line",
         "conformance",
         "rules"
+      ]
+    },
+    "cabinetry": {
+      "prefixes": [
+        "home_cab_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_cabinetry.py"
+      ],
+      "products": [
+        "home_cab_base_15",
+        "home_cab_base_21",
+        "home_cab_base_36",
+        "home_cab_blind_corner_24",
+        "home_cab_filler",
+        "home_cab_filler_upper",
+        "home_cab_sink_base_36",
+        "home_cab_upper_15x36",
+        "home_cab_upper_18x36",
+        "home_cab_upper_27x36",
+        "home_cab_upper_fridge_36x15"
+      ],
+      "consumes": {
+        "standards": [
+          "cabinet.base",
+          "cabinet.upper",
+          "cabinet.countertop",
+          "cabinet.door",
+          "cabinet.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
       ]
     }
   },

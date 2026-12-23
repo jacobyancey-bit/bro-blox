@@ -36783,6 +36783,720 @@
       },
       "qa_report": "assets/built/npc_flagger/qa_report.json",
       "size_bytes": 968660
+    },
+    {
+      "asset_id": "light_recessed_6in",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_recessed_6in.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "80321d20cacaa54ab502092463ff6026c8e8b27c952671d073648871caf6e8f0",
+      "last_checked_utc": "2026-12-23T01:07:45.349268+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_recessed_6in/qa_report.json",
+      "last_stats": {
+        "vertices": 6430,
+        "tris": 12664,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "LF_Baffle_White",
+          "LF_Housing_Galv",
+          "LF_LED_Module",
+          "LF_white"
+        ],
+        "bbox_xyz": [
+          2.0,
+          0.75,
+          0.5679
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_recessed_6in/qa_report.json",
+      "size_bytes": 242492
+    },
+    {
+      "asset_id": "light_recessed_4in",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_recessed_4in.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "80321d20cacaa54ab502092463ff6026c8e8b27c952671d073648871caf6e8f0",
+      "last_checked_utc": "2026-12-23T01:08:00.953605+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_recessed_4in/qa_report.json",
+      "last_stats": {
+        "vertices": 6430,
+        "tris": 12664,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "LF_Baffle_White",
+          "LF_Housing_Galv",
+          "LF_LED_Module",
+          "LF_white"
+        ],
+        "bbox_xyz": [
+          2.0,
+          0.5833,
+          0.4426
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_recessed_4in/qa_report.json",
+      "size_bytes": 242548
+    },
+    {
+      "asset_id": "light_flush_mount",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_flush_mount.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "569b02320eba4a61f07a3c750f01873fe5ca7640ce6538cea0254cb240617fcb",
+      "last_checked_utc": "2026-12-23T01:27:26.370955+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_flush_mount/qa_report.json",
+      "last_stats": {
+        "vertices": 3714,
+        "tris": 7356,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "LF_A19_Lamp",
+          "LF_Bowl_Frost",
+          "LF_Bracket_Steel",
+          "LF_brushed_nickel",
+          "LF_porcelain"
+        ],
+        "bbox_xyz": [
+          1.0722,
+          1.0722,
+          0.55
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_flush_mount/qa_report.json",
+      "size_bytes": 133440
+    },
+    {
+      "asset_id": "light_keyless_porcelain",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_keyless_porcelain.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "569b02320eba4a61f07a3c750f01873fe5ca7640ce6538cea0254cb240617fcb",
+      "last_checked_utc": "2026-12-23T01:27:35.688615+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_keyless_porcelain/qa_report.json",
+      "last_stats": {
+        "vertices": 1978,
+        "tris": 3936,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "LF_A19_Lamp",
+          "LF_Brass",
+          "LF_Screw",
+          "LF_porcelain"
+        ],
+        "bbox_xyz": [
+          0.375,
+          0.375,
+          0.55
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_keyless_porcelain/qa_report.json",
+      "size_bytes": 76280
+    },
+    {
+      "asset_id": "light_led_shop_4ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_led_shop_4ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "80321d20cacaa54ab502092463ff6026c8e8b27c952671d073648871caf6e8f0",
+      "last_checked_utc": "2026-12-23T01:08:49.262532+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_led_shop_4ft/qa_report.json",
+      "last_stats": {
+        "vertices": 3546,
+        "tris": 7008,
+        "smooth_shaded_ratio": 0.9711,
+        "materials": [
+          "LF_Chain_Steel",
+          "LF_Cord_White",
+          "LF_Lens_Opal",
+          "LF_white"
+        ],
+        "bbox_xyz": [
+          4.05,
+          0.5231,
+          0.6767
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/light_led_shop_4ft/qa_report.json",
+      "size_bytes": 110504
+    },
+    {
+      "asset_id": "light_fluorescent_shop_4ft",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_fluorescent_shop_4ft.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "569b02320eba4a61f07a3c750f01873fe5ca7640ce6538cea0254cb240617fcb",
+      "last_checked_utc": "2026-12-23T01:27:45.073313+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_fluorescent_shop_4ft/qa_report.json",
+      "last_stats": {
+        "vertices": 5246,
+        "tris": 10384,
+        "smooth_shaded_ratio": 0.8796,
+        "materials": [
+          "LF_Chain_Steel",
+          "LF_Cord_White",
+          "LF_Reflector_White",
+          "LF_T8_Phosphor",
+          "LF_white"
+        ],
+        "bbox_xyz": [
+          4.05,
+          0.7731,
+          0.7737
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_fluorescent_shop_4ft/qa_report.json",
+      "size_bytes": 158128
+    },
+    {
+      "asset_id": "light_vanity_bar_3",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_vanity_bar_3.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "569b02320eba4a61f07a3c750f01873fe5ca7640ce6538cea0254cb240617fcb",
+      "last_checked_utc": "2026-12-23T01:27:56.404620+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_vanity_bar_3/qa_report.json",
+      "last_stats": {
+        "vertices": 4084,
+        "tris": 8072,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "LF_A15_Lamp",
+          "LF_Bracket_Steel",
+          "LF_Globe_Frost",
+          "LF_chrome"
+        ],
+        "bbox_xyz": [
+          2.0,
+          0.4729,
+          0.7146
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_vanity_bar_3/qa_report.json",
+      "size_bytes": 130172
+    },
+    {
+      "asset_id": "light_wall_lantern",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_wall_lantern.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "70566e83dde4dc0172a71e252e00662881284082d8e955c9f9c8411ff7053bef",
+      "last_checked_utc": "2026-12-23T01:11:08.607665+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_wall_lantern/qa_report.json",
+      "last_stats": {
+        "vertices": 4610,
+        "tris": 9156,
+        "smooth_shaded_ratio": 0.8763,
+        "materials": [
+          "LF_B10_Lamp",
+          "LF_Seeded_Glass",
+          "LF_Sleeve_Ivory",
+          "LF_matte_black"
+        ],
+        "bbox_xyz": [
+          0.7621,
+          0.7621,
+          1.3733
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_wall_lantern/qa_report.json",
+      "size_bytes": 142756
+    },
+    {
+      "asset_id": "elec_sensor_occupancy_ceiling",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_sensor_occupancy_ceiling.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "9f715f398746328c29102bbc2b65f6ed5916479c7b3cb8a09d19dd9f0deea1dc",
+      "last_checked_utc": "2026-12-23T01:28:11.485866+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_sensor_occupancy_ceiling/qa_report.json",
+      "last_stats": {
+        "vertices": 3442,
+        "tris": 6812,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "Elec_Lens_Milky",
+          "Elec_TestRed",
+          "Elec_panel_grey",
+          "Elec_steel",
+          "Elec_white.001"
+        ],
+        "bbox_xyz": [
+          0.375,
+          0.375,
+          0.1345
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_sensor_occupancy_ceiling/qa_report.json",
+      "size_bytes": 129592
+    },
+    {
+      "asset_id": "elec_switch_fan_light_control",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_switch_fan_light_control.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "70c822cba347ea3296d77817facf2d8c07d52cbb9f577f007253891403ebbf17",
+      "last_checked_utc": "2026-12-23T01:11:40.154103+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_switch_fan_light_control/qa_report.json",
+      "last_stats": {
+        "vertices": 3368,
+        "tris": 6644,
+        "smooth_shaded_ratio": 0.9937,
+        "materials": [
+          "Elec_SlotShadow",
+          "Elec_white"
+        ],
+        "bbox_xyz": [
+          0.2292,
+          0.0425,
+          0.375
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_switch_fan_light_control/qa_report.json",
+      "size_bytes": 98944
+    },
+    {
+      "asset_id": "elec_sensor_clap",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_sensor_clap.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "70c822cba347ea3296d77817facf2d8c07d52cbb9f577f007253891403ebbf17",
+      "last_checked_utc": "2026-12-23T01:11:56.208170+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_sensor_clap/qa_report.json",
+      "last_stats": {
+        "vertices": 2970,
+        "tris": 5828,
+        "smooth_shaded_ratio": 0.9955,
+        "materials": [
+          "Elec_SlotShadow",
+          "Elec_TestRed",
+          "Elec_brass",
+          "Elec_panel_grey",
+          "Elec_white.001"
+        ],
+        "bbox_xyz": [
+          0.2,
+          0.2017,
+          0.3
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_sensor_clap/qa_report.json",
+      "size_bytes": 97500
+    },
+    {
+      "asset_id": "elec_timer_switch_bath_fan",
+      "script": "blender/scripts/phase12_vehicles/build_factory_electrical.py",
+      "output_glb": "public/models/phase12_vehicles/elec_timer_switch_bath_fan.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "70c822cba347ea3296d77817facf2d8c07d52cbb9f577f007253891403ebbf17",
+      "last_checked_utc": "2026-12-23T01:12:12.034891+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/elec_timer_switch_bath_fan/qa_report.json",
+      "last_stats": {
+        "vertices": 2874,
+        "tris": 5660,
+        "smooth_shaded_ratio": 0.9949,
+        "materials": [
+          "Elec_LED_Green",
+          "Elec_SlotShadow",
+          "Elec_panel_grey",
+          "Elec_white"
+        ],
+        "bbox_xyz": [
+          0.2292,
+          0.0375,
+          0.375
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/elec_timer_switch_bath_fan/qa_report.json",
+      "size_bytes": 88216
+    },
+    {
+      "asset_id": "home_cab_base_15",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_base_15.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:15:47.035442+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_base_15/qa_report.json",
+      "last_stats": {
+        "vertices": 5692,
+        "tris": 11216,
+        "smooth_shaded_ratio": 0.8126,
+        "materials": [
+          "Cab_box_white",
+          "Cab_counter_quartz",
+          "Cab_interior",
+          "Cab_pull_nickel",
+          "Cab_toe"
+        ],
+        "bbox_xyz": [
+          1.25,
+          2.1702,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_base_15/qa_report.json",
+      "size_bytes": 158728
+    },
+    {
+      "asset_id": "home_cab_base_21",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_base_21.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:16:03.160083+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_base_21/qa_report.json",
+      "last_stats": {
+        "vertices": 5692,
+        "tris": 11216,
+        "smooth_shaded_ratio": 0.8124,
+        "materials": [
+          "Cab_box_white",
+          "Cab_counter_quartz",
+          "Cab_interior",
+          "Cab_pull_nickel",
+          "Cab_toe"
+        ],
+        "bbox_xyz": [
+          1.75,
+          2.1702,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_base_21/qa_report.json",
+      "size_bytes": 158720
+    },
+    {
+      "asset_id": "home_cab_base_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_base_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:16:19.713051+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_base_36/qa_report.json",
+      "last_stats": {
+        "vertices": 7470,
+        "tris": 14660,
+        "smooth_shaded_ratio": 0.8122,
+        "materials": [
+          "Cab_box_white",
+          "Cab_counter_quartz",
+          "Cab_interior",
+          "Cab_pull_nickel",
+          "Cab_toe"
+        ],
+        "bbox_xyz": [
+          3.0,
+          2.1702,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_base_36/qa_report.json",
+      "size_bytes": 207824
+    },
+    {
+      "asset_id": "home_cab_sink_base_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_sink_base_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:16:36.188496+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_sink_base_36/qa_report.json",
+      "last_stats": {
+        "vertices": 7932,
+        "tris": 15496,
+        "smooth_shaded_ratio": 0.812,
+        "materials": [
+          "Cab_box_white",
+          "Cab_counter_quartz",
+          "Cab_interior",
+          "Cab_pull_nickel",
+          "Cab_toe"
+        ],
+        "bbox_xyz": [
+          3.0,
+          2.1702,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_sink_base_36/qa_report.json",
+      "size_bytes": 222464
+    },
+    {
+      "asset_id": "home_cab_blind_corner_24",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_blind_corner_24.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:16:52.419930+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_blind_corner_24/qa_report.json",
+      "last_stats": {
+        "vertices": 5396,
+        "tris": 10628,
+        "smooth_shaded_ratio": 0.8124,
+        "materials": [
+          "Cab_box_white",
+          "Cab_counter_quartz",
+          "Cab_interior",
+          "Cab_pull_nickel",
+          "Cab_toe"
+        ],
+        "bbox_xyz": [
+          2.0,
+          2.1702,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_blind_corner_24/qa_report.json",
+      "size_bytes": 151056
+    },
+    {
+      "asset_id": "home_cab_filler",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_filler.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:17:08.044030+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_filler/qa_report.json",
+      "last_stats": {
+        "vertices": 1776,
+        "tris": 3528,
+        "smooth_shaded_ratio": 0.8097,
+        "materials": [
+          "Cab_box_white",
+          "Cab_counter_quartz",
+          "Cab_interior",
+          "Cab_toe"
+        ],
+        "bbox_xyz": [
+          0.25,
+          2.0833,
+          3.3333
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_cab_filler/qa_report.json",
+      "size_bytes": 51880
+    },
+    {
+      "asset_id": "home_cab_upper_15x36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_upper_15x36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:17:24.425301+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_upper_15x36/qa_report.json",
+      "last_stats": {
+        "vertices": 4146,
+        "tris": 8148,
+        "smooth_shaded_ratio": 0.8135,
+        "materials": [
+          "Cab_box_white",
+          "Cab_interior",
+          "Cab_pull_nickel"
+        ],
+        "bbox_xyz": [
+          1.25,
+          1.1702,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_upper_15x36/qa_report.json",
+      "size_bytes": 118136
+    },
+    {
+      "asset_id": "home_cab_upper_18x36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_upper_18x36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:17:40.791980+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_upper_18x36/qa_report.json",
+      "last_stats": {
+        "vertices": 4146,
+        "tris": 8148,
+        "smooth_shaded_ratio": 0.8142,
+        "materials": [
+          "Cab_box_white",
+          "Cab_interior",
+          "Cab_pull_nickel"
+        ],
+        "bbox_xyz": [
+          1.5,
+          1.1702,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_cab_upper_18x36/qa_report.json",
+      "size_bytes": 118128
+    },
+    {
+      "asset_id": "home_cab_upper_27x36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_upper_27x36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:17:57.068611+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_upper_27x36/qa_report.json",
+      "last_stats": {
+        "vertices": 5924,
+        "tris": 11592,
+        "smooth_shaded_ratio": 0.8154,
+        "materials": [
+          "Cab_box_white",
+          "Cab_interior",
+          "Cab_pull_nickel"
+        ],
+        "bbox_xyz": [
+          2.25,
+          1.1702,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_upper_27x36/qa_report.json",
+      "size_bytes": 167312
+    },
+    {
+      "asset_id": "home_cab_upper_fridge_36x15",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_upper_fridge_36x15.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:18:13.356929+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_upper_fridge_36x15/qa_report.json",
+      "last_stats": {
+        "vertices": 5332,
+        "tris": 10416,
+        "smooth_shaded_ratio": 0.8168,
+        "materials": [
+          "Cab_box_white",
+          "Cab_interior",
+          "Cab_pull_nickel"
+        ],
+        "bbox_xyz": [
+          3.0,
+          2.1702,
+          1.25
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_cab_upper_fridge_36x15/qa_report.json",
+      "size_bytes": 152064
+    },
+    {
+      "asset_id": "home_cab_filler_upper",
+      "script": "blender/scripts/phase12_vehicles/build_factory_cabinetry.py",
+      "output_glb": "public/models/phase12_vehicles/home_cab_filler_upper.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "f793bdfd42341be78d7e741b980532b7e8198fb84860d62d2083f900cbd9ee62",
+      "last_checked_utc": "2026-12-23T01:18:29.084641+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_cab_filler_upper/qa_report.json",
+      "last_stats": {
+        "vertices": 888,
+        "tris": 1764,
+        "smooth_shaded_ratio": 0.8105,
+        "materials": [
+          "Cab_box_white",
+          "Cab_interior"
+        ],
+        "bbox_xyz": [
+          0.25,
+          1.0625,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_cab_filler_upper/qa_report.json",
+      "size_bytes": 28692
     }
   ]
 }
