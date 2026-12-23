@@ -2537,7 +2537,9 @@
         "home_fire_extinguisher",
         "home_rug_9x12",
         "home_curtain_set",
-        "home_shower_curtain_set"
+        "home_shower_curtain_set",
+        "home_kitchen_counter_set",
+        "home_smart_hub"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_household.py"
@@ -2561,6 +2563,7 @@
         "home_fire_extinguisher",
         "home_hamper",
         "home_ironing_board",
+        "home_kitchen_counter_set",
         "home_laundry_basket",
         "home_mat_welcome",
         "home_mirror_vanity_20",
@@ -2568,6 +2571,7 @@
         "home_rug_9x12",
         "home_shoe_rack",
         "home_shower_curtain_set",
+        "home_smart_hub",
         "home_storage_bin_set",
         "home_toy_bin_set",
         "home_trash_recycle_pullout"

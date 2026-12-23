@@ -11,7 +11,8 @@ ID TABLE (script_declares_asset needs the literals):
   "home_mat_welcome" "clean_broom" "clean_dustpan" "clean_mop_bucket" "clean_caddy" "clean_vacuum_upright" "home_hamper"
   "home_laundry_basket" "home_ironing_board" "home_storage_bin_set" "home_toy_bin_set" "home_shoe_rack" "home_coat_hooks"
   "home_closet_rod_shelf" "home_pegboard_tools" "home_trash_recycle_pullout" "home_books_row" "home_centerpiece_bowl"
-  "home_fire_extinguisher" "home_rug_9x12" "home_curtain_set" "home_shower_curtain_set"
+  "home_fire_extinguisher" "home_rug_9x12" "home_curtain_set" "home_shower_curtain_set" "home_kitchen_counter_set"
+  "home_smart_hub"
 """
 
 import json
@@ -31,6 +32,7 @@ from phase12_contract import export_glb, finish, make_mat, connect_between, add_
 # --- END PHASE12 CONTRACT ---
 from phase12_contract import write_product_sheet, cli_target  # noqa: E402
 import inch_kit as IK  # noqa: E402
+import cords  # noqa: E402  (shared cord + plug kit: one fix lands on every corded product)
 sys.path.append(SCRIPT_DIR)
 import build_factory_linen as LIN  # noqa: E402  (R1: rug + curtain shapes come from the linen line)
 
@@ -629,13 +631,96 @@ def build_shower_curtain(aid, p):
     return {"curtain_in": s["curtain_in"], "rings": n, "rod_in": span}
 
 
+# ------------------------------------------------------------------ kitchen counter + smart home
+def corded(p, pre, exit_at, axis, kind, run):
+    """Shared-kit cord (strain relief, draped cord, plug resting on the surface), parts renamed per appliance."""
+    mats = {"cord": _c("black", 0.55), "metal": _m("Prong_Brass", (0.8, 0.65, 0.3), 0.3, 0.9), "plug": _c("black", 0.5)}
+    obs = cords.corded(exit_at, axis, kind, mats, run=run, floor_z=0.0)
+    for o in obs:
+        o.name = f"{pre}_{o.name}"
+    p.add(obs)
+    p.port(f"{pre}_Plug", run[-1], kind, "cord-and-plug")
+
+
+def build_counter_set(aid, p):
+    """Counter run along the backsplash (back y = +6), left to right: paper towels, drip coffee maker, 2-slice toaster,
+    knife block, three graduated canisters. Everything clears the 18 in wall-cabinet gap."""
+    s = ITEMS[aid]
+    wood, cream = _c("wood", 0.55), _c("ceramic_cream", 0.3)
+    blk, nick = _c("black", 0.45), _c("brushed_nickel", 0.35, 0.85)
+    glass = _m("Carafe_Glass", COL["glass_smoke"], 0.08)
+    # paper towel holder
+    xt = -21.0
+    p.add(IK.lz("Towel_Holder_Base", [(0, 0), (3.0, 0), (3.0, 0.5), (1.0, 0.8), (0, 0.8)], wood, (xt, 0.5, 0), segs=48))
+    p.add(IK.tube("Towel_Holder_Rod", [(xt, 0.5, 0.8), (xt, 0.5, 12.6)], 0.45, nick, segs=16))
+    p.add(IK.lz("Paper_Towel_Roll", [(0, 0), (2.6, 0), (2.6, 11.0), (0, 11.0)], _c("white", 0.85), (xt, 0.5, 0.9), segs=48))
+    p.add(ball("Towel_Holder_Knob", 0.6, (xt, 0.5, 12.4), nick))
+    # drip coffee maker
+    x0 = -12.5
+    cw, cd, ch = s["coffee_in"]
+    p.add(IK.rb("Coffee_Base", (cw, cd, 1.6), (x0, 0, 0.8), blk, bevel=0.3))
+    p.add(IK.rb("Coffee_Tower", (cw, 3.6, ch - 2.6), (x0, 2.7, 1.6 + (ch - 2.6) / 2), blk, bevel=0.3))
+    p.add(IK.rb("Coffee_Brew_Head", (cw, 5.6, 2.4), (x0, -1.9, ch - 1.2), blk, bevel=0.3))
+    p.add(IK.rb("Coffee_Water_Lid", (cw - 0.6, 3.2, 0.4), (x0, 2.7, ch - 0.8), _c("poly_gray", 0.4), bevel=0.3))
+    p.add(IK.lz("Coffee_Warming_Plate", [(0, 0), (2.6, 0), (2.6, 0.2), (0, 0.2)], nick, (x0, -1.6, 1.6), segs=48))
+    p.add(IK.lz("Coffee_Carafe", [(0, 0), (2.4, 0), (2.7, 1.5), (2.6, 4.0), (2.0, 5.6), (1.9, 6.6), (2.2, 7.0), (0, 7.0)], glass, (x0, -1.6, 1.8), segs=48))
+    p.add(IK.lz("Coffee_Carafe_Lid", [(0, 0), (2.3, 0), (2.3, 0.5), (1.2, 0.9), (0, 0.9)], blk, (x0, -1.6, 8.8), segs=48))
+    p.add(IK.tube("Coffee_Carafe_Handle", [(x0 - 2.3, -1.6, 7.6), (x0 - 3.9, -1.6, 7.0), (x0 - 3.9, -1.6, 3.4), (x0 - 2.6, -1.6, 2.8)], 0.35, blk, segs=16))
+    p.add(IK.rb("Coffee_Switch", (1.2, 0.4, 0.6), (x0 + 2.4, -cd / 2 - 0.1, 0.8), _c("poly_red", 0.35), bevel=0.3))
+    corded(p, "Coffee", (x0 + 2.0, 4.5, 2.0), "y", s["plug"], [(x0 + 2.5, 5.7, 0.2), (x0 + 5.5, 5.7, 0.2)])
+    # 2-slice toaster
+    x1, y1 = -1.0, -1.5
+    tw, td, th = s["toaster_in"]
+    p.add(IK.rb("Toaster_Base", (tw + 0.2, td + 0.2, 0.6), (x1, y1, 0.3), blk, bevel=0.3))
+    p.add(IK.rb("Toaster_Body", (tw, td, th - 0.5), (x1, y1, 0.5 + (th - 0.5) / 2), nick, bevel=0.35))
+    for i, dy in enumerate((-1.4, 1.4)):
+        p.add(IK.rb(f"Toaster_Slot_{i}", (tw - 5.4, 1.2, 0.5), (x1, y1 + dy, th - 0.2), blk, bevel=0.3))
+    p.add(IK.rb("Toaster_Lever_Slot", (0.2, 0.6, 4.0), (x1 + tw / 2 + 0.05, y1, 4.0), blk, bevel=0.3))
+    p.add(IK.rb("Toaster_Lever", (1.4, 1.6, 0.6), (x1 + tw / 2 + 0.7, y1, 5.6), blk, bevel=0.3))
+    p.add(IK.disc("Toaster_Knob", (x1 + tw / 2, y1 - 2.0, 2.4), 0.7, 0.6, blk, axis="X", segs=32))
+    p.add(IK.rb("Toaster_Crumb_Tray", (tw - 3.0, 0.3, 0.6), (x1, y1 - td / 2 - 0.1, 1.0), blk, bevel=0.3))
+    corded(p, "Toaster", (x1 - 3.0, y1 + td / 2, 1.2), "y", s["plug"], [(x1 - 2.5, 4.2, 0.2), (x1 + 1.0, 5.7, 0.2), (x1 + 3.5, 5.7, 0.2)])
+    # knife block
+    x2 = 8.5
+    p.add(IK.rb("Knife_Block_Foot", (4.6, 6.4, 0.4), (x2, 0.5, 0.2), blk, bevel=0.3))
+    p.add(IK.rb("Knife_Block", (4.2, 6.0, 8.0), (x2, 0.5, 0.4 + 4.0), wood, bevel=0.3))
+    for i, (dx, dy, ln) in enumerate(((-1.2, -1.8, 4.0), (0.0, -1.8, 4.0), (1.2, -1.8, 4.0), (-0.6, 0.2, 3.4), (0.6, 0.2, 3.4))):
+        p.add(IK.tube(f"Knife_Handle_{i}", [(x2 + dx, 0.5 + dy, 8.0), (x2 + dx, 0.5 + dy - 0.8, 8.0 + ln)], 0.38, blk, segs=16))
+    # graduated canisters
+    for i, (x, dia, h) in enumerate(zip((13.5, 18.6, 22.8), s["canister_dia_in"], s["canister_h_in"])):
+        r = dia / 2
+        p.add(IK.lz(f"Canister_Body_{i}", [(0, 0), (r, 0), (r, h), (0, h)], cream, (x, 0.5, 0), segs=48))
+        p.add(IK.lz(f"Canister_Lid_{i}", [(0, 0), (r + 0.15, 0), (r + 0.15, 0.5), (r * 0.6, 0.9), (0, 0.9)], wood, (x, 0.5, h), segs=48))
+        p.add(ball(f"Canister_Knob_{i}", 0.55, (x, 0.5, h + 0.8), wood))
+    p.socket("ItemPlace", (0, 0, 0))
+    return {"pieces": ["paper towel holder", "drip coffee maker", "2-slice toaster", "knife block", "3 canisters"],
+            "under_cabinet_clear_in": s["under_cabinet_clear_in"], "circuit": "NEC 210.52(B)(1) 20 A small-appliance circuit"}
+
+
+def build_smart_hub(aid, p):
+    """Round hub puck: rubber foot ring, body, status light ring, top button, USB-C power on the back."""
+    s = ITEMS[aid]
+    R, H = s["dia_in"] / 2, s["height_in"]
+    shell = _c("white", 0.45)
+    p.add(IK.lz("Hub_Foot_Ring", [(0, 0), (R - 0.5, 0), (R - 0.5, 0.12), (0, 0.12)], _c("black", 0.8), (0, 0, 0), segs=48))
+    p.add(IK.lz("Hub_Body", [(0, 0), (R - 0.2, 0), (R, 0.3), (R, H * 0.62), (R - 0.3, H * 0.84), (R * 0.4, H - 0.12), (0, H - 0.1)], shell, (0, 0, 0.12), segs=64))
+    p.add(IK.tube("Hub_Light_Ring", circ((0, 0, 0.12 + H * 0.66), R - 0.06, 64, "XY"), 0.07,
+                  _m("Hub_Status_Light", (0.35, 0.75, 1.0), 0.3, emission=(0.35, 0.75, 1.0, 1), emission_strength=2.0), segs=12))
+    p.add(IK.lz("Hub_Button", [(0, 0), (0.45, 0), (0.45, 0.06), (0, 0.1)], _c("poly_gray", 0.4), (0, 0, H), segs=40))
+    p.add(IK.rb("Hub_USB_C_Port", (0.4, 0.3, 0.16), (0, R - 0.1, 0.6), _c("black", 0.4), bevel=0.3))
+    p.port("Power", (0, R, 0.6), "usb_c", "5 V")
+    corded(p, "Hub", (0, R + 0.1, 0.6), "y", s["plug"], [(0, R + 1.6, 0.1), (1.5, R + 3.0, 0.1)])
+    p.socket("ItemPlace", (0, 0, 0))
+    return {"dia_in": s["dia_in"], "mesh": "smart_home_standards.hub (central, <= 35 ft hops)"}
+
+
 BUILDERS = {"area_rug": build_area_rug, "curtains": build_curtains, "shower_curtain": build_shower_curtain, "towel_bar": build_towel_bar, "towel_ring": build_towel_ring, "tp_holder": build_tp_holder, "bath_set": build_bath_set,
             "vanity_mirror": build_vanity_mirror, "mat": build_mat, "broom": build_broom, "dustpan": build_dustpan,
             "mop_bucket": build_mop_bucket, "caddy": build_caddy, "vacuum": build_vacuum, "hamper": build_hamper,
             "laundry_basket": build_laundry_basket, "ironing_board": build_ironing_board, "bin_stack": build_bin_stack,
             "toy_organizer": build_toy_organizer, "shoe_rack": build_shoe_rack, "coat_hooks": build_coat_hooks,
             "closet": build_closet, "pegboard": build_pegboard, "pullout": build_pullout, "books": build_books,
-            "bowl": build_bowl, "extinguisher": build_extinguisher}
+            "bowl": build_bowl, "extinguisher": build_extinguisher, "counter_set": build_counter_set, "smart_hub": build_smart_hub}
 
 
 def build(aid):

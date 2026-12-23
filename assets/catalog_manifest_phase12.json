@@ -36412,6 +36412,74 @@
       },
       "qa_report": "assets/built/yard_wagon_red/qa_report.json",
       "size_bytes": 91432
+    },
+    {
+      "asset_id": "home_kitchen_counter_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_kitchen_counter_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e1552e51438ab8251975dbbeefaf62d1d5d1b459a14f005a4633824d30a8a4a1",
+      "last_checked_utc": "2026-12-23T00:27:13.031007+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_kitchen_counter_set/qa_report.json",
+      "last_stats": {
+        "vertices": 14550,
+        "tris": 28912,
+        "smooth_shaded_ratio": 0.9963,
+        "materials": [
+          "HH_Carafe_Glass",
+          "HH_Prong_Brass",
+          "HH_black",
+          "HH_brushed_nickel",
+          "HH_ceramic_cream",
+          "HH_poly_gray",
+          "HH_poly_red",
+          "HH_white",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          4.0708,
+          0.9521,
+          1.1333
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_kitchen_counter_set/qa_report.json",
+      "size_bytes": 426072
+    },
+    {
+      "asset_id": "home_smart_hub",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_smart_hub.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "e1552e51438ab8251975dbbeefaf62d1d5d1b459a14f005a4633824d30a8a4a1",
+      "last_checked_utc": "2026-12-23T00:27:28.266333+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_smart_hub/qa_report.json",
+      "last_stats": {
+        "vertices": 3952,
+        "tris": 7868,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Hub_Status_Light",
+          "HH_Prong_Brass",
+          "HH_black",
+          "HH_poly_gray",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          0.4308,
+          0.6883,
+          0.1667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_smart_hub/qa_report.json",
+      "size_bytes": 144208
     }
   ]
 }

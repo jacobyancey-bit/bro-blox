@@ -204,6 +204,101 @@
   ],
   "cards": [
     {
+      "id": "hh_counter_set",
+      "label": "kitchen counter set (coffee maker, toaster, knife block, canisters, paper towels)",
+      "match": [
+        "^home_kitchen_counter_set"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "coffee maker": "coffee_base|coffee_tower",
+          "toaster": "toaster_body",
+          "brew head": "coffee_brew_head"
+        }
+      },
+      "D2": {
+        "parts": {
+          "carafe": "coffee_carafe$|coffee_carafe\\.",
+          "carafe handle": "carafe_handle",
+          "knife block": "knife_block$|knife_block\\.",
+          "canisters": "canister_body",
+          "paper towels": "paper_towel_roll",
+          "cords": "cord_power",
+          "plugs": "plug_body"
+        },
+        "plug": "nema_1_15p"
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "canister_",
+            "min": 6,
+            "why": "3 canisters, each body + lid"
+          },
+          {
+            "count": "knife_handle",
+            "min": 4,
+            "why": "knives in the block"
+          },
+          {
+            "count": "toaster_slot",
+            "min": 2,
+            "why": "2-slice toaster"
+          },
+          {
+            "count": "cord_power",
+            "min": 2,
+            "why": "coffee maker + toaster corded to the backsplash outlet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_smart_hub",
+      "label": "smart home hub",
+      "match": [
+        "^home_smart_hub"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "body": "hub_body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "status light": "hub_light_ring",
+          "button": "hub_button",
+          "power port": "usb_c_port",
+          "cord": "cord_power",
+          "plug": "plug_"
+        },
+        "ports": {
+          "power": "port_power"
+        },
+        "plug": "usb_c"
+      },
+      "D3": {
+        "support": "surface",
+        "parts": {
+          "foot ring": "hub_foot_ring"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "hub_",
+            "min": 4,
+            "why": "foot ring, body, light ring, button"
+          }
+        ]
+      }
+    },
+    {
       "id": "yd_bird_bath",
       "label": "pedestal bird bath",
       "match": [
