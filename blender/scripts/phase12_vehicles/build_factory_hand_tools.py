@@ -1,10 +1,11 @@
 """
 Hearth & Beam - hand tools + pocket items factory (demo wave 2, owner 2026-12-22; golden rule G1). Fictional makes only
 (L2). Sizes: assets/standards/tool_standards.json (Fed. spec GGG-S-326, OIML R35 Class II, ANSI/ISEA 105, phone class).
-Shared inch kit (IK) geometry. Every item lies flat on z = 0, long axis along +Y, origin at the footprint centre.
+Shared inch kit (IK) geometry. Every item lies flat on z = 0, long axis along +Y, origin at the footprint centre
+(the tool chest set stands on its casters instead, front toward -Y).
 
 ID TABLE (script_declares_asset needs the literals):
-  "tool_shovel_round_point" "tool_tape_measure_25" "tool_multitool" "tool_gloves_work" "tech_phone_smart"
+  "tool_shovel_round_point" "tool_tape_measure_25" "tool_multitool" "tool_gloves_work" "tech_phone_smart" "tool_chest_set"
 """
 
 import json
@@ -33,8 +34,15 @@ IDS = list(ITEMS)
 PRODUCTS = {a: a for a in IDS}
 
 
+_MATS = {}
+
+
 def _m(name, rgb, r=0.5, metal=0.0, **kw):
-    return make_mat(f"Tool_{name}", (*rgb, 1), roughness=r, metallic=metal, **kw)
+    """One material per name per product (cache cleared in build(); repeated parts used to make duplicate materials)."""
+    key = f"Tool_{name}"
+    if key not in _MATS:
+        _MATS[key] = make_mat(key, (*rgb, 1), roughness=r, metallic=metal, **kw)
+    return _MATS[key]
 
 
 class P:
@@ -205,11 +213,64 @@ def build_phone(aid, p):
     return {"family": "phone", "screen_in": s["screen_in"], "mass_lb": s["mass_lb"], "uses": "map, messages, calls, camera (game UI)"}
 
 
-BUILDERS = {"shovel": build_shovel, "tape": build_tape, "multitool": build_multitool, "gloves": build_gloves, "phone": build_phone}
+def build_tool_chest(aid, p):
+    """Roller cabinet on 5 in casters + top chest with lift lid. Drawer fronts stack bottom-up from the standards list."""
+    s = ITEMS[aid]
+    W, D, _ = s["size_in"]
+    paint = _m("Chest_Paint", tuple(s["paint"]), 0.4)
+    alu = _m("Pull_Aluminum", (0.78, 0.8, 0.83), 0.3, 0.9)
+    blk = _m("Rubber_Black", (0.08, 0.08, 0.09), 0.7)
+    zinc = _m("Caster_Zinc", (0.7, 0.71, 0.73), 0.35, 0.85)
+    rc = s["caster_dia_in"] / 2
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        x, y = sx * (W / 2 - 3.0), sy * (D / 2 - 2.5)
+        p.add(IK.disc(f"Caster_Wheel_{i}", (x - 0.75, y, rc), rc, 1.5, blk, axis="X", segs=40))
+        p.add(IK.bx(f"Caster_Fork_{i}", (2.2, 2.6, 2.6), (x, y + 0.4, 2 * rc - 1.0), zinc, ease=0.3))
+        p.add(IK.bx(f"Caster_Plate_{i}", (3.0, 3.0, 0.3), (x, y + 0.4, 2 * rc + 0.45), zinc, ease=0.1))
+        if sy < 0:                                             # front pair swivel with toe brakes
+            p.add(IK.bx(f"Caster_Brake_{i}", (1.2, 1.4, 0.5), (x, y - 1.6, 2 * rc - 0.2), _m("Brake_Red", (0.8, 0.15, 0.12), 0.45), ease=0.15))
+    z0 = 2 * rc + 0.6
+    fronts = s["cabinet_drawers_in"]
+    hc = sum(fronts) + 0.25 * (len(fronts) + 1) + 1.0
+    p.add(IK.rb("Cabinet_Body", (W, D, hc), (0, 0, z0 + hc / 2), paint, bevel=0.2))
+    z = z0 + 0.25
+    for i, h in enumerate(fronts):
+        p.add(IK.rb(f"Drawer_0{i}", (W - 2.0, 0.8, h), (0, -D / 2 - 0.4, z + h / 2), paint, bevel=0.25))
+        p.add(IK.tube(f"Drawer_Pull_0{i}", [(-W / 2 + 3.0, -D / 2 - 1.15, z + h - 0.9), (W / 2 - 3.0, -D / 2 - 1.15, z + h - 0.9)], 0.35, alu, segs=16))
+        z += h + 0.25
+    p.add(IK.disc("Cabinet_Lock", (W / 2 - 3.0, -D / 2, z0 + hc - 0.5), 0.4, 0.3, alu, axis="-Y", segs=32))
+    p.add(IK.tube("Push_Handle", [(W / 2, -D / 2 + 3.0, z0 + hc - 3.0), (W / 2 + 2.5, -D / 2 + 3.0, z0 + hc - 3.0),
+                                  (W / 2 + 2.5, D / 2 - 3.0, z0 + hc - 3.0), (W / 2, D / 2 - 3.0, z0 + hc - 3.0)], 0.55, alu, segs=20))
+    zt = z0 + hc
+    p.add(IK.rb("Cabinet_Top_Mat", (W - 1.0, D - 1.0, 0.2), (0, 0, zt + 0.1), blk, bevel=0.3))
+    # top chest
+    dc = D - 2.0
+    cf = s["chest_drawers_in"]
+    hb = sum(cf) + 0.25 * (len(cf) + 1) + 0.5
+    zc = zt + 0.2
+    p.add(IK.rb("Chest_Body", (W - 1.0, dc, hb), (0, 1.0, zc + hb / 2), paint, bevel=0.2))
+    z = zc + 0.25
+    for i, h in enumerate(cf):
+        p.add(IK.rb(f"Drawer_Chest_{i}", (W - 3.0, 0.8, h), (0, 1.0 - dc / 2 - 0.4, z + h / 2), paint, bevel=0.25))
+        p.add(IK.tube(f"Drawer_Pull_Chest_{i}", [(-W / 2 + 4.0, 1.0 - dc / 2 - 1.15, z + h - 0.8), (W / 2 - 4.0, 1.0 - dc / 2 - 1.15, z + h - 0.8)], 0.3, alu, segs=16))
+        z += h + 0.25
+    zl = zc + hb
+    p.add(IK.rb("Chest_Lid", (W - 0.6, dc + 0.4, 3.4), (0, 1.0, zl + 1.7), paint, bevel=0.25))
+    p.add(IK.tube("Chest_Lid_Hinge", [(-W / 2 + 1.0, 1.0 + dc / 2 + 0.25, zl), (W / 2 - 1.0, 1.0 + dc / 2 + 0.25, zl)], 0.25, zinc, segs=16))
+    p.add(IK.tube("Chest_Lid_Handle", [(-8.0, 1.0 - dc / 2 - 0.2, zl + 2.4), (-8.0, 1.0 - dc / 2 - 1.2, zl + 2.4), (8.0, 1.0 - dc / 2 - 1.2, zl + 2.4), (8.0, 1.0 - dc / 2 - 0.2, zl + 2.4)], 0.35, alu, segs=16))
+    p.add(IK.disc("Chest_Lock", (W / 2 - 4.0, 1.0 - dc / 2 - 0.2, zl + 1.7), 0.35, 0.3, alu, axis="-Y", segs=32))
+    for nm, sx in (("L", -1), ("R", 1)):
+        x = sx * (W / 2 - 0.5)
+        p.add(IK.tube(f"Chest_Side_Handle_{nm}", [(x, -3.0, zc + hb - 2.0), (x + sx * 1.4, -3.0, zc + hb - 2.0), (x + sx * 1.4, 5.0, zc + hb - 2.0), (x, 5.0, zc + hb - 2.0)], 0.3, alu, segs=16))
+    return {"size_in": s["size_in"], "drawers": len(fronts) + len(cf), "casters": "2 swivel with brakes (front), 2 rigid (back)"}
+
+
+BUILDERS = {"shovel": build_shovel, "tape": build_tape, "multitool": build_multitool, "gloves": build_gloves, "phone": build_phone, "tool_chest": build_tool_chest}
 
 
 def build(aid):
     reset_scene()
+    _MATS.clear()
     s = ITEMS[aid]
     p = P()
     root = add_empty(aid, (0, 0, 0))

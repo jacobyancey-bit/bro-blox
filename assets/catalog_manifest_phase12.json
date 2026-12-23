@@ -36480,6 +36480,75 @@
       },
       "qa_report": "assets/built/home_smart_hub/qa_report.json",
       "size_bytes": 144208
+    },
+    {
+      "asset_id": "home_toy_floor_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_toy_floor_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "af8a49d4ebfa9c5aa6a57afd9618dac7cec972a2a32809e524ee5622e660e311",
+      "last_checked_utc": "2026-12-23T00:36:15.798090+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_toy_floor_set/qa_report.json",
+      "last_stats": {
+        "vertices": 12932,
+        "tris": 25676,
+        "smooth_shaded_ratio": 0.9845,
+        "materials": [
+          "HH_Ball_Red",
+          "HH_Mat_Foam_A",
+          "HH_Mat_Foam_B",
+          "HH_Toy_Blue",
+          "HH_Toy_Green",
+          "HH_Toy_Red",
+          "HH_Toy_Yellow",
+          "HH_black",
+          "HH_linen_natural",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          3.0,
+          2.5,
+          0.75
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_toy_floor_set/qa_report.json",
+      "size_bytes": 378328
+    },
+    {
+      "asset_id": "tool_chest_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_hand_tools.py",
+      "output_glb": "public/models/phase12_vehicles/tool_chest_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "dd308ba43238e71773524445826d507ca30f6d9f7029996db320b638b7a4d443",
+      "last_checked_utc": "2026-12-23T00:34:25.934981+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/tool_chest_set/qa_report.json",
+      "last_stats": {
+        "vertices": 6968,
+        "tris": 13356,
+        "smooth_shaded_ratio": 0.9576,
+        "materials": [
+          "Tool_Brake_Red",
+          "Tool_Caster_Zinc",
+          "Tool_Chest_Paint",
+          "Tool_Pull_Aluminum",
+          "Tool_Rubber_Black"
+        ],
+        "bbox_xyz": [
+          3.8528,
+          1.6667,
+          4.4958
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/tool_chest_set/qa_report.json",
+      "size_bytes": 219072
     }
   ]
 }

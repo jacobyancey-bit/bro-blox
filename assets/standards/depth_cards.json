@@ -204,6 +204,106 @@
   ],
   "cards": [
     {
+      "id": "hh_toy_floor",
+      "label": "toddler floor toy set",
+      "match": [
+        "^home_toy_floor_set"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "blocks": "toy_block",
+          "play ball": "toy_ball$|toy_ball\\."
+        }
+      },
+      "D2": {
+        "parts": {
+          "stacking rings": "stack_ring",
+          "toy car wheels": "toy_car_wheel",
+          "xylophone bars": "xylo_bar",
+          "pull string": "pull_string",
+          "sorter shapes": "sorter_shape"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "play mat": "play_mat_tile"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "toy_block",
+            "min": 8,
+            "why": "tower + loose blocks"
+          },
+          {
+            "count": "xylo_bar",
+            "min": 6,
+            "why": "graduated xylophone bars"
+          },
+          {
+            "count": "stack_ring",
+            "min": 3,
+            "why": "graduated rings on the post"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tool_chest_set",
+      "label": "roller cabinet + top chest",
+      "match": [
+        "^tool_chest_set"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "cabinet": "cabinet_body",
+          "top chest": "chest_body",
+          "drawers": "drawer_0|drawer_chest"
+        }
+      },
+      "D2": {
+        "parts": {
+          "pulls": "drawer_pull",
+          "casters": "caster_wheel",
+          "caster forks": "caster_fork",
+          "push handle": "push_handle",
+          "locks": "lock",
+          "lid": "chest_lid$|chest_lid\\.",
+          "lid hinge": "lid_hinge",
+          "brakes": "caster_brake"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "casters": "caster_wheel"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "drawer_0|drawer_chest_",
+            "min": 10,
+            "why": "7 cabinet + 4 chest drawers"
+          },
+          {
+            "count": "caster_fork",
+            "min": 4,
+            "why": "4 casters"
+          },
+          {
+            "count": "caster_brake",
+            "min": 2,
+            "why": "front swivel casters lock"
+          }
+        ]
+      }
+    },
+    {
       "id": "hh_counter_set",
       "label": "kitchen counter set (coffee maker, toaster, knife block, canisters, paper towels)",
       "match": [

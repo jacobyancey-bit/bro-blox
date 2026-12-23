@@ -19,7 +19,8 @@
     "trade_mats": "Mat trade sizes: entry coir doormat 18 x 30 in on rubber backing, bath mat 20 x 32 in with a non-slip back",
     "trade_textiles": "Window + floor textile trade practice: rod 4-6 in above the casing and 8-10 in past each side, two 50 in panels per 36-40 in window with 3 in rod pockets; standard 72 x 72 in shower curtain with 12 rings and a liner on a 60 in tension rod; 9 x 12 ft area rug leaves about 18 in of floor around a 12 x 15 ft room, on a felt pad",
     "trade_kitchen": "Countertop small-appliance trade sizes: 12-cup drip coffee maker about 8 x 9 x 13 in, 2-slice toaster about 11 x 7 x 7.5 in, knife block about 4 x 6 x 8 in, graduated canisters 5/4.4/3.8 in dia; must fit under wall cabinets 18 in above a 36 in counter (NKBA); counter appliances plug into the 20 A small-appliance circuits (NEC 210.52(B)(1)) with NEMA 1-15P polarized cords",
-    "smart_hub": "Home-automation hub archetype: round puck about 5 in dia under 2 in tall, USB-C 5 V power, status light ring; mesh rules in smart_home_standards.hub (central, <= 35 ft hops)"
+    "smart_hub": "Home-automation hub archetype: round puck about 5 in dia under 2 in tall, USB-C 5 V power, status light ring; mesh rules in smart_home_standards.hub (central, <= 35 ft hops)",
+    "kid_toys": "Toddler floor toys (ASTM F963 / 16 CFR 1501 small-parts rule: every piece larger than the 1.25 in x 2.25 in test cylinder): 2 in hardwood blocks, stacking-ring tower, 8.5 in play ball, pull-along xylophone, shape sorter, chunky toy car"
   },
   "colors": {
     "chrome": [
@@ -389,6 +390,19 @@
       "height_in": 1.9,
       "plug": "usb_c",
       "source": "smart_hub"
+    },
+    "home_toy_floor_set": {
+      "family": "toy_floor",
+      "size_in": [
+        36,
+        30,
+        10
+      ],
+      "block_in": 2.0,
+      "ball_dia_in": 8.5,
+      "xylo_bars": 8,
+      "source": "kid_toys",
+      "mat_in": 0.5
     }
   }
 }

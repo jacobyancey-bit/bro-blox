@@ -2482,13 +2482,15 @@
         "tool_tape_measure_25",
         "tool_multitool",
         "tool_gloves_work",
-        "tech_phone_smart"
+        "tech_phone_smart",
+        "tool_chest_set"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_hand_tools.py"
       ],
       "products": [
         "tech_phone_smart",
+        "tool_chest_set",
         "tool_gloves_work",
         "tool_multitool",
         "tool_shovel_round_point",
@@ -2539,7 +2541,8 @@
         "home_curtain_set",
         "home_shower_curtain_set",
         "home_kitchen_counter_set",
-        "home_smart_hub"
+        "home_smart_hub",
+        "home_toy_floor_set"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_household.py"
@@ -2574,6 +2577,7 @@
         "home_smart_hub",
         "home_storage_bin_set",
         "home_toy_bin_set",
+        "home_toy_floor_set",
         "home_trash_recycle_pullout"
       ],
       "consumes": {

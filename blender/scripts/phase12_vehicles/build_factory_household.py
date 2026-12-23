@@ -12,7 +12,7 @@ ID TABLE (script_declares_asset needs the literals):
   "home_laundry_basket" "home_ironing_board" "home_storage_bin_set" "home_toy_bin_set" "home_shoe_rack" "home_coat_hooks"
   "home_closet_rod_shelf" "home_pegboard_tools" "home_trash_recycle_pullout" "home_books_row" "home_centerpiece_bowl"
   "home_fire_extinguisher" "home_rug_9x12" "home_curtain_set" "home_shower_curtain_set" "home_kitchen_counter_set"
-  "home_smart_hub"
+  "home_smart_hub" "home_toy_floor_set"
 """
 
 import json
@@ -32,7 +32,8 @@ from phase12_contract import export_glb, finish, make_mat, connect_between, add_
 # --- END PHASE12 CONTRACT ---
 from phase12_contract import write_product_sheet, cli_target  # noqa: E402
 import inch_kit as IK  # noqa: E402
-import cords  # noqa: E402  (shared cord + plug kit: one fix lands on every corded product)
+import cords  # noqa: E402
+from lathe import lathe  # noqa: E402  (shared cord + plug kit: one fix lands on every corded product)
 sys.path.append(SCRIPT_DIR)
 import build_factory_linen as LIN  # noqa: E402  (R1: rug + curtain shapes come from the linen line)
 
@@ -126,10 +127,13 @@ def dimples(name, centers, r, depth, mat, y):
     return ob
 
 
-def ball(name, r, at, mat, squash=1.0):
-    h = 2 * r * squash
-    prof = [(0, 0), (r * 0.55, h * 0.04), (r * 0.92, h * 0.25), (r, h * 0.5), (r * 0.92, h * 0.75), (r * 0.55, h * 0.96), (0, h)]
-    return IK.lz(name, prof, mat, at, segs=32)
+def ball(name, r, at, mat, squash=1.0, rings=8):
+    """Sphere (squashed in z) lathed from a true arc profile: already round, so no corner fillet pass (about half the tris)."""
+    from lathe import lathe as _lathe
+    prof = [(r * math.sin(math.pi * k / rings) * IN, r * squash * (1 - math.cos(math.pi * k / rings)) * IN) for k in range(rings + 1)]
+    ob = _lathe(name, prof, mat, segs=32)
+    ob.location = tuple(a * IN for a in at)
+    return ob
 
 
 # ------------------------------------------------------------------ bath hardware
@@ -714,13 +718,93 @@ def build_smart_hub(aid, p):
     return {"dia_in": s["dia_in"], "mesh": "smart_home_standards.hub (central, <= 35 ft hops)"}
 
 
+def torus(name, R, r, at, mat):
+    """Stacking ring: a closed circular profile lathed around Z (inches)."""
+    prof = [((R + r * math.cos(t)) * IN, (r + r * math.sin(t)) * IN) for t in (2 * math.pi * k / 12 for k in range(12))]
+    ob = lathe(name, prof, mat, segs=32, closed=True)
+    ob.location = tuple(a * IN for a in at)
+    return ob
+
+
+def build_toy_floor(aid, p):
+    """Toddler play scatter for the rug: block tower + loose blocks, stacking rings, toy car, play ball, pull-along
+    xylophone, shape sorter. Every loose piece is bigger than the small-parts cylinder."""
+    s = ITEMS[aid]
+    b = s["block_in"]
+    pal = [("Toy_Red", (0.85, 0.2, 0.18)), ("Toy_Blue", (0.2, 0.45, 0.85)), ("Toy_Yellow", (0.98, 0.8, 0.2)), ("Toy_Green", (0.3, 0.7, 0.35))]
+    cols = [_m(n, c, 0.45) for n, c in pal]
+    wood = _c("wood", 0.55)
+    k = 0
+    for i in range(4):                                         # tower
+        o = p.add(IK.rb(f"Toy_Block_{k}", (b, b, b), (-3.0, 9.0, b / 2 + i * b), cols[i % 4], bevel=0.3))
+        o.rotation_euler = (0, 0, math.radians(7 * (i % 2)))
+        k += 1
+    for x, y, a in ((2.0, 4.0, 20), (5.5, 1.5, 55), (-6.5, 2.0, 35), (-0.5, -1.5, 70), (8.5, -1.0, 10), (-9.0, 13.0, 40)):
+        o = p.add(IK.rb(f"Toy_Block_{k}", (b, b, b), (0, 0, b / 2), cols[k % 4], bevel=0.3))
+        o.rotation_euler = (0, 0, math.radians(a))
+        o.location = (x * IN, y * IN, b / 2 * IN)
+        k += 1
+    # stacking rings
+    xs, ys = 13.0, -8.0
+    p.add(IK.lz("Stack_Base", [(0, 0), (3.0, 0), (3.0, 0.8), (0, 0.8)], wood, (xs, ys, 0), segs=48))
+    p.add(IK.tube("Stack_Post", [(xs, ys, 0.8), (xs, ys, 6.0)], 0.45, wood, segs=16))
+    z = 0.8
+    for i, R in enumerate((2.3, 1.95, 1.6, 1.25)):
+        p.add(torus(f"Stack_Ring_{i}", R, 0.38, (xs, ys, z), cols[i]))
+        z += 0.76
+    p.add(ball("Stack_Cap", 0.8, (xs, ys, 6.0), cols[0]))
+    # toy car
+    xc, yc = -12.0, -9.0
+    p.add(IK.rb("Toy_Car_Body", (3.0, 6.0, 1.6), (xc, yc, 1.7), cols[1], bevel=0.35))
+    p.add(IK.rb("Toy_Car_Cabin", (2.6, 3.0, 1.3), (xc, yc + 0.4, 3.1), cols[2], bevel=0.35))
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        p.add(IK.disc(f"Toy_Car_Wheel_{i}", (xc + sx * 1.5 - (0.7 if sx > 0 else 0), yc + sy * 1.9, 0.9), 0.9, 0.7, _c("black", 0.6), axis="X", segs=32))
+    # play ball with an equator stripe
+    R = s["ball_dia_in"] / 2
+    p.add(ball("Toy_Ball", R, (11.0, 8.0, 0), _m("Ball_Red", (0.88, 0.25, 0.25), 0.4)))
+    p.add(IK.tube("Toy_Ball_Stripe", [(11.0 + R * math.cos(t), 8.0 + R * math.sin(t), R) for t in (2 * math.pi * j / 48 for j in range(49))], 0.25, cols[2], segs=12))
+    # pull-along xylophone
+    xx, yx = 0.0, -9.0
+    p.add(IK.rb("Xylo_Base", (10.0, 4.4, 1.2), (xx, yx, 1.6), wood, bevel=0.3))
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        p.add(IK.disc(f"Xylo_Wheel_{i}", (xx + sx * 4.0 - (0.5 if sx > 0 else 0), yx + sy * 2.4, 1.0), 1.0, 0.5, cols[3], axis="X", segs=32))
+    n = s["xylo_bars"]
+    for i in range(n):
+        L = 4.0 - i * 0.25
+        p.add(IK.rb(f"Xylo_Bar_{i}", (0.9, L, 0.35), (xx - 3.8 + i * 1.08, yx, 2.4), cols[i % 4], bevel=0.3))
+    p.add(IK.tube("Xylo_Mallet_Handle", [(xx - 3.0, yx - 4.5, 0.35), (xx + 3.0, yx - 4.0, 0.35)], 0.3, wood, segs=16))
+    p.add(ball("Xylo_Mallet_Head", 0.6, (xx + 3.5, yx - 4.0, 0), cols[0]))
+    p.add(IK.tube("Xylo_Pull_String", [(xx - 5.0, yx, 1.6), (xx - 7.5, yx - 1.0, 0.15), (xx - 11.0, yx + 1.0, 0.15)], 0.08, _c("linen_natural", 0.8), segs=12))
+    p.add(ball("Xylo_Pull_Bead", 0.7, (xx - 11.5, yx + 1.0, 0), cols[2]))
+    # shape sorter
+    xs2, ys2 = -12.0, 8.0
+    p.add(IK.rb("Sorter_Box", (6.0, 6.0, 5.4), (xs2, ys2, 2.7), _c("wood", 0.55), bevel=0.25))
+    p.add(IK.rb("Sorter_Lid", (6.2, 6.2, 0.6), (xs2, ys2, 5.7), cols[1], bevel=0.3))
+    p.add(IK.lz("Sorter_Shape_Circle", [(0, 0), (1.0, 0), (1.0, 1.0), (0, 1.0)], cols[0], (xs2 + 5.0, ys2 - 4.5, 0), segs=40))
+    tri = [(xs2 - 1.0, ys2 - 5.5), (xs2 + 1.2, ys2 - 5.5), (xs2 + 0.1, ys2 - 3.6)]
+    p.add(IK.prism("Sorter_Shape_Triangle", tri, 0.0, 1.0, cols[2], bevel=0.2))
+    star = [(xs2 - 4.5 + (1.3 if j % 2 == 0 else 0.6) * math.cos(math.pi / 2 + j * math.pi / 5), ys2 - 2.0 + (1.3 if j % 2 == 0 else 0.6) * math.sin(math.pi / 2 + j * math.pi / 5)) for j in range(10)]
+    p.add(IK.prism("Sorter_Shape_Star", star, 0.0, 1.0, cols[3], bevel=0.2))
+    # interlocking foam play mat: every toy rests on it (one connected set, the way a toddler play corner is laid out)
+    t = s["mat_in"]
+    for o in p.parts:
+        o.location.z += t * IN
+    W, D, _ = s["size_in"]
+    mats = [_m("Mat_Foam_A", (0.55, 0.78, 0.86), 0.85), _m("Mat_Foam_B", (0.96, 0.86, 0.55), 0.85)]
+    for i, (sx, sy) in enumerate(((-1, -1), (1, -1), (-1, 1), (1, 1))):
+        p.add(IK.rb(f"Play_Mat_Tile_{i}", (W / 2, D / 2, t), (sx * W / 4, sy * D / 4, t / 2), mats[(i + (i > 1)) % 2], bevel=0.35))
+    return {"pieces": ["foam play mat", "blocks", "stacking rings", "toy car", "play ball", "pull-along xylophone", "shape sorter"], "blocks": k,
+            "rule": "ASTM F963 / 16 CFR 1501: no loose piece fits the small-parts cylinder"}
+
+
 BUILDERS = {"area_rug": build_area_rug, "curtains": build_curtains, "shower_curtain": build_shower_curtain, "towel_bar": build_towel_bar, "towel_ring": build_towel_ring, "tp_holder": build_tp_holder, "bath_set": build_bath_set,
             "vanity_mirror": build_vanity_mirror, "mat": build_mat, "broom": build_broom, "dustpan": build_dustpan,
             "mop_bucket": build_mop_bucket, "caddy": build_caddy, "vacuum": build_vacuum, "hamper": build_hamper,
             "laundry_basket": build_laundry_basket, "ironing_board": build_ironing_board, "bin_stack": build_bin_stack,
             "toy_organizer": build_toy_organizer, "shoe_rack": build_shoe_rack, "coat_hooks": build_coat_hooks,
             "closet": build_closet, "pegboard": build_pegboard, "pullout": build_pullout, "books": build_books,
-            "bowl": build_bowl, "extinguisher": build_extinguisher, "counter_set": build_counter_set, "smart_hub": build_smart_hub}
+            "bowl": build_bowl, "extinguisher": build_extinguisher, "counter_set": build_counter_set, "smart_hub": build_smart_hub,
+            "toy_floor": build_toy_floor}
 
 
 def build(aid):
