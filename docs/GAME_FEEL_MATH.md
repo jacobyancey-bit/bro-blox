@@ -1,0 +1,119 @@
+# Game-feel math: measure, score, optimize, gate
+
+The test bot (`scripts/bot/run-scenario.mjs`, `window.__bot`) is the measuring instrument. Every
+game-feel change follows one loop, and no step is judged by eye alone:
+
+```
+bot scenarios -> metrics (numbers) -> objective score -> optimizer proposes new tuning -> bot re-measures
+             -> gate: no metric regresses past its band -> commit the tuning JSON
+```
+
+* **Tunables live in data**, one JSON per system (`assets/tuning/movement.json`, `camera.json`, ...),
+  never as literals in code (rule A4). The optimizer edits only those files.
+* **Optimizer: Bayesian optimization** (Gaussian-process surrogate + expected improvement). A bot run
+  costs minutes, so we can afford tens of evaluations, not thousands. BO is the standard method for
+  few, expensive, noisy evaluations. Each trial runs 3 times and the median is used, to cut noise.
+* **Several goals at once.** Keep the Pareto front of the metrics, then choose with owner-approved
+  weights. A gate band never loosens for a single case (A5).
+
+## 1. Avatar movement (fluid + physical)
+
+The code today smooths with `damp(k, dt) = 1 - exp(-k dt)`. That is first-order exponential
+smoothing: position stays continuous, but acceleration jumps the moment a key is pressed, and
+players feel that jump as stiffness.
+
+**Change:** drive velocity, facing and crouch blend with a **critically damped spring** (second
+order, damping ratio 1):
+
+```
+a = w^2 (target - x) - 2 w v        (closed-form step: x, v stay C1-continuous; no overshoot)
+```
+
+Tunables: `w_accel`, `w_decel` (stopping is faster than starting), `w_turn`, and a turn-rate limit.
+Gait is driven by physics, not fixed clips:
+
+* **Stride and cadence from the Froude number** `Fr = v^2 / (g L)` (L = leg length): walk while
+  Fr < 0.5, run above it. Animation playback rate = v / stride length, so feet do not slide.
+* **Lean into acceleration:** `lean = atan(a_horizontal / g)`, clamped to about 12 degrees.
+* **Jumps follow ballistics** with the same g as the physics world (28 ft/s^2 today). Apex height
+  and air time are measured and banded.
+* **Feet on slopes:** two-bone IK plants each foot on the ground under it, and the pelvis drops by
+  the lower foot's offset.
+
+**Bot metrics:** RMS jerk (lower is better), peak acceleration (must stay within human range),
+foot-slide speed while a foot is planted (about 0), time to reach 90% of speed, stopping distance,
+heading overshoot (0 with critical damping), path deviation on `walkTo`.
+
+## 2. Camera flow (immersion)
+
+* Position, yaw, pitch and distance each use their own critically damped spring (`w` per channel).
+  The camera never snaps, and pans ease in and out on their own.
+* **Look-ahead:** the focus point leads the avatar by `k * velocity`, so the player sees where they
+  are going.
+* **Collision:** a sphere cast from focus to camera. If it hits, pull in fast and ease back slowly
+  (asymmetric `w`) to avoid pumping in tight rooms.
+* **Speed feel:** field of view widens slightly with speed, `fov = fov0 + c * v / v_run`.
+* **Comfort limits:** angular velocity under about 90 deg/s, no roll (dutch angle), avatar kept
+  near a rule-of-thirds point.
+
+**Bot metrics:** camera angular jerk, occlusion rate (share of frames with the avatar hidden),
+framing error (distance of the avatar from the target screen point), wall-clip frames (0), and
+settle time after a turn.
+
+## 3. Houses: unique *and* best (quality-diversity)
+
+Use **MAP-Elites** (a quality-diversity search):
+
+* **Hard constraints** = `house.issues() == []` (code, fit, swings, egress and so on). A plan that
+  fails them is never kept.
+* **Quality** = a weighted score: light, circulation length, kitchen triangle, storage, room
+  proportions, depth-audit pass rate of the furnishings.
+* **Diversity grid (behaviour descriptors):** footprint area x layout type (linear, L, courtyard,
+  split) x era/style x roof form. Each cell keeps only its best plan, so the result is many
+  distinct homes, each the best of its kind. It never collapses to one "optimal" house.
+* **Novelty check** for new demo houses: the distance in feature space (room-adjacency graph,
+  aspect ratio, window rhythm, palette) to every existing house must exceed a band.
+
+Generation uses the existing `house.py` format, so every plan already feeds the factories,
+assembler, inspector and bot.
+
+## 4. Gates (bot rule, proposal OVR-006 against A1)
+
+The bot only measures. Tuning changes are committed only when the score improves and no metric
+leaves its band, with result.json files and screenshots kept as evidence.
+
+## 5. Avatar tailor (every character unique, fitted, fair)
+
+A `tailor` factory plus grader for every character asset (bodies, hair, clothes, shoes, accessories).
+
+* **Style band (original, not copied).** The target is a soft, chunky, high-detail toon look: big
+  readable head-to-body ratio (about 1:3 to 1:4), rounded silhouettes, smooth shading, clean OKLCH
+  palettes. The grader measures proportions, smooth ratio, texture resolution, palette saturation
+  and value, silhouette readability (outline area at thumbnail size) and the poly budget. Style is
+  matched in general terms only. A look-signature denylist (in the spirit of the brand denylist)
+  rejects any combination that reads as a known character, and logos or brand marks are never used (L2).
+* **Clothes are tailored, not stretched.** Garments come from 2D pattern pieces sized to each
+  body's measurements (chest, waist, hip, inseam, foot length), the way a tailor drafts them, then
+  pass a **fit gate**: zero body penetration (signed-distance test), gap under 0.4 in, and no clipping
+  across the pose set. Shoes are built on the foot's last (its foot-shaped form) with sole contact on
+  the ground. Every garment must fit every body type: a 100% fit-coverage matrix, never "this size only".
+* **Unique.** Each character has a feature vector (body parameters, OKLab palette, garment and
+  accessory set, hair). The nearest-neighbour distance to every other character must exceed a band,
+  and MAP-Elites fills a style grid so variety stays wide.
+* **No bias or stereotypes.** Items carry no gender, ethnicity or age labels. Clothes, hair and
+  accessories are sampled independently of body shape and skin tone, and the grader *measures* that
+  independence: the mutual information between item choices and body or skin parameters must stay
+  near 0. It also checks that the skin-tone and body-shape range is covered evenly. A distribution
+  that drifts fails the build like any other gate.
+
+## Build order
+
+1. Bot `measure` step: samples per-frame avatar and camera state and computes the metrics above
+   (baseline numbers).
+2. Move movement and camera constants into `assets/tuning/*.json`.
+3. Replace first-order `damp` with critically damped springs (movement, then camera) and compare
+   against the baseline.
+4. Gait (Froude stride, lean), foot IK.
+5. BO tuning loop over the tuning files.
+6. MAP-Elites house generator over `house.py`.
+7. Tailor factory: pattern-drafted garments + fit gate, then the style, uniqueness and fairness graders.

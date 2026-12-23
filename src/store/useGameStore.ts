@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { BOT_LOW_GFX } from '../testing/botFlags';
 import {
   BuilderTool,
   CameraPreset,
@@ -508,7 +509,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
     furnishRotationY: 0,
     furnishCustomGlb: null,
     timeOfDay: 'day',
-    graphicsQuality: 'ultra',
+    graphicsQuality: BOT_LOW_GFX ? 'fast' : 'ultra',
     showPhysicsDebug: false,
     cameraPresetRequest: null,
     wallFocusRequest: null,

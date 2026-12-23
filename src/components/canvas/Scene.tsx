@@ -11,6 +11,8 @@ import { useGameStore } from '../../store/useGameStore';
 import { HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE } from '../../world/worldSquare';
 import { useSquareStreamStore } from '../../store/useSquareStreamStore';
 import { SquareStreamDriver } from './SquareStreamDriver';
+import { BotDriver, BOT_ACTIVE } from './BotDriver';
+import { BOT_LOW_GFX } from '../../testing/botFlags';
 import { SquarePropsLayer } from './SquarePropsLayer';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
@@ -628,8 +630,8 @@ export const Scene: React.FC = () => {
   return (
     <div className="relative w-full h-full">
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows={!BOT_LOW_GFX}
+        dpr={BOT_LOW_GFX ? 0.5 : [1, 1.75]}
         gl={{
           // EffectComposer + SMAA handles anti-aliasing in Ultra; skip wasted Canvas MSAA resolve!
           antialias: graphicsQuality !== 'ultra',
@@ -655,6 +657,7 @@ export const Scene: React.FC = () => {
       <BuilderController />
       <AvatarCreatorCamera />
       {SQUARE_STREAM_ACTIVE && <SquareStreamDriver />}
+      {BOT_ACTIVE && <BotDriver />}
       <Bvh firstHitOnly>
         <Suspense fallback={null}>
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
