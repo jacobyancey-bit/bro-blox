@@ -9,7 +9,9 @@
  *  - Every third-party catalog entry must appear in CREDITS.md by name and sourceUrl.
  */
 
-export type CatalogLicence = 'CC0-1.0' | 'Royalty-Free-Sonniss' | 'Project-Original';
+/** Public-Domain-US-Gov: USGS / USDA data (no rights reserved). ODbL-1.0: OpenStreetMap - needs the in-game credit
+ *  "(c) OpenStreetMap contributors" and, if the derived map database is ever distributed separately, share-alike. */
+export type CatalogLicence = 'CC0-1.0' | 'Royalty-Free-Sonniss' | 'Project-Original' | 'Public-Domain-US-Gov' | 'ODbL-1.0';
 
 export interface CatalogAsset {
   id: string;
@@ -456,6 +458,39 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
   },
 
   // --- Project-Generated Terrain Maps, Manifests & Guides ---
+  {
+    id: 'data-terrain-huntsville-big-spring',
+    name: 'Huntsville Big Spring Park real terrain (heightmap, splat, squares, map features)',
+    kind: 'data',
+    path: 'terrain/huntsville_big_spring',
+    author: 'USGS 3DEP + USDA NAIP (public domain); OpenStreetMap contributors (features)',
+    licence: 'ODbL-1.0',
+    sourceUrl: 'https://www.openstreetmap.org/copyright',
+    usedInStep: 1,
+    notes: 'Built by scripts/geo/build_area.py. Heights/splat from USGS 3DEP (public domain); features.json from OSM (ODbL 1.0): credit "(c) OpenStreetMap contributors" in the game credits. Brand/shop/contact tags stripped.',
+  },
+  {
+    id: 'data-houses-cells',
+    name: 'House plan cell exports',
+    kind: 'data',
+    path: 'houses',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Generated from assets/houses/*.json by the house pipeline.',
+  },
+  {
+    id: 'models-demo-houses',
+    name: 'Assembled demo houses (game GLB)',
+    kind: 'model',
+    path: 'models/demo',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'blender/scripts/demo/assemble_house.py output (shell + factory products).',
+  },
   {
     id: 'data-terrain-baked',
     name: 'Maple Creek Baked Heightmap & Splat Data',

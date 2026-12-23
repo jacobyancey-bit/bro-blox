@@ -131,7 +131,7 @@ describe('Terrain asset catalog: licences, credits, formats and budgets', () => 
 });
 
 describe('Full public/ asset catalog guardrails (Phase 1)', () => {
-  const ALLOWED_LICENCES = new Set(['CC0-1.0', 'Royalty-Free-Sonniss', 'Project-Original']);
+  const ALLOWED_LICENCES = new Set(['CC0-1.0', 'Royalty-Free-Sonniss', 'Project-Original', 'Public-Domain-US-Gov', 'ODbL-1.0']);
 
   it('every file under public/ is covered by PUBLIC_ASSET_CATALOG with a verified licence', async () => {
     const { fs, path, root } = await loadNode();

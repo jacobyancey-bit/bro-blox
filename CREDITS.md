@@ -4,6 +4,12 @@ Hearth & Beam uses these third-party assets. Most are CC0 1.0 (public domain) an
 
 > **Verification:** Every source URL below has been live-checked (HTTP 200) and its licence confirmed directly on the author's page or licence policy.
 
+## Real-World Map Data
+
+| Asset | Author | Source | Licence | Verification |
+|---|---|---|---|---|
+| Huntsville Big Spring Park real terrain (heightmap, splat, squares, map features) | USGS 3DEP + USDA NAIP (public domain); © OpenStreetMap contributors (features) | [OpenStreetMap copyright](https://www.openstreetmap.org/copyright) · [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) · [NAIP](https://naip-usdaonline.hub.arcgis.com/) | ODbL-1.0 (OSM features) · Public domain (USGS/USDA) | Built by `scripts/geo/build_area.py`; brand/shop/contact tags removed |
+
 ## Terrain & Sky
 
 | Asset | Author | Source | Licence | Verification |

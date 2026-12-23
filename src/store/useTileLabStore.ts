@@ -13,7 +13,7 @@ export type LabCameraMode = 'follow' | 'top' | 'iso' | 'close' | 'shot';
 /** Cozy sky & ambient lighting presets for Tile Lab / Showcase viewing. */
 export type LabLightingPreset = 'day' | 'golden' | 'night';
 
-/** A review camera in lab-local feet (0…32 across the chunk; y above the floor). */
+/** A review camera in lab-local feet (0…48 across the lot; y above the floor). */
 export interface LabShotPose {
   pos: [number, number, number];
   look: [number, number, number];
@@ -63,7 +63,7 @@ export const useTileLabStore = hmrSingleton('useTileLabStore', () =>
     lightingPreset: 'day',
     ambientBrightness: 1,
     topHeightFt: 44,
-    shotPose: { pos: [16, 5, 30], look: [16, 1, 16] },
+    shotPose: { pos: [24, 7, 46], look: [24, 1, 24] },
     resetSeq: 0,
     devInspectorOpen:
       typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('dev'),

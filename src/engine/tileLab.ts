@@ -1,11 +1,12 @@
 /**
  * Tile Lab (`?tile-lab`): a bare test scene for approving tile rules one step at a time.
- * One 32 × 32 ft chunk on a flat y = 0 plane, the real avatar and controller, and an in-memory tile
- * world that never touches the player's save.
+ * A 48 × 48 ft empty test lot (owner spec) on a flat y = 0 plane, the real avatar and controller, and an
+ * in-memory tile world that never touches the player's save. It starts EMPTY on every load (tileLabSave.ts;
+ * `?keep=1` reloads the last lab instead).
  *
- * The lab sits in tile chunk (2, 2), x/z 64…96 ft: clear of the house and the lot fence (|x| ≤ 37.5) so
- * their collision and indoor checks never interfere, and inside the town bounds the avatar controller
- * clamps to (TOWN_LAYOUT.WORLD_BOUNDS, x ≤ 138, z ≤ 112).
+ * The lab spans x 56…104, z 40…88 ft: clear of the house and the lot fence (|x| ≤ 37.5) so their collision and
+ * indoor checks never interfere, and inside the town bounds the avatar controller clamps to
+ * (TOWN_LAYOUT.WORLD_BOUNDS, x ≤ 138, z ≤ 112).
  */
 import type { TileLayer } from '../types/worldTiles';
 import { CHUNK_TILES } from './worldTiles/chunk';
@@ -19,10 +20,11 @@ function readFlag(): boolean {
 /** True when the page was opened with ?tile-lab. Read once at startup. */
 export const TILE_LAB_ACTIVE = readFlag();
 
-/** The lab's chunk; its first tile is (LAB_CHUNK * 32). */
-export const LAB_CHUNK = { cx: 2, cz: 2 } as const;
-export const LAB_SIZE_TILES = CHUNK_TILES;
-export const LAB_MIN_TILE = { ix: LAB_CHUNK.cx * CHUNK_TILES, iz: LAB_CHUNK.cz * CHUNK_TILES } as const;
+/** 48 x 48 tiles (1 ft each) - one and a half chunks; tile bounds may span chunks. */
+export const LAB_SIZE_TILES = 48;
+export const LAB_MIN_TILE = { ix: 56, iz: 40 } as const;
+/** First chunk the lab touches (kept for callers that want a chunk reference). */
+export const LAB_CHUNK = { cx: Math.floor(LAB_MIN_TILE.ix / CHUNK_TILES), cz: Math.floor(LAB_MIN_TILE.iz / CHUNK_TILES) } as const;
 export const LAB_TILE_BOUNDS: WorldTilesBounds = {
   minX: LAB_MIN_TILE.ix,
   maxX: LAB_MIN_TILE.ix + LAB_SIZE_TILES - 1,
@@ -36,7 +38,7 @@ export const LAB_CENTER_FT = { x: LAB_MIN_FT.x + LAB_SIZE_FT / 2, z: LAB_MIN_FT.
 /** The lab floor and the avatar's feet. */
 export const LAB_GROUND_Y = 0;
 
-/** Lab-local tile (0…31) for a world tile. */
+/** Lab-local tile (0…LAB_SIZE_TILES-1) for a world tile. */
 export const toLabTile = (ix: number, iz: number) => ({ lx: ix - LAB_MIN_TILE.ix, lz: iz - LAB_MIN_TILE.iz });
 /** World tile for a lab-local tile. */
 export const fromLabTile = (lx: number, lz: number) => ({ ix: LAB_MIN_TILE.ix + lx, iz: LAB_MIN_TILE.iz + lz });

@@ -124,8 +124,9 @@ import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { isModularRigModelId } from '../../engine/appearanceMigration';
 import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
 import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
-import { springQuat, springStepAngle } from '../../engine/spring';
+import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
+import MOVE_TUNING from '../../data/tuning/movement.json';
 import { useLifeStore } from '../../store/useLifeStore';
 import {
   handleInteractKey,
@@ -310,6 +311,7 @@ export const BuilderController: React.FC = () => {
   // Player world position, velocity & facing
   const playerPosRef = useRef(new THREE.Vector3(0, 0, 4.5));
   const velRef = useRef(new THREE.Vector3()); // horizontal velocity (x, z)
+  const accRef = useRef(new THREE.Vector3()); // horizontal acceleration (x, z): the velocity spring's state
   const avatarYawRef = useRef(Math.PI);
   const camYawRef = useRef(0);
   const camPitchRef = useRef(CAM_BASE_PITCH);
@@ -453,6 +455,7 @@ export const BuilderController: React.FC = () => {
     feetYRef.current = 0;
     velYRef.current = 0;
     velRef.current.set(0, 0, 0);
+    accRef.current.set(0, 0, 0);
     eyeHeightRef.current = STAND_EYE_HEIGHT;
 
     // Put the follow camera on the same side the Build camera was looking from,
@@ -523,6 +526,7 @@ export const BuilderController: React.FC = () => {
     feetYRef.current = wy;
     velYRef.current = 0;
     velRef.current.set(0, 0, 0);
+    accRef.current.set(0, 0, 0);
     camYawRef.current = builderWarpRequest.yaw;
     camPitchRef.current = CAM_BASE_PITCH;
     avatarYawRef.current = builderWarpRequest.yaw + Math.PI;
@@ -1397,6 +1401,7 @@ export const BuilderController: React.FC = () => {
       );
       playerPosRef.current.set(out.x, 0, out.z);
       velRef.current.set(0, 0, 0);
+    accRef.current.set(0, 0, 0);
       feetYRef.current = 0;
       velYRef.current = 0;
     }
@@ -1662,6 +1667,7 @@ export const BuilderController: React.FC = () => {
       feetYRef.current = 0;
       velYRef.current = 0;
       velRef.current.set(0, 0, 0);
+    accRef.current.set(0, 0, 0);
       jumpBufferRef.current = 0;
     } else if (act) {
       // ---------- Activity without a path (fallback: glide into place) ----------
@@ -1673,6 +1679,7 @@ export const BuilderController: React.FC = () => {
       feetYRef.current = 0;
       velYRef.current = 0;
       velRef.current.set(0, 0, 0);
+    accRef.current.set(0, 0, 0);
       avatarYawRef.current += angleDelta(avatarYawRef.current, act.yaw) * damp(10, dt);
       jumpBufferRef.current = 0;
       poseStateRef.current = { y: act.anchor[1], lie: act.pose === 'lie' ? 1 : 0, pose: act.pose };
@@ -1747,17 +1754,30 @@ export const BuilderController: React.FC = () => {
     } else {
       targetVel.set(0, 0, 0);
     }
-    const accel = !grounded ? AIR_ACCEL : skidding ? 26 : hasInput ? GROUND_ACCEL : GROUND_FRICTION;
-    const dvx = targetVel.x - vel.x;
-    const dvz = targetVel.z - vel.z;
-    const dvLen = Math.hypot(dvx, dvz);
-    const maxStep = accel * dt;
-    if (dvLen <= maxStep) {
-      vel.x = targetVel.x;
-      vel.z = targetVel.z;
+    const acc = accRef.current;
+    if (skidding) {
+      // Skids keep the old constant brace (a deliberate, readable slide)
+      const dvx = targetVel.x - vel.x;
+      const dvz = targetVel.z - vel.z;
+      const dvLen = Math.hypot(dvx, dvz);
+      const maxStep = 26 * dt;
+      if (dvLen <= maxStep) { vel.x = targetVel.x; vel.z = targetVel.z; }
+      else { vel.x += (dvx / dvLen) * maxStep; vel.z += (dvz / dvLen) * maxStep; }
+      acc.set(0, 0, 0);
     } else {
-      vel.x += (dvx / dvLen) * maxStep;
-      vel.z += (dvz / dvLen) * maxStep;
+      // Critically damped velocity spring (movement.json): smooth acceleration on start, stop and turns.
+      const omega = !grounded ? MOVE_TUNING.air_omega : hasInput ? MOVE_TUNING.start_omega : MOVE_TUNING.stop_omega;
+      const [nvx, nax] = springStep(vel.x, acc.x, targetVel.x, omega, dt);
+      const [nvz, naz] = springStep(vel.z, acc.z, targetVel.z, omega, dt);
+      // Safety cap: never push harder than the old maximum (GROUND_ACCEL/FRICTION tier, a bit of headroom)
+      let dvx = nvx - vel.x, dvz = nvz - vel.z;
+      const cap = (grounded ? MOVE_TUNING.accel_cap_ftps2 : AIR_ACCEL) * dt;
+      const dvLen = Math.hypot(dvx, dvz);
+      if (dvLen > cap) { dvx *= cap / dvLen; dvz *= cap / dvLen; acc.set(dvx / dt, 0, dvz / dt); }
+      else acc.set(nax, 0, naz);
+      vel.x += dvx;
+      vel.z += dvz;
+      if (!hasInput && Math.hypot(vel.x, vel.z) < 0.02 && Math.hypot(acc.x, acc.z) < 0.05) { vel.x = 0; vel.z = 0; acc.set(0, 0, 0); }
     }
 
     // Move in 2 sub-steps so running into thin walls never tunnels through

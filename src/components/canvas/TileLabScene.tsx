@@ -1,5 +1,5 @@
 /**
- * Tile Lab scene (`?tile-lab`): one flat, lit 32 × 32 ft chunk with a 1 ft grid, the real avatar and
+ * Tile Lab scene (`?tile-lab`): one flat, lit 48 × 48 ft test lot (empty on every load) with a 1 ft grid, the real avatar and
  * controller, and the shipping tile renderer / ghost / colliders on an in-memory world.
  * Nothing else from the world is mounted (no terrain, house, town, biomes, weather or vehicles).
  */
@@ -149,7 +149,7 @@ const LabFloor: React.FC = () => {
 
   return (
     <group name="tile-lab-floor">
-      {/* Surround (a touch lower and darker so the 32 ft chunk edge reads clearly) */}
+      {/* Surround (a touch lower and darker so the 48 ft lot edge reads clearly) */}
       <mesh rotation-x={-Math.PI / 2} position={[cx, LAB_GROUND_Y - 0.03, cz]} receiveShadow>
         <planeGeometry args={[400, 400]} />
         <meshStandardMaterial color={SURROUND_COLOR} roughness={1} />
@@ -363,7 +363,7 @@ export function setLabAim(src: AimSource) {
 // ── Boot, reset and the QA hook ────────────────────────────────────────────
 declare global {
   interface Window {
-    /** Tile Lab automation (QA scripts): lab-local tiles are 0…31. */
+    /** Tile Lab automation (QA scripts): lab-local tiles are 0…47. */
     __tileLab?: {
       reset: () => void;
       /** Where the camera was last frame, in lab feet (x, z from the lab's corner; y above its floor). */
@@ -506,7 +506,7 @@ const LabBoot: React.FC = () => {
     tiles.setArchitectTiles(true); // the lab reviews hover in both views
     useWorldTileStore.setState({ rotation: 0 });
     useGameStore.getState().setMode('builder');
-    warpToLabTile(16, 18);
+    warpToLabTile(24, 26);
   }, [resetSeq]);
 
   useEffect(() => {
