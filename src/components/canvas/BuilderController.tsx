@@ -70,6 +70,7 @@ function toggleNearbyTileDoor(): boolean {
   if (!door) return false;
   const open = st.toggleDoor(door.tile);
   if (open === null) return false;
+  triggerAction('door', 1400);
   if (open) pulseExpression('happy');
   kenneySamples.playBank(open ? 'doorOpen' : 'doorClose', { volume: 0.5, pitchMin: 0.97, pitchMax: 1.03 });
   return true;
@@ -133,9 +134,10 @@ import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/ca
 import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
 import { clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
+import { PRESETS, PRESET_KEYS, choosePreset, triggerAction, type ActionPreset, type PresetShape } from '../../engine/actionCamera';
 
 /** What the interest camera is doing (bot + QA readout). */
-export const cameraInterestState = { target: null as string | null, leanFt: 0, leadFt: 0, fov: 46 };
+export const cameraInterestState = { target: null as string | null, leanFt: 0, leadFt: 0, fov: 46, preset: 'walk' as ActionPreset, presetDist: 1 };
 import MOVE_TUNING from '../../data/tuning/movement.json';
 import { useLifeStore } from '../../store/useLifeStore';
 import {
@@ -362,6 +364,9 @@ export const BuilderController: React.FC = () => {
   const leadVelRef = useRef(new THREE.Vector3());
   const fovRef = useRef<number | null>(null);
   const fovVelRef = useRef(0);
+  // Action camera presets (actionCamera.ts): springed shot shape.
+  const presetShapeRef = useRef<PresetShape>({ ...PRESETS.walk });
+  const presetVelRef = useRef<PresetShape>({ dist: 0, pitch: 0, shoulder: 0, fov: 0, lookDrop: 0 });
   const focusInitRef = useRef(false);
   const camBlockersRef = useRef<THREE.Object3D[]>([]);
   const lastBlockerScanRef = useRef(0);
@@ -605,6 +610,7 @@ export const BuilderController: React.FC = () => {
       // closedDoorIds[id] true = closed, so a door that was closed is opening now
       if (state.closedDoorIds[data.doorOpeningId]) pulseExpression('happy');
       state.toggleDoor(data.doorOpeningId);
+      triggerAction('door', 1400);
       return;
     }
 
@@ -761,6 +767,7 @@ export const BuilderController: React.FC = () => {
           const state = useGameStore.getState();
           if (state.nearbyDoorId) {
             state.toggleDoor(state.nearbyDoorId);
+            triggerAction('door', 1400);
             interacted = true;
           } else if (toggleNearbyTileDoor()) {
             interacted = true;
@@ -2004,6 +2011,20 @@ export const BuilderController: React.FC = () => {
           viewYawRef.current, viewYawVelRef.current, camYawRef.current, CAM_TUNING.yaw_omega, dt);
       }
       const viewYaw = viewYawRef.current;
+      // Action preset for this frame (sit, door, jump, build, talk) and its springed shot shape.
+      const preset = choosePreset({
+        sitting: poseStateRef.current.pose === 'sit' || poseStateRef.current.pose === 'lie',
+        airborne: !wasGroundedRef.current && coyoteRef.current <= 0,
+        building: useWorldTileStore.getState().active,
+        now: performance.now(),
+      });
+      const shape = presetShapeRef.current;
+      {
+        const sv = presetVelRef.current, goal = PRESETS[preset];
+        for (const k of PRESET_KEYS) [shape[k], sv[k]] = springStep(shape[k], sv[k], goal[k], CAM_TUNING.preset_omega, dt);
+      }
+      cameraInterestState.preset = preset;
+      cameraInterestState.presetDist = shape.dist;
       // Smoothed focus point: quick sideways, softer vertically so jumps don't jolt the view
       const focusTargetY =
         playerPosRef.current.y + THREE.MathUtils.lerp(3.9, 2.8, crouchBlendRef.current) - landDipRef.current;
@@ -2020,7 +2041,7 @@ export const BuilderController: React.FC = () => {
       }
 
       // Smooth zoom
-      camDistRef.current += (camDistTargetRef.current - camDistRef.current) * damp(10, dt);
+      camDistRef.current += (camDistTargetRef.current * shape.dist - camDistRef.current) * damp(10, dt);
 
       // Over-the-right-shoulder framing: shift the camera pivot to the avatar's right shoulder
       // (clamped against nearby tile walls on the right so it never clips through a wall).
@@ -2036,11 +2057,11 @@ export const BuilderController: React.FC = () => {
         rightX,
         0,
         rightZ,
-        CAM_SHOULDER_RIGHT_FT + CAM_WALL_PADDING,
+        CAM_SHOULDER_RIGHT_FT * Math.max(1, shape.shoulder) + CAM_WALL_PADDING,
         tileGroundY,
         tileWallHeightFt
       );
-      const targetShoulder = Math.max(0, Math.min(CAM_SHOULDER_RIGHT_FT, wallClearRight - CAM_WALL_PADDING));
+      const targetShoulder = Math.max(0, Math.min(CAM_SHOULDER_RIGHT_FT * shape.shoulder, wallClearRight - CAM_WALL_PADDING));
       shoulderOffsetRef.current += (targetShoulder - shoulderOffsetRef.current) * damp(10, dt);
       const shoulderX = rightX * shoulderOffsetRef.current;
       const shoulderZ = rightZ * shoulderOffsetRef.current;
@@ -2048,7 +2069,7 @@ export const BuilderController: React.FC = () => {
       const shoulderFocusZ = focus.z + shoulderZ;
 
       // Direction from focus to camera
-      const basePitch = THREE.MathUtils.clamp(camPitchRef.current, -1.2, 0.55);
+      const basePitch = THREE.MathUtils.clamp(camPitchRef.current + shape.pitch, -1.2, 0.55);
       const boomDir = (p: number, out: THREE.Vector3) =>
         out
           .set(
@@ -2164,7 +2185,7 @@ export const BuilderController: React.FC = () => {
       // toward the ground ahead so walking, building, and snapping read clearly.
       const lookT = lookTargetVec.current.set(
         shoulderFocusX,
-        focus.y - CAM_GROUND_LOOK_DROP_FT,
+        focus.y - CAM_GROUND_LOOK_DROP_FT - shape.lookDrop,
         shoulderFocusZ
       );
       const lookAhead = CAM_GROUND_LOOK_AHEAD_FT + (liftRef.current / 1.6) * 7;
@@ -2235,7 +2256,7 @@ export const BuilderController: React.FC = () => {
       if (fovRef.current === null) fovRef.current = camera.fov;
       const horiz = Math.hypot(velRef.current.x, velRef.current.z);
       const fovTarget = CAM_TUNING.fov_base + (state.cameraPerspective === 'third' && blendTRef.current >= 1
-        ? Math.min(CAM_TUNING.fov_max_add, horiz * CAM_TUNING.fov_per_ftps) : 0);
+        ? Math.min(CAM_TUNING.fov_max_add, horiz * CAM_TUNING.fov_per_ftps) + presetShapeRef.current.fov : 0);
       [fovRef.current, fovVelRef.current] = springStep(fovRef.current, fovVelRef.current, fovTarget, CAM_TUNING.fov_omega, dt);
       if (Math.abs(camera.fov - fovRef.current) > 0.01) {
         camera.fov = fovRef.current;

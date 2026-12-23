@@ -1,0 +1,33 @@
+{
+ "id": "action_camera",
+ "url": "square=0,0",
+ "steps": [
+  { "do": "wait", "frames": 30 },
+  { "do": "teleport", "x": 50, "z": 40, "yaw": 0 },
+  { "do": "wait", "ms": 2200 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'walk' && Math.abs(window.__bot.cam().presetDist - 1) < 0.02", "show": "window.__bot.cam()" },
+  { "do": "record" },
+  { "do": "press", "key": "KeyB", "ms": 60 },
+  { "do": "wait", "ms": 1400 },
+  { "do": "measure", "name": "enter_build", "bands": { "camera.ang_jerk_rms": [0, 120] } },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'build' && window.__bot.cam().presetDist > 1.18", "show": "window.__bot.cam()" },
+  { "do": "snap", "name": "build_shot" },
+  { "do": "press", "key": "KeyB", "ms": 60 },
+  { "do": "wait", "ms": 1600 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'walk' && window.__bot.cam().presetDist < 1.05", "show": "window.__bot.cam()" },
+  { "do": "press", "key": "Space", "ms": 80 },
+  { "do": "wait", "ms": 180 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'jump'", "show": "window.__bot.cam()" },
+  { "do": "wait", "ms": 1800 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'walk'", "show": "window.__bot.cam()" },
+  { "do": "assert", "expr": "(() => { window.__bot.action('door', 1400); return true; })()" },
+  { "do": "wait", "ms": 700 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'door' && window.__bot.cam().presetDist < 0.93", "show": "window.__bot.cam()" },
+  { "do": "assert", "expr": "(() => { window.__bot.action('talk', 1500); return true; })()" },
+  { "do": "wait", "ms": 800 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'talk' && window.__bot.cam().presetDist < 0.82", "show": "window.__bot.cam()" },
+  { "do": "snap", "name": "talk_shot" },
+  { "do": "wait", "ms": 2500 },
+  { "do": "assert", "expr": "window.__bot.cam().preset === 'walk' && Math.abs(window.__bot.cam().presetDist - 1) < 0.05", "show": "window.__bot.cam()" }
+ ]
+}

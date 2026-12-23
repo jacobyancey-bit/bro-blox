@@ -11,6 +11,7 @@ import { cameraHandoff } from '../../engine/cameraHandoff';
 import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { clearInterest, pingSound, setInterest } from '../../engine/cameraInterest';
+import { triggerAction } from '../../engine/actionCamera';
 import { cameraInterestState } from './BuilderController';
 import { avatarFloor, floorSupportAt, stairHeightAt } from '../../engine/worldTiles/levels';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
@@ -43,7 +44,9 @@ interface BotApi {
   /** Interest camera: register a point, ping a positioned sound, read what the camera leans toward. */
   interest: (x: number, y: number, z: number, weight?: number, kind?: 'door' | 'npc' | 'vehicle' | 'item') => void;
   ping: (x: number, y: number, z: number, weight?: number, ms?: number) => void;
-  cam: () => { target: string | null; leanFt: number; leadFt: number; fov: number };
+  cam: () => { target: string | null; leanFt: number; leadFt: number; fov: number; preset: string; presetDist: number };
+  /** Hold a timed action camera preset (door / talk) for ms. */
+  action: (preset: 'door' | 'talk', ms?: number) => void;
   tiles: {
     level: (n: number) => number;
     ground: (id: string, x0: number, z0: number, x1: number, z1: number) => number;
@@ -163,6 +166,7 @@ export const BotDriver: React.FC = () => {
       interest: (x, y, z, weight = 1, kind = 'npc') => (weight > 0 ? setInterest({ id: 'bot:point', kind, x, y, z, weight }) : clearInterest('bot:point')),
       ping: (x, y, z, weight = 1, ms = 1800) => pingSound('bot:sound', x, y, z, weight, ms),
       cam: () => ({ ...cameraInterestState }),
+      action: (preset, ms = 1400) => triggerAction(preset, ms),
       tiles: {
         level: (n) => { useWorldTileStore.getState().setLevel(n); return useWorldTileStore.getState().level; },
         ground: (id, x0, z0, x1, z1) => {

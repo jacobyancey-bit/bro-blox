@@ -15,5 +15,7 @@
   "fov_base": 46.0,
   "fov_per_ftps": 0.3,
   "fov_max_add": 5.0,
-  "fov_omega": 3.0
+  "fov_omega": 3.0,
+  "_doc_presets": "Action presets (actionCamera.ts): every shot value springs to the active preset at preset_omega (settle ~4.6/omega s).",
+  "preset_omega": 4.5
 }

@@ -148,7 +148,12 @@ Look target leads motion by 0.22 s of velocity (max 2.5 ft); FOV widens 0.3 deg 
 Sources today: house and tile doors in range; `setInterest` / `pingSound` for NPCs, traffic and positioned
 sounds as they land. Tuning in `src/data/tuning/camera.json`. Bot: `interest_camera` scenario (glance
 1.8 ft in 0.45 s, A press drops it to 0 within 120 ms, run adds 1.5 ft lead and FOV 48); feel 6-run
-medians unchanged, turn camera jerk -12%. Action presets (sit, door, drive, jump, build, talk) are next.
+medians unchanged, turn camera jerk -12%.
+*Action presets (2026-12-23):* `src/engine/actionCamera.ts` - walk, sit (0.8x, low, level), door (0.85x,
+1.4 s after a toggle), jump (1.12x, higher, +2 deg), build (1.25x, overview, looks down), talk (0.72x, close
+shoulder, -4 deg; `triggerAction('talk', ms)` for conversations). Priority talk > door > sit > build > jump >
+walk; every value springs at preset_omega 4.5 (no cuts); driving keeps its chase camera. Bot `action_camera`
+PASS (entering build peaks 18 deg/s camera turn).
 
 ## Build order
 
