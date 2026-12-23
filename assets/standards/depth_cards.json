@@ -204,6 +204,118 @@
   ],
   "cards": [
     {
+      "id": "npc_flagger",
+      "label": "work-zone flagger NPC",
+      "match": [
+        "^npc_flagger"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "head": "body_head",
+          "torso (shirt)": "shirt_torso",
+          "legs (pants)": "pants_thigh",
+          "boots": "boot_foot",
+          "hands": "body_hand"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hi-vis vest": "vest_hivis",
+          "reflective bands": "reflective_band",
+          "hard hat": "hard_hat_shell",
+          "paddle staff": "paddle_staff",
+          "STOP face": "paddle_stop",
+          "SLOW face": "paddle_slow"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "reflective_band",
+            "min": 2,
+            "why": "ANSI/ISEA 107 Class 2 bands around the torso"
+          },
+          {
+            "count": "paddle_",
+            "min": 5,
+            "why": "staff, border, STOP + SLOW faces and legends"
+          },
+          {
+            "count": "hard_hat",
+            "min": 3,
+            "why": "shell, brim, crown ridge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "passenger_car",
+      "label": "civilian passenger car / crew-cab pickup (unbadged)",
+      "match": [
+        "^car_",
+        "^veh_sedan_reference"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "body": "body_shell",
+          "tires": "^tire_",
+          "wheels": "wheel_",
+          "windshield": "glass_windshield",
+          "headlamps": "lamp_head",
+          "taillamps": "lamp_tail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "steering wheel": "steering",
+          "seats": "seat",
+          "door handles": "handle",
+          "plate mount": "plate",
+          "antenna": "antenna",
+          "grille": "grille",
+          "side markers": "marker"
+        },
+        "ports": {
+          "driver": "mount_driver",
+          "doors": "mount_door",
+          "fuel": "port_fuel",
+          "storage": "mount_storage"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "mirror",
+            "min": 2,
+            "why": "two side mirrors"
+          },
+          {
+            "count": "^tire_.*\\d",
+            "min": 4,
+            "why": "four tires"
+          },
+          {
+            "count": "wiper",
+            "min": 1,
+            "why": "wipers"
+          },
+          {
+            "count": "door_.*_shell",
+            "min": 4,
+            "why": "four doors"
+          }
+        ]
+      }
+    },
+    {
       "id": "hh_toy_floor",
       "label": "toddler floor toy set",
       "match": [

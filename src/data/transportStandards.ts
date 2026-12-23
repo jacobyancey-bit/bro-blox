@@ -119,6 +119,46 @@ export const TRANSPORT_STANDARDS = {
    "single_lb": 1929,
    "dual_lb": 1929,
    "use": "police pursuit sedan (car)"
+  },
+  "195/65R15": {
+   "od_in": 25.0,
+   "w_in": 7.7,
+   "rim_in": 15.0,
+   "single_lb": 1356,
+   "dual_lb": 1356,
+   "use": "compact hatchback (car)"
+  },
+  "205/55R16": {
+   "od_in": 24.9,
+   "w_in": 8.1,
+   "rim_in": 16.0,
+   "single_lb": 1356,
+   "dual_lb": 1356,
+   "use": "compact sedan (car)"
+  },
+  "215/55R17": {
+   "od_in": 26.3,
+   "w_in": 8.5,
+   "rim_in": 17.0,
+   "single_lb": 1477,
+   "dual_lb": 1477,
+   "use": "midsize sedan (car)"
+  },
+  "225/60R17": {
+   "od_in": 27.6,
+   "w_in": 8.9,
+   "rim_in": 17.0,
+   "single_lb": 1709,
+   "dual_lb": 1709,
+   "use": "wagon (car)"
+  },
+  "265/70R17": {
+   "od_in": 31.6,
+   "w_in": 10.4,
+   "rim_in": 17.0,
+   "single_lb": 2679,
+   "dual_lb": 2679,
+   "use": "half-ton pickup (light truck)"
   }
  },
  "wheel_bolts": {
@@ -1952,6 +1992,284 @@ export const TRANSPORT_STANDARDS = {
     ],
     "def_tank": false
    }
+  },
+  "veh_sedan_reference": {
+   "label": "compact sedan, garage-fit reference (fictional, unbadged)",
+   "unit": "car",
+   "class": 1,
+   "fhwa_class": 2,
+   "gvwr_lb": 4000,
+   "tare_lb": 2900,
+   "length_ft": 15.167,
+   "width_in": 71,
+   "height_ft": 4.667,
+   "cab": "sedan",
+   "axles": [
+    {
+     "x_ft": 2.9,
+     "kind": "steer",
+     "tire": "205/55R16",
+     "dual": false
+    },
+    {
+     "x_ft": 11.75,
+     "kind": "drive",
+     "tire": "205/55R16",
+     "dual": false
+    }
+   ],
+   "tare_cg_ft": 6.9,
+   "body": "sedan",
+   "belt_in": 35,
+   "color": [
+    0.62,
+    0.64,
+    0.66
+   ],
+   "tread": "highway_rib",
+   "lights": [],
+   "storage": [
+    {
+     "id": "TRUNK",
+     "side": "R",
+     "w_in": 40,
+     "h_in": 16,
+     "d_in": 30,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 300
+    }
+   ],
+   "fuel": {
+    "type": "gasoline",
+    "tanks": [
+     "R"
+    ],
+    "def_tank": false
+   }
+  },
+  "car_sedan_4door": {
+   "label": "midsize 4-door sedan (fictional, unbadged)",
+   "unit": "car",
+   "class": 1,
+   "fhwa_class": 2,
+   "gvwr_lb": 4400,
+   "tare_lb": 3300,
+   "length_ft": 16.0,
+   "width_in": 73,
+   "height_ft": 4.75,
+   "cab": "sedan",
+   "axles": [
+    {
+     "x_ft": 3.1,
+     "kind": "steer",
+     "tire": "215/55R17",
+     "dual": false
+    },
+    {
+     "x_ft": 12.4,
+     "kind": "drive",
+     "tire": "215/55R17",
+     "dual": false
+    }
+   ],
+   "tare_cg_ft": 7.3,
+   "body": "sedan",
+   "belt_in": 36,
+   "color": [
+    0.16,
+    0.3,
+    0.55
+   ],
+   "tread": "highway_rib",
+   "lights": [],
+   "storage": [
+    {
+     "id": "TRUNK",
+     "side": "R",
+     "w_in": 40,
+     "h_in": 16,
+     "d_in": 30,
+     "door": "horizontal",
+     "shelves": 0,
+     "max_lb": 300
+    }
+   ],
+   "fuel": {
+    "type": "gasoline",
+    "tanks": [
+     "R"
+    ],
+    "def_tank": false
+   }
+  },
+  "car_hatchback_5door": {
+   "label": "compact 5-door hatchback (fictional, unbadged)",
+   "unit": "car",
+   "class": 1,
+   "fhwa_class": 2,
+   "gvwr_lb": 3900,
+   "tare_lb": 2800,
+   "length_ft": 13.917,
+   "width_in": 70,
+   "height_ft": 4.833,
+   "cab": "hatchback",
+   "axles": [
+    {
+     "x_ft": 2.8,
+     "kind": "steer",
+     "tire": "195/65R15",
+     "dual": false
+    },
+    {
+     "x_ft": 11.5,
+     "kind": "drive",
+     "tire": "195/65R15",
+     "dual": false
+    }
+   ],
+   "tare_cg_ft": 6.3,
+   "body": "hatchback",
+   "belt_in": 36,
+   "color": [
+    0.75,
+    0.16,
+    0.14
+   ],
+   "tread": "highway_rib",
+   "lights": [],
+   "storage": [
+    {
+     "id": "CARGO",
+     "side": "R",
+     "w_in": 38,
+     "h_in": 18,
+     "d_in": 26,
+     "door": "lift_hatch",
+     "shelves": 0,
+     "max_lb": 250
+    }
+   ],
+   "fuel": {
+    "type": "gasoline",
+    "tanks": [
+     "R"
+    ],
+    "def_tank": false
+   }
+  },
+  "car_wagon": {
+   "label": "midsize wagon (fictional, unbadged)",
+   "unit": "car",
+   "class": 1,
+   "fhwa_class": 2,
+   "gvwr_lb": 4700,
+   "tare_lb": 3500,
+   "length_ft": 15.667,
+   "width_in": 72,
+   "height_ft": 5.0,
+   "cab": "wagon",
+   "axles": [
+    {
+     "x_ft": 3.0,
+     "kind": "steer",
+     "tire": "225/60R17",
+     "dual": false
+    },
+    {
+     "x_ft": 12.1,
+     "kind": "drive",
+     "tire": "225/60R17",
+     "dual": false
+    }
+   ],
+   "tare_cg_ft": 7.0,
+   "body": "wagon",
+   "belt_in": 37,
+   "color": [
+    0.2,
+    0.42,
+    0.3
+   ],
+   "tread": "highway_rib",
+   "lights": [],
+   "storage": [
+    {
+     "id": "CARGO",
+     "side": "R",
+     "w_in": 42,
+     "h_in": 24,
+     "d_in": 40,
+     "door": "lift_hatch",
+     "shelves": 0,
+     "max_lb": 400
+    }
+   ],
+   "fuel": {
+    "type": "gasoline",
+    "tanks": [
+     "R"
+    ],
+    "def_tank": false
+   }
+  },
+  "car_pickup_crewcab": {
+   "label": "half-ton crew-cab pickup, 5.5 ft bed (fictional, unbadged)",
+   "unit": "car",
+   "class": 2,
+   "fhwa_class": 3,
+   "gvwr_lb": 7000,
+   "tare_lb": 5000,
+   "length_ft": 19.25,
+   "width_in": 80,
+   "height_ft": 6.333,
+   "cab": "pickup_crew",
+   "axles": [
+    {
+     "x_ft": 3.3,
+     "kind": "steer",
+     "tire": "265/70R17",
+     "dual": false
+    },
+    {
+     "x_ft": 15.2,
+     "kind": "drive",
+     "tire": "265/70R17",
+     "dual": false
+    }
+   ],
+   "tare_cg_ft": 8.2,
+   "body": "pickup_crew",
+   "belt_in": 50,
+   "color": [
+    0.86,
+    0.87,
+    0.88
+   ],
+   "tread": "regional_block",
+   "lights": [],
+   "storage": [
+    {
+     "id": "BED",
+     "side": "R",
+     "w_in": 50,
+     "h_in": 20,
+     "d_in": 67,
+     "door": "tailgate",
+     "shelves": 0,
+     "max_lb": 1600
+    }
+   ],
+   "fuel": {
+    "type": "gasoline",
+    "tanks": [
+     "R"
+    ],
+    "def_tank": false
+   },
+   "bed_in": 67,
+   "door_bottom_in": 20,
+   "ground_clear_in": 9
   }
  },
  "cab_styles": {

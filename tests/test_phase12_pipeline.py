@@ -819,6 +819,43 @@ class Plant(unittest.TestCase):
                 self.assertLessEqual(it["joist_oc_in"], 24, "IRC R507.6")
                 self.assertLessEqual(it["height_in"], 30, "a deck over 30 in needs an R312 guard")
 
+    def test_npc_line(self):
+        """NPC line (demo town people): every npc_standards item is in the factory ID TABLE, the manifest, the npc registry
+        and a depth card; it dresses a real avatar class; the flagger meets MUTCD Part 6 (18 in paddle, 6 in letters,
+        sign bottom 6 ft up) and ANSI/ISEA 107 (bands >= 1.38 in wide, at least two)."""
+        N = json.loads((ROOT / "assets/standards/npc_standards.json").read_text(encoding="utf-8"))
+        A = json.loads((ROOT / "assets/standards/avatar_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_npc.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        fac = json.loads((ROOT / "assets/factory/factories.json").read_text(encoding="utf-8"))["factories"]["npc"]
+        self.assertIn("import build_factory_avatar_body as AVB", src, "R1: NPC bodies come from the avatar line")
+        for aid, it in N["items"].items():
+            self.assertIn(f'"{aid}"', src, aid)
+            self.assertIn(aid, man, aid)
+            self.assertIn(aid, fac["products"], aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], N["_sources"], aid)
+            self.assertIn(it["class"], A["classes"], aid)
+            if it["family"] == "flagger":
+                self.assertGreaterEqual(it["paddle_in"], 18, "MUTCD STOP/SLOW paddle width")
+                self.assertGreaterEqual(it["letters_in"], 6, "MUTCD paddle letter height")
+                self.assertGreaterEqual(it["sign_bottom_ft"], 6.0, "MUTCD staff height to the sign bottom")
+                self.assertGreaterEqual(it["band_w_in"], 1.38, "ANSI/ISEA 107 band width")
+                self.assertGreaterEqual(len(it["band_t"]), 2, "ANSI/ISEA 107 Class 2 bands")
+
+    def test_passenger_cars(self):
+        """Demo passenger line: every civilian car (unit car, not the police cruiser) has a body style the parametric
+        passenger() builder knows, a belt line below its roof, and is unbadged (L2)."""
+        Tr = json.loads((ROOT / "assets/standards/transport_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_transport.py").read_text(encoding="utf-8")
+        cars = {a: v for a, v in Tr["vehicles"].items() if v["unit"] == "car" and a != "fleet_truck_police_cruiser"}
+        self.assertGreaterEqual(len(cars), 5)
+        for aid, v in cars.items():
+            self.assertIn(f'    "{v["body"]}": {{', src, f"{aid}: body style {v['body']} missing from PASSENGER")
+            self.assertLess(v["belt_in"], v["height_ft"] * 12 - 12, aid)
+            self.assertIn("fictional", v["label"], aid)
+
     def test_transport_line(self):
         """Transport line (user 2026-12-22): every fleet_ vehicle is in the factory ID TABLE, the manifest and a depth card;
         every axle tire is a standard size; the TRANSPORTATION CODE self-test passes (bridge formula, axle/gross limits,

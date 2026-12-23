@@ -2340,17 +2340,24 @@
     },
     "transport": {
       "prefixes": [
-        "fleet_"
+        "fleet_",
+        "car_",
+        "veh_sedan_reference"
       ],
       "builders": [
         "blender/scripts/phase12_vehicles/build_factory_transport.py"
       ],
       "products": [
+        "car_hatchback_5door",
+        "car_pickup_crewcab",
+        "car_sedan_4door",
+        "car_wagon",
         "fleet_bus_school",
         "fleet_bus_transit_35",
         "fleet_truck_fire_engine",
         "fleet_truck_police_cruiser",
-        "fleet_truck_tow_wrecker"
+        "fleet_truck_tow_wrecker",
+        "veh_sedan_reference"
       ],
       "consumes": {
         "standards": [
@@ -2734,6 +2741,34 @@
           "yard.items"
         ],
         "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "npc": {
+      "prefixes": [
+        "npc_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_npc.py"
+      ],
+      "products": [
+        "npc_flagger"
+      ],
+      "consumes": {
+        "standards": [
+          "npc.items",
+          "avatar.classes",
+          "avatar.fit_cages"
+        ],
+        "stock": [
+          "avatar_body"
+        ]
       },
       "audits": [
         "geometry",

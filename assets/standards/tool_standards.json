@@ -1,109 +1,19 @@
 {
-  "_doc": "Hand tools + pocket items for the demo (wave 2, owner 2026-12-22): rounded class archetypes in inches (S2/S4), fictional makes only (L2). Every item rests on z = 0 lying flat (the pose a dropped / stored item takes); carry + strain data live in carry_standards / the teen strength baseline.",
-  "_sources": {
-    "fed_ggg_s_326": "US Federal Specification GGG-S-326 shovels: round-point (No. 2) blade about 8.5 x 11.5 in, 14 ga steel, turned step, 47-48 in straight ash handle, about 58 in overall, 5-6 lb",
-    "tape_class2": "OIML R35 / EC Class II steel measuring tapes: 25 ft x 1 in concave blade, true-zero sliding end hook, blade lock, belt clip; case about 3 x 1.8 x 3.1 in",
-    "multitool": "Folding pocket multitool archetype (stainless): needle-nose pliers with wire cutters, 4 in closed, locking blades and drivers in two handle channels",
-    "ansi_isea_105": "ANSI/ISEA 105-2016 work gloves: leather palm, gauntlet or knit cuff; adult M about 9.5 in long, 3.5 in palm width; teen sizes S/M",
-    "phone_6in": "6.1 in class smartphone archetype: about 2.8 x 5.8 x 0.31 in, rounded corners, glass front, camera module, side buttons, USB-C (USB-IF) port",
-    "trade_tool_storage": "Rolling tool cabinet + top chest trade sizes: 42 in wide x 18 in deep cabinet on 5 in casters (2 swivel with brakes, 2 rigid), ball-bearing drawer slides, keyed lock, full-width pulls, side push handle; matching 42 x 16 in top chest with lift lid and piano hinge; about 54 in overall; empty weight about 200 lb cabinet + 85 lb top chest"
-  },
-  "items": {
-    "tool_shovel_round_point": {
-      "family": "shovel",
-      "blade_in": [
-        8.5,
-        11.5
-      ],
-      "blade_t_in": 0.075,
-      "handle_len_in": 47,
-      "handle_dia_in": 1.25,
-      "overall_in": 58,
-      "mass_lb": 5.5,
-      "source": "fed_ggg_s_326"
-    },
-    "tool_tape_measure_25": {
-      "family": "tape",
-      "case_in": [
-        3.1,
-        1.8,
-        3.1
-      ],
-      "blade_w_in": 1.0,
-      "blade_ft": 25,
-      "hook_in": 1.0,
-      "mass_lb": 0.9,
-      "source": "tape_class2"
-    },
-    "tool_multitool": {
-      "family": "multitool",
-      "closed_in": [
-        4.0,
-        1.3,
-        0.7
-      ],
-      "open_jaw_in": 2.4,
-      "tools": 14,
-      "mass_lb": 0.55,
-      "source": "multitool"
-    },
-    "tool_gloves_work": {
-      "family": "gloves",
-      "len_in": 9.5,
-      "palm_w_in": 3.6,
-      "t_in": 0.6,
-      "cuff_in": 2.8,
-      "pair": true,
-      "mass_lb": 0.4,
-      "source": "ansi_isea_105"
-    },
-    "tech_phone_smart": {
-      "family": "phone",
-      "body_in": [
-        2.82,
-        5.78,
-        0.31
-      ],
-      "corner_r_in": 0.38,
-      "screen_in": 6.1,
-      "camera_in": [
-        1.35,
-        1.35,
-        0.1
-      ],
-      "mass_lb": 0.38,
-      "source": "phone_6in"
-    },
-    "tool_chest_set": {
-      "family": "tool_chest",
-      "size_in": [
-        42,
-        18,
-        54
-      ],
-      "caster_dia_in": 5.0,
-      "cabinet_drawers_in": [
-        7,
-        6,
-        4,
-        4,
-        3,
-        3,
-        3
-      ],
-      "chest_drawers_in": [
-        3,
-        2.5,
-        2.5,
-        2
-      ],
-      "paint": [
-        0.72,
-        0.18,
-        0.16
-      ],
-      "source": "trade_tool_storage",
-      "mass_lb": 285
-    }
-  }
+ "_doc": "Hand tools + pocket items for the demo (wave 2, owner 2026-12-22): rounded class archetypes in inches (S2/S4), fictional makes only (L2). Every item rests on z = 0 lying flat (the pose a dropped / stored item takes); carry + strain data live in carry_standards / the teen strength baseline.",
+ "_sources": {
+  "fed_ggg_s_326": "US Federal Specification GGG-S-326 shovels: round-point (No. 2) blade about 8.5 x 11.5 in, 14 ga steel, turned step, 47-48 in straight ash handle, about 58 in overall, 5-6 lb",
+  "tape_class2": "OIML R35 / EC Class II steel measuring tapes: 25 ft x 1 in concave blade, true-zero sliding end hook, blade lock, belt clip; case about 3 x 1.8 x 3.1 in",
+  "multitool": "Folding pocket multitool archetype (stainless): needle-nose pliers with wire cutters, 4 in closed, locking blades and drivers in two handle channels",
+  "ansi_isea_105": "ANSI/ISEA 105-2016 work gloves: leather palm, gauntlet or knit cuff; adult M about 9.5 in long, 3.5 in palm width; teen sizes S/M",
+  "phone_6in": "6.1 in class smartphone archetype: about 2.8 x 5.8 x 0.31 in, rounded corners, glass front, camera module, side buttons, USB-C (USB-IF) port",
+  "trade_tool_storage": "Rolling tool cabinet + top chest trade sizes: 42 in wide x 18 in deep cabinet on 5 in casters (2 swivel with brakes, 2 rigid), ball-bearing drawer slides, keyed lock, full-width pulls, side push handle; matching 42 x 16 in top chest with lift lid and piano hinge; about 54 in overall; empty weight about 200 lb cabinet + 85 lb top chest"
+ },
+ "items": {
+  "tool_shovel_round_point": {"family": "shovel", "blade_in": [8.5, 11.5], "blade_t_in": 0.075, "handle_len_in": 47, "handle_dia_in": 1.25, "overall_in": 58, "mass_lb": 5.5, "source": "fed_ggg_s_326"},
+  "tool_tape_measure_25": {"family": "tape", "case_in": [3.1, 1.8, 3.1], "blade_w_in": 1.0, "blade_ft": 25, "hook_in": 1.0, "mass_lb": 0.9, "source": "tape_class2"},
+  "tool_multitool": {"family": "multitool", "closed_in": [4.0, 1.3, 0.7], "open_jaw_in": 2.4, "tools": 14, "mass_lb": 0.55, "source": "multitool"},
+  "tool_gloves_work": {"family": "gloves", "len_in": 9.5, "palm_w_in": 3.6, "t_in": 0.6, "cuff_in": 2.8, "pair": true, "mass_lb": 0.4, "source": "ansi_isea_105"},
+  "tech_phone_smart": {"family": "phone", "body_in": [2.82, 5.78, 0.31], "corner_r_in": 0.38, "screen_in": 6.1, "camera_in": [1.35, 1.35, 0.1], "mass_lb": 0.38, "source": "phone_6in"},
+  "tool_chest_set": {"family": "tool_chest", "size_in": [42, 18, 54], "caster_dia_in": 5.0, "cabinet_drawers_in": [7, 6, 4, 4, 3, 3, 3], "chest_drawers_in": [3, 2.5, 2.5, 2], "paint": [0.72, 0.18, 0.16], "source": "trade_tool_storage", "mass_lb": 285}
+ }
 }

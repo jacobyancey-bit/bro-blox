@@ -35000,13 +35000,13 @@
       "output_glb": "public/models/phase12_vehicles/home_centerpiece_bowl.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
-      "last_checked_utc": "2026-12-22T23:55:20.386886+00:00",
+      "source_sha256": "af8a49d4ebfa9c5aa6a57afd9618dac7cec972a2a32809e524ee5622e660e311",
+      "last_checked_utc": "2026-12-23T00:47:00.429353+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_centerpiece_bowl/qa_report.json",
       "last_stats": {
-        "vertices": 3526,
-        "tris": 7024,
+        "vertices": 2118,
+        "tris": 4208,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "HH_Apple",
@@ -35024,7 +35024,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_centerpiece_bowl/qa_report.json",
-      "size_bytes": 114484
+      "size_bytes": 72492
     },
     {
       "asset_id": "home_fire_extinguisher",
@@ -35980,14 +35980,14 @@
       "output_glb": "public/models/phase12_vehicles/yard_planter_porch.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
-      "last_checked_utc": "2026-12-23T00:13:14.559573+00:00",
+      "source_sha256": "8d3ef8861ac0962d15e9bffc06f591ee2724beaa39c2d7515292024a04b2eeab",
+      "last_checked_utc": "2026-12-23T00:47:16.377684+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/yard_planter_porch/qa_report.json",
       "last_stats": {
-        "vertices": 5614,
-        "tris": 11004,
-        "smooth_shaded_ratio": 0.9812,
+        "vertices": 2542,
+        "tris": 4860,
+        "smooth_shaded_ratio": 0.981,
         "materials": [
           "YD_Bloom_Pink",
           "YD_Foliage",
@@ -36003,7 +36003,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/yard_planter_porch/qa_report.json",
-      "size_bytes": 210276
+      "size_bytes": 99648
     },
     {
       "asset_id": "yard_playhouse_6x8",
@@ -36011,13 +36011,13 @@
       "output_glb": "public/models/phase12_vehicles/yard_playhouse_6x8.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
-      "last_checked_utc": "2026-12-23T00:13:30.774157+00:00",
+      "source_sha256": "8d3ef8861ac0962d15e9bffc06f591ee2724beaa39c2d7515292024a04b2eeab",
+      "last_checked_utc": "2026-12-23T00:47:32.463965+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/yard_playhouse_6x8/qa_report.json",
       "last_stats": {
-        "vertices": 7653,
-        "tris": 14880,
+        "vertices": 5349,
+        "tris": 10272,
         "smooth_shaded_ratio": 0.9185,
         "materials": [
           "YD_Bloom_Red",
@@ -36038,7 +36038,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/yard_playhouse_6x8/qa_report.json",
-      "size_bytes": 273400
+      "size_bytes": 190452
     },
     {
       "asset_id": "yard_porch_swing",
@@ -36107,14 +36107,14 @@
       "output_glb": "public/models/phase12_vehicles/yard_raised_bed_4x8.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
-      "last_checked_utc": "2026-12-23T00:14:17.808856+00:00",
+      "source_sha256": "8d3ef8861ac0962d15e9bffc06f591ee2724beaa39c2d7515292024a04b2eeab",
+      "last_checked_utc": "2026-12-23T00:47:47.913448+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/yard_raised_bed_4x8/qa_report.json",
       "last_stats": {
-        "vertices": 13366,
-        "tris": 26412,
-        "smooth_shaded_ratio": 0.9916,
+        "vertices": 6838,
+        "tris": 13356,
+        "smooth_shaded_ratio": 0.9915,
         "materials": [
           "YD_Lettuce",
           "YD_Tomato_Leaf",
@@ -36129,10 +36129,10 @@
           3.1767
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/yard_raised_bed_4x8/qa_report.json",
-      "size_bytes": 489408
+      "size_bytes": 254388
     },
     {
       "asset_id": "yard_recycle_cart_96gal",
@@ -36419,13 +36419,13 @@
       "output_glb": "public/models/phase12_vehicles/home_kitchen_counter_set.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e1552e51438ab8251975dbbeefaf62d1d5d1b459a14f005a4633824d30a8a4a1",
-      "last_checked_utc": "2026-12-23T00:27:13.031007+00:00",
+      "source_sha256": "af8a49d4ebfa9c5aa6a57afd9618dac7cec972a2a32809e524ee5622e660e311",
+      "last_checked_utc": "2026-12-23T00:48:03.927115+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_kitchen_counter_set/qa_report.json",
       "last_stats": {
-        "vertices": 14550,
-        "tris": 28912,
+        "vertices": 13270,
+        "tris": 26352,
         "smooth_shaded_ratio": 0.9963,
         "materials": [
           "HH_Carafe_Glass",
@@ -36447,7 +36447,7 @@
         "warnings": 2
       },
       "qa_report": "assets/built/home_kitchen_counter_set/qa_report.json",
-      "size_bytes": 426072
+      "size_bytes": 391508
     },
     {
       "asset_id": "home_smart_hub",
@@ -36549,6 +36549,240 @@
       },
       "qa_report": "assets/built/tool_chest_set/qa_report.json",
       "size_bytes": 219072
+    },
+    {
+      "asset_id": "veh_sedan_reference",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/veh_sedan_reference.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
+      "last_checked_utc": "2026-12-23T00:42:26.570978+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/veh_sedan_reference/qa_report.json",
+      "last_stats": {
+        "vertices": 48460,
+        "tris": 89636,
+        "smooth_shaded_ratio": 0.9484,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Paint",
+          "Fleet_Seat_Cloth",
+          "Fleet_Steel",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.0833,
+          15.267,
+          5.8837
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/veh_sedan_reference/qa_report.json",
+      "size_bytes": 1431688
+    },
+    {
+      "asset_id": "car_sedan_4door",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/car_sedan_4door.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
+      "last_checked_utc": "2026-12-23T00:42:49.349665+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/car_sedan_4door/qa_report.json",
+      "last_stats": {
+        "vertices": 48462,
+        "tris": 89636,
+        "smooth_shaded_ratio": 0.9498,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Paint",
+          "Fleet_Seat_Cloth",
+          "Fleet_Steel",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.25,
+          16.1,
+          5.9667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/car_sedan_4door/qa_report.json",
+      "size_bytes": 1432660
+    },
+    {
+      "asset_id": "car_hatchback_5door",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/car_hatchback_5door.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
+      "last_checked_utc": "2026-12-23T00:43:11.326977+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/car_hatchback_5door/qa_report.json",
+      "last_stats": {
+        "vertices": 49600,
+        "tris": 91940,
+        "smooth_shaded_ratio": 0.9499,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Paint",
+          "Fleet_Seat_Cloth",
+          "Fleet_Steel",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.0,
+          14.017,
+          6.0497
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/car_hatchback_5door/qa_report.json",
+      "size_bytes": 1463752
+    },
+    {
+      "asset_id": "car_wagon",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/car_wagon.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
+      "last_checked_utc": "2026-12-23T00:43:33.179027+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/car_wagon/qa_report.json",
+      "last_stats": {
+        "vertices": 48447,
+        "tris": 89636,
+        "smooth_shaded_ratio": 0.9523,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Paint",
+          "Fleet_Seat_Cloth",
+          "Fleet_Steel",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.1667,
+          15.767,
+          6.2167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/car_wagon/qa_report.json",
+      "size_bytes": 1434160
+    },
+    {
+      "asset_id": "car_pickup_crewcab",
+      "script": "blender/scripts/phase12_vehicles/build_factory_transport.py",
+      "output_glb": "public/models/phase12_vehicles/car_pickup_crewcab.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
+      "last_checked_utc": "2026-12-23T00:43:55.106165+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/car_pickup_crewcab/qa_report.json",
+      "last_stats": {
+        "vertices": 45223,
+        "tris": 83304,
+        "smooth_shaded_ratio": 0.9447,
+        "materials": [
+          "Fleet_Aluminium",
+          "Fleet_Black",
+          "Fleet_Chrome",
+          "Fleet_FrameBlack",
+          "Fleet_Glass_Tinted",
+          "Fleet_Lamp_Amber",
+          "Fleet_Lamp_Red",
+          "Fleet_Lamp_White",
+          "Fleet_Paint",
+          "Fleet_Seat_Cloth",
+          "Fleet_Steel",
+          "Tire_Rubber"
+        ],
+        "bbox_xyz": [
+          7.8333,
+          19.3583,
+          7.5497
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/car_pickup_crewcab/qa_report.json",
+      "size_bytes": 1357048
+    },
+    {
+      "asset_id": "npc_flagger",
+      "script": "blender/scripts/phase12_vehicles/build_factory_npc.py",
+      "output_glb": "public/models/phase12_vehicles/npc_flagger.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "239eb5d31a056d4561ab9a10e312e83f9b0f2ca1a35de478b7080c358ee58773",
+      "last_checked_utc": "2026-12-23T00:46:25.413785+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/npc_flagger/qa_report.json",
+      "last_stats": {
+        "vertices": 18587,
+        "tris": 35321,
+        "smooth_shaded_ratio": 0.9928,
+        "materials": [
+          "Mat_Avatar_Skin",
+          "NPC_Band",
+          "NPC_Black",
+          "NPC_Boots",
+          "NPC_Hat",
+          "NPC_Pants",
+          "NPC_Shirt",
+          "NPC_Slow",
+          "NPC_Staff",
+          "NPC_Stop",
+          "NPC_Vest",
+          "NPC_White"
+        ],
+        "bbox_xyz": [
+          4.6972,
+          1.0782,
+          7.5
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/npc_flagger/qa_report.json",
+      "size_bytes": 968660
     }
   ]
 }
