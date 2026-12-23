@@ -133,11 +133,9 @@ import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
 import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
 import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
-import { clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
-import { PRESETS, PRESET_KEYS, choosePreset, triggerAction, type ActionPreset, type PresetShape } from '../../engine/actionCamera';
+import { cameraInterestState, clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
+import { PRESETS, PRESET_KEYS, choosePreset, triggerAction, type PresetShape } from '../../engine/actionCamera';
 
-/** What the interest camera is doing (bot + QA readout). */
-export const cameraInterestState = { target: null as string | null, leanFt: 0, leadFt: 0, fov: 46, preset: 'walk' as ActionPreset, presetDist: 1 };
 import MOVE_TUNING from '../../data/tuning/movement.json';
 import { useLifeStore } from '../../store/useLifeStore';
 import {
@@ -2216,6 +2214,7 @@ export const BuilderController: React.FC = () => {
         lookT.y += L.y;
         lookT.z += L.z + D.z;
         cameraInterestState.target = pick?.point.id ?? null;
+        cameraInterestState.point = pick ? { x: pick.point.x, y: pick.point.y, z: pick.point.z } : null;
         cameraInterestState.leanFt = Math.hypot(L.x, L.z);
         cameraInterestState.leadFt = Math.hypot(D.x, D.z);
       }

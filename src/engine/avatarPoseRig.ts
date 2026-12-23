@@ -557,7 +557,8 @@ export function locomotionPoseTargets(options: {
     bootLowestYAtZeroTorso(rLeg, rKnee, rAnkle)
   );
   // Apply exact foot-planting drop for crouch, stop/landing knee dips, and any pose where boots would dip below y = 0
-  const plantWeight = Math.max(c, settleKnee > 1e-4 ? 1 : 0, lowestBootY < 0 ? 1 : 0) * groundFactor;
+  // Walking keeps a foot on the floor (no hover at mid-stride); crouches, dips and sinks plant as before.
+  const plantWeight = Math.max(c, settleKnee > 1e-4 ? 1 : 0, lowestBootY < 0 ? 1 : 0, move * (1 - r)) * groundFactor;
   const bodyDrop = lowestBootY * plantWeight;
 
   return clampAvatarJointTargets({
@@ -667,7 +668,63 @@ export function studioPoseTargets(pose: StudioPoseId, t: number): AvatarJointTar
 }
 
 /** Gameplay activity poses at time t. Arms/legs: negative x = forward/up. */
+/**
+ * Plants both soles flat on y = 0 (owner spec: feet, ankles and toes never through the floor, never
+ * hovering). Analytic two-link IK per leg in the sagittal plane: from the hip (after torso drop and lean)
+ * to an ankle at sole height under the rest stance; the ankle then levels the sole. If the floor is out of
+ * reach the torso drops just enough. Used by every standing game pose.
+ */
+export function plantFeetOnGround(j: AvatarJointTargets): AvatarJointTargets {
+  const T = AVATAR_RIG.thighLength;
+  const S = AVATAR_RIG.shinLength;
+  const ankleH = AVATAR_RIG.ankleHeightFt;
+  const hipY = AVATAR_RIG.hipL[1];
+  let torsoY = j.torsoY;
+  const lean = j.lean;
+  // Hip in world (y, z): torso translates by torsoY then rotates by lean about the origin.
+  const hipAt = (ty: number) => ({ y: (hipY + ty) * Math.cos(lean), z: (hipY + ty) * Math.sin(lean) });
+  for (let iter = 0; iter < 4; iter++) {
+    const h = hipAt(torsoY);
+    const d = Math.hypot(h.y - ankleH, h.z);
+    const reach = T + S - 1e-7;
+    if (d <= reach) break;
+    torsoY -= (d - reach) / Math.max(0.2, Math.cos(lean));
+  }
+  const solve = (ty: number) => {
+    const h = hipAt(ty);
+    // Target ankle at (y = ankleH, z = 0): u = forward offset (as -z), v = downward drop.
+    const u = h.z;
+    const v = h.y - ankleH;
+    const cosK = Math.max(-1, Math.min(1, (u * u + v * v - T * T - S * S) / (2 * T * S)));
+    // At full reach the leg is exactly straight (no float residue bend).
+    const knee = cosK > 1 - 1e-5 ? 0 : Math.acos(cosK);
+    const phi1 = Math.atan2(u, v) - Math.atan2(S * Math.sin(knee), T + S * Math.cos(knee));
+    return { leg: phi1 - lean, knee, ankle: -(phi1 + knee) };
+  };
+  let sol = solve(torsoY);
+  // A squat deeper than the ankle can level: rise a little instead of tipping the toes into the floor.
+  for (let iter = 0; iter < 24 && sol.ankle < JOINT_LIMITS.ankleMin; iter++) {
+    torsoY += 0.02;
+    sol = solve(torsoY);
+  }
+  const { leg, knee, ankle } = sol;
+  return clampAvatarJointTargets({ ...j, torsoY, lLeg: leg, rLeg: leg, lKnee: knee, rKnee: knee, lAnkle: ankle, rAnkle: ankle });
+}
+
+/** Game poses where she stands (feet planted); the rest are seated, lying or on the floor. */
+const STANDING_GAME_POSES = new Set<Pose>(['stand', 'eat', 'work', 'shower', 'wash', 'cook', 'pet', 'carry', 'hammer', 'roll', 'hang', 'trowel', 'prime', 'fold', 'pull']);
+
 export function gamePoseTargets(
+  pose: Pose,
+  t: number,
+  seated: boolean,
+  carryKind: string | null | undefined
+): AvatarJointTargets {
+  const raw = rawGamePoseTargets(pose, t, seated, carryKind);
+  return !seated && STANDING_GAME_POSES.has(pose) ? plantFeetOnGround(raw) : raw;
+}
+
+function rawGamePoseTargets(
   pose: Pose,
   t: number,
   seated: boolean,
@@ -861,6 +918,8 @@ export interface ArmJointsWorld {
   elbow: THREE.Vector3;
   wrist: THREE.Vector3;
   hand: THREE.Vector3;
+  /** Hand frame (wrist pivot): fingers and held items hang from it. */
+  wristMatrix: THREE.Matrix4;
 }
 
 export interface AvatarJointsWorld {
@@ -908,6 +967,7 @@ function armJoints(
     elbow: new THREE.Vector3(0, 0, 0).applyMatrix4(elbowM),
     wrist,
     hand: wrist.clone(),
+    wristMatrix: wristM,
   };
 }
 
@@ -930,6 +990,8 @@ export interface LegJointsWorld {
   knee: THREE.Vector3;
   ankle: THREE.Vector3;
   soleBottom: THREE.Vector3;
+  /** Foot frame (ankle pivot): heel, ball and toes are placed from it. */
+  ankleMatrix: THREE.Matrix4;
 }
 
 function legJoints(
@@ -965,6 +1027,7 @@ function legJoints(
     knee: new THREE.Vector3().applyMatrix4(shin),
     ankle: new THREE.Vector3().applyMatrix4(ankleM),
     soleBottom: new THREE.Vector3(0, -AVATAR_RIG.ankleHeightFt, 0).applyMatrix4(ankleM),
+    ankleMatrix: ankleM,
   };
 }
 

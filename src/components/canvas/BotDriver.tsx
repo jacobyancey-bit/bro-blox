@@ -12,7 +12,7 @@ import { useGameStore } from '../../store/useGameStore';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { clearInterest, pingSound, setInterest } from '../../engine/cameraInterest';
 import { triggerAction } from '../../engine/actionCamera';
-import { cameraInterestState } from './BuilderController';
+import { cameraInterestState } from '../../engine/cameraInterest';
 import { avatarFloor, floorSupportAt, stairHeightAt } from '../../engine/worldTiles/levels';
 import { TILE_SIZE_FT } from '../../engine/worldTiles/worldTiles';
 import { getGroundHeight, getWalkHeight } from '../../world/terrain';

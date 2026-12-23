@@ -23,7 +23,7 @@ export interface GalleryTile {
   /** Stable id, also the PNG file name written by `npm run avatar:snap` */
   id: string;
   label: string;
-  group: 'poses' | 'outfits' | 'faces' | 'modular' | 'hairmodels';
+  group: 'poses' | 'outfits' | 'faces' | 'modular' | 'hairmodels' | 'hands' | 'feet';
   /** Forced live expression (modular avatar tiles) */
   expression?: AvatarExpression;
   view: GalleryView;
@@ -210,4 +210,29 @@ export const HAIR_MODEL_TILES: GalleryTile[] = HAIR_MODEL_IDS.filter((m) => m !=
   }))
 );
 
-export const ALL_GALLERY_TILES: GalleryTile[] = [...GALLERY_TILES, ...FACE_TILES, ...MODULAR_TILES, ...HAIR_MODEL_TILES];
+/** Base-avatar detail close-ups (owner spec): fingers + thumb curl per action, toes and shoes per gait phase. */
+const DETAIL_SHOTS: { id: string; label: string; studioPose?: StudioPoseId; gamePose?: GalleryTile['gamePose']; held?: HeldOverride; t: number }[] = [
+  { id: 'idle', label: 'Relaxed', studioPose: 'idle', held: 'none', t: 0 },
+  { id: 'walk', label: 'Walk', gamePose: { pose: 'stand', isMoving: true, walkPhase: 1.1 }, held: 'none', t: 0 },
+  { id: 'run', label: 'Run', gamePose: { pose: 'stand', isMoving: true, isRunning: true, walkPhase: 1.2 }, held: 'none', t: 0 },
+  { id: 'carry', label: 'Grip (carry)', gamePose: { pose: 'carry', carryKind: null }, held: 'none', t: 0 },
+];
+export const HAND_TILES: GalleryTile[] = DETAIL_SHOTS.flatMap((p) =>
+  (['front', 'side'] as const).map<GalleryTile>((view) => ({
+    id: `hands-${p.id}-${view}`, label: `${p.label} · ${view}`, group: 'hands', view,
+    appearance: GALLERY_BASE_APPEARANCE, studioPose: p.studioPose, gamePose: p.gamePose, held: p.held, t: p.t,
+  }))
+);
+const FEET_PHASES = [0, 0.8, 1.6, 2.4, 3.2, 4.0, 4.8, 5.6];
+export const FEET_TILES: GalleryTile[] = [
+  { id: 'feet-idle-side', label: 'Idle · side', group: 'feet', view: 'side', appearance: GALLERY_BASE_APPEARANCE, studioPose: 'idle', held: 'none', t: 0 },
+  ...FEET_PHASES.map<GalleryTile>((ph) => ({
+    id: `feet-walk-${ph}`, label: `Walk ${ph.toFixed(1)} · side`, group: 'feet', view: 'side', appearance: GALLERY_BASE_APPEARANCE,
+    gamePose: { pose: 'stand', isMoving: true, walkPhase: ph }, held: 'none', t: 0,
+  })),
+  { id: 'feet-run-side', label: 'Run · side', group: 'feet', view: 'side', appearance: GALLERY_BASE_APPEARANCE, gamePose: { pose: 'stand', isMoving: true, isRunning: true, walkPhase: 1.2 }, held: 'none', t: 0 },
+  { id: 'feet-boots-walk', label: 'Boots walk · side', group: 'feet', view: 'side', appearance: { ...GALLERY_BASE_APPEARANCE, modularLoadout: { ...(GALLERY_BASE_APPEARANCE.modularLoadout ?? {}), shoes: { itemId: 'boots', color: '#7a5a3c' } } }, gamePose: { pose: 'stand', isMoving: true, walkPhase: 2.4 }, held: 'none', t: 0 },
+  { id: 'feet-loafers-walk', label: 'Loafers walk · side', group: 'feet', view: 'side', appearance: { ...GALLERY_BASE_APPEARANCE, modularLoadout: { ...(GALLERY_BASE_APPEARANCE.modularLoadout ?? {}), shoes: { itemId: 'loafers', color: '#5a4a6a' } } }, gamePose: { pose: 'stand', isMoving: true, walkPhase: 2.4 }, held: 'none', t: 0 },
+];
+
+export const ALL_GALLERY_TILES: GalleryTile[] = [...GALLERY_TILES, ...FACE_TILES, ...MODULAR_TILES, ...HAIR_MODEL_TILES, ...HAND_TILES, ...FEET_TILES];

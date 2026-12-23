@@ -7,6 +7,20 @@
  * within ~0.1 s and holds it off for a moment. Steering is untouched (only the look target moves).
  */
 
+import type { ActionPreset } from './actionCamera';
+
+/** What the interest camera is doing (bot + QA readout). */
+export const cameraInterestState = {
+  target: null as string | null,
+  /** World position of the current interest target (the avatar's head turns toward it). */
+  point: null as { x: number; y: number; z: number } | null,
+  leanFt: 0,
+  leadFt: 0,
+  fov: 46,
+  preset: 'walk' as ActionPreset,
+  presetDist: 1,
+};
+
 export type InterestKind = 'door' | 'npc' | 'vehicle' | 'sound' | 'item';
 
 export interface InterestPoint {
