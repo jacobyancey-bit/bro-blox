@@ -201,6 +201,10 @@ class House:
             return -(self.frame_ht_in("B") - self.SLAB_IN + self.SILL_IN + self.FLOOR_SYSTEM_IN)
         raise KeyError(lv)
 
+    def base_level(self) -> str:
+        """Lowest level: where service runs (supply manifold, gas header) start. B with a basement, else the slab floor."""
+        return "B" if "B" in self.levels else "L1"
+
     def ceiling_in(self, lv: str) -> float:
         """Clear ceiling height (finished floor to drywall)."""
         if lv == "B":
@@ -390,11 +394,17 @@ class House:
         return 12.0, 12.0, 12.0, "unknown"
 
     # ------------------------------------------------------------------ kitchen
+    @property
+    def kitchen_spec(self) -> dict:
+        """home_standards.kitchen, with the house file's own "kitchen" keys laid over it (a plan whose kitchen differs
+        from the Starter Home's names its room, runs and island there)."""
+        return {**self.home["kitchen"], **(self.d.get("kitchen") or {})}
+
     def kitchen(self) -> dict:
         """NKBA kitchen from home_standards.kitchen: runs, fillers so the sink centres on its window, island, triangle."""
         if "kitchen" in self._cache:
             return self._cache["kitchen"]
-        K = self.home["kitchen"]
+        K = self.kitchen_spec
         rid = K["room"]
         cx0, cy0, cx1, cy1 = self.clear(rid)
         depth = K["counter_depth_in"] * IN
@@ -502,7 +512,7 @@ class House:
     def _kitchen_uppers(self, rid, pieces, cx0, cy0, cx1, cy1) -> list[dict]:
         """Upper cabinets from home_standards.kitchen.uppers over the base runs: not over a window (+ casing clearance)
         or the range (hood); widths in 3 in steps (min 9 in), runs split at blocked spans. A short deep cabinet over the fridge."""
-        U = self.home["kitchen"].get("uppers")
+        U = self.kitchen_spec.get("uppers")
         if not U:
             return []
         over, h_in, dep, z0 = set(U["over"]), U.get("h_in", 30), U["depth_in"], U["h_bottom_in"]
@@ -733,8 +743,8 @@ class House:
             if not f["fits"]:
                 out.append(("GARAGE_FIT", plat, json.dumps(f)))
         out += self._check_yard()
-        sh = SmartHome(self)
-        out += sh.issues()
+        if self.d["systems"].get("smart_home") and self._code_applies("SMART"):
+            out += SmartHome(self).issues()                    # no smart devices in a house older than the SMART year
         out += self._check_era()
         return [i for i in out if self._code_applies(i[0])]
 
@@ -2034,7 +2044,7 @@ class _Electrical:
                 off = (van["w_in"] / 2 + 6) * IN
                 self._dev("receptacle", rid, van["x"] + px * off, van["y"] + py * off, 40, product="elec_receptacle_gfci", protect="gfci", circuit_group=f"bath_{r['level']}")
             return
-        if rid == h.home["kitchen"]["room"]:
+        if rid == h.kitchen_spec["room"]:
             K = h.kitchen()
             for pc in K["pieces"]:
                 if pc["kind"] in ("base", "corner_blind", "filler") and pc["w_in"] >= 12:
@@ -2368,7 +2378,8 @@ class _Electrical:
             for a, b in zip(chain, chain[1:]):
                 L += abs(a["x"] - b["x"]) + abs(a["y"] - b["y"]) + abs(a["z_in"] - b["z_in"]) * IN
             lv = start["level"]
-            rise = abs(h.floor_z_in(lv) - h.floor_z_in("B")) * IN + 9.0 if lv != "B" else 0.0
+            plv = h.rooms[h.d["systems"]["electrical"]["panel_room"]]["level"]    # home runs drop/rise to the panel's level
+            rise = abs(h.floor_z_in(lv) - h.floor_z_in(plv)) * IN + 9.0 if lv != plv else 0.0
             home = abs(start["x"] - chase[0]) + abs(start["y"] - chase[1]) + rise + abs(chase[0] - panel[0]) + abs(chase[1] - panel[1])
             total = L + home
             c["cable_ft"] = round(total * 1.1, 1)  # 10 % for drops and service loops
@@ -2504,7 +2515,7 @@ class _Plumbing:
         for fx in fixtures:
             # supply: PEX home run per temperature from the manifold
             for t in fx["temps"]:
-                L = abs(fx["x"] - manifold["x"]) + abs(fx["y"] - manifold["y"]) + abs(h.floor_z_in(fx["level"]) - h.floor_z_in("B")) * IN + 8
+                L = abs(fx["x"] - manifold["x"]) + abs(fx["y"] - manifold["y"]) + abs(h.floor_z_in(fx["level"]) - h.floor_z_in(h.base_level())) * IN + 8
                 supply.append({"fixture": fx["id"], "temp": t, "pipe": "pex_half", "len_ft": round(L, 1)})
                 add("plumb_pex_half", math.ceil(L))
                 add("plumb_pex_crimp_ring", 4)
@@ -2637,7 +2648,7 @@ class _Gas:
                 p = {"x": pc["center"][0], "y": pc["center"][1], "level": "L1"}
             if p is None:  # the grill stub on the deck: back wall at the deck
                 p = {"x": 6.0, "y": h.footprint()[3], "level": "L1"}
-            L = abs(p["x"] - meter[0]) + abs(p["y"] - meter[1]) + abs(h.floor_z_in(p["level"]) - h.floor_z_in("B")) * IN + 6
+            L = abs(p["x"] - meter[0]) + abs(p["y"] - meter[1]) + abs(h.floor_z_in(p["level"]) - h.floor_z_in(h.base_level())) * IN + 6
             longest = max(longest, L)
             apps.append({"id": a, "btu": self.G["btu"][a], "len_ft": round(L, 1), "x": p["x"], "y": p["y"], "branch": "csst_branch",
                          "valve": True, "drip_leg": a != "grill_stub" or True})
@@ -2733,7 +2744,12 @@ class _Hvac:
                 add("hvac_elbow_round_adjustable", 2)
                 add("hvac_duct_hanger_strap", 3)
         # returns: one central per level, transfer grilles from every bedroom (door undercut alone is not enough)
-        for lv, rid in (("B", "b_rec"), ("L1", "l1_entry"), ("L2", "l2_hall")):
+        central = {"B": "b_rec", "L1": "l1_entry", "L2": "l2_hall"}             # Starter Home names; other plans: the level's hall
+        for lv in h.levels:
+            rid = central.get(lv) if central.get(lv) in h.rooms else next(
+                (r for r in h.rooms if h.rooms[r]["level"] == lv and h.rooms[r]["finish"] in ("hall", "public")), None)
+            if rid is None:
+                continue
             returns.append({"id": f"RR-{lv}", "room": rid, "level": lv, "grille": "hvac_return_filter_grille_20x25", "path": "panned_joist_to_return_trunk"})
             add("hvac_return_filter_grille_20x25")
         for rid in h.rooms:
@@ -2764,7 +2780,8 @@ class _Hvac:
             if p["product"].startswith("hvac_bath_fan"):
                 add("hvac_round_duct_6" if False else "hvac_flex_duct_6", 1)
         # checks: furnace size vs heat load, thermostat placement (interior wall, 54 in AFF)
-        btu_out = h.mep["gas"]["btu"]["furnace"] * V["furnace_afue"]
+        hv = h.d["systems"]["hvac"]                                    # a plan may size its own furnace (e.g. a 1950s 40k 65 % unit)
+        btu_out = hv.get("furnace_btu", h.mep["gas"]["btu"]["furnace"]) * hv.get("furnace_afue", V["furnace_afue"])
         if btu_out < heat * 0.9:
             issues.append(("MANUAL_J", "furnace", f"{btu_out:.0f} btu/h out < load {heat:.0f}"))
         if btu_out > heat * 1.4:

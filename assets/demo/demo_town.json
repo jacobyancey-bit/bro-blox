@@ -426,9 +426,9 @@
      },
      {
       "lot": "N3",
-      "house": "starter_ranch_24x32",
+      "house": "ranch_1950",
       "palette": "1950s",
-      "why": "the 1950s ranch among the houses (decades); converts to house.py format before it is furnished"
+      "why": "the 1950s ranch among the houses (decades): assets/houses/ranch_1950.json, house.py format, era 1950 as_built, house.issues() clean"
      },
      {
       "lot": "N4",

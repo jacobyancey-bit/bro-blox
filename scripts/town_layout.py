@@ -904,14 +904,17 @@ class Town:
             ps = [self.parc[k] for k in pids]
             return [min(self.by[q["west"]]["c"] for q in ps), min(self.by[q["south"]]["c"] for q in ps), max(self.by[q["east"]]["c"] for q in ps), max(self.by[q["north"]]["c"] for q in ps)]
         self.loops = []
+        cars = ("car_sedan_4door", "car_hatchback_5door", "car_pickup_crewcab", "car_wagon")   # transport line passenger() cars
         for i, (name, rect) in enumerate((("around the government block (Main St, Central Ave, Park Blvd, Civic Ave)", around("C")), ("around the shop row (E)", around("E")),
                                           ("truck route: Main St -> East Rd -> South Rd -> Central Ave", around("SE")), ("outer loop of the town", around("SW", "NE")))):
             x0, y0, x1, y1 = rect
             per = 2 * ((x1 - x0) + (y1 - y0))
             self.loops.append({"id": f"car{i + 1}", "route": name, "rect": [R(v) for v in rect], "len_ft": round(per), "lane_offset_ft": 6, "speed_mph": 25, "lap_s": round(per / (25 * 5280 / 3600)),
                                "rule": "right-hand lane centre, obeys signals, uses the turn pockets, full stop at every STOP, yields to walkers + player",
-                               "why": "approved checklist: 4 moving cars", "asset": self.asset_state("base_chassis_car_sedan") + " (chassis only)"})
-        self.check("traffic", "4 moving cars have a complete passenger car product", False, "only base_chassis_car_sedan", "4 car models", "build passenger_line cars (sedan, hatchback, pickup, wagon)")
+                               "why": "approved checklist: 4 moving cars", "product": cars[i], "asset": self.asset_state(cars[i])})
+        ok = [c for c in cars if self.asset_state(c) == "D1-D5 pass"]
+        self.check("traffic", "4 moving cars have a complete passenger car product", len(ok) == len(cars), f"{len(ok)} of {len(cars)} car models pass D1-D5",
+                   "4 car models", "build the transport line passenger cars (sedan, hatchback, pickup, wagon)")
         routes = ["Starter Home -> North Rd walk -> park loop", "Main St shop row loop", "school -> park playground", "South Rd walk -> watches the pole crew",
                   "bus hub -> post office -> library", "shop row -> clinic -> pharmacy", "music store -> grocer -> parking garage", "Town Hall -> square -> corner plaza"]
         self.walkers = [{"id": f"walker{i + 1}", "route": routes[i % 8], "rule": "walks + crosswalks only; waits for the walk signal or the RRFB, steps aside for the player",

@@ -1,0 +1,806 @@
+{
+  "id": "ranch_1950",
+  "_doc": "Demo lot N3: an original 1950s slab-on-grade ranch, 32 x 24 ft with an attached one-car garage. Era 1950 as_built (era_standards.json): fuse box, two-prong receptacles, toggle switches, no smoke alarms; codes newer than the built year are skipped by house.py. Shown from the street in the demo (not furnished for the walkthrough); the furnish lists are the as-built 1950s rooms for when it opens.",
+  "era": {
+    "decade": 1950,
+    "code_mode": "as_built",
+    "built_year": 1955
+  },
+  "lot_ft": [
+    60,
+    120
+  ],
+  "house_origin_on_lot_ft": [
+    7,
+    31
+  ],
+  "footprint_ft": [
+    32,
+    24
+  ],
+  "style": {
+    "siding": "lap_wood_6in",
+    "siding_color": [
+      0.45,
+      0.75,
+      0.7
+    ],
+    "trim_color": [
+      0.97,
+      0.96,
+      0.93
+    ],
+    "shutters": "none",
+    "shutter_color": [
+      0.97,
+      0.96,
+      0.93
+    ],
+    "roof": "hip_4_12",
+    "shingle_color": [
+      0.35,
+      0.33,
+      0.3
+    ],
+    "front_door_color": [
+      0.85,
+      0.55,
+      0.2
+    ]
+  },
+  "house_wide": {
+    "trim_family": "colonial",
+    "window_family": "vinyl_white_colonial_grille",
+    "interior_door_family": "shaker_2panel_white_solid_core",
+    "hardware": "satin_nickel_lever",
+    "exterior_wall": "2x4_16oc",
+    "interior_wall": "2x4_16oc",
+    "foundation_wall": "slab_on_grade_4in",
+    "floor_system": "slab_on_grade_4in",
+    "roof_system": "rafter_4_12_16oc"
+  },
+  "levels": [
+    {
+      "id": "L1",
+      "name": "Main floor",
+      "wall_ht_ft": 8
+    }
+  ],
+  "stairs": [],
+  "occupancy": "residential",
+  "finishes": {
+    "public": {
+      "walls": "plaster_paint",
+      "paint": "Blush 1950",
+      "sheen": "eggshell",
+      "floor": "oak_strip_e1950",
+      "base": true,
+      "casing": true,
+      "crown": false,
+      "ceiling": "flat_white",
+      "lighting": "ceiling_flush",
+      "window": "double_hung",
+      "door": "cased_opening"
+    },
+    "kitchen": {
+      "walls": "plaster_paint",
+      "paint": "Seafoam 1950",
+      "sheen": "satin",
+      "backsplash": "square_tile_4x4",
+      "floor": "checkerboard_e1950",
+      "base": true,
+      "casing": true,
+      "crown": false,
+      "ceiling": "flat_white",
+      "lighting": "ceiling_flush",
+      "window": "slider",
+      "door": "passage"
+    },
+    "hall": {
+      "walls": "plaster_paint",
+      "paint": "Blush 1950",
+      "sheen": "eggshell",
+      "floor": "oak_strip_e1950",
+      "base": true,
+      "casing": true,
+      "crown": false,
+      "ceiling": "flat_white",
+      "lighting": "flush_mount",
+      "window": "double_hung",
+      "door": "passage"
+    },
+    "bed_primary": {
+      "walls": "plaster_paint",
+      "paint": "Blush 1950",
+      "sheen": "eggshell",
+      "floor": "oak_strip_e1950",
+      "base": true,
+      "casing": true,
+      "crown": true,
+      "ceiling": "flat_white",
+      "lighting": "ceiling_flush",
+      "window": "double_hung",
+      "door": "passage"
+    },
+    "bed_kid_a": {
+      "walls": "knotty_pine_e1950",
+      "paint": "Clear Varnish",
+      "sheen": "eggshell",
+      "floor": "oak_strip_e1950",
+      "base": true,
+      "casing": true,
+      "crown": false,
+      "ceiling": "flat_white",
+      "lighting": "ceiling_flush",
+      "window": "double_hung",
+      "door": "passage"
+    },
+    "bath": {
+      "walls": "plaster_paint_tile_wainscot",
+      "paint": "Blush 1950",
+      "sheen": "semigloss",
+      "wainscot": "pink_square_e1950_48",
+      "floor": "pink_square_e1950",
+      "base": true,
+      "casing": true,
+      "crown": false,
+      "ceiling": "flat_white",
+      "lighting": "vanity_bar",
+      "window": "awning",
+      "door": "passage"
+    },
+    "utility": {
+      "walls": "plaster_paint",
+      "paint": "Primer White",
+      "sheen": "flat",
+      "floor": "sealed_concrete",
+      "base": false,
+      "casing": true,
+      "crown": false,
+      "ceiling": "flat_white",
+      "lighting": "keyless_porcelain+led_shop",
+      "window": "none",
+      "door": "passage"
+    },
+    "garage": {
+      "walls": "open_studs",
+      "paint": "Primer White",
+      "sheen": "flat",
+      "floor": "sealed_concrete",
+      "base": false,
+      "casing": true,
+      "crown": false,
+      "ceiling": "open_rafters",
+      "lighting": "keyless_porcelain",
+      "window": "none",
+      "door": "passage"
+    }
+  },
+  "rooms": [
+    {
+      "id": "l1_bed_1",
+      "level": "L1",
+      "name": "Bedroom 1",
+      "rect": [
+        0,
+        0,
+        11.5,
+        12
+      ],
+      "finish": "bed_primary"
+    },
+    {
+      "id": "l1_bed_2",
+      "level": "L1",
+      "name": "Bedroom 2",
+      "rect": [
+        0,
+        12,
+        11.5,
+        12
+      ],
+      "finish": "bed_kid_a"
+    },
+    {
+      "id": "l1_hall",
+      "level": "L1",
+      "name": "Hall",
+      "rect": [
+        11.5,
+        0,
+        5.5,
+        16
+      ],
+      "finish": "hall"
+    },
+    {
+      "id": "l1_bath",
+      "level": "L1",
+      "name": "Bath",
+      "rect": [
+        11.5,
+        16,
+        5.5,
+        8
+      ],
+      "finish": "bath"
+    },
+    {
+      "id": "l1_living",
+      "level": "L1",
+      "name": "Living room",
+      "rect": [
+        17,
+        0,
+        15,
+        12
+      ],
+      "finish": "public"
+    },
+    {
+      "id": "l1_utility",
+      "level": "L1",
+      "name": "Utility + laundry",
+      "rect": [
+        17,
+        12,
+        5,
+        12
+      ],
+      "finish": "utility"
+    },
+    {
+      "id": "l1_kitchen",
+      "level": "L1",
+      "name": "Kitchen + dinette",
+      "rect": [
+        22,
+        12,
+        10,
+        12
+      ],
+      "finish": "kitchen"
+    },
+    {
+      "id": "garage",
+      "level": "L1",
+      "name": "Garage",
+      "rect": [
+        32,
+        0,
+        12,
+        24
+      ],
+      "finish": "garage",
+      "outbuilding": "attached_garage",
+      "floor_drop_in": 4
+    }
+  ],
+  "openings": [
+    {
+      "id": "D-front",
+      "room": "l1_living",
+      "side": "front",
+      "at": 2.5,
+      "type": "door_entry_6panel",
+      "size": "3068",
+      "swing": "in"
+    },
+    {
+      "id": "C-hall",
+      "room": "l1_hall",
+      "side": "right",
+      "at": 6.0,
+      "type": "cased_opening",
+      "width_ft": 4
+    },
+    {
+      "id": "C-kit",
+      "room": "l1_kitchen",
+      "side": "front",
+      "at": 5.0,
+      "type": "cased_opening",
+      "width_ft": 5
+    },
+    {
+      "id": "D-bed1",
+      "room": "l1_bed_1",
+      "side": "right",
+      "at": 9.5,
+      "type": "door_passage",
+      "size": "2868"
+    },
+    {
+      "id": "D-bed2",
+      "room": "l1_bed_2",
+      "side": "right",
+      "at": 2.0,
+      "type": "door_passage",
+      "size": "2868"
+    },
+    {
+      "id": "D-bath",
+      "room": "l1_bath",
+      "side": "front",
+      "at": 3.5,
+      "type": "door_passage",
+      "size": "2468"
+    },
+    {
+      "id": "D-util",
+      "room": "l1_utility",
+      "side": "right",
+      "at": 2.0,
+      "type": "door_passage",
+      "size": "2868",
+      "swing": "out"
+    },
+    {
+      "id": "D-back",
+      "room": "l1_utility",
+      "side": "back",
+      "at": 2.5,
+      "type": "door_exterior_halflite",
+      "size": "3068",
+      "swing": "out"
+    },
+    {
+      "id": "D-garage",
+      "room": "l1_kitchen",
+      "side": "right",
+      "at": 1.5,
+      "type": "door_exterior_halflite",
+      "size": "2868"
+    },
+    {
+      "id": "D-gsvc",
+      "room": "garage",
+      "side": "back",
+      "at": 9.0,
+      "type": "door_exterior_halflite",
+      "size": "3068"
+    },
+    {
+      "id": "D-ohd",
+      "room": "garage",
+      "side": "front",
+      "at": 6.0,
+      "type": "door_overhead",
+      "size": "8070"
+    },
+    {
+      "id": "W-b1f",
+      "room": "l1_bed_1",
+      "side": "front",
+      "at": 6.0,
+      "type": "window_double_hung",
+      "size": "3046"
+    },
+    {
+      "id": "W-b1l",
+      "room": "l1_bed_1",
+      "side": "left",
+      "at": 6.0,
+      "type": "window_double_hung",
+      "size": "3046"
+    },
+    {
+      "id": "W-b2b",
+      "room": "l1_bed_2",
+      "side": "back",
+      "at": 6.0,
+      "type": "window_double_hung",
+      "size": "3046"
+    },
+    {
+      "id": "W-b2l",
+      "room": "l1_bed_2",
+      "side": "left",
+      "at": 6.0,
+      "type": "window_double_hung",
+      "size": "3046"
+    },
+    {
+      "id": "W-hall",
+      "room": "l1_hall",
+      "side": "front",
+      "at": 2.5,
+      "type": "window_double_hung",
+      "size": "2446"
+    },
+    {
+      "id": "W-bath",
+      "room": "l1_bath",
+      "side": "back",
+      "at": 4.0,
+      "type": "window_awning",
+      "size": "2420",
+      "glass": "obscure"
+    },
+    {
+      "id": "W-liv1",
+      "room": "l1_living",
+      "side": "front",
+      "at": 8.0,
+      "type": "window_double_hung",
+      "size": "3050"
+    },
+    {
+      "id": "W-liv2",
+      "room": "l1_living",
+      "side": "front",
+      "at": 12.0,
+      "type": "window_double_hung",
+      "size": "3050"
+    },
+    {
+      "id": "W-kit",
+      "room": "l1_kitchen",
+      "side": "back",
+      "at": 5.0,
+      "type": "window_slider",
+      "size": "4030",
+      "sill_in": 42
+    }
+  ],
+  "kitchen": {
+    "_doc": "1950s kitchen (10 x 12 ft): sink centred under the back window, range on the right wall with landings both sides, fridge on the left wall; no island (the dinette table takes the open floor); no dishwasher (rare in a 1955 starter ranch).",
+    "room": "l1_kitchen",
+    "back_run": {
+      "wall": "back",
+      "from": "left",
+      "items": [
+        [
+          "base",
+          24
+        ],
+        [
+          "sink_base",
+          36,
+          {
+            "center_on": "W-kit"
+          }
+        ],
+        [
+          "base",
+          "fill"
+        ],
+        [
+          "corner_blind",
+          24
+        ]
+      ]
+    },
+    "right_run": {
+      "wall": "right",
+      "from": "back",
+      "items": [
+        [
+          "base",
+          36
+        ],
+        [
+          "range",
+          30
+        ],
+        [
+          "base",
+          15
+        ]
+      ]
+    },
+    "left_run": {
+      "wall": "left",
+      "from": "back",
+      "items": [
+        [
+          "base",
+          36
+        ],
+        [
+          "fridge",
+          36
+        ]
+      ]
+    },
+    "island": {
+      "w_in": 48,
+      "d_in": 0,
+      "stools": 0,
+      "seat_side": "front"
+    }
+  },
+  "furnish": {
+    "l1_living": [
+      {
+        "k": "sofa",
+        "p": "home_sofa_3seat",
+        "wall": "back",
+        "at": 0.6,
+        "gap_in": 4
+      },
+      {
+        "k": "coffee",
+        "p": "home_table_coffee",
+        "front_of": "sofa",
+        "dist_in": 18
+      },
+      {
+        "k": "end_l",
+        "p": "home_table_end",
+        "beside": "sofa",
+        "side": "left",
+        "gap_in": 2
+      },
+      {
+        "k": "lamp_l",
+        "p": "liv_lamp_table",
+        "on": "end_l"
+      },
+      {
+        "k": "chair_a",
+        "p": "home_armchair",
+        "wall": "right",
+        "at": 0.5,
+        "gap_in": 6
+      },
+      {
+        "k": "curtains",
+        "p": "home_curtain_set",
+        "windows": "all"
+      }
+    ],
+    "l1_kitchen": [
+      {
+        "k": "cabinets",
+        "p": "kitchen_run",
+        "rule": "nkba_l_shape",
+        "walls": [
+          "back",
+          "right"
+        ]
+      },
+      {
+        "k": "sink",
+        "p": "plumb_sink_kitchen_double",
+        "in": "cabinets",
+        "slot": "sink_base"
+      },
+      {
+        "k": "range",
+        "p": "home_range_30_gas",
+        "in": "cabinets",
+        "slot": "range"
+      },
+      {
+        "k": "fridge",
+        "p": "home_fridge_36",
+        "in": "cabinets",
+        "slot": "fridge"
+      },
+      {
+        "k": "table",
+        "p": "kit_table_dining_4",
+        "center": true
+      }
+    ],
+    "l1_bath": [
+      {
+        "k": "tub",
+        "p": "plumb_tub_shower_combo_60",
+        "wall": "back",
+        "at": 0.5,
+        "gap_in": 0,
+        "rule": "tub_alcove",
+        "note": "60 x 30 across the 5 ft back wall"
+      },
+      {
+        "k": "vanity",
+        "p": "home_vanity_24",
+        "wall": "left",
+        "at": 0.2,
+        "gap_in": 0
+      },
+      {
+        "k": "toilet",
+        "p": "plumb_toilet_two_piece",
+        "wall": "left",
+        "at": 0.5,
+        "rule": "toilet_clearance"
+      }
+    ],
+    "l1_bed_1": [
+      {
+        "k": "bed",
+        "p": "home_bed_full",
+        "wall": "back",
+        "at": 0.5,
+        "gap_in": 1
+      },
+      {
+        "k": "dresser",
+        "p": "home_dresser_6drawer",
+        "wall": "right",
+        "at": 0.3,
+        "gap_in": 1
+      }
+    ],
+    "l1_bed_2": [
+      {
+        "k": "bed",
+        "p": "home_bed_twin",
+        "wall": "front",
+        "at": 0.6,
+        "gap_in": 1
+      },
+      {
+        "k": "dresser",
+        "p": "home_dresser_4drawer",
+        "wall": "back",
+        "at": 0.3,
+        "gap_in": 1
+      }
+    ],
+    "l1_utility": [
+      {
+        "k": "furnace",
+        "p": "hvac_furnace_96_60k",
+        "wall": "left",
+        "at": 0.2,
+        "gap_in": 2
+      },
+      {
+        "k": "wh",
+        "p": "plumb_water_heater_50gal",
+        "wall": "left",
+        "at": 0.45,
+        "gap_in": 2
+      },
+      {
+        "k": "washer",
+        "p": "home_washer",
+        "wall": "left",
+        "at": 0.85,
+        "gap_in": 2
+      },
+      {
+        "k": "main",
+        "p": "plumb_water_main_set",
+        "wall": "left",
+        "at": 0.95,
+        "h_in": 24
+      },
+      {
+        "k": "manifold",
+        "p": "plumb_pex_manifold_12",
+        "wall": "right",
+        "at": 0.85,
+        "h_in": 54
+      }
+    ],
+    "garage": [
+      {
+        "k": "bench",
+        "p": "base_workbench",
+        "wall": "back",
+        "at": 0.4,
+        "gap_in": 1
+      },
+      {
+        "k": "panel",
+        "p": "elec_panel_200a",
+        "wall": "left",
+        "at": 0.5,
+        "h_in": 48,
+        "rule": "nec_110_26",
+        "note": "era swap: fuse box on the house wall of the garage"
+      }
+    ],
+    "l1_hall": []
+  },
+  "yard": {
+    "_doc": "1950s lot: street tree, front shrubs, clothesline yard; placed by placement_rules.json lot rules",
+    "items": [
+      {
+        "p": "land_tree_maple_mature",
+        "at": [
+          14,
+          14
+        ]
+      },
+      {
+        "p": "land_tree_birch_sapling",
+        "at": [
+          3,
+          8
+        ],
+        "note": "street tree in the planting strip"
+      },
+      {
+        "p": "yard_flower_bed",
+        "along": "porch_front",
+        "depth_ft": 3
+      },
+      {
+        "p": "yard_bird_bath",
+        "at": [
+          30,
+          80
+        ]
+      },
+      {
+        "p": "yard_trash_cart_96gal",
+        "at": [
+          54,
+          40
+        ]
+      }
+    ]
+  },
+  "systems": {
+    "_doc": "MEP is designed by rule (mep_standards.json) and routed by house.py; every terminal must trace to its source: electrical to the panel, water to the main, drains to the sewer with a vent to open air, gas to the meter, supply air to the furnace and back through a return.",
+    "electrical": {
+      "service": "100A_120_240",
+      "panel_room": "garage",
+      "meter": {
+        "side": "back",
+        "x": 22.5
+      }
+    },
+    "plumbing": {
+      "water_main_room": "l1_utility",
+      "sewer_exit": {
+        "side": "back",
+        "x": 14
+      },
+      "stack_x_y": [
+        14.0,
+        22.5
+      ],
+      "water_heater": "gas_50gal_power_vent",
+      "distribution": "pex_home_run_manifold",
+      "hose_bibbs": [
+        {
+          "side": "front",
+          "x": 10,
+          "h_in": 18
+        },
+        {
+          "side": "back",
+          "x": 28,
+          "h_in": 18
+        }
+      ],
+      "fixtures": "per room furnish kits; each fixture gets supply (hot/cold stops) and a trap to the DWV"
+    },
+    "gas": {
+      "meter": {
+        "side": "back",
+        "x": 11.0
+      },
+      "appliances": [
+        "furnace",
+        "water_heater",
+        "range"
+      ]
+    },
+    "hvac": {
+      "equipment": "gas_furnace_96_upflow",
+      "furnace_room": "l1_utility",
+      "condenser_pad": {
+        "side": "left",
+        "y": 18,
+        "out_ft": 3
+      },
+      "thermostat_room": "l1_hall",
+      "returns": "central_per_floor+bedroom_transfer",
+      "furnace_btu": 40000,
+      "furnace_afue": 0.65
+    },
+    "switching": "mep_standards.switching.plan",
+    "smart_home": null,
+    "garage_vehicles": [
+      "compact_sedan"
+    ]
+  }
+}

@@ -947,6 +947,22 @@ class Plant(unittest.TestCase):
         self.assertIn("O_EXCL", src)                                       # the manifest lock
         self.assertIn('disk["assets"] = [entry if a["asset_id"] == entry["asset_id"] else a', src)   # merge, not overwrite
 
+    def test_ranch_1950(self):
+        """Demo lot N3: the 1950s ranch is a house.py plan (not the old wall-slice file) and passes house.issues() as built in
+        1955 - slab on grade, panel in the garage, no smart devices, era-swapped devices, nothing newer than the decade (ERA1)."""
+        sys.path.insert(0, str(ROOT / "blender/scripts/_shared"))
+        import house  # noqa: E402
+        R = house.load("ranch_1950")
+        self.assertEqual(R.issues(), [])
+        self.assertEqual((R.decade, R.code_mode, list(R.levels)), (1950, "as_built", ["L1"]))
+        self.assertEqual(R.base_level(), "L1")
+        devs = {d["product"] for d in R.electrical()["devices"]}
+        self.assertIn("elec_receptacle_2prong_e1950", devs)
+        self.assertFalse({"elec_receptacle_duplex_15", "elec_smoke_alarm"} & devs)
+        self.assertTrue(R.garage_fit("compact_sedan")["fits"])
+        town = json.loads((ROOT / "assets/demo/demo_town.json").read_text(encoding="utf-8"))
+        self.assertIn('"lot": "N3", "house": "ranch_1950"', json.dumps(town))
+
     def test_starter_home(self):
         """Starter Home (user 2026-12-22): the house file passes every rule the plant and game share - uniform rooms (U1-U4),
         building code (egress, garage separation, alarms, stairs, exterior equipment), NKBA kitchen, placement clearances,
