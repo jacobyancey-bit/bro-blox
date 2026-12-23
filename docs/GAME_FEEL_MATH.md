@@ -106,6 +106,23 @@ A `tailor` factory plus grader for every character asset (bodies, hair, clothes,
   near 0. It also checks that the skin-tone and body-shape range is covered evenly. A distribution
   that drifts fails the build like any other gate.
 
+## 6. Fix waves (batch the fixing, not just the testing)
+
+Testing and fixing run as waves, so one fix pass closes many items:
+
+1. **Test wave:** run every scenario with `--parallel 6 --prod`. The thermal guard pauses new
+   scenarios when the CPU passes 85 C or the GPU hot spot passes 95 C, resumes below 75/85, and stops
+   at 90/105 (it needs LibreHardwareMonitor running). With no sensor, the fps watch flags throttling.
+2. **Cluster:** `.work/bot/summary.json` groups failures by signature (step type + message shape
+   with numbers masked + factory). Twenty failures usually come from 2-3 causes.
+3. **Fix wave:** fix the top clusters at the cause (the factory, a shared kit or a tuning file; G1),
+   one fix per cluster, then do ONE batch rebuild (`p12 workers --run`).
+4. **Re-test only what failed:** `--rerun-failed` reruns just the scenarios that failed last time.
+   Anything still failing goes to the next wave; Q4/K1 round limits apply per cluster, then park.
+
+The fixer (AI or person) reads only the cluster table, not every log, which keeps token use flat
+as the number of items grows.
+
 ## Build order
 
 1. Bot `measure` step: samples per-frame avatar and camera state and computes the metrics above

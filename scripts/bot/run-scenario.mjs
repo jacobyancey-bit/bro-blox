@@ -2,6 +2,9 @@
 // Usage: node scripts/bot/run-scenario.mjs <scenario.json|dir> [more...] [--out .work/bot] [--port 5198] [--headed]
 //        [--gfx low|full] (low = FAST preset, no shadows, half-res canvas; scenario "gfx" overrides)
 //        [--prod [--rebuild]] (production build in .work/bot/dist, public/ linked not copied; no HMR reloads mid-run)
+//        [--rerun-failed] (only scenarios that failed last time in <out>/summary.json - the fix-wave loop)
+//        Thermal guard: pauses new scenarios when hot, stops when critical (scripts/bot/thermal.mjs; needs LibreHardwareMonitor).
+//        <out>/summary.json clusters failures by signature so one root-cause fix closes many scenarios.
 //        [--parallel N] (N scenarios at once: one Vite server + one browser, a context per scenario) [--swiftshader] (CPU render)
 // Scenario: { "id": "smoke", "url": "square=0,0", "steps": [ {"do": "...", ...}, ... ] }
 // Coordinates: x,z absolute, or dx,dz relative to the avatar's start spot (reset by each teleport).
@@ -16,6 +19,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { feelMetrics } from './feel-metrics.mjs';
+import { startThermalGuard, LIMITS } from './thermal.mjs';
 
 const root = fs.realpathSync.native(fileURLToPath(new URL('../..', import.meta.url))).replace(/\\/g, '/').replace(/\/$/, '');
 const require = createRequire(root + '/package.json');
@@ -32,7 +36,15 @@ const PARALLEL = Math.max(1, Math.min(14, Number(opt('--parallel', '1')))); // l
 const GFX = opt('--gfx', 'low'); // low (default: FAST preset, no shadows, half-res) | full; a scenario's "gfx" wins
 const PROD = flag('--prod');      // serve a production build (built once into .work/bot/dist) instead of the dev server
 const REBUILD = flag('--rebuild');
-const files = args.flatMap((a) => (fs.statSync(a).isDirectory() ? fs.readdirSync(a).filter((f) => f.endsWith('.json')).map((f) => path.join(a, f)) : [a]));
+const RERUN_FAILED = flag('--rerun-failed'); // only the scenarios that failed in <out>/summary.json
+let files = args.flatMap((a) => (fs.statSync(a).isDirectory() ? fs.readdirSync(a).filter((f) => f.endsWith('.json')).map((f) => path.join(a, f)) : [a]));
+if (RERUN_FAILED) {
+  const sp = path.join(OUT, 'summary.json');
+  const failed = fs.existsSync(sp) ? new Set(JSON.parse(fs.readFileSync(sp, 'utf8')).scenarios.filter((x) => !x.pass).map((x) => path.resolve(x.file))) : new Set();
+  files.splice(0, files.length, ...files.filter((f) => failed.has(path.resolve(f))));
+  console.log(`rerun-failed: ${files.length} scenario(s) failed last time`);
+  if (!files.length) process.exit(0);
+}
 if (!files.length) { console.error('usage: node scripts/bot/run-scenario.mjs <scenario.json|dir> [...] [--out dir] [--port n] [--parallel n] [--gfx low|full] [--prod [--rebuild]] [--swiftshader]'); process.exit(1); }
 
 const VITE = root + '/node_modules/vite/bin/vite.js';
@@ -213,15 +225,50 @@ async function runOne(file) {
   console.log(`SCENARIO ${id} ${pass ? 'PASS' : 'FAIL'}`);
   if (!pass) allPass = false;
   await ctx.close();
+  const fpsList = Object.values(metrics).map((m) => m.fps).filter(Boolean);
+  summary.push({ id, file, pass, asset: sc.asset ?? null, factory: sc.factory ?? null,
+    fps: fpsList.length ? Math.min(...fpsList) : null, fails: results.filter((r) => r.ok === false || r.fatal) });
   return pass;
 }
+const summary = [];
 
 // Worker pool: PARALLEL scenarios in flight, each in its own browser context (own storage, own keyboard).
 const queue = [...files];
 const t0 = Date.now();
+const guard = startThermalGuard((m) => console.log(m));
+let stoppedHot = false;
 await Promise.all(Array.from({ length: Math.min(PARALLEL, files.length) }, async () => {
-  while (queue.length) await runOne(queue.shift());
+  while (queue.length) {
+    if (!(await guard.gate())) { stoppedHot = true; break; }
+    await runOne(queue.shift());
+  }
 }));
+guard.stop();
+// fps watch (works with no sensor): a big drop late in the run vs early suggests thermal throttling
+const fpsSeq = summary.map((x) => x.fps).filter(Boolean);
+const early = fpsSeq.slice(0, Math.max(1, PARALLEL)), late = fpsSeq.slice(-Math.max(1, PARALLEL));
+const avg = (a) => a.reduce((p, c) => p + c, 0) / a.length;
+const fpsDrop = fpsSeq.length > 2 * PARALLEL ? 1 - avg(late) / avg(early) : 0;
+if (fpsDrop > 0.25) console.log(`thermal: fps fell ${(fpsDrop * 100).toFixed(0)}% from the start of the run to the end - possible throttling; lower --parallel`);
+// Failure clusters: same step type + same message shape (numbers masked) + same factory = probably one root cause.
+const clusters = {};
+for (const sc of summary) for (const f of sc.fails) {
+  const sig = `${f.do ?? 'fatal'} | ${String(f.detail ?? f.fatal ?? '').replace(/-?\d+(\.\d+)?/g, '#').slice(0, 90)} | ${sc.factory ?? '-'}`;
+  (clusters[sig] ??= { signature: sig, count: 0, scenarios: [] }).count++;
+  if (!clusters[sig].scenarios.includes(sc.id)) clusters[sig].scenarios.push(sc.id);
+}
+const clusterList = Object.values(clusters).sort((a, b) => b.count - a.count);
+fs.mkdirSync(OUT, { recursive: true });
+fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify({ at: new Date().toISOString(), parallel: PARALLEL,
+  passed: summary.filter((x) => x.pass).length, failed: summary.filter((x) => !x.pass).length, stoppedHot,
+  thermal: { sensor: guard.available, peak: guard.peak, limits: LIMITS, fpsDrop: Number(fpsDrop.toFixed(3)) },
+  clusters: clusterList, scenarios: summary }, null, 1));
+if (clusterList.length) {
+  console.log(`failure clusters (fix the top one first - one cause, many scenarios):`);
+  for (const c of clusterList.slice(0, 10)) console.log(`  ${String(c.count).padStart(3)}x  ${c.signature}  [${c.scenarios.slice(0, 5).join(', ')}${c.scenarios.length > 5 ? ', ...' : ''}]`);
+}
+if (guard.available) console.log(`thermal peak: cpu ${guard.peak.cpu ?? '?'} C, gpu ${guard.peak.gpu ?? '?'} C`);
+if (stoppedHot) { console.log('RESULT STOPPED (thermal)'); process.exit(2); }
 console.log(`ran ${files.length} scenario(s), parallel ${PARALLEL}, ${((Date.now() - t0) / 1000).toFixed(0)} s`);
 
 await browser.close();
