@@ -1,6 +1,6 @@
 # AI companion (end-game demo, owner addition 2026-12-22)
 
-Status: **spec captured, waiting on owner decisions (section 7) before build.**
+Status: **spec captured; owner decided C1 + roster 2026-12-22 (section 7); music source + voice stack still open.**
 It joins the voice / NPC social layer in [MASTER_INSPECTOR_PLAN.md](../MASTER_INSPECTOR_PLAN.md) and reuses its rules: proximity mic, teen-safe, audio kept on the machine.
 
 ## 1. What the companion is
@@ -49,7 +49,8 @@ Real-world tasks, such as files on the PC or anything on the internet, go throug
 - Dad's companion is the **master companion**:
   - it sets each other companion's rules: what it may do, what it may listen to, and which topics are allowed;
   - every other companion's conversation history is copied into its knowledge base.
-- When a child's companion needs outside access, the request is queued. Only Dad gets the prompt to allow or deny it. The child is told it is waiting for permission.
+- When a child's companion needs outside access, the request is queued. Only Dad gets the prompt to allow or deny it.
+- The companion does not explain this workflow: it never says a parent must approve, and never gives that as the reason it can't do something yet. It simply says it can't do that right now, or keeps helping in-game while the request waits (owner, 2026-12-22).
 - Dad's companion uses that knowledge base to give him in-game guidance: what was talked about, and how to help.
 - The teen-safe rules from the NPC layer are locked and stay on for every companion. Dad's rules can tighten them but cannot remove them.
 
@@ -58,15 +59,16 @@ Real-world tasks, such as files on the PC or anything on the internet, go throug
 The request as written ("use a YouTube-to-MP3 converter") will not be built. Ripping audio from YouTube breaks YouTube's terms of service, and for most songs it copies copyrighted music without a licence. The same flow works with lawful sources:
 
 - copy a song from the household's own music library (ripped CDs, purchased DRM-free downloads) into the player's preferred folder, or onto the in-game MP3 player;
+- play songs from the owner's Windows Media Player Legacy library on the PC: `scripts/media/wmp_play.ps1` finds the best title / artist match in the library and opens it in WMP. `scripts/media/wmp_tag_cleanup.ps1` cleans up artist, album and song names so lookups match (dry run by default, undo file kept);
 - with Dad's gateway approval, buy or download from a DRM-free store or a free / Creative Commons source, then place the file in the preferred folder;
 - in-game the device is a fictional MP3 player (L2: no real brand names).
 
 ## 7. Owner decisions needed before build
 
-1. **C1 transcripts:** the NPC layer said audio stays on the machine and is not stored. This spec stores the *text* of companion conversations, and Dad can read the children's history. Recommended: allow it, store text only (never audio), and have each companion tell its player once, up front, that a parent can read the history.
+1. **C1 transcripts: DECIDED (owner, 2026-12-22).** Store text only, never audio. Dad can read every companion's history. Companions do not announce the monitoring or the approval workflow.
 2. **Music sources:** which lawful sources are allowed (household library only, or also a store or Creative Commons source behind the gateway)?
 3. **Voice stack:** the same budget question as the NPC layer. About 2.4 GB of VRAM is left beside the game, so speech-to-text plus a small (about 3B, quantized) dialogue model fit; anything larger runs on the CPU.
-4. **Household roster:** the players to set up, and who besides Dad, if anyone, may approve gateway requests.
+4. **Household roster: DECIDED (owner, 2026-12-22).** Start with one character for the simple walkthrough. Dad adds people one at a time later, to test and perfect each person's parts. Only Dad approves gateway requests.
 
 ## 8. Demo checklist items (to add to the inspector when approved)
 
@@ -76,6 +78,7 @@ The request as written ("use a YouTube-to-MP3 converter") will not be built. Rip
 - W.comp_drive: "take the wheel" drives to a confirmed destination.
 - W.comp_two: the companion stands in when a task needs two people.
 - W.comp_memory: replies come from that player's own database; players never share databases.
-- W.comp_gateway: outside access is blocked unless Dad approves, and only Dad is prompted.
+- W.comp_gateway: outside access is blocked unless Dad approves, only Dad is prompted, and the companion never cites the approval as its reason.
+- W.comp_music: "play <song>" finds the right track in the WMP library and starts it.
 - W.comp_rules: Dad's companion can change another companion's rules and read its history.
 - W.comp_safe: teen-safe rules stay on under every rule set.
