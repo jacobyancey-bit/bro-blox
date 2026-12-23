@@ -1,0 +1,31 @@
+{
+ "id": "traffic",
+ "url": "square=0,0",
+ "steps": [
+  { "do": "wait", "frames": 30 },
+  { "do": "teleport", "x": 0, "z": 20, "yaw": 0 },
+  { "do": "wait", "ms": 1500 },
+  { "do": "assert", "expr": "window.__bot.traffic() !== null && window.__bot.traffic().cars.length === 4 && window.__bot.traffic().walkers.length === 8", "show": "window.__bot.traffic() && window.__bot.traffic().stats" },
+  { "do": "wait", "ms": 18000 },
+  { "do": "snap", "name": "traffic_wide" },
+  { "do": "assert", "expr": "(() => { const t = window.__bot.traffic(); return t.stats.stops >= 4 && t.stats.minCarGap > 2 && t.cars.some((c) => c.v > 5); })()", "show": "window.__bot.traffic().stats" },
+  { "do": "teleport", "x": -36, "z": 31, "yaw": 0 },
+  { "do": "faceToward", "x": -48, "z": 52 },
+  { "do": "wait", "ms": 3500 },
+  { "do": "snap", "name": "traffic_car" },
+  { "do": "teleport", "x": -24, "z": 52, "yaw": -1.5708 },
+  { "do": "faceToward", "x": -60, "z": 52 },
+  { "do": "wait", "ms": 9000 },
+  { "do": "snap", "name": "traffic_yield" },
+  { "do": "assert", "expr": "(() => { const t = window.__bot.traffic(); const s = window.__bot.state(); const near = t.cars.filter((c) => Math.abs(c.z - s.z) < 4 && c.x < s.x && s.x - c.x < 30); return near.length === 0 || near.every((c) => c.v < 0.6 && s.x - c.x > 9); })()", "show": "(() => { const t = window.__bot.traffic(); return { yields: t.stats.yields, cars: t.cars }; })()" },
+  { "do": "assert", "expr": "window.__bot.traffic().stats.yields >= 1", "show": "window.__bot.traffic().stats" },
+  { "do": "teleport", "x": 0, "z": 32, "yaw": -1.5708 },
+  { "do": "wait", "ms": 16000 },
+  { "do": "snap", "name": "traffic_walkers" },
+  { "do": "assert", "expr": "(() => { const t = window.__bot.traffic(); return t.stats.waves >= 1 && t.stats.asides >= 1 && t.stats.minPersonGap > 1.2; })()", "show": "window.__bot.traffic().stats" },
+  { "do": "assert", "expr": "(() => { const s = window.__bot.state(); return window.__bot.traffic().walkers.every((w) => Math.hypot(w.x - s.x, w.z - s.z) > 1.4); })()", "show": "window.__bot.state()" },
+  { "do": "record" },
+  { "do": "wait", "ms": 3000 },
+  { "do": "measure", "name": "traffic_fps" }
+ ]
+}

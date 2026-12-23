@@ -18,6 +18,7 @@ import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
 import { HouseRenderer } from './HouseRenderer';
 import { NeighborhoodWorld } from './NeighborhoodWorld';
+import { TrafficLayer } from './TrafficLayer';
 import { DrivableVehicles } from './DrivableVehicles';
 import { BuilderController } from './BuilderController';
 import { AvatarCreatorCamera } from './AvatarCreatorCamera';
@@ -675,6 +676,8 @@ export const Scene: React.FC = () => {
         <ParticleBurst />
         {/* Outdoor 1 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
         <WorldTilesLayer />
+        {/* Maple St traffic: 4 cars with seated drivers + 8 walkers, all base-avatar NPCs (?traffic=0 turns it off) */}
+        {IS_SQUARE_MODE && homeMounted && <TrafficLayer />}
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck (home square & full world) */}
         {homeMounted && <InteractionController />}

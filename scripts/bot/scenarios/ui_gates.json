@@ -1,6 +1,6 @@
 {
  "id": "ui_gates",
- "url": "square=0,0",
+ "url": "square=0,0&traffic=0",
  "gfx": "full",
  "_targets": "docs/GAME_FEEL_MATH.md section 7: walking <= 5% HUD, <= 3 controls, no idle text, kid-sized targets (>= 32 px), WCAG AA contrast",
  "steps": [

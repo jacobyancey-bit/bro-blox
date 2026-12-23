@@ -1,6 +1,6 @@
 {
  "id": "footsteps",
- "url": "square=0,0",
+ "url": "square=0,0&traffic=0",
  "steps": [
   { "do": "wait", "frames": 30 },
   { "do": "teleport", "x": 50, "z": 40, "yaw": 0 },

@@ -1,0 +1,11 @@
+{
+  "_about": "Base avatar fit numbers (ft) for factories; generated from src/engine/avatarPoseRig.ts by avatarFitStandard.test.ts (AVATAR_FIT_WRITE=1). Do not hand-edit.",
+  "standing_height_ft": 4.952,
+  "seated_head_above_cushion_ft": 3.047,
+  "seated_hip_above_cushion_ft": 0.215,
+  "seated_knee_forward_ft": 1.17,
+  "seated_foot_forward_ft": 1.555,
+  "head_half_width_ft": 0.647,
+  "shoulder_half_width_ft": 0.766,
+  "headroom_margin_ft": 0.2
+}

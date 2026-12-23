@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useRef } from 'react';
 import { terrainFoley } from '../../engine/terrainFoley';
+import { trafficRuntime } from '../../engine/traffic/trafficRuntime';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -25,6 +26,7 @@ interface BotApi {
   version: 1;
   state: () => { x: number; y: number; z: number; avatarYaw: number; camYaw: number; mode: string; floor: number; feet: number; steps: number; stepFeet: string };
   ground: (x: number, z: number) => { y: number; walk: number };
+  traffic: () => unknown;
   /** Face yaw (radians, camera convention) at the current spot without moving. */
   face: (yaw: number) => void;
   teleport: (x: number, z: number, yaw?: number) => void;
@@ -99,6 +101,15 @@ export const BotDriver: React.FC = () => {
         stepFeet: terrainFoley.stepLog.feet.join(''),
       }),
       ground: (x, z) => ({ y: getGroundHeight(x, z), walk: getWalkHeight(x, z) }),
+      traffic: () => {
+        const t = trafficRuntime.state;
+        if (!t) return null;
+        return {
+          stats: { ...t.stats },
+          cars: t.cars.map((c) => ({ id: c.id, x: +c.pose.x.toFixed(2), z: +c.pose.z.toFixed(2), v: +c.v.toFixed(2), yielding: c.yieldingTo, braking: c.braking })),
+          walkers: t.walkers.map((w) => ({ id: w.id, x: +w.x.toFixed(2), z: +w.z.toFixed(2), mode: w.mode, speed: +w.speed.toFixed(2) })),
+        };
+      },
       // Turning in place keeps her feet where they are (on a stair or an upper floor).
       face: (yaw) => warp(p().x, p().z, yaw, p().y),
       teleport: (x, z, yaw) => warp(x, z, yaw ?? cameraHandoff.camYaw),

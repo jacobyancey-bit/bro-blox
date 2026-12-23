@@ -124,6 +124,8 @@ interface CozyAvatarProps {
     interactSeq?: number;
     /** Optional world-space yaw for head-lead look toward a targeted build tile or interactable */
     lookTargetYaw?: number | null;
+    /** A standing gesture (NPC wave / cheer) played while not moving. */
+    gesture?: StudioPoseId | null;
   }>;
   /** Replaces the hand-held tool (e.g. hammer while framing, book while reading) */
   heldOverride?: HeldOverride;
@@ -469,6 +471,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const targets = clampAvatarJointTargets(
       !animStateRef && studioPose !== 'idle'
         ? studioPoseTargets(studioPose, t)
+        : anim?.gesture && !moving
+        ? studioPoseTargets(anim.gesture, t)
         : pose === 'stand' || (pose === 'carry' && moving)
         ? locomotionPoseTargets({
             phase,

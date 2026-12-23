@@ -1,6 +1,6 @@
 {
  "id": "building_floors",
- "url": "square=0,0",
+ "url": "square=0,0&traffic=0",
  "steps": [
   {
    "do": "wait",

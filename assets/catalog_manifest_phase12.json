@@ -30413,8 +30413,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_bucket_55.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:38:49.611129+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:28:40.263084+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_bucket_55/qa_report.json",
       "last_stats": {
@@ -30451,7 +30451,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_bucket_55/qa_report.json",
-      "size_bytes": 4496404
+      "size_bytes": 4496296
     },
     {
       "asset_id": "fleet_truck_digger_derrick",
@@ -30459,8 +30459,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_digger_derrick.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:39:31.580236+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:29:24.447970+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_digger_derrick/qa_report.json",
       "last_stats": {
@@ -30496,7 +30496,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_digger_derrick/qa_report.json",
-      "size_bytes": 5370548
+      "size_bytes": 5370456
     },
     {
       "asset_id": "fleet_truck_service_electric",
@@ -30504,8 +30504,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_service_electric.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:40:05.595470+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:29:59.043782+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_service_electric/qa_report.json",
       "last_stats": {
@@ -30540,7 +30540,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_service_electric/qa_report.json",
-      "size_bytes": 4181360
+      "size_bytes": 4181188
     },
     {
       "asset_id": "fleet_truck_service_plumb",
@@ -30548,8 +30548,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_service_plumb.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:40:40.132437+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:30:34.927392+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_service_plumb/qa_report.json",
       "last_stats": {
@@ -30586,7 +30586,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_service_plumb/qa_report.json",
-      "size_bytes": 4488244
+      "size_bytes": 4488076
     },
     {
       "asset_id": "fleet_truck_dump_tandem",
@@ -30594,8 +30594,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_dump_tandem.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:41:13.970872+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:31:11.874454+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_dump_tandem/qa_report.json",
       "last_stats": {
@@ -30630,7 +30630,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_dump_tandem/qa_report.json",
-      "size_bytes": 4192816
+      "size_bytes": 4192692
     },
     {
       "asset_id": "fleet_truck_drywall_boom",
@@ -30638,8 +30638,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_drywall_boom.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:41:52.594031+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:31:53.073645+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_drywall_boom/qa_report.json",
       "last_stats": {
@@ -30677,7 +30677,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_drywall_boom/qa_report.json",
-      "size_bytes": 4916188
+      "size_bytes": 4916112
     },
     {
       "asset_id": "fleet_truck_flatbed_26",
@@ -30685,8 +30685,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_flatbed_26.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:42:23.803775+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:32:24.553592+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_flatbed_26/qa_report.json",
       "last_stats": {
@@ -30723,7 +30723,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_flatbed_26/qa_report.json",
-      "size_bytes": 3642728
+      "size_bytes": 3642656
     },
     {
       "asset_id": "fleet_truck_box_26_liftgate",
@@ -30731,8 +30731,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_box_26_liftgate.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:42:56.400970+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:32:57.219875+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_box_26_liftgate/qa_report.json",
       "last_stats": {
@@ -30768,7 +30768,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_box_26_liftgate/qa_report.json",
-      "size_bytes": 3843632
+      "size_bytes": 3843516
     },
     {
       "asset_id": "fleet_tractor_daycab",
@@ -30776,8 +30776,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_tractor_daycab.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:43:30.467813+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:33:34.150866+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_tractor_daycab/qa_report.json",
       "last_stats": {
@@ -30813,7 +30813,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_tractor_daycab/qa_report.json",
-      "size_bytes": 4410000
+      "size_bytes": 4409600
     },
     {
       "asset_id": "fleet_tractor_sleeper",
@@ -30821,8 +30821,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_tractor_sleeper.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:44:04.010382+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:34:19.485469+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_tractor_sleeper/qa_report.json",
       "last_stats": {
@@ -30858,7 +30858,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_tractor_sleeper/qa_report.json",
-      "size_bytes": 4368780
+      "size_bytes": 4368556
     },
     {
       "asset_id": "fleet_trailer_van_53",
@@ -30866,8 +30866,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_trailer_van_53.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:44:27.101443+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:34:45.508034+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_trailer_van_53/qa_report.json",
       "last_stats": {
@@ -30898,7 +30898,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_trailer_van_53/qa_report.json",
-      "size_bytes": 2845000
+      "size_bytes": 2844964
     },
     {
       "asset_id": "fleet_trailer_flatbed_48",
@@ -30906,8 +30906,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_trailer_flatbed_48.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:44:49.621581+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:35:10.245029+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_trailer_flatbed_48/qa_report.json",
       "last_stats": {
@@ -30938,7 +30938,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_trailer_flatbed_48/qa_report.json",
-      "size_bytes": 2836764
+      "size_bytes": 2836692
     },
     {
       "asset_id": "fleet_trailer_lowboy",
@@ -30946,8 +30946,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_trailer_lowboy.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:45:15.032837+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:35:37.525234+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_trailer_lowboy/qa_report.json",
       "last_stats": {
@@ -30978,7 +30978,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/fleet_trailer_lowboy/qa_report.json",
-      "size_bytes": 3495240
+      "size_bytes": 3495168
     },
     {
       "asset_id": "fleet_paver_asphalt",
@@ -30986,8 +30986,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_paver_asphalt.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:45:33.955581+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:35:57.588575+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_paver_asphalt/qa_report.json",
       "last_stats": {
@@ -31014,7 +31014,7 @@
         "warnings": 2
       },
       "qa_report": "assets/built/fleet_paver_asphalt/qa_report.json",
-      "size_bytes": 1541088
+      "size_bytes": 1541112
     },
     {
       "asset_id": "fleet_roller_tandem",
@@ -31022,8 +31022,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_roller_tandem.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "f42e775008cbb2a0ac29e1b52429fcfbd12947acf95729157a8f94b5bcb4b28a",
-      "last_checked_utc": "2026-12-22T19:45:51.013012+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:36:14.658937+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_roller_tandem/qa_report.json",
       "last_stats": {
@@ -31046,10 +31046,10 @@
           10.4185
         ],
         "qa_approved": true,
-        "warnings": 2
+        "warnings": 0
       },
       "qa_report": "assets/built/fleet_roller_tandem/qa_report.json",
-      "size_bytes": 678772
+      "size_bytes": 678728
     },
     {
       "asset_id": "forklift_lpg_5000",
@@ -32109,8 +32109,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_bus_school.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "67366eb0b22f7bfd0f5d8533ff77a69573e2a05547ab10efcacda4ace0a8e6c1",
-      "last_checked_utc": "2026-12-22T22:27:31.415403+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:36:46.494979+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_bus_school/qa_report.json",
       "last_stats": {
@@ -32144,7 +32144,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_bus_school/qa_report.json",
-      "size_bytes": 3083940
+      "size_bytes": 3083900
     },
     {
       "asset_id": "fleet_bus_transit_35",
@@ -32152,8 +32152,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_bus_transit_35.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
-      "last_checked_utc": "2026-12-22T22:31:21.660350+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:37:16.863255+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_bus_transit_35/qa_report.json",
       "last_stats": {
@@ -32184,10 +32184,10 @@
           10.775
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/fleet_bus_transit_35/qa_report.json",
-      "size_bytes": 2603360
+      "size_bytes": 2603332
     },
     {
       "asset_id": "fleet_truck_fire_engine",
@@ -32195,8 +32195,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_fire_engine.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
-      "last_checked_utc": "2026-12-22T22:33:43.981659+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:38:09.268727+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_fire_engine/qa_report.json",
       "last_stats": {
@@ -32234,7 +32234,7 @@
         "warnings": 1
       },
       "qa_report": "assets/built/fleet_truck_fire_engine/qa_report.json",
-      "size_bytes": 4915308
+      "size_bytes": 4915216
     },
     {
       "asset_id": "fleet_truck_police_cruiser",
@@ -32242,8 +32242,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_police_cruiser.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
-      "last_checked_utc": "2026-12-22T22:32:02.559979+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:38:32.346370+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_police_cruiser/qa_report.json",
       "last_stats": {
@@ -32276,7 +32276,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_police_cruiser/qa_report.json",
-      "size_bytes": 1636348
+      "size_bytes": 1636312
     },
     {
       "asset_id": "fleet_truck_tow_wrecker",
@@ -32284,8 +32284,8 @@
       "output_glb": "public/models/phase12_vehicles/fleet_truck_tow_wrecker.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "893cd81b8666b1289e60edd1c03ab8bdff63f89b7eaf7452bbc435d040b9cbe7",
-      "last_checked_utc": "2026-12-22T22:32:27.603765+00:00",
+      "source_sha256": "a778ddf487ccfb74b11586eeb07f709103b7bcd1fd20cd3e77c835219c6d0cc0",
+      "last_checked_utc": "2026-12-23T12:39:03.879498+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/fleet_truck_tow_wrecker/qa_report.json",
       "last_stats": {
@@ -32320,7 +32320,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/fleet_truck_tow_wrecker/qa_report.json",
-      "size_bytes": 3803868
+      "size_bytes": 3803768
     },
     {
       "asset_id": "util_backflow_rpz_hotbox",
@@ -36558,14 +36558,14 @@
       "output_glb": "public/models/phase12_vehicles/veh_sedan_reference.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
-      "last_checked_utc": "2026-12-23T00:42:26.570978+00:00",
+      "source_sha256": "83c6bc36ab5abee34601d48307194d7c0c5517e427df4521b9a90d0aa6055579",
+      "last_checked_utc": "2026-12-23T12:50:18.963868+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/veh_sedan_reference/qa_report.json",
       "last_stats": {
-        "vertices": 48460,
-        "tris": 89636,
-        "smooth_shaded_ratio": 0.9484,
+        "vertices": 51271,
+        "tris": 94668,
+        "smooth_shaded_ratio": 0.9457,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -36582,14 +36582,14 @@
         ],
         "bbox_xyz": [
           7.0833,
-          15.267,
-          5.8837
+          15.3228,
+          6.122
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/veh_sedan_reference/qa_report.json",
-      "size_bytes": 1431688
+      "size_bytes": 1531880
     },
     {
       "asset_id": "car_sedan_4door",
@@ -36597,14 +36597,14 @@
       "output_glb": "public/models/phase12_vehicles/car_sedan_4door.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
-      "last_checked_utc": "2026-12-23T00:42:49.349665+00:00",
+      "source_sha256": "83c6bc36ab5abee34601d48307194d7c0c5517e427df4521b9a90d0aa6055579",
+      "last_checked_utc": "2026-12-23T12:48:53.725978+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/car_sedan_4door/qa_report.json",
       "last_stats": {
-        "vertices": 48462,
-        "tris": 89636,
-        "smooth_shaded_ratio": 0.9498,
+        "vertices": 51282,
+        "tris": 94668,
+        "smooth_shaded_ratio": 0.9465,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -36621,14 +36621,14 @@
         ],
         "bbox_xyz": [
           7.25,
-          16.1,
-          5.9667
+          16.1558,
+          6.2387
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/car_sedan_4door/qa_report.json",
-      "size_bytes": 1432660
+      "size_bytes": 1530788
     },
     {
       "asset_id": "car_hatchback_5door",
@@ -36636,14 +36636,14 @@
       "output_glb": "public/models/phase12_vehicles/car_hatchback_5door.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
-      "last_checked_utc": "2026-12-23T00:43:11.326977+00:00",
+      "source_sha256": "ef73456fd7f0dbcd269841a6e7cbdf34ad0208ef9faa612c41be84502d52fdc2",
+      "last_checked_utc": "2026-12-23T12:53:25.242246+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/car_hatchback_5door/qa_report.json",
       "last_stats": {
-        "vertices": 49600,
-        "tris": 91940,
-        "smooth_shaded_ratio": 0.9499,
+        "vertices": 52455,
+        "tris": 96972,
+        "smooth_shaded_ratio": 0.9481,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -36660,14 +36660,14 @@
         ],
         "bbox_xyz": [
           7.0,
-          14.017,
-          6.0497
+          14.0728,
+          6.1303
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/car_hatchback_5door/qa_report.json",
-      "size_bytes": 1463752
+      "size_bytes": 1565756
     },
     {
       "asset_id": "car_wagon",
@@ -36675,14 +36675,14 @@
       "output_glb": "public/models/phase12_vehicles/car_wagon.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
-      "last_checked_utc": "2026-12-23T00:43:33.179027+00:00",
+      "source_sha256": "83c6bc36ab5abee34601d48307194d7c0c5517e427df4521b9a90d0aa6055579",
+      "last_checked_utc": "2026-12-23T12:52:09.208083+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/car_wagon/qa_report.json",
       "last_stats": {
-        "vertices": 48447,
-        "tris": 89636,
-        "smooth_shaded_ratio": 0.9523,
+        "vertices": 51258,
+        "tris": 94668,
+        "smooth_shaded_ratio": 0.9499,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -36699,14 +36699,14 @@
         ],
         "bbox_xyz": [
           7.1667,
-          15.767,
-          6.2167
+          15.8228,
+          6.347
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/car_wagon/qa_report.json",
-      "size_bytes": 1434160
+      "size_bytes": 1530480
     },
     {
       "asset_id": "car_pickup_crewcab",
@@ -36714,14 +36714,14 @@
       "output_glb": "public/models/phase12_vehicles/car_pickup_crewcab.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "08d1f1a81d6beedd203965289dc9b6b6de606abeff3157ad55e8fa9a18d25ef5",
-      "last_checked_utc": "2026-12-23T00:43:55.106165+00:00",
+      "source_sha256": "83c6bc36ab5abee34601d48307194d7c0c5517e427df4521b9a90d0aa6055579",
+      "last_checked_utc": "2026-12-23T12:52:43.811225+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/car_pickup_crewcab/qa_report.json",
       "last_stats": {
-        "vertices": 45223,
-        "tris": 83304,
-        "smooth_shaded_ratio": 0.9447,
+        "vertices": 46752,
+        "tris": 85836,
+        "smooth_shaded_ratio": 0.943,
         "materials": [
           "Fleet_Aluminium",
           "Fleet_Black",
@@ -36738,14 +36738,14 @@
         ],
         "bbox_xyz": [
           7.8333,
-          19.3583,
+          19.7208,
           7.5497
         ],
         "qa_approved": true,
-        "warnings": 1
+        "warnings": 0
       },
       "qa_report": "assets/built/car_pickup_crewcab/qa_report.json",
-      "size_bytes": 1357048
+      "size_bytes": 1408816
     },
     {
       "asset_id": "npc_flagger",

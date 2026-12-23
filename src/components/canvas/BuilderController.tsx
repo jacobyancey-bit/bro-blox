@@ -135,6 +135,7 @@ import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
 import { cameraInterestState, clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
 import { footContactPhases, footstepVoice, shoeIdFor, stepsBetween } from '../../engine/avatarLocomotionFx';
+import { resolveTrafficCollision } from '../../engine/traffic/trafficRuntime';
 import { resolveModularLoadout } from '../../engine/avatarSockets';
 import { PRESETS, PRESET_KEYS, choosePreset, triggerAction, type PresetShape } from '../../engine/actionCamera';
 
@@ -1830,8 +1831,10 @@ export const BuilderController: React.FC = () => {
       const again = resolvePlayerWallCollision(solid.x, solid.z, PLAYER_RADIUS_FT, state.blueprint.walls, state.closedDoorIds);
       // ...and around solid world tiles (fences, garden walls, benches): slides, keeping the tangential part
       const tiled = moveCircleVsTiles(tileWorld, fromX, fromZ, again.x, again.z, PLAYER_RADIUS_FT, avatarTileBody.ghost);
-      playerPosRef.current.x = tiled.x;
-      playerPosRef.current.z = tiled.z;
+      // ...and around town traffic (car bodies, walkers): she can't walk through them, they push her aside.
+      const clear = resolveTrafficCollision(tiled.x, tiled.z, PLAYER_RADIUS_FT);
+      playerPosRef.current.x = clear.x;
+      playerPosRef.current.z = clear.z;
     }
     releaseGhostTiles(tileWorld, playerPosRef.current.x, playerPosRef.current.z, PLAYER_RADIUS_FT);
     // Real velocity after wall sliding (so you don't keep "pushing" into a wall)

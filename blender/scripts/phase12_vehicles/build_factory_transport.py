@@ -58,6 +58,9 @@ IN = 1 / 12.0
 ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
 T = json.load(open(os.path.join(ROOT, "assets/standards/transport_standards.json"), encoding="utf-8"))
 V, TIRE, LIM = T["vehicles"], T["tires"], T["limits"]
+# Base avatar fit (generated from the game rig, see src/engine/__tests__/avatarFitStandard.test.ts): cabins are sized
+# so the seated base avatar fits with headroom, whatever the real-class exterior height says.
+AVATAR_FIT = json.load(open(os.path.join(ROOT, "assets/standards/avatar_fit.json"), encoding="utf-8"))
 STYLES, ACC, TREADS = T["cab_styles"], T["access"], T["tread_families"]
 PRODUCTS = {a: a for a in V}
 
@@ -1580,9 +1583,10 @@ def cruiser(aid, k, s):
 #   glass (frac, inset_in, f)    greenhouse ring; f = 0 at the belt, 1 at the roof (6 stations: windshield 0-2, sides 2-3, rear 3-5)
 #   doors [(front y0, y1), (rear y0, y1)]
 PASSENGER = {
-    "sedan": {"body": [(0, 7, "zb+1.5"), (.015, 2.5, "belt-4"), (.06, .5, "belt-2.5"), (.343, 0, "belt"), (.735, 0, "belt+1"), (.951, 0, "belt+0.5"), (.98, 2, "belt-1.5"), (1, 7, "zb+3")],
-              "glass": [(.343, 4, 0), (.402, 6.5, .615), (.461, 8, 1), (.627, 8, 1), (.686, 7, .67), (.745, 5, 0)],
-              "doors": [(.343, .544), (.544, .735)], "rear": "trunk"},
+    # Cab-forward modern sedan: short hood, long greenhouse (windshield base ~29% of length, rear glass base ~78%).
+    "sedan": {"body": [(0, 7, "zb+1.5"), (.015, 2.5, "belt-4"), (.06, .5, "belt-2.5"), (.29, 0, "belt"), (.78, 0, "belt+1"), (.951, 0, "belt+0.5"), (.98, 2, "belt-1.5"), (1, 7, "zb+3")],
+              "glass": [(.29, 4, 0), (.355, 6.5, .615), (.415, 8, 1), (.655, 8, 1), (.715, 7, .67), (.78, 5, 0)],
+              "doors": [(.30, .53), (.53, .755)], "rear": "trunk"},
     "hatchback": {"body": [(0, 7, "zb+1.5"), (.015, 2.5, "belt-4"), (.065, .5, "belt-2.5"), (.33, 0, "belt"), (.80, 0, "belt+1"), (.955, 0, "belt+1"), (.985, 2, "belt"), (1, 6, "zb+5")],
                   "glass": [(.33, 4, 0), (.39, 6.5, .6), (.45, 8, 1), (.80, 8, 1), (.895, 7.5, .55), (.955, 6, 0)],
                   "doors": [(.33, .555), (.555, .78)], "rear": "hatch"},
@@ -1593,6 +1597,53 @@ PASSENGER = {
                     "glass": [(.30, 4, 0), (.35, 6, .6), (.40, 7, 1), (.565, 7, 1), (.578, 7, .6), (.588, 6.5, 0)],
                     "doors": [(.30, .445), (.445, .585)], "rear": "bed", "bed_y0": .605},
 }
+
+
+def door_outline(y0, y1, z0, z1, arches, gap=0.8, rc=2.0):
+    """Door skin outline (y, z), counter-clockwise: a rounded rectangle whose lower corners curve round any wheel arch
+    they reach (front arch bites the leading corner, rear arch the trailing one), `gap` in clear of the arch lip, the
+    way production doors follow the wheel well instead of covering the wheel."""
+    lead, trail = [(y0, z0)], [(y1, z0)]
+    for yc, R, zc in arches:
+        Rg = R + gap
+        dz = z0 - zc
+        if abs(dz) >= Rg:
+            continue
+        if yc < y0 < yc + Rg:                                     # front arch: leading edge -> down round the arch
+            a0 = math.degrees(math.acos((y0 - yc) / Rg))
+            a1 = math.degrees(math.atan2(dz, math.sqrt(Rg * Rg - dz * dz)))
+            lead = TB.arc(yc, zc, Rg, a0, a1, 14)
+        if yc - Rg < y1 < yc:                                     # rear arch: bottom edge -> up round the arch
+            a0 = math.degrees(math.atan2(dz, -math.sqrt(Rg * Rg - dz * dz))) % 360
+            a1 = math.degrees(math.acos((y1 - yc) / Rg))
+            trail = TB.arc(yc, zc, Rg, a0, a1, 14)
+    top = TB.arc(y1 - rc, z1 - rc, rc, 0, 90, 5) + TB.arc(y0 + rc, z1 - rc, rc, 90, 180, 5)
+    return lead + trail + top
+
+
+def body_inset(st, L, y):
+    """How far the lower-body loft sits in from the full half-width at y (piecewise linear over the style's rings)."""
+    pts = [(f * L, ins) for f, ins, _ in st["body"]]
+    for (ya, ia), (yb, ib) in zip(pts, pts[1:]):
+        if ya <= y <= yb:
+            return ia + (ib - ia) * (y - ya) / max(yb - ya, 1e-6)
+    return pts[-1][1] if y > pts[-1][0] else pts[0][1]
+
+
+def bumper_cover(k, name, st, L, hw, z0, z1, rear, mat, trim):
+    """Wrap-around bumper cover as its own part: a U in top view that follows the body corners 0.6 in proud, a dark
+    shut line along its top edge where it meets the body, and a black lower valance under it."""
+    ys = [0.0, 0.015 * L, 0.06 * L, 0.11 * L]
+    side = [(hw - body_inset(st, L, y) + 0.6, y - 0.6 if y == 0 else y) for y in ys]        # right side, front -> back
+    inner = [(x - 2.6, y + 2.0) for x, y in side[:-1]] + [(side[-1][0] - 2.6, side[-1][1])]
+    outer = [(-x, y) for x, y in reversed(side)] + side                                     # left back -> front -> right back
+    inn = [(-x, y) for x, y in reversed(inner)] + inner
+    loop = outer + list(reversed(inn))
+    if rear:
+        loop = [(x, L - y) for x, y in reversed(loop)]
+    k.add(TB.slab(f"{name}_Cover", loop, [], z1 - z0, mat, "XY", z0, 1, 0.9))
+    k.add(TB.slab(f"{name}_Shut_Line", TB.offset(loop, -0.12), [], 0.35, trim, "XY", z1 - 0.05, 1, 0.1))
+    k.add(TB.slab(f"{name}_Valance", TB.offset(loop, 0.5), [], 2.6, trim, "XY", z0 - 2.4, 1, 0.4))
 
 
 def passenger(aid, k, s):
@@ -1610,37 +1661,80 @@ def passenger(aid, k, s):
     zb = max(r + zc for _, r, zc in arches) + 0.6
     belt, roof = s["belt_in"], H - 1.6
     gc = s.get("ground_clear_in", 7.0)
+    # Cabin fit for the base avatar: cushion top + seated head height + margin, under a 0.5 in headliner.
+    cushion = zb - 9.9
+    need_roof = cushion + (AVATAR_FIT["seated_head_above_cushion_ft"] + AVATAR_FIT["headroom_margin_ft"]) * 12 + 0.5
+    roof_raise = max(0.0, need_roof - roof)
+    roof += roof_raise
 
     def top(expr):                                             # "zb+1.5" / "belt-4" / "belt" -> inches
         m = re.fullmatch(r"(zb|belt)([+-][\d.]+)?", expr)
         return {"zb": zb, "belt": belt}[m[1]] + float(m[2] or 0)
     k.add(TB.skin("Body_Shell", [TB.se_ring(f * L, 0, (zb + top(t)) / 2, hw - ins, (top(t) - zb) / 2, 6.0, 48) for f, ins, t in st["body"]], k.paint))
+    # Side skirts run between the bumpers / end panels (which shape the rounded corners), always clear of the arches.
+    sk0 = min(0.11 * L, arches[0][0] - arches[0][1] - 1.0)
+    sk1 = L - 1.0 if st["rear"] == "bed" else max(L - 0.11 * L, arches[-1][0] + arches[-1][1] + 1.0)
     for sx in (-1, 1):
-        skirt(k, f"Body_Skirt_{'L' if sx < 0 else 'R'}", 1.0, L - 1.0, gc, zb + 1.0, sx * (hw - 0.9), sx, arches, k.paint)
-    k.add(bx("Body_Front_Fascia", (W - 8, 5, zb - gc), (0, 2.5, (zb + gc) / 2), k.paint, 1.2))
-    k.add(bx("Body_Rear_Fascia", (W - 8, 5, zb - gc), (0, L - 2.5, (zb + gc) / 2), k.paint, 1.2))
+        skirt(k, f"Body_Skirt_{'L' if sx < 0 else 'R'}", sk0, sk1, gc, zb + 1.0, sx * (hw - 0.9), sx, arches, k.paint)
+    bz0, bz1 = gc + 2.4, zb - 6.0
+    bumper_cover(k, "Bumper_Front", st, L, hw, bz0, bz1, False, k.chrome if st["rear"] == "bed" else k.paint, k.black)
+    k.add(bx("Bumper_Front_Intake", (W * 0.52, 0.8, 4.4), (0, -0.75, bz0 + 4.2), k.black, 0.6))
+    # Nose / tail panels between the bumper top and the body loft: what the head and tail lamps (and their side wraps)
+    # are set into, following the body's corner shape.
+    def end_panel(name, rear):
+        ys = [0.0, 0.015 * L, 0.06 * L, 0.11 * L]
+        side = [(hw - body_inset(st, L, y), y) for y in ys]
+        loop = [(-x, y) for x, y in reversed(side)] + side
+        if rear:
+            loop = [(x, L - y) for x, y in reversed(loop)]
+        k.add(TB.slab(name, loop, [], zb + 1.5 - bz1, k.paint, "XY", bz1, 1, 0.8))
+    end_panel("Body_Nose_Panel", False)
+    if st["rear"] != "bed":
+        end_panel("Body_Tail_Panel", True)
+    if st["rear"] == "bed":
+        k.add(bx("Bumper_Rear_Step", (W - 6, 6, 6), (0, L + 1.5, gc + 6), k.chrome, 1.2))
+    else:
+        bumper_cover(k, "Bumper_Rear", st, L, hw, bz0, bz1, True, k.paint, k.black)
     k.add(bx("Body_Underfloor", (W - 6, arches[1][0] - arches[0][0] - 30, 2), (0, (arches[0][0] + arches[1][0]) / 2, gc + 1), k.black, 0.4))
     gw = 30 if s["body"] != "pickup_crew" else W - 26
-    k.add(merge("Grille_Mesh", [bx(f"Gm{i}", (gw, 0.6, 0.8), (0, -0.2, zb - 13 + i * 1.8), k.black, 0.2) for i in range(5)]))
-    gpts = [(f * L, hw - ins, belt + 0.5 + g * (roof - belt - 0.5)) for f, ins, g in st["glass"]]
+    k.add(merge("Grille_Mesh", [bx(f"Gm{i}", (gw, 0.6, 0.8), (0, -0.2, zb - 5.2 + i * 1.25), k.black, 0.2) for i in range(5)]))
+    # Roomier greenhouse: less tumblehome above the belt (base insets kept so the glass still meets the body).
+    gpts = [(f * L, hw - (ins if g == 0 else ins * 0.68), belt + 0.5 + g * (roof - belt - 0.5)) for f, ins, g in st["glass"]]
     rings = [TB.se_ring(y, 0, (belt - 2 + t) / 2, w, (t - belt + 2) / 2, 4.0, 48) for y, w, t in gpts]
     k.add(TB.skin("Glass_Windshield", rings[0:3], k.glass))
     k.add(TB.skin("Glass_Side_Windows", rings[2:4], k.glass))
     k.add(TB.skin("Glass_Rear_Window", rings[3:6], k.glass))
     ya, yb = gpts[2][0], gpts[3][0]
-    k.add(bx("Body_Roof_Panel", (W - 18, yb - ya, 1.2), (0, (ya + yb) / 2, roof + 0.4), k.paint, 0.5))
+    # Roof skin capping the glass top edge (no gap), slightly proud of the glass, rounded at both ends.
+    wr = gpts[2][1] + 0.35
+    k.add(TB.skin("Body_Roof_Panel", [TB.se_ring(y, 0, roof + 0.3, w_, 1.0, 5.0, 48)
+                                      for y, w_ in ((ya - 1.0, wr - 2.5), (ya + 1.5, wr), (yb - 1.5, wr), (yb + 1.0, wr - 2.5))], k.paint))
     (f0, f1), (r0, r1) = [(a * L, b * L) for a, b in st["doors"]]
     zd = s.get("door_bottom_in", 13.0)
     for sx in (-1, 1):
         sd = "L" if sx < 0 else "R"
-        k.add(tube(f"Pillar_A_{sd}", [(sx * w, y, z) for y, w, z in gpts[0:3]], 1.1, k.paint))
-        k.add(tube(f"Pillar_C_{sd}", [(sx * w, y, z) for y, w, z in gpts[3:6]], 1.4, k.paint))
-        k.add(bx(f"Pillar_B_{sd}", (1.4, 4, roof - belt), (sx * (gpts[2][1] + 1.4), f1, (roof + belt) / 2), k.paint, 0.4))
+        # Body-colour pillars wide enough to read as structure (A slim for sight lines, B and C broad).
+        k.add(tube(f"Pillar_A_{sd}", [(sx * w, y, z) for y, w, z in gpts[0:3]], 1.9, k.paint))
+        k.add(tube(f"Pillar_C_{sd}", [(sx * w, y, z) for y, w, z in gpts[3:6]], 3.0, k.paint))
+        k.add(bx(f"Pillar_B_{sd}", (2.6, 5.5, roof - belt), (sx * (gpts[2][1] + 1.0), f1, (roof + belt) / 2), k.paint, 0.6))
         for j, (y0, y1) in enumerate(((f0, f1), (r0, r1))):
             nm = f"Door_{'F' if j == 0 else 'R'}{sd}"
-            k.add(TB.slab(f"{nm}_Shell", TB.rrect(y1 - y0 - 0.6, belt - zd, 2.0, (y0 + y1) / 2, (belt + zd) / 2), [], 0.8, k.paint, "YZ", sx * (hw - 0.2), sx, 0.3))
+            k.add(TB.slab(f"{nm}_Shell", door_outline(y0 + 0.3, y1 - 0.3, zd, belt, arches), [], 0.8, k.paint, "YZ", sx * (hw - 0.2), sx, 0.3))
             k.add(bx(f"{nm}_Handle", (0.8, 5, 1.2), (sx * (hw + 0.9), y1 - 8, belt - 4), k.black, 0.3))
             k.mark(f"Mount_{nm}", (sx * hw, (y0 + y1) / 2, 20))
+        # One character line and one belt molding along the whole side: on the fender, each door and the rear
+        # quarter at the same (gently rising) height, broken only by the door shut lines, so the door trim reads as
+        # the body's own line.
+        line_z = lambda y: belt - 8.0 + 2.5 * y / L  # noqa: E731
+        y_fend0 = arches[0][0] + arches[0][1] + 1.5
+        y_q1 = (arches[-1][0] - arches[-1][1] - 1.5) if st["rear"] == "bed" else L - 0.11 * L
+        cuts = [(f0 - 0.3, f0 + 0.3), (f1 - 0.3, f1 + 0.3), (r1 - 0.3, r1 + 0.3)]
+        for j, (a, b) in enumerate(segments(y_fend0, y_q1, cuts)):
+            xo = hw + 0.75 if f0 <= a < r1 else hw - body_inset(st, L, (a + b) / 2) + 0.12
+            k.add(tube(f"Trim_Character_Line_{sd}_{j + 1}", [(sx * xo, a + 0.4, line_z(a)), (sx * xo, b - 0.4, line_z(b))], 0.32, k.paint))
+        for j, (a, b) in enumerate(segments(gpts[0][0] + 2, gpts[5][0] - 2, cuts)):
+            xo = hw + 0.7 if f0 <= a < r1 else hw - body_inset(st, L, (a + b) / 2) + 0.1
+            k.add(tube(f"Trim_Belt_Molding_{sd}_{j + 1}", [(sx * xo, a + 0.4, belt - 0.4), (sx * xo, b - 0.4, belt - 0.4)], 0.28, k.black))
         k.add(tube(f"Mirror_Arm_{sd}", [(sx * (hw - 1), f0 + 4, belt + 1), (sx * (hw + 4), f0 + 3, belt + 3)], 0.5, k.paint))
         k.add(bx(f"Mirror_{sd}", (3.0, 3.5, 5.5), (sx * (hw + 5.5), f0 + 3, belt + 4), k.paint, 1.0))
         k.add(bx(f"Wiper_{sd}", (18, 0.6, 0.6), (sx * 10, f0 - 1, belt + 1.2), k.black, 0.2))
@@ -1653,6 +1747,21 @@ def passenger(aid, k, s):
             TB.lamp(k, f"Lamp_Tail_Stop_{sd}", (sx * (hw - 10), L, zb - 4), "Y", (9, 4), k.red, k.paint, 1.4)
             TB.lamp(k, f"Lamp_Turn_Rear_{sd}", (sx * (hw - 20), L, zb - 4), "Y", 1.6, k.amber, k.paint, 1.0)
     TB.side_markers(k, 10, L - 2, zb - 6, hw, s["length_ft"], k.paint)
+    # Head and tail lamps wrap onto the body sides: a lens on each corner's side face, cast onto the real surface.
+    ends = [o for o in k.parts if o.type == "MESH" and o.name in ("Body_Nose_Panel", "Body_Tail_Panel")]
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        f = "-X" if sx < 0 else "X"
+        # On the flat side just behind each corner (the corner curve itself would bury a side-facing lens). The front
+        # wrap is amber: it is the car's front side marker, as in most US headlamp clusters; the red tail wrap sits
+        # above the rear side marker.
+        wraps = [(f"Lamp_Head_Wrap_{sd}", 0.075 * L, zb - 3.5, k.amber)]
+        if st["rear"] != "bed":
+            wraps.append((f"Lamp_Tail_Wrap_{sd}", max(L - 0.07 * L, sk1 + 4.5), zb - 1.8, k.red))   # clear of the skirt end
+        for nm, y, z, mat in wraps:
+            c = TB.surface_point(ends, (sx * (hw + 30), y, z), f, 0.05, required=False)
+            if c:
+                TB.lamp(k, nm, c, f, (6.0, 2.6), mat, k.paint, 1.2)
     k.add(bx("Plate_Mount_Rear", (12, 0.6, 6), (0, L + 0.3, zb - 12), k.steel, 0.2))
     k.add(bx("Plate_Mount_Front", (12, 0.6, 6), (0, -0.3, gc + 5), k.steel, 0.2))
     k.add(merge("Antenna_1", [lz("Ab0", cyl_prof(0.7, 1.2), k.black, (0, yb - 6, roof + 1.0), segs=16), lz("Aw0", cyl_prof(0.12, 14, 0.04), k.black, (0, yb - 6, roof + 2.2), segs=8)]))
@@ -1712,6 +1821,7 @@ def build(aid):
     bad = TB.inspect_lamps(k)
     if bad:
         raise RuntimeError(f"{aid} lamp inspection failed: " + "; ".join(bad))
+    mirror_to_left_hand_drive(k.parts + k.marks)
     root = add_empty(f"{aid}_root", (0, 0, 0))
     for o in k.parts + k.marks:
         parent_to(o, root)
@@ -1730,6 +1840,27 @@ def build(aid):
              "standards": ["transport_standards.json"] + list(T["_sources"].values())[:3]}
     sheet.update(info)
     write_product_sheet(aid, sheet)
+
+
+def mirror_to_left_hand_drive(objs):
+    """The builders above place the driver, steering wheel, curb-side doors and 'L'/'R' parts as if +X were the
+    vehicle's right, but the game frame has the front toward -Y, where +X is the LEFT. Mirror the finished vehicle
+    across X once, so US left-hand drive (driver on +X, curb doors on -X) and every L/R name come out true.
+    Conjugating each transform by S = diag(-1, 1, 1) keeps rotations proper; each mesh is mirrored once and its
+    normals flipped. (The golf-car factory already builds in the correct frame.)"""
+    from mathutils import Matrix
+
+    S = Matrix.Diagonal((-1.0, 1.0, 1.0, 1.0))
+    meshes = set()
+    for o in objs:
+        o.matrix_basis = S @ o.matrix_basis @ S
+        o.matrix_parent_inverse = S @ o.matrix_parent_inverse @ S
+        if o.type == "MESH" and o.data.name not in meshes:
+            meshes.add(o.data.name)
+            o.data.transform(S)
+            o.data.flip_normals()
+            o.data.update()
+    bpy.context.view_layer.update()
 
 
 def _builder(aid):
