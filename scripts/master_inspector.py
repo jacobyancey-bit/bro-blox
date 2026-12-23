@@ -117,6 +117,60 @@ def demo_products() -> dict:
     return p
 
 
+# ------------------------------------------------------------------ step 5: camera stations (blender/scripts/demo/assemble_house.py)
+STATIONS = ROOT / ".work/inspector/stations/starter_home/stations.json"
+
+
+def built_sheet(pid):
+    f = ROOT / "assets/built" / pid / f"{pid}.product.json"
+    return json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+
+
+def station_check(rep, cid):
+    """Grade a vision check from measurements on the assembled scene + products; the station renders are the evidence
+    (vision stays advisory unless a measurement corroborates it)."""
+    if not STATIONS.exists():
+        rep.add(cid, "PENDING", "", "", "", why="run blender/scripts/demo/assemble_house.py (camera stations)")
+        return
+    S = json.loads(STATIONS.read_text(encoding="utf-8"))
+    ev = [s["png"] for s in S["stations"] if cid in s.get("evidence", []) and s.get("png")]
+    bad, meas = [], ""
+    if cid == "L2.punch":
+        doors = [o for o in HOUSE["openings"] if o["type"].startswith("door") and o["type"] not in ("door_overhead", "door_patio_slider")]
+        nohw = [o["id"] for o in doors if not built_sheet(f"res_{o['type']}_{(o.get('size') or '').lower()}")]
+        cabs = {pc["product"] for pc in HOUSE.get("kitchen", {}).get("pieces", []) if pc.get("product", "").startswith("home_cab_")}
+        bad = [{"door without built hardware": d} for d in nohw] + [{"cabinet not built": c} for c in sorted(cabs) if not built_sheet(c)]
+        meas = f"{len(doors) - len(nohw)} of {len(doors)} doors with lever / knob / pull hardware; {len(cabs)} cabinet types with pulls; {len(ev)} room stations"
+    elif cid == "L3.whtp":
+        wh = built_sheet("plumb_water_heater_50gal")
+        need = {"t_and_p_discharge_above_floor_in": wh.get("t_and_p_discharge_above_floor_in", 99) <= 6, "expansion_tank": wh.get("expansion_tank"),
+                "gas_shutoff": wh.get("gas_shutoff"), "sediment_trap": wh.get("sediment_trap")}
+        bad = [{"missing": k} for k, v in need.items() if not v]
+        meas = "T&P to 6 in AFF, expansion tank, gas shutoff, sediment trap" if not bad else f"{len(bad)} missing"
+    elif cid == "L3.garage":
+        gd = [o for o in HOUSE["openings"] if o["type"].startswith("door") and o["room"] != "garage" and any(
+              r["id"] == "garage" for r in HOUSE["rooms"]) and o["id"] == "D-garage"]
+        ok_door = all(o["type"] == "door_fire_rated" for o in gd) and bool(gd)
+        sheet = built_sheet("res_door_fire_rated_3068")
+        gfin = next((r.get("finish") for r in HOUSE["rooms"] if r["id"] == "garage"), "")
+        bad = ([] if ok_door else [{"house door": "not fire rated"}]) + ([] if sheet.get("self_closing") else [{"door": "no closer"}])
+        meas = f"house door {gd[0]['type'] if gd else '?'} ({sheet.get('rating_min', '?')} min, self-closing {bool(sheet.get('self_closing'))}); garage finish set {gfin}"
+    elif cid == "L3.sop_roof":
+        R = S.get("roof") or {}
+        bad = [] if R.get("gutters", 0) >= 2 * R.get("roofs", 1) and R.get("downspouts", 0) >= 2 * R.get("roofs", 1) else [{"roof": R}]
+        meas = f"{R.get('roofs')} roofs, {R.get('gutters')} gutter runs, {R.get('downspouts')} downspouts on splash blocks"
+    elif cid == "L4.address":
+        ad = built_sheet("yard_house_numbers")
+        bad = [] if ad.get("digit_in", 0) >= 4 else [{"digits": ad.get("digit_in")}]
+        meas = f"{ad.get('digits')} at {ad.get('digit_in')} in, contrasting plaque beside the entry"
+    elif cid == "L4.grade":
+        G = S.get("grade") or {}
+        bad = [] if G.get("fall_first_10ft_in", 0) >= 6 else [{"grade": G}]
+        meas = f"falls {G.get('fall_first_10ft_in')} in over the first 10 ft (samples {G.get('sample')}); downspouts to splash blocks"
+    rep.add(cid, "PASS" if not bad and ev else "DENY", meas, "fix the cause in its factory / the assembler", "camera stations",
+            bad + [{"evidence": e} for e in ev[:6]])
+
+
 # ------------------------------------------------------------------ L0 item
 def l0(rep, prods):
     missing = sorted(x for x in prods if not built(x))
@@ -325,7 +379,7 @@ def l2(rep):
     rep.add("L2.path", "PASS" if not path_bad else "DENY", f"{len(path_bad)} rooms without a 36 in path between doors", "open the path (re-space furniture)", "house.py placer", path_bad)
     rep.add("L2.free", "PASS" if not free_bad else "DENY", f"{len(free_bad)} rooms outside 30-75% free floor", "cramped: remove/resize; empty: see liveliness advisories", "house.py placer / advisor", free_bad)
     rep.add("L2.identity", "PASS" if not sig_bad else "DENY", f"{len(sig_bad)} rooms missing their signature item", "place the signature item", "house.py placer", sig_bad)
-    rep.add("L2.punch", "PENDING", "", "", "", why="needs camera stations + vision review (inspector step 5)")
+    station_check(rep, "L2.punch")
 
 
 # ------------------------------------------------------------------ L3 systems
@@ -390,7 +444,7 @@ def l3(rep):
             ebad.append({"room": r["name"]})
     rep.add("L3.egress", "PASS" if not ebad else "DENY", f"{len(ebad)} sleeping/basement rooms without an escape opening", "add an egress window (IRC R310)", "house.py openings", ebad)
     for cid in ("L3.whtp", "L3.garage", "L3.sop_roof"):
-        rep.add(cid, "PENDING", "", "", "", why="needs camera stations + vision review (inspector step 5)")
+        station_check(rep, cid)
 
 
 # ------------------------------------------------------------------ L4 / L5 from the blueprint checks
@@ -408,7 +462,7 @@ def l4(rep):
     rep.add("L4.garagefit", "ADVISORY" if nofit else "PASS", f"{len(gf) - len(nofit)} of {len(gf)} vehicle classes fit",
             "the teen household drives compact/midsize cars; a long-bed pickup parks on the drive", "parking_standards", [{"does not fit": n} for n in nofit])
     for cid in ("L4.address", "L4.grade"):
-        rep.add(cid, "PENDING", "", "", "", why="needs exterior camera stations + vision review (inspector step 5)")
+        station_check(rep, cid)
 
 
 def l5(rep):

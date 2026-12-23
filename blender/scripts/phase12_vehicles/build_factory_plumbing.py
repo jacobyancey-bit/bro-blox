@@ -501,8 +501,23 @@ def build_fixture(aid, k):
         tube(k, "TPValve", [(r - 1, 0, h - 6), (r + 2, 0, h - 6)], 0.8, k.brass, n=4)
         tube(k, "TPDischarge", [(r + 2, 0, h - 6), (r + 2, 0, 6)], 0.875, k.copper, n=10)
         tube(k, "DrainValve", [(0, -r, 8), (0, -r - 2, 8)], 0.75, k.brass, n=4)
-        k.port("Gas", (-3, -r, 13), 0.5, "npt"); k.port("Vent", (0, 2, h + 8), 3.0, "dwv_hub")
-        return {"gallons": 50, "first_hour_gal": f["first_hour_gal"], "standard": "ANSI Z21.10.1", "t_and_p_discharge_above_floor_in": 6}
+        # thermal expansion tank on the cold inlet (IPC 607.3.2, closed system with a check / PRV at the main)
+        tube(k, "ExpansionTank_Tee", [(-5, 0, h + 4), (-5, 0, h + 7), (-11, 0, h + 7)], 0.9, k.copper, n=6)
+        k.add(lathe("ExpansionTank", [(0, 0), (4.0 * IN, 0.6 * IN), (4.0 * IN, 9.0 * IN), (3.2 * IN, 11.0 * IN), (0.8 * IN, 11.6 * IN), (0, 11.6 * IN)],
+                    M("pex_blue", 0.4), segs=48, location=(-11 * IN, 0, (h - 5) * IN)))
+        # gas supply: shutoff valve within 6 ft + sediment trap (tee + capped drip leg) before the control (IRC G2419.4 / G2420.5)
+        gx, gy = -r - 4, -r + 1
+        steel = k.dark
+        tube(k, "GasPipe_Riser", [(gx, gy, 13), (gx, gy, 66)], 0.84, steel, n=10)
+        tube(k, "GasPipe_Branch", [(gx, gy, 13), (-2.5, -r - 1.2, 13)], 0.84, steel, n=6)
+        tube(k, "GasShutoff_Valve", [(gx, gy, 38), (gx, gy, 41)], 1.4, k.brass, n=4)
+        box(k, "GasShutoff_Lever", gx - 0.3, gx + 0.3, gy - 4.2, gy - 0.6, 39.2, 39.8, M("pex_red", 0.5), bevel=0.2)
+        tube(k, "SedimentTrap_DripLeg", [(gx, gy, 13), (gx, gy, 6)], 0.84, steel, n=6)
+        disc(k, "SedimentTrap_Cap", (gx, gy, 5.6), 0.62, 0.6, steel)
+        k.port("Gas", (gx, gy, 66), 0.5, "npt"); k.port("Vent", (0, 2, h + 8), 3.0, "dwv_hub")
+        return {"gallons": 50, "first_hour_gal": f["first_hour_gal"], "standard": "ANSI Z21.10.1", "t_and_p_discharge_above_floor_in": 6,
+                "expansion_tank": True, "gas_shutoff": True, "sediment_trap": True,
+                "rule": "IPC 504.6 T&P to 6 in AFF; IPC 607.3.2 expansion tank; IRC G2419.4 sediment trap, G2420.5 shutoff"}
     if aid == "plumb_water_main_set":
         tube(k, "ServicePipe", [(-14, 0, 6), (14, 0, 6)], PIPE["copper_l"]["1"]["od"], k.copper, n=14)
         tube(k, "RiserPipe", [(-14, 0, 0), (-14, 0, 6)], PIPE["copper_l"]["1"]["od"], k.copper, n=6)    # service rises through the slab

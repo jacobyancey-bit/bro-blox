@@ -26842,13 +26842,13 @@
       "output_glb": "public/models/phase12_vehicles/plumb_water_heater_50gal.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "7090b907bc44338b37f72a84a9fef983e2a7fc15ee01291c9d42a7e6a888066a",
-      "last_checked_utc": "2026-12-22T20:05:55.200317+00:00",
+      "source_sha256": "e2bbedf7b02b3bdbb2dd7a53f91b18fee7f12b47df5eecfdf720092bb91b0223",
+      "last_checked_utc": "2026-12-23T02:46:34.051208+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/plumb_water_heater_50gal/qa_report.json",
       "last_stats": {
-        "vertices": 2320,
-        "tris": 4468,
+        "vertices": 4162,
+        "tris": 8080,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Plumb_Enamel_White",
@@ -26857,20 +26857,22 @@
           "Plumb_copper",
           "Plumb_pex_blue",
           "Plumb_pex_blue.001",
+          "Plumb_pex_blue.002",
           "Plumb_pex_red",
+          "Plumb_pex_red.001",
           "Plumb_pex_white",
           "Plumb_pvc_dwv"
         ],
         "bbox_xyz": [
-          2.2031,
-          2.1833,
+          2.4281,
+          2.2667,
           5.6667
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/plumb_water_heater_50gal/qa_report.json",
-      "size_bytes": 83884
+      "size_bytes": 145680
     },
     {
       "asset_id": "plumb_water_main_set",

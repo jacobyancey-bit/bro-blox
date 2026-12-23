@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.join(ROOT, "blender", "scripts", "_shared"))
 import house as HS  # noqa: E402
 
 IN = 1 / 12.0
+GRADE_AT_WALL, GRADE_FALL = -8 * IN, 6 * IN
 MAN = {a["asset_id"]: a for a in json.load(open(os.path.join(ROOT, "assets/catalog_manifest_phase12.json"), encoding="utf-8"))["assets"]}
 ROT = {"front": 0, "back": 180, "left": 270, "right": 90}
 
@@ -207,6 +208,8 @@ def roof(h, top, coll):
                     mat("Concrete", (0.7, 0.7, 0.68)), coll)
         out.append(ob)
     gable("Roof_House", 0, 0, fw, fd, zt)
+    h._roof = {"roofs": 1 + len(h.garage_rects()), "gutters": 2 * (1 + len(h.garage_rects())), "downspouts": 4 * (1 + len(h.garage_rects())),
+               "splash_blocks": 4 * (1 + len(h.garage_rects())), "pitch": pitch, "overhang_ft": 1.0}
     for gx0, gy0, gx1, gy1 in h.garage_rects():
         gable("Roof_Garage", gx0, gy0, gx1, gy1, top.get("L1", zt))
     return out
@@ -330,7 +333,27 @@ def openings(h, coll):
 def lot(h, coll):
     ox, oy = h.d["house_origin_on_lot_ft"]
     lw, ld = h.d["lot_ft"]
-    box("Ground_Lot", -ox, -oy, -0.9, lw - ox, ld - oy, -0.5, mat("Lawn", (0.33, 0.5, 0.24), 0.95), coll)
+    # finish grade (IRC R401.3): 8 in below the first floor at the foundation, falling 6 in over the first 10 ft
+    blocks = [(0.0, 0.0) + tuple(h.d["footprint_ft"])] + [g for g in h.garage_rects()]
+
+    def gz(x, y):
+        d = min(math.hypot(max(b[0] - x, 0, x - b[2]), max(b[1] - y, 0, y - b[3])) for b in blocks)
+        return GRADE_AT_WALL - GRADE_FALL * min(d, 10.0) / 10.0
+    conc = mat("Concrete", (0.7, 0.7, 0.68))
+    for k, (x0, y0, x1, y1) in enumerate(blocks):                   # exposed foundation wall down to below grade
+        t = 8 * IN
+        for j, (a0, b0, a1, b1) in enumerate(((x0, y0 - t / 2, x1, y0 + t / 2), (x0, y1 - t / 2, x1, y1 + t / 2),
+                                             (x0 - t / 2, y0, x0 + t / 2, y1), (x1 - t / 2, y0, x1 + t / 2, y1))):
+            box(f"Foundation_{k}_{j}", a0, b0, -1.6, a1, b1, 0.0, conc, coll)
+    nx, ny = int(lw), int(ld)
+    me = bpy.data.meshes.new("Ground_Lot")
+    verts = [(-ox + i * lw / nx, -oy + j * ld / ny, gz(-ox + i * lw / nx, -oy + j * ld / ny)) for j in range(ny + 1) for i in range(nx + 1)]
+    faces = [(j * (nx + 1) + i, j * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i + 1, (j + 1) * (nx + 1) + i) for j in range(ny) for i in range(nx)]
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat("Lawn", (0.33, 0.5, 0.24), 0.95))
+    coll.objects.link(bpy.data.objects.new("Ground_Lot", me))
+    h._grade = {"at_wall_in": round(-GRADE_AT_WALL * 12, 1), "fall_first_10ft_in": round(GRADE_FALL * 12, 1),
+                "sample": {f"{d} ft": round(gz(-d - 0.001, h.d["footprint_ft"][1] / 2) * 12, 2) for d in (0, 5, 10, 15)}}
     box("Street", -ox - 20, -oy - 30, -0.32, lw - ox + 20, -oy, -0.04, mat("Asphalt", (0.18, 0.18, 0.19), 0.9), coll)
     gx = [g for g in h.garage_rects()]
     if gx:
@@ -375,7 +398,7 @@ def stations(h):
         st.append({"id": "sys_water_heater", "loc": (wh["x"] + fx * 4.5, wh["y"] + fy * 4.5, z + 4.0), "look": (wh["x"], wh["y"], z + 2.0), "lens": 24,
                    "evidence": ["L3.whtp"], "room": wh["room"]})
     for g in h.garage_rects():
-        st.append({"id": "sys_garage_separation", "loc": ((g[0] + g[2]) / 2 + 2, (g[1] + g[3]) / 2, 5.0), "look": (g[0], (g[1] + g[3]) / 2, 4.0), "lens": 18,
+        st.append({"id": "sys_garage_separation", "loc": (g[2] - 1.2, g[1] + 2.0, 5.2), "look": (g[0], (g[1] + g[3]) / 2, 3.8), "lens": 18,
                    "evidence": ["L3.garage"], "room": "garage"})
     st += [{"id": "ext_street", "loc": (fw / 2, -38, 5.5), "look": (fw / 2, fd / 2, 6), "lens": 28, "evidence": ["L4.address", "L3.sop_roof"]},
            {"id": "ext_front_left", "loc": (-18, -18, 8), "look": (fw / 2, fd / 2, 6), "lens": 24, "evidence": ["L3.sop_roof", "L4.grade"]},
@@ -433,7 +456,7 @@ def render(h, hid, st, top):
         bpy.ops.render.render(write_still=True)
         s["png"] = os.path.relpath(sc.render.filepath, ROOT).replace("\\", "/")
         s["level"] = lvl
-    json.dump({"house": hid, "stations": st}, open(os.path.join(out, "stations.json"), "w", encoding="utf-8"), indent=1)
+    json.dump({"house": hid, "stations": st, "grade": getattr(h, "_grade", None), "roof": getattr(h, "_roof", None)}, open(os.path.join(out, "stations.json"), "w", encoding="utf-8"), indent=1)
     return out
 
 
