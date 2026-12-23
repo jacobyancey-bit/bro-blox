@@ -6,7 +6,7 @@
     "multitool": "Folding pocket multitool archetype (stainless): needle-nose pliers with wire cutters, 4 in closed, locking blades and drivers in two handle channels",
     "ansi_isea_105": "ANSI/ISEA 105-2016 work gloves: leather palm, gauntlet or knit cuff; adult M about 9.5 in long, 3.5 in palm width; teen sizes S/M",
     "phone_6in": "6.1 in class smartphone archetype: about 2.8 x 5.8 x 0.31 in, rounded corners, glass front, camera module, side buttons, USB-C (USB-IF) port",
-    "trade_tool_storage": "Rolling tool cabinet + top chest trade sizes: 42 in wide x 18 in deep cabinet on 5 in casters (2 swivel with brakes, 2 rigid), ball-bearing drawer slides, keyed lock, full-width pulls, side push handle; matching 42 x 16 in top chest with lift lid and piano hinge; about 54 in overall"
+    "trade_tool_storage": "Rolling tool cabinet + top chest trade sizes: 42 in wide x 18 in deep cabinet on 5 in casters (2 swivel with brakes, 2 rigid), ball-bearing drawer slides, keyed lock, full-width pulls, side push handle; matching 42 x 16 in top chest with lift lid and piano hinge; about 54 in overall; empty weight about 200 lb cabinet + 85 lb top chest"
   },
   "items": {
     "tool_shovel_round_point": {
@@ -102,7 +102,8 @@
         0.18,
         0.16
       ],
-      "source": "trade_tool_storage"
+      "source": "trade_tool_storage",
+      "mass_lb": 285
     }
   }
 }
