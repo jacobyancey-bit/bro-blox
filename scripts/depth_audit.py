@@ -283,6 +283,10 @@ def d3(card, P, names) -> list[str]:
     miss = check_parts(s.get("parts"), names)
     lo, hi = _bbox(P)
     if kind in ("floor", "surface", "ground"):
+        if s.get("anchored"):       # stakes / footings / bolts go below grade by design: rest on what stays above
+            above = [p for p in P if not re.search(s["anchored"], p["name"], re.I)]
+            if above:
+                lo, _ = _bbox(above)
         if abs(lo[2]) > 0.5 * IN:
             miss.append(f"rests at z={lo[2] * 12:.2f} in (must sit on z=0 within 0.5 in)")
         foot = [p for p in P if p["lo"][2] - lo[2] < 1.0 * IN]
@@ -290,6 +294,9 @@ def d3(card, P, names) -> list[str]:
         if foot and s.get("stable", True) and not anchored:
             flo, fhi = _bbox(foot)
             vol = [max(1e-9, (p["hi"][0] - p["lo"][0]) * (p["hi"][1] - p["lo"][1]) * (p["hi"][2] - p["lo"][2])) for p in P]
+            if s.get("ballast"):    # water / sand filled base (portable hoops, sign bases): weight it by its fill density
+                bx = s.get("ballast_x", 8.0)
+                vol = [v * (bx if re.search(s["ballast"], p["name"], re.I) else 1.0) for v, p in zip(vol, P)]
             cx = sum(v * (p["lo"][0] + p["hi"][0]) / 2 for v, p in zip(vol, P)) / sum(vol)
             cy = sum(v * (p["lo"][1] + p["hi"][1]) / 2 for v, p in zip(vol, P)) / sum(vol)
             if not (flo[0] <= cx <= fhi[0] and flo[1] <= cy <= fhi[1]):

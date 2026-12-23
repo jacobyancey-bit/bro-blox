@@ -214,6 +214,9 @@ def build_item(aid):
                                   round_in=t * 0.46, segs=5))
             objs.append(soft_slab(f"Accent_Dobby_{i}", fd * 0.98, 0.9, t * 0.18, accent, (0.0, fw / 2 - 1.6, z + t * 0.88),
                                   round_in=0.05, segs=2))
+            # folded hem at the opposite end (~0.5 in, turned twice)
+            objs.append(soft_slab(f"Trim_Hem_{i}", fd * 0.99, 0.5, t * 0.12, cloth, (0.0, -fw / 2 + 0.45, z + t * 0.9),
+                                  round_in=0.04, segs=2))
             z += t * 0.95
         size, center = (fd + 0.5, fw + 0.5, z), (0, 0, z / 2)
         sockets = [("Socket_Shelf", (0, 0, 0))]

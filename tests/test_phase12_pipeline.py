@@ -745,6 +745,60 @@ class Plant(unittest.TestCase):
             self.assertIn(it["source"], T["_sources"], aid)
             self.assertGreater(it["mass_lb"], 0, aid)
 
+    def test_household_line(self):
+        """Household goods (demo wave 2 starter home): every household_standards item is in the factory ID TABLE, the
+        manifest and a depth card and cites a listed source; ADA 604.7 / 603.3 and NFPA 10 mount limits hold."""
+        H = json.loads((ROOT / "assets/standards/household_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_household.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        for aid, it in H["items"].items():
+            self.assertIn(f'"{aid}"', src, aid)
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], H["_sources"], aid)
+        tp = H["items"]["bath_tp_holder"]
+        self.assertTrue(15 <= tp["mount_aff_in"] <= 48 and 7 <= tp["front_of_wc_in"] <= 9, "ADA 604.7")
+        ext = H["items"]["home_fire_extinguisher"]
+        self.assertLessEqual(ext["top_max_aff_in"], 60, "NFPA 10: top <= 5 ft for < 40 lb")
+        self.assertLess(ext["mass_lb"], 40)
+
+    def test_appliances_line(self):
+        """Appliances + HVAC (demo wave 2 starter home): every appliance_standards item is in the factory ID TABLE, the
+        manifest and a depth card, cites a listed source, and floor units match the home_standards footprint house.py
+        plans with; every corded unit's plug has a receptacle mapping."""
+        A = json.loads((ROOT / "assets/standards/appliance_standards.json").read_text(encoding="utf-8"))
+        home = json.loads((ROOT / "assets/standards/home_standards.json").read_text(encoding="utf-8"))["items"]
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_appliances.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        dc = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))
+        for aid, it in A["items"].items():
+            self.assertIn(f'"{aid}"', src, aid)
+            self.assertIn(aid, man, aid)
+            self.assertTrue(any(re.match(m, aid) for c in dc["cards"] for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], A["_sources"], aid)
+            self.assertTrue(aid in home or "size_in" in it, f"{aid}: no footprint")
+            if "plug" in it:
+                self.assertIn(it["plug"], dc["plug_receptacles"], aid)
+        self.assertEqual(A["items"]["home_dryer"]["plug"], "nema_14_30p", "NEC 250.140 4-wire dryer cord")
+
+    def test_home_lighting_line(self):
+        """Home light fixtures (demo wave 2): every fixture_standards item is in the factory ID TABLE, the manifest and a
+        depth card, routes to home_lighting ahead of the portable-lights `light_` prefix, and fans keep 84 in blade height."""
+        F = json.loads((ROOT / "assets/standards/fixture_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_home_lighting.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        fac = json.loads((ROOT / "assets/factory/factories.json").read_text(encoding="utf-8"))["factories"]["home_lighting"]
+        for aid, it in F["items"].items():
+            self.assertIn(f'"{aid}"', src, aid)
+            self.assertIn(aid, man, aid)
+            self.assertIn(aid, fac["prefixes"], aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], F["_sources"], aid)
+            if it["family"] == "ceiling_fan":
+                self.assertGreaterEqual(it["blade_aff_min_in"], 84, "UL 507")
+
     def test_transport_line(self):
         """Transport line (user 2026-12-22): every fleet_ vehicle is in the factory ID TABLE, the manifest and a depth card;
         every axle tire is a standard size; the TRANSPORTATION CODE self-test passes (bridge formula, axle/gross limits,

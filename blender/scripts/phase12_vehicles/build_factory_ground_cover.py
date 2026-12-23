@@ -53,6 +53,11 @@ def sod_roll(name_soil, name_grass, w, l, t, soil, grass, turns_res=90):
     for a, b in zip(ring_g, ring_g[1:]):
         for k in range(4):
             bm_g.faces.new([a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]])
+    # the lowest point of the outer turn is below r_out by up to one slab thickness: set the roll down on the ground
+    zmin = min(v.co.z for bm in (bm_s, bm_g) for v in bm.verts)
+    for bm in (bm_s, bm_g):
+        for v in bm.verts:
+            v.co.z -= zmin
     return flora._finish(name_soil, bm_s, soil, sharp=60), flora._finish(name_grass, bm_g, grass, sharp=60), r_out
 
 
@@ -70,7 +75,7 @@ def build_ground(aid):
     d = g["depth_in"] / 12
     objs = []
     if g.get("rolled"):
-        s_ob, g_ob, r_out = sod_roll("Sod_Soil", "Sod_Grass", w, l, d, soil, surf)
+        s_ob, g_ob, r_out = sod_roll("Body_Soil", "Sod_Grass", w, l, d, soil, surf)
         objs += [s_ob, g_ob]
         size, center = (w, 2 * r_out, 2 * r_out), (0, 0, r_out)
     else:

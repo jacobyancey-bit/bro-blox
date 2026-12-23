@@ -204,6 +204,1783 @@
   ],
   "cards": [
     {
+      "id": "hh_area_rug",
+      "label": "room area rug",
+      "match": [
+        "^home_rug_9x12"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "field": "body_field",
+          "binding": "binding"
+        }
+      },
+      "D2": {
+        "parts": {
+          "rug pad": "rug_pad"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "body_field",
+            "min_verts": 1000,
+            "why": "rippled pile, not a flat card"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_curtains",
+      "label": "window curtain set",
+      "match": [
+        "^home_curtain_set"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "panels": "curtain_panel",
+          "rod": "curtain_rod"
+        }
+      },
+      "D2": {
+        "parts": {
+          "brackets": "rod_bracket",
+          "finials": "finial",
+          "tiebacks": "tieback"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "rod_bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "curtain_panel",
+            "min": 2,
+            "why": "pair of panels"
+          },
+          {
+            "count": "rod_bracket",
+            "min": 2,
+            "why": "a bracket each side"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_shower_curtain",
+      "label": "shower curtain + liner + rod",
+      "match": [
+        "^home_shower_curtain_set"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "curtain": "shower_curtain",
+          "rod": "shower_rod"
+        }
+      },
+      "D2": {
+        "parts": {
+          "liner": "curtain_liner",
+          "rings": "curtain_ring",
+          "flanges": "rod_flange"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "rod_flange"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "curtain_ring",
+            "min": 10,
+            "why": "12 rings on a 72 in curtain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ceiling_fan",
+      "label": "ceiling fan with light kit",
+      "match": [
+        "^light_fan_"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "canopy": "canopy",
+          "motor": "motor_housing",
+          "blades": "blade_\\d",
+          "blade irons": "blade_iron"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hanger bracket": "hanger_bracket",
+          "light kit": "light_kit|bulb",
+          "pull chains": "pull_chain",
+          "switch housing": "switch_housing"
+        },
+        "ports": {
+          "fan-rated box": "port_box"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "hanger_bracket|canopy"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "blade_iron",
+            "min": 4,
+            "why": "one iron per blade"
+          },
+          {
+            "count": "blade_screws",
+            "min": 4,
+            "why": "blade screws"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chandelier",
+      "label": "candle-arm chandelier",
+      "match": [
+        "^light_chandelier"
+      ],
+      "budget": "light",
+      "D1": {
+        "parts": {
+          "canopy": "canopy",
+          "column": "column",
+          "arms": "arm_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "chain": "chain",
+          "crossbar": "crossbar",
+          "sockets": "lampholder",
+          "bulbs": "bulb",
+          "bobeches": "bobeche",
+          "finial": "finial"
+        },
+        "ports": {
+          "box": "port_box"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "crossbar|canopy"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "candle_sleeve",
+            "min": 4,
+            "why": "candle sleeves per arm"
+          },
+          {
+            "part": "chain",
+            "min_verts": 300,
+            "why": "linked chain, not a rod"
+          }
+        ]
+      }
+    },
+    {
+      "id": "range_gas",
+      "label": "gas kitchen range",
+      "match": [
+        "^home_range_30_gas"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "body": "body",
+          "cooktop": "cooktop",
+          "burners": "burner",
+          "knobs": "knob",
+          "oven door": "oven_door",
+          "handle": "handle",
+          "window": "window"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cord": "power_cord",
+          "plug": "plug",
+          "anti-tip bracket": "anti_?tip",
+          "gas inlet": "gas_inlet"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "floor",
+        "parts": {
+          "leveling feet / kick": "level|foot|kick|drawer"
+        }
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "grate",
+            "min": 2,
+            "why": "continuous cast grates"
+          },
+          {
+            "count": "rack",
+            "min": 2,
+            "why": "oven racks"
+          },
+          {
+            "count": "burner_cap",
+            "min": 4,
+            "why": "4 sealed burners"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dishwasher",
+      "label": "built-in dishwasher",
+      "match": [
+        "^home_dishwasher"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "tub": "body_tub",
+          "door": "door_panel",
+          "controls": "control"
+        }
+      },
+      "D2": {
+        "parts": {
+          "handle": "handle",
+          "toe kick": "toe_kick",
+          "counter brackets": "counter_bracket",
+          "racks": "dish_rack",
+          "spray arm": "spray_arm",
+          "cord": "power_cord"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "counter_bracket",
+            "min": 2,
+            "why": "UL 749 under-counter anchoring"
+          },
+          {
+            "count": "dish_rack",
+            "min": 2,
+            "why": "upper + lower racks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "washer",
+      "label": "front-load clothes washer",
+      "match": [
+        "^home_washer"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cabinet": "body_cabinet",
+          "door": "door_ring|door_glass",
+          "drum": "drum"
+        }
+      },
+      "D2": {
+        "parts": {
+          "controls": "control_knob|display",
+          "detergent drawer": "detergent",
+          "inlets": "inlet_",
+          "drain hose": "drain_hose",
+          "cord": "power_cord"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "inlet_",
+            "min": 2,
+            "why": "hot + cold hose inlets"
+          },
+          {
+            "count": "leveling_foot",
+            "min": 4,
+            "why": "leveling feet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dryer",
+      "label": "front-load clothes dryer",
+      "match": [
+        "^home_dryer"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cabinet": "body_cabinet",
+          "door": "door_ring|door_glass",
+          "drum": "drum"
+        }
+      },
+      "D2": {
+        "parts": {
+          "lint screen": "lint_screen",
+          "exhaust collar": "exhaust_collar",
+          "controls": "control_knob|display",
+          "cord": "power_cord",
+          "strain relief": "strain_relief"
+        },
+        "plug": "nema_14_30p"
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "plug_prong",
+            "min": 1,
+            "why": "4-prong 14-30P head"
+          },
+          {
+            "count": "leveling_foot",
+            "min": 4,
+            "why": "leveling feet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dehumidifier",
+      "label": "portable dehumidifier",
+      "match": [
+        "^home_dehumidifier"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cabinet": "body_cabinet",
+          "bucket": "water_bucket"
+        }
+      },
+      "D2": {
+        "parts": {
+          "grille": "intake_grille",
+          "louver": "outlet_louver",
+          "casters": "caster",
+          "drain fitting": "drain_fitting",
+          "controls": "control_panel",
+          "cord": "power_cord"
+        },
+        "plug": "nema_5_15p"
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "caster",
+            "min": 4,
+            "why": "4 casters"
+          }
+        ]
+      }
+    },
+    {
+      "id": "furnace",
+      "label": "96% gas furnace (upflow)",
+      "match": [
+        "^hvac_furnace"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "cabinet": "furnace_cabinet",
+          "doors": "burner_door|blower_door"
+        }
+      },
+      "D2": {
+        "parts": {
+          "PVC vent + intake": "vent_pipe|intake_pipe",
+          "condensate trap": "condensate_trap",
+          "gas shutoff": "gas_shutoff",
+          "sediment trap": "sediment_trap",
+          "door switch": "door_safety_switch",
+          "service switch": "service_switch",
+          "filter": "filter_"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "vent_pipe|intake_pipe",
+            "min": 2,
+            "why": "2-pipe direct vent"
+          },
+          {
+            "count": "sediment_trap",
+            "min": 2,
+            "why": "drip leg + cap (IRC G2419.4)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "evap_coil",
+      "label": "cased A-coil",
+      "match": [
+        "^hvac_evap_coil"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "casing": "coil_casing",
+          "coil slabs": "coil_slab"
+        }
+      },
+      "D2": {
+        "parts": {
+          "suction stub": "suction_line",
+          "liquid stub": "liquid_line",
+          "drains": "condensate_drain",
+          "drain pan": "drain_pan",
+          "access panel": "access_panel"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "condensate_drain",
+            "min": 2,
+            "why": "primary + secondary drain"
+          },
+          {
+            "count": "coil_slab",
+            "min": 2,
+            "why": "A-frame slabs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "range_hood",
+      "label": "ducted range hood",
+      "match": [
+        "^hvac_range_hood"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "canopy": "hood_canopy"
+        }
+      },
+      "D2": {
+        "parts": {
+          "filters": "baffle_filter",
+          "lights": "hood_light",
+          "controls": "control_button",
+          "duct collar": "duct_collar",
+          "damper": "backdraft_damper"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "cabinet_screws|hood_canopy"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "baffle_filter",
+            "min": 2,
+            "why": "grease filters"
+          },
+          {
+            "count": "control_button",
+            "min": 3,
+            "why": "fan speeds + light"
+          }
+        ]
+      }
+    },
+    {
+      "id": "return_grille",
+      "label": "filter return grille",
+      "match": [
+        "^hvac_return_filter_grille"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "frame": "grille_frame",
+          "door": "grille_door"
+        }
+      },
+      "D2": {
+        "parts": {
+          "louvers": "louver",
+          "latches": "door_latch",
+          "hinge": "door_hinge",
+          "filter": "filter_media"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "frame_screws|grille_frame"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "louver",
+            "min": 8,
+            "why": "louvered face"
+          },
+          {
+            "count": "door_latch",
+            "min": 2,
+            "why": "quarter-turn latches"
+          }
+        ]
+      }
+    },
+    {
+      "id": "thermostat_smart",
+      "label": "smart thermostat",
+      "match": [
+        "^hvac_thermostat"
+      ],
+      "budget": "electrical_device",
+      "D1": {
+        "parts": {
+          "body": "thermostat_body",
+          "display": "display"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wall plate": "wall_plate",
+          "terminals": "terminal_"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "wall_plate|plate_screws"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "terminal_",
+            "min": 5,
+            "why": "R C W Y G terminals (C-wire)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bath_fan",
+      "label": "bath exhaust fan",
+      "match": [
+        "^hvac_bath_fan"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "grille": "fan_grille",
+          "housing": "fan_housing"
+        }
+      },
+      "D2": {
+        "parts": {
+          "blower": "blower_wheel",
+          "duct collar": "duct_collar",
+          "damper": "backdraft_damper",
+          "joist brackets": "joist_bracket"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "joist_bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "joist_bracket",
+            "min": 2,
+            "why": "hangs between joists"
+          },
+          {
+            "count": "grille_spring",
+            "min": 1,
+            "why": "grille torsion springs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_towel_bar",
+      "label": "towel bar",
+      "match": [
+        "^bath_towel_bar"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "bar": "towel_bar",
+          "posts": "post_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "flanges": "flange",
+          "set screws": "set_screw"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "flange"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "set_screw",
+            "min": 2,
+            "why": "set screws lock each post to its wall bracket"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_towel_ring",
+      "label": "towel ring",
+      "match": [
+        "^bath_towel_ring"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "ring": "towel_ring",
+          "arm": "ring_arm"
+        }
+      },
+      "D2": {
+        "parts": {
+          "flange": "flange",
+          "hinge": "hinge",
+          "set screw": "set_screw"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "flange"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "set_screw",
+            "min": 1,
+            "why": "set screw on the wall bracket"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_tp_holder",
+      "label": "toilet paper holder",
+      "match": [
+        "^bath_tp_holder"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "arms": "arm_",
+          "roller": "spring_roller"
+        }
+      },
+      "D2": {
+        "parts": {
+          "flanges": "flange",
+          "roll": "paper_roll"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "flange"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flange",
+            "min": 2,
+            "why": "two-post holder"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_bath_set",
+      "label": "bath counter accessory set",
+      "match": [
+        "^home_bath_accessory_set"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "tray": "tray",
+          "soap dispenser": "soap_dispenser"
+        }
+      },
+      "D2": {
+        "parts": {
+          "pump": "pump_",
+          "toothbrush holder": "toothbrush_holder",
+          "tumbler": "tumbler"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "pump_",
+            "min": 2,
+            "why": "pump neck + spout"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_vanity_mirror",
+      "label": "frameless vanity mirror",
+      "match": [
+        "^home_mirror_vanity"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "glass": "mirror_glass"
+        }
+      },
+      "D2": {
+        "parts": {
+          "clips": "mirror_clip"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "mirror_clip"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "mirror_clip",
+            "min": 4,
+            "why": "2 bottom J-clips + 2 top clips carry the glass"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_mat",
+      "label": "floor mat (bath / entry)",
+      "match": [
+        "^home_bath_mat",
+        "^home_mat_welcome"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "mat": "body_mat"
+        }
+      },
+      "D2": {
+        "parts": {
+          "non-slip backing": "backing",
+          "edge binding": "binding"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "binding|backing",
+            "min": 2,
+            "why": "bound edge + non-slip back"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_broom",
+      "label": "angle broom",
+      "match": [
+        "^clean_broom"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "head": "broom_head",
+          "bristles": "bristles",
+          "handle": "broom_handle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "ferrule": "ferrule",
+          "hang cap": "hang_cap"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "ferrule|hang_cap",
+            "min": 2,
+            "why": "handle ferrule + hang cap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_dustpan",
+      "label": "upright dustpan",
+      "match": [
+        "^clean_dustpan"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "pan": "pan_floor",
+          "handle": "dustpan_handle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "rubber lip": "pan_lip",
+          "grip": "grip",
+          "sides": "pan_side"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "pan_side",
+            "min": 2,
+            "why": "two side walls"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_mop_bucket",
+      "label": "mop bucket + wringer + mop",
+      "match": [
+        "^clean_mop_bucket"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "bucket": "bucket_shell",
+          "mop": "mop_handle|mop_head"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wringer": "wringer",
+          "bail": "bail"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "wringer",
+            "min": 2,
+            "why": "wringer basket + lever"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_caddy",
+      "label": "cleaning caddy",
+      "match": [
+        "^clean_caddy"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "caddy": "caddy_floor|caddy_walls",
+          "handle": "caddy_handle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "spray bottles": "spray_bottle",
+          "triggers": "trigger",
+          "sponge": "sponge",
+          "brush": "brush"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "spray_bottle",
+            "min": 2,
+            "why": "two trigger sprayers"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_vacuum",
+      "label": "upright vacuum",
+      "match": [
+        "^clean_vacuum_upright"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "nozzle": "nozzle_head",
+          "body": "motor_body",
+          "dust cup": "dust_cup",
+          "handle": "handle_tube"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wheels": "wheel_",
+          "cord": "power_cord",
+          "plug": "plug",
+          "cord hooks": "cord_hook"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "cord_hook",
+            "min": 2,
+            "why": "UL 1017 cord storage: upper + lower hooks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_hamper",
+      "label": "lidded laundry hamper",
+      "match": [
+        "^home_hamper"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "body": "hamper_body",
+          "lid": "hamper_lid"
+        }
+      },
+      "D2": {
+        "parts": {
+          "handles": "hamper_handle",
+          "liner": "liner",
+          "knob": "knob"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "hamper_handle",
+            "min": 2,
+            "why": "carry handles both ends"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_laundry_basket",
+      "label": "laundry basket",
+      "match": [
+        "^home_laundry_basket"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "floor": "basket_floor",
+          "walls": "basket_walls"
+        }
+      },
+      "D2": {
+        "parts": {
+          "rim": "basket_rim",
+          "handles": "basket_handle",
+          "vents": "vent_slot"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "basket_handle",
+            "min": 2,
+            "why": "handles both ends"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_ironing_board",
+      "label": "ironing board (set up)",
+      "match": [
+        "^home_ironing_board"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "deck": "board_deck",
+          "legs": "leg_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "cover": "cover_pad",
+          "iron rest": "iron_rest",
+          "height lever": "height_lever",
+          "feet": "foot_cap"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "leg_",
+            "min": 4,
+            "why": "scissor legs, two frames"
+          },
+          {
+            "count": "foot_cap",
+            "min": 4,
+            "why": "rubber feet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_bin_stack",
+      "label": "lidded storage bins",
+      "match": [
+        "^home_storage_bin_set"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "bins": "bin_body",
+          "lids": "bin_lid"
+        }
+      },
+      "D2": {
+        "parts": {
+          "latches": "bin_latch"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bin_latch",
+            "min": 2,
+            "why": "latching lid handles"
+          },
+          {
+            "count": "bin_body",
+            "min": 3,
+            "why": "3-bin stack"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_toy_organizer",
+      "label": "toy bin organizer",
+      "match": [
+        "^home_toy_bin_set"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "frame sides": "frame_side",
+          "bins": "toy_bin"
+        }
+      },
+      "D2": {
+        "parts": {
+          "shelves": "frame_shelf",
+          "top": "frame_top"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "toy_bin",
+            "min": 6,
+            "why": "removable bins"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_shoe_rack",
+      "label": "2-tier shoe rack",
+      "match": [
+        "^home_shoe_rack"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "posts": "frame_post",
+          "rails": "tier_rail"
+        }
+      },
+      "D2": {
+        "parts": {
+          "feet": "foot_cap"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "tier_rail",
+            "min": 6,
+            "why": "3 rails per tier"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_coat_hooks",
+      "label": "wall coat-hook rail",
+      "match": [
+        "^home_coat_hooks"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "rail": "hook_rail",
+          "hooks": "coat_hook"
+        }
+      },
+      "D2": {
+        "parts": {
+          "screws": "rail_screw",
+          "hat hooks": "hat_hook"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "rail_screw|hook_rail"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "coat_hook",
+            "min": 3,
+            "why": "row of hooks"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_closet",
+      "label": "closet shelf + rod",
+      "match": [
+        "^home_closet_rod_shelf"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "shelf": "closet_shelf",
+          "rod": "closet_rod"
+        }
+      },
+      "D2": {
+        "parts": {
+          "brackets": "shelf_bracket",
+          "cleat": "shelf_cleat",
+          "rod saddles": "rod_saddle"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "cleat|bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "shelf_bracket",
+            "min": 2,
+            "why": "bracket every 48 in max"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_pegboard",
+      "label": "pegboard + hung tools",
+      "match": [
+        "^home_pegboard_tools"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "panel": "pegboard_panel",
+          "holes": "pegboard_holes"
+        }
+      },
+      "D2": {
+        "parts": {
+          "furring": "furring_strip",
+          "peg hooks": "peg_hook",
+          "tools": "tool_"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "furring|panel_screw"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "tool_",
+            "min": 4,
+            "why": "hung tools"
+          },
+          {
+            "count": "furring_strip",
+            "min": 2,
+            "why": "3/4 in standoff so hooks engage"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_pullout",
+      "label": "trash + recycle pullout",
+      "match": [
+        "^home_trash_recycle_pullout"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "frame": "pullout_frame",
+          "bins": "bin_trash|bin_recycle"
+        }
+      },
+      "D2": {
+        "parts": {
+          "slides": "slide_",
+          "door bracket": "door_mount_bracket"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "slide_",
+            "min": 2,
+            "why": "full-extension slides both sides"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_books",
+      "label": "row of books with bookends",
+      "match": [
+        "^home_books_row"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "books": "book_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "bookends": "bookend"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "book_\\d",
+            "min": 6,
+            "why": "a row of books"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_bowl",
+      "label": "centerpiece fruit bowl",
+      "match": [
+        "^home_centerpiece_bowl"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "bowl": "^bowl"
+        }
+      },
+      "D2": {
+        "parts": {
+          "fruit": "fruit_"
+        }
+      },
+      "D3": {
+        "support": "surface"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "fruit_",
+            "min": 4,
+            "why": "fruit in the bowl"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hh_extinguisher",
+      "label": "fire extinguisher (2-A:10-B:C)",
+      "match": [
+        "^home_fire_extinguisher"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "cylinder": "extinguisher_cylinder",
+          "valve": "valve_head"
+        }
+      },
+      "D2": {
+        "parts": {
+          "lever": "squeeze_lever",
+          "pin": "safety_pin",
+          "gauge": "pressure_gauge",
+          "hose": "discharge_hose",
+          "bracket": "wall_bracket",
+          "label": "label"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "pin|gauge|label",
+            "min": 3,
+            "why": "NFPA 10 inspection items: pin, gauge, label"
+          }
+        ]
+      }
+    },
+    {
+      "id": "tool_chest_rolling",
+      "label": "rolling tool chest (roller cabinet)",
+      "match": [
+        "^base_tool_chest"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "cabinet": "body_cabinet|cabinet",
+          "drawers": "drawer_0"
+        }
+      },
+      "D2": {
+        "parts": {
+          "drawer pulls": "pull",
+          "casters": "caster",
+          "caster forks": "caster_fork",
+          "push handle": "sidehandle|handle",
+          "lock": "lock"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "drawer_0",
+            "min": 3,
+            "why": "stacked ball-bearing drawers"
+          },
+          {
+            "count": "caster_fork",
+            "min": 4,
+            "why": "4 swivel casters"
+          }
+        ]
+      }
+    },
+    {
+      "id": "workbench",
+      "label": "workshop workbench",
+      "match": [
+        "^base_workbench"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "benchtop": "benchtop",
+          "legs": "leg"
+        }
+      },
+      "D2": {
+        "parts": {
+          "vise": "vise",
+          "drawer": "drawer",
+          "pegboard": "pegboard",
+          "lower shelf": "shelf"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "leg",
+            "min": 4,
+            "why": "four legs"
+          },
+          {
+            "count": "vise",
+            "min": 2,
+            "why": "vise body + screw/handle"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bike_kids",
+      "label": "kids bicycle (16/20 in)",
+      "match": [
+        "^bike_kids_"
+      ],
+      "budget": "fleet",
+      "D1": {
+        "parts": {
+          "frame": "frame_",
+          "fork": "fork_",
+          "wheels": "tire",
+          "rims": "rim"
+        }
+      },
+      "D2": {
+        "parts": {
+          "chain": "chain",
+          "pedals": "pedal",
+          "saddle": "saddle",
+          "grips": "grip",
+          "brake": "brake",
+          "reflectors": "reflector",
+          "kickstand": "kickstand"
+        }
+      },
+      "D3": {
+        "support": "floor",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "reflector",
+            "min": 4,
+            "why": "CPSC 16 CFR 1512.16 front, rear and wheel reflectors"
+          },
+          {
+            "count": "spoke",
+            "min": 2,
+            "why": "spoked wheels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "framed_art",
+      "label": "framed painting / print",
+      "match": [
+        "^decor_painting_"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "canvas / print": "canvas",
+          "frame": "frame"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hanging hardware": "dring|hanging_wire|sawtooth|hanger"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "dring|hanging_wire|sawtooth|hanger"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "canvas",
+            "min": 1,
+            "why": "art surface"
+          }
+        ]
+      }
+    },
+    {
+      "id": "wall_mirror",
+      "label": "wall mirror",
+      "match": [
+        "^decor_mirror_"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "mirror glass": "mirror_surface|glass",
+          "frame": "frame"
+        }
+      },
+      "D2": {
+        "parts": {
+          "backing": "back",
+          "hanging hardware": "dring|hanging_wire|cleat|strap|stud|hanger"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "dring|hanging_wire|cleat|strap|stud|hanger"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "dring|hanging_wire|cleat|strap|stud|hanger",
+            "min": 1,
+            "why": "rated hanging hardware for the glass weight"
+          }
+        ]
+      }
+    },
+    {
+      "id": "shelf_floating",
+      "label": "floating wall shelf",
+      "match": [
+        "^decor_shelf_floating"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "shelf board": "body_shelf|shelf"
+        }
+      },
+      "D2": {
+        "parts": {
+          "concealed bracket": "floating_bracket|bracket"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "bracket"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bracket",
+            "min": 1,
+            "why": "hidden rod bracket into the studs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "gas_pump_vintage",
+      "label": "vintage gas pump (prop)",
+      "match": [
+        "^prop_gas_pump"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "cabinet": "cabinet|body",
+          "face / dial": "face",
+          "globe": "globe|lamp"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hose": "hose",
+          "nozzle": "nozzle",
+          "nozzle boot": "dock|boot"
+        }
+      },
+      "D3": {
+        "support": "floor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "nozzle",
+            "min": 2,
+            "why": "grip + spout"
+          }
+        ]
+      }
+    },
+    {
+      "id": "goal_soccer",
+      "label": "movable soccer goal",
+      "match": [
+        "^sport_goal_soccer_"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "frame": "frame_front",
+          "net": "net"
+        }
+      },
+      "D2": {
+        "parts": {
+          "ground bars": "frame_ground|frame_back",
+          "anchors": "stake"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "stake"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "stake",
+            "min": 4,
+            "why": "CPSC movable-goal guidelines: anchor the ground frame"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hoop_portable",
+      "label": "portable basketball hoop",
+      "match": [
+        "^sport_hoop_portable"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "base": "^base",
+          "pole": "pole",
+          "backboard": "backboard",
+          "rim": "^rim"
+        }
+      },
+      "D2": {
+        "parts": {
+          "net": "net",
+          "wheels": "wheel",
+          "fill cap": "fill_cap",
+          "height adjust": "height_adjust"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "ballast": "^base$",
+        "ballast_x": 8.0,
+        "why": "35 gal water / sand ballast base (about 290 lb) outweighs the steel pole and board"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "height_adjust",
+            "min": 2,
+            "why": "telescoping height-adjust crank + housing"
+          }
+        ]
+      }
+    },
+    {
       "id": "park_backstop",
       "label": "ballfield backstop",
       "match": [

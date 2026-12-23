@@ -95,6 +95,10 @@ flap = add_beveled_box("Mailbox_Flap", (0.82, 0.08, 0.68), (0.0, -0.73, 3.42), m
 set_origin_to_point(flap, (0.0, -0.73, 3.08))
 parent_to(flap, root)
 
+# Door hinge pin along the bottom front edge + spring latch tab at the top of the door
+parent_to(add_beveled_box("Flap_Hinge", (0.78, 0.07, 0.07), (0.0, -0.74, 3.10), mat_box, 0.02, 2), root)
+parent_to(add_beveled_box("Flap_Latch", (0.16, 0.06, 0.08), (0.0, -0.79, 3.70), mat_flag, 0.02, 2), root)
+
 # Toggleable Red Flag (pivot at right side X = 0.46, Y = -0.15, Z = 3.30)
 flag = add_beveled_box("Flag_Toggle", (0.05, 0.14, 0.62), (0.46, -0.15, 3.60), mat_flag, 0.01, 1)
 set_origin_to_point(flag, (0.46, -0.15, 3.30))

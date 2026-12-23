@@ -1,0 +1,344 @@
+{
+  "_doc": "Household goods for the starter home (demo wave 2, owner 2026-12-22): bath hardware, cleaning, laundry, storage, small decor, fire safety. Sizes in inches. Generic archetypes only, no makes or logos (L2). Wall items: back on the wall plane y = 0, front toward -Y, bottom at z = 0, mount_aff_in is the installed height of the item's centre line. Floor/surface items rest on z = 0.",
+  "_sources": {
+    "ada_604_7": "2010 ADA Standards 604.7: toilet paper dispenser 7-9 in in front of the water closet, outlet 15-48 in AFF, no control that limits continuous paper flow",
+    "ada_603_3": "2010 ADA Standards 603.3: mirror above a lavatory, reflecting surface bottom edge at 40 in AFF max",
+    "ada_308": "2010 ADA Standards 308 reach ranges: 15-48 in AFF unobstructed forward or side reach (accessories, hooks)",
+    "trade_bath": "Residential bath trade practice: towel bar 24 in nominal at about 48 in AFF, towel ring 6 in at about 20 in above the vanity top",
+    "nfpa_10": "NFPA 10 (2022) 6.1.3.8: extinguisher under 40 lb hung with its top no more than 5 ft above the floor, bottom at least 4 in clear; 2-A:10-B:C residential multipurpose class",
+    "ul_711": "UL 711 rating and fire-testing of extinguishers (2-A:10-B:C label class)",
+    "pegboard": "Hardboard pegboard trade size: 1/4 in thick, 1/4 in holes on 1 in centres, mounted on 3/4 in furring strips so hooks can engage",
+    "closet": "Residential closet trade practice: 12 in deep shelf, rod 1-5/16 in dia centred 12 in from the back wall, single rod at 66 in AFF, support bracket every 48 in max",
+    "kitchen_pullout": "Kitchen base-cabinet pullout: two 35 qt bins on full-extension side-mount slides, fits a 15 in base cabinet",
+    "ul_1017": "UL 1017 vacuum cleaners: cord with 2-prong NEMA 1-15P polarized plug, cord storage on the handle",
+    "trade_clean": "Cleaning tool trade sizes: angle broom about 54 in overall with an 11 in head, 12 in dustpan, 30 qt round mop bucket with a wringer",
+    "trade_laundry": "Laundry trade sizes: ironing board 54 x 15 in, adjustable to 36 in work height; 2 bushel hamper; 1.5 bushel laundry basket",
+    "trade_storage": "Storage trade sizes: 27 qt lidded latching bins, kids toy organizer with 6-9 removable bins, 2-tier shoe rack about 26 in",
+    "trade_books": "Book trade sizes: hardcover 6 x 9 in, trade paperback 5.5 x 8.5 in; metal L bookends",
+    "trade_decor": "Table decor trade sizes: 12 in serving bowl about 4.5 in tall; produce at life size (apple 3 in, orange 3 in, lemon 2.5 x 3.2 in)",
+    "trade_mats": "Mat trade sizes: entry coir doormat 18 x 30 in on rubber backing, bath mat 20 x 32 in with a non-slip back",
+    "trade_textiles": "Window + floor textile trade practice: rod 4-6 in above the casing and 8-10 in past each side, two 50 in panels per 36-40 in window with 3 in rod pockets; standard 72 x 72 in shower curtain with 12 rings and a liner on a 60 in tension rod; 9 x 12 ft area rug leaves about 18 in of floor around a 12 x 15 ft room, on a felt pad"
+  },
+  "colors": {
+    "chrome": [
+      0.82,
+      0.83,
+      0.85
+    ],
+    "brushed_nickel": [
+      0.66,
+      0.65,
+      0.62
+    ],
+    "white": [
+      0.94,
+      0.94,
+      0.92
+    ],
+    "poly_gray": [
+      0.55,
+      0.57,
+      0.6
+    ],
+    "poly_blue": [
+      0.22,
+      0.45,
+      0.72
+    ],
+    "poly_green": [
+      0.3,
+      0.62,
+      0.36
+    ],
+    "poly_red": [
+      0.78,
+      0.18,
+      0.16
+    ],
+    "poly_yellow": [
+      0.95,
+      0.78,
+      0.2
+    ],
+    "wood": [
+      0.62,
+      0.45,
+      0.28
+    ],
+    "coir": [
+      0.6,
+      0.43,
+      0.24
+    ],
+    "black": [
+      0.06,
+      0.06,
+      0.07
+    ],
+    "linen_natural": [
+      0.86,
+      0.82,
+      0.74
+    ],
+    "sea_blue": [
+      0.42,
+      0.62,
+      0.72
+    ],
+    "rug_rust": [
+      0.62,
+      0.32,
+      0.22
+    ]
+  },
+  "items": {
+    "bath_towel_bar": {
+      "family": "towel_bar",
+      "length_in": 24,
+      "bar_dia_in": 0.75,
+      "projection_in": 3.0,
+      "mount_aff_in": 48,
+      "finish": "brushed_nickel",
+      "source": "trade_bath"
+    },
+    "bath_towel_ring": {
+      "family": "towel_ring",
+      "ring_dia_in": 6.0,
+      "mount_aff_in": 54,
+      "finish": "brushed_nickel",
+      "source": "trade_bath"
+    },
+    "bath_tp_holder": {
+      "family": "tp_holder",
+      "roll_dia_in": 4.5,
+      "roll_w_in": 4.0,
+      "mount_aff_in": 26,
+      "front_of_wc_in": 8,
+      "finish": "brushed_nickel",
+      "source": "ada_604_7"
+    },
+    "home_bath_accessory_set": {
+      "family": "bath_set",
+      "tray_in": [
+        12,
+        5
+      ],
+      "finish": "white",
+      "source": "trade_bath"
+    },
+    "home_mirror_vanity_20": {
+      "family": "vanity_mirror",
+      "size_in": [
+        20,
+        30
+      ],
+      "glass_in": 0.25,
+      "bevel_in": 1.0,
+      "mount_aff_in": 55,
+      "bottom_max_aff_in": 40,
+      "source": "ada_603_3"
+    },
+    "home_bath_mat": {
+      "family": "mat",
+      "size_in": [
+        20,
+        32
+      ],
+      "pile_in": 0.6,
+      "color": "white",
+      "source": "trade_mats"
+    },
+    "home_mat_welcome": {
+      "family": "mat",
+      "size_in": [
+        18,
+        30
+      ],
+      "pile_in": 0.75,
+      "color": "coir",
+      "source": "trade_mats"
+    },
+    "clean_broom": {
+      "family": "broom",
+      "overall_in": 54,
+      "head_w_in": 11,
+      "handle_dia_in": 0.94,
+      "source": "trade_clean"
+    },
+    "clean_dustpan": {
+      "family": "dustpan",
+      "width_in": 12,
+      "handle_in": 30,
+      "source": "trade_clean"
+    },
+    "clean_mop_bucket": {
+      "family": "mop_bucket",
+      "bucket_dia_in": 13,
+      "bucket_h_in": 12,
+      "mop_in": 54,
+      "source": "trade_clean"
+    },
+    "clean_caddy": {
+      "family": "caddy",
+      "size_in": [
+        14,
+        9,
+        5
+      ],
+      "handle_h_in": 9,
+      "source": "trade_clean"
+    },
+    "clean_vacuum_upright": {
+      "family": "vacuum",
+      "height_in": 44,
+      "nozzle_w_in": 13,
+      "plug": "nema_1_15p",
+      "source": "ul_1017"
+    },
+    "home_hamper": {
+      "family": "hamper",
+      "size_in": [
+        16,
+        14,
+        24
+      ],
+      "source": "trade_laundry"
+    },
+    "home_laundry_basket": {
+      "family": "laundry_basket",
+      "size_in": [
+        23,
+        16,
+        11
+      ],
+      "color": "white",
+      "source": "trade_laundry"
+    },
+    "home_ironing_board": {
+      "family": "ironing_board",
+      "board_in": [
+        54,
+        15
+      ],
+      "work_h_in": 36,
+      "source": "trade_laundry"
+    },
+    "home_storage_bin_set": {
+      "family": "bin_stack",
+      "bin_in": [
+        17,
+        11,
+        8
+      ],
+      "count": 3,
+      "source": "trade_storage"
+    },
+    "home_toy_bin_set": {
+      "family": "toy_organizer",
+      "frame_in": [
+        34,
+        12,
+        30
+      ],
+      "bins": 6,
+      "source": "trade_storage"
+    },
+    "home_shoe_rack": {
+      "family": "shoe_rack",
+      "size_in": [
+        26,
+        12,
+        14
+      ],
+      "tiers": 2,
+      "source": "trade_storage"
+    },
+    "home_coat_hooks": {
+      "family": "coat_hooks",
+      "rail_in": [
+        30,
+        4.5
+      ],
+      "hooks": 5,
+      "mount_aff_in": 60,
+      "source": "ada_308"
+    },
+    "home_closet_rod_shelf": {
+      "family": "closet",
+      "length_in": 48,
+      "shelf_d_in": 12,
+      "rod_dia_in": 1.3125,
+      "rod_from_wall_in": 12,
+      "rod_aff_in": 66,
+      "source": "closet"
+    },
+    "home_pegboard_tools": {
+      "family": "pegboard",
+      "board_in": [
+        48,
+        24
+      ],
+      "hole_pitch_in": 1.0,
+      "mount_aff_in": 54,
+      "source": "pegboard"
+    },
+    "home_trash_recycle_pullout": {
+      "family": "pullout",
+      "cabinet_w_in": 15,
+      "bin_qt": 35,
+      "source": "kitchen_pullout"
+    },
+    "home_books_row": {
+      "family": "books",
+      "count": 9,
+      "source": "trade_books"
+    },
+    "home_centerpiece_bowl": {
+      "family": "bowl",
+      "dia_in": 12,
+      "height_in": 4.5,
+      "source": "trade_decor"
+    },
+    "home_fire_extinguisher": {
+      "family": "extinguisher",
+      "class": "2-A:10-B:C",
+      "cyl_dia_in": 4.3,
+      "overall_in": 16.5,
+      "mass_lb": 10,
+      "top_max_aff_in": 60,
+      "source": "nfpa_10"
+    },
+    "home_rug_9x12": {
+      "family": "area_rug",
+      "size_in": [
+        108,
+        144
+      ],
+      "pile_in": 0.4,
+      "color": "rug_rust",
+      "source": "trade_textiles"
+    },
+    "home_curtain_set": {
+      "family": "curtains",
+      "rod_in": 72,
+      "panel_in": [
+        50,
+        84
+      ],
+      "rod_pocket_in": 3,
+      "color": "linen_natural",
+      "source": "trade_textiles"
+    },
+    "home_shower_curtain_set": {
+      "family": "shower_curtain",
+      "rod_in": 60,
+      "curtain_in": [
+        72,
+        72
+      ],
+      "rings": 12,
+      "color": "sea_blue",
+      "source": "trade_textiles"
+    }
+  }
+}

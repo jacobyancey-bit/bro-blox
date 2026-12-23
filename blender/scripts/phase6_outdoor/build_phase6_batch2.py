@@ -13,7 +13,12 @@ def build_fence_picket():
     for i in range(8):
         px = -1.75 + i * 0.50
         parent_to(add_beveled_box(f"Picket_0{i+1}", (0.28, 0.10, 2.95), (px, -0.06, 1.475), mw, 0.02, 1), root)
-    parent_to(add_collider_box("Collider_Box_01", (4.0, 0.25, 3.0), (0, 0, 1.5)), root)
+    # 4x4 line posts (3.5 in actual) at both bay ends, rails fastened to their faces
+    for i, px in enumerate((-1.855, 1.855)):
+        parent_to(add_beveled_box(f"Post_0{i+1}", (0.29, 0.29, 3.25), (px, 0.205, 1.625), mw, 0.02, 1), root)
+        # flat post cap keeps the end grain dry
+        parent_to(add_beveled_box(f"Post_Cap_0{i+1}", (0.36, 0.36, 0.08), (px, 0.205, 3.29), mw, 0.02, 1), root)
+    parent_to(add_collider_box("Collider_Box_01", (4.0, 0.5, 3.33), (0, 0.1, 1.665)), root)
     export_glb("ext_fence_picket_4.glb", "outdoor")
 
 

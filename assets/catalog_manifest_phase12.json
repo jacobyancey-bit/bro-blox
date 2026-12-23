@@ -3585,14 +3585,14 @@
       "output_glb": "public/models/phase12_vehicles/prop_gas_pump.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "size_bytes": 56864,
-      "source_sha256": "6bfe4defb220bda7b55cba0f197095d664a65ea23bd025ebe8b3cd267cf2851d",
-      "last_checked_utc": "2026-12-22T02:05:14.191458+00:00",
+      "size_bytes": 76708,
+      "source_sha256": "8ea24f8264eb12222b9fec3af987f06d5398a19d285eb980e5d12c657ff8f86b",
+      "last_checked_utc": "2026-12-22T23:26:31.452649+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/prop_gas_pump/qa_report.json",
       "last_stats": {
-        "vertices": 1280,
-        "tris": 1872,
+        "vertices": 1766,
+        "tris": 2596,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Accent_Hose_Black",
@@ -3607,7 +3607,7 @@
           6.51
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/prop_gas_pump/qa_report.json"
     },
@@ -5714,17 +5714,19 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_sm.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "86034e9a095ce9fcaa035e7f3c8e2e28ec81c0c23398dd322160fd162e57ee6a",
-      "last_checked_utc": "2026-12-22T02:16:14.659371+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:26:48.317782+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_sm/qa_report.json",
       "last_stats": {
-        "vertices": 1450,
-        "tris": 1512,
+        "vertices": 2410,
+        "tris": 2592,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Accent_Canvas",
           "Mat_Body_Matboard",
+          "Mat_Brass_Hardware",
+          "Mat_Iron_Hardware",
           "Mat_Trim_Oak"
         ],
         "bbox_xyz": [
@@ -5733,10 +5735,10 @@
           2.0
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/decor_painting_sm/qa_report.json",
-      "size_bytes": 60792
+      "size_bytes": 100080
     },
     {
       "asset_id": "decor_painting_md",
@@ -5744,17 +5746,19 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_md.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:40:38.635595+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:27:05.112619+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_md/qa_report.json",
       "last_stats": {
-        "vertices": 1450,
-        "tris": 1512,
+        "vertices": 2410,
+        "tris": 2592,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Accent_Canvas",
           "Mat_Body_Matboard",
+          "Mat_Brass_Hardware",
+          "Mat_Iron_Hardware",
           "Mat_Trim_Walnut"
         ],
         "bbox_xyz": [
@@ -5763,10 +5767,10 @@
           2.0
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/decor_painting_md/qa_report.json",
-      "size_bytes": 60804
+      "size_bytes": 100092
     },
     {
       "asset_id": "decor_painting_lg",
@@ -5774,17 +5778,19 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_lg.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:40:48.846818+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:27:21.782200+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_lg/qa_report.json",
       "last_stats": {
-        "vertices": 1450,
-        "tris": 1512,
+        "vertices": 2410,
+        "tris": 2592,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Accent_Canvas",
           "Mat_Body_Matboard",
+          "Mat_Brass_Hardware",
+          "Mat_Iron_Hardware",
           "Mat_Trim_Gilt"
         ],
         "bbox_xyz": [
@@ -5793,10 +5799,10 @@
           2.8
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/decor_painting_lg/qa_report.json",
-      "size_bytes": 60844
+      "size_bytes": 100136
     },
     {
       "asset_id": "decor_painting_triptych",
@@ -5804,16 +5810,17 @@
       "output_glb": "public/models/phase13_wall_decor/decor_painting_triptych.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:40:59.080996+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:27:38.437953+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_painting_triptych/qa_report.json",
       "last_stats": {
-        "vertices": 1759,
-        "tris": 1620,
+        "vertices": 2047,
+        "tris": 1944,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Accent_Canvas",
+          "Mat_Iron_Hardware",
           "Mat_Trim_Black"
         ],
         "bbox_xyz": [
@@ -5822,10 +5829,10 @@
           1.85
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/decor_painting_triptych/qa_report.json",
-      "size_bytes": 69680
+      "size_bytes": 81892
     },
     {
       "asset_id": "decor_mirror_round",
@@ -5833,8 +5840,8 @@
       "output_glb": "public/models/phase13_wall_decor/decor_mirror_round.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:41:09.286264+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:27:48.784776+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_mirror_round/qa_report.json",
       "last_stats": {
@@ -5864,15 +5871,17 @@
       "output_glb": "public/models/phase13_wall_decor/decor_mirror_arched.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:41:19.665347+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:28:05.269240+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_mirror_arched/qa_report.json",
       "last_stats": {
-        "vertices": 3168,
-        "tris": 3716,
-        "smooth_shaded_ratio": 0.8515,
+        "vertices": 4128,
+        "tris": 4796,
+        "smooth_shaded_ratio": 0.8519,
         "materials": [
+          "Mat_Brass_Hardware",
+          "Mat_Iron_Hardware",
           "Mat_Mirror_Silver",
           "Mat_Trim_Black"
         ],
@@ -5885,7 +5894,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/decor_mirror_arched/qa_report.json",
-      "size_bytes": 125568
+      "size_bytes": 164848
     },
     {
       "asset_id": "decor_mirror_full",
@@ -5893,13 +5902,13 @@
       "output_glb": "public/models/phase13_wall_decor/decor_mirror_full.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:41:29.898865+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:28:21.737924+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_mirror_full/qa_report.json",
       "last_stats": {
-        "vertices": 576,
-        "tris": 648,
+        "vertices": 672,
+        "tris": 756,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Mirror_Silver",
@@ -5911,10 +5920,10 @@
           5.2
         ],
         "qa_approved": true,
-        "warnings": 0
+        "warnings": 1
       },
       "qa_report": "assets/built/decor_mirror_full/qa_report.json",
-      "size_bytes": 25984
+      "size_bytes": 30512
     },
     {
       "asset_id": "decor_shelf_floating",
@@ -5922,16 +5931,17 @@
       "output_glb": "public/models/phase13_wall_decor/decor_shelf_floating.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8d359e2c29a5f9e81dace2dbafa90c4f2142fca08191e9d17bdeb61ea6ec7604",
-      "last_checked_utc": "2026-12-22T21:41:39.819162+00:00",
+      "source_sha256": "90d60c03cc317e13979f507e3ca8c3fcbc12226de4e9f70619040981c7acaddf",
+      "last_checked_utc": "2026-12-22T23:28:38.164371+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/decor_shelf_floating/qa_report.json",
       "last_stats": {
-        "vertices": 211,
-        "tris": 296,
+        "vertices": 499,
+        "tris": 620,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Body_Shelf_Oak",
+          "Mat_Iron_Hardware",
           "Mat_Trim_Oak"
         ],
         "bbox_xyz": [
@@ -5943,7 +5953,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/decor_shelf_floating/qa_report.json",
-      "size_bytes": 12344
+      "size_bytes": 24560
     },
     {
       "asset_id": "decor_shelf_bracket",
@@ -7275,13 +7285,13 @@
       "output_glb": "public/models/workshop/base_tool_chest.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "8080d26e2b2cf493169583397ba0d44a974d64d00823694d24ad51b0a3fbcd7c",
-      "last_checked_utc": "2026-12-22T21:41:49.050381+00:00",
+      "source_sha256": "be7f10868b8a52154303dacd033beaf0ee18b1ab2487d692ad9c70e0878cb35e",
+      "last_checked_utc": "2026-12-22T23:28:53.604704+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_tool_chest/qa_report.json",
       "last_stats": {
-        "vertices": 1325,
-        "tris": 1812,
+        "vertices": 2305,
+        "tris": 3060,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Accent_Caster_Black",
@@ -7289,7 +7299,7 @@
           "Hardware_Chrome_Pull"
         ],
         "bbox_xyz": [
-          3.0,
+          3.27,
           1.955,
           3.145
         ],
@@ -7297,7 +7307,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/base_tool_chest/qa_report.json",
-      "size_bytes": 56860
+      "size_bytes": 95776
     },
     {
       "asset_id": "base_workbench",
@@ -7306,7 +7316,7 @@
       "status": "verified",
       "material": "VehicleStandard",
       "source_sha256": "2fc285bc7ad5be5dae9596b30a5d12e17d1cbd36f39492ea36fd2446f08e56df",
-      "last_checked_utc": "2026-12-22T21:41:58.252107+00:00",
+      "last_checked_utc": "2026-12-22T23:29:09.000115+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/base_workbench/qa_report.json",
       "last_stats": {
@@ -10133,27 +10143,27 @@
       "output_glb": "public/models/outdoor/ext_fence_picket_4.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "1c9038a7a38aaa255fe3fcfb94c5b3097250be3e55b93362f32fb1fc37e12020",
-      "last_checked_utc": "2026-12-22T02:42:16.529004+00:00",
+      "source_sha256": "9948529bafe89fd2737f96d019930e9a6ef93705cb14ad61461bdacc4cc99d6c",
+      "last_checked_utc": "2026-12-22T23:29:24.576138+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/ext_fence_picket_4/qa_report.json",
       "last_stats": {
-        "vertices": 1150,
-        "tris": 1880,
+        "vertices": 1610,
+        "tris": 2632,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Whitewash"
         ],
         "bbox_xyz": [
-          4.0,
-          0.17,
-          2.95
+          4.07,
+          0.495,
+          3.33
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/ext_fence_picket_4/qa_report.json",
-      "size_bytes": 48584
+      "size_bytes": 68832
     },
     {
       "asset_id": "ext_gate_picket_3_5",
@@ -10220,13 +10230,13 @@
       "output_glb": "public/models/outdoor/ext_mailbox_post.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "41f815bee81a3b2697976cd33491d8fcb9b63a2854c04b215eafc2a8326f55ef",
-      "last_checked_utc": "2026-12-22T02:42:44.603725+00:00",
+      "source_sha256": "c6946df009422a6411cfe0c61707724312c5fdfebd830963709a12cffd06a444",
+      "last_checked_utc": "2026-12-22T23:23:21.091775+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/ext_mailbox_post/qa_report.json",
       "last_stats": {
-        "vertices": 527,
-        "tris": 844,
+        "vertices": 761,
+        "tris": 1220,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Mat_Flag_Red",
@@ -10235,14 +10245,14 @@
         ],
         "bbox_xyz": [
           0.915,
-          1.38,
+          1.43,
           3.91
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/ext_mailbox_post/qa_report.json",
-      "size_bytes": 27572
+      "size_bytes": 36536
     },
     {
       "asset_id": "ext_planter_box",
@@ -13405,13 +13415,13 @@
       "output_glb": "public/models/phase12_vehicles/ret_lin_towel_bath.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "82db9089c5b757628ae15dc87be34855a414ada65d0dd9cb4ca7752856b9e74e",
-      "last_checked_utc": "2026-12-22T03:05:35.395614+00:00",
+      "source_sha256": "61a8e9ea9b6a53f99e1e66dc91f4c2f5300927d2b4c4452dc656a03b8b7a0d15",
+      "last_checked_utc": "2026-12-22T23:23:36.105459+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/ret_lin_towel_bath/qa_report.json",
       "last_stats": {
-        "vertices": 816,
-        "tris": 1608,
+        "vertices": 984,
+        "tris": 1932,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Accent_Band",
@@ -13426,7 +13436,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/ret_lin_towel_bath/qa_report.json",
-      "size_bytes": 29460
+      "size_bytes": 35360
     },
     {
       "asset_id": "ret_lin_towel_bath_sheet",
@@ -14365,18 +14375,21 @@
       "output_glb": "public/models/phase12_vehicles/bike_road_54.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
-      "last_checked_utc": "2026-12-22T04:06:45.294979+00:00",
+      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
+      "last_checked_utc": "2026-12-22T23:29:41.400382+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_road_54/qa_report.json",
       "last_stats": {
-        "vertices": 22994,
-        "tris": 26340,
-        "smooth_shaded_ratio": 0.9206,
+        "vertices": 23458,
+        "tris": 27092,
+        "smooth_shaded_ratio": 0.9214,
         "materials": [
           "Alloy_Silver",
           "Component_Black",
           "Paint_Frame_road_54",
+          "Reflector_Amber",
+          "Reflector_Clear",
+          "Reflector_Red",
           "Saddle_Leather",
           "Steel_Spoke",
           "Tire_Rubber"
@@ -14390,7 +14403,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/bike_road_54/qa_report.json",
-      "size_bytes": 778904
+      "size_bytes": 799960
     },
     {
       "asset_id": "bike_mtb_m",
@@ -14398,18 +14411,21 @@
       "output_glb": "public/models/phase12_vehicles/bike_mtb_m.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
-      "last_checked_utc": "2026-12-22T04:07:02.351428+00:00",
+      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
+      "last_checked_utc": "2026-12-22T23:29:58.563589+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_mtb_m/qa_report.json",
       "last_stats": {
-        "vertices": 33998,
-        "tris": 44956,
-        "smooth_shaded_ratio": 0.9266,
+        "vertices": 34462,
+        "tris": 45708,
+        "smooth_shaded_ratio": 0.9272,
         "materials": [
           "Alloy_Silver",
           "Component_Black",
           "Paint_Frame_mtb_m",
+          "Reflector_Amber",
+          "Reflector_Clear",
+          "Reflector_Red",
           "Saddle_Leather",
           "Steel_Spoke",
           "Tire_Rubber"
@@ -14423,7 +14439,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/bike_mtb_m/qa_report.json",
-      "size_bytes": 1109588
+      "size_bytes": 1130640
     },
     {
       "asset_id": "bike_cruiser_26",
@@ -14431,18 +14447,21 @@
       "output_glb": "public/models/phase12_vehicles/bike_cruiser_26.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "98fa234c290b86819da06c03de31e1652ccbbc50143b80ea6a4714976274fd6c",
-      "last_checked_utc": "2026-12-22T04:08:56.938884+00:00",
+      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
+      "last_checked_utc": "2026-12-22T23:30:15.132118+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_cruiser_26/qa_report.json",
       "last_stats": {
-        "vertices": 19447,
-        "tris": 24016,
-        "smooth_shaded_ratio": 0.9858,
+        "vertices": 19911,
+        "tris": 24768,
+        "smooth_shaded_ratio": 0.9859,
         "materials": [
           "Alloy_Silver",
           "Component_Black",
           "Paint_Frame_cruiser_26",
+          "Reflector_Amber",
+          "Reflector_Clear",
+          "Reflector_Red",
           "Saddle_Leather",
           "Steel_Spoke",
           "Tire_Rubber"
@@ -14456,7 +14475,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/bike_cruiser_26/qa_report.json",
-      "size_bytes": 692660
+      "size_bytes": 713784
     },
     {
       "asset_id": "bike_kids_20",
@@ -14464,18 +14483,21 @@
       "output_glb": "public/models/phase12_vehicles/bike_kids_20.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b510f8bee0a1f6e3beb9f37e7e184ec01994d1f7b8f2f4eac617cf0b5d9253de",
-      "last_checked_utc": "2026-12-22T21:42:34.025850+00:00",
+      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
+      "last_checked_utc": "2026-12-22T23:30:31.461642+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_kids_20/qa_report.json",
       "last_stats": {
-        "vertices": 16083,
-        "tris": 19720,
-        "smooth_shaded_ratio": 0.9802,
+        "vertices": 16689,
+        "tris": 20708,
+        "smooth_shaded_ratio": 0.9806,
         "materials": [
           "Alloy_Silver",
           "Component_Black",
           "Paint_Frame_kids_20",
+          "Reflector_Amber",
+          "Reflector_Clear",
+          "Reflector_Red",
           "Saddle_Leather",
           "Steel_Spoke",
           "Tire_Rubber"
@@ -14489,7 +14511,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/bike_kids_20/qa_report.json",
-      "size_bytes": 565360
+      "size_bytes": 593396
     },
     {
       "asset_id": "bike_kids_16",
@@ -14497,18 +14519,21 @@
       "output_glb": "public/models/phase12_vehicles/bike_kids_16.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b3f43991358b41579e7755e4c156978f3ed7b9a3d60d093bd89634bb413daeb1",
-      "last_checked_utc": "2026-12-22T04:07:51.988525+00:00",
+      "source_sha256": "500474e916462f2ceabc8a13842bd19548591e880634a1b17059f8da12c4a42d",
+      "last_checked_utc": "2026-12-22T23:30:47.552802+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/bike_kids_16/qa_report.json",
       "last_stats": {
-        "vertices": 13859,
-        "tris": 17608,
-        "smooth_shaded_ratio": 0.9796,
+        "vertices": 14465,
+        "tris": 18596,
+        "smooth_shaded_ratio": 0.98,
         "materials": [
           "Alloy_Silver",
           "Component_Black",
           "Paint_Frame_kids_16",
+          "Reflector_Amber",
+          "Reflector_Clear",
+          "Reflector_Red",
           "Saddle_Leather",
           "Steel_Spoke",
           "Tire_Rubber"
@@ -14522,7 +14547,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/bike_kids_16/qa_report.json",
-      "size_bytes": 480624
+      "size_bytes": 508636
     },
     {
       "asset_id": "bike_wheel_622",
@@ -16518,8 +16543,8 @@
       "output_glb": "public/models/phase12_vehicles/land_ground_sod_roll.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "b683647785ca1ed485c8e5c5780a8310fc878518eca4f1a0fddce330162f20e0",
-      "last_checked_utc": "2026-12-22T06:43:37.956528+00:00",
+      "source_sha256": "c888b240c8c15349aa3d16648fbd2b198437b5ae28653d525e5ff49a28242004",
+      "last_checked_utc": "2026-12-22T23:31:02.638533+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/land_ground_sod_roll/qa_report.json",
       "last_stats": {
@@ -16539,7 +16564,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/land_ground_sod_roll/qa_report.json",
-      "size_bytes": 103212
+      "size_bytes": 103204
     },
     {
       "asset_id": "ava_classic_a_head",
@@ -19678,14 +19703,14 @@
       "output_glb": "public/models/phase12_vehicles/sport_hoop_portable_54.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
-      "last_checked_utc": "2026-12-22T07:22:28.253817+00:00",
+      "source_sha256": "11a728b7a7b6f8d5fbeee5cd96fe3b74955dd286bcb26cfb3d844ff4255a0425",
+      "last_checked_utc": "2026-12-22T23:31:18.093752+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/sport_hoop_portable_54/qa_report.json",
       "last_stats": {
-        "vertices": 3692,
-        "tris": 6692,
-        "smooth_shaded_ratio": 0.9361,
+        "vertices": 4104,
+        "tris": 7504,
+        "smooth_shaded_ratio": 0.9373,
         "materials": [
           "Backboard_White",
           "Base_Poly_Black",
@@ -19703,7 +19728,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/sport_hoop_portable_54/qa_report.json",
-      "size_bytes": 130328
+      "size_bytes": 142752
     },
     {
       "asset_id": "sport_goal_soccer_full",
@@ -19711,28 +19736,29 @@
       "output_glb": "public/models/phase12_vehicles/sport_goal_soccer_full.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
-      "last_checked_utc": "2026-12-22T07:21:00.897390+00:00",
+      "source_sha256": "11a728b7a7b6f8d5fbeee5cd96fe3b74955dd286bcb26cfb3d844ff4255a0425",
+      "last_checked_utc": "2026-12-22T23:31:33.683340+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/sport_goal_soccer_full/qa_report.json",
       "last_stats": {
-        "vertices": 3574,
-        "tris": 4252,
+        "vertices": 3774,
+        "tris": 4636,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Frame_White",
-          "Net_White"
+          "Net_White",
+          "Stake_Galv"
         ],
         "bbox_xyz": [
-          24.6646,
+          24.6659,
           10.2583,
-          8.3327
+          8.9327
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/sport_goal_soccer_full/qa_report.json",
-      "size_bytes": 116424
+      "size_bytes": 124308
     },
     {
       "asset_id": "sport_goal_soccer_youth",
@@ -19740,28 +19766,29 @@
       "output_glb": "public/models/phase12_vehicles/sport_goal_soccer_youth.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
-      "last_checked_utc": "2026-12-22T07:21:15.937495+00:00",
+      "source_sha256": "11a728b7a7b6f8d5fbeee5cd96fe3b74955dd286bcb26cfb3d844ff4255a0425",
+      "last_checked_utc": "2026-12-22T23:31:49.046913+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/sport_goal_soccer_youth/qa_report.json",
       "last_stats": {
-        "vertices": 2914,
-        "tris": 3592,
+        "vertices": 3114,
+        "tris": 3976,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Frame_White",
-          "Net_White"
+          "Net_White",
+          "Stake_Galv"
         ],
         "bbox_xyz": [
-          18.4984,
+          18.5091,
           7.1937,
-          6.7495
+          7.3495
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/sport_goal_soccer_youth/qa_report.json",
-      "size_bytes": 96408
+      "size_bytes": 104284
     },
     {
       "asset_id": "sport_goal_soccer_small",
@@ -19769,28 +19796,29 @@
       "output_glb": "public/models/phase12_vehicles/sport_goal_soccer_small.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "e72310580b039f3f9cf39a34afc6477e20522f6c2508a48665881a1ea3adc08f",
-      "last_checked_utc": "2026-12-22T07:21:30.920560+00:00",
+      "source_sha256": "11a728b7a7b6f8d5fbeee5cd96fe3b74955dd286bcb26cfb3d844ff4255a0425",
+      "last_checked_utc": "2026-12-22T23:32:04.259589+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/sport_goal_soccer_small/qa_report.json",
       "last_stats": {
-        "vertices": 2134,
-        "tris": 2812,
+        "vertices": 2334,
+        "tris": 3196,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Frame_White",
-          "Net_White"
+          "Net_White",
+          "Stake_Galv"
         ],
         "bbox_xyz": [
-          6.2658,
+          6.2895,
           3.1033,
-          4.1331
+          4.7331
         ],
         "qa_approved": true,
         "warnings": 0
       },
       "qa_report": "assets/built/sport_goal_soccer_small/qa_report.json",
-      "size_bytes": 73324
+      "size_bytes": 81212
     },
     {
       "asset_id": "sport_goal_hockey_street",
@@ -21799,13 +21827,13 @@
       "output_glb": "public/models/phase12_vehicles/home_nightstand_kid.glb",
       "status": "verified",
       "material": "VehicleStandard",
-      "source_sha256": "952dca5b08cf19b1e47a756cb35d60a6678502e446f5f8f5497dab857897d091",
-      "last_checked_utc": "2026-12-22T16:23:11.354958+00:00",
+      "source_sha256": "28de2d3e67a0caf02d35525803f2cad8973d158a5c6ed961ef02a0f29eddd8fc",
+      "last_checked_utc": "2026-12-22T23:24:06.673649+00:00",
       "last_qa_reason": "approved",
       "last_qa_report": ".work/attempts/home_nightstand_kid/qa_report.json",
       "last_stats": {
-        "vertices": 1938,
-        "tris": 3416,
+        "vertices": 2648,
+        "tris": 4612,
         "smooth_shaded_ratio": 1.0,
         "materials": [
           "Hardware_SatinNickel",
@@ -21820,7 +21848,7 @@
         "warnings": 0
       },
       "qa_report": "assets/built/home_nightstand_kid/qa_report.json",
-      "size_bytes": 78088
+      "size_bytes": 102952
     },
     {
       "asset_id": "home_dresser_6drawer",
@@ -34265,6 +34293,1376 @@
       },
       "qa_report": "assets/built/town_monument_gateway/qa_report.json",
       "size_bytes": 203456
+    },
+    {
+      "asset_id": "bath_towel_bar",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/bath_towel_bar.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:51:20.084205+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bath_towel_bar/qa_report.json",
+      "last_stats": {
+        "vertices": 590,
+        "tris": 1152,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_black",
+          "HH_brushed_nickel"
+        ],
+        "bbox_xyz": [
+          2.225,
+          0.2729,
+          0.2275
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bath_towel_bar/qa_report.json",
+      "size_bytes": 24036
+    },
+    {
+      "asset_id": "bath_towel_ring",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/bath_towel_ring.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:51:29.677947+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bath_towel_ring/qa_report.json",
+      "last_stats": {
+        "vertices": 1171,
+        "tris": 2284,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_black",
+          "HH_brushed_nickel"
+        ],
+        "bbox_xyz": [
+          0.5466,
+          0.1958,
+          0.7025
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bath_towel_ring/qa_report.json",
+      "size_bytes": 48808
+    },
+    {
+      "asset_id": "bath_tp_holder",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/bath_tp_holder.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:51:38.952623+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/bath_tp_holder/qa_report.json",
+      "last_stats": {
+        "vertices": 976,
+        "tris": 1920,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Paper_Core",
+          "HH_Paper_White",
+          "HH_brushed_nickel"
+        ],
+        "bbox_xyz": [
+          0.6083,
+          0.4583,
+          0.375
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/bath_tp_holder/qa_report.json",
+      "size_bytes": 39080
+    },
+    {
+      "asset_id": "home_bath_accessory_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_bath_accessory_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:51:48.403802+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bath_accessory_set/qa_report.json",
+      "last_stats": {
+        "vertices": 2254,
+        "tris": 4476,
+        "smooth_shaded_ratio": 0.9747,
+        "materials": [
+          "HH_Brush_0",
+          "HH_Brush_1",
+          "HH_chrome",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          1.0,
+          0.4167,
+          0.8759
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_bath_accessory_set/qa_report.json",
+      "size_bytes": 88632
+    },
+    {
+      "asset_id": "home_mirror_vanity_20",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_mirror_vanity_20.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:51:57.848272+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_mirror_vanity_20/qa_report.json",
+      "last_stats": {
+        "vertices": 760,
+        "tris": 1340,
+        "smooth_shaded_ratio": 0.8175,
+        "materials": [
+          "HH_Mirror_Glass",
+          "HH_chrome"
+        ],
+        "bbox_xyz": [
+          1.6667,
+          0.05,
+          2.5792
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_mirror_vanity_20/qa_report.json",
+      "size_bytes": 32900
+    },
+    {
+      "asset_id": "home_bath_mat",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_bath_mat.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:52:07.267761+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_bath_mat/qa_report.json",
+      "last_stats": {
+        "vertices": 1056,
+        "tris": 1928,
+        "smooth_shaded_ratio": 0.901,
+        "materials": [
+          "HH_black",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          2.6667,
+          1.6667,
+          0.0583
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_bath_mat/qa_report.json",
+      "size_bytes": 41488
+    },
+    {
+      "asset_id": "home_mat_welcome",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_mat_welcome.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:52:16.567794+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_mat_welcome/qa_report.json",
+      "last_stats": {
+        "vertices": 1056,
+        "tris": 1928,
+        "smooth_shaded_ratio": 0.9029,
+        "materials": [
+          "HH_black",
+          "HH_coir"
+        ],
+        "bbox_xyz": [
+          2.5,
+          1.5,
+          0.0708
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_mat_welcome/qa_report.json",
+      "size_bytes": 41372
+    },
+    {
+      "asset_id": "clean_broom",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/clean_broom.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:52:25.750394+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/clean_broom/qa_report.json",
+      "last_stats": {
+        "vertices": 569,
+        "tris": 1080,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Bristle_Poly",
+          "HH_poly_gray",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          0.95,
+          4.4983,
+          0.1833
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/clean_broom/qa_report.json",
+      "size_bytes": 26488
+    },
+    {
+      "asset_id": "clean_dustpan",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/clean_dustpan.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:52:34.807484+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/clean_dustpan/qa_report.json",
+      "last_stats": {
+        "vertices": 1129,
+        "tris": 2072,
+        "smooth_shaded_ratio": 0.8818,
+        "materials": [
+          "HH_black",
+          "HH_poly_gray"
+        ],
+        "bbox_xyz": [
+          1.0,
+          0.8165,
+          2.6333
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/clean_dustpan/qa_report.json",
+      "size_bytes": 44676
+    },
+    {
+      "asset_id": "clean_mop_bucket",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/clean_mop_bucket.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:52:44.205226+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/clean_mop_bucket/qa_report.json",
+      "last_stats": {
+        "vertices": 2544,
+        "tris": 5060,
+        "smooth_shaded_ratio": 0.9981,
+        "materials": [
+          "HH_Mop_Cotton",
+          "HH_Water_Gray",
+          "HH_chrome",
+          "HH_poly_gray",
+          "HH_poly_yellow"
+        ],
+        "bbox_xyz": [
+          1.1516,
+          1.3257,
+          4.3373
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/clean_mop_bucket/qa_report.json",
+      "size_bytes": 99064
+    },
+    {
+      "asset_id": "clean_caddy",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/clean_caddy.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:52:53.609538+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/clean_caddy/qa_report.json",
+      "last_stats": {
+        "vertices": 3982,
+        "tris": 7580,
+        "smooth_shaded_ratio": 0.9307,
+        "materials": [
+          "HH_Bottle_0",
+          "HH_Bottle_1",
+          "HH_Bristle_White",
+          "HH_Jug_Green",
+          "HH_Sponge_Yellow",
+          "HH_poly_blue",
+          "HH_white",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          1.1667,
+          0.75,
+          0.8083
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/clean_caddy/qa_report.json",
+      "size_bytes": 138868
+    },
+    {
+      "asset_id": "clean_vacuum_upright",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/clean_vacuum_upright.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:53:03.243270+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/clean_vacuum_upright/qa_report.json",
+      "last_stats": {
+        "vertices": 2170,
+        "tris": 4064,
+        "smooth_shaded_ratio": 0.9873,
+        "materials": [
+          "HH_Dust_Cup_Clear",
+          "HH_Vac_Shell",
+          "HH_black",
+          "HH_chrome"
+        ],
+        "bbox_xyz": [
+          1.1667,
+          1.3125,
+          3.7125
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/clean_vacuum_upright/qa_report.json",
+      "size_bytes": 86196
+    },
+    {
+      "asset_id": "home_hamper",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_hamper.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:53:12.909415+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_hamper/qa_report.json",
+      "last_stats": {
+        "vertices": 1374,
+        "tris": 2724,
+        "smooth_shaded_ratio": 0.9624,
+        "materials": [
+          "HH_Hamper_Weave",
+          "HH_Liner_Cotton",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          1.4887,
+          1.2083,
+          2.0833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_hamper/qa_report.json",
+      "size_bytes": 47796
+    },
+    {
+      "asset_id": "home_laundry_basket",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_laundry_basket.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:53:22.616059+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_laundry_basket/qa_report.json",
+      "last_stats": {
+        "vertices": 2120,
+        "tris": 3874,
+        "smooth_shaded_ratio": 0.8259,
+        "materials": [
+          "HH_Slot_Shadow",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          2.0333,
+          1.4,
+          0.9167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_laundry_basket/qa_report.json",
+      "size_bytes": 83676
+    },
+    {
+      "asset_id": "home_ironing_board",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_ironing_board.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:53:32.517506+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_ironing_board/qa_report.json",
+      "last_stats": {
+        "vertices": 1804,
+        "tris": 3508,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Cover_Cotton",
+          "HH_black",
+          "HH_chrome"
+        ],
+        "bbox_xyz": [
+          1.25,
+          5.0173,
+          3.0
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_ironing_board/qa_report.json",
+      "size_bytes": 64268
+    },
+    {
+      "asset_id": "home_storage_bin_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_storage_bin_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:53:42.244481+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_storage_bin_set/qa_report.json",
+      "last_stats": {
+        "vertices": 2472,
+        "tris": 4656,
+        "smooth_shaded_ratio": 0.9791,
+        "materials": [
+          "HH_Bin_Clear",
+          "HH_poly_blue",
+          "HH_poly_green",
+          "HH_poly_red"
+        ],
+        "bbox_xyz": [
+          1.5167,
+          0.9667,
+          2.225
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_storage_bin_set/qa_report.json",
+      "size_bytes": 80024
+    },
+    {
+      "asset_id": "home_toy_bin_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_toy_bin_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:53:51.667974+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_toy_bin_set/qa_report.json",
+      "last_stats": {
+        "vertices": 3552,
+        "tris": 7056,
+        "smooth_shaded_ratio": 0.8844,
+        "materials": [
+          "HH_poly_blue",
+          "HH_poly_green",
+          "HH_poly_red",
+          "HH_poly_yellow",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          2.8333,
+          1.0,
+          2.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_toy_bin_set/qa_report.json",
+      "size_bytes": 97836
+    },
+    {
+      "asset_id": "home_shoe_rack",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_shoe_rack.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:54:07.259453+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_shoe_rack/qa_report.json",
+      "last_stats": {
+        "vertices": 1372,
+        "tris": 2688,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_black"
+        ],
+        "bbox_xyz": [
+          2.2583,
+          1.0917,
+          1.1667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_shoe_rack/qa_report.json",
+      "size_bytes": 46432
+    },
+    {
+      "asset_id": "home_coat_hooks",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_coat_hooks.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:54:16.864346+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_coat_hooks/qa_report.json",
+      "last_stats": {
+        "vertices": 992,
+        "tris": 1932,
+        "smooth_shaded_ratio": 0.8465,
+        "materials": [
+          "HH_black",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          2.5,
+          0.2835,
+          0.4123
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_coat_hooks/qa_report.json",
+      "size_bytes": 39516
+    },
+    {
+      "asset_id": "home_closet_rod_shelf",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_closet_rod_shelf.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:54:26.850338+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_closet_rod_shelf/qa_report.json",
+      "last_stats": {
+        "vertices": 1174,
+        "tris": 2192,
+        "smooth_shaded_ratio": 0.8861,
+        "materials": [
+          "HH_chrome",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          4.0,
+          1.0813,
+          0.9279
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_closet_rod_shelf/qa_report.json",
+      "size_bytes": 48536
+    },
+    {
+      "asset_id": "home_pegboard_tools",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_pegboard_tools.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:54:45.293252+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_pegboard_tools/qa_report.json",
+      "last_stats": {
+        "vertices": 10786,
+        "tris": 12076,
+        "smooth_shaded_ratio": 0.8654,
+        "materials": [
+          "HH_Hole_Shadow",
+          "HH_Pegboard_Hardboard",
+          "HH_chrome",
+          "HH_poly_green",
+          "HH_poly_red",
+          "HH_poly_yellow",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          4.0,
+          0.3317,
+          2.0
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_pegboard_tools/qa_report.json",
+      "size_bytes": 340396
+    },
+    {
+      "asset_id": "home_trash_recycle_pullout",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_trash_recycle_pullout.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:54:55.087829+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_trash_recycle_pullout/qa_report.json",
+      "last_stats": {
+        "vertices": 1484,
+        "tris": 2856,
+        "smooth_shaded_ratio": 0.9334,
+        "materials": [
+          "HH_chrome",
+          "HH_poly_blue",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          1.125,
+          1.7833,
+          1.6063
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_trash_recycle_pullout/qa_report.json",
+      "size_bytes": 50124
+    },
+    {
+      "asset_id": "home_books_row",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_books_row.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:55:05.054960+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_books_row/qa_report.json",
+      "last_stats": {
+        "vertices": 4064,
+        "tris": 7752,
+        "smooth_shaded_ratio": 0.952,
+        "materials": [
+          "HH_Cover_0",
+          "HH_Cover_1",
+          "HH_Cover_2",
+          "HH_Cover_3",
+          "HH_Cover_4",
+          "HH_Cover_5",
+          "HH_Gilt",
+          "HH_black"
+        ],
+        "bbox_xyz": [
+          1.0142,
+          0.5033,
+          0.7767
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_books_row/qa_report.json",
+      "size_bytes": 116424
+    },
+    {
+      "asset_id": "home_centerpiece_bowl",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_centerpiece_bowl.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:55:20.386886+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_centerpiece_bowl/qa_report.json",
+      "last_stats": {
+        "vertices": 3526,
+        "tris": 7024,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Apple",
+          "HH_Bowl_Glaze",
+          "HH_Lemon",
+          "HH_Orange",
+          "HH_wood"
+        ],
+        "bbox_xyz": [
+          0.9845,
+          0.9845,
+          0.4771
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_centerpiece_bowl/qa_report.json",
+      "size_bytes": 114484
+    },
+    {
+      "asset_id": "home_fire_extinguisher",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_fire_extinguisher.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "edbfab0579d87af391953b87863afb3034f55ed2bf1b367c46c62e18d77c3fe3",
+      "last_checked_utc": "2026-12-22T23:55:36.263078+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_fire_extinguisher/qa_report.json",
+      "last_stats": {
+        "vertices": 2906,
+        "tris": 5648,
+        "smooth_shaded_ratio": 0.9829,
+        "materials": [
+          "HH_Extinguisher_Red",
+          "HH_black",
+          "HH_chrome",
+          "HH_white"
+        ],
+        "bbox_xyz": [
+          0.3917,
+          0.5966,
+          1.2833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_fire_extinguisher/qa_report.json",
+      "size_bytes": 116132
+    },
+    {
+      "asset_id": "home_fridge_36",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/home_fridge_36.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:55:46.948364+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_fridge_36/qa_report.json",
+      "last_stats": {
+        "vertices": 11307,
+        "tris": 21620,
+        "smooth_shaded_ratio": 0.8525,
+        "materials": [
+          "AP_Liner_White",
+          "AP_Prong_Brass",
+          "AP_Shelf_Glass",
+          "AP_black",
+          "AP_galv",
+          "AP_stainless"
+        ],
+        "bbox_xyz": [
+          3.4033,
+          3.1,
+          5.8917
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_fridge_36/qa_report.json",
+      "size_bytes": 343680
+    },
+    {
+      "asset_id": "home_range_30_gas",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/home_range_30_gas.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:55:57.390654+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_range_30_gas/qa_report.json",
+      "last_stats": {
+        "vertices": 11393,
+        "tris": 22116,
+        "smooth_shaded_ratio": 0.8389,
+        "materials": [
+          "AP_Cast_Iron",
+          "AP_Oven_Glass",
+          "AP_Prong_Brass",
+          "AP_black",
+          "AP_galv",
+          "AP_gas_yellow",
+          "AP_stainless"
+        ],
+        "bbox_xyz": [
+          2.82,
+          2.8996,
+          3.2417
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_range_30_gas/qa_report.json",
+      "size_bytes": 339408
+    },
+    {
+      "asset_id": "home_dishwasher_24",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/home_dishwasher_24.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:56:07.545591+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_dishwasher_24/qa_report.json",
+      "last_stats": {
+        "vertices": 6310,
+        "tris": 11948,
+        "smooth_shaded_ratio": 0.8318,
+        "materials": [
+          "AP_Prong_Brass",
+          "AP_Tub_Stainless",
+          "AP_black",
+          "AP_galv",
+          "AP_stainless"
+        ],
+        "bbox_xyz": [
+          2.0,
+          2.4417,
+          2.952
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_dishwasher_24/qa_report.json",
+      "size_bytes": 202856
+    },
+    {
+      "asset_id": "home_washer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/home_washer.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:56:17.628260+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_washer/qa_report.json",
+      "last_stats": {
+        "vertices": 6012,
+        "tris": 11684,
+        "smooth_shaded_ratio": 0.8745,
+        "materials": [
+          "AP_Door_Glass",
+          "AP_Drum_Steel",
+          "AP_Inlet_Cold",
+          "AP_Inlet_Hot",
+          "AP_Prong_Brass",
+          "AP_black",
+          "AP_galv",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          2.25,
+          3.0625,
+          3.6924
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_washer/qa_report.json",
+      "size_bytes": 204340
+    },
+    {
+      "asset_id": "home_dryer",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/home_dryer.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:56:27.742670+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_dryer/qa_report.json",
+      "last_stats": {
+        "vertices": 6544,
+        "tris": 12720,
+        "smooth_shaded_ratio": 0.8725,
+        "materials": [
+          "AP_Door_Glass",
+          "AP_Drum_Steel",
+          "AP_Prong_Brass",
+          "AP_black",
+          "AP_galv",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          2.7033,
+          3.0667,
+          3.1667
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_dryer/qa_report.json",
+      "size_bytes": 222164
+    },
+    {
+      "asset_id": "home_dehumidifier",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/home_dehumidifier.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:56:37.594719+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_dehumidifier/qa_report.json",
+      "last_stats": {
+        "vertices": 2446,
+        "tris": 4364,
+        "smooth_shaded_ratio": 0.9283,
+        "materials": [
+          "AP_Bucket_Gray",
+          "AP_Prong_Brass",
+          "AP_black",
+          "AP_galv",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          1.25,
+          1.4833,
+          2.025
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/home_dehumidifier/qa_report.json",
+      "size_bytes": 86716
+    },
+    {
+      "asset_id": "hvac_furnace_96_60k",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/hvac_furnace_96_60k.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:56:47.614603+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/hvac_furnace_96_60k/qa_report.json",
+      "last_stats": {
+        "vertices": 3320,
+        "tris": 6176,
+        "smooth_shaded_ratio": 0.827,
+        "materials": [
+          "AP_Black_Iron",
+          "AP_Filter_Pleat",
+          "AP_black",
+          "AP_galv",
+          "AP_gas_yellow",
+          "AP_pvc",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          2.0658,
+          2.4958,
+          4.5
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/hvac_furnace_96_60k/qa_report.json",
+      "size_bytes": 122088
+    },
+    {
+      "asset_id": "hvac_evap_coil_3ton",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/hvac_evap_coil_3ton.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:56:57.131898+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/hvac_evap_coil_3ton/qa_report.json",
+      "last_stats": {
+        "vertices": 2282,
+        "tris": 4508,
+        "smooth_shaded_ratio": 0.8177,
+        "materials": [
+          "AP_Brass",
+          "AP_black",
+          "AP_copper",
+          "AP_galv",
+          "AP_pvc"
+        ],
+        "bbox_xyz": [
+          1.4583,
+          2.1125,
+          1.6667
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/hvac_evap_coil_3ton/qa_report.json",
+      "size_bytes": 76984
+    },
+    {
+      "asset_id": "hvac_range_hood_ducted",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/hvac_range_hood_ducted.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:57:07.131850+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/hvac_range_hood_ducted/qa_report.json",
+      "last_stats": {
+        "vertices": 3315,
+        "tris": 6364,
+        "smooth_shaded_ratio": 0.8472,
+        "materials": [
+          "AP_Lens",
+          "AP_black",
+          "AP_galv",
+          "AP_stainless"
+        ],
+        "bbox_xyz": [
+          2.5,
+          1.7,
+          0.7858
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/hvac_range_hood_ducted/qa_report.json",
+      "size_bytes": 119856
+    },
+    {
+      "asset_id": "hvac_return_filter_grille_20x25",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/hvac_return_filter_grille_20x25.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:57:17.454395+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/hvac_return_filter_grille_20x25/qa_report.json",
+      "last_stats": {
+        "vertices": 5440,
+        "tris": 10748,
+        "smooth_shaded_ratio": 0.8378,
+        "materials": [
+          "AP_Filter_Board",
+          "AP_Filter_Pleat",
+          "AP_black",
+          "AP_galv",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          2.2917,
+          1.312,
+          1.875
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/hvac_return_filter_grille_20x25/qa_report.json",
+      "size_bytes": 157164
+    },
+    {
+      "asset_id": "hvac_thermostat_smart",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/hvac_thermostat_smart.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:57:27.826591+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/hvac_thermostat_smart/qa_report.json",
+      "last_stats": {
+        "vertices": 1664,
+        "tris": 3088,
+        "smooth_shaded_ratio": 0.9818,
+        "materials": [
+          "AP_Display_Glass",
+          "AP_Term",
+          "AP_black",
+          "AP_galv",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          0.3667,
+          0.0967,
+          0.3667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/hvac_thermostat_smart/qa_report.json",
+      "size_bytes": 60956
+    },
+    {
+      "asset_id": "hvac_bath_fan_80",
+      "script": "blender/scripts/phase12_vehicles/build_factory_appliances.py",
+      "output_glb": "public/models/phase12_vehicles/hvac_bath_fan_80.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5a30206331a99bd60ee75e6d2da0aed55e2770ed855cccb5ec0cada1f251d552",
+      "last_checked_utc": "2026-12-22T23:57:37.883290+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/hvac_bath_fan_80/qa_report.json",
+      "last_stats": {
+        "vertices": 3062,
+        "tris": 5612,
+        "smooth_shaded_ratio": 0.9258,
+        "materials": [
+          "AP_black",
+          "AP_galv",
+          "AP_white"
+        ],
+        "bbox_xyz": [
+          1.2083,
+          0.875,
+          0.5833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/hvac_bath_fan_80/qa_report.json",
+      "size_bytes": 121972
+    },
+    {
+      "asset_id": "light_fan_52",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_fan_52.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "47ce8fe9b4c993e038f1365d08aa99b5cfd518394f4c0cfa904e2283122988ff",
+      "last_checked_utc": "2026-12-22T23:57:56.211330+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_fan_52/qa_report.json",
+      "last_stats": {
+        "vertices": 7034,
+        "tris": 13700,
+        "smooth_shaded_ratio": 0.988,
+        "materials": [
+          "LF_Bowl_Frost",
+          "LF_Bracket_Steel",
+          "LF_LED_Lamp",
+          "LF_brushed_nickel",
+          "LF_walnut"
+        ],
+        "bbox_xyz": [
+          3.9981,
+          4.1919,
+          2.0583
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_fan_52/qa_report.json",
+      "size_bytes": 247368
+    },
+    {
+      "asset_id": "light_fan_44",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_fan_44.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "47ce8fe9b4c993e038f1365d08aa99b5cfd518394f4c0cfa904e2283122988ff",
+      "last_checked_utc": "2026-12-22T23:58:14.258026+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_fan_44/qa_report.json",
+      "last_stats": {
+        "vertices": 6598,
+        "tris": 12836,
+        "smooth_shaded_ratio": 0.989,
+        "materials": [
+          "LF_Bowl_Frost",
+          "LF_Bracket_Steel",
+          "LF_LED_Lamp",
+          "LF_white"
+        ],
+        "bbox_xyz": [
+          3.3975,
+          3.5629,
+          1.4917
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_fan_44/qa_report.json",
+      "size_bytes": 230164
+    },
+    {
+      "asset_id": "light_chandelier",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_chandelier.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "47ce8fe9b4c993e038f1365d08aa99b5cfd518394f4c0cfa904e2283122988ff",
+      "last_checked_utc": "2026-12-22T23:58:30.531187+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_chandelier/qa_report.json",
+      "last_stats": {
+        "vertices": 9512,
+        "tris": 18828,
+        "smooth_shaded_ratio": 0.9899,
+        "materials": [
+          "LF_B10_Lamp",
+          "LF_Bracket_Steel",
+          "LF_Sleeve_Ivory",
+          "LF_oil_bronze"
+        ],
+        "bbox_xyz": [
+          1.8605,
+          1.942,
+          2.3917
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_chandelier/qa_report.json",
+      "size_bytes": 303036
+    },
+    {
+      "asset_id": "light_lamp_table_kid",
+      "script": "blender/scripts/phase12_vehicles/build_factory_home_lighting.py",
+      "output_glb": "public/models/phase12_vehicles/light_lamp_table_kid.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "47ce8fe9b4c993e038f1365d08aa99b5cfd518394f4c0cfa904e2283122988ff",
+      "last_checked_utc": "2026-12-22T23:58:46.628683+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/light_lamp_table_kid/qa_report.json",
+      "last_stats": {
+        "vertices": 6286,
+        "tris": 12368,
+        "smooth_shaded_ratio": 0.9193,
+        "materials": [
+          "LF_A15_Lamp",
+          "LF_Brass",
+          "LF_Cord_Black",
+          "LF_Felt",
+          "LF_Prong",
+          "LF_kid_blue",
+          "LF_linen"
+        ],
+        "bbox_xyz": [
+          0.8584,
+          3.0001,
+          1.6125
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/light_lamp_table_kid/qa_report.json",
+      "size_bytes": 229632
+    },
+    {
+      "asset_id": "home_rug_9x12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_rug_9x12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "54453175c9f21b3f10a58d0a0a32cbc0e66974a29c9dd99422ae9295f014fa49",
+      "last_checked_utc": "2026-12-23T00:00:35.658136+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_rug_9x12/qa_report.json",
+      "last_stats": {
+        "vertices": 7050,
+        "tris": 14088,
+        "smooth_shaded_ratio": 0.8301,
+        "materials": [
+          "HH_Rug_Binding",
+          "HH_Rug_Field",
+          "HH_Rug_Pad_Felt"
+        ],
+        "bbox_xyz": [
+          12.0,
+          9.0,
+          0.0701
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_rug_9x12/qa_report.json",
+      "size_bytes": 258416
+    },
+    {
+      "asset_id": "home_curtain_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_curtain_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "54453175c9f21b3f10a58d0a0a32cbc0e66974a29c9dd99422ae9295f014fa49",
+      "last_checked_utc": "2026-12-23T00:00:51.884443+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_curtain_set/qa_report.json",
+      "last_stats": {
+        "vertices": 11360,
+        "tris": 22600,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Curtain_Cloth",
+          "HH_black"
+        ],
+        "bbox_xyz": [
+          6.3333,
+          0.5417,
+          7.0833
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/home_curtain_set/qa_report.json",
+      "size_bytes": 356112
+    },
+    {
+      "asset_id": "home_shower_curtain_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_household.py",
+      "output_glb": "public/models/phase12_vehicles/home_shower_curtain_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "04974fb4ac18c8a91ba1604e81881e782514eeaa846be6e15dcb6aed77d9c7ce",
+      "last_checked_utc": "2026-12-23T00:01:38.138754+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/home_shower_curtain_set/qa_report.json",
+      "last_stats": {
+        "vertices": 14722,
+        "tris": 29376,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "HH_Shower_Cloth",
+          "HH_Shower_Liner",
+          "HH_chrome"
+        ],
+        "bbox_xyz": [
+          5.0667,
+          0.5673,
+          6.25
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/home_shower_curtain_set/qa_report.json",
+      "size_bytes": 430580
     }
   ]
 }

@@ -378,6 +378,12 @@ def build_hoop(aid, hid):
         objs.append(tube("Arm", [p1, (0, 2.5 * IN, zb + bh * 0.5)], pr * 0.7, steel))
         for sx in (-1, 1):
             objs.append(tube(f"Wheel_Axle_{sx}", [(sx * bx * 0.42, ov + by * 0.95, 0.25), (sx * bx * 0.48, ov + by * 0.95, 0.25)], 0.22, steel, segs=24))
+        # ballast fill cap on the base top (fill with water or sand) + the telescoping height-adjust crank on the pole
+        objs.append(tube("Base_Fill_Cap", [(0, ov + by * 0.7, bz - 0.02), (0, ov + by * 0.7, bz + 0.06)], 0.22, steel, segs=32))
+        pm = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, (p0[2] + p1[2]) / 2)
+        objs.append(rbox("Height_Adjust_Housing", (pr * 2.6, pr * 2.6, 0.5), (0, pm[1] + 0.02, pm[2] - 1.2), steel, bevel=0.3))
+        objs.append(tube("Height_Adjust_Handle", [(pr * 1.3, pm[1] + 0.02, pm[2] - 1.2), (pr * 1.3 + 0.35, pm[1] + 0.02, pm[2] - 1.2),
+                                                  (pr * 1.3 + 0.35, pm[1] + 0.02, pm[2] - 1.55)], 0.04, steel, segs=16))
         depth = ov + by
     size = (max(bw, 2.0), depth + abs(yc) + rr, zb + bh)
     center = (0, (depth - abs(yc) - rr) / 2, (zb + bh) / 2)
@@ -402,6 +408,15 @@ def build_goal(aid, gid):
         objs.append(tube(f"Frame_Side_{sx}", [(sx * xo, d_top, zt), (sx * xo, d_bot, pr * 0.6)], pr * 0.55, frame, segs=16))
         objs.append(tube(f"Frame_Ground_{sx}", [(sx * xo, 0, pr * 0.6), (sx * xo, d_bot, pr * 0.6)], pr * 0.55, frame, segs=16))
     objs.append(tube("Frame_Back", [(-xo, d_bot, pr * 0.6), (xo, d_bot, pr * 0.6)], pr * 0.55, frame, segs=16))
+    # CPSC movable-goal guideline: anchor the ground frame -- U-shaped stakes driven over each ground bar
+    stake_m = make_mat("Stake_Galv", (0.6, 0.62, 0.64, 1), roughness=0.4, metallic=0.8)
+    gr = pr * 0.55
+    for sx in (-1, 1):
+        for k, yy in enumerate((d_bot * 0.25, d_bot * 0.85)):
+            x = sx * xo
+            objs.append(tube(f"Ground_Stake_{'L' if sx < 0 else 'R'}{k}", [(x - gr * 1.6, yy, -0.6), (x - gr * 1.6, yy, pr * 0.6 + gr * 1.3),
+                                                                       (x + gr * 1.6, yy, pr * 0.6 + gr * 1.3), (x + gr * 1.6, yy, -0.6)],
+                             0.02, stake_m, segs=12))
     objs.append(tube("Frame_TopBack", [(-xo, d_top, zt), (xo, d_top, zt)], pr * 0.5, frame, segs=16))
     for sx in (-1, 1):
         objs.append(tube(f"Frame_TopSide_{sx}", [(sx * xo, 0, zt), (sx * xo, d_top, zt)], pr * 0.5, frame, segs=16))

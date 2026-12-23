@@ -118,6 +118,27 @@ def finish(root, asset_id, colliders):
     export_glb(os.path.join(OUT, f"{asset_id}.glb"))
 
 
+def hanging_wire(root, m, hw, z_ring, stile):
+    """Picture-hanging hardware on the frame back: two D-rings screwed to the stiles and a braided wire between them,
+    pulled up to a peak (the nail point) -- the standard rear hanging kit."""
+    rings = BoxBatch("Hardware_DRing", m["brass"])
+    for sx in (-1, 1):
+        x = sx * (hw - stile * 0.5)
+        rings.add((0.07, 0.012, 0.035), (x, -0.006, z_ring - 0.03))
+        rings.add((0.012, 0.012, 0.07), (x - 0.03, -0.006, z_ring + 0.02))
+        rings.add((0.012, 0.012, 0.07), (x + 0.03, -0.006, z_ring + 0.02))
+        rings.add((0.07, 0.012, 0.012), (x, -0.006, z_ring + 0.055))
+    attach(root, rings.build())
+    span = hw - stile * 0.5
+    rise = span * 0.18
+    run = math.hypot(span, rise)
+    tilt = math.atan2(rise, span)
+    wire = BoxBatch("Hardware_Hanging_Wire", m["iron"])
+    for sx in (-1, 1):
+        wire.add((run, 0.008, 0.008), (sx * span / 2.0, -0.008, z_ring + rise / 2.0 + 0.055), rot=(0.0, sx * tilt, 0.0))
+    attach(root, wire.build())
+
+
 # ---------------------------------------------------------------------------
 # 1. Framed Paintings (4 items) — Accent_Canvas uses uv_mode="fit"
 # ---------------------------------------------------------------------------
@@ -161,6 +182,7 @@ def _build_framed_painting(aid, width, height, frame_w, depth, mat_border, frame
         .build()
     )
     attach(root, canvas)
+    hanging_wire(root, m, hw, hh * 0.45, frame_w)
 
     finish(root, aid, [((width, depth, height), (0.0, -depth / 2.0, 0.0))])
 
@@ -194,6 +216,11 @@ def build_painting_triptych():
         canvases.add_span(x0 + fw, x1 - fw, -0.045, -0.015, z0 + fw, z1 - fw)
 
     attach(root, frames.build(), canvases.build())
+    # each panel hangs on its own sawtooth hanger centred on the top rail back
+    saw = BoxBatch("Hardware_Sawtooth_Hanger", m["iron"])
+    for idx in (-1, 0, 1):
+        saw.add((0.14, 0.01, 0.035), (idx * (pw + gap), -0.005, ph / 2.0 - fw * 0.5))
+    attach(root, saw.build())
     finish(root, aid, [((total_w, depth, ph), (0.0, -depth / 2.0, 0.0))])
 
 
@@ -309,6 +336,7 @@ def build_mirror_arched():
             rot=(0.0, -(am - math.pi / 2.0), 0.0),
         )
     attach(root, fr.build())
+    hanging_wire(root, m, hw, spring * 0.6, fw)
 
     finish(root, aid, [((w, depth, h), (0.0, -depth / 2.0, 0.0))])
 
@@ -335,6 +363,9 @@ def build_mirror_full():
         .add_span(-hw + fw, hw - fw, -0.06, -0.025, -hh + fw, hh - fw)
         .build(),
     )
+    # heavy full-length glass hangs on a split French cleat (45 deg bevel) across the upper back
+    attach(root, BoxBatch("Hardware_French_Cleat", m["frame_walnut"])
+           .add_span(-hw + fw, hw - fw, -0.012, 0.0, hh * 0.62, hh * 0.62 + 0.25).build())
 
     finish(root, aid, [((w, depth, h), (0.0, -depth / 2.0, 0.0))])
 
@@ -356,6 +387,12 @@ def build_shelf_floating():
         .add_span(-w / 2.0 + 0.02, w / 2.0 - 0.02, -d + 0.04, -d + 0.09, t / 2.0, t / 2.0 + 0.045)
         .build(),
     )
+    # concealed floating-shelf bracket: steel wall rail with two rods bored into the shelf core
+    br = BoxBatch("Hardware_Floating_Bracket", m["iron"])
+    br.add_span(-w / 2.0 + 0.3, w / 2.0 - 0.3, -0.02, 0.0, -t / 2.0 + 0.02, t / 2.0 - 0.02)
+    for x in (-0.9, 0.9):
+        br.add_span(x - 0.025, x + 0.025, -d * 0.7, -0.02, -0.025, 0.025)
+    attach(root, br.build())
     attach(root, add_empty("Socket_ItemPlace_01", (-0.85, -d * 0.48, t / 2.0)))
     attach(root, add_empty("Socket_ItemPlace_02", (0.85, -d * 0.48, t / 2.0)))
     finish(root, aid, [((w, d, t), (0.0, -d / 2.0, 0.0))])

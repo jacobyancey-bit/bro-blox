@@ -2507,6 +2507,163 @@
         "conformance",
         "rules"
       ]
+    },
+    "household": {
+      "prefixes": [
+        "bath_towel_bar",
+        "bath_towel_ring",
+        "bath_tp_holder",
+        "home_bath_accessory_set",
+        "home_mirror_vanity_20",
+        "home_bath_mat",
+        "home_mat_welcome",
+        "clean_broom",
+        "clean_dustpan",
+        "clean_mop_bucket",
+        "clean_caddy",
+        "clean_vacuum_upright",
+        "home_hamper",
+        "home_laundry_basket",
+        "home_ironing_board",
+        "home_storage_bin_set",
+        "home_toy_bin_set",
+        "home_shoe_rack",
+        "home_coat_hooks",
+        "home_closet_rod_shelf",
+        "home_pegboard_tools",
+        "home_trash_recycle_pullout",
+        "home_books_row",
+        "home_centerpiece_bowl",
+        "home_fire_extinguisher",
+        "home_rug_9x12",
+        "home_curtain_set",
+        "home_shower_curtain_set"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_household.py"
+      ],
+      "products": [
+        "bath_towel_bar",
+        "bath_towel_ring",
+        "bath_tp_holder",
+        "clean_broom",
+        "clean_caddy",
+        "clean_dustpan",
+        "clean_mop_bucket",
+        "clean_vacuum_upright",
+        "home_bath_accessory_set",
+        "home_bath_mat",
+        "home_books_row",
+        "home_centerpiece_bowl",
+        "home_closet_rod_shelf",
+        "home_coat_hooks",
+        "home_curtain_set",
+        "home_fire_extinguisher",
+        "home_hamper",
+        "home_ironing_board",
+        "home_laundry_basket",
+        "home_mat_welcome",
+        "home_mirror_vanity_20",
+        "home_pegboard_tools",
+        "home_rug_9x12",
+        "home_shoe_rack",
+        "home_shower_curtain_set",
+        "home_storage_bin_set",
+        "home_toy_bin_set",
+        "home_trash_recycle_pullout"
+      ],
+      "consumes": {
+        "standards": [
+          "household.items"
+        ],
+        "stock": [
+          "linen.shapes (rug_slab, curtain_panel)"
+        ]
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "appliances": {
+      "prefixes": [
+        "home_fridge_36",
+        "home_range_30_gas",
+        "home_dishwasher_24",
+        "home_washer",
+        "home_dryer",
+        "home_dehumidifier",
+        "hvac_furnace_96_60k",
+        "hvac_evap_coil_3ton",
+        "hvac_range_hood_ducted",
+        "hvac_return_filter_grille_20x25",
+        "hvac_thermostat_smart",
+        "hvac_bath_fan_80"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_appliances.py"
+      ],
+      "products": [
+        "home_dehumidifier",
+        "home_dishwasher_24",
+        "home_dryer",
+        "home_fridge_36",
+        "home_range_30_gas",
+        "home_washer",
+        "hvac_bath_fan_80",
+        "hvac_evap_coil_3ton",
+        "hvac_furnace_96_60k",
+        "hvac_range_hood_ducted",
+        "hvac_return_filter_grille_20x25",
+        "hvac_thermostat_smart"
+      ],
+      "consumes": {
+        "standards": [
+          "appliance.items",
+          "home.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "home_lighting": {
+      "prefixes": [
+        "light_fan_52",
+        "light_fan_44",
+        "light_chandelier",
+        "light_lamp_table_kid"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_home_lighting.py"
+      ],
+      "products": [
+        "light_chandelier",
+        "light_fan_44",
+        "light_fan_52",
+        "light_lamp_table_kid"
+      ],
+      "consumes": {
+        "standards": [
+          "fixture.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []

@@ -309,6 +309,17 @@ def build_bike(aid):
         objs.append(add_beveled_box("Brake_CaliperFront", (30 * MM, 30 * MM, 45 * MM), P(crown[0] + 10, crown[1] - 25), black, 7 * MM, 3))
         st = f["tt_rear"]
         objs.append(add_beveled_box("Brake_CaliperRear", (30 * MM, 30 * MM, 45 * MM), P(st[0] - 60, st[1] - 120), black, 7 * MM, 3))
+    elif bk["class"] == "kids":                                # coaster brake: reaction arm clamped to the left chainstay
+        objs.append(sweep("Brake_CoasterArm", [P(*rear, -58), P(rear[0] * 0.55, rear[1] * 0.55, -52)], 7 * MM, black, segs=12, flat=0.5, up=(0, 0, 1)))
+        objs.append(add_beveled_box("Brake_CoasterClamp", (16 * MM, 20 * MM, 26 * MM), P(rear[0] * 0.55, rear[1] * 0.55, -48), alloy, 4 * MM, 3))
+    # --- CPSC 16 CFR 1512.16 reflectors: front white, rear red, amber/white wheel reflectors on the spokes ---
+    refl_w = make_mat("Reflector_Clear", (0.92, 0.92, 0.88, 1), roughness=0.15)
+    refl_r = make_mat("Reflector_Red", (0.75, 0.04, 0.04, 1), roughness=0.15)
+    refl_a = make_mat("Reflector_Amber", (0.95, 0.55, 0.05, 1), roughness=0.15)
+    objs.append(add_beveled_box("Reflector_Front", (50 * MM, 10 * MM, 34 * MM), P(f["bar"][0] + 35, f["bar"][1] - 45), refl_w, 3 * MM, 3))
+    objs.append(add_beveled_box("Reflector_Rear", (50 * MM, 10 * MM, 34 * MM), P(f["saddle"][0] - 30, f["saddle"][1] - 95), refl_r, 3 * MM, 3))
+    for nm, c in (("Front", front), ("Rear", rear)):
+        objs.append(add_beveled_box(f"Reflector_Wheel{nm}", (8 * MM, 60 * MM, 24 * MM), P(c[0], c[1] + R * 0.55, 14), refl_a, 3 * MM, 3))
     if bk.get("fenders"):
         for nm, c, a0, a1 in (("Rear", rear, 15, 165), ("Front", front, 20, 150)):
             fr = R + 22

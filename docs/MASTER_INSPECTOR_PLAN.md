@@ -81,6 +81,7 @@ Items are stored in the same file under `demo_walkthrough`.
   - every NPC is a hidden blend of the approved character types, and the player discovers who is trustworthy and helpful;
   - teen-safe (critical): no sexual content, drives, romance or flirting; caring answers plus real-world help info when someone sounds truly distressed; mic audio stays on the machine and is not stored; a parent setting covers voice.
   Checklist items: W.voice_prox, W.voice_hear, W.voice_level, W.npc_talk, W.npc_family, W.npc_types, W.npc_safe.
+- **AI companion (owner addition, 2026-12-22):** each player's companion copies their avatar, splits off to help (drive, fetch, second person), wakes a cold local server for background tasks, asks and confirms before acting, and learns from a per-player response database; Dad's companion holds the outside-world gateway and the other companions' rules and history. Spec, decisions and checklist items W.comp_*: [specs/companion-ai.md](specs/companion-ai.md).
 
 ## 4. Grades, denials, rework
 

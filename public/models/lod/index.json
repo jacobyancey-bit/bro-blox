@@ -107,6 +107,12 @@
   "tris_lod1": 35934,
   "budget": 40000
  },
+ "land_shrub_round_3": {
+  "lod1": "/models/lod/land_shrub_round_3_lod1.glb",
+  "tris_full": 252480,
+  "tris_lod1": 134950,
+  "budget": 150000
+ },
  "land_tree_birch_mature": {
   "lod1": "/models/lod/land_tree_birch_mature_lod1.glb",
   "tris_full": 513896,
