@@ -1,0 +1,23 @@
+{
+ "_about": "Owner-approved blueprint images. Written only by `python scripts/blueprint_gate.py approve` after an interactive owner confirmation (first 8 hex of the image SHA-256). Do not hand-edit.",
+ "schema_version": 1,
+ "slots": {
+  "vehicle.car_sedan_4door.look": {
+   "approval_ack": "e3548609",
+   "approved_by": "owner",
+   "approved_utc": "2026-12-23T20:24:00+00:00",
+   "bytes": 2285768,
+   "history": [],
+   "image": "assets/blueprints/locked/vehicle.car_sedan_4door.look.png",
+   "note": "...",
+   "sha256": "e354860940669fd030ae07bc24c8dc4f0c1eba0b378b6be32fe3193bea611c58",
+   "source": {
+    "candidate": ".work/blueprints/vehicle.car_sedan_4door.look/cand_11.png",
+    "generator": "manual (--from)",
+    "inputs": {}
+   },
+   "subject": "vehicle:car_sedan_4door",
+   "version": 1
+  }
+ }
+}

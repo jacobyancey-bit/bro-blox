@@ -883,6 +883,25 @@ export const PHASE12_VEHICLES_BATCH2: readonly InteractiveAssetSpec[] = [
     sockets: [{ nodeName: 'Socket_ItemPlace_01', kind: 'item_place', localPos: [0, 3.88, -0.3] }],
     colliders: [{ center: [0, 2.82, 0], size: [5.9, 2.25, 6.3] }],
   },
+  {
+    // Tier-1 sedan master (owner-locked look: assets/blueprints/locked/vehicle.car_sedan_4door.look.png).
+    // Each Door_Leaf_* hinge sits at its door's front edge and carries the door shell, glass, window frame,
+    // gasket, handle, trim and switches (front doors: mirror; rear doors: quarter light). +X is the driver side.
+    id: 'car_sedan_4door',
+    name: 'Mid-Size 4-Door Sedan',
+    phase: 'outdoor',
+    modelUrl: '/models/phase12_vehicles/car_sedan_4door.glb',
+    footprintFt: [6.1, 15.9],
+    heightFt: 4.9,
+    parts: [
+      { nodeName: 'Door_Leaf_Driver', label: 'Open Driver Door', motion: 'hinge', axis: 'y', openValue: -1.15 },
+      { nodeName: 'Door_Leaf_Passenger', label: 'Open Passenger Door', motion: 'hinge', axis: 'y', openValue: 1.15 },
+      { nodeName: 'Door_Leaf_Rear_L', label: 'Open Rear Left Door', motion: 'hinge', axis: 'y', openValue: -1.15 },
+      { nodeName: 'Door_Leaf_Rear_R', label: 'Open Rear Right Door', motion: 'hinge', axis: 'y', openValue: 1.15 },
+    ],
+    sockets: [],
+    colliders: [{ center: [0, 2.51, -7.83], size: [7.35, 5.02, 15.94] }],
+  },
 ];
 
 export const PHASE12_VEHICLES_BATCH3: readonly InteractiveAssetSpec[] = [

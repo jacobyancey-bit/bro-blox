@@ -2,82 +2,120 @@
  "_about": "Vehicle verification gate results (scripts/vehicle_gate.py, clay mode). Written by the gate; do not hand-edit.",
  "car_hatchback_5door": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 11:08",
+  "date": "2026-12-23 14:38",
   "dims": {
    "height_in": 57.7,
    "length_in": 168.9,
    "width_in": 72.6
   },
-  "factory": "8bb605820fc85f02",
+  "factory": "6969defd8e8621a0",
   "fails": 0,
-  "gate": "57bf396bd521792f",
+  "gate": "2f1f70648a8718aa",
   "glb": "b2404c88f7800e60",
+  "overhang_mode": "warn",
+  "overhang_warnings": [
+   "lamp_outside_px: 948 lamp px > 0.12 in outside the body {'side': 31, 'front': 0, 'rear': 0, 'top': 917} > 8 (raw 1141)"
+  ],
   "passed": true,
   "seed": 0,
-  "spec": "61faef81efd22cfc"
+  "spec": "584424f07ec9de5b"
  },
  "car_pickup_crewcab": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 11:08",
+  "date": "2026-12-23 14:38",
   "dims": {
    "height_in": 74.4,
    "length_in": 237.2,
    "width_in": 82.6
   },
-  "factory": "8bb605820fc85f02",
+  "factory": "6969defd8e8621a0",
   "fails": 0,
-  "gate": "57bf396bd521792f",
+  "gate": "2f1f70648a8718aa",
   "glb": "c4eabf2947d1f5f0",
+  "overhang_mode": "warn",
+  "overhang_warnings": [
+   "lamp_outside_px: 573 lamp px > 0.12 in outside the body {'side': 232, 'front': 0, 'rear': 0, 'top': 341} > 8 (raw 877)"
+  ],
   "passed": true,
   "seed": 0,
-  "spec": "61faef81efd22cfc"
+  "spec": "584424f07ec9de5b"
  },
  "car_sedan_4door": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 11:08",
+  "band_warnings": [],
+  "bands_mode": "enforce",
+  "cabin_checklist_mode": "enforce",
+  "cabin_warnings": [],
+  "date": "2026-12-23 14:38",
   "dims": {
-   "height_in": 58.2,
-   "length_in": 190.5,
-   "width_in": 75.2
+   "height_in": 58.5,
+   "length_in": 191.3,
+   "width_in": 72.9
   },
-  "factory": "8bb605820fc85f02",
+  "factory": "6969defd8e8621a0",
   "fails": 0,
-  "gate": "57bf396bd521792f",
-  "glb": "341cc76ebc8c3434",
+  "gate": "2f1f70648a8718aa",
+  "glb": "2a8379907b2d7571",
+  "overhang_mode": "enforce",
+  "overhang_warnings": [],
   "passed": true,
   "seed": 0,
-  "spec": "61faef81efd22cfc"
+  "spec": "584424f07ec9de5b"
  },
  "car_wagon": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 11:08",
+  "date": "2026-12-23 14:38",
   "dims": {
    "height_in": 60.3,
    "length_in": 189.9,
    "width_in": 74.6
   },
-  "factory": "8bb605820fc85f02",
+  "factory": "6969defd8e8621a0",
   "fails": 0,
-  "gate": "57bf396bd521792f",
+  "gate": "2f1f70648a8718aa",
   "glb": "4f24cd5a17fb0bab",
+  "overhang_mode": "warn",
+  "overhang_warnings": [
+   "lamp_outside_px: 712 lamp px > 0.12 in outside the body {'side': 31, 'front': 0, 'rear': 0, 'top': 681} > 8 (raw 900)"
+  ],
   "passed": true,
   "seed": 0,
-  "spec": "61faef81efd22cfc"
+  "spec": "584424f07ec9de5b"
  },
  "veh_sedan_reference": {
   "avatar_fit": "5293bb1c3ec448da",
-  "date": "2026-12-23 11:08",
+  "cabin_checklist_mode": "warn",
+  "cabin_warnings": [
+   "instrument_cluster: 0/1 in zone (0 found; prefixes ['Dash_Cluster', 'Cluster_'])",
+   "center_stack: 0/1 in zone (0 found; prefixes ['Dash_Center_Stack', 'Center_Stack'])",
+   "dash_vents: 0/4 in zone (0 found; prefixes ['Dash_Vent', 'Vent_Dash'])",
+   "glovebox: 0/1 in zone (0 found; prefixes ['Dash_Glovebox', 'Glovebox'])",
+   "dash_top_sensor: 0/1 in zone (0 found; prefixes ['Dash_Sensor', 'Sensor_Solar'])",
+   "shifter: 0/1 in zone (0 found; prefixes ['Console_Shifter', 'Shifter'])",
+   "center_console: 0/1 in zone (0 found; prefixes ['Console_'])",
+   "console_armrest: 0/1 in zone (0 found; prefixes ['Console_Armrest', 'Armrest_Center'])",
+   "rear_vents: 0/1 in zone (0 found; prefixes ['Console_Rear_Vent', 'Vent_Rear'])",
+   "door_trim: 0/4 in zone (0 found; prefixes ['Door_Trim_Inner', 'Trim_Door_Inner'])",
+   "door_switches: 0/2 in zone (0 found; prefixes ['Door_Switch', 'Switch_Window'])",
+   "interior_mirror: 0/1 in zone (0 found; prefixes ['Mirror_Interior'])",
+   "sun_visors: 0/2 in zone (0 found; prefixes ['Visor_'])"
+  ],
+  "date": "2026-12-23 14:38",
   "dims": {
    "height_in": 57.6,
    "length_in": 183.9,
    "width_in": 73.6
   },
-  "factory": "8bb605820fc85f02",
+  "factory": "6969defd8e8621a0",
   "fails": 0,
-  "gate": "57bf396bd521792f",
+  "gate": "2f1f70648a8718aa",
   "glb": "7142b1f0a1da020a",
+  "overhang_mode": "warn",
+  "overhang_warnings": [
+   "lamp_outside_px: 1166 lamp px > 0.12 in outside the body {'side': 35, 'front': 0, 'rear': 0, 'top': 1131} > 8 (raw 1356)"
+  ],
   "passed": true,
   "seed": 0,
-  "spec": "61faef81efd22cfc"
+  "spec": "584424f07ec9de5b"
  }
 }

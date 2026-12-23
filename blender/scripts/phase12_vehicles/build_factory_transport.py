@@ -53,6 +53,37 @@ import street_geo as G  # noqa: E402
 import tires  # noqa: E402
 import truck_body as TB  # noqa: E402
 
+FLUSH_TUCK_IN = 0.22
+_TB_LAMP = TB.lamp
+
+
+def _lamp_flush(k, name, at, face, size, lens_mat, mount_mat=None, depth=1.4, shape=None, bezel=None):
+    if getattr(k, "flush_lamps", False) and name.startswith("Lamp_") and at is not None:
+        d = TB._DIR[face]
+        at = tuple(a - FLUSH_TUCK_IN * di for a, di in zip(at, d))
+    return _TB_LAMP(k, name, at, face, size, lens_mat, mount_mat, depth, shape, bezel)
+
+
+TB.lamp = _lamp_flush        # module global too, so truck_body.side_markers() uses it
+
+
+def _evaluated_bvh(objs):
+    """BVH of objs as they will export: evaluated (modifiers applied), world space."""
+    import bmesh as _bm
+    from mathutils.bvhtree import BVHTree as _BVH
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    vs, ps = [], []
+    for o in objs:
+        b = _bm.new()
+        b.from_object(o, dg)
+        b.transform(o.matrix_world)
+        off = len(vs)
+        vs += [v.co.copy() for v in b.verts]
+        ps += [[off + v.index for v in f.verts] for f in b.faces]
+        b.free()
+    return _BVH.FromPolygons(vs, ps)
+
 FACTORY = "transport"
 IN = 1 / 12.0
 ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
@@ -236,13 +267,21 @@ def wheel(k, tag, tire_code, y_in, x_in, outboard, family, inner=False, rim_mat=
     rim = [(rr - 0.4, -hw * 0.85), (rr + 0.5, -hw * 0.85), (rr + 0.5, -hw * 0.75), (rr - 0.3, -hw * 0.7),
            (rr - 0.3, hw * 0.55), (rr * 0.8, hw * 0.6), (rr * 0.55, hw * 0.85), (rr * 0.32, hw * 0.88),
            (rr * 0.3, hw * 1.15), (0.0, hw * 1.2)]
+    car = t["rim_in"] < 19 and not inner and getattr(k, "car_rims", False)   # style flag (sedan look)
+    if car:
+        rim = [(rr - 0.4, -hw * 0.85), (rr + 0.5, -hw * 0.85), (rr + 0.5, -hw * 0.75), (rr - 0.3, -hw * 0.7),
+               (rr - 0.3, hw * 0.80), (rr + 0.4, hw * 0.88), (rr + 0.4, hw * 0.97), (rr - 0.5, hw * 0.97),
+               (rr - 0.7, hw * 0.55), (rr * 0.8, hw * 0.5), (rr * 0.55, hw * 0.58), (rr * 0.32, hw * 0.6),
+               (rr * 0.3, hw * 0.82), (0.0, hw * 0.86)]
     parts.append(tires.revolve(f"Wheel_{tag}_Disc", rim, rim_mat or k.alu, segs=48 if not inner else 32, fillet_in=0.25))
     if inner:                                                         # inner dual: hidden face, no nuts / cap
         return _place(parts, x_in, y_in, R, outboard), R
     nb, pcd = T["wheel_bolts"]["22.5" if t["rim_in"] > 20 else ("19.5" if t["rim_in"] > 19 else "18")]
-    nuts = tires.lug_nuts(k.T, nb, pcd / 2 / 25.4, hw * 0.9, nut_in=1.3, mat=k.chrome)
+    nuts = tires.lug_nuts(k.T, nb, pcd / 2 / 25.4, hw * (0.6 if car else 0.9), nut_in=1.3, mat=k.chrome)
     parts.append(merge(f"Wheel_{tag}_LugNuts", nuts))
-    parts.append(tires.revolve(f"Wheel_{tag}_HubCap", [(rr * 0.24, hw * 0.88), (rr * 0.22, hw * 1.25), (rr * 0.12, hw * 1.4), (0.0, hw * 1.45)],
+    hz = -0.28 if car else 0.0                                          # car: centre cap on the dished face
+    parts.append(tires.revolve(f"Wheel_{tag}_HubCap", ([(rr * 0.24, hw * (0.88 + hz)), (rr * 0.22, hw * (1.1 + hz)), (rr * 0.12, hw * (1.18 + hz)), (0.0, hw * (1.2 + hz))] if car
+                                                         else [(rr * 0.24, hw * 0.88), (rr * 0.22, hw * 1.25), (rr * 0.12, hw * 1.4), (0.0, hw * 1.45)]),
                                k.chrome, segs=32, fillet_in=0.2))
     return _place(parts, x_in, y_in, R, outboard), R
 
@@ -270,10 +309,19 @@ def axle(k, tag, a, y_in, width_in, family, track_in=None):
             k.add(ps)
     span = offs[0][0] * 2 - t["w_in"]
     k.add(lx(f"Axle_{tag}_Beam", cyl_prof(2.6 if a["kind"] != "steer" else 2.2, span), k.frame, (-span / 2, y_in, R)))
+    # Hub stubs: from the beam end through the (inner) tire bore to the outer wheel's disc web, so the wheels are
+    # carried by the axle (the beam alone stops at the tire's inner face, where the tire has no hub-radius mesh).
+    rr, thw = t["rim_in"] / 2, t["w_in"] / 2
+    x_in, x_out = offs[-1][0] - thw * 1.1, offs[0][0] + thw * 0.95
+    for sx in (-1, 1):
+        k.add(lx(f"Axle_{tag}_Hub_{'L' if sx < 0 else 'R'}", cyl_prof(rr * 0.35, x_out - x_in), k.frame,
+                 (x_in if sx > 0 else -x_out, y_in, R)))
     if a["kind"] == "drive":
         k.add(lz(f"Axle_{tag}_Differential", [(0.0, -7.0), (5.5, -6.0), (8.0, 0.0), (5.5, 6.0), (0.0, 7.0)], k.frame, (0, y_in, R), segs=32))
+    br = 2.6 if a["kind"] != "steer" else 2.2
     for sx in (-1, 1):                                               # spring hangers / air bags
-        k.add(bx(f"Suspension_{tag}_{'L' if sx < 0 else 'R'}", (4, 30 if a["kind"] != "steer" else 40, 3), (sx * 17, y_in, R + 4.5), k.steel, 0.6))
+        # Hanger top stays at R + 6 (frame contact); its bottom reaches down onto the beam so the axle is carried.
+        k.add(bx(f"Suspension_{tag}_{'L' if sx < 0 else 'R'}", (4, 30 if a["kind"] != "steer" else 40, 6.2 - br), (sx * 17, y_in, R + (br - 0.2 + 6.0) / 2), k.steel, 0.6))
         if a["kind"] != "steer":
             k.add(lz(f"Suspension_{tag}_AirBag_{'L' if sx < 0 else 'R'}", [(0, 0), (4.5, 0.4), (5.2, 3.0), (4.5, 6.0), (0, 6.4)], k.black, (sx * 17, y_in + 9, R + 6), segs=24))
     return R
@@ -1267,10 +1315,13 @@ def skirt(k, name, y0, y1, zs, ztop, x, sx, arches, mat, t=0.9):
 
 
 def segments(y0, y1, gaps):
+    """[y0, y1] split at the gaps (shut lines); pieces never run past y1, even when a gap lies beyond it."""
     out, y = [], y0
     for a, b in sorted(gaps):
+        if y >= y1:
+            break
         if a > y:
-            out.append((y, a))
+            out.append((y, min(a, y1)))
         y = max(y, b)
     if y < y1:
         out.append((y, y1))
@@ -1584,19 +1635,695 @@ def cruiser(aid, k, s):
 #   doors [(front y0, y1), (rear y0, y1)]
 PASSENGER = {
     # Cab-forward modern sedan: short hood, long greenhouse (windshield base ~29% of length, rear glass base ~78%).
-    "sedan": {"body": [(0, 7, "zb+1.5"), (.015, 2.5, "belt-4"), (.06, .5, "belt-2.5"), (.29, 0, "belt"), (.78, 0, "belt+1"), (.951, 0, "belt+0.5"), (.98, 2, "belt-1.5"), (1, 7, "zb+3")],
-              "glass": [(.29, 4, 0), (.355, 6.5, .615), (.415, 8, 1), (.655, 8, 1), (.715, 7, .67), (.78, 5, 0)],
-              "doors": [(.30, .53), (.53, .755)], "rear": "trunk"},
+    # Long cabin: the roof runs back to 68% and the long, laid-back rear glass lands at 86%, so the cabin takes trunk
+    # length (short deck); a quarter glass behind the rear door glass, split by a body-colour bar, then the C sail.
+    # Wedge profile of the mid-size class: hood rising from the nose to the cowl, belt rising to a deck ~3 in above it.
+    # Class proportions read off ref_25 in FOUR views (rounded, nothing traced): side - windshield .257 -> roof .42,
+    # roof back to .73, rear glass base .89 on a deck ~belt+3.5, B-pillar .54, quarter glass .69-.75; top - the nose
+    # rounds in plan (in ~14 in at the tip, full width ~22 in back), the tail less (~9 in); front/rear - the glass leans
+    # in ~27 deg to a ~45 in flat roof, its base ~2.5 in inside the shoulder. "fascia" leans the nose / tail back as
+    # they rise (side view) with a rounded lower lip; "gh" sets the greenhouse section; "ends" samples the corners.
+    "sedan": {"body": [(0, 16, "zb+4"), (.008, 14, "zb+5.0"), (.02, 10, "belt-5.2"), (.04, 6, "belt-4.7"), (.062, 3.2, "belt-4.2"),
+                       (.08, 1.5, "belt-3.8"), (.097, 0.45, "belt-3.4"), (.114, 0, "belt-3.1"), (.17, 0, "belt-2.0"), (.257, 0, "belt-0.5"), (.885, 0, "belt+3.4"), (.935, 0, "belt+3.6"),
+                       (.965, 1.2, "belt+3.4"), (.985, 3.8, "belt+2.8"), (1, 7.5, "belt+0.8")],
+              "glass": [(.29, 5, 0), (.365, 8, .42), (.445, 9.5, .93), (.765, 10.8, .96), (.82, 10.6, .6), (.885, 7.5, 0)],
+              "gh": {"abs": True, "sill": 2.5, "rc": 3.5, "rc_ends": 1.6, "sail_from": 9.0, "sail": 13.0, "sail_cols": 1, "flush": True, "crown": 1.0,
+                     "straight_a": True, "lean": {"B": 2.0, "Q": -1.5}},
+              "door_curve": True, "door_lean": 1.0, "bumper_ease": 2.2, "valance_paint": True,
+          "bottom_sweep": {"front": (1.6, 0.6, 3.0), "rear": (1.9, 1.7, 3.4)}, "rear_bumper_top": 2.6,
+          "shoulder": True, "fuel": "square", "repeater": False, "cover_to_arch": False, "shoulder_lamp": True,
+          "tail_round": (2.6, 4.5, 1.3), "cover_flush": True, "head_taper": True, "fender_seam": True,
+          "car_rims": True, "roof_rail_rear": True, "cover_trim": True, "quarter_tri": (0.6, 1.0),
+              "door_frames": False, "door_hinges": True, "handles": "pull", "mirror": "door",
+              "smooth_deck": True, "arch_lip": True, "flush_lamps": True, "cabin_kit": True, "wiper_kit": True, "dlo_gaskets": True, "door_seams": True, "tail_datum": 9.0,
+              "rear_bumper_ease": 0.7, "skin_tris": True, "quarter_trap": (0.74, 0.40), "tire_inset": 0.75, "slate": (0.14, 0.19, 0.27), "lower_grille": True,
+              "antenna": "fin", "clusters": True, "plate_rear": "deck", "front_design": True,
+              "ends": (0, .008, .02, .04, .062, .08, .097, .114),
+              "fascia": {"front": (7.0, 3.5), "rear": (2.0, 5.0), "side": 2.5, "side_rear": 4.5}, "valance_h": 6.0, "trunk_lid": True,
+              "doors": [(.284, .528), (.528, .78)], "rear": "trunk", "quarter": (.69, .75)},
     "hatchback": {"body": [(0, 7, "zb+1.5"), (.015, 2.5, "belt-4"), (.065, .5, "belt-2.5"), (.33, 0, "belt"), (.80, 0, "belt+1"), (.955, 0, "belt+1"), (.985, 2, "belt"), (1, 6, "zb+5")],
                   "glass": [(.33, 4, 0), (.39, 6.5, .6), (.45, 8, 1), (.80, 8, 1), (.895, 7.5, .55), (.955, 6, 0)],
-                  "doors": [(.33, .555), (.555, .78)], "rear": "hatch"},
+                  "doors": [(.33, .555), (.555, .78)], "rear": "hatch", "quarter": (.735, .79)},
     "wagon": {"body": [(0, 7, "zb+1.5"), (.015, 2.5, "belt-4"), (.06, .5, "belt-2.5"), (.33, 0, "belt"), (.90, 0, "belt+1"), (.97, 0, "belt+1"), (.988, 2, "belt"), (1, 5, "zb+5")],
               "glass": [(.33, 4, 0), (.39, 6.5, .6), (.45, 8, 1), (.925, 8, 1), (.958, 7.5, .6), (.975, 6.5, 0)],
-              "doors": [(.33, .55), (.55, .75)], "rear": "hatch"},
+              "doors": [(.33, .55), (.55, .75)], "rear": "hatch", "quarter": (.75, .905)},
     "pickup_crew": {"body": [(0, 5, "belt-6"), (.012, 2, "belt-3"), (.05, .5, "belt-1.5"), (.30, 0, "belt"), (.59, 0, "belt"), (.60, 1, "belt")],
                     "glass": [(.30, 4, 0), (.35, 6, .6), (.40, 7, 1), (.565, 7, 1), (.578, 7, .6), (.588, 6.5, 0)],
                     "doors": [(.30, .445), (.445, .585)], "rear": "bed", "bed_y0": .605},
 }
+
+
+def se_arc(y, cx, cz, hw, hh, z0, p=4.0, n=48):
+    """The part of TB.se_ring above z0, open at the bottom: n points from one side over the top to the other (glass
+    that ends on the body sill instead of closing into a pane across the cabin)."""
+    v = max(-0.999, min(0.999, (z0 - cz) / hh))
+    t0 = math.asin(math.copysign(abs(v) ** (p / 2), v))
+    pts = []
+    for i in range(n):
+        t = t0 + (math.pi - 2 * t0) * i / (n - 1)
+        c, s = math.cos(t), math.sin(t)
+        pts.append((cx + hw * math.copysign(abs(c) ** (2 / p), c), y, cz + hh * math.copysign(abs(s) ** (2 / p), s)))
+    return pts
+
+
+def _pchip(xs, ys):
+    """Monotone cubic (Fritsch-Carlson) through (xs, ys): a smooth curve with no overshoot (flat stays flat)."""
+    n = len(xs)
+    h = [xs[i + 1] - xs[i] for i in range(n - 1)]
+    d = [(ys[i + 1] - ys[i]) / h[i] for i in range(n - 1)]
+    m = [d[0]] + [0.0 if d[i - 1] * d[i] <= 0 else 3 * (h[i - 1] + h[i]) / ((2 * h[i] + h[i - 1]) / d[i - 1] + (h[i] + 2 * h[i - 1]) / d[i])
+                  for i in range(1, n - 1)] + [d[-1]]
+
+    def f(x):
+        x = min(max(x, xs[0]), xs[-1])
+        i = next((j for j in range(n - 1) if x <= xs[j + 1]), n - 2)
+        t = (x - xs[i]) / h[i]
+        return ((2 * t ** 3 - 3 * t ** 2 + 1) * ys[i] + (t ** 3 - 2 * t ** 2 + t) * h[i] * m[i]
+                + (-2 * t ** 3 + 3 * t ** 2) * ys[i + 1] + (t ** 3 - t ** 2) * h[i] * m[i + 1])
+    return f
+
+
+GH_NS, GH_NC, GH_NT = 7, 6, 13         # greenhouse section points: side wall, roof corner, roof crown (per half)
+GH_SAIL = 3                            # crown columns per side (of 12) that belong to the C-pillar sail over the rear glass
+
+
+def greenhouse(k, st, L, hw, belt, gpts, shell):
+    """The whole greenhouse as ONE sealed loft, split by region into flush parts (vehicle contract stages 1-2):
+    windshield, A-pillars, roof with side rails, B-pillars, door glass, quarter divider + quarter glass, C-pillar
+    sails, rear glass. Section: side wall rising from the door sill (1.2 in inside the body side, seated on the real
+    body surface) with tumblehome, a rounded roof corner and a crowned roof. Both end sections sink into the body, so
+    the cabin is closed (airtight); pillars are body-colour regions of the same surface, so they always meet the glass.
+    Returns the smallest sill x (in) along the cabin, for the cabin cut."""
+    from mathutils import Vector as V
+    ys = [p[0] for p in gpts]
+    f_w, f_z = _pchip(ys, [p[1] for p in gpts]), _pchip(ys, [p[2] for p in gpts])
+    y0, ya, yb, y5 = ys[0], ys[2], ys[3], ys[5]
+    gh0 = st.get("gh", {})
+    if gh0.get("straight_a"):                                          # A-pillar / windshield edge: a straight line
+        pw, pz = f_w, f_z
+        (wa, za_), (wb2, zb3) = gpts[0][1:], gpts[2][1:]
+        f_w = lambda y: wa + (wb2 - wa) * (y - y0) / (ya - y0) if y <= ya else pw(y)    # noqa: E731
+        f_z = lambda y: za_ + (zb3 - za_) * (y - y0) / (ya - y0) if y <= ya else pz(y)  # noqa: E731
+    f1 = st["doors"][0][1] * L
+    q = st.get("quarter")
+    rdiv, yc = (q[0] * L, q[1] * L) if q else (yb, yb)
+    gh = st.get("gh", {})
+    y_door = st["doors"][0][0] * L
+    y_sail = y_door + gh["sail"] if "sail" in gh else None             # black mirror patch at the door's front corner
+    bands = [(f1 - 1.4, f1 + 1.4, "Pillar_B")] + ([(rdiv - 0.8, rdiv + 0.8, "Pillar_Quarter")] if q else [])
+    cuts = sorted({y0, ya, yb, y5, rdiv, yc} | {e for a, b_, _ in bands for e in (a, b_)})
+    grid = list(cuts)
+    for i in range(int((y5 - y0) / 1.5) + 1):
+        y = y0 + i * 1.5
+        if min(abs(y - c) for c in cuts) > 0.4:
+            grid.append(y)
+    grid.sort()
+
+    def zcast(x, y, dflt):
+        c = TB.surface_point([shell], (x, y, belt + 40), "Z", 0.0, required=False)
+        return c[2] if c else dflt
+    rings, sills, frame = [], [], []
+    k.gh_frame = frame                                                 # side-wall (sill, glass top) per section
+    for y in grid:
+        xb = hw - body_inset(st, L, y) - gh.get("sill", 1.2)
+        zb_ = zcast(xb, y, belt - 0.5) - 0.3
+        zt = max(zcast(0.0, y, belt) - 0.25, zb_ + 0.15) if y in (y0, y5) else max(f_z(y), zb_ + 0.6)
+        if gh.get("crown") and ya < y < yb:                            # one arc over the cabin, not a flat deck
+            zt += gh["crown"] * math.sin(math.pi * (y - ya) / (yb - ya))
+        xs = min(f_w(y), xb - 0.2)
+        h = zt - zb_
+        rcap = gh.get("rc", 2.5)
+        if "rc_ends" in gh:                                            # slim A / C pillars, full rail over the cabin
+            w_ = (max(0.0, min(1.0, (y - ya) / 10, (yb - y) / 10)) if gh.get("straight_a")       # constant along the pillars
+                  else max(0.0, min(1.0, (y - ya + 6) / 12, (yb + 6 - y) / 12)))
+            rcap = gh["rc_ends"] + (rcap - gh["rc_ends"]) * w_
+        rc, cr = max(0.25, min(rcap, 0.3 * h)), min(1.0, 0.12 * h)
+        rcv = max(0.25, min(gh.get("rc", 2.5), 0.3 * h)) if "rc_ends" in gh else rc   # glass-top line stays even
+        zsh = max(zb_ + 0.1, zt - cr - rcv)
+        half = [(xb + (xs - xb) * i / (GH_NS - 1), zb_ + (zsh - zb_) * i / (GH_NS - 1)) for i in range(GH_NS)]
+        for i in range(1, GH_NC):
+            a = math.pi / 2 * i / (GH_NC - 1)
+            half.append((xs - rc + rc * math.cos(a), zsh + (zt - cr - zsh) * math.sin(a)))
+        xt = xs - rc
+        for i in range(1, GH_NT):
+            x = xt * (1 - i / (GH_NT - 1))
+            half.append((x, zt - cr * (x / max(xt, 1e-6)) ** 2))
+        rings.append([(-x, y, z) for x, z in half] + [(x, y, z) for x, z in reversed(half[:-1])])
+        sills.append((y, xb))
+        frame.append((y, xb, zb_, xs, zsh))
+    H = GH_NS + GH_NC - 1 + GH_NT - 1
+    leans = [(c, hw_, gh["lean"][key]) for key, c, hw_ in (("B", f1, 1.4), ("Q", rdiv, 0.8))
+             if key in gh.get("lean", {}) and (key != "Q" or q)]
+
+    def lean_y(y, t):
+        """Pillars between the windows lean (top back for the B-pillar, forward for the quarter divider): shift y by
+        lean * height-fraction inside each pillar, fading out over 7 in either side so the glass stretches smoothly."""
+        dy = 0.0
+        for c, hw_, ln in leans:
+            d, inner = abs(y - c), hw_ + 1.0
+            wgt = 1.0 if d <= inner else (0.0 if d >= inner + 7 else 0.5 * (1 + math.cos(math.pi * (d - inner) / 7)))
+            dy += ln * t * wgt
+        return y + dy
+    k.gh_lean = lean_y
+    if leans:
+        nh = len(rings[0]) // 2 + 1
+        for r in rings:
+            for j, (x, y, z) in enumerate(r):
+                hi = j if j < nh else 2 * nh - 2 - j
+                t = hi / (GH_NS - 1) if hi < GH_NS - 1 else 1.0
+                r[j] = (x, lean_y(y, t), z)
+
+    def part(j, y):
+        seg = j if j < H - 1 else 2 * H - 3 - j
+        sd = "L" if j < H - 1 else "R"
+        zone = "w" if y < ya else ("c" if y < yb else "r")
+        if seg < GH_NS - 1:                                            # side wall
+            if y_sail is not None and y < y_door + gh.get("sail_from", 0.0):
+                return f"Pillar_A_{sd}", k.paint                       # pillar base meets the fender in body colour
+            if y_sail is not None and y < y_sail:
+                return f"Trim_Mirror_Sail_{sd}", k.black               # small patch the mirror sits on (not a glass triangle)
+            for a, b_, nm in bands:
+                if a <= y <= b_:
+                    return f"{nm}_{sd}", k.paint
+            if y > yc:
+                return f"Pillar_C_{sd}", k.paint                       # the sail
+            if q and y > rdiv:
+                return f"Glass_Quarter_{sd}", k.glass
+            return "Glass_Side_Windows", k.glass
+        if seg < GH_NS - 1 + GH_NC - 1:                                # roof corner
+            if zone == "w" and "a_segs" in gh and seg - (GH_NS - 1) >= gh["a_segs"]:
+                return "Glass_Windshield", k.glass                     # slim A-pillar: the glass wraps the upper corner
+            return ({"w": f"Pillar_A_{sd}", "c": "Body_Roof_Panel", "r": f"{'Body_Roof_Rail_Rear' if st.get('roof_rail_rear') else 'Pillar_C'}_{sd}"}[zone]), k.paint
+        if zone == "r" and seg - (GH_NS - 1 + GH_NC - 1) < gh.get("sail_cols", GH_SAIL):          # outer crown: the sail is a broad panel
+            return f"{'Body_Roof_Rail_Rear' if st.get('roof_rail_rear') else 'Pillar_C'}_{sd}", k.paint
+        return {"w": ("Glass_Windshield", k.glass), "c": ("Body_Roof_Panel", k.paint), "r": ("Glass_Rear_Window", k.glass)}[zone]
+    faces = {}
+    for r0_, r1_ in zip(rings, rings[1:]):
+        ym = (r0_[0][1] + r1_[0][1]) / 2
+        for j in range(len(r0_) - 1):
+            nm, mat = part(j, ym)
+            faces.setdefault((nm, mat), []).append((r0_[j], r0_[j + 1], r1_[j + 1], r1_[j]))
+    for (nm, mat), fl in faces.items():
+        bm = bmesh.new()
+        vmap = {}
+
+        def vert(p):
+            key = tuple(round(c, 4) for c in p)
+            if key not in vmap:
+                vmap[key] = bm.verts.new(V(p) * IN)
+            return vmap[key]
+        for quad in fl:
+            vs = [vert(p) for p in quad]
+            if len(set(vs)) < 3:
+                continue
+            c = sum((V(p) for p in quad), V()) / 4
+            nrm = (V(quad[1]) - V(quad[0])).cross(V(quad[3]) - V(quad[0]))
+            out = c - V((0, c.y, belt - 12))
+            try:
+                bm.faces.new(vs if nrm.dot(out) >= 0 else vs[::-1])
+            except ValueError:
+                pass
+        if mat is k.paint or nm.startswith("Trim_"):                   # body-colour / trim regions are real panels
+            bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=(-0.5 if gh.get("flush") else 0.5) * IN)   # flush: inward
+        k.add(TB._finish(nm, bm, mat))
+    if q and st.get("quarter_tri"):
+        t0, dq = st["quarter_tri"]
+        fr = sorted(frame)
+
+        def fr_at(y):
+            for a, b_ in zip(fr, fr[1:]):
+                if a[0] <= y <= b_[0]:
+                    u = (y - a[0]) / max(b_[0] - a[0], 1e-6)
+                    return [p + (r_ - p) * u for p, r_ in zip(a[1:], b_[1:])]
+            return list((fr[0] if y < fr[0][0] else fr[-1])[1:])
+        ys_, ye_ = rdiv + 0.8, yc + dq
+        tl = lambda y: t0 * max(0.0, 1 - (y - ys_) / (ye_ - ys_))  # noqa: E731
+        if st.get("quarter_trap"):                                     # a trapezoid: no pinched point at the sail
+            qa, qb = st["quarter_trap"]
+            tl = lambda y: qa + (qb - qa) * max(0.0, min(1.0, (y - ys_) / max(yc - ys_, 1e-6)))  # noqa: E731
+        nu, nv = 12, 6
+        for sx in (-1, 1):
+            sd = "L" if sx < 0 else "R"
+            bm = bmesh.new()
+            grid_v = []
+            for i in range(nu + 1):
+                y = ys_ + (yc - ys_) * i / nu
+                xb_, zb2, xs_, zs_ = fr_at(y)
+                row = []
+                for jv in range(nv + 1):
+                    t = tl(y) + (1.02 - tl(y)) * jv / nv
+                    p = (sx * (xb_ + (xs_ - xb_) * t + 0.12), lean_y(y, t), zb2 + (zs_ - zb2) * t)
+                    row.append(bm.verts.new(V(p) * IN))
+                grid_v.append(row)
+            for i in range(nu):
+                for jv in range(nv):
+                    vs = [grid_v[i][jv], grid_v[i + 1][jv], grid_v[i + 1][jv + 1], grid_v[i][jv + 1]]
+                    nrm = (vs[1].co - vs[0].co).cross(vs[3].co - vs[0].co)
+                    bm.faces.new(vs if nrm.x * sx >= 0 else vs[::-1])
+            bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=-0.4 * IN)
+            k.add(TB._finish(f"Pillar_C_Front_{sd}", bm, k.paint))
+            edge = []
+            for i in range(nu + 1):
+                y = ys_ + (yc - ys_) * i / nu
+                xb_, zb2, xs_, zs_ = fr_at(y)
+                t = tl(y)
+                edge.append((sx * (xb_ + (xs_ - xb_) * t + 0.2), lean_y(y, t), zb2 + (zs_ - zb2) * t))
+            if st.get("quarter_trap"):                                 # flat strip under the panel edge (gasket width)
+                bm = bmesh.new()
+                ro, ri = [], []
+                for i in range(nu + 1):
+                    y = ys_ + (yc - ys_) * i / nu
+                    xb_, zb2, xs_, zs_ = fr_at(y)
+                    hgt = math.hypot(xs_ - xb_, zs_ - zb2)
+                    t = tl(y)
+                    for lst, tt in ((ro, t), (ri, t - 0.7 / max(hgt, 1.0))):
+                        lst.append(bm.verts.new(V((sx * (xb_ + (xs_ - xb_) * tt + 0.1), lean_y(y, tt), zb2 + (zs_ - zb2) * tt)) * IN))
+                for i in range(nu):
+                    bm.faces.new((ro[i], ro[i + 1], ri[i + 1], ri[i]))
+                bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+                bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.05 * IN)
+                k.add(TB._finish(f"Trim_Quarter_Edge_{sd}", bm, k.black))
+            else:
+                k.add(tube(f"Trim_Quarter_Edge_{sd}", edge, 0.12, k.black))
+    return sills
+
+
+def apply_cut(obj, cutter):
+    """Boolean-difference cutter out of obj (exact solver), baked into obj's mesh; the cutter is deleted."""
+    m = obj.modifiers.new("cut", "BOOLEAN")
+    m.operation, m.object, m.solver = "DIFFERENCE", cutter, "EXACT"
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    obj.modifiers.clear()
+    obj.data = me
+    bpy.data.objects.remove(cutter, do_unlink=True)
+
+
+def bottom_sweep(objs, y_a, y_e, z_floor, z_top, base, rise, tip, tip_from=0.8):
+    """Side-view lower edge of a bumper end: from the wheel arch (y_a) to the bumper end (y_e) the bottom rises in a
+    curve (quick base lift off the arch, then rise * s^1.5) and rounds up at the very end (tip * eased square), so the
+    bumper never has a flat bottom with a step at the arch. Vertices between z_floor and z_top are compressed toward
+    z_top in proportion (the top seam stays put). Returns the (y, z) -> z mapping for parts seated later."""
+    def lift(y):
+        s_ = (y - y_a) / (y_e - y_a)
+        if s_ <= 0.0:
+            return 0.0
+        s_ = min(1.0, s_)
+        return base * min(1.0, s_ / 0.15) + rise * s_ ** 1.5 + tip * max(0.0, (s_ - tip_from) / (1 - tip_from)) ** 2
+
+    def zmap(y, z):
+        return z + lift(y) * max(0.0, min(1.0, (z_top - z) / max(z_top - z_floor, 1e-6)))
+    for o in objs:
+        M, Mi = o.matrix_world.copy(), o.matrix_world.inverted()
+        for v in o.data.vertices:
+            w = M @ v.co
+            z2 = zmap(w.y / IN, w.z / IN)
+            if z2 != w.z / IN:
+                w.z = z2 * IN
+                v.co = Mi @ w
+        o.data.update()
+    return zmap
+
+
+def cast_line(k, objs, name, sx, ys, zf, r, mat, out=0.1, gaps=(), shade=None):
+    """A body line drawn ON the real surface: each (y, zf(y)) is cast from outside the side onto objs and lifted `out`;
+    the line breaks at gaps (door shut lines) and wherever the cast misses. shade=(mat, dz) adds a thin dark line just
+    under the bead (the crease's shadow edge, as the reference drawing shows)."""
+    f = "-X" if sx < 0 else "X"
+    runs, cur = [], []
+    ys = sorted(set(list(ys) + [(a + b) / 2 for a, b in gaps]))
+    for y in ys:
+        c = None if any(a <= y <= b for a, b in gaps) else TB.surface_point(objs, (sx * 70.0, y, zf(y)), f, 0.0, required=False)
+        if c is None:
+            if len(cur) > 1:
+                runs.append(cur)
+            cur = []
+            continue
+        cur.append((c[0] + sx * out, c[1], c[2]))
+    if len(cur) > 1:
+        runs.append(cur)
+    for j, pts in enumerate(runs):
+        k.add(tube(f"{name}_{j + 1}", pts, r, mat))
+        if shade:
+            k.add(tube(f"{name}_Shade_{j + 1}", [(x - sx * out, y, z - shade[1]) for x, y, z in pts], min(0.09, r * 0.5), shade[0]))
+    return runs
+
+
+def fascia_shear(objs, L, rear, s_top, s_bot, z0, zref, zt, span_f=0.12, s_side=0.0, zref_top=None, top_pow=1.6):
+    """Lean an end of the car back as it rises (side view) and tuck its lower lip under: every vertex near the end moves
+    toward the body centre by dy(z) * fade(distance from the end). dy grows from 0 at zref to s_top at zt (ease-in, so
+    the face curves into the hood / deck) and to s_bot at z0 (squared, so the bumper's bottom rounds under)."""
+    span = span_f * L
+    for o in objs:
+        M, Mi = o.matrix_world.copy(), o.matrix_world.inverted()
+        for v in o.data.vertices:
+            w = M @ v.co
+            y, z = w.y / IN, w.z / IN
+            d = (L - y) if rear else y
+            fade = max(0.0, 1.0 - d / span)
+            if fade <= 0.0:
+                continue
+            zr = zref if zref_top is None else zref_top
+            if z >= zr:
+                dy = s_top * min(1.0, (z - zr) / max(zt - zr, 1e-6)) ** top_pow
+            elif z >= zref:                                            # plumb band between the lip and the lean
+                dy = 0.0
+            else:
+                ramp = min(1.0, (zref - z) / max(zref - z0, 1e-6)) ** 2
+                dy = s_bot * ramp
+                if s_side:                                             # lower corners curve in (front / rear view)
+                    w.x -= math.copysign(s_side * ramp * fade * IN, w.x)
+            w.y += (-dy if rear else dy) * fade * IN
+            v.co = Mi @ w
+        o.data.update()
+
+
+def seat_lamp(k, objs, name, start, face, size, lens_mat, depth, mount=None):
+    """A lamp set into a CURVED surface (rounded, sloped nose / tail, corner side): cast from `start` onto the real
+    surface and turn the lamp about Z so its face follows the surface's plan curve across its width (it neither floats
+    off nor sinks into the corner). The turned facing is recorded as the lamp's "dir" for the lamp inspection."""
+    from mathutils import Matrix, Vector as V
+    c = TB.surface_point(objs, start, face, 0.05, required=False)
+    if c is None:
+        return None
+    rest = V(TB._DIR[face])
+    along = V((1, 0, 0)) if abs(rest.y) > 0.5 else V((0, 1, 0))         # sample across the lens width
+    half = (size[0] / 2 if isinstance(size, (tuple, list)) else size) * 0.8
+    pa = TB.surface_point(objs, tuple(V(start) - along * half), face, 0.05, required=False) or c
+    pb = TB.surface_point(objs, tuple(V(start) + along * half), face, 0.05, required=False) or c
+    t = V((pb[0] - pa[0], pb[1] - pa[1], 0.0))
+    nd = V((t.y, -t.x, 0.0)) if t.length > 1e-6 else rest.copy()
+    if nd.dot(rest) < 0:
+        nd = -nd
+    nd.normalize()
+    yaw = max(-1.0, min(1.0, math.atan2(rest.x * nd.y - rest.y * nd.x, rest.dot(nd))))
+    nh = (Matrix.Rotation(yaw, 3, "Z") @ rest).normalized()
+    # tilt to the side-view lean (a sloped nose leans back as it rises): sample above / below the centre
+    hh = (size[1] / 2 if isinstance(size, (tuple, list)) else size) * 0.8
+    pu = TB.surface_point(objs, tuple(V(start) + V((0, 0, hh))), face, 0.05, required=False)
+    pd = TB.surface_point(objs, tuple(V(start) - V((0, 0, hh))), face, 0.05, required=False)
+    pitch = 0.0
+    if pu and pd:
+        v = V(pu) - V(pd)
+        pitch = max(-0.6, min(0.6, math.atan2(-v.dot(nh), v.z)))
+    axis = nh.cross(V((0, 0, 1))).normalized()
+    Rr = Matrix.Rotation(pitch, 4, axis) @ Matrix.Rotation(yaw, 4, "Z")
+    parts = TB.lamp(k, name, c, face, size, lens_mat, mount or k.paint, depth)
+    R = Matrix.Translation(V(c) * IN) @ Rr @ Matrix.Translation(-V(c) * IN)
+    for o in parts:
+        o.matrix_world = R @ o.matrix_world
+    k.lights[-1]["dir"] = [float(x) for x in (Rr.to_3x3() @ rest)]
+    return parts
+
+
+def wrap_cluster(k, objs, sx, rear, p0, th0, th1, band, segs, n=30, nv=6):
+    """A lamp cluster that WRAPS a rounded body corner (end face round onto the side), lying on the real surface.
+    Columns are rays fanned in plan from p0 (x, y) inside the corner, at angle th from straight ahead / behind (0) to
+    straight out the side (pi/2); each is cast from outside inward onto `objs` at every row height. band(s) -> (z_lo,
+    z_hi) gives the outline over s in 0..1 (end face -> side). segs = [(s0, s1, name, lens_mat)]: lenses 0.25 in proud
+    and sunk 0.65 in, each in its own <name>_Housing (body colour, 0.5 in larger, sunk 1.2 in), as truck_body.lamp
+    sets lamps into the body. Lamps are recorded without a fixed face (the inspection's flat probes do not apply)."""
+    from mathutils import Vector as V
+    from mathutils.bvhtree import BVHTree
+    verts, polys = [], []
+    bpy.context.view_layer.update()
+    for o in objs:
+        off = len(verts)
+        verts += [o.matrix_world @ v.co for v in o.data.vertices]
+        polys += [[off + i for i in pg.vertices] for pg in o.data.polygons]
+    bvh = BVHTree.FromPolygons(verts, polys)
+    fy = 1.0 if rear else -1.0
+
+    def at(s, z, off):
+        th = th0 + (th1 - th0) * s
+        d = V((sx * math.sin(th), fy * math.cos(th), 0.0))
+        o = V((p0[0], p0[1], z)) * IN + d * (80 * IN)
+        loc, nrm, _, _ = bvh.ray_cast(o, -d, 120 * IN)
+        if loc is None:
+            return None
+        nrm = nrm.normalized()
+        if nrm.dot(d) < 0:
+            nrm = -nrm
+        return loc + nrm * (off * IN), nrm
+
+    def sheet(name, s0, s1, dz, off, thick, mat, dzl=None):
+        dzl = dz if dzl is None else dzl
+        m = max(3, int(round(n * (s1 - s0))) + 1)
+        bm = bmesh.new()
+        grid = []
+        for i in range(m):
+            sv = s0 + (s1 - s0) * i / (m - 1)
+            zl, zh = band(min(1.0, max(0.0, sv)))
+            col = []
+            for j in range(nv):
+                h = at(sv, zl - dzl + (zh - zl + dz + dzl) * j / (nv - 1), off)
+                col.append(bm.verts.new(h[0]) if h else None)
+            grid.append(col)
+        for i in range(m - 1):
+            for j in range(nv - 1):
+                q = (grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1])
+                if all(q):
+                    f = bm.faces.new(q[::-1] if sx * fy > 0 else q)
+        if getattr(k, "flush_lamps", False) and (not name.endswith("_Housing") or getattr(k, "housing_clamp", False)):
+            out_dir = V((sx, fy, 0.0)).normalized()
+            ebvh = _evaluated_bvh(objs)                                 # the surface as exported (modifiers applied)
+            for v in bm.verts:
+                loc, nrm, _, _ = ebvh.find_nearest(v.co)
+                if loc is None:
+                    continue
+                nrm = nrm.normalized()
+                if nrm.dot(out_dir) < 0:
+                    nrm = -nrm
+                if (v.co - loc).dot(nrm) > off * IN:
+                    v.co = loc + nrm * (off * IN)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+        c = sum((v.co for v in bm.verts), V()) / max(1, len(bm.verts))
+        if bm.faces and sum((f.normal for f in bm.faces), V()).dot(V((sx, fy, 0))) < 0:
+            bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+        bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=thick * IN)
+        ob = TB._finish(name, bm, mat)
+        k.add(ob)
+        return c
+    for s0, s1, name, lens in segs:
+        ds = 0.5 / max(1.0, 20.0 * (th1 - th0))                       # ~0.5 in of housing ring past each end
+        flush = getattr(k, "flush_lamps", False)                       # tucked: lens on the body surface
+        pm = getattr(k, "pocket_mat", None)                           # dark pocket: housing ring just above the paint
+        sheet(f"{name}_Housing", s0 - ds, s1 + ds, 0.5, (0.02 if pm else -0.1) if flush else 0.08, 1.3, pm or k.paint,
+              dzl=getattr(k, "housing_dz_lo", None))
+        c = sheet(name, s0, s1, 0.0, 0.08 if flush else 0.25, 0.9, lens)   # flush: 0.08 in, clear of body / bezel
+        getattr(k, "lights", None) is None and setattr(k, "lights", [])
+        k.lights.append({"lamp": name, "housing_mat": (getattr(k, "pocket_mat", None) or k.paint).name, "at": [float(x / IN) for x in c], "wrap": True})
+
+
+def apply_cut_mat(obj, cutter):
+    """apply_cut, but the new cut faces take the CUTTER's material (a dark pocket / opening, not body paint)."""
+    m = obj.modifiers.new("cut", "BOOLEAN")
+    m.operation, m.object, m.solver = "DIFFERENCE", cutter, "EXACT"
+    m.material_mode = "TRANSFER"
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    obj.modifiers.clear()
+    obj.data = me
+
+
+def front_design(k, L, hw, zb, gc, bz0, belt, y_cowl):
+    """Front fascia design of the mid-size class (positions / proportions from the class reference; outlines our own):
+    an OPEN grille - a trapezoid opening (wider at the top) cut into the nose as a dark pocket, a dark back plate and
+    thin slats across it; two hood creases running from the cowl forward to the grille's top corners; and a line each
+    side running from there down past the headlamp's inner end and the grille, round to the lower intake, framing the
+    plate (tag) area. Lines are body-colour raised beads cast onto the real surface, so they read as creases."""
+    from mathutils import Vector as V
+    nose = [o for o in k.parts if o.name in ("Body_Nose_Panel", "Body_Shell")]
+    front = nose + [o for o in k.parts if o.name == "Bumper_Front_Cover"]
+    zt, zbm, wt, wb = zb + 1.4, zb - 2.2, 14.0, 12.0                     # grille top / bottom z, half-widths (slim slot)
+    yc = TB.surface_point(nose, (0, -40, (zt + zbm) / 2), "-Y", 0.0)[1]
+    depth = 4.0
+    trap = [(-wb, zbm), (wb, zbm), (wt, zt), (-wt, zt)]
+    cut = TB.slab("_GrilleCut", TB.offset(trap, 0.0), [], depth + 12, k.black, "XZ", yc - 12, 1, 1.0)
+    for o in nose:
+        apply_cut_mat(o, cut)
+    bpy.data.objects.remove(cut, do_unlink=True)
+    k.add(TB.slab("Grille_Back", TB.offset(trap, -0.6), [], 0.6, k.black, "XZ", yc + depth - 0.3, 1, 0.2))
+    bar = make_mat("Fleet_Grille_Bar", (0.16, 0.16, 0.17, 1), roughness=0.5)
+    slats = []
+    for i in range(1, 5):
+        z = zbm + (zt - zbm) * i / 5
+        w = wb + (wt - wb) * (z - zbm) / (zt - zbm)
+        slats.append(bx(f"Gs{i}", (2 * w + 0.6, 1.0, 0.45), (0, yc + 1.6, z), bar, 0.1))
+    slats.append(bx("Gsv", (0.6, 1.0, zt - zbm + 0.4), (0, yc + 1.6, (zt + zbm) / 2), bar, 0.1))
+    k.add(merge("Grille_Mesh", slats))
+
+    def on_front(x, z, proud=0.18):
+        c = TB.surface_point(front, (x, -40, z), "-Y", proud, required=False)
+        return c
+    for sx in (-1, 1):
+        sd = "L" if sx < 0 else "R"
+        # hood crease: cowl -> grille top corner, riding the hood surface
+        hp = []
+        for i in range(9):
+            t = i / 8
+            x = sx * (16.5 + (wt + 1.0 - 16.5) * t)
+            y = y_cowl - 3.0 + (yc + 5.0 - (y_cowl - 3.0)) * t
+            c = TB.surface_point(nose, (x, y, belt + 40), "Z", 0.12, required=False)
+            if c:
+                hp.append(c)
+        if len(hp) > 2:
+            k.add(tube(f"Trim_Hood_Line_{sd}", hp, 0.22, k.paint))
+        # fascia line: grille top corner -> down past the lamp / grille side -> round to the lower intake corner
+        ctrl = [(wt + 1.0, zt + 1.6), (wt + 1.6, zt - 1.0), (wb + 3.0, zbm - 0.6), (13.5, bz0 + 9.0), (12.4, bz0 + 6.6)]
+        fp = []
+        for (xa, za), (xb, zb_) in zip(ctrl, ctrl[1:]):
+            for i in range(4):
+                t = i / 4
+                c = on_front(sx * (xa + (xb - xa) * t), za + (zb_ - za) * t)
+                if c:
+                    fp.append(c)
+        c = on_front(sx * ctrl[-1][0], ctrl[-1][1])
+        if c:
+            fp.append(c)
+        if len(fp) > 2:
+            k.add(tube(f"Trim_Fascia_Line_{sd}", fp, 0.2, k.paint))
+
+
+def trunk_lid_lines(k, L, hw, belt, y_glass, objs, mat):
+    """Where the trunk opens: a dark shut line across the deck just behind the rear glass, back along both deck edges,
+    over the rounded deck edge, stepping inboard round the tail lamps on the rear face, and across below the plate.
+    Points are cast onto the real surface along a fan of rays (deck -> rear face), so the line hugs the body."""
+    from mathutils import Vector as V
+    yc_, zc_ = L - 12.0, belt - 6.0                                   # fan centre inside the tail
+    xd, xf = hw - 9.0, hw - 21.0                                      # lid edge on the deck / on the rear face
+
+    def cast(x, phi):
+        d = V((0.0, math.sin(phi), math.cos(phi)))
+        o = V((x, yc_, zc_)) + d * 60
+        return _ray(objs, o, d)
+
+    def _ray(objs_, o, d):
+        best = None
+        bpy.context.view_layer.update()
+        for ob in objs_:
+            mi = ob.matrix_world.inverted()
+            ok, loc, nrm, _ = ob.ray_cast(mi @ (o * IN), (mi.to_3x3() @ -d).normalized())
+            if ok:
+                w = ob.matrix_world @ loc
+                if best is None or (w - o * IN).length < (best - o * IN).length:
+                    best = w
+        return tuple(best / IN + d * 0.15) if best is not None else None
+    z_deck = belt + 3.0
+    phi0 = math.atan2(y_glass + 1.5 - yc_, z_deck - zc_)              # front edge of the lid (behind the glass)
+    zdat = getattr(k, "tail_datum_z", None)
+    phi1 = math.pi / 2 + (math.atan2(zc_ - (zdat + 0.35), 12.0) if zdat is not None else math.atan2(3.5, 12.0))   # lower edge
+    paths = []
+    for sx in (-1, 1):
+        pts = []
+        for i in range(25):
+            ph = phi0 + (phi1 - phi0) * i / 24
+            t = max(0.0, min(1.0, (ph - 0.55) / 0.6))
+            c = cast(sx * (xd + (xf - xd) * t), ph)
+            if c:
+                pts.append(c)
+        if getattr(k, "trunk_stop_z", None) is not None:              # stop on the lamp pocket's top edge
+            pts = [p for p in pts if p[2] >= k.trunk_stop_z]
+        paths.append((f"Trim_Trunk_Shut_{'L' if sx < 0 else 'R'}", pts))
+    front = [c for c in (cast(x, phi0) for x in [-xd + 2 * xd * i / 12 for i in range(13)]) if c]
+    low = [c for c in (cast(x, phi1) for x in [-xf + 2 * xf * i / 10 for i in range(11)]) if c]
+    paths += [("Trim_Trunk_Shut_Front", front)] + ([] if zdat is not None else [("Trim_Trunk_Shut_Low", low)])   # datum = bumper line
+    for nm, pts in paths:
+        if len(pts) > 2:
+            k.add(tube(nm, pts, 0.16, mat))
+
+
+DOOR_OUT = 0.18   # in: door outer face over the body side (hw) at the shoulder
+
+
+def door_bulge(z, belt, zd):
+    """cand_7: gentle tumblehome only (0.25 in toward the window line above the shoulder crease, flat below)."""
+    zs = belt - 8.0
+    return -0.25 * min(1.0, (z - zs) / max(belt - zs, 1e-6)) ** 2 if z >= zs else 0.0
+
+
+def _door_bulge_c6(z, belt, zd):
+    """Door section of the class: fullest at the shoulder crease (belt - 8 in), tucking in 0.8 in toward the window
+    line (tumblehome) and 0.5 in toward the door bottom. Returns the x offset (in, <= 0) from the full side."""
+    zs = belt - 8.0
+    if z >= zs:
+        return -0.8 * min(1.0, (z - zs) / max(belt - zs, 1e-6)) ** 2
+    return -0.5 * min(1.0, (zs - z) / max(zs - zd, 1e-6)) ** 2
+
+
+def curved_door(k, name, outline, sx, hw, belt, zd, mat):
+    """Door skin that follows the body section (door_bulge), meshed to the outline itself: rows of constant z, each
+    spanning the outline's own y extent at that height (no boolean: the arch cut is a smooth curve, not the 2 x 1 in
+    grid stair steps the exact intersect left round the rear arch), 0.8 in thick."""
+    from mathutils import Vector as V
+    n = len(outline)
+    zs_ = [p_[1] for p_ in outline]
+    z_lo, z_hi = min(zs_), max(zs_)
+
+    def span(z):
+        ys = []
+        for i in range(n):
+            (y_a, z_a), (y_b, z_b) = outline[i], outline[(i + 1) % n]
+            if z_a != z_b and (z_a - z) * (z_b - z) <= 0:
+                ys.append(y_a + (y_b - y_a) * (z - z_a) / (z_b - z_a))
+        return (min(ys), max(ys)) if len(ys) >= 2 else None
+    nz = max(8, int((z_hi - z_lo) / 0.5))
+    ny = max(8, int((max(p_[0] for p_ in outline) - min(p_[0] for p_ in outline)) / 1.5))
+    bm = bmesh.new()
+    grid = []
+    for j in range(nz + 1):
+        z = z_lo + 1e-3 + (z_hi - z_lo - 2e-3) * j / nz
+        sp = span(z)
+        if sp is None:
+            continue
+        x = sx * (hw + DOOR_OUT + door_bulge(z, belt, zd))
+        grid.append([bm.verts.new(V((x, sp[0] + (sp[1] - sp[0]) * i / ny, z)) * IN) for i in range(ny + 1)])
+    for r0, r1 in zip(grid, grid[1:]):
+        for i in range(ny):
+            bm.faces.new((r0[i], r0[i + 1], r1[i + 1], r1[i]))
+    bm.normal_update()
+    if sum(f.normal.x for f in bm.faces) * sx < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.8 * IN)
+    if max(abs(v.co.x) for v in bm.verts) / IN > hw + DOOR_OUT + 0.05:      # thickness must go INTO the body
+        for v in bm.verts:
+            if abs(v.co.x) / IN > hw + DOOR_OUT + 0.05:
+                v.co.x -= sx * 1.6 * IN
+    k.add(TB._finish(name, bm, mat))
+
+
+def lean_edge(outline, y_edge, lean, belt, zd):
+    """Slant one door edge (the shut line under the B-pillar): points near y_edge move by lean at the door bottom,
+    0 at the belt, continuing the pillar's slant down the door."""
+    return [(y + lean * (z - belt) / max(belt - zd, 1e-6) if abs(y - y_edge) < 2.5 else y, z) for y, z in outline]
+
+
+DOOR_LIP = 3.0    # in: body-colour wheel-arch lip left between a door's arch cut and the arch opening
+ARCH_GAP = 1.6    # in: wheel-arch opening radius over the tire radius (class reference ~1.5 in; gate minimum 0.75)
+
+
+def wheel_liners(k, arches, hw, tires_w, mat, z_low=None):
+    """Black wheel-well liners: a half-round tunnel inside every arch from the tire's inner side out to the skirt,
+    so the wells read dark (as on real cars) instead of showing the body and suspension through the gap."""
+    from mathutils import Vector as V
+    for i, ((yc, Ra, R), tw) in enumerate(zip(arches, tires_w)):
+        rad = Ra + 0.3
+        for sx in (-1, 1):
+            x_in, x_out = hw - 1.8 - tw - 4.5, hw - 1.0
+            bm = bmesh.new()
+            n = 24
+            # below the hub too (down to the skirt line), so no light shows between the tire and the arch edge
+            a_lo = math.asin(max(0.0, min(0.9, (R - z_low) / rad))) if z_low is not None else 0.0
+            angs = [-a_lo + (math.pi + 2 * a_lo) * j / n for j in range(n + 1)]
+            rows = []
+            for x in (x_in, x_out):
+                rows.append([bm.verts.new(V((sx * x, yc + rad * math.cos(a), R + rad * math.sin(a))) * IN) for a in angs])
+            for j in range(n):
+                bm.faces.new((rows[0][j], rows[0][j + 1], rows[1][j + 1], rows[1][j]))
+            if z_low is not None:                                      # inner wall closes the well inboard
+                bm.faces.new(rows[0])
+            bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.3 * IN)
+            k.add(TB._finish(f"Body_Wheel_Liner_{pos_tag('straight', i)}_{'L' if sx < 0 else 'R'}", bm, mat))
 
 
 def door_outline(y0, y1, z0, z1, arches, gap=0.8, rc=2.0):
@@ -1630,20 +2357,261 @@ def body_inset(st, L, y):
     return pts[-1][1] if y > pts[-1][0] else pts[0][1]
 
 
-def bumper_cover(k, name, st, L, hw, z0, z1, rear, mat, trim):
+def _end_ys(st, L, rear):
+    """Distances from the end the end panel / cover outline is sampled at."""
+    if rear and st.get("cover_flush"):
+        return [d * L for d in (0, .006, .015, .025, .035, .05, .065, .114)]
+    return [f * L for f in st.get("ends", (0, .015, .06, .11))]
+
+
+def _end_inset(st, L, d, rear):
+    """Corner inset at distance d from the end: the front stations, or (cover_flush) the shell's own tail stations."""
+    if not (rear and st.get("cover_flush")):
+        return body_inset(st, L, d)
+    pts = [((1 - f) * L, ins) for f, ins, _ in reversed(st["body"]) if f >= 0.8]
+    for (da, ia), (db, ib) in zip(pts, pts[1:]):
+        if da <= d <= db:
+            return ia + (ib - ia) * (d - da) / max(db - da, 1e-6)
+    return pts[-1][1] if d > pts[-1][0] else pts[0][1]
+
+
+def bumper_cover(k, name, st, L, hw, z0, z1, rear, mat, trim, y_end=None):
     """Wrap-around bumper cover as its own part: a U in top view that follows the body corners 0.6 in proud, a dark
     shut line along its top edge where it meets the body, and a black lower valance under it."""
-    ys = [0.0, 0.015 * L, 0.06 * L, 0.11 * L]
-    side = [(hw - body_inset(st, L, y) + 0.6, y - 0.6 if y == 0 else y) for y in ys]        # right side, front -> back
+    ys = _end_ys(st, L, rear)
+    proud = 0.15 if (rear and st.get("tail_round")) else 0.6
+    sp = 0.08 if (rear and st.get("cover_flush")) else (0.3 if st.get("cover_trim") else 0.6)   # side stand-off over the skirt / quarter
+    side = [(hw - _end_inset(st, L, y, rear) + sp, y - proud if y == 0 else y) for y in ys]  # right side, front -> back
+    if y_end is not None and y_end > side[-1][1] + 0.5:                 # run the cover back to the wheel arch
+        side.append((hw - _end_inset(st, L, y_end, rear) + sp, y_end))
     inner = [(x - 2.6, y + 2.0) for x, y in side[:-1]] + [(side[-1][0] - 2.6, side[-1][1])]
     outer = [(-x, y) for x, y in reversed(side)] + side                                     # left back -> front -> right back
     inn = [(-x, y) for x, y in reversed(inner)] + inner
     loop = outer + list(reversed(inn))
     if rear:
         loop = [(x, L - y) for x, y in reversed(loop)]
-    k.add(TB.slab(f"{name}_Cover", loop, [], z1 - z0, mat, "XY", z0, 1, 0.9))
+    k.add(TB.slab(f"{name}_Cover", loop, [], z1 - z0, mat, "XY", z0, 1,
+                  st.get("rear_bumper_ease", st.get("bumper_ease", 0.9)) if rear else st.get("bumper_ease", 0.9)))
     k.add(TB.slab(f"{name}_Shut_Line", TB.offset(loop, -0.12), [], 0.35, trim, "XY", z1 - 0.05, 1, 0.1))
-    k.add(TB.slab(f"{name}_Valance", TB.offset(loop, 0.5), [], 2.6, trim, "XY", z0 - 2.4, 1, 0.4))
+    vh = st.get("valance_h", 2.6)                                      # taller = a two-tone lower bumper band
+    k.add(TB.slab(f"{name}_Valance", TB.offset(loop, 0.5 if vh <= 2.6 else 0.0), [], vh, mat if st.get("valance_paint") else trim, "XY", z0 - 2.4, 1, 0.4 if vh <= 2.6 else 1.2))
+
+
+def _triangulate_skin(objs):
+    """Triangulate skin panels in place (BEAUTY), so what later parts are cast onto is exactly what the GLB holds."""
+    for o in objs:
+        b = bmesh.new()
+        b.from_mesh(o.data)
+        bmesh.ops.triangulate(b, faces=b.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+        b.to_mesh(o.data)
+        b.free()
+        o.data.update()
+
+
+def _loft(name, pts, nrms, prof, mat):
+    """Closed section swept along a surface path: pts / nrms in inches; prof(i) -> [(u, v)], u across the path (in the
+    surface), v along the surface normal. Ends capped."""
+    from mathutils import Vector as V
+    bm = bmesh.new()
+    rings = []
+    for i, p in enumerate(pts):
+        t = (V(pts[min(i + 1, len(pts) - 1)]) - V(pts[max(i - 1, 0)])).normalized()
+        n = V(nrms[i])
+        n = (n - t * n.dot(t)).normalized()
+        b = t.cross(n).normalized()
+        rings.append([bm.verts.new((V(p) + b * u + n * v) * IN) for u, v in prof(i)])
+    m = len(rings[0])
+    for r0, r1 in zip(rings, rings[1:]):
+        for j in range(m):
+            bm.faces.new((r0[j], r0[(j + 1) % m], r1[(j + 1) % m], r1[j]))
+    bm.faces.new(rings[0][::-1])
+    bm.faces.new(rings[-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    return TB._finish(name, bm, mat)
+
+
+def wiper_kit(k, st, L):
+    """US sedan wipers (class lessons, low poly): a black cowl / vent strip across the windshield base, two pivots on it,
+    tapered arms and slim blades with a curved (pentagon) section resting on the glass in the park position. Pivots on
+    the driver side of each half, blades parked pointing away from the driver (driver at -X in the build frame)."""
+    from mathutils import Vector as V
+    P = {o.name: o for o in k.parts if o.type == "MESH"}
+    bvh = _evaluated_bvh([P[n] for n in ("Body_Shell", "Glass_Windshield") if n in P])
+    y0 = st["glass"][0][0] * L
+
+    def hit(x, y):
+        loc, nrm, _, _ = bvh.ray_cast(V((x, y, 400.0)) * IN, V((0, 0, -1)), 800 * IN)
+        if loc is None:
+            return None
+        nrm = nrm.normalized()
+        return loc / IN, (nrm if nrm.z >= 0 else -nrm)
+    # cowl: a strip over the hood / glass junction, 0.1 in proud, 0.3 in deep
+    xs_ = [-(28.0) + 56.0 * i / 40 for i in range(41)]
+    rows = [y0 - 3.4, y0 - 2.2, y0 - 1.0, y0 + 0.4]
+    bm = bmesh.new()
+    grid = []
+    for y in rows:
+        row = []
+        for x in xs_:
+            h = hit(x, y)
+            row.append(bm.verts.new((h[0] + h[1] * 0.1) * IN) if h else None)
+        grid.append(row)
+    for r0, r1 in zip(grid, grid[1:]):
+        for i in range(len(xs_) - 1):
+            q = (r0[i], r0[i + 1], r1[i + 1], r1[i])
+            if all(q):
+                bm.faces.new(q)
+    bm.normal_update()
+    if bm.faces and sum(f.normal.z for f in bm.faces) < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    bmesh.ops.solidify(bm, geom=bm.faces[:], thickness=0.3 * IN)
+    k.add(TB._finish("Trim_Cowl_Vent", bm, k.black))
+    # vent slots: short raised ribs across the front half of the cowl
+    for i in range(12):
+        x = -20.0 + 40.0 * i / 11
+        h = hit(x, y0 - 2.8)
+        if h:
+            k.add(bx(f"Trim_Cowl_Rib_{i + 1}", (0.3, 1.2, 0.2), tuple(h[0] + h[1] * 0.24), k.black, 0.06))
+    ds = -1.0
+    for i, (xp, xa, xb, yb_) in enumerate(((ds * 23.0, ds * 21.5, ds * 0.5, y0 + 2.7), (ds * -1.5, ds * -3.0, ds * -21.5, y0 + 2.2))):
+        hp = hit(xp, y0 - 1.9)
+        if hp is None:
+            continue
+        pc = hp[0]
+        k.add(merge(f"Wiper_Pivot_{i + 1}", [lz(f"Wpb{i}", cyl_prof(1.0, 0.5), k.black, (pc.x, pc.y, pc.z - 0.1), segs=16),
+                                             lz(f"Wpc{i}", cyl_prof(0.6, 1.1), k.black, (pc.x, pc.y, pc.z - 0.1), segs=16)]))
+        # blade: lies along the glass 2-3 in above the cowl edge, its spine 0.5 in off the glass
+        bp, bn = [], []
+        for j in range(17):
+            h = hit(xa + (xb - xa) * j / 16, yb_ + 0.25 * j / 16)
+            if h:
+                bp.append(h[0])
+                bn.append(h[1])
+        if len(bp) > 2:
+            sec = [(-0.32, 0.03), (0.32, 0.03), (0.22, 0.28), (0.0, 0.52), (-0.22, 0.28)]
+            k.add(_loft(f"Wiper_Blade_{i + 1}", bp, bn, lambda j: sec, k.black))
+        # arm: from the pivot cap up over the glass to the blade middle, tapering 0.85 -> 0.45 in, lifted 1.0 -> 0.6 in
+        xm, ym = (xa + xb) / 2, yb_ + 0.12
+        ap, an = [], []
+        nA = 14
+        for j in range(nA + 1):
+            u = j / nA
+            x = xp + (xm - xp) * u
+            y = (y0 - 1.9) + (ym - (y0 - 1.9)) * min(1.0, u * 1.8)
+            h = hit(x, y)
+            if h:
+                lift = 1.05 - 0.45 * u
+                ap.append(h[0] + h[1] * lift)
+                an.append(h[1])
+        if len(ap) > 2:
+            def asec(j, n_=len(ap)):
+                w = 0.42 - 0.2 * j / max(1, n_ - 1)
+                return [(-w, -0.2), (w, -0.2), (w * 0.8, 0.2), (-w * 0.8, 0.2)]
+            k.add(_loft(f"Wiper_Arm_{i + 1}", ap, an, asec, k.black))
+
+
+def glass_gaskets(k, names, w=0.7, lift=0.08, th=0.05):
+    """A flat dark gasket round every opening of each glass part: the part's own boundary loops (edges with one face),
+    each vertex stepped w in into the glass along the surface (mitred) and lifted `lift` off it, 0.05 in thick. The
+    glass then always ends inside one even frame (no tubes floating off the curve, no gaps at the pillar corners)."""
+    from mathutils import Vector as V
+    for o in [p for p in k.parts if p.name in names]:
+        src_bm = bmesh.new()
+        src_bm.from_mesh(o.data)
+        src_bm.transform(o.matrix_world)
+        src_bm.normal_update()
+        bed = [e for e in src_bm.edges if len(e.link_faces) == 1]
+        adj = {}
+        for e in bed:
+            a, b = e.verts
+            adj.setdefault(a, []).append((b, e))
+            adj.setdefault(b, []).append((a, e))
+        used, loops = set(), []
+        for e in bed:
+            if e in used:
+                continue
+            used.add(e)
+            lp = list(e.verts)
+            while True:
+                nxt = next(((v2, e2) for v2, e2 in adj[lp[-1]] if e2 not in used), None)
+                if nxt is None:
+                    break
+                used.add(nxt[1])
+                if nxt[0] is lp[0]:
+                    break
+                lp.append(nxt[0])
+            if len(lp) > 3:
+                loops.append(lp)
+        out = bmesh.new()
+        for lp in loops:
+            n_ = len(lp)
+            inner, outer = [], []
+            for i, v in enumerate(lp):
+                dirs = []
+                for a, b in ((lp[i - 1], v), (v, lp[(i + 1) % n_])):
+                    e = src_bm.edges.get((a, b))
+                    if e is None or not e.link_faces:
+                        continue
+                    f = e.link_faces[0]
+                    t = (b.co - a.co).normalized()
+                    d = f.calc_center_median() - (a.co + b.co) / 2
+                    d = (d - t * d.dot(t))
+                    if d.length > 1e-9:
+                        dirs.append(d.normalized())
+                d = sum(dirs, V()) if dirs else V((0, 0, 0))
+                if d.length < 1e-9:
+                    d = V((0, 0, 0))
+                else:
+                    cosh = max(0.5, d.normalized().dot(dirs[0]))
+                    d = d.normalized() / cosh
+                nrm = v.normal.normalized()
+                outer.append(out.verts.new(v.co + nrm * (lift * IN)))
+                inner.append(out.verts.new(v.co + d * (w * IN) + nrm * (lift * IN)))
+            for i in range(n_):
+                j = (i + 1) % n_
+                try:
+                    out.faces.new((outer[i], outer[j], inner[j], inner[i]))
+                except ValueError:
+                    pass
+        src_bm.free()
+        if not out.faces:
+            out.free()
+            continue
+        bmesh.ops.recalc_face_normals(out, faces=out.faces[:])
+        bmesh.ops.solidify(out, geom=out.faces[:], thickness=th * IN)
+        k.add(TB._finish("Trim_Gasket_" + o.name[len("Glass_"):], out, k.black))
+
+
+def door_seam(k, name, ol, sx, hw, belt, zd, curved, inset=0.1, r=0.1):
+    """One dark shut line round a door (front edge, bottom / arch cut, rear edge; not the top under the glass gasket),
+    on the door's outer edge, so the panel step reads as a single clean seam."""
+    from mathutils import Vector as V
+    n = len(ol)
+    ins = TB.offset(ol, inset)
+    keep = [p[1] <= belt - 0.7 for p in ol]
+    if all(keep):
+        run = list(range(n))
+    else:
+        start = next(i for i in range(n) if not keep[i] and keep[(i + 1) % n]) + 1
+        run = []
+        for t in range(n):
+            i = (start + t) % n
+            if not keep[i]:
+                break
+            run.append(i)
+    xo = lambda z: sx * (hw + DOOR_OUT + (door_bulge(z, belt, zd) if curved else 0.0))  # noqa: E731
+    pts = [(xo(ins[i][1]), ins[i][0], ins[i][1]) for i in run]
+    dense = []
+    for a, b in zip(pts, pts[1:]):
+        m = max(1, int((V(b) - V(a)).length / 2.0))
+        for t in range(m):
+            u = t / m
+            y, z = a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u
+            dense.append((xo(z), y, z))
+    if pts:
+        dense.append(pts[-1])
+    if len(dense) > 1:
+        k.add(tube(name, dense, r, k.black))
 
 
 def passenger(aid, k, s):
@@ -1651,19 +2619,28 @@ def passenger(aid, k, s):
     panel, 4 door shells with handles, fascias, grille, FMVSS 108 lamps + side markers, mirrors, wipers, plates, antenna,
     fuel door, dash + wheel + seats; a crew-cab pickup adds an open bed (floor, sides, wheel wells, tailgate)."""
     st = PASSENGER[s["body"]]
+    k.car_rims = bool(st.get("car_rims"))
     L, W, H = s["length_ft"] * 12, s["width_in"], s["height_ft"] * 12
+    k.flush_lamps = bool(st.get("flush_lamps"))
+    globals()["_FLUSH_ACTIVE"] = k.flush_lamps
     hw = W / 2
     fam = s["tread"]
     arches = []
     for i, a in enumerate(s["axles"]):
-        r = axle(k, pos_tag("straight", i), a, a["x_ft"] * 12, W, fam)
-        arches.append((a["x_ft"] * 12, r + 2.2, r))
+        trk = (W - TIRE[a["tire"]]["w_in"] - 2 * st["tire_inset"]) if "tire_inset" in st else None
+        r = axle(k, pos_tag("straight", i), a, a["x_ft"] * 12, W, fam, track_in=trk)
+        arches.append((a["x_ft"] * 12, r + ARCH_GAP, r))
     zb = max(r + zc for _, r, zc in arches) + 0.6
+    for i, (ya_, _r, R_) in enumerate(arches):                    # struts: suspension hangers up into the body
+        for sx in (-1, 1):
+            k.add(tube(f"Suspension_{pos_tag('straight', i)}_Strut_{'L' if sx < 0 else 'R'}",
+                       [(sx * 17, ya_ - 4, R_ + 5.5), (sx * 17, ya_ - 4, zb + 1.2)], 1.3, k.steel))
     belt, roof = s["belt_in"], H - 1.6
     gc = s.get("ground_clear_in", 7.0)
-    # Cabin fit for the base avatar: cushion top + seated head height + margin, under a 0.5 in headliner.
+    # Cabin fit for the base avatar: cushion top + seated head height + margin, measured to the roof panel's underside
+    # (0.7 in below the glass top; +0.1 in so the vehicle gate's ray never lands on the limit).
     cushion = zb - 9.9
-    need_roof = cushion + (AVATAR_FIT["seated_head_above_cushion_ft"] + AVATAR_FIT["headroom_margin_ft"]) * 12 + 0.5
+    need_roof = cushion + (AVATAR_FIT["seated_head_above_cushion_ft"] + AVATAR_FIT["headroom_margin_ft"]) * 12 + 0.8
     roof_raise = max(0.0, need_roof - roof)
     roof += roof_raise
 
@@ -1676,14 +2653,27 @@ def passenger(aid, k, s):
     sk1 = L - 1.0 if st["rear"] == "bed" else max(L - 0.11 * L, arches[-1][0] + arches[-1][1] + 1.0)
     for sx in (-1, 1):
         skirt(k, f"Body_Skirt_{'L' if sx < 0 else 'R'}", sk0, sk1, gc, zb + 1.0, sx * (hw - 0.9), sx, arches, k.paint)
+    wheel_liners(k, arches, hw, [TIRE[a["tire"]]["w_in"] for a in s["axles"]], k.black, z_low=gc + 0.5)
+    if st.get("arch_lip"):
+        for i, (ya_, ro_, R_) in enumerate(arches):
+            for sx in (-1, 1):
+                pts = [(sx * (hw - 0.1), ya_ + (ro_ + 0.45) * math.cos(math.radians(a)), R_ + (ro_ + 0.45) * math.sin(math.radians(a)))
+                       for a in range(14, 167, 6)]
+                k.add(tube(f"Trim_Arch_Lip_{'F' if i == 0 else 'R'}{'L' if sx < 0 else 'R'}", pts, 0.32, k.paint))
     bz0, bz1 = gc + 2.4, zb - 6.0
-    bumper_cover(k, "Bumper_Front", st, L, hw, bz0, bz1, False, k.chrome if st["rear"] == "bed" else k.paint, k.black)
-    k.add(bx("Bumper_Front_Intake", (W * 0.52, 0.8, 4.4), (0, -0.75, bz0 + 4.2), k.black, 0.6))
+    bumper_cover(k, "Bumper_Front", st, L, hw, bz0, bz1, False, k.chrome if st["rear"] == "bed" else k.paint, k.black,
+                 y_end=(arches[0][0] - arches[0][1] - 0.4) if st.get("cover_to_arch") else None)
+    if st.get("lower_grille"):                                          # trapezoid lower grille, wider at the bottom
+        lg = [(-17.0, bz0 + 1.6), (17.0, bz0 + 1.6), (12.0, bz0 + 7.4), (-12.0, bz0 + 7.4)]
+        k.add(merge("Bumper_Front_Intake", [TB.slab("Lg0", lg, [], 0.8, k.black, "XZ", -1.15, 1, 0.5)]
+                    + [bx(f"Lg{i}", (2 * (17.0 - 5.0 * i / 4) - 1.5, 0.5, 0.4), (0, -1.5, bz0 + 1.6 + 5.8 * i / 4), k.chrome, 0.1) for i in (1, 2, 3)]))
+    else:
+        k.add(bx("Bumper_Front_Intake", (24.0 if st.get("front_design") else W * 0.52, 0.8, 4.4), (0, -0.75, bz0 + 4.2), k.black, 0.6))
     # Nose / tail panels between the bumper top and the body loft: what the head and tail lamps (and their side wraps)
     # are set into, following the body's corner shape.
     def end_panel(name, rear):
-        ys = [0.0, 0.015 * L, 0.06 * L, 0.11 * L]
-        side = [(hw - body_inset(st, L, y), y) for y in ys]
+        ys = _end_ys(st, L, rear)
+        side = [(hw - _end_inset(st, L, y, rear) - (0.25 if rear and st.get("cover_flush") else 0.0), y) for y in ys]   # backing inside the cover
         loop = [(-x, y) for x, y in reversed(side)] + side
         if rear:
             loop = [(x, L - y) for x, y in reversed(loop)]
@@ -1692,36 +2682,90 @@ def passenger(aid, k, s):
     if st["rear"] != "bed":
         end_panel("Body_Tail_Panel", True)
     if st["rear"] == "bed":
-        k.add(bx("Bumper_Rear_Step", (W - 6, 6, 6), (0, L + 1.5, gc + 6), k.chrome, 1.2))
+        k.add(bx("Bumper_Rear_Step", (W - 2.0, 6, 6), (0, L + 1.5, gc + 6), k.chrome, 1.2))      # spans to the skirt ends
     else:
-        bumper_cover(k, "Bumper_Rear", st, L, hw, bz0, bz1, True, k.paint, k.black)
-    k.add(bx("Body_Underfloor", (W - 6, arches[1][0] - arches[0][0] - 30, 2), (0, (arches[0][0] + arches[1][0]) / 2, gc + 1), k.black, 0.4))
+        bumper_cover(k, "Bumper_Rear", st, L, hw, bz0 + st.get("rear_lift", 0.0), (belt - st["tail_datum"]) if st.get("tail_datum") else bz1 + st.get("rear_bumper_top", 0.0), True, k.paint, k.black,
+                     y_end=(L - (arches[-1][0] + arches[-1][1] + 1.0)) if st.get("cover_flush") else None)
+    k.add(bx("Body_Underfloor", (W - 2.4, arches[1][0] - arches[0][0] - 30, 2), (0, (arches[0][0] + arches[1][0]) / 2, gc + 1), k.black, 0.4))
     gw = 30 if s["body"] != "pickup_crew" else W - 26
-    k.add(merge("Grille_Mesh", [bx(f"Gm{i}", (gw, 0.6, 0.8), (0, -0.2, zb - 5.2 + i * 1.25), k.black, 0.2) for i in range(5)]))
+    if not st.get("front_design"):
+        k.add(merge("Grille_Mesh", [bx(f"Gm{i}", (gw, 0.6, 0.8), (0, -0.2, zb - 5.2 + i * 1.25), k.black, 0.2) for i in range(5)]))
+    fa = st.get("fascia")
+    if fa:                                                             # sloped nose / tail, rounded lower lips
+        fascia_shear([o for o in k.parts if o.name in ("Body_Shell", "Body_Nose_Panel", "Grille_Mesh") or o.name.startswith("Bumper_Front")],
+                     L, False, *fa["front"], z0=gc, zref=bz0 + 5.0, zt=zb + 4.0, s_side=fa.get("side", 0.0))
+        fascia_shear([o for o in k.parts if o.name in ("Body_Shell", "Body_Tail_Panel") or o.name.startswith("Bumper_Rear")],
+                     L, True, *((st["tail_round"][0], fa["rear"][1]) if st.get("tail_round") else fa["rear"]),
+                     z0=gc + st.get("rear_lift", 0.0), zref=bz0 + 5.0 + st.get("rear_lift", 0.0), zt=belt + 3.5,
+                     s_side=fa.get("side_rear", fa.get("side", 0.0)),
+                     zref_top=(belt - st["tail_datum"] + st["tail_round"][1]) if st.get("tail_round") and st.get("tail_datum") else None,
+                     top_pow=st["tail_round"][2] if st.get("tail_round") else 1.6)
+    zmap_f = zmap_r = (lambda y, z: z)  # noqa: E731
+    bs = st.get("bottom_sweep")
+    if bs:                                                             # bumper bottoms curve up from the arch to the end
+        low = lambda pre: [o for o in k.parts if o.name.startswith(pre)]  # noqa: E731
+        zmap_f = bottom_sweep(low("Bumper_Front") + low("Body_Skirt") + low("Body_Nose_Panel"), arches[0][0] - arches[0][1], 0.0, gc, bz1, *bs["front"])
+        zmap_r = bottom_sweep(low("Bumper_Rear") + low("Body_Skirt") + low("Body_Tail_Panel"), arches[-1][0] + arches[-1][1], L, gc,
+                              bz1 + st.get("rear_bumper_top", 0.0), *bs["rear"])
+    if st.get("skin_tris"):                                            # cast onto the triangles that export
+        _triangulate_skin([o for o in k.parts if o.name.startswith(("Body_Shell", "Body_Nose_Panel", "Body_Tail_Panel", "Bumper_"))])
+    if st.get("front_design"):
+        front_design(k, L, hw, zb, gc, bz0, belt, st["glass"][0][0] * L)
+    front_objs = [o for o in k.parts if o.name in ("Body_Nose_Panel", "Bumper_Front_Cover", "Body_Shell")]
+    fcov = [o for o in k.parts if o.name == "Bumper_Front_Cover"]
+    for sx in (-1, 1):                                                 # fog lamps set into the bumper corners
+        tall_v = st.get("valance_h", 2.6) > 2.6                         # fog lamps sit in the dark lower band
+        seat_lamp(k, fcov + ([o for o in k.parts if o.name == "Bumper_Front_Valance"] if tall_v else []), f"Lamp_Fog_{'L' if sx < 0 else 'R'}",
+                  (sx * (hw - (11.5 if fa else 10)), -40.0, zmap_f(3.0, gc + 3.2) if tall_v else bz0 + 4.2), "-Y", 1.2 if fa else 1.5, k.lamp, 0.8, k.black)
     # Roomier greenhouse: less tumblehome above the belt (base insets kept so the glass still meets the body).
-    gpts = [(f * L, hw - (ins if g == 0 else ins * 0.68), belt + 0.5 + g * (roof - belt - 0.5)) for f, ins, g in st["glass"]]
-    rings = [TB.se_ring(y, 0, (belt - 2 + t) / 2, w, (t - belt + 2) / 2, 4.0, 48) for y, w, t in gpts]
-    k.add(TB.skin("Glass_Windshield", rings[0:3], k.glass))
-    k.add(TB.skin("Glass_Side_Windows", rings[2:4], k.glass))
-    k.add(TB.skin("Glass_Rear_Window", rings[3:6], k.glass))
+    gpts = [(f * L, hw - (ins if g == 0 or st.get("gh", {}).get("abs") else ins * 0.68), belt + 0.5 + g * (roof - belt - 0.5)) for f, ins, g in st["glass"]]
+    shell = next(o for o in k.parts if o.name == "Body_Shell")
+    sills = greenhouse(k, st, L, hw, belt, gpts, shell)
+    if st.get("dlo_gaskets"):
+        glass_gaskets(k, ("Glass_Windshield", "Glass_Rear_Window", "Glass_Side_Windows", "Glass_Quarter_L", "Glass_Quarter_R"))
     ya, yb = gpts[2][0], gpts[3][0]
-    # Roof skin capping the glass top edge (no gap), slightly proud of the glass, rounded at both ends.
-    wr = gpts[2][1] + 0.35
-    k.add(TB.skin("Body_Roof_Panel", [TB.se_ring(y, 0, roof + 0.3, w_, 1.0, 5.0, 48)
-                                      for y, w_ in ((ya - 1.0, wr - 2.5), (ya + 1.5, wr), (yb - 1.5, wr), (yb + 1.0, wr - 2.5))], k.paint))
     (f0, f1), (r0, r1) = [(a * L, b * L) for a, b in st["doors"]]
+    # The rear door never runs past the wheel: it ends over the front of the rear arch, and its trailing corner
+    # follows the arch DOOR_LIP in clear, leaving the arch lip to the rear quarter panel (production practice).
+    r1 = min(r1, arches[-1][0] - 0.3 * (arches[-1][1] + DOOR_LIP))
     zd = s.get("door_bottom_in", 13.0)
+    # Open cabin (vehicle contract stage 1): the body loft is solid from the arch tops to the belt, so the passenger
+    # compartment is cut out of it from the dash to the rear seat back, leaving a sill under the glass's lower edge;
+    # a floor at the seat-base height, a firewall and a rear bulkhead close it between the skirts.
+    cy0 = f0 + 2.0
+    cy1 = min(gpts[4][0] + 4.0, arches[-1][0] - arches[-1][1] - 2.0)
+    gx = min(x for y, x in sills if cy0 <= y <= cy1) - 1.3          # leaves a sill under the glass base
+    floor_z = zb - 14.9
+    apply_cut(shell, bx("_CabinCut", (2 * gx, cy1 - cy0, belt + 44 - zb), (0, (cy0 + cy1) / 2, (belt + 40 + zb - 4) / 2), k.paint, 1.5))
+    fw = hw - 1.3
+    k.add(bx("Body_Cabin_Floor", (2 * fw, cy1 - cy0 + 1.0, 1.0), (0, (cy0 + cy1) / 2, floor_z - 0.5), k.black, 0.3))
+    for nm, yy in (("Body_Firewall", cy0 - 0.5), ("Body_Rear_Bulkhead", cy1 + 0.5)):
+        k.add(bx(nm, (2 * fw, 1.0, zb - floor_z + 1.5), (0, yy, (zb + 1.5 + floor_z) / 2), k.black, 0.3))
     for sx in (-1, 1):
         sd = "L" if sx < 0 else "R"
-        # Body-colour pillars wide enough to read as structure (A slim for sight lines, B and C broad).
-        k.add(tube(f"Pillar_A_{sd}", [(sx * w, y, z) for y, w, z in gpts[0:3]], 1.9, k.paint))
-        k.add(tube(f"Pillar_C_{sd}", [(sx * w, y, z) for y, w, z in gpts[3:6]], 3.0, k.paint))
-        k.add(bx(f"Pillar_B_{sd}", (2.6, 5.5, roof - belt), (sx * (gpts[2][1] + 1.0), f1, (roof + belt) / 2), k.paint, 0.6))
         for j, (y0, y1) in enumerate(((f0, f1), (r0, r1))):
             nm = f"Door_{'F' if j == 0 else 'R'}{sd}"
-            k.add(TB.slab(f"{nm}_Shell", door_outline(y0 + 0.3, y1 - 0.3, zd, belt, arches), [], 0.8, k.paint, "YZ", sx * (hw - 0.2), sx, 0.3))
-            k.add(bx(f"{nm}_Handle", (0.8, 5, 1.2), (sx * (hw + 0.9), y1 - 8, belt - 4), k.black, 0.3))
+            g_ = 0.12 if st.get("door_seams") else 0.3
+            ol = door_outline(y0 + g_, y1 - g_, zd, belt, arches, gap=DOOR_LIP)
+            if st.get("door_lean"):
+                ol = lean_edge(ol, (y1 - g_) if j == 0 else (y0 + g_), st["door_lean"], belt, zd)
+            if st.get("door_curve"):
+                curved_door(k, f"{nm}_Shell", ol, sx, hw, belt, zd, k.paint)
+            else:
+                k.add(TB.slab(f"{nm}_Shell", ol, [], 0.8, k.paint, "YZ", sx * (hw - 0.2), sx, 0.3))
+            if st.get("door_seams"):
+                door_seam(k, f"{nm}_Shut_Line", ol, sx, hw, belt, zd, st.get("door_curve"))
+            if st.get("handles") == "pull":                            # pull handle sitting in a dark recess
+                hb_ = door_bulge(belt - 4, belt, zd) if st.get("door_curve") else 0.0
+                k.add(bx(f"{nm}_Handle", (0.6, 7.5, 1.5), (sx * (hw + DOOR_OUT + hb_ - 0.1), y1 - 8, belt - 4), k.paint, 0.25))
+                k.add(bx(f"{nm}_Handle_Recess", (0.4, 8.6, 2.6), (sx * (hw + DOOR_OUT + hb_ - 0.17), y1 - 8, belt - 4.3), k.black, 0.15))
+            else:
+                k.add(bx(f"{nm}_Handle", (0.8, 5, 1.2), (sx * (hw + 0.9), y1 - 8, belt - 4), k.black, 0.3))
             k.mark(f"Mount_{nm}", (sx * hw, (y0 + y1) / 2, 20))
+        if st.get("door_seams"):                                       # dark backing in the gap between the doors
+            gy = lambda z: f1 + st.get("door_lean", 0.0) * (z - belt) / max(belt - zd, 1e-6)  # noqa: E731
+            bz = lambda z: door_bulge(z, belt, zd) if st.get("door_curve") else 0.0  # noqa: E731
+            k.add(tube(f"Trim_Door_Gap_B_{sd}", [(sx * (hw + DOOR_OUT + bz(z) - 0.35), gy(z), z) for z in [zd + 0.6 + i * (belt - zd - 2.2) / 16 for i in range(17)]], 0.25, k.black))
         # One character line and one belt molding along the whole side: on the fender, each door and the rear
         # quarter at the same (gently rising) height, broken only by the door shut lines, so the door trim reads as
         # the body's own line.
@@ -1729,24 +2773,163 @@ def passenger(aid, k, s):
         y_fend0 = arches[0][0] + arches[0][1] + 1.5
         y_q1 = (arches[-1][0] - arches[-1][1] - 1.5) if st["rear"] == "bed" else L - 0.11 * L
         cuts = [(f0 - 0.3, f0 + 0.3), (f1 - 0.3, f1 + 0.3), (r1 - 0.3, r1 + 0.3)]
-        for j, (a, b) in enumerate(segments(y_fend0, y_q1, cuts)):
+        side_objs = [o for o in k.parts if o.name in ("Body_Shell", "Body_Nose_Panel", "Body_Tail_Panel", f"Body_Skirt_{sd}")
+                     or (o.name.startswith("Door_") and o.name.endswith("_Shell"))]
+        if st.get("shoulder"):                                         # reference shoulder line: headlamp -> handles -> tail lamp
+            ys0, ys1, yh = 21.0, L - 19.0, arches[0][0] + 6.0
+            if st.get("shoulder_lamp"):                                # starts at the headlamp's rear tip
+                ys0, yh = (st["ends"][-1] * L if st.get("head_taper") else 26.0), f0 - 3.0
+            def sh_z(y):
+                if y < yh and st.get("shoulder_lamp"):
+                    t = (y - ys0) / (yh - ys0)
+                    z0_ = zb + (3.4 if st.get("head_taper") else 3.8)
+                    return z0_ + (belt - 4.4 - z0_) * (1 - (1 - t) ** 2)
+                if y < yh:
+                    t = (y - ys0) / (yh - ys0)
+                    return belt - 8.0 + 3.6 * (3 * t * t - 2 * t ** 3)
+                return belt - 4.4 + 0.8 * max(0.0, (y - r1) / (ys1 - r1))
+            cast_line(k, side_objs, f"Trim_Shoulder_Line_{sd}", sx, [ys0 + i * 0.75 for i in range(int((ys1 - ys0) / 0.75) + 1)], sh_z,
+                      0.18, k.paint, 0.02, cuts + [(f1 - 12.8, f1 - 3.2), (r1 - 12.8, r1 - 3.2)], (k.black, 0.26))
+        for j, (a, b) in enumerate(segments(y_fend0, y_q1, cuts) if not st.get("shoulder") else []):
             xo = hw + 0.75 if f0 <= a < r1 else hw - body_inset(st, L, (a + b) / 2) + 0.12
             k.add(tube(f"Trim_Character_Line_{sd}_{j + 1}", [(sx * xo, a + 0.4, line_z(a)), (sx * xo, b - 0.4, line_z(b))], 0.32, k.paint))
-        for j, (a, b) in enumerate(segments(gpts[0][0] + 2, gpts[5][0] - 2, cuts)):
-            xo = hw + 0.7 if f0 <= a < r1 else hw - body_inset(st, L, (a + b) / 2) + 0.1
+        for j, (a, b) in enumerate([] if st.get("dlo_gaskets") else segments(max(gpts[0][0] + 2, f0 + 0.4), (r1 - 0.4) if st.get("shoulder") else gpts[5][0] - 2, cuts)):   # doors back (not on the hood shoulder)
+            xo = (hw + 0.7 + (door_bulge(belt - 0.4, belt, zd) if st.get("door_curve") else 0.0)) if f0 <= a < r1 else hw - body_inset(st, L, (a + b) / 2) + 0.1
             k.add(tube(f"Trim_Belt_Molding_{sd}_{j + 1}", [(sx * xo, a + 0.4, belt - 0.4), (sx * xo, b - 0.4, belt - 0.4)], 0.28, k.black))
-        k.add(tube(f"Mirror_Arm_{sd}", [(sx * (hw - 1), f0 + 4, belt + 1), (sx * (hw + 4), f0 + 3, belt + 3)], 0.5, k.paint))
-        k.add(bx(f"Mirror_{sd}", (3.0, 3.5, 5.5), (sx * (hw + 5.5), f0 + 3, belt + 4), k.paint, 1.0))
-        k.add(bx(f"Wiper_{sd}", (18, 0.6, 0.6), (sx * 10, f0 - 1, belt + 1.2), k.black, 0.2))
-        TB.lamp(k, f"Lamp_Head_{sd}", (sx * (hw - 12), 0.0, zb - 4), "-Y", (10, 4), k.lamp, k.paint, 1.4)
-        TB.lamp(k, f"Lamp_Turn_Front_{sd}", (sx * (hw - 4.5), 0.0, zb - 4), "-Y", 1.4, k.amber, k.paint, 1.0)
+        # Lower body crease between the wheel arches (rocker line), on the doors, broken at the shut lines.
+        ra0, ra1 = arches[0][0] + arches[0][1] + DOOR_LIP + 1.0, arches[-1][0] - arches[-1][1] - DOOR_LIP - 1.0
+        if st.get("shoulder"):                                         # rocker crease under the doors, rising into the rear arch
+            yr1 = arches[-1][0] - arches[-1][1] * 0.75
+            rk_z = lambda y: zd - 1.4 + 4.0 * max(0.0, (y - (yr1 - 12.0)) / 12.0) ** 2  # noqa: E731
+            cast_line(k, side_objs, f"Trim_Rocker_Line_{sd}", sx, [ra0 + i * 1.5 for i in range(int((yr1 - ra0) / 1.5) + 1)], rk_z,
+                      0.18, k.paint, 0.02, (), (k.black, 0.24))
+        for j, (a, b) in enumerate(segments(max(ra0, f0 + 0.5), min(ra1, r1 - 0.5), cuts) if not st.get("shoulder") else []):
+            xr = hw + 0.7 + (door_bulge(zd + 3.0, belt, zd) if st.get("door_curve") else 0.0)
+            k.add(tube(f"Trim_Rocker_Line_{sd}_{j + 1}", [(sx * xr, a + 0.4, zd + 3.0), (sx * xr, b - 0.4, zd + 3.0)], 0.3, k.paint))
+        # Mirror stalk rooted in the door's top corner (never floating above it).
+        if st.get("mirror") == "door":                                 # door-mounted: arm rooted in the front door skin
+            ym = f0 + st["gh"]["sail"] - 1.0
+            xr = hw + door_bulge(belt - 2.2, belt, zd) - 0.4               # root sunk 0.4 in into the door shell
+            k.add(tube(f"Mirror_Arm_{sd}", [(sx * xr, ym, belt - 2.2), (sx * (hw + 1.6), ym + 0.6, belt - 0.4), (sx * (hw + 2.6), ym + 1.0, belt + 1.0)], 0.75, k.paint))
+            k.add(bx(f"Mirror_{sd}", (7.0, 4.0, 4.6), (sx * (hw + 4.6), ym + 1.4, belt + 2.6), k.paint, 1.6))
+            k.add(bx(f"Mirror_Glass_{sd}", (5.8, 0.3, 3.5), (sx * (hw + 4.7), ym + 3.45, belt + 2.6), k.glass, 0.6))
+        elif st.get("mirror") == "compact":                            # housing close to the glass on the black patch
+            ym = f0 + st["gh"]["sail"] + 2.0
+            k.add(tube(f"Mirror_Arm_{sd}", [(sx * (hw - 2.9), ym - 2.6, belt + 1.4), (sx * (hw - 0.6), ym - 1.2, belt + 1.8)], 0.7, k.paint))
+            k.add(bx(f"Mirror_{sd}", (7.5, 4.0, 4.8), (sx * (hw + 1.6), ym, belt + 2.6), k.paint, 1.6))
+            k.add(bx(f"Mirror_Glass_{sd}", (6.2, 0.3, 3.7), (sx * (hw + 1.7), ym + 2.05, belt + 2.6), k.glass, 0.6))
+        else:
+            k.add(tube(f"Mirror_Arm_{sd}", [(sx * (hw - 1.4), f0 + 4, belt - 1.5), (sx * (hw + 1.0), f0 + 3.6, belt + 0.8), (sx * (hw + 4.2), f0 + 3, belt + 3)], 0.6, k.paint))
+            k.add(bx(f"Mirror_{sd}", (3.0, 3.5, 5.5), (sx * (hw + 5.5), f0 + 3, belt + 4), k.paint, 1.0))
+        if st.get("door_frames"):                                      # door frames run up round the glass to the roof
+            fr = sorted(k.gh_frame)
+
+            def fr_at(y):
+                for a, b in zip(fr, fr[1:]):
+                    if a[0] <= y <= b[0]:
+                        t = (y - a[0]) / max(b[0] - a[0], 1e-6)
+                        return [u + (v - u) * t for u, v in zip(a[1:], b[1:])]
+                return list((fr[0] if y < fr[0][0] else fr[-1])[1:])
+            q_ = st.get("quarter")
+            yg0, yq = f0 + st["gh"]["sail"], (q_[0] * L - 0.8) if q_ else r1
+            top = []
+            y = yg0
+            while y <= yq:
+                xb_, zb2, xs_, zs_ = fr_at(y)
+                top.append((sx * (xs_ + 0.3), k.gh_lean(y, 1.0), zs_ + 0.3))
+                y += 1.5
+            k.add(tube(f"Door_F{sd}_Frame_Top", [p for p in top if p[1] <= f1 - 1.4], 0.13, k.black))
+            k.add(tube(f"Door_R{sd}_Frame_Top", [p for p in top if p[1] >= f1 + 1.4], 0.13, k.black))
+            for j, yv in enumerate((yg0, f1 - 1.4, f1 + 1.4, yq)):
+                xb_, zb2, xs_, zs_ = fr_at(yv)
+                k.add(tube(f"Door_{'F' if j < 2 else 'R'}{sd}_Frame_{j + 1}", [(sx * (xb_ + (xs_ - xb_) * t + 0.3), k.gh_lean(yv, t), zb2 + (zs_ - zb2) * t + 0.15) for t in (0.0, 0.5, 1.0)], 0.13, k.black))
+        if not st.get("wiper_kit"):
+            wz = TB.surface_point([o for o in k.parts if o.name in ("Body_Shell", "Glass_Windshield")], (sx * 10, f0 - 1, belt + 30), "Z", 0.0)[2]
+            k.add(bx(f"Wiper_{sd}", (18, 0.6, 0.6), (sx * 10, f0 - 1, wz + 0.25), k.black, 0.2))   # resting on the cowl / glass
+        if st.get("clusters"):                                         # class position: outer nose corner, wrapping the side
+            # reference: a slim streak swept back along the fender, low at the grille end, rising and narrowing rearward
+            hb = lambda u: (zb - 4.0 + 4.4 * u - 1.0 * max(0.0, 1 - u / 0.2), zb - 0.6 + 3.1 * u)  # noqa: E731
+            if st.get("shoulder_lamp"):                                # rear tip rises to meet the shoulder line
+                hb = lambda u: (zb - 4.0 + 4.9 * u - 1.0 * max(0.0, 1 - u / 0.2), zb - 0.6 + 4.2 * u)  # noqa: E731
+            th1_f, n_f = 1.5, 30
+            if st.get("head_taper"):                                   # stop at the nose-panel seam, taper to a point
+                y_seam = st["ends"][-1] * L
+                th1_f, n_f = math.atan2(22.0, 27.0 - (y_seam - 0.3)), 96
+                def hb(u, _b=hb):
+                    lo, hi = _b(u)
+                    w = min(1.0, max(0.0, (u - 0.55) / 0.45))
+                    w = w * w * (3 - 2 * w)
+                    return lo + (hi - 0.7 - lo) * w, hi
+            wrap_cluster(k, front_objs, sx, False, (sx * (hw - 22), 27.0), 0.12, th1_f, hb,
+                         [(0.0, 0.8 if st.get("head_taper") else 0.78, f"Lamp_Head_{sd}", k.lamp), (0.8, 1.0, f"Lamp_Turn_Front_{sd}", k.amber)], n=n_f)
+        elif fa:                                                       # set into the rounded, sloped nose (follow its curve)
+            seat_lamp(k, front_objs, f"Lamp_Head_{sd}", (sx * (hw - 15), -40.0, zb - 2), "-Y", (10.5, 3.8), k.lamp, 1.4)
+            seat_lamp(k, front_objs, f"Lamp_Turn_Front_{sd}", (sx * (hw - 7.5), -40.0, zb - 2.5), "-Y", 1.3, k.amber, 1.0)
+        else:
+            TB.lamp(k, f"Lamp_Head_{sd}", (sx * (hw - 12), 0.0, zb - 4), "-Y", (10, 4), k.lamp, k.paint, 1.4)
+            TB.lamp(k, f"Lamp_Turn_Front_{sd}", (sx * (hw - 4.5), 0.0, zb - 4), "-Y", 1.4, k.amber, k.paint, 1.0)
         if st["rear"] == "bed":
             TB.lamp(k, f"Lamp_Tail_Stop_{sd}", (sx * (hw - 1.5), L, belt - 8), "Y", (3, 9), k.red, k.paint, 1.4)
             TB.lamp(k, f"Lamp_Turn_Rear_{sd}", (sx * (hw - 1.5), L, belt - 16), "Y", 1.4, k.amber, k.paint, 1.0)
+        elif st["rear"] == "trunk" and st.get("clusters"):        # class position: deck corners, wrapping the side
+            rear_objs = [o for o in k.parts if o.name in ("Body_Shell", "Body_Tail_Panel")]
+            # reference: a wedge under the deck edge, its lower edge rising to a point at the front of the side wrap
+            tb = lambda u: (belt - 8.4 + 1.6 * max(0.0, 1 - u / 0.14) + 4.0 * max(0.0, (u - 0.6) / 0.4) ** 1.3, belt - 3.4 - 0.4 * u)  # noqa: E731
+            th1_ = 1.54
+            if st.get("tail_datum"):                                   # flat lower edge 0.6 in over the bumper datum
+                zdat_ = belt - st["tail_datum"]
+                tb = lambda u: (zdat_ + (0.4 if st.get("cover_flush") else 0.6), belt - 3.4 - 0.5 * u)  # noqa: E731
+                th1_ = 1.12                                            # ends on the corner radius (no side wrap)
+                k.pocket_mat = k.black
+                k.housing_clamp = bool(st.get("cover_flush"))          # pocket ring never stands past the lens
+                k.housing_dz_lo = 0.05 if st.get("cover_flush") else None    # lens sits on the bumper shut line
+                k.trunk_stop_z = (belt - 2.8) if st.get("cover_flush") else None   # lid lines end on the pocket top
+            wrap_cluster(k, rear_objs, sx, True, (sx * (hw - 22), L - 21.0), 0.04, th1_, tb,
+                         [(0.0, 0.2, f"Lamp_Turn_Rear_{sd}", k.amber), (0.2, 0.7, f"Lamp_Tail_Stop_{sd}", k.red),
+                          (0.7, 1.0, f"Lamp_Tail_Wrap_{sd}", k.red)], n=96 if st.get("tail_datum") else 30, nv=12 if st.get("cover_flush") else 6)
+            k.pocket_mat = None
+            k.housing_clamp = False
+            k.housing_dz_lo = None
+        elif st["rear"] == "trunk":                              # high on the deck corners, cast onto the real rear face
+            rear_objs = [o for o in k.parts if o.name in ("Body_Shell", "Body_Tail_Panel")]
+            for nm, xo, zo, size, mat in ((f"Lamp_Tail_Stop_{sd}", hw - (13 if fa else 9), belt - 3.5, (10, 4) if fa else (10, 4), k.red),
+                                          (f"Lamp_Turn_Rear_{sd}", hw - 7, belt - 7.5, 1.6, k.amber)):   # one corner cluster
+                if fa:
+                    seat_lamp(k, rear_objs, nm, (sx * xo, L + 40.0, zo), "Y", size, mat, 1.4 if mat is k.red else 1.0)
+                    continue
+                c = TB.surface_point(rear_objs, (sx * xo, L + 30, zo), "Y", 0.05, required=False)
+                TB.lamp(k, nm, c or (sx * xo, L, zb - 4), "Y", size, mat, k.paint, 1.4 if mat is k.red else 1.0)
         else:
             TB.lamp(k, f"Lamp_Tail_Stop_{sd}", (sx * (hw - 10), L, zb - 4), "Y", (9, 4), k.red, k.paint, 1.4)
             TB.lamp(k, f"Lamp_Turn_Rear_{sd}", (sx * (hw - 20), L, zb - 4), "Y", 1.6, k.amber, k.paint, 1.0)
-    TB.side_markers(k, 10, L - 2, zb - 6, hw, s["length_ft"], k.paint)
+    if st.get("rear_bumper_top"):                                      # reference: marker + reflector high on the bumper corner
+        TB.side_markers(k, 10, L - (12 if st.get("cover_flush") else 2), bz1 + 0.6, hw, s["length_ft"], k.paint)   # on the straight cover side
+    else:
+        TB.side_markers(k, 10, L - 2, zb - (11 if st.get("bumper_ease", 0.9) > 1.5 else 6), hw, s["length_ft"], k.paint)
+    if st.get("wiper_kit"):
+        wiper_kit(k, st, L)
+    if st.get("fender_seam"):                                          # lamp tip -> bumper shut line, one joint
+        ys_ = st["ends"][-1] * L
+        so = [o for o in k.parts if o.name in ("Body_Shell", "Body_Nose_Panel") or o.name.startswith(("Body_Skirt", "Bumper_Front_Cover"))]
+        for sx in (-1, 1):
+            pts = []
+            for i in range(15):
+                z = bz1 + 0.3 + (zb + 2.4 - bz1 - 0.3) * i / 14
+                c = TB.surface_point(so, (sx * (hw + 30), ys_, z), "-X" if sx < 0 else "X", 0.02, required=False)
+                if c:
+                    pts.append(c)
+            if len(pts) > 2:
+                k.add(tube(f"Trim_Fender_Seam_{'L' if sx < 0 else 'R'}", pts, 0.1, k.black))
+    if st.get("repeater"):                                             # small lens on the fender behind the front arch
+        for sx in (-1, 1):
+            seat_lamp(k, [o for o in k.parts if o.name == "Body_Shell"], f"Lamp_Repeater_{'L' if sx < 0 else 'R'}",
+                      (sx * (hw + 30), arches[0][0] + 8.5, belt - 7.5), "-X" if sx < 0 else "X", (3.0, 1.0), k.amber, 0.6)
+    if st.get("rear_bumper_top") and not st.get("tail_datum"):        # seam from the tail lamp's front down to the bumper
+        sobj = [o for o in k.parts if o.name in ("Body_Shell", "Body_Tail_Panel") or o.name.startswith("Bumper_Rear_Cover")]
+        zt0, zt1 = belt - 4.2, bz1 + st["rear_bumper_top"]
+        for sx in (-1, 1):
+            cast_line(k, sobj, f"Trim_Tail_Seam_{'L' if sx < 0 else 'R'}", sx, [L - 20.5 + i * 0.75 for i in range(9)],
+                      lambda y: zt0 + (zt1 - zt0) * ((y - (L - 20.5)) / 6.0) ** 0.8, 0.1, k.black, 0.05)
     # Head and tail lamps wrap onto the body sides: a lens on each corner's side face, cast onto the real surface.
     ends = [o for o in k.parts if o.type == "MESH" and o.name in ("Body_Nose_Panel", "Body_Tail_Panel")]
     for sx in (-1, 1):
@@ -1755,26 +2938,62 @@ def passenger(aid, k, s):
         # On the flat side just behind each corner (the corner curve itself would bury a side-facing lens). The front
         # wrap is amber: it is the car's front side marker, as in most US headlamp clusters; the red tail wrap sits
         # above the rear side marker.
-        wraps = [(f"Lamp_Head_Wrap_{sd}", 0.075 * L, zb - 3.5, k.amber)]
-        if st["rear"] != "bed":
-            wraps.append((f"Lamp_Tail_Wrap_{sd}", max(L - 0.07 * L, sk1 + 4.5), zb - 1.8, k.red))   # clear of the skirt end
+        wraps = [] if st.get("clusters") else [(f"Lamp_Head_Wrap_{sd}", (0.102 if fa else 0.075) * L, zb - 3.5, k.amber)]
+        if st["rear"] != "bed" and not st.get("clusters"):
+            wraps.append((f"Lamp_Tail_Wrap_{sd}", max(L - 0.07 * L, sk1 + 4.5), belt - 3.0 if st["rear"] == "trunk" else zb - 1.8, k.red))   # clear of the skirt end
         for nm, y, z, mat in wraps:
+            if fa:                                                     # rounded corners: follow the curve
+                seat_lamp(k, ends + [shell], nm, (sx * (hw + 30), y, z), f, (4.8, 2.4), mat, 1.2)
+                continue
             c = TB.surface_point(ends, (sx * (hw + 30), y, z), f, 0.05, required=False)
             if c:
                 TB.lamp(k, nm, c, f, (6.0, 2.6), mat, k.paint, 1.2)
-    k.add(bx("Plate_Mount_Rear", (12, 0.6, 6), (0, L + 0.3, zb - 12), k.steel, 0.2))
-    k.add(bx("Plate_Mount_Front", (12, 0.6, 6), (0, -0.3, gc + 5), k.steel, 0.2))
-    k.add(merge("Antenna_1", [lz("Ab0", cyl_prof(0.7, 1.2), k.black, (0, yb - 6, roof + 1.0), segs=16), lz("Aw0", cyl_prof(0.12, 14, 0.04), k.black, (0, yb - 6, roof + 2.2), segs=8)]))
+    k.tail_datum_z = (belt - st["tail_datum"]) if st.get("tail_datum") else None
+    if st.get("trunk_lid") and st["rear"] == "trunk":
+        trunk_lid_lines(k, L, hw, belt, st["glass"][-1][0] * L, [o for o in k.parts if o.name in ("Body_Shell", "Body_Tail_Panel", "Deck_Lid")], k.black)
+    if st.get("plate_rear") == "deck":                                # between the tail lamps, on the trunk face
+        zp = (k.tail_datum_z + 3.5) if getattr(k, "tail_datum_z", None) is not None else belt - 6.0
+        pr = TB.surface_point([o for o in k.parts if o.name in ("Body_Shell", "Body_Tail_Panel")], (0, L + 40, zp), "Y", 0.0)
+        k.add(bx("Plate_Mount_Rear", (12, 0.6, 6), (0, pr[1] + 0.3, zp), k.steel, 0.2))
+    else:
+        k.add(bx("Plate_Mount_Rear", (12, 0.6, 6), (0, L + 4.8, gc + 6) if st["rear"] == "bed" else (0, L + 0.3, zb - 12), k.steel, 0.2))  # pickup: in the step face
+    zpf = zmap_f(2.0, gc + 5)
+    pf = TB.surface_point(fcov, (0, -40, zpf), "-Y", 0.0, required=False) if fa else None
+    k.add(bx("Plate_Mount_Front", (12, 0.6, 6), (0, (pf[1] if pf else 0.0) - 0.3, zpf), k.steel, 0.2))
+    if st.get("antenna") == "fin":                                    # short roof fin seated on the roof panel
+        rz = TB.surface_point([o for o in k.parts if o.name == "Body_Roof_Panel"], (0, yb - 6, roof + 20), "Z", 0.0)[2]
+        k.add(merge("Antenna_1", [bx("Af0", (1.6, 6.0, 1.4), (0, yb - 6, rz + 0.5), k.black, 0.5),
+                                  bx("Af1", (1.2, 3.5, 1.4), (0, yb - 5.2, rz + 1.6), k.black, 0.5)]))
+    else:
+        k.add(merge("Antenna_1", [lz("Ab0", cyl_prof(0.7, 1.2), k.black, (0, yb - 6, roof - 0.2), segs=16), lz("Aw0", cyl_prof(0.12, 14, 0.04), k.black, (0, yb - 6, roof + 1.0), segs=8)]))
     seat = make_mat("Fleet_Seat_Cloth", (0.18, 0.18, 0.2, 1), roughness=0.8)
     xs = W * 0.19
     for sx, nm in ((-1, "Seat_Driver"), (1, "Seat_Passenger")):
         k.add(merge(nm, [bx(f"{nm}c", (21, 20, 5), (sx * xs, f1 + 1, zb - 12.4), seat, 1.5), bx(f"{nm}b", (20, 5, 26), (sx * xs, f1 + 11, zb + 2.6), seat, 1.5)]))
     k.add(merge("Seat_Rear_Bench", [bx("Rbc", (W - 22, 18, 5), (0, (r0 + r1) / 2 + 2, zb - 13), seat, 1.5), bx("Rbb", (W - 22, 5, 22), (0, (r0 + r1) / 2 + 11, zb + 1), seat, 1.5)]))
     k.add(bx("Dash", (W - 14, 12, 7), (0, f0 + 8, belt - 6), k.black, 2.0))
-    k.add(lz("Steering_Wheel", [(6.2, -0.5), (7.3, -0.5), (7.3, 0.5), (6.2, 0.5)], k.black, (-xs, f0 + 18, belt - 7), segs=32))
-    k.mark("Mount_Driver", (-xs, f1 + 1, zb - 5.4))
-    k.add(disc("Fuel_Filler_Door", (hw - 0.3, r1 + (L - r1) * 0.35, belt - 6), 2.4, 0.4, k.paint, axis="X"))
-    k.mark("Port_Fuel", (hw + 1, r1 + (L - r1) * 0.35, belt - 6))
+    k.door_info = dict(f0=f0, f1=f1, r0=r0, r1=r1, hw=hw, zd=zd, belt=belt) if st.get("door_hinges") else None
+    # Steering wheel tilted toward the driver (65 deg from flat), hub + 3 spokes, column into the dash.
+    th = math.radians(-65)
+    swc = (-xs, f0 + 19, belt - 6)
+    rot = lambda x, y, z: (swc[0] + x, swc[1] + y * math.cos(th) - z * math.sin(th), swc[2] + y * math.sin(th) + z * math.cos(th))  # noqa: E731
+    sw_ring = lz("Swr", [(6.2, -0.5), (7.3, -0.5), (7.3, 0.5), (6.2, 0.5)], k.black, swc, segs=32)
+    sw_hub = lz("Swh", [(0.0, -1.2), (2.2, -1.2), (2.2, 1.2), (0.0, 1.2)], k.black, swc, segs=24)
+    for o in (sw_ring, sw_hub):
+        o.rotation_euler = (th, 0, 0)
+    spokes = [tube(f"Sws{i}", [rot(0, 0, 0), rot(*p)], 0.55, k.black) for i, p in enumerate(((6.5, 0, 0), (-6.5, 0, 0), (0, -6.5, 0)))]
+    column = tube("Swc", [rot(0, 0, 0), rot(0, 0, -7.0)], 1.1, k.black)
+    k.add(merge("Steering_Wheel", [sw_ring, sw_hub, column] + spokes))
+    k.mark("Mount_Driver", (-xs, f1 + 4.5, zb - 9.9))              # hip point: cushion top, 4 in ahead of the backrest
+    if st.get("fuel") == "square":                                     # reference: rounded square on the rear quarter
+        yf, zf = r1 + 13.5, belt - 4.2
+        cf = TB.surface_point([o for o in k.parts if o.name == "Body_Shell"], (-(hw + 30), yf, zf), "-X", 0.0)
+        k.add(bx("Fuel_Filler_Gap", (0.5, 6.1, 5.3), (cf[0] + 0.17, yf, zf), k.black, 0.25))
+        k.add(bx("Fuel_Filler_Door", (0.5, 5.8, 5.0), (cf[0] + 0.05, yf, zf), k.paint, 0.2))
+        k.mark("Port_Fuel", (cf[0] - 1, yf, zf))
+    else:
+        k.add(disc("Fuel_Filler_Door", (hw - 0.3, r1 + (L - r1) * 0.35, belt - 6), 2.4, 0.4, k.paint, axis="X"))
+        k.mark("Port_Fuel", (hw + 1, r1 + (L - r1) * 0.35, belt - 6))
     store = s["storage"][0]["id"]
     if st["rear"] == "bed":
         y0, y1 = st["bed_y0"] * L, L
@@ -1791,17 +3010,124 @@ def passenger(aid, k, s):
         k.mark("Mount_Cargo", (0, n, zb + 1.5))
         k.mark(f"Mount_Storage_{store}", (0, n, zb + 1.5))
     else:
-        k.add(bx("Deck_Lid" if st["rear"] == "trunk" else "Liftgate_Handle", (10, 0.8, 1.4) if st["rear"] != "trunk" else (W - 20, 1.0, 0.8),
-                 (0, L - 0.2, belt - 2) if st["rear"] != "trunk" else (0, L - 4, belt + 0.2), k.black if st["rear"] != "trunk" else k.paint, 0.3))
+        if st["rear"] == "trunk" and not st.get("smooth_deck"):   # deck-lid trim cast onto the real deck surface
+            c = TB.surface_point([shell], (0, L - 4, belt + 30), "Z", 0.0)
+            k.add(bx("Deck_Lid", (W - 20, 1.0, 0.8), (0, L - 4, c[2] + 0.3), k.paint, 0.3))
+            c = TB.surface_point([shell], (0, L - 2.2, belt + 30), "Z", 0.0)      # integrated lip spoiler on the deck edge
+            k.add(bx("Deck_Lid_Spoiler", (W - 26, 2.6, 0.9), (0, L - 2.2, c[2] + 0.35), k.paint, 0.4))
+        else:
+            k.add(bx("Liftgate_Handle", (10, 0.8, 1.4), (0, L - 0.2, belt - 2), k.black, 0.3))
         k.mark(f"Mount_Storage_{store}", (0, L - 24, zb))
     return {"kind": "car", "body": s["body"], "brand": "unbadged", "storage": [{"id": store, "mount": f"Mount_Storage_{store}"}],
             "tires": {"front": s["axles"][0]["tire"], "rear": s["axles"][-1]["tire"], "tread": fam}, "belt_in": belt}
+
+
+def _bbi(o):
+    """World bounding box of o in inches: (lo, hi, centre)."""
+    from mathutils import Vector as V
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ V(c) for c in o.bound_box]
+    lo = [min(p[i] for p in pts) / IN for i in range(3)]
+    hi = [max(p[i] for p in pts) / IN for i in range(3)]
+    return lo, hi, [(a + b) / 2 for a, b in zip(lo, hi)]
+
+
+def _ray_in(objs, o_in, d):
+    """First hit of a ray (inches in / inches out) against the evaluated objs, or None."""
+    from mathutils import Vector as V
+    loc, _, _, _ = _evaluated_bvh(objs).ray_cast(V(o_in) * IN, V(d).normalized(), 200 * IN)
+    return None if loc is None else [c / IN for c in loc]
+
+
+def cabin_kit(k):
+    """US mid-size sedan cabin fit-out (class lessons, simple boxes): instrument cluster, centre stack, 4 dash vents,
+    glovebox, dash-top sensor, shifter, centre console, armrest, rear vents, 4 inner door trims, 2 window switches,
+    interior mirror, 2 sun visors. Names follow classes.sedan.cabin_checklist."""
+    P = {o.name: o for o in k.parts if o.type == "MESH"}
+    dash, seat = P.get("Dash"), P.get("Seat_Driver")
+    if not dash or not seat:
+        return
+    dlo, dhi, dc = _bbi(dash)
+    slo, shi, sc = _bbi(seat)
+    ds = -1.0 if sc[0] < 0 else 1.0                          # driver side in the build frame (mirrored to LHD later)
+    span = sc[1] - dc[1]                                      # dash centre -> driver seat centre (in)
+    dface, dtop = dhi[1], dhi[2]
+    dhw = (dhi[0] - dlo[0]) / 2
+    md = dash.material_slots[0].material if dash.material_slots else k.black
+    ms = seat.material_slots[0].material if seat.material_slots else k.black
+    sw = P.get("Steering_Wheel")
+    swx = _bbi(sw)[2][0] if sw else sc[0]
+    cush = slo[2] + 0.45 * (shi[2] - slo[2])
+    floor_hit = _ray_in([o for n, o in P.items() if n.startswith(("Body_", "Bumper_"))], (0, dc[1] + 0.8 * span, cush), (0, 0, -1))
+    floor = floor_hit[2] if floor_hit else slo[2]
+    # dash zone
+    k.add(merge("Dash_Cluster", [bx("Clh", (15, 7, 4.5), (swx, dface - 3.5, dtop + 1.2), md, 1.2),
+                                 bx("Clf", (12, 0.6, 3.2), (swx, dface - 0.2, dtop + 1.0), k.steel, 0.2)]))
+    k.add(merge("Dash_Center_Stack", [bx("Csb", (12, 4, 16), (0, dface + 1.0, dc[2] - 6), md, 0.8),
+                                      bx("Css", (8, 0.4, 4.5), (0, dface + 3.1, dc[2] - 2.5), k.steel, 0.15),
+                                      bx("Csc", (9, 0.4, 2.5), (0, dface + 3.1, dc[2] - 8.5), k.alu, 0.15)]))
+    for nm, x in (("C_L", -3.6), ("C_R", 3.6), ("O_L", -(dhw - 5)), ("O_R", dhw - 5)):
+        k.add(merge(f"Dash_Vent_{nm}", [bx(f"Vf{nm}", (5, 1.2, 3), (x, dface + 0.3, dc[2] + 0.5), k.black, 0.3)]
+                    + [bx(f"Vs{nm}{i}", (4.4, 0.3, 0.25), (x, dface + 0.95, dc[2] - 0.4 + 0.9 * i), k.steel, 0.05) for i in range(3)]))
+    k.add(merge("Dash_Glovebox", [bx("Gbl", (16, 1.2, 7), (-ds * 15, dface + 0.3, dc[2] - 3.5), md, 0.5),
+                                  bx("Gbk", (3, 0.5, 0.8), (-ds * 15, dface + 1.0, dc[2] - 1.5), k.alu, 0.1)]))
+    k.add(bx("Dash_Sensor_Solar", (2.2, 2.2, 0.5), (0, dc[1] - 2, dtop + 0.15), k.black, 0.2))
+    # between the seats: a narrow console in the seat gap, tray + armrest above the cushions
+    y0, y1 = dc[1] + 0.35 * span, dc[1] + 1.3 * span
+    gap = max(2.4, 2 * (abs(sc[0]) - (shi[0] - slo[0]) / 2) - 0.4)    # clear of the seat cushions
+    k.add(merge("Console_Center", [bx("Cnb", (gap, y1 - y0, cush + 0.5 - floor + 0.3), (0, (y0 + y1) / 2, (cush + 0.5 + floor - 0.3) / 2), md, 0.6),
+                                   bx("Cnt", (7, (y1 - y0) * 0.55, 1.5), (0, y0 + (y1 - y0) * 0.3, cush + 1.2), md, 0.5)]))
+    k.add(merge("Console_Shifter", [bx("Shb", (3, 5, 0.6), (0, dc[1] + 0.55 * span, cush + 2.1), k.black, 0.2),
+                                    bx("Shs", (0.8, 0.8, 3.0), (0, dc[1] + 0.55 * span, cush + 3.6), k.black, 0.2),
+                                    bx("Shk", (1.8, 2.2, 1.8), (0, dc[1] + 0.55 * span, cush + 5.4), k.steel, 0.6)]))
+    k.add(bx("Console_Armrest", (7, 12, 3), (0, dc[1] + 1.1 * span, cush + 2.0), ms, 1.0))
+    k.add(merge("Console_Rear_Vent", [bx("Rvf", (gap + 0.6, 1.0, 3), (0, y1 + 0.3, cush - 6), k.black, 0.3)]
+                + [bx(f"Rvs{i}", (gap, 0.3, 0.25), (0, y1 + 0.85, cush - 6.9 + 0.9 * i), k.steel, 0.05) for i in range(3)]))
+    # doors: an inner trim panel on each door shell (outer face on the shell's most inboard point) + window switches
+    for tag in ("FL", "FR", "RL", "RR"):
+        sh = P.get(f"Door_{tag}_Shell")
+        if not sh:
+            continue
+        lo, hi, c = _bbi(sh)
+        sg = 1.0 if c[0] >= 0 else -1.0
+        ya, yb, za, zb2 = lo[1] + 4, hi[1] - 4, lo[2] + 5, hi[2] - 2
+        for tn, to in P.items():                              # stay above any wheel arch the door wraps (rear doors)
+            if tn.startswith("Tire_"):
+                tlo, thi, _ = _bbi(to)
+                if tlo[1] - 2 < yb and thi[1] + 2 > ya and (thi[0] > 0) == (sg > 0):
+                    za = max(za, thi[2] + 3.0)
+        hits = [_ray_in([sh], (sg * 4.0, y, z), (sg, 0, 0)) for y in (ya, (ya + yb) / 2, yb) for z in (za, (za + zb2) / 2, zb2)]
+        xs = [abs(h[0]) for h in hits if h]
+        if not xs:
+            continue
+        xf = min(xs)
+        xc = sg * (xf - 0.5)
+        k.add(merge(f"Trim_Door_Inner_{tag}", [bx(f"Tdp{tag}", (1.0, yb - ya, zb2 - za), (xc, (ya + yb) / 2, (za + zb2) / 2), md, 0.4),
+                                                bx(f"Tda{tag}", (2.5, (yb - ya) * 0.6, 2.0), (xc - sg * 1.6, (ya + yb) / 2, za + (zb2 - za) * 0.45), ms, 0.6)]))
+        if tag.startswith("F"):
+            k.add(bx(f"Switch_Window_{tag}", (1.0, 4.0, 2.5), (xc - sg * 1.4, ya + (yb - ya) * 0.3, za + (zb2 - za) * 0.45 + 1.8), k.black, 0.2))
+    # overhead: visors on the roof header, the mirror on the windshield top (both found by casting up)
+    over = [o for n, o in P.items() if n.startswith(("Body_Roof", "Body_Shell", "Glass_Windshield", "Pillar_"))]
+    roofs = [o for o in over if o.name.startswith("Body_Roof")]
+    for nm, x in (("L", -13.0), ("R", 13.0)):
+        for f in [0.45 + 0.025 * i for i in range(14)]:      # first roof hit from t = 0.45 rearward (header)
+            h = _ray_in(roofs, (x, dc[1] + f * span, dtop + 2), (0, 0, 1))
+            if h:
+                k.add(bx(f"Visor_{nm}", (14, 6, 0.8), (x, h[1] + 3, h[2] - 0.3), ms, 0.3))
+                break
+    h = _ray_in(over, (0, dc[1] + 0.4 * span, dtop + 2), (0, 0, 1))
+    if h:
+        k.add(merge("Mirror_Interior", [bx("Mis", (0.8, 0.8, 3.0), (0, h[1] + 0.6, h[2] - 1.3), k.black, 0.2),
+                                        bx("Mih", (9, 1.4, 2.8), (0, h[1] + 1.2, h[2] - 4.0), k.black, 0.4),
+                                        bx("Mig", (8.2, 0.2, 2.2), (0, h[1] + 1.95, h[2] - 4.0), k.chrome, 0.05)]))
 
 
 def build(aid):
     from mathutils import Vector
     reset_scene()
     s = V[aid]
+    if s.get("body") in PASSENGER and PASSENGER[s["body"]].get("slate"):
+        s = dict(s, color=list(PASSENGER[s["body"]]["slate"]))
     k = Kit(tuple(s["color"]))
     unit = s["unit"]
     if unit == "straight":
@@ -1814,6 +3140,8 @@ def build(aid):
         info = bus(aid, k, s)
     elif unit == "car":
         info = cruiser(aid, k, s) if aid == "fleet_truck_police_cruiser" else passenger(aid, k, s)
+        if PASSENGER.get(s.get("body"), {}).get("cabin_kit"):
+            cabin_kit(k)
     elif aid == "fleet_paver_asphalt":
         info = paver(aid, k, s)
     else:
@@ -1822,9 +3150,11 @@ def build(aid):
     if bad:
         raise RuntimeError(f"{aid} lamp inspection failed: " + "; ".join(bad))
     mirror_to_left_hand_drive(k.parts + k.marks)
+    hinges = door_assemblies(k)
     root = add_empty(f"{aid}_root", (0, 0, 0))
-    for o in k.parts + k.marks:
-        parent_to(o, root)
+    for o in k.parts + k.marks + hinges:
+        if o.parent is None:
+            parent_to(o, root)
     bpy.context.view_layer.update()
     pts = [o.matrix_world @ Vector(c) for o in k.parts if o.type == "MESH" for c in o.bound_box]
     lo = [min(p[i] for p in pts) for i in range(3)]
@@ -1842,7 +3172,154 @@ def build(aid):
     write_product_sheet(aid, sheet)
 
 
+HINGE_NODE = {"FL": "Door_Leaf_Driver", "FR": "Door_Leaf_Passenger", "RL": "Door_Leaf_Rear_L", "RR": "Door_Leaf_Rear_R"}
+
+
+def door_assemblies(k):
+    """After the LHD mirror (L = +X, FL = driver): split the shared side glass and its gasket per door, then parent
+    to a hinge empty on each door's front edge everything that swings with it: skin, glass, window frame, handle and
+    recess, shut line, inner trim, window switch, the shoulder-bead pieces on the door, and on the front doors the
+    mirror and its sail patch. B-pillar, quarter glass, roof and body stay put. Returns the hinge empties."""
+    from mathutils import Vector as Vv
+    di = getattr(k, "door_info", None)
+    if not di:
+        return []
+    bpy.context.view_layer.update()
+
+    def find(n):
+        return next((q for q in k.parts if q.name == n), None)
+
+    def tag_at(c):                                                      # world point -> door tag (FL / FR / RL / RR)
+        x, y = c.x / IN, c.y / IN
+        d = "F" if di["f0"] - 1 <= y < di["f1"] else ("R" if di["f1"] <= y <= di["r1"] + 1 else None)
+        return None if d is None else d + ("L" if x > 0 else "R")
+
+    def split(name, fmt):
+        o = find(name)
+        if o is None:
+            return
+        mw = o.matrix_world.copy()
+        sb = bmesh.new()
+        sb.from_mesh(o.data)
+        keys, seen = {}, set()                                          # by connected island (one per window), not
+        for f0_ in sb.faces:                                            # per face: the B-pillar leans 2 in back at the
+            if f0_.index in seen:                                       # top, so a window crosses f1 near its top
+                continue
+            isl, stack = [], [f0_]
+            seen.add(f0_.index)
+            while stack:
+                f = stack.pop()
+                isl.append(f)
+                for e in f.edges:
+                    for g in e.link_faces:
+                        if g.index not in seen:
+                            seen.add(g.index)
+                            stack.append(g)
+            c = sum((mw @ f.calc_center_median() for f in isl), mw @ isl[0].calc_center_median() * 0) / len(isl)
+            keys.setdefault(tag_at(c), set()).update(f.index for f in isl)
+        left = keys.pop(None, set())
+        for t, idx in keys.items():
+            b = sb.copy()
+            b.faces.ensure_lookup_table()
+            bmesh.ops.delete(b, geom=[f for f in b.faces if f.index not in idx], context="FACES")
+            me = bpy.data.meshes.new(fmt.format(t))
+            b.to_mesh(me)
+            b.free()
+            for m in o.data.materials:
+                me.materials.append(m)
+            ob = bpy.data.objects.new(fmt.format(t), me)
+            bpy.context.collection.objects.link(ob)
+            ob.matrix_world = mw
+            k.parts.append(ob)
+        sb.free()
+        if left:
+            print(f"[cand_7] {name}: {len(left)} faces outside every door left on the body")
+        k.parts.remove(o)
+        bpy.data.objects.remove(o, do_unlink=True)
+    split("Glass_Side_Windows", "Door_{}_Glass")
+    split("Trim_Gasket_Side_Windows", "Door_{}_Window_Frame")
+    bpy.context.view_layer.update()
+    hinges = []
+    zc = (di["zd"] + di["belt"]) / 2
+    for t, node in HINGE_NODE.items():
+        sg, side = (1.0 if t[1] == "L" else -1.0), t[1]
+        ya, yb = (di["f0"], di["f1"]) if t[0] == "F" else (di["r0"], di["r1"])
+        h = bpy.data.objects.new(node, None)
+        bpy.context.collection.objects.link(h)
+        h.location = Vv((sg * (di["hw"] + DOOR_OUT), ya, zc)) * IN
+        bpy.context.view_layer.update()
+        names = [f"Door_{t}_Shell", f"Door_{t}_Handle", f"Door_{t}_Handle_Recess", f"Door_{t}_Shut_Line", f"Door_{t}_Glass",
+                 f"Door_{t}_Window_Frame", f"Trim_Door_Inner_{t}", f"Switch_Window_{t}"]
+        if t[0] == "F":
+            names += [f"Mirror_{side}", f"Mirror_Arm_{side}", f"Mirror_Glass_{side}", f"Trim_Mirror_Sail_{side}"]
+        else:                                                           # the quarter light is part of the rear door frame
+            names += [f"Glass_Quarter_{side}", f"Pillar_Quarter_{side}", f"Trim_Gasket_Quarter_{side}",
+                      f"Pillar_C_Front_{side}", f"Trim_Quarter_Edge_{side}"]
+        for o in k.parts:                                               # shoulder-bead pieces lying on this door
+            if o.name.startswith(f"Trim_Shoulder_Line_{side}_"):
+                pts = [o.matrix_world @ Vv(c) for c in o.bound_box]
+                if min(p.y for p in pts) / IN >= ya - 0.5 and max(p.y for p in pts) / IN <= yb + 0.5:
+                    names.append(o.name)
+        for n in names:
+            o = find(n)
+            if o is not None:
+                parent_to(o, h)
+        hinges.append(h)
+    print(f"[cand_7] door assemblies: {[(h.name, sorted(c.name for c in h.children)) for h in hinges]}")
+    return hinges
+
+
+def _final_flush(objs, off_in=0.08):
+    from mathutils import Vector as V
+    bpy.context.view_layer.update()
+    meshes = [o for o in objs if o.type == "MESH"]
+    skin = [o for o in meshes if o.name.startswith(("Body_", "Bumper_", "Deck_")) and "Shut_Line" not in o.name]
+    occl = [o for o in meshes if not o.name.startswith(("Lamp_", "Collider", "_"))]
+    import bmesh as _bm
+    for o in skin:                     # fix the triangulation the exporter would otherwise choose per side (non-planar quads)
+        b = _bm.new()
+        b.from_mesh(o.data)
+        _bm.ops.triangulate(b, faces=b.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
+        b.to_mesh(o.data)
+        b.free()
+        o.data.update()
+    sk, oc = _evaluated_bvh(skin), _evaluated_bvh(occl)
+    rays = [V((i, j, q)).normalized() for i in range(-2, 3) for j in range(-2, 3) for q in range(-2, 3) if (i, j, q) != (0, 0, 0)]
+    moved, baked = 0, 0
+    dg = bpy.context.evaluated_depsgraph_get()
+    for o in meshes:
+        if not o.name.startswith("Lamp_") or o.name.endswith("_Housing"):
+            continue
+        if o.modifiers:                                                # bake what the exporter would apply anyway
+            o.data = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
+            o.modifiers.clear()
+            baked += 1
+        mw, mi = o.matrix_world, o.matrix_world.inverted()
+        for v in o.data.vertices:
+            w = mw @ v.co
+            loc, nrm, _, _ = sk.find_nearest(w)
+            if loc is None or (w - loc).dot(nrm) <= off_in * IN:
+                continue
+            if not any(oc.ray_cast(w + d * 0.002, d, 200 * IN)[0] is None for d in rays):
+                continue                                               # buried lens back: not proud of anything
+            v.co = mi @ (loc + nrm * (off_in * IN))
+            moved += 1
+        o.data.update()
+    print(f"[cand_4] final flush pass (after LHD mirror): baked {baked} lens modifier stacks, {moved} visible lens vertices pulled to {off_in} in")
+
+
+_LHD = None
+
+
 def mirror_to_left_hand_drive(objs):
+    out = _LHD(objs)
+    if globals().get("_FLUSH_ACTIVE"):
+        _final_flush(objs)
+        globals()["_FLUSH_ACTIVE"] = False
+    return out
+
+
+def _mirror_to_left_hand_drive(objs):
     """The builders above place the driver, steering wheel, curb-side doors and 'L'/'R' parts as if +X were the
     vehicle's right, but the game frame has the front toward -Y, where +X is the LEFT. Mirror the finished vehicle
     across X once, so US left-hand drive (driver on +X, curb doors on -X) and every L/R name come out true.
@@ -1861,6 +3338,9 @@ def mirror_to_left_hand_drive(objs):
             o.data.flip_normals()
             o.data.update()
     bpy.context.view_layer.update()
+
+
+_LHD = _mirror_to_left_hand_drive
 
 
 def _builder(aid):
