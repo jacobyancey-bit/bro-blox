@@ -28,6 +28,8 @@ interface BotApi {
   nearby: (r: number, x?: number, z?: number, limit?: number) => BotObject[];
   /** Bounding box of a spawned prop: { min, max } in world units. */
   bounds: (id: string) => { min: number[]; max: number[] } | null;
+  /** Visible-mesh bounds vs collider bounds (Collider_* nodes), plus helper nodes skipped (Socket_/Mount_/Anchor_/Port_). */
+  parts: (id: string) => { visual: { min: number[]; max: number[] } | null; collider: { min: number[]; max: number[] } | null } | null;
   stats: () => { drawCalls: number; triangles: number };
   /** Per-frame samples for game-feel metrics: t (s), avatar x/y/z + yaw, camera x/y/z + yaw/pitch, fov. */
   recordStart: () => void;
@@ -117,6 +119,23 @@ export const BotDriver: React.FC = () => {
         if (!o) return null;
         const b = new THREE.Box3().setFromObject(o);
         return { min: b.min.toArray(), max: b.max.toArray() };
+      },
+      parts: (id) => {
+        const o = spawned.get(id);
+        if (!o) return null;
+        o.updateMatrixWorld(true);
+        const vis = new THREE.Box3(), col = new THREE.Box3(), tmp = new THREE.Box3();
+        const HELPER = /^(Socket_|Mount_|Anchor_|Port_)/, COLL = /^Collider_/;
+        o.traverse((m) => {
+          if (!(m as THREE.Mesh).isMesh) return;
+          let n: THREE.Object3D | null = m, kind: 'vis' | 'col' | 'skip' = 'vis';
+          while (n && n !== o) { if (COLL.test(n.name)) { kind = 'col'; break; } if (HELPER.test(n.name)) { kind = 'skip'; break; } n = n.parent; }
+          if (kind === 'skip') return;
+          tmp.setFromObject(m);
+          (kind === 'col' ? col : vis).union(tmp);
+        });
+        const box = (b: THREE.Box3) => (b.isEmpty() ? null : { min: b.min.toArray(), max: b.max.toArray() });
+        return { visual: box(vis), collider: box(col) };
       },
       stats: () => ({ drawCalls: gl.info.render.calls, triangles: gl.info.render.triangles }),
       recordStart: () => { rec.current = []; },

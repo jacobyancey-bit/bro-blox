@@ -11,6 +11,10 @@
 // Steps:  wait {frames|ms} · teleport {x,z,yaw?} · face {yaw} · faceToward {x,z} (turn before recording; walkTo's own turns are warps) · walkTo {x,z,tol?,timeoutMs?,run?} · press {key,ms?}
 //         interact (E) · spawn {id,glb|url,x,z,rot?} · remove {id} · snap {name}
 //         record (start per-frame sampling) · measure {name, bands?:{"move.jerk_rms":[lo,hi],...}} (stop + metrics)
+//         product {id, glb, x,z, expect:{size:[x,y,z] ft (three axes), minY: ft above ground}, tol?} - load + size + grounding
+//           check of one built product; screenshot only on failure; draw calls recorded (advisory)
+//         click {text, exact?} · ui {name, idleMs?, bands?:{coverage:[lo,hi], controls:[lo,hi], text_chars:[lo,hi], small_targets:[lo,hi], low_contrast:[lo,hi]}}
+//           interface gates: HUD share of the screen (elementFromPoint grid), visible controls, idle text, targets < 32 px, text below WCAG AA
 //         assert {near:{x,z,r}} | {object:"regex",r} | {spawned:id,minSize?:[x,y,z],maxSize?:[x,y,z]} | {expr:"js -> bool"}
 // Each scenario writes <out>/<id>/result.json + PNGs; prints PASS/FAIL per step and RESULT PASS|FAIL (exit 1 on fail).
 import { spawn } from 'node:child_process';
@@ -192,6 +196,87 @@ async function runOne(file) {
             record(i, step, !m.error && !bad.length, m.error ?? (bad.length ? `out of band: ${bad.join(', ')}` : `jerk_rms ${m.move.jerk_rms}, cam ${m.camera.ang_vel_peak_dps} dps @ ${m.fps} fps`), { metrics: m });
             break;
           }
+          case 'product': {
+            const url = step.url ?? `/models/phase12_vehicles/${step.glb ?? step.id}.glb`;
+            const before = await ev('return window.__bot.stats();');
+            const r = await ev(`return await window.__bot.spawn('p', ${JSON.stringify(url)}, ${step.x}, ${step.z}, 0);`);
+            if (!r.ok) { record(i, step, false, `load failed: ${String(r.error).slice(0, 80)}`, { asset: step.id }); break; }
+            await frames(4);
+            const after = await ev('return window.__bot.stats();');
+            const pr = await ev(`return window.__bot.parts('p');`);
+            const b = pr.visual ?? (await ev(`return window.__bot.bounds('p');`));
+            const g = await ev(`return window.__bot.ground(${step.x}, ${step.z});`);
+            const size = b.max.map((v, k) => v - b.min[k]);
+            const tol = step.tol ?? 0.03, bad = [];
+            if (step.expect?.size) ['x', 'y', 'z'].forEach((ax, k) => {
+              const e = step.expect.size[k]; if (e > 0.05 && Math.abs(size[k] - e) > Math.max(0.05, e * tol)) bad.push(`size ${ax} off`);
+            });
+            const minY = b.min[1] - g.y;
+            if (step.expect?.minY != null && Math.abs(minY - step.expect.minY) > 0.1) bad.push(minY > step.expect.minY ? 'floats above ground' : 'sunk into ground');
+            // collider fit: a collider sticking out past the visible mesh is an invisible wall (smaller is allowed:
+            // trunk-only trees, walk-under canopies). Per side, in ft.
+            let colOver = 0;
+            if (pr.collider && pr.visual) for (let k = 0; k < 3; k++) colOver = Math.max(colOver, pr.collider.max[k] - pr.visual.max[k], pr.visual.min[k] - pr.collider.min[k]);
+            const colTol = step.colliderTol ?? 1 / 12;
+            if (colOver > colTol) bad.push('collider sticks out past mesh');
+            const draws = Math.max(0, after.drawCalls - before.drawCalls);
+            if (bad.length) await page.screenshot({ path: path.join(out, `${step.id}.png`) });
+            await ev(`window.__bot.remove('p');`);
+            record(i, { ...step, name: step.id }, !bad.length, bad.length ? `${bad.join(', ')} (got ${size.map((v) => v.toFixed(2)).join('x')}, minY ${minY.toFixed(2)}, collider over ${(colOver * 12).toFixed(1)} in)` : `ok, ~${draws} draws`,
+              { asset: step.id, size, minY, draws, colliderOverIn: Number((colOver * 12).toFixed(2)) });
+            break;
+          }
+          case 'ui': {
+            if (step.idleMs) { await page.mouse.move(5, 5); await sleep(step.idleMs); }
+            const m = await page.evaluate(() => {
+              const W = innerWidth, H = innerHeight, canvas = document.querySelector('canvas');
+              // 1. HUD coverage: share of a 64x36 grid whose top element is not the 3D canvas
+              let hud = 0, n = 0;
+              for (let gy = 0; gy < 36; gy++) for (let gx = 0; gx < 64; gx++) {
+                const el = document.elementFromPoint((gx + 0.5) * W / 64, (gy + 0.5) * H / 36); n++;
+                if (el && el !== canvas && !(canvas && el.contains(canvas)) && el !== document.body && el !== document.documentElement) {
+                  const st = getComputedStyle(el);
+                  if (st.pointerEvents !== 'none' || el.textContent.trim()) hud++;
+                }
+              }
+              const visible = (el) => {
+                const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.right < 0 || r.top > H || r.left > W) return false;
+                for (let e = el; e && e !== document.body; e = e.parentElement) { const st = getComputedStyle(e); if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) < 0.05) return false; }
+                return true;
+              };
+              // 2. visible controls and small targets (< 32 px either side - kid-sized minimum)
+              const ctrls = [...document.querySelectorAll('button, [role=button], a[href], input, select, textarea')].filter(visible);
+              const small = ctrls.filter((c) => { const r = c.getBoundingClientRect(); return r.width < 32 || r.height < 32; });
+              // 3. on-screen text (characters) and 4. WCAG AA contrast (4.5:1, 3:1 for >= 18.66 px bold / 24 px)
+              const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return { L: 0.2126 * r + 0.7152 * g + 0.0722 * b, a: m[3] == null ? 1 : Number(m[3]) }; };
+              const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const l = lum(getComputedStyle(e).backgroundColor); if (l && l.a > 0.5) return l.L; } return null; };
+              let chars = 0, low = 0; const lowEx = [];
+              const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+              for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+                const txt = t.textContent.trim(); if (!txt || !t.parentElement || !visible(t.parentElement)) continue;
+                chars += txt.length;
+                const st = getComputedStyle(t.parentElement), fg = lum(st.color), bg = bgOf(t.parentElement);
+                if (!fg || bg == null) continue;
+                const ratio = (Math.max(fg.L, bg) + 0.05) / (Math.min(fg.L, bg) + 0.05);
+                const big = parseFloat(st.fontSize) >= 24 || (parseFloat(st.fontSize) >= 18.66 && Number(st.fontWeight) >= 700);
+                if (ratio < (big ? 3 : 4.5)) { low++; if (lowEx.length < 5) lowEx.push(txt.slice(0, 30) + ' ' + ratio.toFixed(1)); }
+              }
+              return { coverage: hud / n, controls: ctrls.length, small_targets: small.length, text_chars: chars, low_contrast: low, low_examples: lowEx,
+                       control_labels: ctrls.slice(0, 40).map((c) => (c.getAttribute('aria-label') || c.textContent || c.tagName).trim().slice(0, 24)) };
+            });
+            m.coverage = Number(m.coverage.toFixed(3));
+            metrics[step.name ?? `ui${i}`] = m;
+            await page.screenshot({ path: path.join(out, `ui_${step.name ?? i}.png`) });
+            const bad = Object.entries(step.bands ?? {}).filter(([k, [lo, hi]]) => m[k] == null || m[k] < lo || m[k] > hi).map(([k]) => k);
+            record(i, step, !bad.length, `coverage ${(m.coverage * 100).toFixed(0)}%, controls ${m.controls}, small ${m.small_targets}, text ${m.text_chars} ch, low-contrast ${m.low_contrast}${bad.length ? ' - out of band: ' + bad.join(', ') : ''}`, { ui: m });
+            break;
+          }
+          case 'click': { // click a visible control by its text (mode switches, menus)
+            const loc = page.getByText(step.text, { exact: !!step.exact }).first();
+            const okc = (await loc.count()) > 0;
+            if (okc) { await loc.click(); await frames(20); }
+            record(i, step, okc, okc ? step.text : `no control "${step.text}"`); break;
+          }
           case 'remove': record(i, step, await ev(`return window.__bot.remove(${JSON.stringify(step.id)});`)); break;
           case 'snap': await frames(10); await page.screenshot({ path: path.join(out, `${step.name}.png`) }); record(i, step, true, `${step.name}.png`); break;
           case 'assert': {
@@ -253,7 +338,7 @@ if (fpsDrop > 0.25) console.log(`thermal: fps fell ${(fpsDrop * 100).toFixed(0)}
 // Failure clusters: same step type + same message shape (numbers masked) + same factory = probably one root cause.
 const clusters = {};
 for (const sc of summary) for (const f of sc.fails) {
-  const sig = `${f.do ?? 'fatal'} | ${String(f.detail ?? f.fatal ?? '').replace(/-?\d+(\.\d+)?/g, '#').slice(0, 90)} | ${sc.factory ?? '-'}`;
+  const sig = `${f.do ?? 'fatal'} | ${String(f.detail ?? f.fatal ?? '').replace(/\(got.*$/, '').replace(/-?\d+(\.\d+)?/g, '#').slice(0, 90)} | ${sc.factory ?? '-'}`;
   (clusters[sig] ??= { signature: sig, count: 0, scenarios: [] }).count++;
   if (!clusters[sig].scenarios.includes(sc.id)) clusters[sig].scenarios.push(sc.id);
 }

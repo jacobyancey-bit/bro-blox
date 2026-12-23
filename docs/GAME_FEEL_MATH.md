@@ -123,6 +123,24 @@ Testing and fixing run as waves, so one fix pass closes many items:
 The fixer (AI or person) reads only the cluster table, not every log, which keeps token use flat
 as the number of items grows.
 
+## 7. Interface and camera direction (graded like everything else)
+
+**Interface gates (bot, per game mode):** HUD coverage while walking <= 5% of the screen; <= 3 controls
+visible in normal play; no idle text; every common action within <= 2 inputs; readable at 1080p with
+WCAG AA contrast; context prompts appear only near their target. Pass needs before/after screenshots.
+
+**Principles:** controls appear only in context; information lives in the world where possible
+(sky, clock, sound); one radial menu (hold a key) replaces the toolbars; at most 3 always-on items
+(objective line, context action, menu); everything fades after a few idle seconds; kid-sized targets,
+one pop-up at a time, no menus inside menus.
+
+**Camera direction:** interest scores (faced door, talking NPC, moving car, positioned sound) add a
+small spring-smoothed bias toward the top target, and player input always wins within 0.1 s. Sounds
+off screen get a short glance. Action presets (sit, door, drive, jump, build, talk) blend with the same
+springs, with no cuts outside cutscenes. Framing: avatar near a third line, space ahead of motion,
+small field-of-view widening with speed. Bot metrics: time for an interest point to come into frame,
+avatar occlusion <= 2%, framing error, camera jerk, input override latency.
+
 ## Build order
 
 1. Bot `measure` step: samples per-frame avatar and camera state and computes the metrics above
@@ -133,4 +151,6 @@ as the number of items grows.
 4. Gait (Froude stride, lean), foot IK.
 5. BO tuning loop over the tuning files.
 6. MAP-Elites house generator over `house.py`.
-7. Tailor factory: pattern-drafted garments + fit gate, then the style, uniqueness and fairness graders.
+7. Interface gates + contextual HUD + radial menu, then interest-point and action cameras (owner: before grass).
+8. Real terrain (Huntsville, Big Spring Park) -> grass system -> civil factories -> walkways.
+9. Tailor factory: pattern-drafted garments + fit gate, then the style, uniqueness and fairness graders.

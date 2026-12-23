@@ -1,0 +1,15 @@
+{
+ "id": "huntsville_big_spring",
+ "name": "Downtown Huntsville - Big Spring Park (test build)",
+ "origin": {"lat": 34.7273715, "lon": -86.5877092, "_source": "OSM way 483327379 (Big Spring Park) centroid"},
+ "half_size_m": 555,
+ "square_ft": 128,
+ "dem_px_m": 1.0,
+ "photo_px_m": 1.0,
+ "sources": {
+  "dem": {"name": "USGS 3DEP 1 m elevation", "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer", "license": "Public domain (USGS)"},
+  "osm": {"name": "OpenStreetMap", "url": "https://overpass-api.de/api/interpreter", "license": "ODbL 1.0 - credit '(c) OpenStreetMap contributors' in game credits"},
+  "photo": {"name": "USDA NAIP via USGS The National Map", "url": "https://imagery.nationalmap.gov/arcgis/rest/services/USGSNAIPImagery/ImageServer", "license": "Public domain (USDA/USGS)"}
+ },
+ "rules": "L2: business names/brands from OSM are replaced with fictional ones; no personal data (only building outlines, no addresses of residents)."
+}
