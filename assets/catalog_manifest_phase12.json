@@ -35663,6 +35663,755 @@
       },
       "qa_report": "assets/built/home_shower_curtain_set/qa_report.json",
       "size_bytes": 430580
+    },
+    {
+      "asset_id": "yard_bird_bath",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_bird_bath.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:10:36.612841+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_bird_bath/qa_report.json",
+      "last_stats": {
+        "vertices": 1638,
+        "tris": 3264,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "YD_Water",
+          "YD_concrete"
+        ],
+        "bbox_xyz": [
+          1.6667,
+          1.6667,
+          2.1667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_bird_bath/qa_report.json",
+      "size_bytes": 63192
+    },
+    {
+      "asset_id": "yard_bird_feeder_pole",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_bird_feeder_pole.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:10:52.022043+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_bird_feeder_pole/qa_report.json",
+      "last_stats": {
+        "vertices": 2006,
+        "tris": 3968,
+        "smooth_shaded_ratio": 0.9931,
+        "materials": [
+          "YD_Hopper_Clear",
+          "YD_Seed",
+          "YD_black",
+          "YD_green"
+        ],
+        "bbox_xyz": [
+          1.6667,
+          1.3333,
+          8.0287
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_bird_feeder_pole/qa_report.json",
+      "size_bytes": 69588
+    },
+    {
+      "asset_id": "yard_chalk_drawing",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_chalk_drawing.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "8d3ef8861ac0962d15e9bffc06f591ee2724beaa39c2d7515292024a04b2eeab",
+      "last_checked_utc": "2026-12-23T00:21:22.745853+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_chalk_drawing/qa_report.json",
+      "last_stats": {
+        "vertices": 5171,
+        "tris": 9243,
+        "smooth_shaded_ratio": 0.9462,
+        "materials": [
+          "YD_Chalk_Blue",
+          "YD_Chalk_Pink",
+          "YD_Chalk_White",
+          "YD_Chalk_Yellow"
+        ],
+        "bbox_xyz": [
+          4.6875,
+          7.0417,
+          0.4167
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/yard_chalk_drawing/qa_report.json",
+      "size_bytes": 201736
+    },
+    {
+      "asset_id": "yard_compost_bin",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_compost_bin.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99ac72a281762061ab604dd66f56adf3799590c82381b7a322388e5f11dca407",
+      "last_checked_utc": "2026-12-23T00:18:20.627138+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_compost_bin/qa_report.json",
+      "last_stats": {
+        "vertices": 6150,
+        "tris": 11976,
+        "smooth_shaded_ratio": 0.9317,
+        "materials": [
+          "YD_cedar",
+          "YD_soil",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          3.0833,
+          3.1042,
+          2.5833
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_compost_bin/qa_report.json",
+      "size_bytes": 203124
+    },
+    {
+      "asset_id": "yard_deck_16x12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_deck_16x12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99ac72a281762061ab604dd66f56adf3799590c82381b7a322388e5f11dca407",
+      "last_checked_utc": "2026-12-23T00:18:36.979273+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_deck_16x12/qa_report.json",
+      "last_stats": {
+        "vertices": 15710,
+        "tris": 30156,
+        "smooth_shaded_ratio": 0.9657,
+        "materials": [
+          "YD_cedar",
+          "YD_concrete",
+          "YD_pt_green",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          16.0833,
+          17.6292,
+          8.0
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/yard_deck_16x12/qa_report.json",
+      "size_bytes": 563416
+    },
+    {
+      "asset_id": "yard_flower_bed",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_flower_bed.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "59ef1ee00be2bfcd0b647fc6d1f67162a4d2cd0faf970a279b2e4a7d2c0b6a6d",
+      "last_checked_utc": "2026-12-23T00:19:17.197191+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_flower_bed/qa_report.json",
+      "last_stats": {
+        "vertices": 10076,
+        "tris": 18628,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "YD_Bloom_Purple",
+          "YD_Bloom_Red",
+          "YD_Bloom_Yellow",
+          "YD_Shrub_Green",
+          "YD_concrete",
+          "YD_green",
+          "YD_mulch"
+        ],
+        "bbox_xyz": [
+          8.3206,
+          3.2547,
+          1.3067
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_flower_bed/qa_report.json",
+      "size_bytes": 361600
+    },
+    {
+      "asset_id": "yard_grill_gas",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_grill_gas.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:12:10.884119+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_grill_gas/qa_report.json",
+      "last_stats": {
+        "vertices": 7664,
+        "tris": 15172,
+        "smooth_shaded_ratio": 0.9295,
+        "materials": [
+          "YD_Brass",
+          "YD_black",
+          "YD_red",
+          "YD_steel",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          4.425,
+          1.875,
+          4.2499
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_grill_gas/qa_report.json",
+      "size_bytes": 239216
+    },
+    {
+      "asset_id": "yard_hose_reel",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_hose_reel.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "59ef1ee00be2bfcd0b647fc6d1f67162a4d2cd0faf970a279b2e4a7d2c0b6a6d",
+      "last_checked_utc": "2026-12-23T00:19:32.921832+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_hose_reel/qa_report.json",
+      "last_stats": {
+        "vertices": 11087,
+        "tris": 21988,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "YD_Brass",
+          "YD_Hose_Green",
+          "YD_black",
+          "YD_green"
+        ],
+        "bbox_xyz": [
+          2.4333,
+          1.8083,
+          3.0458
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_hose_reel/qa_report.json",
+      "size_bytes": 407380
+    },
+    {
+      "asset_id": "yard_house_numbers",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_house_numbers.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:12:42.460638+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_house_numbers/qa_report.json",
+      "last_stats": {
+        "vertices": 759,
+        "tris": 1233,
+        "smooth_shaded_ratio": 0.8879,
+        "materials": [
+          "YD_black",
+          "YD_steel",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          1.6667,
+          0.0917,
+          0.6667
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_house_numbers/qa_report.json",
+      "size_bytes": 32140
+    },
+    {
+      "asset_id": "yard_patio_set",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_patio_set.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:12:58.761142+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_patio_set/qa_report.json",
+      "last_stats": {
+        "vertices": 7675,
+        "tris": 14964,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "YD_Patio_Bronze",
+          "YD_Table_Glass",
+          "YD_Umbrella_Canvas",
+          "YD_black"
+        ],
+        "bbox_xyz": [
+          8.95,
+          8.95,
+          8.8167
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_patio_set/qa_report.json",
+      "size_bytes": 249356
+    },
+    {
+      "asset_id": "yard_planter_porch",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_planter_porch.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:13:14.559573+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_planter_porch/qa_report.json",
+      "last_stats": {
+        "vertices": 5614,
+        "tris": 11004,
+        "smooth_shaded_ratio": 0.9812,
+        "materials": [
+          "YD_Bloom_Pink",
+          "YD_Foliage",
+          "YD_soil",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          1.4167,
+          1.4167,
+          2.225
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_planter_porch/qa_report.json",
+      "size_bytes": 210276
+    },
+    {
+      "asset_id": "yard_playhouse_6x8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_playhouse_6x8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:13:30.774157+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_playhouse_6x8/qa_report.json",
+      "last_stats": {
+        "vertices": 7653,
+        "tris": 14880,
+        "smooth_shaded_ratio": 0.9185,
+        "materials": [
+          "YD_Bloom_Red",
+          "YD_cedar",
+          "YD_pt_green",
+          "YD_red",
+          "YD_shingle",
+          "YD_siding",
+          "YD_steel",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          8.6667,
+          7.5371,
+          7.5167
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_playhouse_6x8/qa_report.json",
+      "size_bytes": 273400
+    },
+    {
+      "asset_id": "yard_porch_swing",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_porch_swing.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:13:46.482773+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_porch_swing/qa_report.json",
+      "last_stats": {
+        "vertices": 17736,
+        "tris": 35008,
+        "smooth_shaded_ratio": 0.9989,
+        "materials": [
+          "YD_steel",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          4.3416,
+          1.9735,
+          5.6083
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_porch_swing/qa_report.json",
+      "size_bytes": 552544
+    },
+    {
+      "asset_id": "yard_rain_barrel",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_rain_barrel.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:14:02.145887+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_rain_barrel/qa_report.json",
+      "last_stats": {
+        "vertices": 1964,
+        "tris": 3692,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "YD_Barrel_Poly",
+          "YD_Brass",
+          "YD_black",
+          "YD_concrete",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          2.3818,
+          2.2594,
+          5.3
+        ],
+        "qa_approved": true,
+        "warnings": 2
+      },
+      "qa_report": "assets/built/yard_rain_barrel/qa_report.json",
+      "size_bytes": 81484
+    },
+    {
+      "asset_id": "yard_raised_bed_4x8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_raised_bed_4x8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:14:17.808856+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_raised_bed_4x8/qa_report.json",
+      "last_stats": {
+        "vertices": 13366,
+        "tris": 26412,
+        "smooth_shaded_ratio": 0.9916,
+        "materials": [
+          "YD_Lettuce",
+          "YD_Tomato_Leaf",
+          "YD_cedar",
+          "YD_red",
+          "YD_soil",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          8.0,
+          4.0,
+          3.1767
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_raised_bed_4x8/qa_report.json",
+      "size_bytes": 489408
+    },
+    {
+      "asset_id": "yard_recycle_cart_96gal",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_recycle_cart_96gal.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:14:33.193982+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_recycle_cart_96gal/qa_report.json",
+      "last_stats": {
+        "vertices": 1629,
+        "tris": 2881,
+        "smooth_shaded_ratio": 0.9794,
+        "materials": [
+          "YD_black",
+          "YD_blue",
+          "YD_steel",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          2.8333,
+          2.9121,
+          3.6817
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_recycle_cart_96gal/qa_report.json",
+      "size_bytes": 58852
+    },
+    {
+      "asset_id": "yard_trash_cart_96gal",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_trash_cart_96gal.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:14:48.655578+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_trash_cart_96gal/qa_report.json",
+      "last_stats": {
+        "vertices": 1547,
+        "tris": 2805,
+        "smooth_shaded_ratio": 0.9797,
+        "materials": [
+          "YD_black",
+          "YD_green",
+          "YD_steel",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          2.8333,
+          2.9121,
+          3.6817
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_trash_cart_96gal/qa_report.json",
+      "size_bytes": 55772
+    },
+    {
+      "asset_id": "yard_sandbox_6x6",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_sandbox_6x6.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "99ac72a281762061ab604dd66f56adf3799590c82381b7a322388e5f11dca407",
+      "last_checked_utc": "2026-12-23T00:18:52.365889+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_sandbox_6x6/qa_report.json",
+      "last_stats": {
+        "vertices": 3520,
+        "tris": 6984,
+        "smooth_shaded_ratio": 0.9792,
+        "materials": [
+          "YD_blue",
+          "YD_cedar",
+          "YD_red",
+          "YD_sand",
+          "YD_yellow"
+        ],
+        "bbox_xyz": [
+          6.0,
+          6.0,
+          1.2767
+        ],
+        "qa_approved": true,
+        "warnings": 1
+      },
+      "qa_report": "assets/built/yard_sandbox_6x6/qa_report.json",
+      "size_bytes": 129864
+    },
+    {
+      "asset_id": "yard_scooter_kids",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_scooter_kids.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:15:19.412614+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_scooter_kids/qa_report.json",
+      "last_stats": {
+        "vertices": 1461,
+        "tris": 2832,
+        "smooth_shaded_ratio": 0.9809,
+        "materials": [
+          "YD_Wheel_PU",
+          "YD_black",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          1.2667,
+          2.227,
+          2.55
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_scooter_kids/qa_report.json",
+      "size_bytes": 53456
+    },
+    {
+      "asset_id": "yard_shed_10x8",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_shed_10x8.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:15:35.190653+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_shed_10x8/qa_report.json",
+      "last_stats": {
+        "vertices": 4737,
+        "tris": 9028,
+        "smooth_shaded_ratio": 0.9182,
+        "materials": [
+          "YD_black",
+          "YD_cedar",
+          "YD_pt_green",
+          "YD_shingle",
+          "YD_siding",
+          "YD_white"
+        ],
+        "bbox_xyz": [
+          11.0,
+          9.9572,
+          9.1489
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_shed_10x8/qa_report.json",
+      "size_bytes": 159724
+    },
+    {
+      "asset_id": "yard_sign_lemonade",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_sign_lemonade.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:15:50.540966+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_sign_lemonade/qa_report.json",
+      "last_stats": {
+        "vertices": 1331,
+        "tris": 2065,
+        "smooth_shaded_ratio": 0.8115,
+        "materials": [
+          "YD_Rope",
+          "YD_red",
+          "YD_steel",
+          "YD_yellow"
+        ],
+        "bbox_xyz": [
+          1.5,
+          1.2507,
+          2.4779
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_sign_lemonade/qa_report.json",
+      "size_bytes": 53408
+    },
+    {
+      "asset_id": "yard_swing_set_slide",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_swing_set_slide.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:16:05.698856+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_swing_set_slide/qa_report.json",
+      "last_stats": {
+        "vertices": 4388,
+        "tris": 8284,
+        "smooth_shaded_ratio": 0.9857,
+        "materials": [
+          "YD_black",
+          "YD_cedar",
+          "YD_green",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          21.5,
+          6.3128,
+          9.625
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_swing_set_slide/qa_report.json",
+      "size_bytes": 156008
+    },
+    {
+      "asset_id": "yard_trampoline_12",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_trampoline_12.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:16:21.286727+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_trampoline_12/qa_report.json",
+      "last_stats": {
+        "vertices": 14722,
+        "tris": 28656,
+        "smooth_shaded_ratio": 1.0,
+        "materials": [
+          "YD_black",
+          "YD_blue",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          12.9127,
+          12.6584,
+          8.5495
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_trampoline_12/qa_report.json",
+      "size_bytes": 520376
+    },
+    {
+      "asset_id": "yard_wagon_red",
+      "script": "blender/scripts/phase12_vehicles/build_factory_yard.py",
+      "output_glb": "public/models/phase12_vehicles/yard_wagon_red.glb",
+      "status": "verified",
+      "material": "VehicleStandard",
+      "source_sha256": "5e301c72cad95c3a82216556dbe6a35a258689e9e0b9809171d58a62d6fa5ef5",
+      "last_checked_utc": "2026-12-23T00:16:36.366934+00:00",
+      "last_qa_reason": "approved",
+      "last_qa_report": ".work/attempts/yard_wagon_red/qa_report.json",
+      "last_stats": {
+        "vertices": 2396,
+        "tris": 4708,
+        "smooth_shaded_ratio": 0.9795,
+        "materials": [
+          "YD_black",
+          "YD_red",
+          "YD_steel"
+        ],
+        "bbox_xyz": [
+          4.9791,
+          1.9,
+          1.8833
+        ],
+        "qa_approved": true,
+        "warnings": 0
+      },
+      "qa_report": "assets/built/yard_wagon_red/qa_report.json",
+      "size_bytes": 91432
     }
   ]
 }

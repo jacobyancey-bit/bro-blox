@@ -799,6 +799,26 @@ class Plant(unittest.TestCase):
             if it["family"] == "ceiling_fan":
                 self.assertGreaterEqual(it["blade_aff_min_in"], 84, "UL 507")
 
+    def test_yard_line(self):
+        """Yard line (demo, starter home lot): every yard_standards item is in the factory ID TABLE, the manifest, the yard
+        registry and a depth card, with a listed source; the deck meets IRC R311.7.5 risers (7.75 in max) and R507 joist
+        spacing (24 in o.c. max), and needs no R312 guard below 30 in."""
+        Y = json.loads((ROOT / "assets/standards/yard_standards.json").read_text(encoding="utf-8"))
+        src = (ROOT / "blender/scripts/phase12_vehicles/build_factory_yard.py").read_text(encoding="utf-8")
+        man = {e["asset_id"] for e in json.loads((ROOT / "assets/catalog_manifest_phase12.json").read_text(encoding="utf-8"))["assets"]}
+        cards = json.loads((ROOT / "assets/standards/depth_cards.json").read_text(encoding="utf-8"))["cards"]
+        fac = json.loads((ROOT / "assets/factory/factories.json").read_text(encoding="utf-8"))["factories"]["yard"]
+        for aid, it in Y["items"].items():
+            self.assertIn(f'"{aid}"', src, aid)
+            self.assertIn(aid, man, aid)
+            self.assertIn(aid, fac["prefixes"], aid)
+            self.assertTrue(any(re.match(m, aid) for c in cards for m in c["match"]), f"{aid} has no depth card")
+            self.assertIn(it["source"], Y["_sources"], aid)
+            if it["family"] == "deck":
+                self.assertLessEqual(it["height_in"] / it["risers"], 7.75, "IRC R311.7.5.1")
+                self.assertLessEqual(it["joist_oc_in"], 24, "IRC R507.6")
+                self.assertLessEqual(it["height_in"], 30, "a deck over 30 in needs an R312 guard")
+
     def test_transport_line(self):
         """Transport line (user 2026-12-22): every fleet_ vehicle is in the factory ID TABLE, the manifest and a depth card;
         every axle tire is a standard size; the TRANSPORTATION CODE self-test passes (bridge formula, axle/gross limits,

@@ -204,6 +204,834 @@
   ],
   "cards": [
     {
+      "id": "yd_bird_bath",
+      "label": "pedestal bird bath",
+      "match": [
+        "^yard_bird_bath"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "pedestal": "pedestal",
+          "basin": "basin"
+        }
+      },
+      "D2": {
+        "parts": {
+          "water": "water"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "basin|water",
+            "min": 2,
+            "why": "basin holds water"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_feeder_pole",
+      "label": "bird feeder on a shepherd-hook pole",
+      "match": [
+        "^yard_bird_feeder_pole"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "pole": "^pole",
+          "feeder": "feeder_hopper"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hook": "pole_hook",
+          "baffle": "squirrel_baffle",
+          "perches": "feeder_perch",
+          "seed": "seed"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "ground_stake"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "feeder_perch",
+            "min": 2,
+            "why": "perches both sides"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_chalk",
+      "label": "sidewalk chalk hopscotch",
+      "match": [
+        "^yard_chalk_drawing"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "lines": "chalk_hopscotch"
+        }
+      },
+      "D2": {
+        "parts": {
+          "numbers": "chalk_number",
+          "bucket": "chalk_bucket",
+          "sticks": "chalk_stick"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "chalk_number",
+            "min": 8,
+            "why": "numbered squares"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_compost",
+      "label": "slatted compost bin",
+      "match": [
+        "^yard_compost_bin"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "posts": "bin_post",
+          "slats": "bin_slats"
+        }
+      },
+      "D2": {
+        "parts": {
+          "lid": "bin_lid",
+          "hinges": "lid_hinge",
+          "compost": "compost_pile"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "bin_post",
+            "min": 4,
+            "why": "corner posts"
+          },
+          {
+            "count": "bin_slats",
+            "min": 4,
+            "why": "slatted on 4 sides, front removable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_deck",
+      "label": "16 x 12 ft backyard deck",
+      "match": [
+        "^yard_deck_16x12"
+      ],
+      "budget": "utility",
+      "D1": {
+        "parts": {
+          "boards": "deck_boards",
+          "joists": "joists",
+          "beam": "beam",
+          "posts": "^post_\\d"
+        }
+      },
+      "D2": {
+        "parts": {
+          "ledger": "ledger",
+          "flashing": "flashing",
+          "lag bolts": "lag_bolt",
+          "hangers": "joist_hanger",
+          "footings": "footing",
+          "stairs": "stair_tread",
+          "handrail": "handrail"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "footing"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "footing",
+            "min": 4,
+            "why": "posts on footings (R507.3)"
+          },
+          {
+            "count": "stair_handrail",
+            "min": 2,
+            "why": "handrail on 4+ risers (R311.7.8)"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_flower_bed",
+      "label": "edged flower bed",
+      "match": [
+        "^yard_flower_bed"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "bed": "mulch_bed",
+          "edging": "edging"
+        }
+      },
+      "D2": {
+        "parts": {
+          "flowers": "flower_bloom",
+          "stems": "flower_stems",
+          "shrubs": "shrub"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "flower_bloom",
+            "min": 2,
+            "why": "mixed bloom colors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_grill",
+      "label": "propane gas grill",
+      "match": [
+        "^yard_grill_gas"
+      ],
+      "budget": "appliance",
+      "D1": {
+        "parts": {
+          "cart": "cart_cabinet",
+          "firebox": "firebox",
+          "lid": "^lid$|^lid_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "knobs": "burner_knob",
+          "grate": "cooking_grate",
+          "tank": "propane_tank",
+          "OPD valve": "opd_valve",
+          "regulator hose": "regulator",
+          "thermometer": "thermometer",
+          "wheels": "wheel_"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "burner_knob",
+            "min": 3,
+            "why": "a knob per burner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_hose_reel",
+      "label": "hose reel cart",
+      "match": [
+        "^yard_hose_reel"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "frame": "cart_frame",
+          "drum": "reel_drum"
+        }
+      },
+      "D2": {
+        "parts": {
+          "hose": "hose_coil",
+          "crank": "crank",
+          "wheels": "cart_wheel",
+          "nozzle": "nozzle",
+          "inlet": "hose_inlet"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "hose_coil",
+            "min_verts": 1000,
+            "why": "wound hose, not a drum texture"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_house_numbers",
+      "label": "address number plaque",
+      "match": [
+        "^yard_house_numbers"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "plaque": "address_plaque",
+          "digits": "house_number"
+        }
+      },
+      "D2": {
+        "parts": {
+          "screws": "plaque_screw"
+        }
+      },
+      "D3": {
+        "support": "wall",
+        "mount": "plaque_screw|address_plaque"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "plaque_screw",
+            "min": 2,
+            "why": "screwed to the wall"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_patio_set",
+      "label": "patio table, umbrella + 4 chairs",
+      "match": [
+        "^yard_patio_set"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "table": "table_top",
+          "chairs": "chair_frame"
+        }
+      },
+      "D2": {
+        "parts": {
+          "umbrella": "umbrella_canopy",
+          "ribs": "umbrella_ribs",
+          "pole": "umbrella_pole",
+          "base": "umbrella_base",
+          "seats": "chair_seat"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "chair_frame",
+            "min": 4,
+            "why": "4 chairs"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_planter",
+      "label": "porch planter",
+      "match": [
+        "^yard_planter_porch"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "box": "planter_walls",
+          "soil": "soil"
+        }
+      },
+      "D2": {
+        "parts": {
+          "plant": "plant_foliage",
+          "feet": "planter_foot"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "planter_foot",
+            "min": 4,
+            "why": "drain feet"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_playhouse",
+      "label": "6 x 8 ft playhouse",
+      "match": [
+        "^yard_playhouse_6x8"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "walls": "wall_",
+          "roof": "roof_panel",
+          "floor": "floor_deck"
+        }
+      },
+      "D2": {
+        "parts": {
+          "door": "door_panel",
+          "windows": "window_frame",
+          "gables": "gable",
+          "skids": "floor_skid"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "roof_panel",
+            "min": 2,
+            "why": "gable roof"
+          },
+          {
+            "count": "wall_",
+            "min": 4,
+            "why": "4 walls"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_porch_swing",
+      "label": "hanging porch swing",
+      "match": [
+        "^yard_porch_swing"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "seat": "seat_slats",
+          "back": "back_slats"
+        }
+      },
+      "D2": {
+        "parts": {
+          "chains": "swing_chain",
+          "hooks": "ceiling_hook",
+          "arms": "arm_rest"
+        }
+      },
+      "D3": {
+        "support": "ceiling",
+        "mount": "ceiling_hook"
+      },
+      "D4": {
+        "detail": [
+          {
+            "part": "swing_chain",
+            "min_verts": 1000,
+            "why": "linked chain"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_rain_barrel",
+      "label": "55 gal rain barrel",
+      "match": [
+        "^yard_rain_barrel"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "barrel": "barrel_body"
+        }
+      },
+      "D2": {
+        "parts": {
+          "screen": "lid_screen",
+          "spigot": "spigot",
+          "overflow": "overflow_hose",
+          "stand": "stand_block",
+          "diverter": "downspout"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "stand_block",
+            "min": 2,
+            "why": "raised for spigot head"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_raised_bed",
+      "label": "4 x 8 ft raised bed",
+      "match": [
+        "^yard_raised_bed_4x8"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "boards": "bed_boards",
+          "soil": "bed_soil"
+        }
+      },
+      "D2": {
+        "parts": {
+          "posts": "corner_post",
+          "plants": "lettuce|tomato_plant",
+          "cages": "tomato_cage"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "corner_post",
+            "min": 4,
+            "why": "corner posts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_cart",
+      "label": "96 gal wheeled refuse cart",
+      "match": [
+        "^yard_(recycle|trash)_cart"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "body": "cart_body",
+          "lid": "cart_lid"
+        }
+      },
+      "D2": {
+        "parts": {
+          "wheels": "cart_wheel",
+          "axle": "cart_axle",
+          "hinge": "hinge",
+          "handle": "cart_handle",
+          "lift bar": "lift_bar"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "cart_wheel",
+            "min": 2,
+            "why": "10 in wheels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_sandbox",
+      "label": "6 x 6 ft sandbox",
+      "match": [
+        "^yard_sandbox_6x6"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "frame": "sandbox_frame",
+          "sand": "sand_fill"
+        }
+      },
+      "D2": {
+        "parts": {
+          "seats": "corner_seat",
+          "toys": "toy_"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "corner_seat",
+            "min": 4,
+            "why": "corner seats"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_scooter",
+      "label": "kids kick scooter",
+      "match": [
+        "^yard_scooter_kids"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "deck": "^deck",
+          "wheels": "wheel_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "brake": "brake",
+          "bar": "t_bar",
+          "grips": "grip",
+          "column": "steering_column",
+          "kickstand": "kickstand"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "wheel_",
+            "min": 2,
+            "why": "front + rear wheels"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_shed",
+      "label": "10 x 8 ft garden shed",
+      "match": [
+        "^yard_shed_10x8"
+      ],
+      "budget": "furniture",
+      "D1": {
+        "parts": {
+          "walls": "wall_",
+          "roof": "roof_panel",
+          "floor": "shed_floor"
+        }
+      },
+      "D2": {
+        "parts": {
+          "doors": "door_l|door_r",
+          "handle": "door_handle",
+          "hasp": "hasp",
+          "vent": "ridge_vent",
+          "ramp": "entry_ramp",
+          "skids": "floor_skid"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "roof_panel",
+            "min": 2,
+            "why": "gable roof"
+          },
+          {
+            "count": "door_z_brace",
+            "min": 2,
+            "why": "Z-braced doors"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_aframe_sign",
+      "label": "lemonade stand A-frame sign",
+      "match": [
+        "^yard_sign_lemonade"
+      ],
+      "budget": "small_prop",
+      "D1": {
+        "parts": {
+          "boards": "sign_board"
+        }
+      },
+      "D2": {
+        "parts": {
+          "legend": "sign_legend",
+          "hinges": "sign_hinge",
+          "spreader": "spreader"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "stable": false
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "sign_board",
+            "min": 2,
+            "why": "two-sided A-frame"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_swing_set",
+      "label": "swing set with slide tower",
+      "match": [
+        "^yard_swing_set_slide"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "beam": "top_beam",
+          "legs": "a_frame_leg",
+          "swings": "swing_seat"
+        }
+      },
+      "D2": {
+        "parts": {
+          "chains": "swing_chain",
+          "hangers": "swing_hanger",
+          "slide": "slide_bed",
+          "tower": "tower_deck",
+          "ladder": "ladder",
+          "anchors": "ground_anchor",
+          "guard": "guard_rail"
+        }
+      },
+      "D3": {
+        "support": "ground",
+        "anchored": "ground_anchor"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "ground_anchor",
+            "min": 4,
+            "why": "ASTM F1148 anchored"
+          },
+          {
+            "count": "swing_chain",
+            "min": 4,
+            "why": "2 chains per swing"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_trampoline",
+      "label": "12 ft trampoline with enclosure",
+      "match": [
+        "^yard_trampoline_12"
+      ],
+      "budget": "street",
+      "D1": {
+        "parts": {
+          "frame": "frame_ring",
+          "mat": "jump_mat",
+          "legs": "frame_leg"
+        }
+      },
+      "D2": {
+        "parts": {
+          "springs": "springs",
+          "pad": "frame_pad",
+          "net": "enclosure_net",
+          "poles": "net_pole",
+          "ladder": "ladder"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "frame_leg",
+            "min": 6,
+            "why": "W legs"
+          },
+          {
+            "part": "springs",
+            "min_verts": 1000,
+            "why": "every spring"
+          }
+        ]
+      }
+    },
+    {
+      "id": "yd_wagon",
+      "label": "kids pull wagon",
+      "match": [
+        "^yard_wagon_red"
+      ],
+      "budget": "prop",
+      "D1": {
+        "parts": {
+          "bed": "bed_floor|bed_sides",
+          "wheels": "wheel_"
+        }
+      },
+      "D2": {
+        "parts": {
+          "axles": "axle_",
+          "handle": "handle",
+          "pivot": "fifth_wheel"
+        }
+      },
+      "D3": {
+        "support": "ground"
+      },
+      "D4": {
+        "detail": [
+          {
+            "count": "wheel_",
+            "min": 4,
+            "why": "4 wheels"
+          }
+        ]
+      }
+    },
+    {
       "id": "hh_area_rug",
       "label": "room area rug",
       "match": [

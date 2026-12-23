@@ -2664,6 +2664,76 @@
         "conformance",
         "rules"
       ]
+    },
+    "yard": {
+      "prefixes": [
+        "yard_bird_bath",
+        "yard_bird_feeder_pole",
+        "yard_chalk_drawing",
+        "yard_compost_bin",
+        "yard_deck_16x12",
+        "yard_flower_bed",
+        "yard_grill_gas",
+        "yard_hose_reel",
+        "yard_house_numbers",
+        "yard_patio_set",
+        "yard_planter_porch",
+        "yard_playhouse_6x8",
+        "yard_porch_swing",
+        "yard_rain_barrel",
+        "yard_raised_bed_4x8",
+        "yard_recycle_cart_96gal",
+        "yard_trash_cart_96gal",
+        "yard_sandbox_6x6",
+        "yard_scooter_kids",
+        "yard_shed_10x8",
+        "yard_sign_lemonade",
+        "yard_swing_set_slide",
+        "yard_trampoline_12",
+        "yard_wagon_red"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_yard.py"
+      ],
+      "products": [
+        "yard_bird_bath",
+        "yard_bird_feeder_pole",
+        "yard_chalk_drawing",
+        "yard_compost_bin",
+        "yard_deck_16x12",
+        "yard_flower_bed",
+        "yard_grill_gas",
+        "yard_hose_reel",
+        "yard_house_numbers",
+        "yard_patio_set",
+        "yard_planter_porch",
+        "yard_playhouse_6x8",
+        "yard_porch_swing",
+        "yard_rain_barrel",
+        "yard_raised_bed_4x8",
+        "yard_recycle_cart_96gal",
+        "yard_sandbox_6x6",
+        "yard_scooter_kids",
+        "yard_shed_10x8",
+        "yard_sign_lemonade",
+        "yard_swing_set_slide",
+        "yard_trampoline_12",
+        "yard_trash_cart_96gal",
+        "yard_wagon_red"
+      ],
+      "consumes": {
+        "standards": [
+          "yard.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
     }
   },
   "unassigned": []
