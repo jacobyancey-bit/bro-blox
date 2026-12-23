@@ -250,7 +250,10 @@ async function runOne(file) {
               const ctrls = [...document.querySelectorAll('button, [role=button], a[href], input, select, textarea')].filter((c) => visible(c) && hittable(c));
               const small = ctrls.filter((c) => { const r = c.getBoundingClientRect(); return r.width < 32 || r.height < 32; });
               // 3. on-screen text (characters) and 4. WCAG AA contrast (4.5:1, 3:1 for >= 18.66 px bold / 24 px)
-              const lum = (c) => { const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return { L: 0.2126 * r + 0.7152 * g + 0.0722 * b, a: m[3] == null ? 1 : Number(m[3]) }; };
+              // Any CSS colour (rgb, oklch, color-mix...) -> rgba through a 1x1 canvas; parsing digits misread oklch.
+              const cv = document.createElement('canvas'); cv.width = cv.height = 1; const cx = cv.getContext('2d', { willReadFrequently: true }); const rgbCache = new Map();
+              const toRgba = (c) => { if (rgbCache.has(c)) return rgbCache.get(c); let out = null; if (c && c !== 'transparent') { cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; out = `rgba(${d[0]}, ${d[1]}, ${d[2]}, ${(d[3] / 255).toFixed(3)})`; } rgbCache.set(c, out); return out; };
+              const lum = (c0) => { const c = toRgba(c0); if (!c) return null; const m = c.match(/[\d.]+/g); if (!m) return null; const [r, g, b] = m.slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return { L: 0.2126 * r + 0.7152 * g + 0.0722 * b, a: m[3] == null ? 1 : Number(m[3]) }; };
               const bgOf = (el) => { for (let e = el; e; e = e.parentElement) { const l = lum(getComputedStyle(e).backgroundColor); if (l && l.a > 0.5) return l.L; } return null; };
               let chars = 0, low = 0; const lowEx = [];
               const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
