@@ -96,6 +96,8 @@ export const App: React.FC = () => {
   const toastMessage = useGameStore((s) => s.toastMessage);
   const photoMode = useGameStore((s) => s.photoMode);
   const hudAll = useHudStore((s) => s.allPanels);
+  const selectedWallId = useGameStore((s) => s.selectedWallId);
+  const hoveredPart = useGameStore((s) => s.hoveredPart);
   const tileBuild = useWorldTileStore((s) => s.active) && mode === 'builder';
   const setPhotoMode = useGameStore((s) => s.setPhotoMode);
   const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
@@ -177,7 +179,9 @@ export const App: React.FC = () => {
         if (e.key === 'Tab' || e.key === 'F3') e.preventDefault();
         return;
       }
-      const isModeKey = e.key === 'Tab' || ((e.key === 'b' || e.key === 'B') && !e.repeat);
+      // B means Build only (WorldTilesLayer toggles tile building); plan view lives in the radial menu (hold Tab).
+      // Tab is claimed by the radial menu before this handler sees it.
+      const isModeKey = false;
       if (isModeKey) {
         e.preventDefault();
         // Don't yank the player out of a car or the avatar creator
@@ -300,9 +304,9 @@ export const App: React.FC = () => {
           {/* Contextual HUD (docs/GAME_FEEL_MATH.md 7): walking shows only the crosshair, prompts, toasts and
               the Menu button; building adds its tools; plan view adds the architect panels; "All panels"
               (radial menu) restores everything. */}
-          {(hudAll || mode === 'architect') && <TopBar />}
+          {hudAll && <TopBar />}
           {hudAll && <CameraNavBar />}
-          {(hudAll || mode === 'architect' || tileBuild) && <InspectorCard />}
+          {(hudAll || tileBuild || selectedWallId != null || (mode === 'architect' && hoveredPart != null)) && <InspectorCard />}
           <BuilderCrosshair />
           {(hudAll || mode === 'architect' || tileBuild) && <Toolbelt />}
           {(hudAll || tileBuild) && <GridEditPanel />}

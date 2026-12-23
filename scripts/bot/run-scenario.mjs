@@ -255,7 +255,7 @@ async function runOne(file) {
               let chars = 0, low = 0; const lowEx = [];
               const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
               for (let t = walker.nextNode(); t; t = walker.nextNode()) {
-                const txt = t.textContent.trim(); if (!txt || !t.parentElement || !visible(t.parentElement)) continue;
+                const txt = t.textContent.trim(); if (!txt || !t.parentElement || !visible(t.parentElement) || !hittable(t.parentElement)) continue; // text under an overlay is not on screen
                 chars += txt.length;
                 const st = getComputedStyle(t.parentElement), fg = lum(st.color), bg = bgOf(t.parentElement);
                 if (!fg || bg == null) continue;

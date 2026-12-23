@@ -561,6 +561,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
       set({
         mode,
         drawWallStart: null,
+        hoveredPart: null, // contextual HUD: the inspector opens on the next hover, not on a stale walking aim
         isPointerLocked: false,
         isCrouching: false,
         ...(mode === 'builder' ? { selectedFurnitureId: null, grabbedObject: null } : {}),
