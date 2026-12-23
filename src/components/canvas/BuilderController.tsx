@@ -132,6 +132,10 @@ import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
 import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
 import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
+import { clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
+
+/** What the interest camera is doing (bot + QA readout). */
+export const cameraInterestState = { target: null as string | null, leanFt: 0, leadFt: 0, fov: 46 };
 import MOVE_TUNING from '../../data/tuning/movement.json';
 import { useLifeStore } from '../../store/useLifeStore';
 import {
@@ -351,6 +355,13 @@ export const BuilderController: React.FC = () => {
   /** Extra boom pitch (radians, negative = higher) eased in when tile walls box the camera in (roofless rooms). */
   const indoorPitchRef = useRef(0);
   const focusRef = useRef(new THREE.Vector3());
+  // Interest camera (cameraInterest.ts): spring-smoothed look-target lean and motion lead, speed FOV.
+  const leanRef = useRef(new THREE.Vector3());
+  const leanVelRef = useRef(new THREE.Vector3());
+  const leadRef = useRef(new THREE.Vector3());
+  const leadVelRef = useRef(new THREE.Vector3());
+  const fovRef = useRef<number | null>(null);
+  const fovVelRef = useRef(0);
   const focusInitRef = useRef(false);
   const camBlockersRef = useRef<THREE.Object3D[]>([]);
   const lastBlockerScanRef = useRef(0);
@@ -1426,6 +1437,8 @@ export const BuilderController: React.FC = () => {
 
     const pressingLeft = isPressed('KeyA') || isPressed('ArrowLeft');
     const pressingRight = isPressed('KeyD') || isPressed('ArrowRight');
+    // Turning the camera is look input: the interest lean yields to it at once.
+    if (pressingLeft || pressingRight) lastDriveCamInputRef.current = performance.now();
     const pressingFwd = isPressed('KeyW') || isPressed('ArrowUp');
     const pressingBack = isPressed('KeyS') || isPressed('ArrowDown');
 
@@ -2160,6 +2173,31 @@ export const BuilderController: React.FC = () => {
         lookT.x -= (dir.x / dh) * lookAhead;
         lookT.z -= (dir.z / dh) * lookAhead;
       }
+      // Interest lean (doors, NPCs, cars, sounds) and lead ahead of motion; mouse / A-D input always wins.
+      {
+        const nowMs = performance.now();
+        const inputRecent = nowMs - lastDriveCamInputRef.current < CAM_TUNING.input_hold_s * 1000;
+        const pick = inputRecent ? null : pickInterest(playerPosRef.current.x, playerPosRef.current.z, -Math.sin(viewYaw), -Math.cos(viewYaw), nowMs);
+        const lean = pick ? leanToward(pick.point, focus, pick.score, CAM_TUNING.interest_strength, CAM_TUNING.interest_max_ft) : { x: 0, y: 0, z: 0 };
+        const om = inputRecent ? CAM_TUNING.interest_override_omega : CAM_TUNING.interest_omega;
+        const L = leanRef.current, LV = leanVelRef.current;
+        [L.x, LV.x] = springStep(L.x, LV.x, lean.x, om, dt);
+        [L.y, LV.y] = springStep(L.y, LV.y, lean.y, om, dt);
+        [L.z, LV.z] = springStep(L.z, LV.z, lean.z, om, dt);
+        const v = velRef.current;
+        let ldx = v.x * CAM_TUNING.lead_s, ldz = v.z * CAM_TUNING.lead_s;
+        const lh = Math.hypot(ldx, ldz);
+        if (lh > CAM_TUNING.lead_max_ft) { ldx *= CAM_TUNING.lead_max_ft / lh; ldz *= CAM_TUNING.lead_max_ft / lh; }
+        const D = leadRef.current, DV = leadVelRef.current;
+        [D.x, DV.x] = springStep(D.x, DV.x, ldx, CAM_TUNING.lead_omega, dt);
+        [D.z, DV.z] = springStep(D.z, DV.z, ldz, CAM_TUNING.lead_omega, dt);
+        lookT.x += L.x + D.x;
+        lookT.y += L.y;
+        lookT.z += L.z + D.z;
+        cameraInterestState.target = pick?.point.id ?? null;
+        cameraInterestState.leanFt = Math.hypot(L.x, L.z);
+        cameraInterestState.leadFt = Math.hypot(D.x, D.z);
+      }
       lookMatrix.current.lookAt(desiredPos.current, lookT, camera.up);
       desiredQuat.current.setFromRotationMatrix(lookMatrix.current);
     } else {
@@ -2192,6 +2230,20 @@ export const BuilderController: React.FC = () => {
       }
     }
 
+    // Field of view widens a little with speed (springed; first person and blends keep the base).
+    if (camera instanceof THREE.PerspectiveCamera) {
+      if (fovRef.current === null) fovRef.current = camera.fov;
+      const horiz = Math.hypot(velRef.current.x, velRef.current.z);
+      const fovTarget = CAM_TUNING.fov_base + (state.cameraPerspective === 'third' && blendTRef.current >= 1
+        ? Math.min(CAM_TUNING.fov_max_add, horiz * CAM_TUNING.fov_per_ftps) : 0);
+      [fovRef.current, fovVelRef.current] = springStep(fovRef.current, fovVelRef.current, fovTarget, CAM_TUNING.fov_omega, dt);
+      if (Math.abs(camera.fov - fovRef.current) > 0.01) {
+        camera.fov = fovRef.current;
+        camera.updateProjectionMatrix();
+      }
+      cameraInterestState.fov = camera.fov;
+    }
+
     // First-Person In-Hand Tool Viewmodel
     if (state.cameraPerspective === 'first' && handGroupRef.current) {
       const bobX = Math.cos(walkBobRef.current * 0.5) * 0.025;
@@ -2211,6 +2263,23 @@ export const BuilderController: React.FC = () => {
 
     // Detect nearby door for [E] Open/Close prompt
     const nearDoor = findNearestDoor(playerPosRef.current.x, playerPosRef.current.z, state.blueprint.walls);
+    // ...and offer doors to the interest camera (house door opening centre, or the nearest tile door).
+    {
+      const wall = nearDoor ? state.blueprint.walls.find((w) => w.id === nearDoor.wallId) : undefined;
+      const op = wall?.openings.find((o) => o.id === nearDoor!.openingId);
+      if (wall && op) {
+        const wx = wall.end[0] - wall.start[0], wz = wall.end[1] - wall.start[1];
+        const wl = Math.hypot(wx, wz) || 1;
+        const t = op.offsetFt + op.widthFt / 2;
+        setInterest({ id: 'door:house', kind: 'door', x: wall.start[0] + (wx / wl) * t, y: playerPosRef.current.y + 3.5, z: wall.start[1] + (wz / wl) * t, weight: 0.8 });
+      } else clearInterest('door:house');
+      const tw = avatarTileWorld();
+      const td = findTileDoor(tw, playerPosRef.current.x, playerPosRef.current.z);
+      if (td) {
+        const [tx, tz] = tw.tileCenter(td.tile.ix, td.tile.iz);
+        setInterest({ id: 'door:tile', kind: 'door', x: tx, y: playerPosRef.current.y + 3.5, z: tz, weight: 0.8 });
+      } else clearInterest('door:tile');
+    }
     const nearId = nearDoor ? nearDoor.openingId : null;
     if (nearId !== state.nearbyDoorId) {
       state.setNearbyDoorId(nearId);

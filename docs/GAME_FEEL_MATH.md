@@ -141,6 +141,15 @@ springs, with no cuts outside cutscenes. Framing: avatar near a third line, spac
 small field-of-view widening with speed. Bot metrics: time for an interest point to come into frame,
 avatar occlusion <= 2%, framing error, camera jerk, input override latency.
 
+*Built (2026-12-23):* `src/engine/cameraInterest.ts` scores registered points (distance falloff, facing,
+sounds always glance, timed fade) and the third-person look target leans toward the best one (35% of the
+way, max 4 ft, spring omega 3.5); mouse or A/D input drops the lean with omega 40 and holds it off 1.6 s.
+Look target leads motion by 0.22 s of velocity (max 2.5 ft); FOV widens 0.3 deg per ft/s (max +5) around 46.
+Sources today: house and tile doors in range; `setInterest` / `pingSound` for NPCs, traffic and positioned
+sounds as they land. Tuning in `src/data/tuning/camera.json`. Bot: `interest_camera` scenario (glance
+1.8 ft in 0.45 s, A press drops it to 0 within 120 ms, run adds 1.5 ft lead and FOV 48); feel 6-run
+medians unchanged, turn camera jerk -12%. Action presets (sit, door, drive, jump, build, talk) are next.
+
 ## Build order
 
 1. Bot `measure` step: samples per-frame avatar and camera state and computes the metrics above

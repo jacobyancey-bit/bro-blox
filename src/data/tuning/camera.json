@@ -2,5 +2,18 @@
   "_doc": "Third-person camera springs (docs/GAME_FEEL_MATH.md section 2). omega = natural frequency in rad/s of a critically damped spring: settle time ~ 4.6/omega. Higher = snappier. Measured by scripts/bot/scenarios/feel_baseline.json (camera.ang_vel_peak_dps, camera.ang_jerk_rms).",
   "yaw_omega": 9.0,
   "view_rot_omega": 14.0,
-  "view_rot_snap_rad": 1.2
+  "view_rot_snap_rad": 1.2,
+  "_doc_interest": "Interest points (cameraInterest.ts, section 7): the look target leans toward the best-scoring point by interest_strength of the way, at most interest_max_ft, through a spring of interest_omega; mouse input drops it with interest_override_omega (~0.1 s) and holds it off for input_hold_s. Lead: look ahead of motion by lead_s of velocity (max lead_max_ft). FOV widens fov_per_ftps degrees per ft/s of speed (max fov_max_add) around fov_base.",
+  "interest_strength": 0.35,
+  "interest_max_ft": 4.0,
+  "interest_omega": 3.5,
+  "interest_override_omega": 40.0,
+  "input_hold_s": 1.6,
+  "lead_s": 0.22,
+  "lead_max_ft": 2.5,
+  "lead_omega": 4.0,
+  "fov_base": 46.0,
+  "fov_per_ftps": 0.3,
+  "fov_max_add": 5.0,
+  "fov_omega": 3.0
 }
