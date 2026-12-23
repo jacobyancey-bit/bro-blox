@@ -650,6 +650,42 @@
       "proofs": [],
       "disproofs": [],
       "created_utc": "2026-12-23T03:31:14+00:00"
+    },
+    "OVR-008": {
+      "rule": "P3",
+      "text": "Build through the pipeline only (p12 build <id>, sandboxed in .work/attempts, promoted only on pass). Tracked build_*.py files are never mutated in place by the loop: an LLM-patched builder is written to pending_review and promoted to the tracked script only by a human.",
+      "metric": "unreviewed_builder_overwrites",
+      "better": "lower",
+      "why": "Owner directive docs/AGENT_DIRECTIVES.md s1: read-only builders, HITL promotion",
+      "enforced_by": "scripts/auto_build_loop.py",
+      "status": "open",
+      "proofs": [],
+      "disproofs": [],
+      "created_utc": "2026-12-23T16:41:52+00:00"
+    },
+    "OVR-009": {
+      "rule": "P3",
+      "text": "Build through the pipeline only. All generated assets, attempts and pending_review outputs are staged strictly outside the main repository (external quarantine dir); only approved, promoted assets enter the repo.",
+      "metric": "in_repo_staging_bytes",
+      "better": "lower",
+      "why": "Owner directive docs/AGENT_DIRECTIVES.md s1: external quarantine",
+      "enforced_by": "scripts/auto_build_loop.py",
+      "status": "open",
+      "proofs": [],
+      "disproofs": [],
+      "created_utc": "2026-12-23T16:41:52+00:00"
+    },
+    "OVR-010": {
+      "rule": "P3",
+      "text": "Promotion gate: a slot asset is promoted only when rc == 0 AND qa_approved == True AND HITL approval is granted; each promotion exports a versioned, read-only approved manifest pinned by hash.",
+      "metric": "unapproved_promotions",
+      "better": "lower",
+      "why": "Owner directive docs/AGENT_DIRECTIVES.md s2: HITL promotion gate",
+      "enforced_by": "scripts/auto_build_loop.py",
+      "status": "open",
+      "proofs": [],
+      "disproofs": [],
+      "created_utc": "2026-12-23T16:41:52+00:00"
     }
   }
 }
