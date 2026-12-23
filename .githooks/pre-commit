@@ -1,0 +1,13 @@
+#!/bin/sh
+# Blueprint Image Approval Gate (docs/AGENT_DIRECTIVES.md section 6).
+# Enable once per clone:  git config core.hooksPath .githooks
+# Blocks a commit that stages the lock ledger, a locked blueprint image, or a final build spec while
+# `blueprint_gate.py check` reports a violation (unapproved image, hash mismatch, stray locked file, temp reference).
+if git diff --cached --name-only | grep -qE '^(assets/plant/blueprint_lock\.json|assets/blueprints/|assets/vehicles/|assets/houses/|assets/demo/|assets/standards/vehicle_class_specs\.json|assets/plant/vehicle_golden\.json|docs/DEMO_CHECKLIST\.md)'; then
+  PY=$(command -v python || command -v python3)
+  "$PY" scripts/blueprint_gate.py check || {
+    echo "pre-commit: blueprint gate failed - blueprint images need owner approval (python scripts/blueprint_gate.py approve <slot>)" >&2
+    exit 1
+  }
+fi
+exit 0
