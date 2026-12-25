@@ -11,6 +11,8 @@ import {
   getVehicleLedBrightnessLabel,
   getVehicleLedSymbolSpec,
 } from '../../engine/vehicleLedSymbols';
+import { DOWNTOWN_ACTIVE } from '../../engine/downtown/flag';
+import { useDowntownStore } from '../../store/useDowntownStore';
 import { VehicleDashboardHud } from './VehicleDashboardHud';
 
 const LIGHTING_PRESETS: readonly { id: LabLightingPreset; label: string; icon: string }[] = [
@@ -42,7 +44,9 @@ export const CozyTopBar: React.FC<CozyTopBarProps> = ({ dockOpen, onSetDockOpen 
   const settingsRef = useRef<HTMLDivElement>(null);
 
   const gameMode = useGameStore((s) => s.mode);
-  const coins = useGameStore((s) => (s as { coins?: number }).coins ?? 12500);
+  const demoCoins = useDowntownStore((s) => s.coins);
+  const labCoins = useGameStore((s) => (s as { coins?: number }).coins ?? 12500);
+  const coins = DOWNTOWN_ACTIVE ? demoCoins : labCoins;
   const tileBuildActive = useWorldTileStore((s) => s.active);
   const fillTool = useWorldTileStore((s) => s.fillTool);
   const demolish = useWorldTileStore((s) => s.demolish);
@@ -114,6 +118,7 @@ export const CozyTopBar: React.FC<CozyTopBarProps> = ({ dockOpen, onSetDockOpen 
 
   // Auto-load ?template=living|luthier|garage|showcase or ?showcase=1, otherwise hydrate saved room
   useEffect(() => {
+    if (DOWNTOWN_ACTIVE) return; // the demo loads its own lot (DowntownScene)
     const params = new URLSearchParams(window.location.search);
     const tpl = params.get('template') as RoomTemplateId | null;
     if (tpl && ['living', 'luthier', 'garage', 'showcase'].includes(tpl)) {
@@ -707,7 +712,7 @@ export const CozyTopBar: React.FC<CozyTopBarProps> = ({ dockOpen, onSetDockOpen 
           >
             {getVehicleLedSymbolSpec(drivingVehicle.ledSymbol).icon} {getVehicleLedSymbolSpec(drivingVehicle.ledSymbol).label} (K)
           </button>
-          <button
+          {!DOWNTOWN_ACTIVE && <button
             type="button"
             onClick={() => {
               const st = useInteractiveAssetsStore.getState();
@@ -722,8 +727,8 @@ export const CozyTopBar: React.FC<CozyTopBarProps> = ({ dockOpen, onSetDockOpen 
             title="Load nearby items securely into truck bed, or unload them behind the tailgate"
           >
             📦 {drivingCargoCount > 0 ? `Unload (${drivingCargoCount})` : 'Load Cargo'}
-          </button>
-          <span className="hidden font-semibold text-[#7d6b57] sm:inline">Space Peel-Out · H Garage</span>
+          </button>}
+          <span className="hidden font-semibold text-[#7d6b57] sm:inline">{DOWNTOWN_ACTIVE ? 'W A S D drive · Space brake' : 'Space Peel-Out · H Garage'}</span>
           <button
             type="button"
             onClick={() => useInteractiveAssetsStore.getState().startExitVehicle()}
@@ -737,7 +742,7 @@ export const CozyTopBar: React.FC<CozyTopBarProps> = ({ dockOpen, onSetDockOpen 
       <VehicleDashboardHud />
 
       {/* Floating [E] Walk-Up Interaction Prompt Pill */}
-      {activePrompt && !placingSpecId && !drivingVehicleUid && !vehicleTransition && (
+      {activePrompt && !DOWNTOWN_ACTIVE && !placingSpecId && !drivingVehicleUid && !vehicleTransition && (
         <div
           data-hud="true"
           className="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full border border-[#d8ccb6] bg-[#f6efe2]/95 px-4 py-1.5 font-sans text-xs font-extrabold text-[#4a3b2c] shadow-[0_8px_24px_rgba(74,59,44,0.2)] backdrop-blur-md"

@@ -1,3 +1,4 @@
+import { worldOut } from './soundBus';
 import { WeatherType } from '../data/weather';
 import { soundFX } from './soundEffects';
 
@@ -51,7 +52,7 @@ class WeatherAudioEngine {
       rainFilter.Q.value = 0.6;
       const rainGain = ctx.createGain();
       rainGain.gain.value = 0;
-      rainSrc.connect(rainFilter).connect(rainGain).connect(ctx.destination);
+      rainSrc.connect(rainFilter).connect(rainGain).connect(worldOut(ctx));
       rainSrc.start();
 
       // Wind loop (lowpass whoosh)
@@ -64,7 +65,7 @@ class WeatherAudioEngine {
       windFilter.Q.value = 1.8;
       const windGain = ctx.createGain();
       windGain.gain.value = 0;
-      windSrc.connect(windFilter).connect(windGain).connect(ctx.destination);
+      windSrc.connect(windFilter).connect(windGain).connect(worldOut(ctx));
       windSrc.start();
 
       this.rainFilter = rainFilter;
@@ -149,7 +150,7 @@ class WeatherAudioEngine {
     gain.gain.setValueAtTime(indoors ? 0.22 : 0.42, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
-    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.connect(filter).connect(gain).connect(worldOut(ctx));
     src.start(now);
   }
 }

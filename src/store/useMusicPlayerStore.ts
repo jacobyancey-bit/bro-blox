@@ -129,6 +129,9 @@ export const BUILTIN_TRACKS: readonly MusicTrack[] = [
 ];
 
 interface PersistedMp3State {
+  /** The last song played, and how far in it was (s): where headphones pick up again. */
+  lastTrackId?: string | null;
+  resumeAt?: number;
   library: MusicTrack[];
   /** Track IDs that have been transferred onto the Pocket MP3 Player via USB */
   syncedTrackIds: string[];
@@ -193,6 +196,8 @@ function loadMp3State(): PersistedMp3State {
       activeDeviceEra: p.activeDeviceEra ?? 'vinyl',
       activePhoneApp: p.activePhoneApp ?? 'streamleaf',
       eqPreset: p.eqPreset ?? 'normal',
+      lastTrackId: p.lastTrackId ?? null,
+      resumeAt: typeof p.resumeAt === 'number' ? p.resumeAt : 0,
     };
   } catch {
     return fallback;
@@ -271,7 +276,16 @@ export interface MusicPlayerState extends PersistedMp3State {
   deleteCustomTrack: (trackId: string) => Promise<void>;
 
   /** Playback controls (only plays songs synced onto the Pocket MP3 Player!) */
-  playTrack: (trackId: string) => Promise<boolean>;
+  playTrack: (trackId: string, from?: number) => Promise<boolean>;
+  /** Headphones are on the player's head. The rest of the world is silent while they are. */
+  headphonesOn: boolean;
+  setHeadphones: (on: boolean) => void;
+  /** Carries on with the last song from where it stopped. */
+  resumeLast: () => Promise<boolean>;
+  /** Stops the sound and remembers the place. */
+  pauseHere: () => void;
+  /** Adds sound files straight on to the player. */
+  addToPlayer: (files: readonly File[]) => Promise<number>;
   togglePlay: () => Promise<void>;
   stopPlayback: () => void;
   nextTrack: () => Promise<void>;
@@ -297,6 +311,8 @@ musicPlayerEngine.setVolume(initial.volume);
 function persist(s: MusicPlayerState) {
   saveMp3State({
     library: s.library,
+    lastTrackId: s.lastTrackId,
+    resumeAt: s.resumeAt,
     syncedTrackIds: s.syncedTrackIds,
     workShiftsCompleted: s.workShiftsCompleted,
     volume: s.volume,
@@ -662,7 +678,31 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
         persist(get());
       },
 
-      playTrack: async (trackId) => {
+      headphonesOn: false,
+      setHeadphones: (on) => set({ headphonesOn: on }),
+      resumeLast: async () => {
+        const s = get(), have = (id?: string | null) => !!id && s.library.some((t) => t.id === id);
+        const id = have(s.lastTrackId) ? s.lastTrackId! : have(s.currentTrackId) ? s.currentTrackId! : s.syncedTrackIds.find(have);
+        return id ? get().playTrack(id, id === s.lastTrackId ? s.resumeAt ?? 0 : 0) : false;
+      },
+      pauseHere: () => {
+        if (!get().isPlaying) return;
+        const resumeAt = musicPlayerEngine.position();
+        musicPlayerEngine.stop();
+        set({ isPlaying: false, lastTrackId: get().currentTrackId, resumeAt });
+        persist(get());
+      },
+      addToPlayer: async (files) => {
+        let n = 0;
+        for (const f of files) {
+          const r = await get().importLocalMp3File(f);
+          if (r.ok && r.track) { set({ syncedTrackIds: [...get().syncedTrackIds, r.track.id] }); n++; }
+        }
+        persist(get());
+        return n;
+      },
+
+      playTrack: async (trackId, from = 0) => {
         const state = get();
         if (state.usbConnected) {
           useGameStore.getState().showToast('🔌 Eject your MP3 Player from the PC USB port first to listen!');
@@ -688,22 +728,23 @@ export const useMusicPlayerStore = hmrSingleton('useMusicPlayerStore', () =>
         const wasPlaying = state.isPlaying;
         let ok = false;
         if (track.sourceKind === 'procedural') {
-          ok = musicPlayerEngine.playProcedural(track.sourceRef);
+          ok = musicPlayerEngine.playProcedural(track.sourceRef, from);
         } else if (track.sourceKind === 'backend_mp3') {
-          ok = await musicPlayerEngine.playAudioUrl(track.sourceRef, false);
+          ok = await musicPlayerEngine.playAudioUrl(track.sourceRef, false, from);
         } else if (track.sourceKind === 'uploaded_mp3') {
           const blob = await loadCustomAudioBlob(track.sourceRef);
           if (blob) {
             const url = URL.createObjectURL(blob);
-            ok = await musicPlayerEngine.playAudioUrl(url, true);
+            ok = await musicPlayerEngine.playAudioUrl(url, true, from);
           }
         }
 
         if (ok) {
-          if (!wasPlaying && state.spatialMode === 'headphones') {
+          if (!wasPlaying && state.spatialMode === 'headphones' && !state.headphonesOn) {
             soundFX.playHeadphonesOn();
           }
-          set({ isPlaying: true, currentTrackId: trackId });
+          set({ isPlaying: true, currentTrackId: trackId, lastTrackId: trackId, resumeAt: from });
+          persist(get());
         }
         return ok;
       },

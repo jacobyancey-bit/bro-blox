@@ -294,7 +294,8 @@ function getGarmentShells() {
   return _garmentShells;
 }
 
-export const CozyAvatar: React.FC<CozyAvatarProps> = ({
+/** The old egg-headed doll. Retired by avatar golden rule A1: only the dev galleries may draw it. */
+export const RetiredDoll: React.FC<CozyAvatarProps> = ({
   appearance,
   activeTool = 'paintbrush',
   paintColor = '#9db59b',

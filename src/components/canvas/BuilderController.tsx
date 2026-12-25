@@ -1,3 +1,6 @@
+import { tuningFor } from '../../engine/vehicleRatings';
+import type { DriveTuning } from '../../engine/vehicleRatings';
+import { townCar, townCarOf } from '../../engine/vehicleRules';
 import { getGroundHeight, getWalkHeight } from '../../world/terrain';
 import { type FeetState, settleFeetOnGround } from '../../engine/terrainWalk';
 import { evaluateTerrainRuleset } from '../../data/terrainRulesets';
@@ -14,6 +17,10 @@ import { groundSurfaceOffsetAt } from '../../engine/worldTiles/groundTransitions
 import { GROUND_LIFT_FT } from '../../engine/worldTiles/tileInstances';
 import { clampCameraBoomToTileWalls } from '../../engine/worldTiles/tileColliders';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
+import { blowsOut, carHealth } from '../../engine/downtown/garage';
+import { garageSound } from '../../engine/downtown/garageAudio';
+import { newLiveRig, rimDamage, WHEEL_NAMES } from '../../engine/suspension';
+import { tyreY } from '../../engine/downtown/ground';
 import { tileGroundHeight } from '../../engine/worldTiles/tileGround';
 import {
   avatarTileBody,
@@ -32,8 +39,21 @@ import { avatarFloor, floorSupportAt, levelOfHeight } from '../../engine/worldTi
 
 /** Surface lift of the ground tile under (x, z): step_over slabs, paving and thresholds (eased per frame). */
 function tileStepTargetAt(wx: number, wz: number): number {
-  return groundSurfaceOffsetAt(avatarTileWorld(), wx, wz, GROUND_LIFT_FT);
+  return Math.max(
+    groundSurfaceOffsetAt(avatarTileWorld(), wx, wz, GROUND_LIFT_FT),
+    assetStepAt(wx, wz, useInteractiveAssetsStore.getState().items),
+    assetStepAt(wx, wz, townPiecesNear(wx, wz))
+  );
 }
+
+/** Body size of each drivable vehicle [length, width] ft, from its model. */
+/** Body length and width, for bumping into things. */
+const tiltV = new THREE.Vector3(), tiltE = new THREE.Euler();
+const VEHICLE_BODY_FT: Record<string, [number, number]> = {
+  base_chassis_car_sedan: [14.2, 6],
+  base_chassis_van: [18.2, 6.6],
+  base_chassis_truck: [16.2, 6.8],
+};
 
 /**
  * E next to an interact_use tile (a bench): walk up, turn and sit (getting up plays it back). Returns
@@ -88,12 +108,18 @@ const tileWallHeightPadded = (id: string) => visualSpecOf(id).heightFt + 0.5;
 /** Terrain under the feet plus the eased step_over lift of the ground tile she stands on. */
 function walkGroundAt(wx: number, wz: number, feetY: number): number {
   const base = getWalkHeight(wx, wz);
+  if (DOWNTOWN_ACTIVE) { const roof = roofUnder(wx, wz, feetY); if (roof !== null) return roof; const deck = bridgeUnder(wx, wz, feetY); if (deck !== null) return deck; }
   // Building floors and stairs (levels.ts): the highest slab or ramp her feet can reach.
   const support = floorSupportAt(useWorldTileStore.getState().levels, wx, wz, feetY - base);
   avatarFloor.feetRel = feetY - base;
   avatarFloor.level = levelOfHeight(Math.max(support, feetY - base));
   return support > 0 ? base + support : base + avatarTileBody.stepLift;
 }
+import { bridgeUnder } from '../../engine/downtown/roofs';
+import { BARS, LEDGES, barsNear, bumpInto, gapAhead, isClear, landingFor, planStunt, startLanding, startStunt, stepStunt, stunt, updateTouch, type Block } from '../../engine/downtown/parkour';
+import { blocksNear, roomToBend } from '../../engine/downtown/parkourWorld';
+import { playerHold } from '../../engine/downtown/townLights';
+import { carried, climb, roofUnder, RUNG_FT, stepClimb } from '../../engine/downtown/heights';
 import { tilePointerDown, tilePointerUp } from '../../store/worldTileAim';
 import {
   interactiveGhostAim,
@@ -107,11 +133,13 @@ import {
 import {
   computeFuelBurnPct,
   computeVehicleTransitionPose,
+  enterSeconds,
   getVehicleDoorStandForSeat,
   getVehicleDriverEyeLocal,
   getVehicleDriverSeatLocal,
   getVehicleSeatLocal,
   stepVehicleKinematics,
+  type LiveRig,
   vehicleLocalToWorld,
 } from '../../engine/vehicleDrive';
 import {
@@ -124,19 +152,26 @@ import {
 import { isPointInsideHouse } from '../../engine/houseFootprint';
 import { paintCanvasManager } from '../../engine/paintCanvasManager';
 import { soundFX } from '../../engine/soundEffects';
-import { terrainFoley } from '../../engine/terrainFoley';
+import { terrainFoley, type StepCadence } from '../../engine/terrainFoley';
 import { BuilderTool } from '../../types/architecture';
-import { CozyAvatar } from './CozyAvatar';
+import { Person } from './Person';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { isModularRigModelId } from '../../engine/appearanceMigration';
 import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
+import { air, sheltered, windPace } from '../../engine/downtown/weather';
 import { angleDelta, cameraHandoff, damp, easeInOutCubic } from '../../engine/cameraHandoff';
 import { springQuat, springStep, springStepAngle } from '../../engine/spring';
 import CAM_TUNING from '../../data/tuning/camera.json';
 import { cameraInterestState, clearInterest, leanToward, pickInterest, setInterest } from '../../engine/cameraInterest';
-import { footContactPhases, footstepVoice, shoeIdFor, stepsBetween } from '../../engine/avatarLocomotionFx';
+import { footstepVoice, type StepVoice } from '../../engine/avatarLocomotionFx';
+import { onFootfall } from '../../engine/footfall';
+import { useAvatarLook } from '../../store/useAvatarLook';
+import { SHOE_SOUND } from '../../engine/avatarRules';
+import { assetStepAt, clampBoomToAssets, resolveAssetCollision, resolveWorldSolids, townPiecesNear, vehicleBlocked, worldSolids } from '../../engine/assetCollision';
+import { onPavement } from '../../engine/downtown/layout';
+import { DOWNTOWN_ACTIVE } from '../../engine/downtown/flag';
+import { careNow, useDowntownStore } from '../../store/useDowntownStore';
 import { resolveTrafficCollision } from '../../engine/traffic/trafficRuntime';
-import { resolveModularLoadout } from '../../engine/avatarSockets';
 import { PRESETS, PRESET_KEYS, choosePreset, triggerAction, type PresetShape } from '../../engine/actionCamera';
 
 import MOVE_TUNING from '../../data/tuning/movement.json';
@@ -161,6 +196,8 @@ import type { HeldOverride } from './CozyAvatar';
 import { BumpDetector, pulseExpression } from '../../engine/avatarExpression';
 import { gameEvents } from '../../engine/gameEvents';
 import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
+/** The car as it drives today: old oil, low brake fluid and bald tyres take their share. */
+const worn = (t: DriveTuning | null): DriveTuning | null => (t && { ...t, launch: t.launch * carHealth.pull, topFtS: t.topFtS * (0.6 + 0.4 * carHealth.pull), brake: t.brake * carHealth.brake * carHealth.grip, grip: t.grip * carHealth.grip });
 
 // ---------- Body ----------
 const STAND_EYE_HEIGHT = 5.3;
@@ -186,8 +223,19 @@ const JUMP_BUFFER = 0.14; // Space pressed just before landing still counts
 const CAM_MIN_DIST = 3.5;
 const CAM_MAX_DIST = 22;
 const CAM_WALL_PADDING = 0.45;
-const CAM_BASE_PITCH = -0.56;
+const CAM_BASE_PITCH = DOWNTOWN_ACTIVE ? -0.27 : -0.56;
+/** Chase view: downtown cars are seen whole from behind; the old truck view looks over the bed. */
+const CHASE = DOWNTOWN_ACTIVE ? { side: 0, pitch: -0.3, dist: 20, ahead: 1.5, min: 13, max: 32 } : { side: 0.25, pitch: -0.2, dist: 11.8, ahead: 5.5, min: 9.5, max: 24 };
 const CAM_SHOULDER_RIGHT_FT = 1.65;
+/** At the wheel the dashboard is inches away, so the view may start closer; everywhere else it keeps its usual start. */
+let usualNear = 0;
+function cockpitNear(camera: THREE.Camera, on: boolean): void {
+  const c = camera as THREE.PerspectiveCamera;
+  if (!c.isPerspectiveCamera) return;
+  usualNear ||= c.near;
+  const near = on ? 0.12 : usualNear;
+  if (c.near !== near) { c.near = near; c.updateProjectionMatrix(); }
+}
 const CAM_GROUND_LOOK_AHEAD_FT = 2.4;
 const CAM_GROUND_LOOK_DROP_FT = 1.75;
 const MODE_BLEND_SECONDS = 0.8;
@@ -309,8 +357,9 @@ export const BuilderController: React.FC = () => {
   const activeTool = useGameStore((s) => s.activeTool);
   const paintColor = useGameStore((s) => s.paintColor);
   const character = useGameStore((s) => s.character);
-  const playerShoe = useMemo(() => shoeIdFor(resolveModularLoadout(character).shoes.itemId), [character]);
+  const playerShoe = SHOE_SOUND[useAvatarLook((q) => q.look.outfit)];
   const cameraPerspective = useGameStore((s) => s.cameraPerspective);
+  const inCar = useInteractiveAssetsStore((s) => !!s.drivingVehicleUid || !!s.vehicleTransition);
   const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
   const builderWarpRequest = useGameStore((s) => s.builderWarpRequest);
   const activityPose = useLifeStore((s) => s.activity?.pose ?? null);
@@ -328,6 +377,7 @@ export const BuilderController: React.FC = () => {
   const accRef = useRef(new THREE.Vector3()); // horizontal acceleration (x, z): the velocity spring's state
   const avatarYawRef = useRef(Math.PI);
   const camYawRef = useRef(0);
+  const carBlendRef = useRef({ id: '', pos: new THREE.Vector3(), quat: new THREE.Quaternion() });
   const camPitchRef = useRef(CAM_BASE_PITCH);
 
   // Vertical physics
@@ -342,8 +392,13 @@ export const BuilderController: React.FC = () => {
 
   const walkBobRef = useRef(0);
   const swingRef = useRef(0);
+  const turnInPlaceRef = useRef(false);
   const lastBuildSeqRef = useRef(cameraHandoff.buildGesture.seq);
   const bumpRef = useRef(new BumpDetector());
+  /** Highest point since the feet last left the ground. */
+  const fallFromRef = useRef(0);
+  /** Going down a rock face: falling, not standing. */
+  const onSteepRef = useRef(false);
 
   // Placing a tile makes her happy for a moment (the live face reads the pulse).
   useEffect(() => gameEvents.on('tilePlaced', () => pulseExpression('happy')), []);
@@ -390,6 +445,8 @@ export const BuilderController: React.FC = () => {
   // ---- Activity transitions (walk up → sit down → … → get up) ----
   const phaseRef = useRef<'none' | 'approach' | 'enter' | 'active' | 'exit'>('none');
   const actKeyRef = useRef(0);
+  /** Camera view of the last driving frame: changing view starts it looking straight ahead. */
+  const driveViewRef = useRef<'first' | 'third' | null>(null);
   const segIdxRef = useRef(0);
   const segTRef = useRef(0);
   const segFromRef = useRef<{ x: number; z: number; y: number; yaw: number; lie: number; chair: number }>({
@@ -421,7 +478,7 @@ export const BuilderController: React.FC = () => {
     carryKind: null as string | null,
     seated: false,
     interactSeq: 0,
-    lookTargetYaw: null as number | null,
+    climb: undefined as { up: number; rung: number; top: number; slope: number } | undefined, lookTargetYaw: null as number | null,
   });
 
   // Pre-allocated vectors (zero GC in useFrame!)
@@ -446,8 +503,9 @@ export const BuilderController: React.FC = () => {
   const lastStudBeepRef = useRef(0);
   const lastHoverCheckRef = useRef(0);
   const lastTerrainHudRef = useRef(0);
-  const lastStepPhaseRef = useRef(0);
-  const lastStepFootRef = useRef<'l' | 'r' | null>(null);
+  /** What a step would sound like right now; null when no foot can land. */
+  const stepSoundRef = useRef<(() => { terrain: Parameters<typeof terrainFoley.playFootstep>[0]; inside: boolean; cadence: StepCadence; voice: StepVoice }) | null>(null);
+  useEffect(() => onFootfall((foot) => { const q = stepSoundRef.current?.(); if (q) terrainFoley.playFootstep(q.terrain, q.cadence, q.inside, q.voice, foot); }), []);
   const wasGlidingRef = useRef(false);
   const moveBlendRef = useRef(0);
   const runBlendRef = useRef(0);
@@ -783,7 +841,8 @@ export const BuilderController: React.FC = () => {
         if (interacted) avatarAnimRef.current.interactSeq += 1;
       }
 
-      if (e.code === 'KeyV' && !e.repeat) {
+      // Behind the wheel V belongs to the car (chase or cockpit); the walking view stays as it was.
+      if (e.code === 'KeyV' && !e.repeat && !useInteractiveAssetsStore.getState().drivingVehicleUid) {
         useGameStore.getState().toggleCameraPerspective();
       }
 
@@ -829,12 +888,12 @@ export const BuilderController: React.FC = () => {
       const ia = useInteractiveAssetsStore.getState();
       if (ia.drivingVehicleUid || ia.vehicleTransition) {
         if (!ia.drivingVehicleUid || Math.abs(e.deltaY) < 2) return;
-        const DRIVE_MIN_DIST = 9.5;
-        const DRIVE_MAX_DIST = 24;
+        const DRIVE_MIN_DIST = CHASE.min;
+        const DRIVE_MAX_DIST = CHASE.max;
         const zoomingIn = e.deltaY < 0;
         if (ia.drivingCameraMode === 'first') {
           if (!zoomingIn) {
-            camDistTargetRef.current = 11.2;
+            camDistTargetRef.current = CHASE.dist;
             camDistRef.current = DRIVE_MIN_DIST;
             ia.setDrivingCameraMode('third');
           }
@@ -1101,6 +1160,9 @@ export const BuilderController: React.FC = () => {
   };
 
   useFrame((_, delta) => {
+    const seated = useInteractiveAssetsStore.getState();
+    cockpitNear(camera, mode === 'builder' && !!seated.drivingVehicleUid && seated.drivingCameraMode === 'first');
+    if (!seated.drivingVehicleUid) driveViewRef.current = null;
     if (mode !== 'builder') return;
     const state = useGameStore.getState();
     // While driving a vehicle, DrivableVehicles controls camera & avatar seat
@@ -1116,12 +1178,12 @@ export const BuilderController: React.FC = () => {
         ia.finishExitVehicle();
         return;
       }
-      const nextP = Math.min(1, tr.progress + dtVeh / 1.05);
+      const seatSlot = tr.seat ?? 'driver', slides = tr.phase === 'entering' && seatSlot !== 'driver' && !!townCarOf(veh.specId);
+      const nextP = Math.min(1, tr.progress + dtVeh / (townCarOf(veh.specId) ? enterSeconds(slides ? seatSlot : 'driver') : 1.05));
       ia.setVehicleTransitionProgress(nextP);
-      const seatSlot = tr.seat ?? 'driver';
       const standW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleDoorStandForSeat(veh.specId, seatSlot));
       const seatW = vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleSeatLocal(veh.specId, seatSlot));
-      const pose = computeVehicleTransitionPose(tr.phase, nextP, standW, seatW, veh.rotationY);
+      const pose = computeVehicleTransitionPose(tr.phase, nextP, standW, seatW, veh.rotationY, slides ? vehicleLocalToWorld(veh.position, veh.rotationY, getVehicleSeatLocal(veh.specId)) : null);
 
       playerPosRef.current.set(pose.avatarPos[0], pose.avatarPos[1], pose.avatarPos[2]);
       feetYRef.current = pose.avatarPos[1];
@@ -1133,9 +1195,10 @@ export const BuilderController: React.FC = () => {
       avatarAnimRef.current.isMoving = !pose.seated;
       avatarAnimRef.current.isRunning = false;
       avatarAnimRef.current.isJumping = false;
-      avatarAnimRef.current.isCrouching = false;
+      // Ducks under the roof on the way in and out.
+      avatarAnimRef.current.isCrouching = !!pose.ducking && !pose.seated;
       avatarAnimRef.current.airBlend = 0;
-      avatarAnimRef.current.crouchBlend = 0;
+      avatarAnimRef.current.crouchBlend = avatarAnimRef.current.isCrouching ? 1 : 0;
       avatarAnimRef.current.moveBlend = pose.seated ? 0 : 0.45;
       if (avatarGroupRef.current) {
         avatarGroupRef.current.position.copy(playerPosRef.current);
@@ -1147,20 +1210,32 @@ export const BuilderController: React.FC = () => {
         poseGroupRef.current.rotation.z = 0;
       }
       // Smoothly glide into the left-side rear-windshield view during enter/exit transition
-      const trYaw = veh.rotationY + Math.PI - 0.25;
-      const trPitch = -0.20;
-      const trDist = 11.8;
+      const trYaw = veh.rotationY + Math.PI - CHASE.side;
+      const trPitch = CHASE.pitch;
+      const trDist = CHASE.dist;
       const trHoriz = Math.cos(trPitch) * trDist;
-      const trFocusX = veh.position[0] + Math.sin(veh.rotationY) * 5.5;
+      const trFocusX = veh.position[0] + Math.sin(veh.rotationY) * CHASE.ahead;
       const trFocusY = veh.position[1] + 3.35;
-      const trFocusZ = veh.position[2] + Math.cos(veh.rotationY) * 5.5;
+      const trFocusZ = veh.position[2] + Math.cos(veh.rotationY) * CHASE.ahead;
       const camX = trFocusX + Math.sin(trYaw) * trHoriz;
       const camZ = trFocusZ + Math.cos(trYaw) * trHoriz;
       const camY = trFocusY - Math.sin(trPitch) * trDist;
-      camera.position.lerp(camProbeVec.current.set(camX, camY, camZ), Math.min(1, dtVeh * 6));
-      camera.lookAt(trFocusX, trFocusY, trFocusZ);
+      // One eased move from wherever the camera was to the driving view, arcing over the car. Getting out holds the
+      // view, then the walking camera eases in from it.
+      const cb = carBlendRef.current, id = `${tr.uid}:${tr.phase}`;
+      if (cb.id !== id) { cb.id = id; cb.pos.copy(camera.position); cb.quat.copy(camera.quaternion); }
+      if (tr.phase === 'entering') {
+        const e = nextP * nextP * nextP * (nextP * (nextP * 6 - 15) + 10);
+        camProbeVec.current.set(camX, camY, camZ);
+        lookMatrix.current.lookAt(camProbeVec.current, lookTargetVec.current.set(trFocusX, trFocusY, trFocusZ), camera.up);
+        desiredQuat.current.setFromRotationMatrix(lookMatrix.current);
+        camera.position.lerpVectors(cb.pos, camProbeVec.current, e);
+        camera.position.y += Math.sin(e * Math.PI) * 1.6;
+        camera.quaternion.slerpQuaternions(cb.quat, desiredQuat.current, e);
+      }
 
       if (nextP >= 1) {
+        cb.id = '';
         if (tr.phase === 'entering') {
           camYawRef.current = trYaw;
           camPitchRef.current = trPitch;
@@ -1170,6 +1245,12 @@ export const BuilderController: React.FC = () => {
           ia.finishEnterVehicle(tr.uid);
         } else {
           ia.finishExitVehicle();
+          camDistTargetRef.current = cameraHandoff.camDist;
+          camDistRef.current = cameraHandoff.camDist;
+          camClampedDistRef.current = cameraHandoff.camDist;
+          camPitchRef.current = CAM_BASE_PITCH;
+          focusInitRef.current = false;
+          startCameraBlend();
         }
       }
       return;
@@ -1196,7 +1277,7 @@ export const BuilderController: React.FC = () => {
       const handbrake = Boolean(keys['Space']);
 
       const tileWorld = useWorldTileStore.getState().world;
-      const terrain = resolveVehicleTerrain(tileWorld, veh.position[0], veh.position[2]);
+      const terrain = DOWNTOWN_ACTIVE && onPavement(veh.position[0], veh.position[2]) ? 'asphalt' : resolveVehicleTerrain(tileWorld, veh.position[0], veh.position[2]);
       const prevM = liveVehicleMotion[uid] ?? {
         wheelSpinRad: 0,
         steerAngleRad: 0,
@@ -1206,6 +1287,7 @@ export const BuilderController: React.FC = () => {
       };
       const curFuelPct = prevM.fuelPct ?? veh.fuelPct ?? 100;
       const hasFuel = curFuelPct > 0.05;
+      const townId = townCarOf(veh.specId), rig = townId ? (prevM as { rig?: LiveRig }).rig ?? newLiveRig(townId, veh) : null;
       const nextK = stepVehicleKinematics(
         {
           x: veh.position[0],
@@ -1237,8 +1319,15 @@ export const BuilderController: React.FC = () => {
           handbrake,
           terrain,
           hasFuel,
-          groundHeightAt: tileGroundHeight,
+          tuning: townId ? worn(tuningFor(townId)) : null,
+          rig,
+          wind: rig && DOWNTOWN_ACTIVE ? air : undefined,
+          groundHeightAt: rig && DOWNTOWN_ACTIVE ? tyreY : tileGroundHeight,
           isSolidAt: (wx, wz) => tileWorld.isSolidAt(wx, wz),
+          isBlockedPose: (wx, wz, yaw) => {
+            const town = townCarOf(veh.specId), [bl, bw] = town ? [townCar(town).size[2], townCar(town).size[0] - 0.9] : VEHICLE_BODY_FT[veh.specId] ?? VEHICLE_BODY_FT.base_chassis_truck;
+            return vehicleBlocked(wx, wz, yaw, bl, bw, ia.items, uid);
+          },
         },
         dtVeh
       );
@@ -1271,7 +1360,10 @@ export const BuilderController: React.FC = () => {
         reversing: nextK.reversing,
         turnSignal: nextK.turnSignal,
         fuelPct: nextFuelPct,
+        rig: rig ?? undefined,
       };
+      if (rig) { const hurt = rimDamage(rig.g, rig.setup); if (hurt !== null && DOWNTOWN_ACTIVE && blowsOut(careNow().tread[hurt], true, 0, 0, Math.random())) { rig.setup.psi[hurt] = 0; veh.wheelSetup = rig.setup; garageSound('burst', 1); useDowntownStore.getState().emit('blowout'); useDowntownStore.getState().say(`${WHEEL_NAMES[hurt]} tyre burst on the curb. Drive gently to Tread & Torque Garage for a new one.`); }
+        else if (hurt !== null) { veh.wheelSetup = rig.setup; useDowntownStore.getState().say?.(`${WHEEL_NAMES[hurt]} tyre hit the rim: ${Math.round(rig.setup.psi[hurt])} psi left. Take curbs slowly.`); } }
 
       const groundY = nextK.y;
 
@@ -1280,7 +1372,8 @@ export const BuilderController: React.FC = () => {
       const vehGroup = liveAssetGroups[uid];
       if (vehGroup) {
         vehGroup.position.set(nextK.x, groundY, nextK.z);
-        vehGroup.rotation.y = nextK.rotationY;
+        if (rig) vehGroup.rotation.set(nextK.pitchRad ?? 0, nextK.rotationY, nextK.rollRad ?? 0, 'YXZ');
+        else vehGroup.rotation.y = nextK.rotationY;
       }
       // Keep store item's position/rotationY mutated in place for synchronous reads without triggering React re-renders
       veh.position[0] = nextK.x;
@@ -1318,7 +1411,8 @@ export const BuilderController: React.FC = () => {
       );
 
       // Keep avatar seated inside the driver's seat facing forward
-      const seatW = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, getVehicleDriverSeatLocal(veh.specId));
+      const tilted = (l: readonly [number, number, number]): [number, number, number] => { if (!rig) return vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, l); tiltV.set(...l).applyEuler(tiltE.set(nextK.pitchRad ?? 0, nextK.rotationY, nextK.rollRad ?? 0, 'YXZ')); return [nextK.x + tiltV.x, groundY + tiltV.y, nextK.z + tiltV.z]; };
+      const seatW = tilted(getVehicleDriverSeatLocal(veh.specId));
       playerPosRef.current.set(seatW[0], seatW[1], seatW[2]);
       feetYRef.current = seatW[1];
       velYRef.current = 0;
@@ -1338,23 +1432,30 @@ export const BuilderController: React.FC = () => {
       avatarAnimRef.current.lookTargetYaw = headDriveYaw;
       (avatarAnimRef.current as { steerAngle?: number }).steerAngle = nextK.steerAngleRad;
       if (avatarGroupRef.current) {
-        avatarGroupRef.current.visible = ia.drivingCameraMode !== 'first';
+        avatarGroupRef.current.visible = ia.drivingCameraMode !== 'first' || !!townCarOf(veh.specId); // in a town car your own arms are on the wheel
         avatarGroupRef.current.position.copy(playerPosRef.current);
-        avatarGroupRef.current.rotation.y = avatarYawRef.current;
+        avatarGroupRef.current.rotation.set(rig ? nextK.pitchRad ?? 0 : 0, avatarYawRef.current, rig ? nextK.rollRad ?? 0 : 0, 'YXZ');
       }
       if (poseGroupRef.current) {
-        poseGroupRef.current.position.y = nextK.heaveFt ?? 0;
-        poseGroupRef.current.rotation.x = (nextK.bodyPitchRad ?? 0) * 0.45;
-        poseGroupRef.current.rotation.z = (nextK.bodyRollRad ?? 0) * 0.5;
+        // On real springs the seat itself moves, and the driver with it.
+        poseGroupRef.current.position.y = rig ? 0 : nextK.heaveFt ?? 0;
+        poseGroupRef.current.rotation.x = rig ? 0 : (nextK.bodyPitchRad ?? 0) * 0.45;
+        poseGroupRef.current.rotation.z = rig ? 0 : (nextK.bodyRollRad ?? 0) * 0.5;
       }
 
       const camIdleMs = performance.now() - lastDriveCamInputRef.current;
       const shouldAutoRecenter = !isRightDragRef.current && camIdleMs > 1350;
 
+      if (driveViewRef.current !== ia.drivingCameraMode) {
+        // The two views measure yaw from opposite ends, so carrying it over would face the side window.
+        if (ia.drivingCameraMode === 'first') { camYawRef.current = headDriveYaw; camPitchRef.current = -0.08; }
+        else if (driveViewRef.current === 'first') { camYawRef.current = headDriveYaw + Math.PI - CHASE.side; camPitchRef.current = CHASE.pitch; }
+        driveViewRef.current = ia.drivingCameraMode;
+      }
       if (ia.drivingCameraMode === 'first') {
         // 1st-Person Cockpit View: wide ±110° head-look (right-drag, pointer-lock, or Q/Z quick mirror glances)
         // Only auto-recenters after 3.2s idle while moving so parked head-look stays completely free!
-        const eyeW = vehicleLocalToWorld([nextK.x, groundY, nextK.z], nextK.rotationY, getVehicleDriverEyeLocal(veh.specId));
+        const eyeW = tilted(getVehicleDriverEyeLocal(veh.specId));
         const forwardYaw = headDriveYaw;
         const glanceLeft = Boolean(keys['KeyQ']);
         const glanceRight = Boolean(keys['KeyZ']);
@@ -1370,12 +1471,12 @@ export const BuilderController: React.FC = () => {
         const relYaw = THREE.MathUtils.clamp(angleDelta(nextK.rotationY, camYawRef.current), -1.92, 1.92);
         const lookYaw = nextK.rotationY + relYaw;
         const lookPitch = THREE.MathUtils.clamp(camPitchRef.current - (nextK.bodyPitchRad ?? 0) * 0.25, -0.62, 0.50);
-        camera.position.set(eyeW[0], eyeW[1] + (nextK.heaveFt ?? 0), eyeW[2]);
+        camera.position.set(eyeW[0], eyeW[1] + (rig ? 0 : nextK.heaveFt ?? 0), eyeW[2]);
         const lookX = eyeW[0] + Math.sin(lookYaw) * Math.cos(lookPitch) * 20;
         const lookY = eyeW[1] + Math.sin(lookPitch) * 20 - 0.5;
         const lookZ = eyeW[2] + Math.cos(lookYaw) * Math.cos(lookPitch) * 20;
         camera.lookAt(lookX, lookY, lookZ);
-        camera.rotateZ(-(nextK.bodyRollRad ?? 0) * 0.2);
+        camera.rotateZ(-(rig ? (nextK.rollRad ?? 0) * 0.85 : (nextK.bodyRollRad ?? 0) * 0.2));
         cameraHandoff.camYaw = lookYaw;
         cameraHandoff.camPitch = camPitchRef.current;
         return;
@@ -1383,19 +1484,19 @@ export const BuilderController: React.FC = () => {
 
       // Default 3rd-person driving view: dictated by the avatar's head direction, positioned on the
       // LEFT side looking downward through the back windshield toward the center line ahead.
-      const defaultDriveYaw = headDriveYaw + Math.PI - 0.25;
-      const defaultDrivePitch = -0.20;
+      const defaultDriveYaw = headDriveYaw + Math.PI - CHASE.side;
+      const defaultDrivePitch = CHASE.pitch;
       if (shouldAutoRecenter) {
         camYawRef.current += angleDelta(camYawRef.current, defaultDriveYaw) * damp(4.8, dtVeh);
         camPitchRef.current += (defaultDrivePitch - camPitchRef.current) * damp(4.2, dtVeh);
       }
-      camDistRef.current += (THREE.MathUtils.clamp(camDistTargetRef.current, 9.5, 24) - camDistRef.current) * damp(8, dtVeh);
-      const chaseDist = THREE.MathUtils.clamp(camDistRef.current, 9.5, 24) + Math.min(1.6, Math.abs(nextK.speedFtS) * 0.05);
+      camDistRef.current += (THREE.MathUtils.clamp(camDistTargetRef.current, CHASE.min, CHASE.max) - camDistRef.current) * damp(8, dtVeh);
+      const chaseDist = THREE.MathUtils.clamp(camDistRef.current, CHASE.min, CHASE.max) + Math.min(1.6, Math.abs(nextK.speedFtS) * 0.05);
       const drivePitch = THREE.MathUtils.clamp(camPitchRef.current, -0.95, 0.25);
       const horiz = Math.cos(drivePitch) * chaseDist;
       const focus = focusRef.current;
-      const targetFocusX = nextK.x + Math.sin(headDriveYaw) * 5.5;
-      const targetFocusZ = nextK.z + Math.cos(headDriveYaw) * 5.5;
+      const targetFocusX = nextK.x + Math.sin(headDriveYaw) * CHASE.ahead;
+      const targetFocusZ = nextK.z + Math.cos(headDriveYaw) * CHASE.ahead;
       focus.x += (targetFocusX - focus.x) * damp(14, dtVeh);
       focus.y += (groundY + 3.35 - focus.y) * damp(10, dtVeh);
       focus.z += (targetFocusZ - focus.z) * damp(14, dtVeh);
@@ -1471,15 +1572,17 @@ export const BuilderController: React.FC = () => {
 
     // ---------- Live Biome & Terrain Ruleset Evaluation ----------
     const biomeProg = useBiomeProgressionStore.getState();
-    const terrainEval = evaluateTerrainRuleset(
-      playerPosRef.current.x,
-      playerPosRef.current.z,
+    // The demo town is all pavement and lawn: normal walking speed everywhere, no biomes.
+    const terrainAt = evaluateTerrainRuleset(
+      DOWNTOWN_ACTIVE ? 0 : playerPosRef.current.x,
+      DOWNTOWN_ACTIVE ? 0 : playerPosRef.current.z,
       useWeatherStore.getState().weather,
       useClockStore.getState().season,
       biomeProg.equippedGear,
       biomeProg.equippedVehicleKits
     );
-    if (terrainEval.insideBiomeRadius) {
+    const terrainEval = DOWNTOWN_ACTIVE ? { ...terrainAt, walkSpeedMult: 1, jumpBoostMult: 1, gliderActive: false, insideBiomeRadius: false } : terrainAt;
+    if (terrainEval.insideBiomeRadius && !DOWNTOWN_ACTIVE) {
       biomeProg.discoverBiome(terrainEval.biome.id);
     }
     if (now - lastTerrainHudRef.current > 350) {
@@ -1517,7 +1620,8 @@ export const BuilderController: React.FC = () => {
       THREE.MathUtils.lerp(baseSpeed, CROUCH_SPEED, crouchBlendRef.current) *
       (heavyLoad ? 0.8 : 1) *
       softMult *
-      terrainEval.walkSpeedMult;
+      terrainEval.walkSpeedMult *
+      (DOWNTOWN_ACTIVE && hasInput && !sheltered(playerPosRef.current.x, feetYRef.current, playerPosRef.current.z) ? windPace(move.x / move.length(), move.z / move.length(), wantsRun) : 1);
     if (hasInput) move.normalize();
 
     let speed = 0;
@@ -1714,6 +1818,28 @@ export const BuilderController: React.FC = () => {
       poseStateRef.current = { y: act.anchor[1], lie: act.pose === 'lie' ? 1 : 0, pose: act.pose };
       activityRuntime.key = act.key;
       activityRuntime.phase = 'active';
+    } else if (DOWNTOWN_ACTIVE && climb.on) {
+      // ---------- On a ladder ----------
+      const q = stepClimb(dt, (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0), !!keys['Space']);
+      if (q) { playerPosRef.current.set(q.x, q.y, q.z); feetYRef.current = q.y; avatarYawRef.current = q.yaw; }
+      avatarAnimRef.current.climb = q && q.grip > 0.02 ? { up: climb.up, rung: RUNG_FT, top: climb.on ? climb.on.y1 - climb.on.y0 + 2.6 : 99, slope: climb.on ? climb.on.run / (climb.on.y1 - climb.on.y0) : 0.15 } : undefined;
+      if (!climb.on) avatarAnimRef.current.climb = undefined;
+      velYRef.current = 0; velRef.current.set(0, 0, 0); accRef.current.set(0, 0, 0);
+      jumpBufferRef.current = 0; wasGroundedRef.current = true; phaseRef.current = 'none'; activityRuntime.phase = 'none';
+      isMoving = false; speed = 0;
+    } else if (DOWNTOWN_ACTIVE && stunt.on) {
+      // ---------- Over, under, along, or landing ----------
+      const key = (a: string, b: string) => (keys[a] || keys[b] ? 1 : 0), here = playerPosRef.current;
+      const q = stepStunt(dt, key('KeyW', 'ArrowUp') - key('KeyS', 'ArrowDown'), key('KeyD', 'ArrowRight') - key('KeyA', 'ArrowLeft'), jumpBufferRef.current > 0, isCrouching, walkGroundAt);
+      jumpBufferRef.current = 0; velRef.current.set(0, 0, 0); accRef.current.set(0, 0, 0);
+      if (q) {
+        here.set(q.x, q.y, q.z); feetYRef.current = q.y; avatarYawRef.current = q.yaw;
+        if (q.out) velRef.current.set(Math.sin(q.yaw) * q.out, 0, Math.cos(q.yaw) * q.out);
+        if (q.next) { startStunt(startLanding(q.next, { x: q.x, y: q.y, z: q.z }, q.yaw, 0, walkGroundAt, () => true)); terrainFoley.playLanding(terrainEval.terrainCategory, 8, false); }
+      }
+      velYRef.current = 0; wasGroundedRef.current = true; fallFromRef.current = feetYRef.current; phaseRef.current = 'none'; activityRuntime.phase = 'none';
+      updateTouch([], here.x, here.y, here.z, avatarYawRef.current, dt, { free: false, pushing: false, moving: false, freeHands: { l: false, r: false }, crouch: false });
+      isMoving = false; speed = 0;
     } else {
 
     // ---------- Grounded / coyote / jump buffer ----------
@@ -1728,6 +1854,18 @@ export const BuilderController: React.FC = () => {
       playerPosRef.current.z,
       state.blueprint
     );
+
+    // What is ahead decides: a jump, or a way over, under, up or through (engine/downtown/parkour).
+    const solidNear: Block[] = DOWNTOWN_ACTIVE ? blocksNear(playerPosRef.current.x, playerPosRef.current.z, feetYRef.current, useInteractiveAssetsStore.getState().items) : [];
+    const handsFull = carried.place === 'hands' || !!carry, placing = !!useInteractiveAssetsStore.getState().placingSpecId;
+    if (DOWNTOWN_ACTIVE && grounded && !handsFull && !placing && !stunt.on) {
+      const p = playerPosRef.current, jump = jumpBufferRef.current > 0, sp = Math.hypot(velRef.current.x, velRef.current.z), yaw = hasInput ? Math.atan2(move.x, move.z) : avatarYawRef.current;
+      const ask = { x: p.x, y: feetYRef.current, z: p.z, yaw, speed: hasInput ? (isCrouching && wantsRun ? Math.max(sp, 6.5) : sp) : 0, jump, crouch: isCrouching };
+      let next = planStunt(ask, solidNear, walkGroundAt, (x, z) => !!worldSolids.current?.steep?.(x, z));
+      if (jump) { const hang = barsNear(BARS, p.x, feetYRef.current, p.z, avatarYawRef.current), side = keys['KeyA'] || keys['KeyD'] || keys['ArrowLeft'] || keys['ArrowRight'] ? barsNear(LEDGES, p.x, feetYRef.current, p.z, avatarYawRef.current) : null; next = side ?? hang ?? next; }
+      if (!next && hasInput && !isCrouching && sp < 7.5) next = gapAhead(ask, solidNear);
+      if (next) { startStunt(next); jumpBufferRef.current = 0; velRef.current.set(0, 0, 0); terrainFoley.playJump(terrainEval.terrainCategory, insideHouseNow, false); }
+    }
 
     if (jumpBufferRef.current > 0 && coyoteRef.current > 0) {
       velYRef.current = JUMP_VELOCITY * terrainEval.jumpBoostMult;
@@ -1832,7 +1970,11 @@ export const BuilderController: React.FC = () => {
       // ...and around solid world tiles (fences, garden walls, benches): slides, keeping the tangential part
       const tiled = moveCircleVsTiles(tileWorld, fromX, fromZ, again.x, again.z, PLAYER_RADIUS_FT, avatarTileBody.ghost);
       // ...and around town traffic (car bodies, walkers): she can't walk through them, they push her aside.
-      const clear = resolveTrafficCollision(tiled.x, tiled.z, PLAYER_RADIUS_FT);
+      const traffic = resolveTrafficCollision(tiled.x, tiled.z, PLAYER_RADIUS_FT);
+      // ...and around placed 3D pieces (walls, closed doors, furniture, parked vehicles) and the demo town.
+      const placed = resolveAssetCollision(fromX, fromZ, traffic.x, traffic.z, PLAYER_RADIUS_FT, useInteractiveAssetsStore.getState().items, feetYRef.current - getWalkHeight(traffic.x, traffic.z));
+      let clear = resolveWorldSolids(fromX, fromZ, placed.x, placed.z, PLAYER_RADIUS_FT, DOWNTOWN_ACTIVE ? feetYRef.current : 0);
+      if (crouchBlendRef.current > 0.2 && solidNear.length) clear = roomToBend(solidNear, clear.x, clear.z, avatarYawRef.current, feetYRef.current, crouchBlendRef.current);
       playerPosRef.current.x = clear.x;
       playerPosRef.current.z = clear.z;
     }
@@ -1847,7 +1989,11 @@ export const BuilderController: React.FC = () => {
       const real = Math.hypot(vel.x, vel.z);
       // Expressions: a push-out (moved far faster than she walked) or walking smack into something.
       if (real > intendedSpeed + 3) pulseExpression('surprised', now);
-      else if (bumpRef.current.update(intendedSpeed, real, now)) pulseExpression('surprised', now);
+      else if (bumpRef.current.update(intendedSpeed, real, now)) {
+        pulseExpression('surprised', now);
+        const p = playerPosRef.current;
+        if (DOWNTOWN_ACTIVE && intendedSpeed > 9 && wasGroundedRef.current && !stunt.on) startStunt(startLanding(bumpInto(now / 1000), { x: p.x, y: feetYRef.current, z: p.z }, avatarYawRef.current, 0, walkGroundAt, (x, z) => isClear(solidNear, x, z, feetYRef.current, 0.8)));
+      }
       if (real > intendedSpeed + 1e-6) {
         const k = intendedSpeed / real;
         vel.x *= k;
@@ -1872,11 +2018,15 @@ export const BuilderController: React.FC = () => {
       }
     }
 
+    if (cameraHandoff.faceTo !== null) { buildFaceYawRef.current = cameraHandoff.faceTo; buildFaceUntilRef.current = now + 120; }
     // Face the camera look direction when idle/turning camera, or steer smoothly along movement
     if (!isMoving && !hasInput) {
       const idleTargetYaw =
         buildFaceUntilRef.current > now ? buildFaceYawRef.current : camYawRef.current + Math.PI;
-      avatarYawRef.current += angleDelta(avatarYawRef.current, idleTargetYaw) * damp(10, dt);
+      // In town the head goes first: the feet stay put until the player looks well past a shoulder, then the body steps round.
+      const past = Math.abs(angleDelta(avatarYawRef.current, idleTargetYaw));
+      if (past > 1.35 || buildFaceUntilRef.current > now) turnInPlaceRef.current = true; else if (past < 0.12) turnInPlaceRef.current = false;
+      if (!DOWNTOWN_ACTIVE || turnInPlaceRef.current) avatarYawRef.current += angleDelta(avatarYawRef.current, idleTargetYaw) * damp(DOWNTOWN_ACTIVE ? 5 : 10, dt);
     }
     if (hasInput || isMoving) {
       const targetAvatarYaw = hasInput ? Math.atan2(move.x, move.z) : Math.atan2(vel.x, vel.z);
@@ -1891,23 +2041,15 @@ export const BuilderController: React.FC = () => {
         THREE.MathUtils.lerp(1, 0.72, crouchBlendRef.current);
       const prevBob = walkBobRef.current;
       walkBobRef.current += dt * (speed / strideFt) * Math.PI * 2;
-      // Footsteps fire when a sole actually strikes the ground (phases read off the base skeleton), not on a timer.
-      const stepGait = crouchBlendRef.current > 0.5 ? 'crouchwalk' : runBlendRef.current > 0.5 ? 'run' : 'walk';
-      const shoe = playerShoe;
-      // Switching gait (walk <-> run contact phases) can bring the same foot round twice: feet always alternate.
-      const struck = (grounded ? stepsBetween(prevBob, walkBobRef.current, footContactPhases(stepGait, shoe)) : []).filter(
-        (f) => f !== lastStepFootRef.current && ((lastStepFootRef.current = f), true)
-      );
-      if (struck.length) {
-        // A rug softens footsteps to the quiet (crouch) level.
-        const onRug = softFootstepsAt(avatarTileWorld(), playerPosRef.current.x, playerPosRef.current.z);
-        const cadence = isCrouching || onRug ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk';
-        const av = character.avatar;
-        const voice = footstepVoice(shoe, av?.bodyType, av?.heightScale);
-        terrainFoley.playFootstep(terrainEval.terrainCategory, cadence, insideHouseNow, voice, struck[struck.length - 1]);
-        lastStepPhaseRef.current += struck.length;
-      }
-    }
+      // The step itself is heard when the drawn shoe lands (engine/footfall, called by the avatar).
+      stepSoundRef.current = grounded
+        ? () => {
+            const onRug = softFootstepsAt(avatarTileWorld(), playerPosRef.current.x, playerPosRef.current.z); // a rug softens steps
+            const av = character.avatar;
+            return { terrain: terrainEval.terrainCategory, inside: insideHouseNow, cadence: isCrouching || onRug ? 'crouch' : wantsRun && !heavyLoad ? 'run' : 'walk', voice: footstepVoice(playerShoe, av?.bodyType, av?.heightScale) };
+          }
+        : null;
+    } else stepSoundRef.current = null;
 
     // ---------- Vertical: gravity, Wind-Glider slow-fall, landing ----------
     const g = velYRef.current < 0 ? GRAVITY * FALL_GRAVITY_MULT : GRAVITY;
@@ -1925,6 +2067,14 @@ export const BuilderController: React.FC = () => {
     feet.velY = velYRef.current;
     feet.grounded = wasGroundedRef.current;
     const impact = settleFeetOnGround(feet, walkGroundAt(playerPosRef.current.x, playerPosRef.current.z, feetYRef.current));
+    if (DOWNTOWN_ACTIVE) {
+      const p = playerPosRef.current, drop = fallFromRef.current - feet.feetY;
+      onSteepRef.current = !!worldSolids.current?.steep?.(p.x, p.z);
+      if (feet.grounded && !onSteepRef.current && (!wasGroundedRef.current || drop > 3) && !stunt.on) { const kind = landingFor(drop, Math.hypot(vel.x, vel.z)); if (kind) startStunt(startLanding(kind, { x: p.x, y: feet.feetY, z: p.z }, avatarYawRef.current, 0, walkGroundAt, (x, z) => isClear(solidNear, x, z, feet.feetY, 0.8))); }
+      fallFromRef.current = feet.grounded && !onSteepRef.current ? feet.feetY : Math.max(fallFromRef.current, feet.feetY);
+      const lit = playerHold.kind !== null;
+      updateTouch(solidNear, p.x, feet.feetY, p.z, avatarYawRef.current, dt, { free: feet.grounded && !handsFull && !placing && !stunt.on, pushing: hasInput, moving: speed > 1.2, freeHands: { l: true, r: !lit }, crouch: isCrouching });
+    }
     if (impact > 1.8) {
       terrainFoley.playLanding(terrainEval.terrainCategory, impact, insideHouseNow);
     }
@@ -1985,7 +2135,7 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.walkPhase = walkBobRef.current;
     avatarAnimRef.current.isMoving = isMoving;
     avatarAnimRef.current.isRunning = speed > (WALK_SPEED + RUN_SPEED) / 2;
-    avatarAnimRef.current.isJumping = isAirborneNow;
+    avatarAnimRef.current.isJumping = (isAirborneNow || (DOWNTOWN_ACTIVE && onSteepRef.current)) && !climb.on && !stunt.on;
     avatarAnimRef.current.isCrouching = isCrouching;
     avatarAnimRef.current.moveBlend = moveBlendRef.current;
     avatarAnimRef.current.runBlend = runBlendRef.current;
@@ -1995,6 +2145,8 @@ export const BuilderController: React.FC = () => {
     avatarAnimRef.current.skidding = skidding;
     avatarAnimRef.current.skidBlend = skidBlendRef.current;
     avatarAnimRef.current.swing = swingRef.current;
+    // The head turns to where the player looks. Looking straight behind, it comes back to the front.
+    if (DOWNTOWN_ACTIVE) { const q = angleDelta(avatarYawRef.current, camYawRef.current + Math.PI), back = THREE.MathUtils.smoothstep(Math.abs(q), 1.9, 2.6); (avatarAnimRef.current as { gaze?: { yaw: number; pitch: number } }).gaze = { yaw: THREE.MathUtils.clamp(q, -1.3, 1.3) * (1 - back), pitch: THREE.MathUtils.clamp(-(camPitchRef.current + 0.28) * 0.8, -0.45, 0.4) * (1 - back) }; }
 
     const ps = poseStateRef.current;
     const pose = (
@@ -2007,7 +2159,7 @@ export const BuilderController: React.FC = () => {
 
     if (avatarGroupRef.current) {
       avatarGroupRef.current.position.copy(playerPosRef.current);
-      avatarGroupRef.current.rotation.y = avatarYawRef.current;
+      avatarGroupRef.current.rotation.set(0, avatarYawRef.current, 0);
     }
     // Sit / lie offsets live on an inner group so they never fight the walking yaw
     if (poseGroupRef.current) {
@@ -2092,8 +2244,30 @@ export const BuilderController: React.FC = () => {
             Math.cos(viewYaw) * Math.cos(p)
           )
           .normalize();
+      // Hills and rock faces: march the boom and stop short of the first point that dips under the ground
+      const hillBoom = (d: THREE.Vector3) => {
+        for (let l = 1.5; l < camDistRef.current; l += 1) {
+          if (focus.y + d.y * l < getGroundHeight(focus.x + d.x * l, focus.z + d.z * l) + 0.8) return Math.max(1.2, l - 1);
+        }
+        return camDistRef.current;
+      };
+      // Landed at the foot of a drop with the rock right behind the camera: swing round to the open side so the landing is seen.
+      const act = stunt.on;
+      if (act && (act.kind === 'hero' || act.kind === 'land' || act.kind === 'roll' || act.kind === 'fall') && hillBoom(boomDir(basePitch, camProbeVec.current)) < 8) {
+        const open = (k: number) => {
+          let n = 0;
+          for (const a of [0.6, 1.1, 1.6]) n += hillBoom(boomDir(basePitch, camProbeVec.current).applyAxisAngle(camera.up, a * k));
+          return n;
+        };
+        camYawRef.current += (open(1) >= open(-1) ? 1 : -1) * 2 * dt;
+      }
       const tileBoom = (d: THREE.Vector3) =>
-        clampCameraBoomToTileWalls(tileWorld, shoulderFocusX, focus.y, shoulderFocusZ, d.x, d.y, d.z, camDistRef.current, tileGroundY, tileWallHeightFt);
+        Math.min(
+          hillBoom(d),
+          clampCameraBoomToTileWalls(tileWorld, shoulderFocusX, focus.y, shoulderFocusZ, d.x, d.y, d.z, camDistRef.current, tileGroundY, tileWallHeightFt),
+          clampBoomToAssets(shoulderFocusX, focus.y, shoulderFocusZ, d.x, d.y, d.z, camDistRef.current, useInteractiveAssetsStore.getState().items),
+          clampBoomToAssets(shoulderFocusX, focus.y, shoulderFocusZ, d.x, d.y, d.z, camDistRef.current, townPiecesNear(focus.x, focus.z))
+        );
       // Roofless rooms (tile house walls): when the walls would squeeze the boom so close that she is hidden,
       // tilt it up over the wall tops instead, so the view looks down into the room at her.
       const needFt = Math.min(camDistRef.current, INDOOR_VIEW_FT);
@@ -2153,16 +2327,6 @@ export const BuilderController: React.FC = () => {
         allowed,
         tileBoom(dir)
       );
-      // Hills: march the boom and stop short of the first point that dips under the terrain
-      for (let d = 1.5; d < allowed; d += 1) {
-        const sx = focus.x + dir.x * d;
-        const sy = focus.y + dir.y * d;
-        const sz = focus.z + dir.z * d;
-        if (sy < getGroundHeight(sx, sz) + 0.8) {
-          allowed = Math.max(1.2, d - 1);
-          break;
-        }
-      }
       // Snap in instantly (no clipping), ease back out gently
       if (allowed < camClampedDistRef.current) {
         camClampedDistRef.current = allowed;
@@ -2430,33 +2594,23 @@ export const BuilderController: React.FC = () => {
   return (
     <>
       {/* === THIRD-PERSON CUSTOMIZABLE AVATAR === */}
-      {cameraPerspective === 'third' && (
+      {(cameraPerspective === 'third' || inCar) && (
         <group ref={avatarGroupRef} userData={{ isPlayerAvatar: true, noGlow: true }}>
           <group ref={poseGroupRef}>
-            {character.animatedModelId &&
-            character.animatedModelId !== 'custom' &&
-            !isModularRigModelId(character.animatedModelId) ? (
-              <AnimatedPackAvatar
-                modelId={character.animatedModelId}
-                appearance={character}
-                animStateRef={avatarAnimRef}
-              />
-            ) : (
-              <CozyAvatar
+            <Person
                 appearance={character}
                 activeTool={activeTool}
                 paintColor={paintColor}
                 animStateRef={avatarAnimRef}
                 heldOverride={heldOverride}
               />
-            )}
             {carryState && <CarriedThing carry={carryState} activityPose={activityPose} />}
           </group>
         </group>
       )}
 
       {/* === FIRST-PERSON IN-HAND TOOL VIEWMODEL (when toggled via V or full zoom-in) === */}
-      {cameraPerspective === 'first' && (
+      {cameraPerspective === 'first' && !inCar && (
         <group ref={handGroupRef} renderOrder={999} userData={{ noGlow: true }}>
           {activeTool === 'paintbrush' && (
             <group rotation={[0.35, -0.25, 0.18]} scale={0.95}>

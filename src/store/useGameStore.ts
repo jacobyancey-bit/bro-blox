@@ -1,3 +1,4 @@
+import { setVoiceVolume } from '../engine/avatarVoice';
 import { create } from 'zustand';
 import { BOT_LOW_GFX } from '../testing/botFlags';
 import {
@@ -1084,6 +1085,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
     toggleMute: () => {
       const next = !get().isMuted;
       soundFX.muted = next;
+      setVoiceVolume(next ? 0 : 0.8);
       set({ isMuted: next });
     },
     setHoveredPart: (hoveredPart) => set({ hoveredPart }),

@@ -1,3 +1,4 @@
+import { worldOut } from './soundBus';
 import { kenneySamples } from './kenneySamplePlayer';
 
 /**
@@ -57,7 +58,7 @@ class CozySoundEngine {
 
     osc.connect(filter);
     overtone.connect(overGain).connect(filter);
-    filter.connect(gain).connect(ctx.destination);
+    filter.connect(gain).connect(worldOut(ctx));
 
     osc.start(startTime);
     overtone.start(startTime);
@@ -79,7 +80,7 @@ class CozySoundEngine {
     osc.frequency.exponentialRampToValueAtTime(62, now + 0.085);
     gain.gain.setValueAtTime(0.24, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + 0.12);
 
@@ -102,7 +103,7 @@ class CozySoundEngine {
     filter.frequency.setValueAtTime(1600, now);
     gain.gain.setValueAtTime(0.08, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.connect(filter).connect(gain).connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + 0.12);
     this.playMarimbaNote(ctx, 880, now + 0.07, 0.07, 0.05);
@@ -131,7 +132,7 @@ class CozySoundEngine {
     const gain = ctx.createGain();
     gain.gain.value = 0.09;
 
-    noise.connect(filter).connect(gain).connect(ctx.destination);
+    noise.connect(filter).connect(gain).connect(worldOut(ctx));
     noise.start();
   }
 
@@ -159,7 +160,7 @@ class CozySoundEngine {
     gain.gain.setValueAtTime(0.001, now);
     gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + 0.1);
   }
@@ -205,7 +206,7 @@ class CozySoundEngine {
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.14, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(worldOut(ctx));
       osc.start(now);
       osc.stop(now + 0.25);
     });

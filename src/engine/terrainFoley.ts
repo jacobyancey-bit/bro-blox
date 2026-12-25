@@ -1,3 +1,4 @@
+import { worldOut } from './soundBus';
 import type { TerrainCategory } from '../data/biomeRulesets';
 import { soundFX } from './soundEffects';
 import { kenneySamples, type KenneyBankId } from './kenneySamplePlayer';
@@ -252,7 +253,7 @@ class TerrainFoleyEngine {
       g.gain.linearRampToValueAtTime(0.11 * masterVol, now + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0008, now + profile.noiseDurationSec);
 
-      src.connect(filter).connect(g).connect(ctx.destination);
+      src.connect(filter).connect(g).connect(worldOut(ctx));
       src.start(now, Math.random() * 0.08, profile.noiseDurationSec + 0.02);
     }
 
@@ -268,7 +269,7 @@ class TerrainFoleyEngine {
       hg.gain.setValueAtTime(0.0001, now);
       hg.gain.linearRampToValueAtTime(0.045 * masterVol, now + 0.008);
       hg.gain.exponentialRampToValueAtTime(0.0008, now + 0.06);
-      heel.connect(hp).connect(hg).connect(ctx.destination);
+      heel.connect(hp).connect(hg).connect(worldOut(ctx));
       heel.start(now, Math.random() * 0.08, 0.07);
     }
 
@@ -283,7 +284,7 @@ class TerrainFoleyEngine {
       cg.gain.setValueAtTime(0.0001, now + 0.015);
       cg.gain.linearRampToValueAtTime(0.055 * masterVol, now + 0.024);
       cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
-      crunch.connect(hp).connect(cg).connect(ctx.destination);
+      crunch.connect(hp).connect(cg).connect(worldOut(ctx));
       crunch.start(now + 0.015, Math.random() * 0.1, 0.07);
     }
 
@@ -300,7 +301,7 @@ class TerrainFoleyEngine {
         dg.gain.setValueAtTime(0.0001, t0);
         dg.gain.linearRampToValueAtTime(0.055 * masterVol, t0 + 0.008);
         dg.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.065);
-        drop.connect(dg).connect(ctx.destination);
+        drop.connect(dg).connect(worldOut(ctx));
         drop.start(t0);
         drop.stop(t0 + 0.07);
       }
@@ -398,7 +399,7 @@ class TerrainFoleyEngine {
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.075, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
-    osc.connect(g).connect(ctx.destination);
+    osc.connect(g).connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + 0.14);
   }
@@ -444,7 +445,7 @@ class TerrainFoleyEngine {
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.12, now + 0.03);
     g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
-    src.connect(bp).connect(g).connect(ctx.destination);
+    src.connect(bp).connect(g).connect(worldOut(ctx));
     src.start(now, 0, 0.22);
   }
 }

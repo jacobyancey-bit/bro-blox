@@ -1,0 +1,234 @@
+{
+ "car_sedan_4door": {
+  "source": ".work/night1/staged/car_sedan_4door/car_sedan_4door.glb",
+  "sourceSha256": "5b336085137c7669dbbfecbba664c7dff8162822d9e312ad991b800510d97a3b",
+  "size": [
+   7.53,
+   4.88,
+   15.4
+  ],
+  "driver": [
+   1.14,
+   1.551,
+   -0.236
+  ],
+  "wheel": {
+   "c": [
+    1.14,
+    2.769,
+    1.064
+   ],
+   "n": [
+    0,
+    0.438,
+    -0.899
+   ],
+   "r": 0.655
+  },
+  "seatSlide": 0.9,
+  "wheelPull": 0.31,
+  "trunk": true,
+  "doors": [
+   "Door_Leaf_Driver",
+   "Door_Leaf_Passenger",
+   "Door_Leaf_Rear_L",
+   "Door_Leaf_Rear_R"
+  ],
+  "triangles": 124023,
+  "was": 527140,
+  "draws": 48,
+  "textured": 0
+ },
+ "car_coupe_2plus2": {
+  "source": ".work/night1/staged/car_coupe_2plus2/car_coupe_2plus2.glb",
+  "sourceSha256": "ddce46fe1cd8f5aaf0f70059721b8906920e26e8322d1c4547802671c03253c9",
+  "size": [
+   7.16,
+   4.24,
+   13.94
+  ],
+  "driver": [
+   1.107,
+   0.878,
+   -0.669
+  ],
+  "wheel": {
+   "c": [
+    1.1,
+    2.462,
+    0.631
+   ],
+   "n": [
+    0,
+    0.423,
+    -0.906
+   ],
+   "r": 0.648
+  },
+  "seatSlide": 0.9,
+  "wheelPull": 0.05,
+  "trunk": false,
+  "doors": [
+   "Door_Leaf_Driver",
+   "Door_Leaf_Passenger"
+  ],
+  "triangles": 119839,
+  "was": 471610,
+  "draws": 37,
+  "textured": 0
+ },
+ "car_coupe_midengine": {
+  "source": ".work/night1/staged/car_coupe_midengine/car_coupe_midengine.glb",
+  "sourceSha256": "e926664c4a90c376329d22e92301a87fee6c50270365d4539c563f73b2f266c1",
+  "size": [
+   7.56,
+   4.19,
+   14.46
+  ],
+  "driver": [
+   1.188,
+   0.775,
+   -0.376
+  ],
+  "wheel": {
+   "c": [
+    1.182,
+    2.442,
+    0.924
+   ],
+   "n": [
+    0,
+    0.423,
+    -0.906
+   ],
+   "r": 0.649
+  },
+  "seatSlide": 0.66,
+  "wheelPull": 0,
+  "trunk": false,
+  "doors": [
+   "Door_Leaf_Driver",
+   "Door_Leaf_Passenger"
+  ],
+  "triangles": 120263,
+  "was": 485290,
+  "draws": 37,
+  "textured": 0
+ },
+ "car_coupe_sport2": {
+  "source": ".work/night1/staged/car_coupe_sport2/car_coupe_sport2.glb",
+  "sourceSha256": "e7adb2ead374a7f23fbea4f86c0edf4903f247bca28c9eec109e6fde7face69c",
+  "size": [
+   7.3,
+   4.12,
+   14.31
+  ],
+  "driver": [
+   1.156,
+   0.811,
+   -1.538
+  ],
+  "wheel": {
+   "c": [
+    1.147,
+    2.5,
+    -0.238
+   ],
+   "n": [
+    0,
+    0.423,
+    -0.906
+   ],
+   "r": 0.646
+  },
+  "seatSlide": 0.74,
+  "wheelPull": 0,
+  "trunk": false,
+  "doors": [
+   "Door_Leaf_Driver",
+   "Door_Leaf_Passenger"
+  ],
+  "triangles": 119267,
+  "was": 469120,
+  "draws": 37,
+  "textured": 0
+ },
+ "car_liftback_5door": {
+  "source": ".work/night1/staged/car_liftback_5door/car_liftback_5door.glb",
+  "sourceSha256": "deaf02dfd9c0b6a1ed4145b3d8daac3cd9c1d5ed718f0254eb6fdf49400df1f0",
+  "size": [
+   7.68,
+   4.76,
+   16.37
+  ],
+  "driver": [
+   1.188,
+   1.467,
+   0.168
+  ],
+  "wheel": {
+   "c": [
+    1.184,
+    2.789,
+    1.468
+   ],
+   "n": [
+    0,
+    0.423,
+    -0.906
+   ],
+   "r": 0.651
+  },
+  "seatSlide": 0.9,
+  "wheelPull": 0.02,
+  "trunk": false,
+  "doors": [
+   "Door_Leaf_Driver",
+   "Door_Leaf_Passenger",
+   "Door_Leaf_Rear_L",
+   "Door_Leaf_Rear_R"
+  ],
+  "triangles": 127700,
+  "was": 528256,
+  "draws": 45,
+  "textured": 0
+ },
+ "car_roadster_gt": {
+  "source": ".work/night1/staged/car_roadster_gt/car_roadster_gt.glb",
+  "sourceSha256": "d15ca3a816b5d5f4f449f47869c02cfb3f892b1fa8f90d9ba97d5016798cf1e9",
+  "size": [
+   7.7,
+   4.21,
+   14.87
+  ],
+  "driver": [
+   1.21,
+   0.775,
+   -1.664
+  ],
+  "wheel": {
+   "c": [
+    1.205,
+    2.553,
+    -0.364
+   ],
+   "n": [
+    0,
+    0.423,
+    -0.906
+   ],
+   "r": 0.65
+  },
+  "seatSlide": 0.9,
+  "wheelPull": 0.02,
+  "trunk": false,
+  "doors": [
+   "Door_Leaf_Driver",
+   "Door_Leaf_Passenger"
+  ],
+  "triangles": 116316,
+  "was": 450134,
+  "draws": 37,
+  "textured": 0
+ }
+}

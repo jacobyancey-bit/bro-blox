@@ -3,6 +3,7 @@ import { REAL_TERRAIN_AREA } from '../world/heightmapFormat';
 import { TERRAIN_HALF } from '../world/terrain';
 import { TOWN_LAYOUT } from '../data/townLayout';
 import { ACTIVE_WORLD_SQUARES, HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE, clampToSquares } from '../world/worldSquare';
+import { DOWNTOWN_ACTIVE, DOWNTOWN_BOUNDS } from './downtown/flag';
 import { STREAM_LIMIT_CORNERS } from '../world/squareStream';
 
 export interface CollisionResult {
@@ -117,6 +118,10 @@ export function resolvePlayerWallCollision(
     const clamped = clampToSquares(px, pz, squares, radiusFt);
     px = clamped.x;
     pz = clamped.z;
+  } else if (DOWNTOWN_ACTIVE) {
+    const b = DOWNTOWN_BOUNDS;
+    px = Math.max(b.minX, Math.min(b.maxX, px));
+    pz = Math.max(b.minZ, Math.min(b.maxZ, pz));
   } else if (REAL_TERRAIN_AREA) {
     // ?map=<area>: real terrain covers the whole 3,200 ft heightmap; the edge of the data is the edge of the world
     const lim = TERRAIN_HALF - 10;

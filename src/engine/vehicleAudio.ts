@@ -1,3 +1,6 @@
+import { worldOut } from './soundBus';
+import { vehicleSpec } from './vehicleRatings';
+import { townCarOf } from './vehicleRules';
 export type VehicleEngineProfile = 'v8' | 'inline4' | 'ev_dual';
 export type VehicleTireProfile = 'offroad' | 'street';
 export type VehicleTerrainKind = 'asphalt' | 'dirt' | 'grass' | 'snow';
@@ -37,6 +40,9 @@ export function resolveVehicleEngineProfile(
   if (engineSlotId === 'mod_truck_engine_v8') return 'v8';
   if (chassisSpecId === 'base_chassis_van') return 'ev_dual';
   if (chassisSpecId === 'base_chassis_car_sedan') return 'inline4';
+  // An approved car sounds like the engine it has.
+  const town = townCarOf(chassisSpecId);
+  if (town) { const e = vehicleSpec(town)?.engine ?? ''; return /electric/i.test(e) ? 'ev_dual' : /V8|V10|V12/i.test(e) ? 'v8' : 'inline4'; }
   return 'v8';
 }
 
@@ -223,7 +229,7 @@ class ProceduralVehicleAudioEngine {
       gain.gain.linearRampToValueAtTime(0.085, t0 + 0.005);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.045);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(worldOut(ctx));
       osc.start(t0);
       osc.stop(t0 + 0.05);
     });
@@ -242,7 +248,7 @@ class ProceduralVehicleAudioEngine {
     gain.gain.linearRampToValueAtTime(open ? 0.11 : 0.16, now + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + 0.14);
   }
@@ -262,7 +268,7 @@ class ProceduralVehicleAudioEngine {
       gain.gain.linearRampToValueAtTime(0.07, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(worldOut(ctx));
       osc.start(now);
       osc.stop(now + 0.35);
       return;
@@ -279,7 +285,7 @@ class ProceduralVehicleAudioEngine {
       gain.gain.linearRampToValueAtTime(0.08, t0 + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(worldOut(ctx));
       osc.start(t0);
       osc.stop(t0 + 0.08);
     }
@@ -317,7 +323,7 @@ class ProceduralVehicleAudioEngine {
     tireGain.gain.setValueAtTime(0.0001, now);
     noise.connect(tireFilter);
     tireFilter.connect(tireGain);
-    tireGain.connect(ctx.destination);
+    tireGain.connect(worldOut(ctx));
 
     // 2. Peel-out screech/gravel spray (silent unless Space + W/S burnout)
     const peelOsc = ctx.createOscillator();
@@ -332,7 +338,7 @@ class ProceduralVehicleAudioEngine {
     peelOsc.connect(peelFilter);
     noise.connect(peelFilter);
     peelFilter.connect(peelGain);
-    peelGain.connect(ctx.destination);
+    peelGain.connect(worldOut(ctx));
 
     // 3. Nintendo / Mario Kart engine voice: warm musical triangle + soft octave pulse
     // shaped by a bouncy "putt-putt" LFO and warm low-pass formant (zero static/buzz)
@@ -367,7 +373,7 @@ class ProceduralVehicleAudioEngine {
     harmOsc.connect(subGain);
     subGain.connect(exhaustFilter);
     exhaustFilter.connect(exhaustGain);
-    exhaustGain.connect(ctx.destination);
+    exhaustGain.connect(worldOut(ctx));
 
     noise.start(now);
     peelOsc.start(now);

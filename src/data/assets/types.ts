@@ -60,4 +60,10 @@ export interface InteractiveAssetSpec {
   sockets: AssetSocketSpec[];
   /** Axis-aligned local collider boxes (leaves doorways/walkways clear for 0.85 ft avatar radius) */
   colliders: AssetColliderBox[];
+  /** Hangs on a wall face or from the ceiling instead of standing on the floor */
+  mount?: 'wall' | 'ceiling';
+  /** Height of the model origin above the floor in feet (ceiling items default to just under an 8 ft ceiling) */
+  mountHeightFt?: number;
+  /** Wall items whose origin is at their center instead of their back: distance from origin to back in feet */
+  wallInsetFt?: number;
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { CozyAvatar } from '../canvas/CozyAvatar';
+import { RetiredDoll as CozyAvatar } from '../canvas/CozyAvatar';
 import { ALL_GALLERY_TILES, NPC_TILES, type GalleryTile } from './avatarGalleryTiles';
 import { hairModelCache } from '../canvas/HairModelMesh';
 

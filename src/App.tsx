@@ -7,7 +7,7 @@ import { TILE_LAB_ACTIVE } from './engine/tileLab';
 import { TileLabScene } from './components/canvas/TileLabScene';
 import { TileLabPanel } from './components/ui/TileLabPanel';
 import { TopBar } from './components/ui/TopBar';
-import { AvatarCreatorDrawer } from './components/ui/AvatarCreatorDrawer';
+import { AvatarMenu } from './components/ui/AvatarMenu';
 import { useAvatarCreatorStore } from './store/useAvatarCreatorStore';
 import { InspectorCard } from './components/ui/InspectorCard';
 import { CameraNavBar } from './components/ui/CameraNavBar';
@@ -37,7 +37,6 @@ import { initAssetManifests, registerRuntimeGlb } from './engine/assetLoader';
 // Code-split heavy modals so initial page load & memory footprint stay fast!
 const FreeHomesModal = lazy(() => import('./components/ui/Modals').then((m) => ({ default: m.FreeHomesModal })));
 const FieldGuideModal = lazy(() => import('./components/ui/Modals').then((m) => ({ default: m.FieldGuideModal })));
-const CharacterCreatorModal = lazy(() => import('./components/ui/CharacterCreatorModal').then((m) => ({ default: m.CharacterCreatorModal })));
 const JobsModal = lazy(() => import('./components/ui/JobsModal').then((m) => ({ default: m.JobsModal })));
 const ShopModal = lazy(() => import('./components/ui/ShopModal').then((m) => ({ default: m.ShopModal })));
 const RepairCompanyModal = lazy(() => import('./components/ui/RepairCompanyModal').then((m) => ({ default: m.RepairCompanyModal })));
@@ -274,7 +273,7 @@ export const App: React.FC = () => {
           {terrainReady ? <TileLabScene /> : <div className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-[#5c7c66]">Opening the Tile Lab…</div>}
         </SceneErrorBoundary>
         <TileLabPanel />
-        <AvatarCreatorDrawer />
+        <AvatarMenu showToggle />
       </div>
     );
   }
@@ -315,7 +314,7 @@ export const App: React.FC = () => {
           {hudAll && <WeatherWidget />}
           {hudAll && <ControlsHintBar />}
           {hudAll && <WaypointCompass />}
-          <AvatarCreatorDrawer showToggle={false} />
+          <AvatarMenu />
           <RadialMenu />
 
           {/* Shared Top-Center Stack: Tutorial Banner + Floating Toast (no transform so fixed modals stay viewport-anchored!) */}
@@ -384,7 +383,6 @@ export const App: React.FC = () => {
       <Suspense fallback={null}>
         <FreeHomesModal />
         <FieldGuideModal />
-        <CharacterCreatorModal />
         <JobsModal />
         <ShopModal />
         <RepairCompanyModal />

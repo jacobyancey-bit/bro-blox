@@ -3,6 +3,7 @@
  * controller, and the shipping tile renderer / ghost / colliders on an in-memory world.
  * Nothing else from the world is mounted (no terrain, house, town, biomes, weather or vehicles).
  */
+import { ShaderWarmup } from './ShaderWarmup';
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
@@ -12,6 +13,10 @@ import { BuilderController } from './BuilderController';
 import { AvatarCreatorCamera } from './AvatarCreatorCamera';
 import { TileColliders, WorldTilesLayer, tileGhost } from './WorldTilesLayer';
 import { InteractiveAssetsLayer } from './InteractiveAssetsLayer';
+import { DowntownWorld } from './DowntownWorld';
+import { DOWNTOWN_ACTIVE } from '../../engine/downtown/flag';
+import { PLAYER_START } from '../../engine/downtown/layout';
+import { useInteractiveAssetsStore } from '../../store/useInteractiveAssetsStore';
 import { LabFootprintOverlay } from './LabFootprintOverlay';
 import { LabTransitionOverlay } from './LabTransitionOverlay';
 import { LabWallOverlay } from './LabWallOverlay';
@@ -25,8 +30,10 @@ import { AVATAR_STORAGE_KEY } from '../../engine/avatarAppearance';
 import type { CharacterAppearance, ModularLoadout, ModularSlotEquip, ModularSlotKey } from '../../types/character';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore';
+import { look as townLook } from '../../engine/downtown/weather';
 import { cameraHandoff } from '../../engine/cameraHandoff';
-import { BASE_GROUND_Y, setFlatGroundOverride } from '../../world/terrain';
+import { BASE_GROUND_Y, setFlatGroundOverride, setGroundHeightOverride } from '../../world/terrain';
+import { surfaceY } from '../../engine/downtown/ground';
 import { setTileGroundHeight } from '../../engine/worldTiles/tileGround';
 import { createDefaultTileRegistry } from '../../engine/worldTiles/registry';
 import { WorldTiles } from '../../engine/worldTiles/worldTiles';
@@ -64,7 +71,11 @@ import {
 
 // The whole lab world is flat: the avatar walks at y = 0 (walk height = ground − BASE_GROUND_Y) and
 // tiles build on y = 0 too. Installed at import time so the very first frame already uses it.
-if (TILE_LAB_ACTIVE) {
+if (TILE_LAB_ACTIVE && DOWNTOWN_ACTIVE) {
+  // Downtown has real ground: curbs, crowned streets, rises and hills (engine/downtown/ground).
+  setGroundHeightOverride((x, z) => BASE_GROUND_Y + LAB_GROUND_Y + surfaceY(x, z));
+  setTileGroundHeight((x, z) => LAB_GROUND_Y + surfaceY(x, z));
+} else if (TILE_LAB_ACTIVE) {
   setFlatGroundOverride(BASE_GROUND_Y + LAB_GROUND_Y);
   setTileGroundHeight(() => LAB_GROUND_Y);
 }
@@ -103,6 +114,7 @@ const GRID_Y = LAB_GROUND_Y + 0.004;
 
 const LabFloor: React.FC = () => {
   const showGrid = useTileLabStore((s) => s.showGrid);
+  const placing = useInteractiveAssetsStore((s) => !!s.placingSpecId);
   const { cx, cz } = { cx: LAB_CENTER_FT.x, cz: LAB_CENTER_FT.z };
 
   const fineLines = useMemo(() => {
@@ -147,6 +159,15 @@ const LabFloor: React.FC = () => {
     return merged;
   }, [cx, cz]);
 
+  if (DOWNTOWN_ACTIVE) {
+    return (
+      <group name="tile-lab-floor" visible={showGrid && placing}>
+        <mesh geometry={majorStrips} renderOrder={1}>
+          <meshBasicMaterial color="#6d5f41" transparent opacity={0.4} depthWrite={false} />
+        </mesh>
+      </group>
+    );
+  }
   return (
     <group name="tile-lab-floor">
       {/* Surround (a touch lower and darker so the 48 ft lot edge reads clearly) */}
@@ -202,10 +223,18 @@ const LIGHTING_CONFIG = {
   },
 } as const;
 
+/** Downtown at night has its own lamps, so the sky only has to fill the shadows: a cool, readable moonlight. */
+const TOWN_NIGHT = { ...LIGHTING_CONFIG.night, hemiSky: '#6f8dc8', hemiGround: '#33384a', hemiIntensity: 0.36, sunIntensity: 0.5 };
+const tmpOff = new THREE.Vector3();
+const mixTo = (a: number, b: number, k: number) => a + (b - a) * k, tintA = new THREE.Color();
+
 const LabLighting: React.FC = () => {
   const preset = useTileLabStore((s) => s.lightingPreset);
   const ambientBrightness = useTileLabStore((s) => s.ambientBrightness);
-  const cfg = LIGHTING_CONFIG[preset];
+  const cfg = DOWNTOWN_ACTIVE && preset === 'night' ? TOWN_NIGHT : LIGHTING_CONFIG[preset];
+  // The Night button sets the slider to 25 %; downtown that is the normal night.
+  const bright = DOWNTOWN_ACTIVE && preset === 'night' ? Math.min(2.4, 0.3 + ambientBrightness * 2.8) : ambientBrightness;
+  const hemi = useRef<THREE.HemisphereLight>(null), eased = useRef<{ off: THREE.Vector3; sun: number; hemi: number } | null>(null);
   const sun = useRef<THREE.DirectionalLight>(null);
   const { scene } = useThree();
   useLayoutEffect(() => {
@@ -217,7 +246,22 @@ const LabLighting: React.FC = () => {
     s.shadow.camera.updateProjectionMatrix();
     return () => void scene.remove(s.target);
   }, [scene]);
-  const half = LAB_SIZE_FT / 2 + 6; // shadow box hugs the chunk
+  const half = DOWNTOWN_ACTIVE ? 62 : LAB_SIZE_FT / 2 + 6; // shadow box hugs the chunk (or the player, downtown)
+  useFrame((_, dt) => {
+    const s = sun.current, h = hemi.current;
+    if (!DOWNTOWN_ACTIVE || !s || !h) return;
+    // Day turns to evening over a few seconds instead of in one frame.
+    const wantHemi = cfg.hemiIntensity * bright * 1.7 * townLook.hemi, wantSun = cfg.sunIntensity * bright * townLook.sun;
+    const q = (eased.current ??= { off: new THREE.Vector3().fromArray(cfg.sunOffset), sun: wantSun, hemi: wantHemi }), ease = 1 - Math.exp(-dt * 1.5);
+    q.off.lerp(tmpOff.fromArray(cfg.sunOffset), Math.abs(q.off.x - cfg.sunOffset[0]) < 0.02 ? 1 : ease); q.sun = mixTo(q.sun, wantSun, ease); q.hemi = mixTo(q.hemi, wantHemi, ease);
+    s.intensity = q.sun; h.intensity = q.hemi;
+    s.color.lerp(tintA.set(cfg.sunColor), ease); h.color.lerp(tintA.set(cfg.hemiSky), ease); h.groundColor.lerp(tintA.set(cfg.hemiGround), ease);
+    // Whole-texel steps, so shadows do not swim while she walks.
+    const step = (half * 2) / 2048 * 8, x = Math.round(cameraHandoff.playerPos.x / step) * step, z = Math.round(cameraHandoff.playerPos.z / step) * step;
+    s.position.set(x + q.off.x * 2.4, LAB_GROUND_Y + q.off.y * 2.4, z + q.off.z * 2.4);
+    s.target.position.set(x, LAB_GROUND_Y, z);
+    s.target.updateMatrixWorld();
+  });
   const skyColor = useMemo(() => {
     const c = new THREE.Color(cfg.sky);
     c.lerp(new THREE.Color('#070b14'), 1 - ambientBrightness);
@@ -226,7 +270,7 @@ const LabLighting: React.FC = () => {
   return (
     <>
       <color attach="background" args={[skyColor]} />
-      <hemisphereLight args={[cfg.hemiSky, cfg.hemiGround, cfg.hemiIntensity * ambientBrightness]} />
+      {DOWNTOWN_ACTIVE ? <hemisphereLight ref={hemi} args={['#eef6ff', '#9c9482', 1.4]} /> : <hemisphereLight args={[cfg.hemiSky, cfg.hemiGround, cfg.hemiIntensity * ambientBrightness]} />}
       <directionalLight
         ref={sun}
         position={[
@@ -234,8 +278,7 @@ const LabLighting: React.FC = () => {
           LAB_GROUND_Y + cfg.sunOffset[1],
           LAB_CENTER_FT.z + cfg.sunOffset[2],
         ]}
-        intensity={cfg.sunIntensity * ambientBrightness}
-        color={cfg.sunColor}
+        {...(DOWNTOWN_ACTIVE ? {} : { intensity: cfg.sunIntensity * ambientBrightness, color: cfg.sunColor })}
         castShadow
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
@@ -245,7 +288,7 @@ const LabLighting: React.FC = () => {
         shadow-camera-top={half}
         shadow-camera-bottom={-half}
         shadow-camera-near={1}
-        shadow-camera-far={90}
+        shadow-camera-far={DOWNTOWN_ACTIVE ? 220 : 90}
       />
     </>
   );
@@ -506,7 +549,13 @@ const LabBoot: React.FC = () => {
     tiles.setArchitectTiles(true); // the lab reviews hover in both views
     useWorldTileStore.setState({ rotation: 0 });
     useGameStore.getState().setMode('builder');
-    warpToLabTile(24, 26);
+    if (DOWNTOWN_ACTIVE) {
+      // The demo starts on the empty lot, facing Main Street, with nothing in hand.
+      tiles.setActive(false);
+      const game = useGameStore.getState();
+      game.requestBuilderWarp([PLAYER_START.x, LAB_GROUND_Y, PLAYER_START.z], Math.PI, 'your lot');
+      game.clearToast();
+    } else warpToLabTile(24, 26);
   }, [resetSeq]);
 
   useEffect(() => {
@@ -826,6 +875,7 @@ export const TileLabScene: React.FC = () => (
       </Physics>
       <WorldTilesLayer />
       <InteractiveAssetsLayer />
+      {DOWNTOWN_ACTIVE && <><ShaderWarmup /><DowntownWorld /></>}
       <LabWallOverlay />
       <LabFootprintOverlay />
       <LabTransitionOverlay />

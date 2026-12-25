@@ -5,6 +5,8 @@ import {
 } from '../../store/useInteractiveAssetsStore';
 import type { VehicleGear } from '../../engine/vehicleDrive';
 import type { VehicleTerrainKind } from '../../engine/vehicleAudio';
+import { WheelSetupPanel } from './WheelSetupPanel';
+import { useRadioStore } from '../../store/useRadioStore';
 import { getRadioStation } from '../../engine/vehicleRadio';
 
 interface DashSnapshot {
@@ -35,6 +37,7 @@ export const VehicleDashboardHud: React.FC = () => {
   const dashBrightness = veh?.dashBrightness ?? 1.0;
   const radioStationIndex = veh?.radioStationIndex ?? 0;
   const station = getRadioStation(radioStationIndex);
+  const onAir = useRadioStore((s) => s.now);
   const hasTruckBed =
     veh?.specId === 'base_chassis_truck' ||
     Boolean(veh?.assembly?.slots?.Socket_Bed?.includes('bed'));
@@ -229,7 +232,8 @@ export const VehicleDashboardHud: React.FC = () => {
           <span className="text-[10px] font-black tracking-wide text-[#38bdf8]">
             📻 {station.freq}
           </span>
-          <span className="truncate text-[9px] font-bold text-[#c5b7a3]">{station.name}</span>
+          <span className="max-w-full truncate text-[9px] font-bold text-[#c5b7a3]">{station.name}</span>
+          {onAir && <span className="max-w-full truncate text-[9px] font-semibold text-[#f6efe2]" data-testid="radio-now">{onAir.title}, {onAir.artist}</span>}
         </div>
         <button
           type="button"
@@ -278,6 +282,8 @@ export const VehicleDashboardHud: React.FC = () => {
           🔑 Key
         </button>
       </div>
+
+      <WheelSetupPanel uid={drivingVehicleUid} specId={veh.specId} />
 
       {/* Dash, Radio & Accessory Light Brightness Dimmer */}
       <div className="flex items-center justify-between gap-1.5 rounded-xl border border-[#4a4036] bg-[#1d1916] px-2 py-1 text-[10px] font-extrabold">

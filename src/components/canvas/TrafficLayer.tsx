@@ -7,7 +7,7 @@ import React, { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { CozyAvatar } from './CozyAvatar';
+import { Person } from './Person';
 import { stepTraffic, type Car, type Walker } from '../../engine/traffic/trafficSim';
 import { startTraffic, stopTraffic, trafficRuntime } from '../../engine/traffic/trafficRuntime';
 import { cameraHandoff } from '../../engine/cameraHandoff';
@@ -67,7 +67,7 @@ const WalkerView: React.FC<{ w: Walker }> = ({ w }) => {
   });
   return (
     <group ref={group} userData={{ noGlow: true, trafficWalker: w.id }}>
-      <CozyAvatar appearance={w.npc.appearance} animStateRef={anim as never} heldOverride="none" />
+      <Person appearance={w.npc.appearance} animStateRef={anim as never} heldOverride="none" />
     </group>
   );
 };
@@ -82,9 +82,17 @@ const CarView: React.FC<{ c: Car }> = ({ c }) => {
     scene.updateMatrixWorld(true);
     const whole = new THREE.Box3().setFromObject(scene);
     let s: THREE.Object3D | null = null;
+    let hp: THREE.Object3D | null = null;
     scene.traverse((o) => {
       if (!s && /^Seat_Driver/.test(o.name)) s = o;
+      if (!hp && /^Mount_Driver/.test(o.name)) hp = o;
     });
+    if (hp) {
+      // Mount_Driver is the driver's hip point on the cushion top (transport factory), the exact seat reference.
+      const p = new THREE.Vector3();
+      (hp as THREE.Object3D).getWorldPosition(p);
+      return { seat: { x: p.x, y: p.y, z: p.z }, len: whole.max.z - whole.min.z };
+    }
     if (!s) return { seat: null, len: whole.max.z - whole.min.z };
     _box.setFromObject(s);
     const h = _box.max.y - _box.min.y;
@@ -117,7 +125,7 @@ const CarView: React.FC<{ c: Car }> = ({ c }) => {
         <primitive object={scene} />
         {seat && (
           <group position={[seat.x, seatRootY(seat.y), seat.z]}>
-            <CozyAvatar appearance={c.driver.appearance} animStateRef={anim as never} heldOverride="none" />
+            <Person appearance={c.driver.appearance} animStateRef={anim as never} heldOverride="none" />
           </group>
         )}
         {/* Brake lamps glow while slowing or stopped. */}

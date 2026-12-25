@@ -8,7 +8,7 @@ import { buildResidentAppearance } from '../../engine/residentAppearance';
 import { getGroundHeight } from '../../world/terrain';
 import { useBiomeProgressionStore } from '../../store/useBiomeProgressionStore';
 import { useGameStore } from '../../store/useGameStore';
-import { CozyAvatar } from './CozyAvatar';
+import { Person } from './Person';
 
 /**
  * Sculpted anthropomorphic animal ears, snouts/beaks, antlers & tails anchored
@@ -226,17 +226,17 @@ const BiomeResidentActor: React.FC<{ resident: BiomeResidentDef }> = ({ resident
       onClick={handleInteract}
     >
       <group scale={1.12}>
-        <CozyAvatar
+        <Person
           appearance={appearance}
           animStateRef={animStateRef}
           heldOverride="none"
         />
         {resident.speciesType === 'animal_folk' && resident.animalSpecies && (
-          <AnimalFolkOverlay
+          <group position={[0, 1, 0]}><AnimalFolkOverlay
             species={resident.animalSpecies}
             furColor={resident.palette.skinTone}
             muzzleColor={resident.muzzleColor ?? '#f5e6d3'}
-          />
+          /></group>
         )}
       </group>
       {hovered && (

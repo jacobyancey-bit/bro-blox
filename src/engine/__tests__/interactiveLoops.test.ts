@@ -29,12 +29,15 @@ describe('Interactive Lighting, Persistent Save/Load, Maintenance Loops & Audio/
     st.setAssetSlot(truck, 'Socket_Headlights', 'mod_light_truck_projector_black');
     const farLamp = st.placeAsset('liv_lamp_table', [60, 0, 60], 0)!;
 
+    // Lamps now light up when placed (town light rule), so start from everything off.
+    useInteractiveAssetsStore.setState((s) => ({ items: s.items.map((i) => ({ ...i, partStates: { ...i.partStates, Lamp_Bulb_Emissive: false } })) }));
+
     // Left toggle turns nearby sconce & truck headlights ON (far lamp untouched)
     useInteractiveAssetsStore.getState().togglePart(swDouble, 'Switch_Toggle_L', 'Flip Left Switch');
     let items = useInteractiveAssetsStore.getState().items;
     expect(items.find((i) => i.uid === sconce)?.partStates.Lamp_Bulb_Emissive).toBe(true);
     expect(items.find((i) => i.uid === truck)?.partStates.Lamp_Bulb_Emissive).toBe(true);
-    expect(items.find((i) => i.uid === farLamp)?.partStates.Lamp_Bulb_Emissive).toBeUndefined();
+    expect(items.find((i) => i.uid === farLamp)?.partStates.Lamp_Bulb_Emissive).toBe(false);
 
     // Right toggle (dimmer) steps dimmerLevel from 1.0 -> 0.55 -> 0.25 -> 1.0
     useInteractiveAssetsStore.getState().togglePart(swDouble, 'Switch_Toggle_R', 'Flip Right Switch');

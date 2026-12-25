@@ -2,7 +2,12 @@ import type { PlacedInteractiveAsset } from '../store/useInteractiveAssetsStore'
 import type { DoorAssemblyPreset } from '../data/assets/structuralTypes';
 import { getInteractiveAssetSpec } from '../data/assets';
 
-export const INTERACTIVE_ASSETS_STORAGE_KEY = 'hearth_and_beam_interactive_assets_v1';
+import { DOWNTOWN_ACTIVE } from './downtown/flag';
+
+/** The downtown demo keeps its own lot, so it can never overwrite a player's Tile Lab room. */
+export const INTERACTIVE_ASSETS_STORAGE_KEY = DOWNTOWN_ACTIVE
+  ? 'hearth_and_beam_downtown_lot_v1'
+  : 'hearth_and_beam_interactive_assets_v1';
 export const INTERACTIVE_ROOM_SAVE_KIND = 'hearth-beam-interactive-room';
 
 export interface InteractiveRoomSave {

@@ -1,7 +1,11 @@
+import { garage } from '../engine/downtown/garage';
+import { startPartStates } from '../engine/downtown/lightItems';
 import { create } from 'zustand';
 import type { AssetPhaseId } from '../data/assets/types';
 import { getInteractiveAssetSpec } from '../data/assets';
 import { useWorldTileStore } from './useWorldTileStore';
+import { vehicleSpec } from '../engine/vehicleRatings';
+import { townCarOf } from '../engine/vehicleRules';
 import {
   computeLinearDragRun,
   isLinearDragSpec,
@@ -47,7 +51,7 @@ import {
   type VehicleGear,
   type VehicleSeatId,
 } from '../engine/vehicleDrive';
-import { getRadioStation, vehicleRadioEngine } from '../engine/vehicleRadio';
+import { getRadioStation, vehicleRadioEngine, wrapStation } from '../engine/vehicleRadio';
 import {
   CAB_DOME_AUTO_OFF_MS,
   nextVehicleLedBrightness,
@@ -56,6 +60,8 @@ import {
 } from '../engine/vehicleLedSymbols';
 
 import type * as THREE from 'three';
+import type { LiveRig } from '../engine/vehicleDrive';
+import type { WheelSetup } from '../engine/suspension';
 
 /** Mutable 60fps wheel-spin, steering & suspension map so driving updates smoothly without React re-renders. */
 export const liveVehicleMotion: Record<
@@ -84,11 +90,28 @@ export const liveVehicleMotion: Record<
     reversing?: boolean;
     turnSignal?: -1 | 0 | 1;
     fuelPct?: number;
+    /** Its four springs and tyres (approved cars). */
+    rig?: LiveRig;
   }
 > = {};
 
 /** Direct Three.js Group refs for placed vehicles & carried cargo so driving moves them synchronously in 1 unified frame with zero React-render jitter. */
 export const liveAssetGroups: Record<string, THREE.Group | null> = {};
+
+/**
+ * Optional rules a game mode adds to placing 3D pieces (the downtown demo: lot bounds, overlaps, money, the house
+ * blueprint). `assist` may move the ghost onto a marked spot; `gate` returns the segments that may be built and why
+ * the rest may not. Null everywhere else: placement is then free, as before.
+ */
+export const placementHooks: {
+  assist: ((specId: string, aim: readonly [number, number], at: { position: [number, number, number]; rotationY: number }) => { position: [number, number, number]; rotationY: number; label: string } | null) | null;
+  gate: ((specId: string, segments: readonly LinearRunSegment[]) => { segments: LinearRunSegment[]; reason: string | null }) | null;
+  /** Why a piece may not go there (null: it may). Asked by the ghost; no side effects. */
+  problem: ((specId: string, seg: LinearRunSegment) => string | null) | null;
+} = { assist: null, gate: null, problem: null };
+
+/** Pieces that belong to the scene, not the player (uids starting "town-"): never removed, sold or undone. */
+export const isTownOwned = (uid: string) => uid.startsWith('town-');
 
 /** Shared timestamp guard: set on pointerdown of any interactive 3D part so Tile Build never places a tile underneath. */
 export const interactivePointerGuard = {
@@ -174,6 +197,8 @@ export interface PlacedInteractiveAsset {
   /** Dedicated truck bed work light (low-glare illumination inside the truck bed) */
   bedLightOn?: boolean;
   /** Remaining fuel tank percentage (0..100, defaults to 100) */
+  /** Air, wheel tilt and springs the owner chose. */
+  wheelSetup?: WheelSetup;
   fuelPct?: number;
   /** Selected FM radio station index (0 = Off) */
   radioStationIndex?: number;
@@ -195,6 +220,8 @@ export interface GhostHudReadout {
   dragging: boolean;
   dragCount: number;
   dragLengthFt: number;
+  /** Why it cannot be built here, when a mode's rules say so. */
+  problem?: string | null;
 }
 
 interface InteractiveAssetsState {
@@ -245,7 +272,7 @@ interface InteractiveAssetsState {
   finishExitVehicle: () => void;
   toggleVehicleAccessoryLights: (uid: string) => void;
   toggleVehicleBedLight: (uid: string) => void;
-  cycleVehicleRadioStation: (uid: string, delta?: 1 | -1) => void;
+  cycleVehicleRadioStation: (uid: string, delta?: number) => void;
   cycleVehicleIgnitionKeyStyle: (uid: string) => void;
   adjustVehicleDashBrightness: (uid: string, delta: number) => void;
   refuelVehicle: (uid: string, source: 'gas_can' | 'gas_pump') => void;
@@ -347,6 +374,22 @@ function mkItem(
   };
 }
 
+/** Showrooms, templates and Clear would wipe a lot that is played by rules (the downtown demo). */
+function blockedByMode(set: (p: Partial<InteractiveAssetsState>) => void): boolean {
+  if (!placementHooks.gate) return false;
+  set({ lastActionToast: { text: 'Not on this lot: build it piece by piece.', seq: nextToastSeq++ } });
+  return true;
+}
+
+/** Pieces picked up, kept so Undo can put them back. Keys are the matching undo entries. */
+const removedPieces = new Map<string, PlacedInteractiveAsset>();
+let removedSeq = 0;
+function rememberRemoved(piece: PlacedInteractiveAsset): string[] {
+  const key = `removed:${removedSeq++}`;
+  removedPieces.set(key, piece);
+  if (removedPieces.size > 50) removedPieces.delete(removedPieces.keys().next().value!);
+  return [key];
+}
 export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, get) => ({
   items: [],
   undoStack: [],
@@ -405,6 +448,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
     if (st.drivingVehicleUid || st.vehicleTransition) return;
     const item = st.items.find((i) => i.uid === uid);
     if (!item || !isDrivableVehicleSpec(item.specId)) return;
+    if (uid === 'town-car' && garage.job) { set({ lastActionToast: { text: 'Your car is in work. Wait until Moss is done.', seq: nextToastSeq++ } }); return; }
     const doorNode = getVehicleSeatDoorNode(seat);
     vehicleAudioEngine.playDoorSound(true);
     set((s) => ({
@@ -452,7 +496,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
       liveVehicleMotion[uid].fuelPct = curFuel;
     }
     const engineLabel =
-      engineProfile === 'v8' ? 'V8 Rumble' : engineProfile === 'inline4' ? 'Turbo I4' : 'Dual-Motor EV';
+      vehicleSpec(townCarOf(item.specId) ?? '')?.engine ?? (engineProfile === 'v8' ? 'V8 Rumble' : engineProfile === 'inline4' ? 'Turbo I4' : 'Dual-Motor EV');
     const domeOffAt = Date.now() + CAB_DOME_AUTO_OFF_MS;
     set((s) => ({
       drivingVehicleUid: uid,
@@ -590,7 +634,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
       const target = s.items.find((it) => it.uid === uid);
       if (!target) return s;
       const curIdx = target.radioStationIndex ?? 0;
-      const nextIdx = (curIdx + delta + 5) % 5;
+      const nextIdx = wrapStation(curIdx + delta);
       const station = getRadioStation(nextIdx);
       if (s.drivingVehicleUid === uid) {
         if (nextIdx === 0) vehicleRadioEngine.stop();
@@ -897,6 +941,11 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
   hydrateSavedRoom: () => {
     const saved = loadInteractiveRoomFromStorage();
     if (!saved || (saved.items.length === 0 && saved.doorPresets.length === 0)) return false;
+    // New pieces must never reuse a restored piece's uid (a reload starts the counter at 1 again).
+    for (const it of saved.items) {
+      const n = /^ia-(\d+)$/.exec(it.uid);
+      if (n) nextUid = Math.max(nextUid, Number(n[1]) + 1);
+    }
     set({
       items: saved.items,
       doorPresets: saved.doorPresets,
@@ -1142,6 +1191,14 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
   placeAsset: (specId, position, rotationY) => {
     const spec = getInteractiveAssetSpec(specId);
     if (!spec) return null;
+    if (placementHooks.gate) {
+      const rot = rotationY ?? (get().placementAngleDeg * Math.PI) / 180;
+      const g = placementHooks.gate(specId, [{ position, rotationY: rot }]);
+      if (!g.segments.length) {
+        set({ lastActionToast: { text: g.reason ?? 'That does not fit there.', seq: nextToastSeq++ } });
+        return null;
+      }
+    }
     const uid = `ia-${nextUid++}`;
     set((s) => {
       const finalRot = rotationY ?? (s.placementAngleDeg * Math.PI) / 180;
@@ -1164,7 +1221,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
           specId,
           position,
           rotationY: finalRot,
-          partStates: {},
+          partStates: startPartStates(specId),
           assembly: shouldInheritDoor ? assemblyFromDoorPreset(activePreset) : undefined,
         },
       ];
@@ -1181,9 +1238,20 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
     return uid;
   },
 
-  placeBatch: (specId, segments) => {
+  placeBatch: (specId, wanted) => {
     const spec = getInteractiveAssetSpec(specId);
-    if (!spec || segments.length === 0) return [];
+    if (!spec || wanted.length === 0) return [];
+    let segments = wanted;
+    let gateNote: string | null = null;
+    if (placementHooks.gate) {
+      const g = placementHooks.gate(specId, wanted);
+      gateNote = g.reason;
+      if (!g.segments.length) {
+        set({ lastActionToast: { text: g.reason ?? 'That does not fit there.', seq: nextToastSeq++ } });
+        return [];
+      }
+      segments = g.segments;
+    }
     const created: PlacedInteractiveAsset[] = [];
     const uids: string[] = [];
     for (const seg of segments) {
@@ -1195,7 +1263,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         position: [seg.position[0], seg.position[1], seg.position[2]],
         rotationY: seg.rotationY,
         scaleX: seg.scaleX,
-        partStates: {},
+        partStates: startPartStates(specId),
       });
     }
     const lastRot = segments[segments.length - 1].rotationY;
@@ -1227,7 +1295,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
         manualRotateOverride: false,
         undoStack: [...s.undoStack.slice(-49), uids],
         redoStack: [],
-        lastActionToast: { text: label, seq: nextToastSeq++ },
+        lastActionToast: { text: gateNote ? `${label}. ${gateNote}` : label, seq: nextToastSeq++ },
       };
     });
     return uids;
@@ -1237,6 +1305,13 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
     const { undoStack, items } = get();
     if (undoStack.length === 0) return false;
     const lastBatch = undoStack[undoStack.length - 1];
+    // The last thing done was picking a piece up: put it back where it was.
+    const back = removedPieces.get(lastBatch[0]);
+    if (back) {
+      removedPieces.delete(lastBatch[0]);
+      set((s) => ({ items: [...s.items, back], undoStack: s.undoStack.slice(0, -1), lastActionToast: { text: 'Put the piece back', seq: nextToastSeq++ } }));
+      return true;
+    }
     const dropSet = new Set(lastBatch);
     const removed = items.filter((it) => dropSet.has(it.uid));
     set((s) => ({
@@ -1381,12 +1456,14 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
 
   removeAsset: (uid) =>
     set((s) => {
-      const items = s.items.filter((it) => it.uid !== uid);
+      if (isTownOwned(uid)) return { lastActionToast: { text: 'That belongs to the town.', seq: nextToastSeq++ } };
+      const items = s.items.filter((it) => it.uid !== uid), gone = s.items.find((it) => it.uid === uid);
       persistStateSnapshot({ items, doorPresets: s.doorPresets, activeDoorPresetId: s.activeDoorPresetId });
-      return { items };
+      return gone ? { items, undoStack: [...s.undoStack.slice(-49), rememberRemoved(gone)] } : { items };
     }),
 
   clearAll: () => {
+    if (blockedByMode(set)) return;
     clearInteractiveRoomStorage();
     set({
       items: [],
@@ -1396,6 +1473,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
   },
 
   loadShowroom: (cx, y, cz) => {
+    if (blockedByMode(set)) return;
     const items: PlacedInteractiveAsset[] = [
       // === PHASE 1: Enterable Cottage Front & Back Shell ===
       mkItem('arch_door_frame_entry', cx, y, cz - 4, 0),
@@ -1486,6 +1564,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
   },
 
   loadShowcaseRoom: (cx, y, cz) => {
+    if (blockedByMode(set)) return;
     const wallZ = cz - 10;
     const items: PlacedInteractiveAsset[] = [
       // === PHASE 10: Sample Walls & Windows with Live Swatches & Interactive Pivots ===
@@ -1656,6 +1735,7 @@ export const useInteractiveAssetsStore = create<InteractiveAssetsState>((set, ge
   },
 
   loadRoomTemplate: (templateId, cx, y, cz) => {
+    if (blockedByMode(set)) return;
     if (templateId === 'showcase') {
       get().loadShowcaseRoom(cx, y, cz);
       return;
@@ -1786,6 +1866,7 @@ export function interactiveGhostRightClick(): boolean {
     let nearestDist = 2.2;
 
     for (const item of st.items) {
+      if (isTownOwned(item.uid)) continue;
       const d = Math.hypot(item.position[0] - ax, item.position[2] - az);
       if (d < nearestDist) {
         nearestDist = d;

@@ -99,9 +99,7 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('mod_wheel_sport_split_y', 'Sport Split-Y Open Alloy Wheel', 0.98, 2.48, 2.48),
   mkPart('mod_wheel_steelie_car16', 'Compact Car Steel Wheel 205/55R16', 0.74, 2.07, 2.07),
   // EV powertrain factory (multi-energy platform): sizes come from platform_layout; sockets synced by sync_sockets.py
-  mkPart('mod_ev_battery_pack_u1', 'EV Battery Pack (Compact Sedan Floor)', 3.22, 7.83, 0.5),
   mkPart('mod_ev_battery_pack_t1', 'EV Battery Pack (Pickup Frame)', 2.4, 9.32, 0.53),
-  mkPart('mod_ev_drive_unit_compact', 'EV Drive Unit (Compact)', 3.31, 1.0, 0.47),
   mkPart('mod_ev_drive_unit_heavy', 'EV Drive Unit (Heavy)', 1.2, 1.0, 0.7),
   mkPart('mod_ev_charge_port_ccs1', 'EV Charge Port (CCS1)', 0.12, 0.42, 0.32),
   // Residential line - wall framing factory (2x6 @ 16 in o.c., 97-1/8 in walls, built by math from lumber-yard SKUs)
@@ -369,40 +367,26 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('home_sectional_l', 'Sectional L', 9.3333, 7.125, 2.7498),
   mkPart('home_armchair', 'Armchair', 2.8333, 2.9583, 2.7498),
   mkPart('home_ottoman', 'Ottoman', 3.0, 2.0, 1.45),
-  mkPart('home_bench_bed', 'Bench Bed', 4.1666, 1.3333, 1.5),
-  mkPart('home_beanbag', 'Beanbag', 3.0, 3.0, 2.0),
   mkPart('home_table_coffee', 'Table Coffee', 4.0, 2.0, 1.5),
-  mkPart('home_table_end', 'Table End', 1.8333, 1.8333, 2.0),
   mkPart('home_table_console_48', 'Table Console 48', 4.0, 1.1667, 2.5),
-  mkPart('home_table_dining_72', 'Table Dining 72', 6.0, 3.3333, 2.5),
   mkPart('home_table_game', 'Table Game', 3.0, 3.0, 2.5083),
   mkPart('home_table_folding', 'Table Folding', 4.0, 2.0, 2.5029),
   mkPart('home_desk_kid', 'Desk Kid', 3.5, 1.9375, 3.0),
-  mkPart('home_chair_dining', 'Chair Dining', 1.5833, 1.8333, 3.1667),
-  mkPart('home_stool_counter', 'Stool Counter', 1.4167, 1.4167, 2.8425),
   mkPart('home_chair_desk_kid', 'Chair Desk Kid', 1.3333, 1.3333, 2.3333),
-  mkPart('home_bed_queen', 'Bed Queen', 5.3333, 7.1667, 4.1667),
   mkPart('home_bed_full', 'Bed Full', 4.8333, 6.75, 3.8333),
   mkPart('home_bed_twin', 'Bed Twin', 3.5, 6.75, 3.3333),
-  mkPart('home_bed_bunk_twin', 'Bed Bunk Twin', 3.9792, 7.0, 5.3333),
   mkPart('home_nightstand', 'Nightstand', 2.125, 1.6667, 2.0833),
   mkPart('home_nightstand_kid', 'Nightstand Kid', 1.625, 1.5, 1.75),
-  mkPart('home_dresser_6drawer', 'Dresser 6drawer', 5.125, 1.6667, 2.6667),
   mkPart('home_dresser_4drawer', 'Dresser 4drawer', 3.125, 1.6667, 3.3333),
   mkPart('home_chest_5drawer', 'Chest 5drawer', 2.9583, 1.6667, 4.1667),
-  mkPart('home_sideboard_60', 'Sideboard 60', 5.125, 1.6846, 2.8333),
   mkPart('home_media_console_72', 'Media Console 72', 6.125, 1.6846, 2.0),
   mkPart('home_media_console_60', 'Media Console 60', 5.125, 1.6846, 2.0),
-  mkPart('home_bookcase_36', 'Bookcase 36', 3.0417, 1.125, 6.0),
-  mkPart('home_bookcase_kid', 'Bookcase Kid', 2.5417, 1.0417, 4.0),
   mkPart('home_toy_chest', 'Toy Chest', 3.0833, 1.5833, 1.6667),
   mkPart('home_vanity_24', 'Vanity 24', 2.125, 1.9349, 2.8467),
   mkPart('home_vanity_36', 'Vanity 36', 3.125, 1.9349, 2.8467),
   mkPart('home_vanity_60_double', 'Vanity 60 Double', 5.125, 1.9349, 2.8467),
   mkPart('home_kitchen_island_4', 'Kitchen Island 4', 4.125, 3.0208, 3.0),
-  mkPart('home_bench_shoe', 'Bench Shoe', 3.0, 1.1875, 1.5),
   mkPart('home_shelving_wire_48', 'Shelving Wire 48', 4.0, 1.5, 6.0),
-  mkPart('home_pantry_shelving', 'Pantry Shelving', 3.375, 1.2083, 7.0),
   // era pattern sample boards (patterns factory, era_standards.pattern_map)
   mkPart('pat_wall_damask_e1900', 'Wall Damask E1900', 4.25, 0.0625, 4.25),
   mkPart('pat_wall_plaster_picture_rail_e1900', 'Wall Plaster Picture Rail E1900', 4.25, 0.0625, 4.25),
@@ -441,7 +425,6 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('pat_wall_atomic_e1950', 'Wall Atomic E1950', 4.25, 0.0625, 4.25),
   mkPart('pat_wall_knotty_pine_e1950', 'Wall Knotty Pine E1950', 4.25, 0.0625, 4.25),
   mkPart('pat_wall_plaster_smooth_e1950', 'Wall Plaster Smooth E1950', 4.25, 0.0625, 4.25),
-  mkPart('pat_floor_checkerboard_e1950', 'Floor Checkerboard E1950', 4.25, 4.25, 0.0625),
   mkPart('pat_floor_terrazzo_e1950', 'Floor Terrazzo E1950', 4.25, 4.25, 0.0625),
   mkPart('pat_floor_oak_strip_e1950', 'Floor Oak Strip E1950', 4.25, 4.25, 0.0625),
   mkPart('pat_floor_boomerang_laminate_e1950', 'Floor Boomerang Laminate E1950', 4.25, 4.25, 0.0625),
@@ -610,7 +593,6 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   // light line: torches, lanterns, flashlights, lasers (light_standards.json)
   mkPart('light_torch_makeshift_stick', 'Torch Makeshift Stick', 0.244, 0.2441, 2.3435),
   mkPart('light_torch_pitch', 'Torch Pitch', 0.2887, 0.2887, 2.769),
-  mkPart('light_candle_chamberstick', 'Candle Chamberstick', 0.4258, 0.3609, 0.7349),
   mkPart('light_lantern_candle_tin_e1900', 'Lantern Candle Tin E1900', 0.4462, 0.4462, 1.0239),
   mkPart('light_lantern_hurricane_kerosene', 'Lantern Hurricane Kerosene', 0.5643, 0.5118, 0.9413),
   mkPart('light_lantern_mantle_propane', 'Lantern Mantle Propane', 0.3811, 0.3675, 1.352),
@@ -790,14 +772,11 @@ export const PHASE12_VEHICLES_BATCH1: readonly InteractiveAssetSpec[] = [
   mkPart('ret_lin_curtain_63', 'Curtain Panel 50x63 in', 2.2917, 0.3317, 5.25),
   mkPart('ret_lin_curtain_84', 'Curtain Panel 50x84 in', 2.2917, 0.3317, 7.0),
   mkPart('ret_lin_curtain_95', 'Curtain Panel 50x95 in', 2.2917, 0.3317, 7.9167),
-  mkPart('ret_lin_duvet_full_queen', 'Duvet (full queen)', 1.55, 1.3833, 0.5308),
   mkPart('ret_lin_duvet_king', 'Duvet (king)', 1.55, 1.3833, 0.5583),
-  mkPart('ret_lin_duvet_twin', 'Duvet (twin)', 1.55, 1.3833, 0.5308),
   mkPart('ret_lin_pillow_king', 'Pillow (king)', 3.0, 1.6667, 0.525),
   mkPart('ret_lin_pillow_queen', 'Pillow (queen)', 2.5, 1.6667, 0.525),
   mkPart('ret_lin_pillow_standard', 'Pillow (standard)', 2.1667, 1.6667, 0.525),
   mkPart('ret_lin_rug_5x8', 'Area Rug 5x8', 8.0, 5.0, 0.0408),
-  mkPart('ret_lin_rug_8x10', 'Area Rug 8x10', 10.0, 8.0, 0.0408),
   mkPart('ret_lin_rug_runner_2x8', 'Area Rug runner 2x8', 8.0, 2.5, 0.0408),
   mkPart('ret_lin_sheets_cal_king', 'Sheet Set (cal king)', 1.05, 0.8833, 0.295),
   mkPart('ret_lin_sheets_full', 'Sheet Set (full)', 1.05, 0.8833, 0.27),
@@ -1099,6 +1078,10 @@ export const PHASE12_EXTERIOR_LIGHTS_BATCH_DE: readonly InteractiveAssetSpec[] =
   mkPart('mod_antenna_stubby_thick', 'Thick Billet Stubby Antenna', 0.18, 0.18, 1.38),
 ];
 
+/** Outlets and switches hang on a wall at the usual heights: outlets 15 in off the floor, switches 48 in. */
+const onWall = (s: InteractiveAssetSpec): InteractiveAssetSpec =>
+  /^elec_(receptacle|switch)_/.test(s.id) ? { ...s, mount: 'wall', mountHeightFt: s.id.startsWith('elec_switch') ? 4 : 1.25, wallInsetFt: 0 } : s;
+
 /**
  * Phase 12 Modular Vehicles & Lighting.
  * Exported to public/models/phase12_vehicles/.
@@ -1113,4 +1096,4 @@ export const PHASE12_VEHICLES: readonly InteractiveAssetSpec[] = [
   ...PHASE12_COCKPIT_BATCH_C,
   ...PHASE12_UNDERBODY_BATCH_A,
   ...PHASE12_EXTERIOR_LIGHTS_BATCH_DE,
-];
+].map(onWall);

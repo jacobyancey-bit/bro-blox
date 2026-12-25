@@ -45,7 +45,7 @@ import { WARDROBE_BY_ID, WardrobeCategory, wardrobeKey } from '../../data/wardro
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
 import { useWardrobeStore } from '../../store/useWardrobeStore';
-import { CozyAvatar } from '../canvas/CozyAvatar';
+import { Person } from '../canvas/Person';
 import { AnimatedPackAvatar } from '../canvas/AnimatedPackAvatar';
 import { isModularRigModelId } from '../../engine/appearanceMigration';
 import { BROW_STYLES, EYE_STYLES, MOUTH_STYLES } from '../../types/appearanceV2';
@@ -467,12 +467,10 @@ export const CharacterCreatorModal: React.FC = () => {
                     previewSpin={!closeUp}
                   />
                 ) : (
-                  <CozyAvatar
+                  <Person
                     appearance={previewAppearance}
                     activeTool={activeTool}
                     paintColor={paintColor}
-                    previewSpin={!closeUp && studioPose === 'idle'}
-                    studioPose={closeUp ? 'idle' : studioPose}
                   />
                 )}
                 {/* Cozy Runway Dressing-Room Pedestal with Soft Gold Rim */}

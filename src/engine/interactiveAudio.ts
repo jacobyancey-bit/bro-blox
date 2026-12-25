@@ -7,6 +7,7 @@
  * Gracefully no-ops in headless / Node test environments where AudioContext is unavailable.
  */
 
+import { worldOut } from './soundBus';
 export type InteractiveSoundCue =
   | 'switch_click'
   | 'dimmer_tick'
@@ -44,7 +45,7 @@ export function playInteractiveCue(cue: InteractiveSoundCue): void {
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.connect(gain);
-  gain.connect(ctx.destination);
+  gain.connect(worldOut(ctx));
 
   switch (cue) {
     case 'switch_click': {

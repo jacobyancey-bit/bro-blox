@@ -26,8 +26,8 @@ describe('Phase 10 Musical Instruments End-to-End', () => {
     useInteractiveAssetsStore.getState().setPlayingInstrumentUid(null);
   });
 
-  it('registers all 11 instruments across Keys, Strings, Horns, Woodwinds, and Percussion', () => {
-    expect(PHASE10_INSTRUMENT_ASSETS.length).toBe(11);
+  it('registers all 12 instruments across Keys, Strings, Horns, Woodwinds, and Percussion', () => {
+    expect(PHASE10_INSTRUMENT_ASSETS.length).toBe(12);
     const families = new Set(Object.values(INSTRUMENT_PROFILES).map((p) => p.family));
     expect(families).toEqual(new Set(['Keys', 'Strings', 'Horns', 'Woodwinds', 'Percussion']));
 

@@ -1,3 +1,4 @@
+import { DOWNTOWN_ACTIVE } from '../../engine/downtown/flag';
 import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
@@ -12,10 +13,14 @@ import {
   interactiveGhostPointerUp,
   interactiveGhostRightClick,
   liveVehicleMotion,
+  placementHooks,
   useInteractiveAssetsStore,
   type InteractivePromptTarget,
 } from '../../store/useInteractiveAssetsStore';
-import { getVehicleDoorStandLocal, isDrivableVehicleSpec, vehicleLocalToWorld } from '../../engine/vehicleDrive';
+import { townCarOf } from '../../engine/vehicleRules';
+import { OwnedCar } from './OwnedCar';
+import { getVehicleDoorStandForSeat,
+  seatForDoorAt, isDrivableVehicleSpec, vehicleLocalToWorld } from '../../engine/vehicleDrive';
 import {
   findExpiredCabDomeLights,
   findExpiredParkedVehicleLights,
@@ -171,6 +176,7 @@ const InteractiveGhostController: React.FC<{ spec: InteractiveAssetSpec }> = ({ 
   const snapEnabled = useInteractiveAssetsStore((s) => s.snapEnabled);
 
   const [snappedVisual, setSnappedVisual] = useState(false);
+  const [blocked, setBlocked] = useState(false);
   const [activeSnapPos, setActiveSnapPos] = useState<[number, number, number] | null>(null);
   const [dragPreview, setDragPreview] = useState<LinearRunSegment[]>([]);
   const [nearbySnaps, setNearbySnaps] = useState<VisualSnapPoint[]>([]);
@@ -282,7 +288,7 @@ const InteractiveGhostController: React.FC<{ spec: InteractiveAssetSpec }> = ({ 
     );
 
     const baseRotY = (placementAngleDeg * Math.PI) / 180;
-    const resolved = resolveGhostPlacement(
+    const free = resolveGhostPlacement(
       [rawX, groundY, rawZ],
       baseRotY,
       placingElevationFt,
@@ -291,6 +297,11 @@ const InteractiveGhostController: React.FC<{ spec: InteractiveAssetSpec }> = ({ 
       snapEnabled,
       manualRotateOverride
     );
+    // A marked spot on the mode's blueprint wins over the ordinary snap points.
+    const onPlan = snapEnabled ? placementHooks.assist?.(spec.id, [rawX, rawZ], free) : null;
+    const resolved = onPlan
+      ? { ...free, position: onPlan.position, rotationY: onPlan.rotationY, snapped: true, snapKind: null, snapPointPos: null, snapLabel: onPlan.label }
+      : free;
 
     interactiveGhostAim.active = true;
     interactiveGhostAim.position = resolved.position;
@@ -334,7 +345,10 @@ const InteractiveGhostController: React.FC<{ spec: InteractiveAssetSpec }> = ({ 
       } else if (dragPreview.length > 0) {
         setDragPreview([]);
       }
+      const problem = placementHooks.problem?.(spec.id, { position: resolved.position, rotationY: resolved.rotationY }) ?? null;
+      setBlocked(!!problem && !interactiveGhostAim.dragging);
       useInteractiveAssetsStore.getState().setGhostReadout({
+        problem,
         snapped: resolved.snapped,
         snapLabel: resolved.snapLabel,
         dragging: interactiveGhostAim.dragging,
@@ -377,12 +391,18 @@ const InteractiveGhostController: React.FC<{ spec: InteractiveAssetSpec }> = ({ 
       ) : (
         <group ref={singleGhostRef}>
           <Suspense fallback={null}>
-            <InteractiveAssetGhostMesh spec={spec} snapped={snappedVisual} />
+            <InteractiveAssetGhostMesh spec={spec} snapped={snappedVisual} blocked={blocked} />
           </Suspense>
         </group>
       )}
     </group>
   );
+};
+
+/** Lamps that came in as one piece: how far above their base the light sits (ft). */
+const WHOLE_LAMPS: Record<string, number> = {
+  cc0_lamp_bedside: 1.5, cc0_pipe_lamp: 1.0, cc0_floor_lamp: 4.6, cc0_caged_wall_lamp: 0.6, cc0_chandelier_brass: 1.1, cc0_chandelier_crystal: 1.1, light_chandelier: 0.9,
+  cc0_light_socket: 0.1, cc0_security_light: 0.9, cc0_pendant_dome: 0.2, cc0_globe_pendant: 0.4, cc0_pendant_industrial: 0.2,
 };
 
 /**
@@ -404,12 +424,15 @@ export const InteractiveAssetsLayer: React.FC = () => {
   const placingSpec = placingSpecId ? getInteractiveAssetSpec(placingSpecId) : undefined;
   const wallBlend = useMemo(() => computeWallBlendMap(items), [items]);
 
-  // Capped (max 6) shadow-free warm point lights for active sconces, lamps & vehicle headlights in Golden/Night mode
+  // Always six lights after dark, given to the lit lamps nearest the player (a changing count would rebuild every shader).
+  // Shadow-free warm point lights for active sconces, lamps & vehicle headlights in Golden/Night mode
   const activePointLights = useMemo(() => {
-    if (lightingPreset === 'day') return [];
+    if (lightingPreset === 'day' || DOWNTOWN_ACTIVE) return [];
     const out: { uid: string; pos: [number, number, number]; intensity: number; color: string }[] = [];
     for (const item of items) {
-      if (out.length >= 6) break;
+      // Imported lamps are one solid piece with no switch: they light up at dusk, from near the top (or below, if they hang).
+      const whole = WHOLE_LAMPS[item.specId];
+      if (whole) { out.push({ uid: item.uid, pos: [item.position[0], item.position[1] + whole, item.position[2]], intensity: lightingPreset === 'night' ? 14 : 7, color: '#ffd89b' }); continue; }
       if (!isControllableLightAsset(item)) continue;
       const isOn = Object.entries(item.partStates).some(
         ([k, v]) => v && k.startsWith('Lamp_Bulb_Emissive')
@@ -431,6 +454,13 @@ export const InteractiveAssetsLayer: React.FC = () => {
     }
     return out;
   }, [items, lightingPreset]);
+  const lampPool = useRef<(THREE.PointLight | null)[]>([]), lampTick = useRef(0);
+  useFrame((_, dt) => {
+    if ((lampTick.current -= dt) > 0) return;
+    lampTick.current = 0.2;
+    const p = cameraHandoff.playerPos, near = activePointLights.map((l) => ({ l, d: Math.hypot(l.pos[0] - p.x, l.pos[2] - p.z) })).sort((a, b) => a.d - b.d);
+    lampPool.current.forEach((o, i) => { if (!o) return; const l = near[i]?.l; o.intensity = l?.intensity ?? 0; if (l) { o.position.set(...l.pos); o.color.set(l.color); } });
+  });
 
   // Proximity scan (~10 Hz) so the [E] action prompt highlights the closest interactive piece in front of the avatar
   useFrame((state) => {
@@ -503,7 +533,7 @@ export const InteractiveAssetsLayer: React.FC = () => {
       let targetZ = item.position[2];
       let dist = Math.hypot(targetX - px, targetZ - pz);
       if (isDrivableVehicleSpec(spec.id)) {
-        const doorW = vehicleLocalToWorld(item.position, item.rotationY, getVehicleDoorStandLocal(spec.id));
+        const doorW = vehicleLocalToWorld(item.position, item.rotationY, getVehicleDoorStandForSeat(spec.id, seatForDoorAt(spec.id, item.position, item.rotationY, px, pz)));
         const dDist = Math.hypot(doorW[0] - px, doorW[2] - pz);
         if (dDist < dist) {
           dist = dDist;
@@ -535,7 +565,7 @@ export const InteractiveAssetsLayer: React.FC = () => {
             uid: item.uid,
             nodeName: '__drive__',
             label: 'Enter & Drive',
-            assetName: spec.name,
+            assetName: item.uid === 'town-car' ? 'Your car' : spec.name,
           };
         } else if (spec.parts.length > 0) {
           const primary = spec.parts[0];
@@ -556,6 +586,7 @@ export const InteractiveAssetsLayer: React.FC = () => {
       }
     }
 
+    { const st = useInteractiveAssetsStore.getState(); if (DOWNTOWN_ACTIVE && (st.drivingVehicleUid || st.vehicleTransition)) best = null; }
     const key = best ? `${best.uid}:${best.nodeName}` : '';
     if (key !== lastNearbyKeyRef.current) {
       lastNearbyKeyRef.current = key;
@@ -710,7 +741,9 @@ export const InteractiveAssetsLayer: React.FC = () => {
       const target = st.hoveredPrompt ?? st.nearbyPrompt;
       if (!target) return;
       if (target.nodeName === '__drive__') {
-        st.startEnterVehicle(target.uid);
+        // She opens the door she is standing in front of.
+        const car = st.items.find((i) => i.uid === target.uid), p = cameraHandoff.playerPos;
+        st.startEnterVehicle(target.uid, car ? seatForDoorAt(car.specId, car.position, car.rotationY, p.x, p.z) : 'driver');
         return;
       }
       if (target.nodeName === '__customize__') {
@@ -728,6 +761,8 @@ export const InteractiveAssetsLayer: React.FC = () => {
       {items.map((item) => {
         const spec = getInteractiveAssetSpec(item.specId);
         if (!spec) return null;
+        const town = townCarOf(item.specId);
+        if (town) return <Suspense key={item.uid} fallback={null}><OwnedCar id={town} uid={item.uid} item={item} /></Suspense>;
         const blendScaleX = (item.scaleX ?? 1) * (wallBlend.scaleXByUid[item.uid] ?? 1);
         return (
           <Suspense key={item.uid} fallback={null}>
@@ -807,17 +842,7 @@ export const InteractiveAssetsLayer: React.FC = () => {
         />
       ))}
       {placingSpec && <InteractiveGhostController spec={placingSpec} />}
-      {activePointLights.map((pl) => (
-        <pointLight
-          key={pl.uid}
-          position={pl.pos}
-          intensity={pl.intensity}
-          color={pl.color}
-          distance={18}
-          decay={2}
-          castShadow={false}
-        />
-      ))}
+      {lightingPreset !== 'day' && !DOWNTOWN_ACTIVE && [0, 1, 2, 3, 4, 5].map((i) => <pointLight key={i} ref={(o) => { lampPool.current[i] = o; }} intensity={0} distance={18} decay={2} />)}
       <WorkshopParticles />
       <VehicleEffectsLayer />
     </group>

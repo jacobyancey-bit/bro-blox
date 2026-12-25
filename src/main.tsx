@@ -26,6 +26,17 @@ async function startApp() {
     return;
   }
 
+  if (new URLSearchParams(window.location.search).has('avatar-rules')) {
+    const { default: Page } = await import('./components/ui/AvatarMenu');
+    ReactDOM.createRoot(document.getElementById('root')!).render(<Page />);
+    return;
+  }
+  if (new URLSearchParams(window.location.search).has('avatar-lineup')) {
+    const { default: Lineup } = await import('./components/dev/AvatarLineup');
+    ReactDOM.createRoot(document.getElementById('root')!).render(<Lineup />);
+    return;
+  }
+
   // Apply ?testSave=<id> or ?restoreRealSave=1 BEFORE importing App/Zustand stores
   // so every store hydrates cleanly from the requested test save on first mount!
   await bootstrapTestSaveFromUrl();

@@ -9,20 +9,23 @@
  * (TOWN_LAYOUT.WORLD_BOUNDS, x ≤ 138, z ≤ 112).
  */
 import type { TileLayer } from '../types/worldTiles';
+import { DOWNTOWN_ACTIVE } from './downtown/flag';
 import { CHUNK_TILES } from './worldTiles/chunk';
 import { TILE_SIZE_FT, type WorldTilesBounds } from './worldTiles/worldTiles';
 
 function readFlag(): boolean {
   if (typeof window === 'undefined' || !window.location) return false;
-  return new URLSearchParams(window.location.search).has('tile-lab');
+  const q = new URLSearchParams(window.location.search);
+  return q.has('tile-lab') || q.has('downtown');
 }
 
-/** True when the page was opened with ?tile-lab. Read once at startup. */
+/** True when the page was opened with ?tile-lab, or ?downtown (which runs on the lab's scene and lot). */
 export const TILE_LAB_ACTIVE = readFlag();
 
 /** 48 x 48 tiles (1 ft each) - one and a half chunks; tile bounds may span chunks. */
 export const LAB_SIZE_TILES = 48;
-export const LAB_MIN_TILE = { ix: 56, iz: 40 } as const;
+/** The downtown demo puts the same 48 ft lot on its own block, clear of the main world's house. */
+export const LAB_MIN_TILE: { readonly ix: number; readonly iz: number } = DOWNTOWN_ACTIVE ? { ix: 160, iz: 40 } : { ix: 56, iz: 40 };
 /** First chunk the lab touches (kept for callers that want a chunk reference). */
 export const LAB_CHUNK = { cx: Math.floor(LAB_MIN_TILE.ix / CHUNK_TILES), cz: Math.floor(LAB_MIN_TILE.iz / CHUNK_TILES) } as const;
 export const LAB_TILE_BOUNDS: WorldTilesBounds = {
