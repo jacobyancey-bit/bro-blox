@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>House master blueprint</title>
+<meta name="claude:search" content="A full master blueprint sheet set for a game house, drawn to scale on a one-foot grid: floor plans with door swings and window tags, interior wall elevations showing receptacle, switch, counter and fixture heights, door, window and room finish schedules, furniture plans, electrical plans with circuits and home runs plus a panel schedule, plumbing supply, drain and gas routing with a fixture schedule, HVAC registers and duct runs, and a vehicle garage fit check.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3b78;--deep:#0a2f61;--line:#e9f1ff;--dim:#9db8e0;--faint:#2f5d9c;--acc:#ffd23f;--bad:#ff6b5b;--ok:#7ee0a1;--ref:#ffb547;--hot:#ff7a6b;--cold:#6cc4ff;--dwv:#9be38a;--gas:#ffd23f;--air:#d6a8ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--line);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0 0 .35em}
+h1{font-size:clamp(30px,4.4vw,46px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:20px}
+p{max-width:72ch;margin:.3em 0 .8em}
+a{color:var(--acc)}
+.top{background:var(--deep);border-bottom:1px solid var(--dim);padding:14px max(3vw,14px)}
+.top .row{display:flex;gap:12px 24px;align-items:end;flex-wrap:wrap;justify-content:space-between}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 90px)}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}.side{position:static!important;max-height:none!important;border-right:0!important;border-bottom:1px solid var(--dim)}}
+.side{background:var(--deep);border-right:1px solid var(--dim);padding:12px;position:sticky;top:0;max-height:100vh;overflow:auto}
+.side h3{color:var(--dim);font-size:15px;letter-spacing:.06em;text-transform:uppercase;margin:14px 0 6px}
+.side button{display:flex;width:100%;gap:8px;text-align:left;margin:2px 0;background:transparent;border-color:transparent}
+.side button b{flex:none;width:4.6em;color:var(--acc)}
+.side button[aria-current=true]{border-color:var(--acc);background:rgba(255,210,63,.12)}
+main{padding:14px max(2.5vw,12px) 40px}
+button,select{font:600 15px Barlow,sans-serif;color:var(--line);background:var(--deep);border:1px solid var(--dim);border-radius:4px;min-height:44px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);color:#10223a;border-color:var(--acc)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.sheet{border:2px solid var(--line);background:rgba(10,47,97,.55);display:grid;grid-template-columns:minmax(0,1fr) 230px}
+@media(max-width:1100px){.sheet{grid-template-columns:minmax(0,1fr)}}
+.draw{position:relative;max-height:82vh;border-right:2px solid var(--line);padding:6px;overflow:auto;background-image:linear-gradient(var(--faint) 1px,transparent 1px),linear-gradient(90deg,var(--faint) 1px,transparent 1px);background-size:24px 24px}
+@media(max-width:1100px){.draw{border-right:0;border-bottom:2px solid var(--line)}}
+.tb{padding:12px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.tb .no{font:700 46px/1 "Barlow Condensed",sans-serif;color:var(--acc)}
+.tb dl{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:3px 8px;margin:0}.tb dt{color:var(--dim)}.tb dd{margin:0;overflow-wrap:anywhere}
+.tb .box{border-top:1px solid var(--dim);padding-top:8px}
+svg{display:block;width:100%;height:auto;font-family:Barlow,sans-serif}
+svg text{fill:var(--line)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--dim);margin:8px 0}
+.legend i{display:inline-block;width:18px;height:3px;margin-right:6px;vertical-align:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--faint);vertical-align:top}
+th{color:var(--dim);font-weight:600;position:sticky;top:0;background:var(--deep)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.ref{color:var(--ref)}
+.info{margin-top:10px;border:1px solid var(--dim);background:var(--deep);padding:10px 12px;min-height:3.2em;font-size:15px}
+.info b{color:var(--acc)}
+.elevs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.elevs figure{margin:0;border:1px solid var(--faint);padding:6px;background:rgba(10,47,97,.6)}
+.elevs figcaption{font:700 17px "Barlow Condensed",sans-serif;padding:2px 4px 6px}
+.note{color:var(--dim);font-size:14px}
+.hit{cursor:pointer}
+.hit:hover{filter:drop-shadow(0 0 2px var(--acc))}
+@media print{.side,.tools,.top .row>div:last-child{display:none}.layout{display:block}body{background:#fff;color:#000}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="top"><div class="row">
+ <div><h1 id="ttl">House master blueprint</h1><div class="note" id="sub"></div></div>
+ <div class="row" style="gap:8px"><label class="note" for="house">House</label><select id="house"></select></div>
+</div></div>
+<div class="layout">
+ <nav class="side" aria-label="Sheets" id="nav"></nav>
+ <main id="main"><p>Loading the sheet set…</p></main>
+</div>
+<script>
+const INLINE=/*DATA*/null;
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D=null, SHEET=null, ROOMSEL=null, ZOOM=1;
+const ftin=v=>{const s=v<0?'-':'';v=Math.abs(v);let f=Math.floor(v+1e-6),i=Math.round((v-f)*12);if(i==12){f++;i=0}return `${s}${f}'-${i}"`};
+const inch=v=>{const f=Math.floor(v/12),i=Math.round(v-f*12);return f?`${f}'-${i}"`:`${i}"`};
+const lvName=id=>(D.levels.find(l=>l.id==id)||{}).name||id;
+const roomName=id=>(D.rooms.find(r=>r.id==id)||{}).name||id;
+const SIDE_LOOK={front:'front wall',back:'back wall',left:'left wall',right:'right wall'};
+
+/* ---------------- sheet list ---------------- */
+function sheets(){
+ const L=D.levels.map(l=>l.id), n=i=>String(i+1).padStart(2,'0'), out=[];
+ out.push(['G','G-001','Cover, sheet index and general notes',cover]);
+ out.push(['G','G-002','Standard mounting heights',heights]);
+ out.push(['G','G-003','Vehicle and garage fit',garage]);
+ out.push(['A','A-100','Site plan',()=>site()]);
+ L.forEach((l,i)=>out.push(['A','A-1'+n(i),`${lvName(l)} floor plan`,()=>plan(l,['arch','dims'])]));
+ out.push(['A','A-301','Interior elevations, every wall',elevations]);
+ out.push(['A','A-601','Door, window and room finish schedules',schedA]);
+ L.forEach((l,i)=>out.push(['I','I-1'+n(i),`${lvName(l)} furniture plan`,()=>plan(l,['arch','furn'])]));
+ L.forEach((l,i)=>out.push(['E','E-1'+n(i),`${lvName(l)} electrical plan`,()=>plan(l,['arch','elec'])]));
+ out.push(['E','E-601','Panel schedule and electrical takeoff',schedE]);
+ L.forEach((l,i)=>out.push(['P','P-1'+n(i),`${lvName(l)} plumbing and gas plan`,()=>plan(l,['arch','plumb','gas'])]));
+ out.push(['P','P-601','Fixture, drain and gas schedules',schedP]);
+ L.forEach((l,i)=>out.push(['M','M-1'+n(i),`${lvName(l)} HVAC plan`,()=>plan(l,['arch','hvac'])]));
+ out.push(['M','M-601','Register and load schedule',schedM]);
+ return out;
+}
+const DISC={G:'General',A:'Architectural',I:'Interiors',E:'Electrical',P:'Plumbing',M:'Mechanical'};
+function nav(){
+ const S=sheets(); let h='', last='';
+ for(const [d,no,t] of S){ if(d!=last){h+=`<h3>${DISC[d]}</h3>`;last=d} h+=`<button data-s="${no}" aria-current="${no==SHEET}"><b>${no}</b><span>${esc(t)}</span></button>` }
+ $('#nav').innerHTML=h;
+ $('#nav').onclick=e=>{const b=e.target.closest('button[data-s]'); if(b){show(b.dataset.s); history.replaceState(null,'','#'+D.id+'/'+b.dataset.s)}};
+}
+function show(no){
+ const S=sheets(), s=S.find(x=>x[1]==no)||S[0]; SHEET=s[1];
+ document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.s==SHEET));
+ const body=s[3]();
+ $('#main').innerHTML=`<div class="tools"><span class="note">Zoom</span>${[1,1.5,2,3].map(z=>`<button data-z="${z}" aria-pressed="${z==ZOOM}">${z}×</button>`).join('')}<button id="print">Print sheet</button></div><div class="sheet"><div class="draw">${body.draw}</div><aside class="tb">
+  <div class="no">${s[1]}</div><div style="font:700 20px/1.1 'Barlow Condensed'">${esc(s[2])}</div>
+  <dl><dt>Project</dt><dd>${esc(D.title)}</dd><dt>Discipline</dt><dd>${DISC[s[0]]}</dd><dt>Scale</dt><dd>${body.scale||'1 grid square = 1 ft'}</dd>
+  <dt>Source</dt><dd>house.py model, assets/houses/${esc(D.id)}.json</dd><dt>Sheet</dt><dd>${S.indexOf(s)+1} of ${S.length}</dd></dl>
+  ${body.side?`<div class="box">${body.side}</div>`:''}
+  <div class="info" id="info" aria-live="polite">Click any part of the drawing to read its size and rule.</div></aside></div>
+  ${body.after||''}`;
+ if(body.wire) body.wire();
+ const zoom=()=>document.querySelectorAll('.draw>svg').forEach(s=>s.style.width=(ZOOM*100)+'%'); zoom();
+ document.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{ZOOM=+b.dataset.z;document.querySelectorAll('[data-z]').forEach(x=>x.setAttribute('aria-pressed',x==b));zoom()});
+ $('#print').onclick=()=>print();
+ $('#main').scrollTop=0;
+}
+function bindInfo(root,lookup){
+ root.addEventListener('click',e=>{const g=e.target.closest('[data-i]'); if(!g) return; const v=lookup(g.dataset.i); if(v) $('#info').innerHTML=v});
+}
+
+/* ---------------- plan drawing (SVG units = feet) ---------------- */
+function planBox(lv){
+ const rs=D.rooms.filter(r=>r.level==lv); let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+ for(const r of rs){x0=Math.min(x0,r.rect[0]);y0=Math.min(y0,r.rect[1]);x1=Math.max(x1,r.rect[2]);y1=Math.max(y1,r.rect[3])}
+ return [x0,y0,x1,y1];
+}
+/* plan y grows toward the back of the house; the drawing puts the front (street) at the bottom */
+function plan(lv,layers){
+ const [bx0,by0,bx1,by1]=planBox(lv), M=4.5, W=bx1-bx0+2*M, Hh=by1-by0+2*M;
+ const X=x=>x-bx0+M, Y=y=>by1-y+M; let s='';
+ const has=k=>layers.includes(k);
+ // grid: 1 ft minor, 4 ft major with bubbles
+ s+=`<g stroke="#5f8fd0" stroke-width=".02" opacity=".55">`;
+ for(let x=Math.floor(bx0);x<=Math.ceil(bx1);x++) s+=`<line x1="${X(x)}" y1="${M-1}" x2="${X(x)}" y2="${Hh-M+1}" ${x%4?'':'stroke-width=".05" stroke="#8fb4e8"'}/>`;
+ for(let y=Math.floor(by0);y<=Math.ceil(by1);y++) s+=`<line x1="${M-1}" y1="${Y(y)}" x2="${W-M+1}" y2="${Y(y)}" ${y%4?'':'stroke-width=".05" stroke="#8fb4e8"'}/>`;
+ s+='</g>';
+ const col=i=>String.fromCharCode(65+i);
+ for(let x=Math.ceil(bx0/4)*4,i=0;x<=bx1;x+=4,i++) s+=`<circle cx="${X(x)}" cy="${M-2}" r=".62" fill="none" stroke="var(--line)" stroke-width=".05"/><text x="${X(x)}" y="${M-1.8}" font-size=".62" text-anchor="middle">${col(i)}</text>`;
+ for(let y=Math.ceil(by0/4)*4,i=1;y<=by1;y+=4,i++) s+=`<circle cx="${M-2}" cy="${Y(y)}" r=".62" fill="none" stroke="var(--line)" stroke-width=".05"/><text x="${M-2}" y="${Y(y)+.22}" font-size=".62" text-anchor="middle">${i}</text>`;
+ // rooms
+ const rs=D.rooms.filter(r=>r.level==lv);
+ for(const r of rs){const [a,b,c,d]=r.rect; s+=`<rect class="hit" data-i="room:${r.id}" x="${X(a)}" y="${Y(d)}" width="${c-a}" height="${d-b}" fill="rgba(233,241,255,.035)"/>`}
+ // walls
+ s+=`<g fill="#dbe8ff" stroke="none">`;
+ for(const w of D.walls.filter(w=>w.level==lv)){
+  const t=w.t_in/12; let x,y,ww,hh;
+  if(w.axis=='x'){ x=w.from; ww=w.to-w.from; hh=t; y= w.ext? (w.side=='front'? w.at : w.at-t) : w.at-t/2 }
+  else { y=w.from; hh=w.to-w.from; ww=t; x= w.ext? (w.side=='left'? w.at : w.at-t) : w.at-t/2 }
+  s+=`<rect class="hit" data-i="wall:${D.walls.indexOf(w)}" x="${X(x)}" y="${Y(y+hh)}" width="${ww}" height="${hh}" ${w.fire?'fill="#ffcfa0"':''}/>`;
+ }
+ s+='</g>';
+ // openings
+ for(const o of D.openings.filter(o=>o.level==lv)){
+  const [x0,y0]=o.p0,[x1,y1]=o.p1, horiz=Math.abs(y1-y0)<1e-6, r=D.rooms.find(q=>q.id==o.room);
+  const w=D.walls.find(q=>q.room==o.room&&q.side==o.side), t=(w?w.t_in:6)/12+.08;
+  const inward={front:[0,1],back:[0,-1],left:[1,0],right:[-1,0]}[o.side];
+  const ext=w&&w.ext, off= ext? t/2-.04 : 0, cx=(x0+x1)/2+inward[0]*off, cy=(y0+y1)/2+inward[1]*off;
+  const len=horiz?Math.abs(x1-x0):Math.abs(y1-y0);
+  // cut the wall
+  s+= horiz? `<rect x="${X(Math.min(x0,x1))}" y="${Y(cy+t/2)}" width="${len}" height="${t}" fill="var(--bg)"/>`
+           : `<rect x="${X(cx-t/2)}" y="${Y(Math.max(y0,y1))}" width="${t}" height="${len}" fill="var(--bg)"/>`;
+  let g='';
+  if(o.kind=='window'){
+   for(const k of [-.18,0,.18]){ const dx=horiz?0:k*t*1.6, dy=horiz?k*t*1.6:0;
+    g+=horiz?`<line x1="${X(x0)}" y1="${Y(cy+dy)}" x2="${X(x1)}" y2="${Y(cy+dy)}"/>`:`<line x1="${X(cx+dx)}" y1="${Y(y0)}" x2="${X(cx+dx)}" y2="${Y(y1)}"/>` }
+   g+=horiz?`<line x1="${X(x0)}" y1="${Y(cy-t/2)}" x2="${X(x0)}" y2="${Y(cy+t/2)}"/><line x1="${X(x1)}" y1="${Y(cy-t/2)}" x2="${X(x1)}" y2="${Y(cy+t/2)}"/>`
+           :`<line x1="${X(cx-t/2)}" y1="${Y(y0)}" x2="${X(cx+t/2)}" y2="${Y(y0)}"/><line x1="${X(cx-t/2)}" y1="${Y(y1)}" x2="${X(cx+t/2)}" y2="${Y(y1)}"/>`;
+   const tx=cx-inward[0]*(t/2+.9), ty=cy-inward[1]*(t/2+.9);
+   g+=`<g stroke-width=".04"><rect x="${X(tx)-.85}" y="${Y(ty)-.34}" width="1.7" height=".68" rx=".3" fill="var(--bg)"/></g><text x="${X(tx)}" y="${Y(ty)+.2}" font-size=".5" text-anchor="middle" stroke="none">${o.tag}</text>`;
+  } else if(o.kind=='door'){
+   const into=o.swing=='out'?[-inward[0],-inward[1]]:inward;
+   if(o.type=='door_overhead'){
+    const d=Math.min(8,len); // track depth shown dashed
+    g+= horiz? `<rect x="${X(Math.min(x0,x1))}" y="${Y(cy+(into[1]>0?d:0))}" width="${len}" height="${d}" fill="none" stroke-dasharray=".35 .25"/>`
+             : `<rect x="${X(cx+(into[0]<0?-d:0))}" y="${Y(Math.max(y0,y1))}" width="${d}" height="${len}" fill="none" stroke-dasharray=".35 .25"/>`;
+   } else if(/slider|bypass|pocket|barn/.test(o.type)){
+    const a=.12; g+= horiz? `<line x1="${X(x0)}" y1="${Y(cy+a)}" x2="${X((x0+x1)/2+.1)}" y2="${Y(cy+a)}"/><line x1="${X((x0+x1)/2-.1)}" y1="${Y(cy-a)}" x2="${X(x1)}" y2="${Y(cy-a)}"/>`
+     : `<line x1="${X(cx+a)}" y1="${Y(y0)}" x2="${X(cx+a)}" y2="${Y((y0+y1)/2+.1)}"/><line x1="${X(cx-a)}" y1="${Y((y0+y1)/2-.1)}" x2="${X(cx-a)}" y2="${Y(y1)}"/>`;
+   } else {
+    const dbl=/double|french|bifold/.test(o.type), leaves=dbl?[[x0,y0,(x0+x1)/2,(y0+y1)/2],[x1,y1,(x0+x1)/2,(y0+y1)/2]]:[[x0,y0,x1,y1]];
+    const fx=cx-inward[0]*off, fy=cy-inward[1]*off;
+    for(const [hx0,hy0,ex,ey] of leaves){
+     const hx=horiz?hx0:fx, hy=horiz?fy:hy0, L=Math.hypot(ex-hx0,ey-hy0);
+     const lx=hx+into[0]*L, ly=hy+into[1]*L, tx=horiz?ex:fx, ty=horiz?fy:ey;
+     const sweep=((tx-hx)*(ly-hy)-(ty-hy)*(lx-hx))>0?0:1;
+     g+=`<line x1="${X(hx)}" y1="${Y(hy)}" x2="${X(lx)}" y2="${Y(ly)}" stroke-width=".07"/><path d="M${X(lx)} ${Y(ly)} A${L} ${L} 0 0 ${sweep} ${X(tx)} ${Y(ty)}" fill="none" stroke-dasharray=".18 .12"/>`;
+    }
+   }
+   const tx=cx+inward[0]*.0, ty=cy; const bx=cx-inward[0]*(t/2+.75)-(horiz?len/2+.1:0)*0, by=cy-inward[1]*(t/2+.75);
+   if(o.tag) g+=`<circle cx="${X(bx)}" cy="${Y(by)}" r=".42" fill="var(--bg)" stroke-width=".04"/><text x="${X(bx)}" y="${Y(by)+.17}" font-size=".42" text-anchor="middle" stroke="none">${o.tag}</text>`;
+  }
+  s+=`<g class="hit" data-i="open:${o.id}" stroke="var(--line)" stroke-width=".05" fill="none">${g}</g>`;
+ }
+ // stairs
+ for(const st of D.stairs.filter(q=>q.from==lv||q.to==lv)){
+  const [sx0,sx1]=st.x, up=st.from==lv, y0=st.y_bot, y1=st.y_top, n=st.treads; let g=`<rect x="${X(sx0)}" y="${Y(y1)}" width="${sx1-sx0}" height="${y1-y0}" fill="none"/>`;
+  for(let i=1;i<=n;i++){const y=y0+(y1-y0)*i/(n+1); g+=`<line x1="${X(sx0)}" y1="${Y(y)}" x2="${X(sx1)}" y2="${Y(y)}" stroke-width=".03"/>`}
+  const mx=(sx0+sx1)/2; g+=`<line x1="${X(mx)}" y1="${Y(y0+.4)}" x2="${X(mx)}" y2="${Y(y1-.6)}" stroke-width=".05"/><path d="M${X(mx)-.3} ${Y(y1-.95)} L${X(mx)} ${Y(y1-.5)} L${X(mx)+.3} ${Y(y1-.95)}" fill="none" stroke-width=".05"/>`;
+  g+=`<text x="${X(mx)}" y="${Y(up?y0+.9:y1-1.3)}" font-size=".5" text-anchor="middle" stroke="none" fill="var(--line)">${up?'UP':'DN'} ${st.risers}R</text>`;
+  s+=`<g class="hit" data-i="stair:${st.id}" stroke="var(--line)" stroke-width=".04">${g}</g>`;
+ }
+ // furniture
+ if(has('furn')){
+  s+=`<g stroke="var(--acc)" stroke-width=".035" fill="rgba(255,210,63,.07)">`;
+  D.furniture.filter(f=>f.level==lv&&!['ceiling'].includes(f.layer)).forEach((f,i)=>{const [a,b,c,d]=f.rect; if(c-a<.05||d-b<.05) return;
+   s+=`<g class="hit" data-i="furn:${D.furniture.indexOf(f)}"><rect x="${X(a)}" y="${Y(d)}" width="${c-a}" height="${d-b}" ${f.layer=='floor_cover'?'fill="none" stroke-dasharray=".2 .14"':''}/>${(c-a)>1.6&&(d-b)>.9?`<text x="${X((a+c)/2)}" y="${Y((b+d)/2)+.14}" font-size=".38" text-anchor="middle" stroke="none" fill="var(--acc)">${esc(f.k.replace(/_/g,' '))}</text>`:''}</g>`});
+  s+='</g>';
+ }
+ // room tags
+ for(const r of rs){const [a,b,c,d]=r.clear, cx=(a+c)/2, cy=(b+d)/2, small=(c-a)<5||(d-b)<4;
+  const ty=has('furn')||has('elec')||has('plumb')||has('hvac')? Y(d)+1.0 : Y(cy);
+  s+=`<g class="hit" data-i="room:${r.id}" text-anchor="middle"><text x="${X(cx)}" y="${ty-.1}" font-size="${small?.5:.8}" font-weight="700">${esc(r.name.toUpperCase())}</text>`+
+   (has('dims')||!small?`<text x="${X(cx)}" y="${ty+.62}" font-size="${small?.42:.58}" fill="var(--dim)">${ftin(r.w_ft)} × ${ftin(r.d_ft)}</text>`:'')+
+   (has('dims')&&!small?`<text x="${X(cx)}" y="${ty+1.2}" font-size=".42" fill="var(--dim)">${r.area_sf} sf · clg ${inch(r.ceiling_in)}</text>`:'')+`</g>`}
+ // overall dims
+ if(has('dims')){
+  const dim=(xa,ya,xb,yb,lab,vert)=>{const L=`<line x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}" stroke="var(--line)" stroke-width=".04"/>`;
+   const tk=(x,y)=>`<line x1="${x-.25}" y1="${y+.25}" x2="${x+.25}" y2="${y-.25}" stroke="var(--line)" stroke-width=".06"/>`;
+   const mx=(xa+xb)/2,my=(ya+yb)/2; return L+tk(xa,ya)+tk(xb,yb)+(vert?`<text x="${mx-.25}" y="${my}" font-size=".55" text-anchor="middle" transform="rotate(-90 ${mx-.25} ${my})">${lab}</text>`:`<text x="${mx}" y="${my-.2}" font-size=".55" text-anchor="middle">${lab}</text>`)};
+  s+=dim(X(bx0),Hh-M+2.2,X(bx1),Hh-M+2.2,ftin(bx1-bx0));
+  s+=dim(W-M+2.2,Y(by1),W-M+2.2,Y(by0),ftin(by1-by0),true);
+  // exterior walls: string to each opening centre along the front
+  const fr=D.openings.filter(o=>o.level==lv&&o.side=='front'&&Math.abs(o.p0[1]-by0)<.01).map(o=>(o.p0[0]+o.p1[0])/2).sort((a,b)=>a-b);
+  let px=bx0; for(const c of fr){ s+=dim(X(px),Hh-M+1.1,X(c),Hh-M+1.1,ftin(c-px)); px=c } if(fr.length) s+=dim(X(px),Hh-M+1.1,X(bx1),Hh-M+1.1,ftin(bx1-px));
+ }
+ // electrical
+ if(has('elec')){
+  const dv=D.electrical.devices.filter(d=>d.level==lv), byId=Object.fromEntries(D.electrical.devices.map(d=>[d.id,d]));
+  let w='';
+  for(const c of D.electrical.circuits){
+   const ds=c.devices.map(i=>byId[i]).filter(d=>d&&d.level==lv); if(!ds.length) continue;
+   // nearest-neighbour chain, curved runs like a hand-drawn electrical plan
+   const rest=ds.slice(1), ch=[ds[0]]; while(rest.length){const l=ch[ch.length-1]; let k=0,b=1e9; rest.forEach((d,j)=>{const v=Math.hypot(d.x-l.x,d.y-l.y); if(v<b){b=v;k=j}}); ch.push(rest.splice(k,1)[0])}
+   for(let i=1;i<ch.length;i++){const a=ch[i-1],b=ch[i],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y,k=.18*Math.min(1,5/Math.max(1,Math.hypot(dx,dy)));
+    w+=`<path class="hit" data-i="circ:${c.id}" d="M${X(a.x)} ${Y(a.y)} Q${X(mx-dy*k)} ${Y(my+dx*k)} ${X(b.x)} ${Y(b.y)}" fill="none" stroke="var(--cold)" stroke-width=".045"/>`}
+   const h0=ch[0]; w+=`<g class="hit" data-i="circ:${c.id}"><path d="M${X(h0.x)} ${Y(h0.y)} l.9 -.9" stroke="var(--cold)" stroke-width=".06" fill="none"/><path d="M${X(h0.x)+.9} ${Y(h0.y)-.9} l-.38 .02 M${X(h0.x)+.9} ${Y(h0.y)-.9} l-.02 .38" stroke="var(--cold)" stroke-width=".06"/><text x="${X(h0.x)+1}" y="${Y(h0.y)-1}" font-size=".42" fill="var(--cold)">${c.id} ${c.amps}A ${c.wire}</text></g>`;
+  }
+  for(const d of dv.filter(d=>d.kind=='switch')) for(const t of (d.controls||[]).map(i=>byId[i]).filter(b=>b&&b.level==lv).sort((a,b)=>Math.hypot(a.x-d.x,a.y-d.y)-Math.hypot(b.x-d.x,b.y-d.y)).slice(0,1).map(b=>b.id)){const b=byId[t]; if(b) w+=`<path d="M${X(d.x)} ${Y(d.y)} Q${X((d.x+b.x)/2+.6)} ${Y((d.y+b.y)/2+.6)} ${X(b.x)} ${Y(b.y)}" fill="none" stroke="var(--acc)" stroke-width=".035" stroke-dasharray=".2 .14"/>`}
+  for(const d of dv){const x=X(d.x),y=Y(d.y); let g='';
+   if(d.kind=='receptacle'){g=`<circle cx="${x}" cy="${y}" r=".3" fill="var(--bg)"/><line x1="${x-.12}" y1="${y-.3}" x2="${x-.12}" y2="${y+.3}"/><line x1="${x+.12}" y1="${y-.3}" x2="${x+.12}" y2="${y+.3}"/>${/gfci/.test(d.product+d.protect)?`<text x="${x+.4}" y="${y+.15}" font-size=".32" stroke="none">GFI</text>`:''}`}
+   else if(d.kind=='switch'){g=`<text x="${x}" y="${y+.2}" font-size=".55" text-anchor="middle" font-weight="700" stroke="none">S${d.sw_type=='three_way'?'₃':d.sw_type=='dimmer'?'ᴅ':''}</text>`}
+   else if(d.kind=='light'){g=d.leg=='recessed'?`<circle cx="${x}" cy="${y}" r=".22" fill="var(--bg)"/><circle cx="${x}" cy="${y}" r=".08"/>`:`<circle cx="${x}" cy="${y}" r=".34" fill="var(--bg)"/><path d="M${x-.24} ${y-.24}L${x+.24} ${y+.24}M${x-.24} ${y+.24}L${x+.24} ${y-.24}"/>`}
+   else if(d.kind=='fan'){g=`<circle cx="${x}" cy="${y}" r=".45" fill="var(--bg)"/><path d="M${x} ${y-.45}V${y+.45}M${x-.45} ${y}H${x+.45}"/>`}
+   else if(d.kind=='alarm'){g=`<polygon points="${[0,1,2,3,4,5].map(i=>`${x+.36*Math.cos(i*Math.PI/3)},${y+.36*Math.sin(i*Math.PI/3)}`).join(' ')}" fill="var(--bg)"/><text x="${x}" y="${y+.12}" font-size=".3" text-anchor="middle" stroke="none">SD</text>`}
+   w+=`<g class="hit" data-i="dev:${d.id}" stroke="var(--line)" stroke-width=".04" fill="var(--line)">${g}</g>`}
+  if(D.electrical.panel.room&&D.rooms.find(r=>r.id==D.electrical.panel.room&&r.level==lv)){const r=D.rooms.find(r=>r.id==D.electrical.panel.room),[a,b,c,d]=r.clear;
+   w+=`<g class="hit" data-i="panel"><rect x="${X(a)+.1}" y="${Y(b+1.6)}" width="1.2" height=".5" fill="var(--cold)"/><text x="${X(a)+1.5}" y="${Y(b+1.3)}" font-size=".45" fill="var(--cold)">PANEL ${D.electrical.panel.amps}A</text></g>`}
+  s+=w;
+ }
+ // plumbing
+ if(has('plumb')){
+  const P=D.plumbing, [sx,sy]=P.stack, [mx,my]=P.manifold; let g='';
+  const route=(ax,ay,bx,by,c,dash,o)=>`<path d="M${X(ax+o)} ${Y(ay+o)} H${X(bx+o)} V${Y(by+o)}" fill="none" stroke="${c}" stroke-width=".07" ${dash?'stroke-dasharray=".3 .16"':''}/>`;
+  for(const f of P.fixtures.filter(f=>f.level==lv)){
+   if(f.drains) g+=`<g class="hit" data-i="drain:${f.id}">${route(f.x,f.y,sx,sy,'var(--dwv)',1,0)}</g>`;
+   if(f.temps.includes('cold')) g+=`<g class="hit" data-i="sup:${f.id}">${route(f.x,f.y,sx,sy,'var(--cold)',0,.22)}</g>`;
+   if(f.temps.includes('hot')) g+=`<g class="hit" data-i="sup:${f.id}">${route(f.x,f.y,sx,sy,'var(--hot)',0,.44)}</g>`;
+   g+=`<g class="hit" data-i="fix:${f.id}"><circle cx="${X(f.x)}" cy="${Y(f.y)}" r=".32" fill="var(--bg)" stroke="var(--line)" stroke-width=".05"/><text x="${X(f.x)}" y="${Y(f.y)-.45}" font-size=".38" text-anchor="middle">${esc(f.kind.replace(/_/g,' '))}</text></g>`;
+  }
+  if(lv=='B'||lv==D.levels[0].id){
+   g+=`<g class="hit" data-i="main">${route(mx,my,sx,sy,'var(--cold)',0,.22)}${route(mx,my,sx,sy,'var(--hot)',0,.44)}<rect x="${X(mx)-.5}" y="${Y(my)-.3}" width="1" height=".6" fill="var(--bg)" stroke="var(--cold)" stroke-width=".06"/><text x="${X(mx)}" y="${Y(my)-.5}" font-size=".38" text-anchor="middle" fill="var(--cold)">MANIFOLD</text></g>`;
+   g+=`<g class="hit" data-i="bdrain"><path d="M${X(sx)} ${Y(sy)} V${Y(P.sewer[1]+1.2)} H${X(P.sewer[0])} V${Y(P.sewer[1]-1.5)}" stroke="var(--dwv)" stroke-width=".12" fill="none"/><text x="${X(P.sewer[0])+.4}" y="${Y(P.sewer[1]-1.4)}" font-size=".42" fill="var(--dwv)">${P.building_drain_in}" BLDG DRAIN @ 1/4"/FT TO SEWER</text></g>`;
+  }
+  g+=`<g class="hit" data-i="stack"><circle cx="${X(sx)}" cy="${Y(sy)}" r=".42" fill="var(--bg)" stroke="var(--dwv)" stroke-width=".09"/><text x="${X(sx)+.6}" y="${Y(sy)+.15}" font-size=".42" fill="var(--dwv)">${P.stack_in}" STACK / CHASE</text></g>`;
+  for(const b of P.hose_bibbs){ if(lv!=D.levels.find(l=>l.id=='L1')?.id) continue; const fp=D.footprint, x=fp[0]+b.at, y=b.side=='front'?fp[1]:fp[3];
+   g+=`<g class="hit" data-i="hb:${b.id}"><rect x="${X(x)-.25}" y="${Y(y)-.25}" width=".5" height=".5" fill="var(--cold)"/><text x="${X(x)}" y="${Y(y)+(b.side=='front'?.95:-.5)}" font-size=".38" text-anchor="middle" fill="var(--cold)">HB ${b.h_in}" AFF</text></g>`}
+  s+=g;
+ }
+ if(has('gas')){
+  const G=D.gas, [gx,gy]=G.meter; let g='';
+  for(const a of G.appliances.filter(a=>(a.level||'B')==lv)) g+=`<g class="hit" data-i="gas:${a.id}"><path d="M${X(gx)} ${Y(gy)} V${Y(a.y)} H${X(a.x)}" fill="none" stroke="var(--gas)" stroke-width=".06" stroke-dasharray=".5 .12 .1 .12"/><rect x="${X(a.x)-.22}" y="${Y(a.y)-.22}" width=".44" height=".44" fill="var(--gas)"/><text x="${X(a.x)}" y="${Y(a.y)+.8}" font-size=".38" text-anchor="middle" fill="var(--gas)">${esc(a.id)} ${a.pipe_in}"</text></g>`;
+  if(lv=='L1'||lv=='B') g+=`<g class="hit" data-i="meter"><circle cx="${X(gx)}" cy="${Y(gy)}" r=".38" fill="var(--gas)"/><text x="${X(gx)+.5}" y="${Y(gy)-.4}" font-size=".42" fill="var(--gas)">GAS METER ${G.main_in}" MAIN</text></g>`;
+  s+=g;
+ }
+ if(has('hvac')){
+  const Hv=D.hvac, [fx,fy]=Hv.furnace; let g='';
+  for(const r of Hv.registers.filter(r=>r.level==lv)) g+=`<g class="hit" data-i="reg:${r.id}"><path d="M${X(fx)} ${Y(fy)} H${X(r.x)} V${Y(r.y)}" fill="none" stroke="var(--air)" stroke-width=".07"/><rect x="${X(r.x)-.42}" y="${Y(r.y)-.25}" width=".84" height=".5" fill="var(--bg)" stroke="var(--air)" stroke-width=".06"/><text x="${X(r.x)}" y="${Y(r.y)-.4}" font-size=".36" text-anchor="middle" fill="var(--air)">${r.branch_dia_in}"Ø ${Math.round(r.cfm)} CFM</text></g>`;
+  for(const r of Hv.returns){const rm=D.rooms.find(q=>q.id==r.room); if(!rm||rm.level!=lv) continue; const [a,b,c,d]=rm.clear;
+   g+=`<g class="hit" data-i="ret:${r.id}"><rect x="${X(c)-1.9}" y="${Y(d)+.15}" width="1.7" height=".9" fill="none" stroke="var(--air)" stroke-width=".06" stroke-dasharray=".2 .1"/><text x="${X(c)-1.05}" y="${Y(d)+1.5}" font-size=".34" text-anchor="middle" fill="var(--air)">RA</text></g>`}
+  if(D.rooms.some(r=>r.level==lv&&r.clear[0]<=fx&&fx<=r.clear[2]&&r.clear[1]<=fy&&fy<=r.clear[3])) g+=`<g class="hit" data-i="furnace"><rect x="${X(fx)-1}" y="${Y(fy)-.9}" width="2" height="1.8" fill="var(--bg)" stroke="var(--air)" stroke-width=".08"/><text x="${X(fx)}" y="${Y(fy)+.15}" font-size=".42" text-anchor="middle" fill="var(--air)">FURNACE</text></g>`;
+  else g+=`<g class="hit" data-i="furnace"><circle cx="${X(fx)}" cy="${Y(fy)}" r=".4" fill="none" stroke="var(--air)" stroke-width=".07"/><text x="${X(fx)+.6}" y="${Y(fy)+.15}" font-size=".38" fill="var(--air)">SUPPLY RISER</text></g>`;
+  s+=g;
+ }
+ s+=`<text x="${M}" y="${Hh-.6}" font-size=".55" fill="var(--dim)">STREET (FRONT) ↓   ·   grid: 1 ft squares, bubbles every 4 ft</text>`;
+ const draw=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(lvName(lv))} plan">${s}</svg>`;
+ const legend={arch:'',dims:'',furn:'<span><i style="background:var(--acc)"></i>furniture to scale</span>',
+  elec:'<span><i style="background:var(--cold)"></i>circuit run, arrow = home run to panel</span><span><i style="background:var(--acc)"></i>switch leg</span><span>⊖ duplex receptacle · S switch · S₃ three-way · ⊗ fixture · ◦ recessed · SD smoke/CO</span>',
+  plumb:'<span><i style="background:var(--cold)"></i>cold</span><span><i style="background:var(--hot)"></i>hot</span><span><i style="background:var(--dwv)"></i>drain / waste / vent</span>',
+  gas:'<span><i style="background:var(--gas)"></i>gas (CSST / black iron)</span>',hvac:'<span><i style="background:var(--air)"></i>supply duct · RA return air</span>'};
+ const side=`<div class="legend" style="flex-direction:column">${layers.map(k=>legend[k]).join('')}<span>▭ wall · ▬ fire-rated garage wall · ◯D door tag · ⬭W window tag</span></div>`;
+ return {draw, side, wire(){bindInfo($('.draw'),infoFor)}};
+}
+
+function infoFor(k){
+ const [t,id]=k.split(/:(.*)/s);
+ if(t=='room'){const r=D.rooms.find(x=>x.id==id),f=r.finish;return `<b>${esc(r.name)}</b><br>${ftin(r.w_ft)} × ${ftin(r.d_ft)} clear = ${r.area_sf} sf, ceiling ${inch(r.ceiling_in)}<br>Floor ${esc(f.floor)} · walls ${esc(f.walls)} ${esc(f.paint||'')} · ceiling ${esc(f.ceiling)}${f.base?' · base':''}${f.casing?' · casing':''}${f.crown?' · crown':''}`}
+ if(t=='wall'){const w=D.walls[+id];return `<b>${w.ext?'Exterior':'Interior'} wall</b> (${esc(roomName(w.room))}, ${w.side})<br>${esc(w.kind)} · ${w.t_in}" thick · ${ftin(w.to-w.from)} long · framed ${inch(w.ht_in)}${w.fire?'<br><span class="ref">Garage separation: 1/2" gypsum min, IRC R302.6</span>':''}`}
+ if(t=='open'){const o=D.openings.find(x=>x.id==id);return `<b>${o.tag||''} ${esc(o.label)}</b> (${esc(o.id)})<br>${inch(o.w_in)} wide × ${inch(o.h_in)} tall${o.size?` (size code ${o.size})`:''}<br>sill ${inch(o.sill_in)} · head ${inch(o.head_in)} AFF${o.swing?` · swings ${o.swing}`:''}${o.egress===true?'<br><span class="ok">Meets egress, IRC R310</span>':o.egress===false?'<br><span class="note">Not an egress window</span>':''}`}
+ if(t=='stair'){const s=D.stairs.find(x=>x.id==id);return `<b>Stair ${esc(s.id)}</b> ${s.from} → ${s.to}<br>${s.risers} risers at ${s.riser_in.toFixed(2)}" · ${s.treads} treads at ${s.tread_in}" · ${s.width_in}" wide<br>2R+T = ${s.two_r_t.toFixed(1)}" (comfort band 24-25.5") · IRC R311.7: riser ≤ 7¾", tread ≥ 10"`}
+ if(t=='furn'){const f=D.furniture[+id];return `<b>${esc(f.k.replace(/_/g,' '))}</b> · ${esc(f.product)}<br>${f.w_in}" W × ${f.d_in}" D × ${f.h_in}" H${f.z_in?` · sits at ${f.z_in}"`:''}${f.wall?` · against ${f.wall} wall`:''}`}
+ if(t=='dev'){const d=D.electrical.devices.find(x=>x.id==id);const c=D.electrical.circuits.find(c=>c.id==d.circuit);return `<b>${esc(d.kind)}</b> ${esc(d.id)} · ${esc(d.product)}<br>${d.z_in}" AFF${d.protect?` · ${esc(d.protect)}`:''}<br>Circuit ${esc(d.circuit)}${c?`: ${esc(c.name)}, ${c.amps}A ${esc(c.wire)} ${esc(c.protect||'')}`:''}`}
+ if(t=='circ'){const c=D.electrical.circuits.find(x=>x.id==id);return `<b>${c.id} ${esc(c.name)}</b> · breaker ${esc(c.breaker)}<br>${c.amps}A ${c.volts}V · ${esc(c.wire)} ${esc(c.method||'')} · ${c.cable_ft} ft cable, ${c.bored_holes} bored holes<br>${c.devices.length} devices · ${c.load_va} VA${c.dedicated?' · dedicated':''} · ${esc(c.protect||'')}`}
+ if(t=='fix'){const f=D.plumbing.fixtures.find(x=>x.id==id), dr=D.plumbing.drains.find(x=>x.fixture==id), su=D.plumbing.supply.filter(x=>x.fixture==id);return `<b>${esc(f.kind.replace(/_/g,' '))}</b> (${esc(roomName(f.room))})<br>${su.map(s=>`${s.temp}: ${s.pipe.replace(/_/g,' ')} ${s.len_ft} ft`).join(' · ')||'no supply'}${dr?`<br>${dr.trap_in}" trap · ${dr.dfu} DFU · ${dr.arm_ft} ft arm at ${dr.slope_in_per_ft}"/ft · vent ${esc(dr.vent)}`:''}`}
+ if(t=='drain'||t=='sup')return infoFor('fix:'+id);
+ if(t=='stack')return `<b>Soil stack</b> ${D.plumbing.stack_in}" PVC-DWV in the plumbing chase, vents through the roof. ${D.plumbing.dfu_total} DFU total (IRC Table P3005.4.1).`;
+ if(t=='bdrain')return `<b>Building drain</b> ${D.plumbing.building_drain_in}" at 1/4"/ft to the sewer exit, cleanout at the base of the stack (IRC P3005.2).`;
+ if(t=='main')return `<b>Water service and PEX manifold</b> · ${esc(D.plumbing.distribution.replace(/_/g,' '))}. One line per fixture, shutoff at the manifold. Water heater: ${esc(D.plumbing.heater.replace(/_/g,' '))}.`;
+ if(t=='hb'){const b=D.plumbing.hose_bibbs.find(x=>x.id==id);return `<b>Hose bibb</b> ${b.side} wall, ${b.h_in}" AFF, frost-free with vacuum breaker (IRC P2902.4.3).`}
+ if(t=='gas'){const a=D.gas.appliances.find(x=>x.id==id);return `<b>${esc(a.id)}</b> ${a.btu.toLocaleString()} BTU/h · ${a.pipe_in}" ${esc(a.branch)} · ${a.len_ft} ft from the meter${a.valve?' · shutoff valve':''}${a.drip_leg?' · drip leg':''} (IRC G2413 sizing)`}
+ if(t=='meter')return `<b>Gas meter</b> ${D.gas.total_btu.toLocaleString()} BTU/h connected, ${D.gas.main_in}" main, longest run ${D.gas.longest_ft} ft.`;
+ if(t=='reg'){const r=D.hvac.registers.find(x=>x.id==id);return `<b>Supply register</b> ${esc(r.register)} · ${Math.round(r.cfm)} CFM on a ${r.branch_dia_in}" branch · ${esc(r.where||'')}`}
+ if(t=='ret'){const r=D.hvac.returns.find(x=>x.id==id);return `<b>Return</b> ${esc(r.grille)} · ${esc(r.path.replace(/_/g,' '))}`}
+ if(t=='furnace')return `<b>Furnace</b> ${D.hvac.tons} ton system · ${D.hvac.cfm} CFM · heat load ${D.hvac.heat_load_btu.toLocaleString()} BTU/h (Manual J style estimate).`;
+ if(t=='panel')return `<b>Main panel</b> ${D.electrical.panel.amps}A, ${D.electrical.panel.spaces} spaces, ${D.electrical.circuits.length} circuits. Service: ${esc(D.electrical.service)}. 36" working clearance, NEC 110.26.`;
+ return '';
+}
+
+/* ---------------- elevations ---------------- */
+function elevSVG(e,big){
+ const L=e.len_ft, Hc=e.ceiling_in/12, M=1.6, W=L+2*M+2.2, Hh=Hc+2*M; const X=u=>u+M, Y=z=>Hh-M-z; let s='';
+ s+=`<g stroke="#5f8fd0" stroke-width=".015" opacity=".6">`; for(let u=0;u<=L+.001;u++) s+=`<line x1="${X(u)}" y1="${Y(0)}" x2="${X(u)}" y2="${Y(Hc)}"/>`; for(let z=0;z<=Hc+.001;z++) s+=`<line x1="${X(0)}" y1="${Y(z)}" x2="${X(L)}" y2="${Y(z)}"/>`; s+='</g>';
+ s+=`<rect x="${X(0)}" y="${Y(Hc)}" width="${L}" height="${Hc}" fill="none" stroke="var(--line)" stroke-width=".06"/><line x1="${X(-.6)}" y1="${Y(0)}" x2="${X(L+.6)}" y2="${Y(0)}" stroke="var(--line)" stroke-width=".1"/>`;
+ const zs=new Set([0,e.ceiling_in]); let k=0;
+ for(const it of e.items){ const id=`el:${k++}`;
+  if(it.t=='opening'||it.t=='item'||it.t=='cab'){const z0=it.z0/12,z1=Math.min(it.z1/12,Hc),c=it.t=='opening'?'var(--line)':it.t=='cab'?'var(--dwv)':'var(--acc)';
+   s+=`<g class="hit" data-i="${id}"><rect x="${X(it.u0)}" y="${Y(z1)}" width="${Math.max(.05,it.u1-it.u0)}" height="${Math.max(.05,z1-z0)}" fill="${it.t=='opening'?'rgba(13,59,120,.9)':'rgba(255,210,63,.06)'}" stroke="${c}" stroke-width="${it.t=='opening'?.05:.035}"/>`+
+    (it.t=='opening'&&it.kind=='window'?`<line x1="${X(it.u0)}" y1="${Y((z0+z1)/2)}" x2="${X(it.u1)}" y2="${Y((z0+z1)/2)}" stroke="var(--line)" stroke-width=".03"/>`:'')+
+    ((it.u1-it.u0)>1.1&&(z1-z0)>.5?`<text x="${X((it.u0+it.u1)/2)}" y="${Y((z0+z1)/2)+.12}" font-size=".32" text-anchor="middle" fill="${c}">${esc(it.label)}</text>`:'')+`</g>`;
+   if(it.t!='item'||['vanity','counter','mirror','towel_bar','tp_holder','shelf','wall_cabinet'].some(w=>it.label.includes(w.replace('_',' ')))){zs.add(it.z0);zs.add(Math.min(it.z1,e.ceiling_in))}}
+  else {const x=X(it.u),y=Y(it.z/12); zs.add(it.z);
+   s+=it.t=='receptacle'?`<g class="hit" data-i="${id}"><rect x="${x-.14}" y="${y-.2}" width=".28" height=".4" fill="var(--bg)" stroke="var(--cold)" stroke-width=".04"/><circle cx="${x}" cy="${y-.08}" r=".04" fill="var(--cold)"/><circle cx="${x}" cy="${y+.08}" r=".04" fill="var(--cold)"/>${it.label?`<text x="${x}" y="${y-.3}" font-size=".26" text-anchor="middle" fill="var(--cold)">${it.label}</text>`:''}</g>`
+    :`<g class="hit" data-i="${id}"><rect x="${x-.14}" y="${y-.22}" width=".28" height=".44" fill="var(--bg)" stroke="var(--acc)" stroke-width=".04"/><rect x="${x-.04}" y="${y-.1}" width=".08" height=".2" fill="var(--acc)"/></g>`}
+ }
+ // height chain on the right
+ const zl=[...zs].filter(z=>z>=0).sort((a,b)=>a-b), dx=X(L)+.8; s+=`<line x1="${dx}" y1="${Y(0)}" x2="${dx}" y2="${Y(Hc)}" stroke="var(--dim)" stroke-width=".03"/>`;
+ let lastY=1e9; for(const z of zl){const y=Y(z/12); s+=`<line x1="${dx-.15}" y1="${y}" x2="${dx+.15}" y2="${y}" stroke="var(--line)" stroke-width=".04"/>`; if(Math.abs(lastY-y)>.36){s+=`<text x="${dx+.25}" y="${y+.12}" font-size=".34">${inch(z)}</text>`;lastY=y}}
+ s+=`<text x="${X(L/2)}" y="${Y(0)+1}" font-size=".42" text-anchor="middle" fill="var(--dim)">${ftin(L)} wall · ceiling ${inch(e.ceiling_in)} · heights above finished floor</text>`;
+ return `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(roomName(e.room))} ${e.side} wall elevation">${s}</svg>`;
+}
+function elevInfo(e,i){const it=e.items[i]; if(!it) return '';
+ if(it.t=='receptacle'||it.t=='switch') return `<b>${it.t} ${it.label||''}</b> ${esc(it.id)} · centre ${it.z}" AFF · ${it.u.toFixed(2)} ft from the left end · circuit ${esc(it.circuit||'')}`;
+ return `<b>${esc(it.label)}</b>${it.product?` · ${esc(it.product)}`:''}<br>${it.u0.toFixed(2)}-${it.u1.toFixed(2)} ft along the wall · ${inch(it.z0)} to ${inch(it.z1)} AFF`}
+function elevations(){
+ const rooms=[...new Set(D.elevations.map(e=>e.room))]; if(!ROOMSEL||!rooms.includes(ROOMSEL)) ROOMSEL=rooms.includes(D.kitchen.room)?D.kitchen.room:rooms[0];
+ const es=D.elevations.filter(e=>e.room==ROOMSEL), r=D.rooms.find(x=>x.id==ROOMSEL);
+ const draw=`<div class="tools"><label for="rsel">Room</label><select id="rsel">${rooms.map(id=>`<option value="${id}" ${id==ROOMSEL?'selected':''}>${esc(lvName(D.rooms.find(x=>x.id==id).level))} · ${esc(roomName(id))}</option>`).join('')}</select><span class="note">${ftin(r.w_ft)} × ${ftin(r.d_ft)}, ceiling ${inch(r.ceiling_in)}. Each wall is drawn as seen standing in the room facing it.</span></div>
+  <div class="elevs">${es.map((e,i)=>`<figure data-e="${i}"><figcaption>${esc(roomName(e.room)).toUpperCase()} · ${SIDE_LOOK[e.side].toUpperCase()}</figcaption>${elevSVG(e)}</figure>`).join('')}</div>`;
+ const side=`<div class="legend" style="flex-direction:column"><span><i style="background:var(--cold)"></i>receptacle (GFCI marked)</span><span><i style="background:var(--acc)"></i>switch · furniture / fixture</span><span><i style="background:var(--dwv)"></i>cabinet</span><span>▭ door / window opening with sill and head</span><span>Right-hand chain: every height on that wall, above finished floor.</span></div>`;
+ return {draw,side,wire(){ $('#rsel').onchange=e=>{ROOMSEL=e.target.value;show(SHEET)}; document.querySelectorAll('.elevs figure').forEach(f=>f.addEventListener('click',ev=>{const g=ev.target.closest('[data-i]'); if(g) $('#info').innerHTML=elevInfo(es[+f.dataset.e],+g.dataset.i.split(':')[1])}))}};
+}
+
+/* ---------------- general sheets ---------------- */
+function cover(){
+ const S=sheets(), fp=D.footprint_ft, area=D.rooms.filter(r=>!/garage/.test(r.id)).reduce((a,r)=>a+r.area_sf,0);
+ const draw=`<div style="padding:14px"><h2>${esc(D.title)}</h2><p>${esc(D.doc)}</p>
+ <div class="scroll"><table><thead><tr><th>Sheet</th><th>Title</th></tr></thead><tbody>${S.map(s=>`<tr><td><a href="#${D.id}/${s[1]}" data-go="${s[1]}">${s[1]}</a></td><td>${esc(s[2])}</td></tr>`).join('')}</tbody></table></div>
+ <h3 style="margin-top:18px">General notes</h3><ol class="note" style="color:var(--line)">
+ <li>All sizes are read from the house model that builds the game house; nothing on these sheets is drawn by hand.</li>
+ <li>Room sizes are clear dimensions inside finished wall faces. Exterior walls are measured to the outside of sheathing.</li>
+ <li>One grid square = 1 ft. Grid bubbles every 4 ft (columns A, B, C… left to right; rows 1, 2, 3… front to back).</li>
+ <li>Heights are above finished floor (AFF) of that level unless noted.</li>
+ <li>Code basis: IRC 2021 (residential), NEC 2023 (electrical), IPC/IRC chapter 29-31 (plumbing), IFGC/IRC G (gas), ADA 2010 for reach ranges used as defaults.</li>
+ <li>Exterior wall ${esc(D.house_wide.exterior_wall)}, interior ${esc(D.house_wide.interior_wall)}, foundation ${esc(D.house_wide.foundation_wall)}, floors ${esc(D.house_wide.floor_system)}, roof ${esc(D.house_wide.roof_system)}.</li></ol>
+ ${D.issues.length?`<h3 class="bad">Open model issues</h3><ul>${D.issues.map(i=>`<li>${esc(i.join(' · '))}</li>`).join('')}</ul>`:'<p class="ok">House model check: no open issues.</p>'}</div>`;
+ const side=`<dl><dt>Lot</dt><dd>${D.lot_ft[0]} × ${D.lot_ft[1]} ft</dd><dt>Footprint</dt><dd>${fp[0]} × ${fp[1]} ft</dd><dt>Living</dt><dd>${Math.round(area)} sf (all levels, clear)</dd><dt>Levels</dt><dd>${D.levels.map(l=>`${l.name} ${inch(l.ceiling_in)} clg`).join('<br>')}</dd><dt>Rooms</dt><dd>${D.rooms.length}</dd><dt>Openings</dt><dd>${D.openings.filter(o=>o.kind=='door').length} doors · ${D.openings.filter(o=>o.kind=='window').length} windows</dd></dl>`;
+ return {draw,side,scale:'n/a',wire(){$('.draw').addEventListener('click',e=>{const a=e.target.closest('[data-go]'); if(a){e.preventDefault();show(a.dataset.go)}})}};
+}
+function heights(){
+ const kb=D.elevations.find(e=>e.room==D.kitchen.room&&e.side=='back')||D.elevations[0];
+ const bath=D.elevations.find(e=>/bath/.test(e.room)&&e.items.some(i=>/vanity|sink|lav/.test(i.label)))||D.elevations[1];
+ const draw=`<div style="padding:8px"><div class="elevs"><figure><figcaption>TYPICAL KITCHEN WALL · ${esc(roomName(kb.room)).toUpperCase()} ${kb.side.toUpperCase()}</figcaption>${elevSVG(kb)}</figure><figure><figcaption>TYPICAL BATH WALL · ${esc(roomName(bath.room)).toUpperCase()} ${bath.side.toUpperCase()}</figcaption>${elevSVG(bath)}</figure></div>
+ <div class="scroll" style="margin-top:14px"><table><thead><tr><th>Item</th><th class="n">Standard</th><th class="n">This house</th><th>Rule</th></tr></thead><tbody>${D.heights.map(h=>`<tr><td>${esc(h[0])}</td><td class="n">${typeof h[1]=='number'?`${h[1]}"`:esc(h[1])+(/\d/.test(h[1])?'"':'')}</td><td class="n ${h[4]===true?'ok':h[4]===false?'ref':''}">${h[3]==null?'—':h[3]+'"'}${h[4]===false?' ≠':''}</td><td class="note" style="color:var(--line)">${esc(h[2])}</td></tr>`).join('')}</tbody></table></div></div>`;
+ return {draw,side:'<p class="note">The two walls are the real kitchen and bath walls from this house, so the heights you see are what the game builds.</p>',scale:'1 grid square = 1 ft'};
+}
+function garage(){
+ const g=D.garage_fit, door=D.openings.find(o=>o.type=='door_overhead'), gr=D.rooms.find(r=>/garage/.test(r.id));
+ const draw=`<div style="padding:14px">${door?`<p>Overhead door ${inch(door.w_in)} wide × ${inch(door.h_in)} tall. Clear bay ${gr?`${ftin(gr.w_ft)} × ${ftin(gr.d_ft)}`:''}, ceiling ${gr?inch(gr.ceiling_in):''}. A vehicle fits only if the door clears its width and height with margin and the bay leaves walk space in front and behind.</p>`:'<p>No garage.</p>'}
+ <div class="scroll"><table><thead><tr><th>Vehicle</th><th class="n">L × W × H</th><th>Door</th><th>Bay width</th><th>Bay depth</th><th>Result</th></tr></thead><tbody>${g.map(v=>v.error?`<tr><td>${esc(v.platform)}</td><td colspan=5 class="note">${esc(v.error)}</td></tr>`:`<tr><td>${esc(v.platform.replace(/_/g,' '))}</td><td class="n">${inch(v.length_in)} × ${inch(v.width_in)} × ${inch(v.height_in)}</td><td class="${v.door_ok?'ok':'bad'}">${v.door_ok?'clears':'too small'}</td><td class="${v.width_ok?'ok':'bad'}">${v.width_ok?'ok':'tight'}</td><td class="${v.depth_ok?'ok':'bad'}">${v.depth_ok?'ok':'too short'}</td><td><b class="${v.fits?'ok':'bad'}">${v.fits?'FITS':'PARK OUTSIDE'}</b></td></tr>`).join('')}</tbody></table></div>
+ <p class="note">Vehicles that do not fit park in the driveway or in a lot sized for them. Fleet trucks (bucket, derrick, box, tractor) never fit a house garage; they use the service shop's 14 ft bay doors or the work-site lot.</p></div>`;
+ return {draw,side:'<p class="note">Rule: door width ≥ body + margin, door height ≥ vehicle + margin, bay ≥ vehicle + driver-door and walk clearances (residential_standards garage_fit).</p>',scale:'n/a'};
+}
+function site(){
+ const [lw,ld]=D.lot_ft,[ox,oy]=D.origin_ft,[fw,fd]=D.footprint_ft,M=6,W=lw+2*M,Hh=ld+2*M,X=x=>x+M,Y=y=>Hh-M-y; let s='';
+ s+=`<g stroke="#5f8fd0" stroke-width=".04" opacity=".5">`;for(let x=0;x<=lw;x+=5)s+=`<line x1="${X(x)}" y1="${Y(0)}" x2="${X(x)}" y2="${Y(ld)}"/>`;for(let y=0;y<=ld;y+=5)s+=`<line x1="${X(0)}" y1="${Y(y)}" x2="${X(lw)}" y2="${Y(y)}"/>`;s+='</g>';
+ s+=`<rect x="${X(0)}" y="${Y(ld)}" width="${lw}" height="${ld}" fill="none" stroke="var(--line)" stroke-width=".25" stroke-dasharray="2 .8 .4 .8"/>`;
+ for(const r of D.rooms.filter(r=>r.level=='L1'||/garage/.test(r.id))){const [a,b,c,d]=r.rect;s+=`<rect class="hit" data-i="room:${r.id}" x="${X(ox+a)}" y="${Y(oy+d)}" width="${c-a}" height="${d-b}" fill="rgba(233,241,255,.12)" stroke="var(--line)" stroke-width=".25"/>`}
+ for(const y of D.yard){if(!y.at)continue; const tree=/tree/.test(y.p); s+=`<g class="hit" data-i="yard:${D.yard.indexOf(y)}"><circle cx="${X(y.at[0])}" cy="${Y(y.at[1])}" r="${tree?3.2:.9}" fill="${tree?'rgba(126,224,161,.12)':'rgba(126,224,161,.25)'}" stroke="var(--ok)" stroke-width=".12"/></g>`}
+ s+=`<text x="${X(lw/2)}" y="${Y(-3.2)}" font-size="1.6" text-anchor="middle" fill="var(--dim)">STREET ↓ · lot ${lw} × ${ld} ft · grid 5 ft</text>`;
+ const draw=`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Site plan">${s}</svg>`;
+ return {draw,scale:'1 grid square = 5 ft',side:`<dl><dt>Setback</dt><dd>house at ${ox} ft, ${oy} ft from lot corner</dd><dt>Yard</dt><dd>${D.yard.length} placed items</dd></dl>`,
+  wire(){bindInfo($('.draw'),k=>{if(k.startsWith('yard:')){const y=D.yard[+k.slice(5)];return `<b>${esc(y.p)}</b> at ${y.at.join(', ')} ft on the lot${y.why?`<br>${esc(y.why)}`:''}`} return infoFor(k)})}};
+}
+const tbl=(head,rows,num=[])=>`<div class="scroll"><table><thead><tr>${head.map((h,i)=>`<th class="${num.includes(i)?'n':''}">${h}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((c,i)=>`<td class="${num.includes(i)?'n':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function schedA(){
+ const ds=D.openings.filter(o=>o.kind=='door'), ws=D.openings.filter(o=>o.kind=='window');
+ const draw=`<div style="padding:12px"><h3>Door schedule</h3>${tbl(['Tag','Type','Width','Height','Room','Wall','Swing','Note'],ds.map(o=>[o.tag,esc(o.label),inch(o.w_in),inch(o.h_in),esc(roomName(o.room)),o.side,o.swing||'',o.type=='door_fire_rated'?'20-min / self-closing, IRC R302.5.1':o.type=='door_overhead'?'vehicle door':'']))}
+ <h3 style="margin-top:16px">Window schedule</h3>${tbl(['Tag','Type','Width','Height','Sill','Head','Room','Egress'],ws.map(o=>[o.tag,esc(o.label),inch(o.w_in),inch(o.h_in),inch(o.sill_in),inch(o.head_in),esc(roomName(o.room)),o.egress?'<span class="ok">yes</span>':'—']))}
+ <h3 style="margin-top:16px">Room finish schedule</h3>${tbl(['Level','Room','Clear size','Area','Ceiling','Floor','Walls','Ceiling finish','Trim'],D.rooms.map(r=>[r.level,esc(r.name),`${ftin(r.w_ft)} × ${ftin(r.d_ft)}`,r.area_sf+' sf',inch(r.ceiling_in),esc(r.finish.floor),esc(r.finish.walls)+(r.finish.paint?` · ${esc(r.finish.paint)} ${esc(r.finish.sheen||'')}`:''),esc(r.finish.ceiling),[r.finish.base&&'base',r.finish.casing&&'casing',r.finish.crown&&'crown',r.finish.wainscot&&'wainscot'].filter(Boolean).join(', ')]),[3])}</div>`;
+ return {draw,scale:'n/a',side:`<p class="note">${ds.length} doors, ${ws.length} windows, ${D.rooms.length} rooms.</p>`};
+}
+function takeoff(h){return tbl(['Part','Qty'],Object.entries(h).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[esc(k),v]),[1])}
+function schedE(){
+ const C=D.electrical.circuits, va=C.reduce((a,c)=>a+c.load_va,0);
+ const draw=`<div style="padding:12px"><h3>Panel schedule · ${D.electrical.panel.amps}A, ${D.electrical.panel.spaces} spaces, in ${esc(roomName(D.electrical.panel.room))}</h3>${tbl(['Ckt','Breaker','Circuit','Room','A','V','Wire','Protection','Devices','VA','Cable ft'],C.map(c=>[c.id,esc(c.breaker),esc(c.name.replace(/_/g,' ')),esc(roomName(c.room||'')),c.amps,c.volts,esc(c.wire),esc(c.protect||''),c.devices.length,Math.round(c.load_va),c.cable_ft]),[4,5,8,9,10])}
+ <p>Connected load ${Math.round(va).toLocaleString()} VA across ${C.length} circuits.</p><h3>Electrical takeoff (rough-in parts)</h3>${takeoff(D.electrical.hardware)}</div>`;
+ return {draw,scale:'n/a',side:'<p class="note">Kitchen countertop circuits are two 20A GFCI/AFCI (NEC 210.11(C)(1)); bath 20A GFCI (210.11(C)(3)); AFCI in habitable rooms (210.12).</p>'};
+}
+function schedP(){
+ const P=D.plumbing;
+ const draw=`<div style="padding:12px"><h3>Fixture and drain schedule · ${P.dfu_total} DFU, ${P.stack_in}" stack, ${P.building_drain_in}" building drain</h3>${tbl(['Fixture','Room','Level','Hot','Cold','Trap','DFU','Arm ft','Max arm','Vent'],P.fixtures.map(f=>{const dr=P.drains.find(d=>d.fixture==f.id)||{},s=t=>(P.supply.find(x=>x.fixture==f.id&&x.temp==t)||{});return [esc(f.kind.replace(/_/g,' ')),esc(roomName(f.room)),f.level,s('hot').pipe?`${s('hot').pipe.replace(/_/g,' ')} ${s('hot').len_ft}'`:'—',s('cold').pipe?`${s('cold').pipe.replace(/_/g,' ')} ${s('cold').len_ft}'`:'—',dr.trap_in?dr.trap_in+'"':'—',dr.dfu??'—',dr.arm_ft??'—',dr.arm_max_ft??'—',`${esc(dr.vent||'')}${dr.arm_ft>dr.arm_max_ft&&dr.vent=='aav'?' <span class="note">(AAV within arm)</span>':dr.arm_ft>dr.arm_max_ft?' <span class="bad">re-vent</span>':''}`]}),[6,7,8])}
+ <h3 style="margin-top:16px">Gas schedule · meter ${D.gas.total_btu.toLocaleString()} BTU/h, ${D.gas.main_in}" main</h3>${tbl(['Appliance','BTU/h','Pipe','Run ft','Valve','Drip leg'],D.gas.appliances.map(a=>[esc(a.id),a.btu.toLocaleString(),`${a.pipe_in}" ${esc(a.branch)}`,a.len_ft,a.valve?'yes':'',a.drip_leg?'yes':'']),[1,3])}
+ <h3 style="margin-top:16px">Plumbing takeoff</h3>${takeoff(P.hardware)}</div>`;
+ return {draw,scale:'n/a',side:'<p class="note">Drain sizing IRC Table P3005.4.1; trap arm lengths Table P3105.1; supply via PEX home-run manifold.</p>'};
+}
+function schedM(){
+ const Hv=D.hvac;
+ const draw=`<div style="padding:12px"><h3>Load · ${Hv.tons} ton, ${Hv.cfm} CFM, heat load ${Hv.heat_load_btu.toLocaleString()} BTU/h, thermostat ${esc(roomName(Hv.thermostat.room))} at ${Hv.thermostat.aff_in}"</h3>${tbl(['Register','Room','Level','CFM','Branch','Grille','Where'],Hv.registers.map(r=>[esc(r.id),esc(roomName(r.room)),r.level,Math.round(r.cfm),r.branch_dia_in+'"',esc(r.register),esc(r.where||'')]),[3])}
+ <h3 style="margin-top:16px">Returns</h3>${tbl(['Return','Room','Grille','Path'],Hv.returns.map(r=>[esc(r.id),esc(roomName(r.room)),esc(r.grille),esc(r.path.replace(/_/g,' '))]))}</div>`;
+ return {draw,scale:'n/a',side:'<p class="note">Supply CFM is split by room load; every habitable room has a supply and a return path (Manual D practice).</p>'};
+}
+
+/* ---------------- boot ---------------- */
+async function boot(){
+ let ids=[];
+ if(INLINE){D=INLINE;ids=[D.id]} else { ids=await (await fetch('houses.json')).json() }
+ const want=(location.hash.slice(1).split('/')[0])||ids[0];
+ $('#house').innerHTML=ids.map(i=>`<option value="${i}">${i.replace(/_/g,' ')}</option>`).join('');
+ const load=async id=>{ if(!INLINE) D=await (await fetch(`house_${id}.json`)).json(); $('#house').value=id;
+  $('#ttl').textContent=`${D.title} · master blueprint`; $('#sub').textContent=`${D.rooms.length} rooms on ${D.levels.length} levels · ${D.openings.filter(o=>o.kind=='door').length} doors · ${D.openings.filter(o=>o.kind=='window').length} windows · ${D.electrical.devices.length} electrical devices · ${D.plumbing.fixtures.length} plumbing fixtures`;
+  nav(); show(location.hash.split('/')[1]||'A-102') };
+ $('#house').onchange=e=>{location.hash=e.target.value; load(e.target.value)};
+ await load(ids.includes(want)?want:ids[0]);
+}
+window.addEventListener('hashchange',()=>{const [h,s]=location.hash.slice(1).split('/'); if(D&&h==D.id&&s&&s!=SHEET) show(s)});
+boot().catch(e=>{$('#main').innerHTML=`<p class="bad">Could not load the sheet set: ${esc(e.message)}</p>`});
+</script>
+</body>
+</html>

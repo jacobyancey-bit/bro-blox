@@ -1,0 +1,54 @@
+{
+  "_doc": "Trailer + hitch SSOT (night backlog 'trailers'). Light-duty trailer CLASS archetypes (rounded, no copied designs, L2). Units: in for hardware/deck, ft for layout, lb for weights. Boat trailers carry the marine line's own hulls + motors (marine_standards.json), so the trailer is sized to the boat that rides on it.",
+  "_source": {
+    "hitch": "SAE J684 trailer couplings/hitches: receiver classes I-IV (1-1/4 in and 2 in receivers) with gross trailer weight (GTW) and tongue weight (TW) ratings; coupler ball sizes 1-7/8, 2, 2-5/16 in",
+    "tongue": "tongue weight 10-15% of gross trailer weight for stable bumper-pull towing (common towing guidance, NHTSA towing safety)",
+    "axles": "light trailer axle ratings 2,000 / 3,500 / 5,200 lb; axle load = GTW - TW must not exceed the axle rating nor the sum of the tire load ratings",
+    "tires": "special trailer (ST) tire load ratings, load range C: ST175/80R13 1,360 lb, ST205/75R14 1,760 lb, ST205/75R15 1,820 lb",
+    "lights": "FMVSS 108: stop/tail/turn lamps and side markers; clearance lamps on trailers 80 in or wider",
+    "marine_load": "boat on trailer = hull mass + outboard dry weight + fuel (6.1 lb/gal gasoline) + gear allowance"
+  },
+  "balls": {
+    "1_7_8": {"dia_in": 1.875, "shank_in": 0.75, "shank_len_in": 2.0, "rating_lb": 2000},
+    "2": {"dia_in": 2.0, "shank_in": 1.0, "shank_len_in": 2.125, "rating_lb": 6000},
+    "2_5_16": {"dia_in": 2.3125, "shank_in": 1.25, "shank_len_in": 2.75, "rating_lb": 10000}
+  },
+  "receivers": {
+    "I": {"size_in": 1.25, "gtw_lb": 2000, "tw_lb": 200},
+    "II": {"size_in": 1.25, "gtw_lb": 3500, "tw_lb": 350},
+    "III": {"size_in": 2.0, "gtw_lb": 8000, "tw_lb": 800},
+    "IV": {"size_in": 2.0, "gtw_lb": 10000, "tw_lb": 1000}
+  },
+  "axles": {"2000": {"rating_lb": 2000, "tube_in": 2.375}, "3500": {"rating_lb": 3500, "tube_in": 2.875}, "5200": {"rating_lb": 5200, "tube_in": 3.0}},
+  "tires": {
+    "ST175_80R13": {"od_in": 24.0, "w_in": 6.9, "rim_in": 13, "load_lb": 1360},
+    "ST205_75R14": {"od_in": 26.1, "w_in": 8.1, "rim_in": 14, "load_lb": 1760},
+    "ST205_75R15": {"od_in": 27.1, "w_in": 8.1, "rim_in": 15, "load_lb": 1820}
+  },
+  "trailers": {
+    "utility_5x8": {
+      "name": "Utility trailer 5x8 ft", "kind": "utility", "deck_in": [60, 96], "empty_lb": 450, "gvwr_lb": 2990,
+      "axles": 1, "axle": "3500", "tire": "ST205_75R15", "ball": "2", "receiver": "III",
+      "rail_in": 15, "tongue_ft": 3.5, "gate": "ramp", "frame_in": [2, 3]
+    },
+    "utility_6x12": {
+      "name": "Utility trailer 6x12 ft (tandem)", "kind": "utility", "deck_in": [72, 144], "empty_lb": 1250, "gvwr_lb": 7000,
+      "axles": 2, "axle": "3500", "tire": "ST205_75R15", "ball": "2_5_16", "receiver": "IV",
+      "rail_in": 18, "tongue_ft": 4.0, "gate": "ramp", "frame_in": [2, 4]
+    },
+    "boat_16": {
+      "name": "Boat trailer for 16 ft fishing boat", "kind": "boat", "hull": "fishing_16", "empty_lb": 330,
+      "axles": 1, "axle": "2000", "tire": "ST175_80R13", "ball": "1_7_8", "receiver": "I",
+      "fuel_gal": 6, "gear_lb": 100, "tongue_ft": 4.5, "frame_in": [2, 3], "winch_post": true
+    },
+    "boat_20": {
+      "name": "Boat trailer for 20 ft center console", "kind": "boat", "hull": "center_console_20", "empty_lb": 820,
+      "axles": 1, "axle": "3500", "tire": "ST205_75R15", "ball": "2", "receiver": "III",
+      "fuel_gal": 50, "gear_lb": 150, "tongue_ft": 5.0, "frame_in": [3, 4], "winch_post": true
+    }
+  },
+  "bands": {"tongue_frac": [0.10, 0.15], "tongue_target": 0.125, "deck_height_in": [14, 26], "clearance_lamp_width_in": 80},
+  "fuel_lb_gal": 6.1,
+  "trailer_cg_frac_of_deck": 0.45,
+  "boat_cg_frac_from_bow": 0.55
+}

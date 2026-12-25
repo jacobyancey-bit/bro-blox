@@ -115,6 +115,16 @@ parent_to(sash_r, root)
 glass_r = add_beveled_box("Window_Glass_R", (1.10, 0.03, 3.10), (0.70, -0.05, 4.40), mat_glass, 0.005, 1)
 parent_to(glass_r, sash_r)
 
+# Lock + roto-operators (shared window kit)
+import sys as _s0  # noqa: E402
+_s0.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from window_kit import casement_lock, crank_operator, interior_casing  # noqa: E402
+mat_hw = make_mat("Mat_Hardware_Bronze", (0.35, 0.27, 0.2, 1.0), roughness=0.35, metallic=0.9)
+casement_lock(sash_l, sash_r, 0.0, 4.40, -0.10, mat_hw)
+crank_operator(root, -0.70, 2.70, -0.10, mat_hw, "Crank_Operator_L")
+crank_operator(root, 0.70, 2.70, -0.10, mat_hw, "Crank_Operator_R")
+interior_casing(root, -1.4, 1.4, 2.70, 6.2, -0.25, mat_wood)
+
 # Item place socket on window sill
 sock_item = add_empty("Socket_ItemPlace_01", (0.0, 0.22, 2.70))
 parent_to(sock_item, root)
@@ -129,11 +139,9 @@ for idx, (sz, ctr) in enumerate([
     col = add_collider_box(f"Collider_Box_0{idx}", sz, ctr)
     parent_to(col, root)
 
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

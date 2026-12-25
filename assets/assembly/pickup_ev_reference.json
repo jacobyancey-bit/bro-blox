@@ -1,0 +1,85 @@
+{
+  "name": "pickup_ev_reference",
+  "root": "base_chassis_van",
+  "complete": true,
+  "_generated_by": "scripts/vehicles.py compose from assets/vehicles/pickup_ev_reference.json - edit that file, not this one",
+  "steps": [
+    {
+      "part": "mod_ev_battery_pack_t1",
+      "attach_to": "base_chassis_van.Socket_Battery"
+    },
+    {
+      "part": "mod_ev_drive_unit_heavy",
+      "as": "drive_unit_F",
+      "attach_to": "base_chassis_van.Socket_DriveUnit_F",
+      "touches": [
+        "base_chassis_van",
+        "mod_ev_battery_pack_t1"
+      ]
+    },
+    {
+      "part": "mod_ev_drive_unit_heavy",
+      "as": "drive_unit_R",
+      "attach_to": "base_chassis_van.Socket_DriveUnit_R",
+      "touches": [
+        "base_chassis_van",
+        "mod_ev_battery_pack_t1"
+      ]
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_FL",
+      "attach_to": "base_chassis_van.Socket_Wheel_FL"
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_FR",
+      "attach_to": "base_chassis_van.Socket_Wheel_FR"
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_BL",
+      "attach_to": "base_chassis_van.Socket_Wheel_BL"
+    },
+    {
+      "part": "mod_wheel_steelie_work",
+      "as": "wheel_BR",
+      "attach_to": "base_chassis_van.Socket_Wheel_BR"
+    },
+    {
+      "part": "mod_truck_cab_regular",
+      "attach_to": "base_chassis_van.Socket_Cab"
+    },
+    {
+      "part": "mod_interior_classic_bench",
+      "attach_to": "mod_truck_cab_regular.Socket_Interior"
+    },
+    {
+      "part": "mod_body_front_clip_van",
+      "attach_to": "base_chassis_van.Socket_FrontClip"
+    },
+    {
+      "part": "mod_grille_chrome_slat",
+      "attach_to": "mod_body_front_clip_van.Socket_Grille"
+    },
+    {
+      "part": "mod_ev_charge_port_ccs1",
+      "attach_to": "mod_body_front_clip_van.Socket_ChargePort"
+    },
+    {
+      "part": "mod_light_truck_halogen_dual",
+      "attach_to": "base_chassis_van.Socket_Headlights",
+      "touches": [
+        "mod_body_front_clip_van"
+      ]
+    },
+    {
+      "part": "mod_truck_bed_long",
+      "attach_to": "base_chassis_van.Socket_Bed"
+    },
+    {
+      "part": "mod_taillight_truck_blade",
+      "attach_to": "mod_truck_bed_long.Socket_Taillights"
+    }
+  ]
+}

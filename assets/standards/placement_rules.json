@@ -1,0 +1,302 @@
+{
+ "_doc": "One rulebook for every placement (plant composer + game). Inches unless noted. house.py and the game read the same numbers; a placement that breaks a rule is refused with the rule id.",
+ "_source": {
+  "irc": "International Residential Code 2021: R302.5 garage separation, R303 light/vent, R304 room size, R305 ceiling height, R308 safety glazing, R310 emergency escape, R311 means of egress (stairs, landings, halls), R312 guards, R314/R315 smoke + CO alarms",
+  "nkba": "NKBA Kitchen + Bath Planning Guidelines (aisles, work triangle, landing areas, fixture clearances)",
+  "design": "interior design practice: rug sizing, art hung at 57 in centre (museum standard), curtain rod height/width, TV viewing distance (SMPTE ~30 deg field), lamp + table height relations",
+  "cpsc": "CPSC Public Playground Safety Handbook (use zones, swing zones) applied to home play sets; ASTM F381 trampolines",
+  "framing": "16 in o.c. studs, 24 in o.c. trusses, 4x8 sheet goods, 6 in partition grid; finish tolerances 1/8 in"
+ },
+ "grid": {
+  "lot_ft": 1.0,
+  "house_module_ft": 2.0,
+  "partition_ft": 0.5,
+  "stud_oc_in": 16,
+  "truss_oc_in": 24,
+  "finish_snap_in": 0.125
+ },
+ "aff_in": {
+  "receptacle": 16,
+  "receptacle_counter": 44,
+  "receptacle_garage": 48,
+  "switch": 48,
+  "thermostat": 54,
+  "counter": 36,
+  "island_counter": 36,
+  "door_head": 80,
+  "window_head": 80,
+  "art_center": 57,
+  "towel_bar": 48,
+  "towel_ring": 50,
+  "tp_holder": 26,
+  "grab_bar": 34,
+  "coat_hook": 64,
+  "smoke_wall_max_from_ceiling": 12,
+  "vanity": 34,
+  "vanity_light": 78,
+  "mirror_bottom_over_vanity": 40
+ },
+ "uniformity": {
+  "U1": "within one room: one wall finish, one paint colour + sheen, one trim profile set, one window type, one door type, one floor",
+  "U2": "house-wide: one trim family (baseboard, casing, crown, stool + apron), one window family, one interior door family, one hardware finish",
+  "U3": "every room is bounded by wall segments of its level's height; segments of the same room meet at 90 deg corners and close the rectangle",
+  "U4": "heads align: every door and window head in a level sits on the 80 in datum unless a rule moves it (egress sill, kitchen sill over counter)"
+ },
+ "code": {
+  "stair": {
+   "max_riser": 7.75,
+   "min_tread": 10.0,
+   "min_width": 36,
+   "min_headroom": 80,
+   "handrail": [
+    34,
+    38
+   ],
+   "baluster_sphere": 4,
+   "comfort_2r_t": [
+    24,
+    25.5
+   ],
+   "min_landing": 36,
+   "door_swing_over_stair": false
+  },
+  "guard": {
+   "drop_over": 30,
+   "min_height": 36,
+   "baluster_sphere": 4
+  },
+  "egress_window": {
+   "net_sqft": 5.7,
+   "net_sqft_grade": 5.0,
+   "min_h": 24,
+   "min_w": 20,
+   "max_sill": 44,
+   "well_min_sqft": 9,
+   "well_min_projection": 36,
+   "ladder_over_depth": 44
+  },
+  "glazing_tempered": {
+   "near_door_edge": 24,
+   "tub_shower": true,
+   "stair_walking_surface": 60,
+   "large_pane_sqft": 9,
+   "large_pane_sill_under": 18
+  },
+  "garage_separation": {
+   "gypsum_garage_side": "1/2 in",
+   "door": "20 min or 1-3/8 solid core",
+   "self_closing": true
+  },
+  "rooms": {
+   "min_habitable_sqft": 70,
+   "min_dimension_ft": 7,
+   "min_ceiling_ft": 7,
+   "hall_min_width": 36,
+   "bath_ceiling_min_ft": 6.67
+  },
+  "alarms": {
+   "smoke": [
+    "each_bedroom",
+    "outside_sleeping_area",
+    "each_level"
+   ],
+   "co": [
+    "levels_with_bedrooms",
+    "attached_garage_house"
+   ]
+  }
+ },
+ "clearance": {
+  "walkway": 36,
+  "work_aisle": 42,
+  "island_aisle": 42,
+  "island_seating_walkway": 44,
+  "garage_door_to_bumper_in": 18,
+  "_garage_src": "parking practice: pull in until the rear bumper clears the closed overhead door by ~18 in, so the back of the bay keeps the workbench + a 36 in walkway between the service and house doors",
+  "island_min_d_in": 24,
+  "_island_src": "NKBA Kitchen Planning Guideline 9: 44 in from the seating counter edge to a wall or obstruction when a walkway passes behind seated diners (36 in with no traffic); a prep island is no shallower than 24 in",
+  "sofa_to_coffee": 18,
+  "coffee_len_frac_of_sofa": [
+   0.5,
+   0.75
+  ],
+  "bed_side": 24,
+  "bed_side_preferred": 30,
+  "bed_foot": 36,
+  "dining_chair_pullout": 36,
+  "dining_per_seat_w": 24,
+  "dresser_front": 36,
+  "toilet_center_to_side": 15,
+  "toilet_front": 21,
+  "toilet_front_preferred": 30,
+  "fixture_front": 30,
+  "door_swing_free": true,
+  "tv_viewing_x_diag": [
+   1.5,
+   2.5
+  ],
+  "tv_center": 42,
+  "panel_working_space": [
+   30,
+   36,
+   78
+  ],
+  "appliance_service": 30,
+  "work_triangle_ft": [
+   13,
+   26
+  ],
+  "triangle_leg_ft": [
+   4,
+   9
+  ],
+  "landing_fridge": 15,
+  "landing_range": 15,
+  "dishwasher_to_sink_max": 36
+ },
+ "decor": {
+  "rug_wall_margin": [
+   12,
+   18
+  ],
+  "rug_bed_side": [
+   18,
+   24
+  ],
+  "rug_table_margin": 24,
+  "rug_front_legs_on": true,
+  "art_over_furniture_gap": [
+   8,
+   10
+  ],
+  "art_width_frac": [
+   0.6,
+   0.75
+  ],
+  "art_group_gap": [
+   2,
+   3
+  ],
+  "curtain_rod_above_casing": [
+   4,
+   6
+  ],
+  "curtain_rod_past_side": [
+   8,
+   10
+  ],
+  "curtain_fullness": [
+   2.0,
+   2.5
+  ],
+  "curtain_hem_off_floor": 0.5,
+  "end_table_vs_arm": 2,
+  "nightstand_vs_mattress": 2,
+  "lamp_shade_bottom_eye": [
+   38,
+   42
+  ],
+  "shelf_pitch": 12,
+  "group_odd": 3,
+  "chandelier_drop_over_table": [
+   30,
+   34
+  ],
+  "chandelier_dia_frac_table_w": [
+   0.5,
+   0.67
+  ],
+  "pendant_drop_over_island": [
+   30,
+   36
+  ],
+  "pendant_pitch": [
+   24,
+   30
+  ],
+  "fan_blade_to_floor_min_in": 84,
+  "fan_blade_to_wall_min_in": 18,
+  "fan_dia_by_room_sqft": [
+   [
+    75,
+    36
+   ],
+   [
+    144,
+    44
+   ],
+   [
+    225,
+    52
+   ],
+   [
+    400,
+    60
+   ]
+  ]
+ },
+ "lot": {
+  "setback_front_ft": 25,
+  "setback_side_ft": 5,
+  "setback_rear_ft": 25,
+  "grade_fall_in_per_10ft": 6,
+  "driveway_max_slope_pct": 12,
+  "walk_min_ft": 3,
+  "plant_spacing": "mature_spread",
+  "bed_depth_ft": 3,
+  "raised_bed_w_ft": 4,
+  "raised_bed_path_ft": 3,
+  "cpsc_use_zone_ft": 6,
+  "cpsc_swing_zone_x_pivot": 2,
+  "trampoline_clear_ft": 6.5,
+  "grill_clear_from_wall_in": 36,
+  "deck_guard_over_in": 30
+ },
+ "physics": {
+  "support": "every item rests on a floor/counter/shelf or is anchored to framing (stud or blocking)",
+  "no_overlap": true,
+  "tip_anchor_over_in": 30,
+  "shelf_load_lb_per_ft": 25,
+  "wall_anchor": "stud_or_toggle"
+ },
+ "garage_fit": {
+  "_doc": "A vehicle fits a garage bay when the door clears it with mirror room, the bay clears it with walk-around and door-swing room, and anything on the walls (bench, shelving) stays outside its envelope.",
+  "_source": "common residential garage planning: door width >= body + 24 in, 30 in walk aisle on one side, 24 in door-swing side, 36 in walk at the front of the car, headroom >= height + 6 in",
+  "door_width_over_body_in": 24,
+  "door_height_over_vehicle_in": 6,
+  "driver_side_in": 24,
+  "aisle_side_in": 30,
+  "front_walk_in": 36,
+  "rear_door_clear_in": 6,
+  "reference_vehicles": [
+   "compact_sedan",
+   "midsize_bof_suv",
+   "fullsize_pickup_regcab_longbed",
+   "golf_car_fleet_2p"
+  ]
+ },
+ "fit_loop": {
+  "_doc": "User rule 2026-12-22: the house adapts to its items, never the reverse. When house.issues() reports an item, door swing, switch, stair or clearance that cannot be satisfied by sliding along its wall, the room grows (or a shared wall moves) on the planning grid and the whole house is re-solved; repeat until issues() is empty. Then every item in the takeoff is built and checked in the game world (scale, collider, fit) before the showcase ships.",
+  "order": [
+   "slide item along its wall (placement solver)",
+   "swap to an equivalent smaller product of the same family",
+   "move the shared wall by partition_ft toward the room with the most spare clearance",
+   "grow the footprint by house_module_ft on the side with no lot conflict (setbacks)",
+   "flag for the user"
+  ],
+  "step_ft": {
+   "partition": 0.5,
+   "footprint": 2.0
+  },
+  "never": [
+   "shrink below code minimums (rules.code.rooms)",
+   "break uniformity U1-U4",
+   "move a wet wall off the plumbing stack without re-running the plumbing trace"
+  ],
+  "done_when": [
+   "house.issues() == []",
+   "every takeoff product is built + QA-approved",
+   "every product's in-game bbox matches its footprint within 1 in"
+  ]
+ }
+}

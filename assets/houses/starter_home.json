@@ -1,0 +1,2757 @@
+{
+ "id": "starter_home",
+ "_doc": "Starter Home (user 2026-12-22): two-storey colonial, full basement, attached 1-car garage, lap siding. Rooms are rectangles in feet (x across the front from the left corner, y from the front wall back); walls, trim runs, openings, framing products, MEP routes and furniture positions are DERIVED by blender/scripts/_shared/house.py from this file + placement_rules.json + mep_standards.json. Every room names one finish set, and a finish set fixes the wall finish, trim, window style, door style, floor and lighting for that whole room (uniformity rule U1). House-wide trim, window family and interior door family are fixed once (U2).",
+ "lot_ft": [
+  60,
+  120
+ ],
+ "house_origin_on_lot_ft": [
+  7,
+  31
+ ],
+ "footprint_ft": [
+  34,
+  28
+ ],
+ "style": {
+  "siding": "lap_vinyl_4in",
+  "siding_color": [
+   0.93,
+   0.92,
+   0.88
+  ],
+  "trim_color": [
+   0.98,
+   0.98,
+   0.97
+  ],
+  "shutters": "raised_panel",
+  "shutter_color": [
+   0.13,
+   0.2,
+   0.3
+  ],
+  "roof": "gable_6_12",
+  "shingle_color": [
+   0.25,
+   0.25,
+   0.27
+  ],
+  "front_door_color": [
+   0.55,
+   0.12,
+   0.12
+  ]
+ },
+ "house_wide": {
+  "trim_family": "colonial",
+  "window_family": "vinyl_white_colonial_grille",
+  "interior_door_family": "shaker_2panel_white_solid_core",
+  "hardware": "satin_nickel_lever",
+  "exterior_wall": "2x6_16oc",
+  "interior_wall": "2x4_16oc",
+  "foundation_wall": "poured_8in",
+  "floor_system": "2x10_16oc_3_4_subfloor",
+  "roof_system": "truss_6_12_24oc"
+ },
+ "levels": [
+  {
+   "id": "B",
+   "name": "Basement",
+   "wall_ht_in": 108,
+   "kind": "basement"
+  },
+  {
+   "id": "L1",
+   "name": "First floor",
+   "wall_ht_ft": 9
+  },
+  {
+   "id": "L2",
+   "name": "Second floor",
+   "wall_ht_ft": 8
+  }
+ ],
+ "finishes": {
+  "public": {
+   "walls": "drywall_paint",
+   "paint": "Warm Linen",
+   "sheen": "eggshell",
+   "floor": "oak_strip_natural",
+   "base": true,
+   "casing": true,
+   "crown": true,
+   "ceiling": "flat_white",
+   "lighting": "recessed_6in",
+   "window": "double_hung",
+   "door": "cased_opening"
+  },
+  "dining": {
+   "walls": "drywall_paint_wainscot",
+   "paint": "Warm Linen",
+   "sheen": "eggshell",
+   "wainscot": "raised_panel_36",
+   "floor": "oak_strip_natural",
+   "base": true,
+   "casing": true,
+   "crown": true,
+   "ceiling": "flat_white",
+   "lighting": "chandelier",
+   "window": "double_hung",
+   "door": "cased_opening"
+  },
+  "kitchen": {
+   "walls": "drywall_paint",
+   "paint": "Warm Linen",
+   "sheen": "satin",
+   "backsplash": "subway_3x6_white",
+   "floor": "porcelain_12x24_fog",
+   "base": true,
+   "casing": true,
+   "crown": true,
+   "ceiling": "flat_white",
+   "lighting": "recessed_6in+pendants",
+   "window": "slider",
+   "door": "passage"
+  },
+  "hall": {
+   "walls": "drywall_paint",
+   "paint": "Warm Linen",
+   "sheen": "eggshell",
+   "floor": "oak_strip_natural",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "flush_mount",
+   "window": "double_hung",
+   "door": "passage"
+  },
+  "bed_kid_a": {
+   "walls": "drywall_paint",
+   "paint": "Sky Blue",
+   "sheen": "eggshell",
+   "floor": "carpet_plush_oat",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "ceiling_fan_light",
+   "window": "casement",
+   "door": "passage"
+  },
+  "bed_kid_b": {
+   "walls": "drywall_paint",
+   "paint": "Meadow Green",
+   "sheen": "eggshell",
+   "floor": "carpet_plush_oat",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "ceiling_fan_light",
+   "window": "casement",
+   "door": "passage"
+  },
+  "bed_primary": {
+   "walls": "drywall_paint",
+   "paint": "Soft Greige",
+   "sheen": "eggshell",
+   "floor": "oak_strip_natural",
+   "base": true,
+   "casing": true,
+   "crown": true,
+   "ceiling": "flat_white",
+   "lighting": "ceiling_fan_light+recessed_6in",
+   "window": "casement",
+   "door": "passage"
+  },
+  "bed_guest": {
+   "walls": "drywall_paint",
+   "paint": "Pale Sand",
+   "sheen": "eggshell",
+   "floor": "lvp_oak_gray",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "ceiling_fan_light",
+   "window": "egress_slider",
+   "door": "passage"
+  },
+  "bath": {
+   "walls": "drywall_paint_tile_wainscot",
+   "paint": "Mist",
+   "sheen": "semigloss",
+   "wainscot": "subway_3x6_white_48",
+   "floor": "porcelain_12x24_fog",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "vanity_bar+recessed_4in",
+   "window": "awning",
+   "door": "passage"
+  },
+  "closet": {
+   "walls": "drywall_paint",
+   "paint": "Warm Linen",
+   "sheen": "eggshell",
+   "floor": "match_adjacent",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "flush_mount",
+   "window": "none",
+   "door": "passage"
+  },
+  "rec": {
+   "walls": "drywall_paint",
+   "paint": "Warm Linen",
+   "sheen": "eggshell",
+   "floor": "lvp_oak_gray",
+   "base": true,
+   "casing": true,
+   "crown": false,
+   "ceiling": "flat_white",
+   "lighting": "recessed_6in",
+   "window": "egress_slider",
+   "door": "passage"
+  },
+  "utility": {
+   "walls": "concrete_and_primed_drywall",
+   "paint": "Primer White",
+   "sheen": "flat",
+   "floor": "sealed_concrete",
+   "base": false,
+   "casing": true,
+   "crown": false,
+   "ceiling": "open_joists",
+   "lighting": "keyless_porcelain+led_shop",
+   "window": "hopper",
+   "door": "passage"
+  },
+  "garage": {
+   "walls": "drywall_type_x_paint",
+   "paint": "Primer White",
+   "sheen": "flat",
+   "floor": "sealed_concrete",
+   "base": false,
+   "casing": true,
+   "crown": false,
+   "ceiling": "drywall_type_x",
+   "lighting": "led_shop",
+   "window": "none",
+   "door": "fire_rated_self_closing"
+  }
+ },
+ "rooms": [
+  {
+   "id": "b_rec",
+   "level": "B",
+   "name": "Rec / playroom",
+   "rect": [
+    0,
+    0,
+    21,
+    16
+   ],
+   "finish": "rec"
+  },
+  {
+   "id": "b_storage",
+   "level": "B",
+   "name": "Storage",
+   "rect": [
+    21,
+    0,
+    13,
+    12
+   ],
+   "finish": "utility"
+  },
+  {
+   "id": "b_guest",
+   "level": "B",
+   "name": "Guest bedroom",
+   "rect": [
+    0,
+    16,
+    14,
+    12
+   ],
+   "finish": "bed_guest"
+  },
+  {
+   "id": "b_bath",
+   "level": "B",
+   "name": "3/4 bath",
+   "rect": [
+    14,
+    20,
+    7,
+    8
+   ],
+   "finish": "bath"
+  },
+  {
+   "id": "b_mech",
+   "level": "B",
+   "name": "Mechanical + laundry",
+   "rect": [
+    21,
+    12,
+    13,
+    16
+   ],
+   "finish": "utility"
+  },
+  {
+   "id": "b_hall",
+   "level": "B",
+   "name": "Hall",
+   "rect": [
+    14,
+    16,
+    7,
+    4
+   ],
+   "finish": "rec"
+  },
+  {
+   "id": "l1_living",
+   "level": "L1",
+   "name": "Living room",
+   "rect": [
+    0,
+    0,
+    14,
+    16
+   ],
+   "finish": "public"
+  },
+  {
+   "id": "l1_entry",
+   "level": "L1",
+   "name": "Entry hall",
+   "rect": [
+    14,
+    0,
+    7,
+    16
+   ],
+   "finish": "public"
+  },
+  {
+   "id": "l1_family",
+   "level": "L1",
+   "name": "Family room",
+   "rect": [
+    21,
+    0,
+    13,
+    16
+   ],
+   "finish": "public"
+  },
+  {
+   "id": "l1_dining",
+   "level": "L1",
+   "name": "Dining",
+   "rect": [
+    0,
+    16,
+    14,
+    12
+   ],
+   "finish": "dining"
+  },
+  {
+   "id": "l1_pass",
+   "level": "L1",
+   "name": "Passage",
+   "rect": [
+    14,
+    16,
+    7,
+    5
+   ],
+   "finish": "public",
+   "open_to": [
+    "l1_dining",
+    "l1_kitchen"
+   ]
+  },
+  {
+   "id": "l1_powder",
+   "level": "L1",
+   "name": "Powder",
+   "rect": [
+    14,
+    21,
+    3.5,
+    7
+   ],
+   "finish": "bath"
+  },
+  {
+   "id": "l1_pantry",
+   "level": "L1",
+   "name": "Pantry",
+   "rect": [
+    17.5,
+    21,
+    3.5,
+    7
+   ],
+   "finish": "closet"
+  },
+  {
+   "id": "l1_kitchen",
+   "level": "L1",
+   "name": "Kitchen",
+   "rect": [
+    21,
+    16,
+    13,
+    12
+   ],
+   "finish": "kitchen",
+   "open_to": [
+    "l1_family"
+   ]
+  },
+  {
+   "id": "l2_kid_a",
+   "level": "L2",
+   "name": "Kid bedroom A",
+   "rect": [
+    0,
+    0,
+    14,
+    14
+   ],
+   "finish": "bed_kid_a"
+  },
+  {
+   "id": "l2_kid_b",
+   "level": "L2",
+   "name": "Kid bedroom B",
+   "rect": [
+    0,
+    14,
+    14,
+    14
+   ],
+   "finish": "bed_kid_b"
+  },
+  {
+   "id": "l2_hall",
+   "level": "L2",
+   "name": "Hall",
+   "rect": [
+    14,
+    0,
+    7,
+    20
+   ],
+   "finish": "hall"
+  },
+  {
+   "id": "l2_bath",
+   "level": "L2",
+   "name": "Hall bath",
+   "rect": [
+    14,
+    20,
+    7,
+    8
+   ],
+   "finish": "bath"
+  },
+  {
+   "id": "l2_primary",
+   "level": "L2",
+   "name": "Primary bedroom",
+   "rect": [
+    21,
+    0,
+    13,
+    15
+   ],
+   "finish": "bed_primary"
+  },
+  {
+   "id": "l2_linen",
+   "level": "L2",
+   "name": "Linen",
+   "rect": [
+    21,
+    15,
+    6,
+    5
+   ],
+   "finish": "closet"
+  },
+  {
+   "id": "l2_wic",
+   "level": "L2",
+   "name": "Walk-in closet",
+   "rect": [
+    21,
+    20,
+    6,
+    8
+   ],
+   "finish": "closet"
+  },
+  {
+   "id": "l2_pbath",
+   "level": "L2",
+   "name": "Primary bath",
+   "rect": [
+    27,
+    15,
+    7,
+    13
+   ],
+   "finish": "bath"
+  },
+  {
+   "id": "garage",
+   "level": "L1",
+   "name": "Garage",
+   "rect": [
+    34,
+    4,
+    14,
+    24
+   ],
+   "finish": "garage",
+   "outbuilding": "attached_garage",
+   "floor_drop_in": 6
+  }
+ ],
+ "stairs": [
+  {
+   "id": "st_main",
+   "from": "L1",
+   "to": "L2",
+   "x": [
+    18.0,
+    21.0
+   ],
+   "y_start": 3.0,
+   "dir": "+y",
+   "tread_in": 10.5,
+   "width_in": 36,
+   "finish": "oak_tread_white_riser",
+   "rail": "wall_rail+open_guard"
+  },
+  {
+   "id": "st_bsmt",
+   "from": "B",
+   "to": "L1",
+   "x": [
+    18.0,
+    21.0
+   ],
+   "y_top": 16.0,
+   "dir": "-y",
+   "tread_in": 10.0,
+   "width_in": 36,
+   "finish": "carpet_runner",
+   "rail": "wall_rail_both"
+  }
+ ],
+ "openings": [
+  {
+   "id": "D-front",
+   "room": "l1_entry",
+   "side": "front",
+   "at": 2.1,
+   "type": "door_entry_6panel",
+   "size": "3068",
+   "swing": "in"
+  },
+  {
+   "id": "D-patio",
+   "room": "l1_dining",
+   "side": "back",
+   "at": 7.0,
+   "type": "door_patio_slider",
+   "size": "6068"
+  },
+  {
+   "id": "D-garage",
+   "room": "l1_kitchen",
+   "side": "right",
+   "at": 1.75,
+   "type": "door_fire_rated",
+   "size": "3068",
+   "swing": "in",
+   "self_closing": true
+  },
+  {
+   "id": "D-ohd",
+   "room": "garage",
+   "side": "front",
+   "at": 7.0,
+   "type": "door_overhead",
+   "size": "9070"
+  },
+  {
+   "id": "D-gsvc",
+   "room": "garage",
+   "side": "back",
+   "at": 11.0,
+   "type": "door_exterior_halflite",
+   "size": "3068"
+  },
+  {
+   "id": "C-liv",
+   "room": "l1_living",
+   "side": "right",
+   "at": 7.0,
+   "type": "cased_opening",
+   "width_ft": 6
+  },
+  {
+   "id": "C-fam",
+   "room": "l1_entry",
+   "side": "right",
+   "at": 1.6,
+   "type": "cased_opening",
+   "width_ft": 2.8
+  },
+  {
+   "id": "C-din",
+   "room": "l1_dining",
+   "side": "right",
+   "at": 2.5,
+   "type": "cased_opening",
+   "width_ft": 4
+  },
+  {
+   "id": "C-kit",
+   "room": "l1_kitchen",
+   "side": "left",
+   "at": 2.5,
+   "type": "cased_opening",
+   "width_ft": 4
+  },
+  {
+   "id": "D-pow",
+   "room": "l1_powder",
+   "side": "front",
+   "at": 1.75,
+   "type": "door_pocket",
+   "size": "2468"
+  },
+  {
+   "id": "D-pan",
+   "room": "l1_pantry",
+   "side": "front",
+   "at": 1.75,
+   "type": "door_passage",
+   "size": "2468",
+   "swing": "out"
+  },
+  {
+   "id": "C-pass",
+   "room": "l1_pass",
+   "side": "front",
+   "at": 1.5,
+   "type": "cased_opening",
+   "width_ft": 2.5,
+   "note": "entry hall to the passage, beside the main stair"
+  },
+  {
+   "id": "D-bsmt",
+   "room": "l1_pass",
+   "side": "front",
+   "at": 5.25,
+   "type": "door_passage",
+   "size": "2868",
+   "note": "top of basement stair: swings into the passage, never over the stair (R311.7.6)"
+  },
+  {
+   "id": "D-kidA",
+   "room": "l2_kid_a",
+   "side": "right",
+   "at": 11.5,
+   "type": "door_passage",
+   "size": "2868"
+  },
+  {
+   "id": "D-kidAc",
+   "room": "l2_kid_a",
+   "side": "right",
+   "at": 5.0,
+   "type": "door_bifold",
+   "size": "5068",
+   "into": "closet"
+  },
+  {
+   "id": "D-kidB",
+   "room": "l2_kid_b",
+   "side": "right",
+   "at": 2.5,
+   "type": "door_passage",
+   "size": "2868"
+  },
+  {
+   "id": "D-kidBc",
+   "room": "l2_kid_b",
+   "side": "right",
+   "at": 8.5,
+   "type": "door_bifold",
+   "size": "5068",
+   "into": "closet"
+  },
+  {
+   "id": "D-bath2",
+   "room": "l2_bath",
+   "side": "front",
+   "at": 3.5,
+   "type": "door_passage",
+   "size": "2868"
+  },
+  {
+   "id": "D-prim",
+   "room": "l2_primary",
+   "side": "left",
+   "at": 12.0,
+   "type": "door_passage",
+   "size": "2868"
+  },
+  {
+   "id": "D-linen",
+   "room": "l2_linen",
+   "side": "left",
+   "at": 2.5,
+   "type": "door_passage",
+   "size": "2068"
+  },
+  {
+   "id": "D-wic",
+   "room": "l2_wic",
+   "side": "front",
+   "at": 3.0,
+   "type": "door_passage",
+   "size": "2468",
+   "note": "from the primary bedroom"
+  },
+  {
+   "id": "D-pbath",
+   "room": "l2_pbath",
+   "side": "front",
+   "at": 3.5,
+   "type": "door_passage",
+   "size": "2868"
+  },
+  {
+   "id": "D-guest",
+   "room": "b_guest",
+   "side": "right",
+   "at": 2.0,
+   "type": "door_passage",
+   "size": "2868"
+  },
+  {
+   "id": "D-bbath",
+   "room": "b_bath",
+   "side": "front",
+   "at": 3.5,
+   "type": "door_passage",
+   "size": "2468"
+  },
+  {
+   "id": "D-mech",
+   "room": "b_mech",
+   "side": "left",
+   "at": 6.0,
+   "type": "door_passage",
+   "size": "3068"
+  },
+  {
+   "id": "D-stor",
+   "room": "b_storage",
+   "side": "left",
+   "at": 9.0,
+   "type": "door_passage",
+   "size": "3068"
+  },
+  {
+   "id": "W-liv1",
+   "room": "l1_living",
+   "side": "front",
+   "at": 3.5,
+   "type": "window_double_hung",
+   "size": "3050"
+  },
+  {
+   "id": "W-livB",
+   "room": "l1_living",
+   "side": "front",
+   "at": 9.5,
+   "type": "window_bay",
+   "size": "BAY72x60"
+  },
+  {
+   "id": "W-liv2",
+   "room": "l1_living",
+   "side": "left",
+   "at": 8.0,
+   "type": "window_double_hung",
+   "size": "3050"
+  },
+  {
+   "id": "W-din1",
+   "room": "l1_dining",
+   "side": "left",
+   "at": 6.0,
+   "type": "window_double_hung",
+   "size": "3050"
+  },
+  {
+   "id": "W-fam1",
+   "room": "l1_family",
+   "side": "front",
+   "at": 2.0,
+   "type": "window_double_hung",
+   "size": "3050"
+  },
+  {
+   "id": "W-fam2",
+   "room": "l1_family",
+   "side": "front",
+   "at": 10.65,
+   "type": "window_double_hung",
+   "size": "3050"
+  },
+  {
+   "id": "W-kit",
+   "room": "l1_kitchen",
+   "side": "back",
+   "at": 7.0,
+   "type": "window_slider",
+   "size": "4030",
+   "sill_in": 42
+  },
+  {
+   "id": "W-pow",
+   "room": "l1_powder",
+   "side": "back",
+   "at": 1.75,
+   "type": "window_awning",
+   "size": "2020",
+   "glass": "obscure"
+  },
+  {
+   "id": "W-ent",
+   "room": "l2_hall",
+   "side": "front",
+   "at": 3.5,
+   "type": "window_double_hung",
+   "size": "3046",
+   "glass": "tempered"
+  },
+  {
+   "id": "W-kA1",
+   "room": "l2_kid_a",
+   "side": "front",
+   "at": 4.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-kA2",
+   "room": "l2_kid_a",
+   "side": "front",
+   "at": 10.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-kA3",
+   "room": "l2_kid_a",
+   "side": "left",
+   "at": 7.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-kB1",
+   "room": "l2_kid_b",
+   "side": "back",
+   "at": 4.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-kB2",
+   "room": "l2_kid_b",
+   "side": "back",
+   "at": 10.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-kB3",
+   "room": "l2_kid_b",
+   "side": "left",
+   "at": 7.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-p1",
+   "room": "l2_primary",
+   "side": "front",
+   "at": 4.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-p2",
+   "room": "l2_primary",
+   "side": "front",
+   "at": 9.0,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-p3",
+   "room": "l2_primary",
+   "side": "right",
+   "at": 7.5,
+   "type": "window_casement",
+   "size": "2848",
+   "egress": true
+  },
+  {
+   "id": "W-bath2",
+   "room": "l2_bath",
+   "side": "back",
+   "at": 3.5,
+   "type": "window_awning",
+   "size": "2420",
+   "glass": "obscure_tempered"
+  },
+  {
+   "id": "W-pbath",
+   "room": "l2_pbath",
+   "side": "back",
+   "at": 3.5,
+   "type": "window_awning",
+   "size": "2420",
+   "glass": "obscure_tempered"
+  },
+  {
+   "id": "W-rec1",
+   "room": "b_rec",
+   "side": "front",
+   "at": 6.0,
+   "type": "window_egress_slider",
+   "size": "4040",
+   "well": "3x5_ladder",
+   "sill_in": 42
+  },
+  {
+   "id": "W-gst",
+   "room": "b_guest",
+   "side": "left",
+   "at": 6.0,
+   "type": "window_egress_slider",
+   "size": "4040",
+   "well": "3x5_ladder",
+   "sill_in": 42
+  },
+  {
+   "id": "W-stor",
+   "room": "b_storage",
+   "side": "front",
+   "at": 6.5,
+   "type": "window_hopper",
+   "size": "3216"
+  },
+  {
+   "id": "W-mech",
+   "room": "b_mech",
+   "side": "back",
+   "at": 6.5,
+   "type": "window_hopper",
+   "size": "3216"
+  }
+ ],
+ "furnish": {
+  "l1_living": [
+   {
+    "k": "sofa",
+    "p": "home_sofa_3seat",
+    "wall": "left",
+    "at": 0.5,
+    "gap_in": 4
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_8x10",
+    "front_of": "sofa",
+    "dist_in": -18,
+    "floor": true
+   },
+   {
+    "k": "coffee",
+    "p": "home_table_coffee",
+    "front_of": "sofa",
+    "dist_in": 18
+   },
+   {
+    "k": "end_l",
+    "p": "home_table_end",
+    "beside": "sofa",
+    "side": "left",
+    "gap_in": 2
+   },
+   {
+    "k": "end_r",
+    "p": "home_table_end",
+    "beside": "sofa",
+    "side": "right",
+    "gap_in": 2
+   },
+   {
+    "k": "lamp_l",
+    "p": "liv_lamp_table",
+    "on": "end_l"
+   },
+   {
+    "k": "lamp_r",
+    "p": "liv_lamp_table",
+    "on": "end_r"
+   },
+   {
+    "k": "chair_a",
+    "p": "home_armchair",
+    "facing": "sofa",
+    "dist_in": 72,
+    "offset_in": -30
+   },
+   {
+    "k": "chair_b",
+    "p": "home_armchair",
+    "facing": "sofa",
+    "dist_in": 72,
+    "offset_in": 30
+   },
+   {
+    "k": "art",
+    "p": "decor_painting_lg",
+    "above": "sofa",
+    "gap_in": 9
+   },
+   {
+    "k": "fire",
+    "p": "liv_fireplace_hearth",
+    "wall": "front",
+    "at": 0.25,
+    "gap_in": 0
+   },
+   {
+    "k": "shelf",
+    "p": "home_bookcase_36",
+    "wall": "back",
+    "at": 0.25,
+    "gap_in": 1
+   },
+   {
+    "k": "books",
+    "p": "home_books_row",
+    "on": "shelf"
+   },
+   {
+    "k": "floor_lamp",
+    "p": "liv_lamp_floor",
+    "corner": "front_right"
+   },
+   {
+    "k": "plant",
+    "p": "land_shrub_fern_1",
+    "corner": "back_right"
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   }
+  ],
+  "l1_family": [
+   {
+    "k": "media",
+    "p": "home_media_console_60",
+    "wall": "front",
+    "at": 0.5,
+    "gap_in": 2,
+    "note": "between the two front windows"
+   },
+   {
+    "k": "tv",
+    "p": "elec_tv_65",
+    "on": "media",
+    "rule": "tv_distance"
+   },
+   {
+    "k": "sect",
+    "p": "home_sectional_l",
+    "facing": "media",
+    "dist_in": 100,
+    "note": "floats; its back faces the kitchen island with 44 in behind the stools",
+    "offset_in": 10
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_8x10",
+    "front_of": "sect",
+    "dist_in": -18,
+    "floor": true
+   },
+   {
+    "k": "ottoman",
+    "p": "home_ottoman",
+    "front_of": "sect",
+    "dist_in": 18
+   },
+   {
+    "k": "end",
+    "p": "home_table_end",
+    "beside": "sect",
+    "side": "left",
+    "gap_in": 2
+   },
+   {
+    "k": "lamp",
+    "p": "liv_lamp_table",
+    "on": "end"
+   },
+   {
+    "k": "shelves",
+    "p": "decor_shelf_floating",
+    "wall": "right",
+    "at": 0.55,
+    "h_in": 54
+   },
+   {
+    "k": "photos",
+    "p": "decor_painting_triptych",
+    "wall": "right",
+    "at": 0.55,
+    "h_in": 72
+   },
+   {
+    "k": "toys",
+    "p": "home_toy_bin_set",
+    "wall": "right",
+    "at": 0.12,
+    "gap_in": 1
+   },
+   {
+    "k": "hub",
+    "p": "home_smart_hub",
+    "on": "media"
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   }
+  ],
+  "l1_dining": [
+   {
+    "k": "table",
+    "p": "home_table_dining_72",
+    "center": true
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_8x10",
+    "under": "table",
+    "margin_in": 24,
+    "floor": true
+   },
+   {
+    "k": "chairs",
+    "p": "home_chair_dining",
+    "around": "table",
+    "count": 6
+   },
+   {
+    "k": "chand",
+    "p": "light_chandelier",
+    "ceiling_over": "table",
+    "drop_to_in": 32
+   },
+   {
+    "k": "buffet",
+    "p": "home_sideboard_60",
+    "wall": "left",
+    "at": 0.5,
+    "gap_in": 1,
+    "note": "under the window if the sill clears"
+   },
+   {
+    "k": "center",
+    "p": "home_centerpiece_bowl",
+    "on": "table"
+   },
+   {
+    "k": "art",
+    "p": "decor_mirror_arched",
+    "above": "buffet",
+    "gap_in": 10
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   }
+  ],
+  "l1_kitchen": [
+   {
+    "k": "cabinets",
+    "p": "kitchen_run",
+    "rule": "nkba_l_shape",
+    "walls": [
+     "back",
+     "right"
+    ]
+   },
+   {
+    "k": "sink",
+    "p": "plumb_sink_kitchen_double",
+    "in": "cabinets",
+    "slot": "sink_base"
+   },
+   {
+    "k": "faucet",
+    "p": "plumb_faucet_kitchen_pulldown",
+    "on": "sink"
+   },
+   {
+    "k": "disposer",
+    "p": "plumb_disposer",
+    "under": "sink"
+   },
+   {
+    "k": "dishwasher",
+    "p": "home_dishwasher_24",
+    "in": "cabinets",
+    "slot": "dishwasher"
+   },
+   {
+    "k": "range",
+    "p": "home_range_30_gas",
+    "in": "cabinets",
+    "slot": "range"
+   },
+   {
+    "k": "hood",
+    "p": "hvac_range_hood_ducted",
+    "above": "range",
+    "gap_in": 30
+   },
+   {
+    "k": "fridge",
+    "p": "home_fridge_36",
+    "in": "cabinets",
+    "slot": "fridge"
+   },
+   {
+    "k": "island",
+    "p": "home_kitchen_island_4",
+    "rule": "nkba_island",
+    "aisle_in": 42
+   },
+   {
+    "k": "stools",
+    "p": "home_stool_counter",
+    "along": "island",
+    "count": 2,
+    "pitch_in": 24
+   },
+   {
+    "k": "pendants",
+    "p": "light_pendant",
+    "ceiling_over": "island",
+    "count": 2,
+    "drop_to_in": 32
+   },
+   {
+    "k": "small",
+    "p": "home_kitchen_counter_set",
+    "on": "cabinets"
+   },
+   {
+    "k": "trash",
+    "p": "home_trash_recycle_pullout",
+    "in": "cabinets"
+   },
+   {
+    "k": "extinguisher",
+    "p": "home_fire_extinguisher",
+    "wall": "left",
+    "at": 0.15,
+    "h_in": 48
+   }
+  ],
+  "l1_entry": [
+   {
+    "k": "console",
+    "p": "home_table_console_48",
+    "wall": "left",
+    "at": 0.75,
+    "gap_in": 1
+   },
+   {
+    "k": "mirror",
+    "p": "decor_mirror_round",
+    "above": "console",
+    "gap_in": 8
+   },
+   {
+    "k": "mat",
+    "p": "home_mat_welcome",
+    "inside_of": "D-front"
+   },
+   {
+    "k": "runner",
+    "p": "ret_lin_rug_runner_2x8",
+    "center": true,
+    "floor": true
+   },
+   {
+    "k": "hooks",
+    "p": "home_coat_hooks",
+    "wall": "left",
+    "at": 0.93,
+    "h_in": 64
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "center",
+    "rule": "each_level"
+   },
+   {
+    "k": "tstat",
+    "p": "hvac_thermostat_smart",
+    "wall": "right",
+    "at": 0.55,
+    "h_in": 54,
+    "note": "interior wall, 54 in AFF, away from supply registers and sun"
+   }
+  ],
+  "l1_powder": [
+   {
+    "k": "toilet",
+    "p": "plumb_toilet_two_piece",
+    "rule": "toilet_clearance",
+    "wall": "back"
+   },
+   {
+    "k": "vanity",
+    "p": "home_vanity_24",
+    "wall": "left",
+    "at": 0.4
+   },
+   {
+    "k": "sink",
+    "p": "plumb_sink_bath_undermount",
+    "in": "vanity"
+   },
+   {
+    "k": "faucet",
+    "p": "plumb_faucet_bath_widespread",
+    "on": "vanity"
+   },
+   {
+    "k": "mirror",
+    "p": "home_mirror_vanity_20",
+    "above": "vanity",
+    "gap_in": 6
+   },
+   {
+    "k": "tp",
+    "p": "bath_tp_holder",
+    "beside": "toilet",
+    "rule": "tp_holder"
+   },
+   {
+    "k": "towel",
+    "p": "bath_towel_ring",
+    "wall": "left",
+    "at": 0.7,
+    "h_in": 50
+   },
+   {
+    "k": "bath_set",
+    "p": "home_bath_accessory_set",
+    "on": "vanity"
+   },
+   {
+    "k": "fan",
+    "p": "hvac_bath_fan_80",
+    "ceiling": "center"
+   }
+  ],
+  "l1_pantry": [
+   {
+    "k": "shelving",
+    "p": "home_pantry_shelving",
+    "walls": [
+     "right",
+     "back"
+    ]
+   },
+   {
+    "k": "food",
+    "p": "ret_pkg_box_cereal",
+    "on": "shelving_back",
+    "count": 12
+   },
+   {
+    "k": "broom",
+    "p": "clean_broom",
+    "wall": "left",
+    "at": 0.15,
+    "hang": true
+   },
+   {
+    "k": "dustpan",
+    "p": "clean_dustpan",
+    "beside": "broom",
+    "side": "right",
+    "hang": true,
+    "gap_in": 2
+   },
+   {
+    "k": "mop",
+    "p": "clean_mop_bucket",
+    "wall": "left",
+    "at": 0.35,
+    "gap_in": 1
+   },
+   {
+    "k": "vac",
+    "p": "clean_vacuum_upright",
+    "wall": "left",
+    "at": 0.6,
+    "gap_in": 1
+   }
+  ],
+  "l2_primary": [
+   {
+    "k": "bed",
+    "p": "home_bed_queen",
+    "wall": "left",
+    "at": 0.36,
+    "gap_in": 1
+   },
+   {
+    "k": "ns_l",
+    "p": "home_nightstand",
+    "beside": "bed",
+    "side": "left",
+    "gap_in": 3,
+    "rule": "nightstand_height"
+   },
+   {
+    "k": "ns_r",
+    "p": "home_nightstand",
+    "beside": "bed",
+    "side": "right",
+    "gap_in": 3,
+    "rule": "nightstand_height"
+   },
+   {
+    "k": "lamp_l",
+    "p": "liv_lamp_table",
+    "on": "ns_l"
+   },
+   {
+    "k": "lamp_r",
+    "p": "liv_lamp_table",
+    "on": "ns_r"
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_8x10",
+    "under": "bed",
+    "margin_in": 18,
+    "floor": true,
+    "from_foot": true
+   },
+   {
+    "k": "dresser",
+    "p": "home_dresser_6drawer",
+    "wall": "right",
+    "at": 0.75,
+    "gap_in": 1,
+    "avoid": "windows"
+   },
+   {
+    "k": "mirror",
+    "p": "decor_mirror_full",
+    "wall": "back",
+    "at": 0.2,
+    "h_in": 36
+   },
+   {
+    "k": "chest",
+    "p": "home_chest_5drawer",
+    "wall": "back",
+    "at": 0.55,
+    "gap_in": 1
+   },
+   {
+    "k": "bench",
+    "p": "home_bench_bed",
+    "front_of": "bed",
+    "dist_in": 0,
+    "foot": true
+   },
+   {
+    "k": "art",
+    "p": "decor_painting_lg",
+    "above": "bed",
+    "gap_in": 10
+   },
+   {
+    "k": "fan",
+    "p": "light_fan_52",
+    "ceiling": "center"
+   },
+   {
+    "k": "chair",
+    "p": "home_armchair",
+    "corner": "front_right"
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "near_door"
+   }
+  ],
+  "l2_kid_a": [
+   {
+    "k": "bed",
+    "p": "home_bed_bunk_twin",
+    "wall": "left",
+    "at": 0.5,
+    "gap_in": 1
+   },
+   {
+    "k": "ns",
+    "p": "home_nightstand_kid",
+    "beside": "bed",
+    "side": "right",
+    "gap_in": 3
+   },
+   {
+    "k": "lamp",
+    "p": "light_lamp_table_kid",
+    "on": "ns"
+   },
+   {
+    "k": "dresser",
+    "p": "home_dresser_4drawer",
+    "wall": "back",
+    "at": 0.3,
+    "gap_in": 1
+   },
+   {
+    "k": "desk",
+    "p": "home_desk_kid",
+    "wall": "front",
+    "at": 0.5,
+    "gap_in": 1,
+    "note": "between the windows"
+   },
+   {
+    "k": "desk_chair",
+    "p": "home_chair_desk_kid",
+    "front_of": "desk",
+    "dist_in": 6
+   },
+   {
+    "k": "toy_chest",
+    "p": "home_toy_chest",
+    "wall": "back",
+    "at": 0.7,
+    "gap_in": 1
+   },
+   {
+    "k": "bookshelf",
+    "p": "home_bookcase_kid",
+    "corner": "front_right"
+   },
+   {
+    "k": "books",
+    "p": "home_books_row",
+    "on": "bookshelf"
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_5x8",
+    "center": true,
+    "floor": true
+   },
+   {
+    "k": "toys",
+    "p": "home_toy_floor_set",
+    "on": "rug"
+   },
+   {
+    "k": "art",
+    "p": "decor_painting_md",
+    "above": "dresser",
+    "gap_in": 10
+   },
+   {
+    "k": "fan",
+    "p": "light_fan_44",
+    "ceiling": "center"
+   },
+   {
+    "k": "night",
+    "p": "elec_night_light",
+    "outlet": "nearest:bed"
+   },
+   {
+    "k": "hamper",
+    "p": "home_hamper",
+    "beside": "dresser",
+    "side": "left",
+    "gap_in": 4
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "near_door"
+   }
+  ],
+  "l2_kid_b": [
+   {
+    "k": "bed",
+    "p": "home_bed_twin",
+    "wall": "left",
+    "at": 0.5,
+    "gap_in": 1
+   },
+   {
+    "k": "ns",
+    "p": "home_nightstand_kid",
+    "beside": "bed",
+    "side": "right",
+    "gap_in": 3
+   },
+   {
+    "k": "lamp",
+    "p": "light_lamp_table_kid",
+    "on": "ns"
+   },
+   {
+    "k": "dresser",
+    "p": "home_dresser_4drawer",
+    "wall": "front",
+    "at": 0.5,
+    "gap_in": 1
+   },
+   {
+    "k": "desk",
+    "p": "home_desk_kid",
+    "wall": "back",
+    "at": 0.5,
+    "gap_in": 1
+   },
+   {
+    "k": "desk_chair",
+    "p": "home_chair_desk_kid",
+    "front_of": "desk",
+    "dist_in": 6
+   },
+   {
+    "k": "toy_chest",
+    "p": "home_toy_chest",
+    "wall": "front",
+    "at": 0.15,
+    "gap_in": 1
+   },
+   {
+    "k": "bookshelf",
+    "p": "home_bookcase_kid",
+    "corner": "back_right"
+   },
+   {
+    "k": "books",
+    "p": "home_books_row",
+    "on": "bookshelf"
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_5x8",
+    "center": true,
+    "floor": true
+   },
+   {
+    "k": "toys",
+    "p": "home_toy_floor_set",
+    "on": "rug"
+   },
+   {
+    "k": "art",
+    "p": "decor_painting_md",
+    "above": "bed",
+    "gap_in": 10
+   },
+   {
+    "k": "fan",
+    "p": "light_fan_44",
+    "ceiling": "center"
+   },
+   {
+    "k": "hamper",
+    "p": "home_hamper",
+    "beside": "dresser",
+    "side": "right",
+    "gap_in": 4
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "near_door"
+   }
+  ],
+  "b_guest": [
+   {
+    "k": "bed",
+    "p": "home_bed_full",
+    "wall": "back",
+    "at": 0.5,
+    "gap_in": 1
+   },
+   {
+    "k": "ns_l",
+    "p": "home_nightstand",
+    "beside": "bed",
+    "side": "left",
+    "gap_in": 3,
+    "rule": "nightstand_height"
+   },
+   {
+    "k": "ns_r",
+    "p": "home_nightstand",
+    "beside": "bed",
+    "side": "right",
+    "gap_in": 3,
+    "rule": "nightstand_height"
+   },
+   {
+    "k": "lamp_l",
+    "p": "liv_lamp_table",
+    "on": "ns_l"
+   },
+   {
+    "k": "lamp_r",
+    "p": "liv_lamp_table",
+    "on": "ns_r"
+   },
+   {
+    "k": "dresser",
+    "p": "home_dresser_6drawer",
+    "wall": "front",
+    "at": 0.6,
+    "gap_in": 1
+   },
+   {
+    "k": "rug",
+    "p": "ret_lin_rug_5x8",
+    "under": "bed",
+    "margin_in": 18,
+    "floor": true,
+    "from_foot": true
+   },
+   {
+    "k": "art",
+    "p": "decor_painting_md",
+    "above": "bed",
+    "gap_in": 10
+   },
+   {
+    "k": "fan",
+    "p": "light_fan_44",
+    "ceiling": "center"
+   },
+   {
+    "k": "curtains",
+    "p": "home_curtain_set",
+    "windows": "all"
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "near_door"
+   }
+  ],
+  "b_rec": [
+   {
+    "k": "media",
+    "p": "home_media_console_72",
+    "wall": "left",
+    "at": 0.5,
+    "gap_in": 2
+   },
+   {
+    "k": "tv",
+    "p": "elec_tv_65",
+    "on": "media",
+    "rule": "tv_distance"
+   },
+   {
+    "k": "sect",
+    "p": "home_sectional_l",
+    "facing": "media",
+    "dist_in": 110
+   },
+   {
+    "k": "rug",
+    "p": "home_rug_9x12",
+    "front_of": "sect",
+    "dist_in": -18,
+    "floor": true
+   },
+   {
+    "k": "coffee",
+    "p": "home_table_coffee",
+    "front_of": "sect",
+    "dist_in": 18
+   },
+   {
+    "k": "game",
+    "p": "home_table_game",
+    "corner": "back_left",
+    "gap_in": 6
+   },
+   {
+    "k": "toys",
+    "p": "home_toy_bin_set",
+    "wall": "front",
+    "at": 0.6,
+    "gap_in": 1
+   },
+   {
+    "k": "beanbag",
+    "p": "home_beanbag",
+    "corner": "front_left"
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "center"
+   }
+  ],
+  "b_mech": [
+   {
+    "k": "furnace",
+    "p": "hvac_furnace_96_60k",
+    "rule": "service_clearance_30in"
+   },
+   {
+    "k": "coil",
+    "p": "hvac_evap_coil_3ton",
+    "on": "furnace"
+   },
+   {
+    "k": "wh",
+    "p": "plumb_water_heater_50gal",
+    "beside": "furnace",
+    "side": "right",
+    "gap_in": 18
+   },
+   {
+    "k": "panel",
+    "p": "elec_panel_200a",
+    "wall": "right",
+    "at": 0.35,
+    "h_in": 48,
+    "rule": "nec_110_26"
+   },
+   {
+    "k": "sump",
+    "p": "plumb_sump_basin_pump",
+    "corner": "front_right"
+   },
+   {
+    "k": "washer",
+    "p": "home_washer",
+    "wall": "back",
+    "at": 0.55,
+    "gap_in": 4
+   },
+   {
+    "k": "dryer",
+    "p": "home_dryer",
+    "beside": "washer",
+    "side": "right",
+    "gap_in": 2
+   },
+   {
+    "k": "sink",
+    "p": "plumb_laundry_sink",
+    "beside": "washer",
+    "side": "left",
+    "gap_in": 2
+   },
+   {
+    "k": "fold",
+    "p": "home_table_folding",
+    "wall": "left",
+    "at": 0.6,
+    "gap_in": 1
+   },
+   {
+    "k": "iron",
+    "p": "home_ironing_board",
+    "wall": "left",
+    "at": 0.9,
+    "lean": true
+   },
+   {
+    "k": "basket",
+    "p": "home_laundry_basket",
+    "on": "fold"
+   },
+   {
+    "k": "dehum",
+    "p": "home_dehumidifier",
+    "corner": "front_left"
+   },
+   {
+    "k": "caddy",
+    "p": "clean_caddy",
+    "on": "fold"
+   },
+   {
+    "k": "manifold",
+    "p": "plumb_pex_manifold_12",
+    "wall": "back",
+    "at": 0.15,
+    "h_in": 54
+   },
+   {
+    "k": "main",
+    "p": "plumb_water_main_set",
+    "wall": "front",
+    "at": 0.85,
+    "h_in": 24
+   }
+  ],
+  "b_storage": [
+   {
+    "k": "shelving",
+    "p": "home_shelving_wire_48",
+    "walls": [
+     "front",
+     "right"
+    ]
+   },
+   {
+    "k": "bins",
+    "p": "home_storage_bin_set",
+    "on": "shelving"
+   },
+   {
+    "k": "tools",
+    "p": "tool_chest_set",
+    "wall": "left",
+    "at": 0.3,
+    "gap_in": 1
+   }
+  ],
+  "garage": [
+   {
+    "k": "car",
+    "p": "veh_sedan_reference",
+    "center": true,
+    "optional": true
+   },
+   {
+    "k": "bench",
+    "p": "base_workbench",
+    "wall": "back",
+    "at": 0.5,
+    "gap_in": 1
+   },
+   {
+    "k": "chest",
+    "p": "base_tool_chest",
+    "beside": "bench",
+    "side": "left",
+    "gap_in": 6
+   },
+   {
+    "k": "pegboard",
+    "p": "home_pegboard_tools",
+    "above": "bench",
+    "gap_in": 6
+   },
+   {
+    "k": "bikes",
+    "p": "bike_kids_20",
+    "ceiling": "near_door",
+    "note": "ceiling hoist over the hood"
+   },
+   {
+    "k": "shelving",
+    "p": "home_shelving_wire_48",
+    "wall": "right",
+    "at": 0.55,
+    "gap_in": 1
+   },
+   {
+    "k": "opener",
+    "p": "elec_garage_opener",
+    "ceiling": "center"
+   }
+  ],
+  "l2_bath": [
+   {
+    "k": "tub",
+    "p": "plumb_tub_shower_combo_60",
+    "wall": "back",
+    "at": 0.5,
+    "gap_in": 0,
+    "rule": "tub_alcove",
+    "note": "60x30 alcove across the 7 ft back wall"
+   },
+   {
+    "k": "valve",
+    "p": "plumb_valve_shower_mixing",
+    "wall": "left",
+    "at": 0.83,
+    "h_in": 28,
+    "rule": "tub_valve"
+   },
+   {
+    "k": "head",
+    "p": "plumb_showerhead",
+    "wall": "left",
+    "at": 0.83,
+    "h_in": 80
+   },
+   {
+    "k": "spout",
+    "p": "plumb_tub_spout",
+    "wall": "left",
+    "at": 0.83,
+    "h_in": 20
+   },
+   {
+    "k": "rod",
+    "p": "home_shower_curtain_set",
+    "front_of": "tub",
+    "dist_in": 0,
+    "h_in": 78
+   },
+   {
+    "k": "vanity",
+    "p": "home_vanity_36",
+    "wall": "right",
+    "at": 0.4,
+    "gap_in": 0
+   },
+   {
+    "k": "sink",
+    "p": "plumb_sink_bath_undermount",
+    "in": "vanity"
+   },
+   {
+    "k": "faucet",
+    "p": "plumb_faucet_bath_widespread",
+    "on": "vanity"
+   },
+   {
+    "k": "mirror",
+    "p": "decor_mirror_round",
+    "above": "vanity",
+    "gap_in": 6
+   },
+   {
+    "k": "toilet",
+    "p": "plumb_toilet_two_piece",
+    "wall": "left",
+    "at": 0.45,
+    "rule": "toilet_clearance"
+   },
+   {
+    "k": "tp",
+    "p": "bath_tp_holder",
+    "beside": "toilet",
+    "rule": "tp_holder"
+   },
+   {
+    "k": "towel",
+    "p": "bath_towel_bar",
+    "wall": "front",
+    "at": 0.75,
+    "h_in": 48
+   },
+   {
+    "k": "bathmat",
+    "p": "home_bath_mat",
+    "front_of": "tub",
+    "dist_in": 2,
+    "floor": true
+   },
+   {
+    "k": "fan",
+    "p": "hvac_bath_fan_80",
+    "ceiling": "center"
+   },
+   {
+    "k": "bath_set",
+    "p": "home_bath_accessory_set",
+    "on": "vanity"
+   }
+  ],
+  "l2_pbath": [
+   {
+    "k": "shower",
+    "p": "plumb_shower_stall_36",
+    "corner": "back_right",
+    "rule": "shower_min"
+   },
+   {
+    "k": "valve",
+    "p": "plumb_valve_shower_mixing",
+    "wall": "right",
+    "at": 0.85,
+    "h_in": 48
+   },
+   {
+    "k": "head",
+    "p": "plumb_showerhead",
+    "wall": "right",
+    "at": 0.85,
+    "h_in": 80
+   },
+   {
+    "k": "vanity",
+    "p": "home_vanity_60_double",
+    "wall": "left",
+    "at": 0.55,
+    "gap_in": 0
+   },
+   {
+    "k": "sinks",
+    "p": "plumb_sink_bath_undermount",
+    "in": "vanity",
+    "count": 2
+   },
+   {
+    "k": "faucets",
+    "p": "plumb_faucet_bath_widespread",
+    "on": "vanity",
+    "count": 2
+   },
+   {
+    "k": "mirror",
+    "p": "decor_mirror_full",
+    "above": "vanity",
+    "gap_in": 6
+   },
+   {
+    "k": "toilet",
+    "p": "plumb_toilet_two_piece",
+    "wall": "right",
+    "at": 0.5,
+    "rule": "toilet_clearance"
+   },
+   {
+    "k": "tp",
+    "p": "bath_tp_holder",
+    "beside": "toilet",
+    "rule": "tp_holder"
+   },
+   {
+    "k": "towel",
+    "p": "bath_towel_bar",
+    "wall": "front",
+    "at": 0.75,
+    "h_in": 48
+   },
+   {
+    "k": "bathmat",
+    "p": "home_bath_mat",
+    "front_of": "vanity",
+    "dist_in": 6,
+    "floor": true
+   },
+   {
+    "k": "fan",
+    "p": "hvac_bath_fan_80",
+    "ceiling": "center"
+   },
+   {
+    "k": "hamper",
+    "p": "home_hamper",
+    "corner": "front_right"
+   }
+  ],
+  "b_bath": [
+   {
+    "k": "shower",
+    "p": "plumb_shower_stall_36",
+    "corner": "back_right",
+    "rule": "shower_min"
+   },
+   {
+    "k": "valve",
+    "p": "plumb_valve_shower_mixing",
+    "wall": "right",
+    "at": 0.88,
+    "h_in": 48
+   },
+   {
+    "k": "head",
+    "p": "plumb_showerhead",
+    "wall": "right",
+    "at": 0.88,
+    "h_in": 80
+   },
+   {
+    "k": "vanity",
+    "p": "home_vanity_24",
+    "wall": "right",
+    "at": 0.3,
+    "gap_in": 0
+   },
+   {
+    "k": "sink",
+    "p": "plumb_sink_bath_undermount",
+    "in": "vanity"
+   },
+   {
+    "k": "faucet",
+    "p": "plumb_faucet_bath_widespread",
+    "on": "vanity"
+   },
+   {
+    "k": "toilet",
+    "p": "plumb_toilet_two_piece",
+    "wall": "left",
+    "at": 0.45,
+    "rule": "toilet_clearance"
+   },
+   {
+    "k": "mirror",
+    "p": "home_mirror_vanity_20",
+    "above": "vanity",
+    "gap_in": 6
+   },
+   {
+    "k": "tp",
+    "p": "bath_tp_holder",
+    "beside": "toilet",
+    "rule": "tp_holder"
+   },
+   {
+    "k": "fan",
+    "p": "hvac_bath_fan_80",
+    "ceiling": "center"
+   }
+  ],
+  "l2_hall": [
+   {
+    "k": "runner",
+    "p": "ret_lin_rug_runner_2x8",
+    "center": true,
+    "floor": true
+   },
+   {
+    "k": "art",
+    "p": "decor_painting_md",
+    "wall": "left",
+    "at": 0.55,
+    "h_in": 57
+   },
+   {
+    "k": "smoke",
+    "p": "elec_smoke_co",
+    "ceiling": "center",
+    "rule": "outside_sleeping_area"
+   },
+   {
+    "k": "return",
+    "p": "hvac_return_filter_grille_20x25",
+    "wall": "right",
+    "at": 0.25,
+    "h_in": 96
+   }
+  ],
+  "l2_linen": [
+   {
+    "k": "shelving",
+    "p": "home_shelving_wire_48",
+    "walls": [
+     "back"
+    ]
+   },
+   {
+    "k": "towels",
+    "p": "ret_lin_towel_bath",
+    "on": "shelving",
+    "count": 8
+   },
+   {
+    "k": "caddy",
+    "p": "clean_caddy",
+    "on": "shelving"
+   }
+  ],
+  "l2_wic": [
+   {
+    "k": "rods",
+    "p": "home_closet_rod_shelf",
+    "walls": [
+     "left",
+     "right",
+     "back"
+    ],
+    "h_in": 66
+   },
+   {
+    "k": "hamper",
+    "p": "home_hamper",
+    "corner": "front_left"
+   },
+   {
+    "k": "shoes",
+    "p": "home_shoe_rack",
+    "wall": "back",
+    "at": 0.5,
+    "gap_in": 1
+   }
+  ],
+  "b_hall": [
+   {
+    "k": "art",
+    "p": "decor_painting_md",
+    "wall": "left",
+    "at": 0.5,
+    "h_in": 57
+   }
+  ]
+ },
+ "yard": {
+  "_doc": "lot items placed by placement_rules.json lot rules (setbacks, CPSC use zones, mature spread)",
+  "items": [
+   {
+    "p": "land_tree_maple_mature",
+    "at": [
+     16,
+     14
+    ]
+   },
+   {
+    "p": "land_tree_oak_old",
+    "at": [
+     6,
+     112
+    ]
+   },
+   {
+    "p": "land_tree_birch_young",
+    "at": [
+     55,
+     70
+    ],
+    "count": 3,
+    "spread_ft": 4
+   },
+   {
+    "p": "land_tree_birch_sapling",
+    "at": [
+     3,
+     8
+    ],
+    "note": "street tree in the planting strip"
+   },
+   {
+    "p": "yard_swing_set_slide",
+    "at": [
+     17,
+     89
+    ],
+    "rule": "cpsc_swing"
+   },
+   {
+    "p": "yard_sandbox_6x6",
+    "at": [
+     7.5,
+     80
+    ]
+   },
+   {
+    "p": "yard_playhouse_6x8",
+    "at": [
+     25,
+     99
+    ]
+   },
+   {
+    "p": "yard_trampoline_12",
+    "at": [
+     36,
+     108
+    ],
+    "rule": "trampoline_clear"
+   },
+   {
+    "p": "yard_raised_bed_4x8",
+    "at": [
+     [
+      40,
+      82
+     ],
+     [
+      47,
+      82
+     ],
+     [
+      40,
+      93
+     ],
+     [
+      47,
+      93
+     ]
+    ]
+   },
+   {
+    "p": "yard_compost_bin",
+    "at": [
+     55,
+     93.5
+    ]
+   },
+   {
+    "p": "yard_shed_10x8",
+    "at": [
+     53,
+     110
+    ]
+   },
+   {
+    "p": "yard_flower_bed",
+    "along": "porch_front",
+    "depth_ft": 3
+   },
+   {
+    "p": "yard_flower_bed",
+    "along": "fence_back",
+    "depth_ft": 3
+   },
+   {
+    "p": "ext_fence_picket_4",
+    "run": "back_yard"
+   },
+   {
+    "p": "ext_gate_picket_3_5",
+    "at": [
+     42,
+     59
+    ]
+   },
+   {
+    "p": "ext_mailbox_post",
+    "at": [
+     54,
+     3
+    ]
+   },
+   {
+    "p": "ext_lantern_post",
+    "at": [
+     22,
+     11
+    ]
+   },
+   {
+    "p": "yard_deck_16x12",
+    "at": [
+     10,
+     65
+    ]
+   },
+   {
+    "p": "yard_patio_set",
+    "on": "yard_deck_16x12"
+   },
+   {
+    "p": "yard_grill_gas",
+    "on": "yard_deck_16x12",
+    "rule": "grill_clearance"
+   },
+   {
+    "p": "sport_hoop_portable_54",
+    "at": [
+     47,
+     20
+    ]
+   },
+   {
+    "p": "sport_goal_soccer_small",
+    "at": [
+     15,
+     70
+    ]
+   },
+   {
+    "p": "bike_kids_16",
+    "at": [
+     30,
+     62
+    ]
+   },
+   {
+    "p": "yard_scooter_kids",
+    "at": [
+     33,
+     62
+    ]
+   },
+   {
+    "p": "yard_wagon_red",
+    "at": [
+     27,
+     75
+    ]
+   },
+   {
+    "p": "sport_ball_soccer_4",
+    "at": [
+     18,
+     72
+    ]
+   },
+   {
+    "p": "sport_ball_basketball_6",
+    "at": [
+     46,
+     18
+    ]
+   },
+   {
+    "p": "yard_chalk_drawing",
+    "on": "driveway"
+   },
+   {
+    "p": "yard_bird_bath",
+    "at": [
+     30,
+     74
+    ]
+   },
+   {
+    "p": "yard_bird_feeder_pole",
+    "at": [
+     8,
+     98
+    ]
+   },
+   {
+    "p": "yard_rain_barrel",
+    "at": [
+     41.5,
+     60
+    ]
+   },
+   {
+    "p": "yard_hose_reel",
+    "at": [
+     8,
+     60
+    ]
+   },
+   {
+    "p": "yard_trash_cart_96gal",
+    "at": [
+     57.5,
+     50
+    ]
+   },
+   {
+    "p": "yard_recycle_cart_96gal",
+    "at": [
+     57.5,
+     53
+    ]
+   },
+   {
+    "p": "yard_porch_swing",
+    "on": "porch",
+    "at": [
+     2,
+     28
+    ]
+   },
+   {
+    "p": "yard_planter_porch",
+    "on": "porch",
+    "count": 2
+   },
+   {
+    "p": "yard_house_numbers",
+    "on": "porch_column"
+   },
+   {
+    "p": "yard_sign_lemonade",
+    "at": [
+     24,
+     6
+    ]
+   },
+   {
+    "p": "land_shrub_round_3",
+    "along": "porch_front",
+    "pitch_ft": 3
+   },
+   {
+    "p": "land_ground_sod_roll",
+    "fill": "lawn"
+   }
+  ],
+  "shed_contents": [
+   "yard_mower_push",
+   "yard_string_trimmer",
+   "yard_leaf_blower",
+   "yard_wheelbarrow",
+   "yard_rake_leaf",
+   "yard_rake_bow",
+   "yard_shovel_round",
+   "yard_hoe",
+   "yard_spreader",
+   "yard_watering_can",
+   "yard_gloves",
+   "yard_hand_tools_set"
+  ]
+ },
+ "systems": {
+  "_doc": "MEP is designed by rule (mep_standards.json) and routed by house.py; every terminal must trace to its source: electrical to the panel, water to the main, drains to the sewer with a vent to open air, gas to the meter, supply air to the furnace and back through a return.",
+  "electrical": {
+   "service": "200A_120_240",
+   "panel_room": "b_mech",
+   "meter": {
+    "side": "back",
+    "x": 29.5
+   }
+  },
+  "plumbing": {
+   "water_main_room": "b_mech",
+   "sewer_exit": {
+    "side": "front",
+    "x": 27
+   },
+   "stack_x_y": [
+    19.5,
+    24.5
+   ],
+   "water_heater": "gas_50gal_power_vent",
+   "distribution": "pex_home_run_manifold",
+   "hose_bibbs": [
+    {
+     "side": "front",
+     "x": 12,
+     "h_in": 18
+    },
+    {
+     "side": "back",
+     "x": 8,
+     "h_in": 18
+    },
+    {
+     "side": "back",
+     "x": 25,
+     "h_in": 18,
+     "note": "irrigation PVB tees here"
+    }
+   ],
+   "fixtures": "per room furnish kits; each fixture gets supply (hot/cold stops) and a trap to the DWV"
+  },
+  "gas": {
+   "meter": {
+    "side": "back",
+    "x": 33.0
+   },
+   "appliances": [
+    "furnace",
+    "water_heater",
+    "range",
+    "dryer",
+    "grill_stub"
+   ]
+  },
+  "hvac": {
+   "equipment": "gas_furnace_96_upflow+ac_split",
+   "furnace_room": "b_mech",
+   "condenser_pad": {
+    "side": "back",
+    "x": 22.5,
+    "out_ft": 3
+   },
+   "thermostat_room": "l1_entry",
+   "returns": "central_per_floor+bedroom_transfer"
+  },
+  "irrigation": {
+   "standard": "mep_standards.irrigation",
+   "backflow": {
+    "side": "back",
+    "x": 25
+   },
+   "controller_room": "garage"
+  },
+  "switching": "mep_standards.switching.plan",
+  "smart_home": "smart_home_standards.starter_home",
+  "garage_vehicles": [
+   "compact_sedan",
+   "midsize_bof_suv",
+   "golf_car_fleet_2p"
+  ]
+ },
+ "occupancy": "residential"
+}

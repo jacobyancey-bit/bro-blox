@@ -11,7 +11,7 @@ from mathutils import Vector
 glb_path, out_png = sys.argv[sys.argv.index("--") + 1 :][:2]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=glb_path)
+bpy.ops.import_scene.gltf(filepath=glb_path, disable_bone_shape=True)
 
 meshes = [o for o in bpy.context.scene.objects if o.type == "MESH"]
 if not meshes:

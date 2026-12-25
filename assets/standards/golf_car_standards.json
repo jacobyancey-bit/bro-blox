@@ -1,0 +1,270 @@
+{
+  "_doc": "Golf cars, personal transportation vehicles and low-speed vehicles. Inches unless noted (lb, mph, V, Ah). Read by blender/scripts/_shared/golf_car.py; feeds the golf_car factory and its test line. Fictional make only (L2).",
+  "_source": {
+    "golf_car": "ANSI/ILTVA Z130.1 Golf Cars - Safety and Performance Specifications: a golf car carries golfers and equipment on a golf course, max speed not more than 15 mph, park brake, reverse warning, static stability requirements",
+    "ptv": "ANSI/ILTVA Z135.1 Personal Transportation Vehicles: up to 8 occupants (here 2+2), max speed less than 20 mph, for communities/campuses, not street-legal",
+    "lsv": "FMVSS No. 500 (49 CFR 571.500) Low-speed vehicles: 4 wheels, top speed more than 20 and not more than 25 mph, GVWR under 3,000 lb; required equipment headlamps, front and rear turn signals, tail lamps, stop lamps, red reflex reflectors (one each side as far aft as practicable + one on the rear), driver-side exterior mirror plus a passenger exterior or interior mirror, parking brake, AS-1 or AS-4 windshield, VIN, Type 1 or Type 2 belt at each designated seat",
+    "battery": "BCI Battery Council International group sizes (Battery Replacement Data Book): deep-cycle golf car GC2 6 V, GC8 8 V, GC12 12 V, case L x W x H; 48 V LiFePO4 drop-in packs (16S, 3.2 V/cell nominal)",
+    "tire": "golf/turf tire size codes OD x width - rim (bias) and metric 205/50-10; typical load range B (4-ply) ratings from turf tire load tables",
+    "dimensions": "typical 2-passenger golf car: ~92 in long, ~48 in wide, ~69 in tall at the canopy, 65 in wheelbase, front/rear track ~34/38 in, ~4.5 in ground clearance; energy use ~100-150 Wh/mile on flat paved paths"
+  },
+  "make": "Greenlark",
+  "speed_class_mph": {
+    "golf_car": [
+      0,
+      15
+    ],
+    "ptv": [
+      0,
+      19.9
+    ],
+    "lsv": [
+      20.1,
+      25
+    ]
+  },
+  "occupant_lb": 200,
+  "bag_lb": 30,
+  "lsv_required": [
+    "headlamps",
+    "turn_signals_front",
+    "turn_signals_rear",
+    "tail_lamps",
+    "stop_lamps",
+    "reflex_reflectors",
+    "mirror_driver",
+    "mirror_interior",
+    "parking_brake",
+    "windshield",
+    "vin",
+    "seat_belts"
+  ],
+  "batteries": {
+    "gc2_6v": {
+      "group": "GC2",
+      "volts": 6.0,
+      "ah_20hr": 225,
+      "l_in": 10.3,
+      "w_in": 7.1,
+      "h_in": 10.9,
+      "mass_lb": 62,
+      "chem": "flooded_lead_acid",
+      "usable_frac": 0.5
+    },
+    "gc8_8v": {
+      "group": "GC8",
+      "volts": 8.0,
+      "ah_20hr": 170,
+      "l_in": 10.3,
+      "w_in": 7.1,
+      "h_in": 11.1,
+      "mass_lb": 63,
+      "chem": "flooded_lead_acid",
+      "usable_frac": 0.5
+    },
+    "lfp_48v": {
+      "group": "48V LiFePO4",
+      "volts": 51.2,
+      "ah_20hr": 105,
+      "l_in": 20.0,
+      "w_in": 13.0,
+      "h_in": 9.0,
+      "mass_lb": 95,
+      "chem": "lifepo4",
+      "cells_series": 16,
+      "cell_v": 3.2,
+      "usable_frac": 0.9
+    }
+  },
+  "tires": {
+    "18x8.50-8": {
+      "load_lb": 615,
+      "tread": "turf"
+    },
+    "20x10-10": {
+      "load_lb": 750,
+      "tread": "all_terrain"
+    },
+    "205/50-10": {
+      "load_lb": 685,
+      "tread": "street"
+    }
+  },
+  "vehicles": {
+    "fleet_2p": {
+      "class": "golf_car",
+      "seats": 2,
+      "rows": [
+        [
+          "front",
+          "forward"
+        ]
+      ],
+      "top_mph": 14,
+      "length_in": 92,
+      "width_in": 47.5,
+      "height_in": 69,
+      "wheelbase_in": 65,
+      "track_f_in": 34,
+      "track_r_in": 38,
+      "clearance_in": 4.5,
+      "tire": "18x8.50-8",
+      "system_v": 48,
+      "battery": "gc8_8v",
+      "battery_count": 6,
+      "chassis_lb": 620,
+      "cg_h_in": 20,
+      "wh_per_mile": 120,
+      "extras": [
+        "bag_rack",
+        "sweater_basket",
+        "sand_bottle"
+      ],
+      "color": [
+        0.93,
+        0.92,
+        0.86
+      ]
+    },
+    "ptv_2p2": {
+      "class": "ptv",
+      "seats": 4,
+      "rows": [
+        [
+          "front",
+          "forward"
+        ],
+        [
+          "rear",
+          "rearward"
+        ]
+      ],
+      "top_mph": 19,
+      "length_in": 103,
+      "width_in": 48,
+      "height_in": 70,
+      "wheelbase_in": 66,
+      "track_f_in": 35,
+      "track_r_in": 39,
+      "clearance_in": 5.5,
+      "tire": "20x10-10",
+      "system_v": 48,
+      "battery": "lfp_48v",
+      "battery_count": 1,
+      "chassis_lb": 720,
+      "cg_h_in": 22,
+      "wh_per_mile": 135,
+      "extras": [
+        "flip_seat",
+        "grab_bar"
+      ],
+      "color": [
+        0.12,
+        0.33,
+        0.6
+      ]
+    },
+    "lsv_4p": {
+      "class": "lsv",
+      "seats": 4,
+      "rows": [
+        [
+          "front",
+          "forward"
+        ],
+        [
+          "rear",
+          "forward"
+        ]
+      ],
+      "top_mph": 25,
+      "length_in": 128,
+      "width_in": 52,
+      "height_in": 76,
+      "wheelbase_in": 90,
+      "track_f_in": 38,
+      "track_r_in": 40,
+      "clearance_in": 6,
+      "tire": "205/50-10",
+      "system_v": 48,
+      "battery": "lfp_48v",
+      "battery_count": 1,
+      "chassis_lb": 980,
+      "cg_h_in": 23,
+      "wh_per_mile": 150,
+      "gvwr_lb": 1900,
+      "extras": [
+        "windshield",
+        "headlamps",
+        "turn_signals_front",
+        "turn_signals_rear",
+        "tail_lamps",
+        "stop_lamps",
+        "reflex_reflectors",
+        "mirror_driver",
+        "mirror_interior",
+        "parking_brake",
+        "vin",
+        "seat_belts"
+      ],
+      "color": [
+        0.72,
+        0.1,
+        0.12
+      ]
+    },
+    "utility_2p": {
+      "class": "golf_car",
+      "seats": 2,
+      "rows": [
+        [
+          "front",
+          "forward"
+        ]
+      ],
+      "top_mph": 14,
+      "length_in": 110,
+      "width_in": 48,
+      "height_in": 69,
+      "wheelbase_in": 73,
+      "track_f_in": 34,
+      "track_r_in": 39,
+      "clearance_in": 5.5,
+      "tire": "20x10-10",
+      "system_v": 48,
+      "battery": "gc8_8v",
+      "battery_count": 6,
+      "chassis_lb": 700,
+      "cg_h_in": 21,
+      "wh_per_mile": 140,
+      "cargo_bed_in": [
+        42,
+        46,
+        10
+      ],
+      "cargo_lb": 400,
+      "extras": [
+        "cargo_bed"
+      ],
+      "color": [
+        0.2,
+        0.42,
+        0.24
+      ]
+    }
+  },
+  "bands": {
+    "tip_angle_min_deg": 30,
+    "range_mi": [
+      15,
+      70
+    ],
+    "tire_reserve_min": 1.0,
+    "voltage_tolerance": 0.08,
+    "seat_h_in": [
+      28,
+      34
+    ],
+    "wheel_well_clearance_in": 1.0
+  }
+}

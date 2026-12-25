@@ -10,11 +10,12 @@ describe('Tile Lab layout', () => {
     expect(TILE_LAB_ACTIVE).toBe(false);
   });
 
-  it('is exactly one 32 × 32 ft chunk', () => {
-    expect(LAB_SIZE_FT).toBe(32);
-    expect(LAB_TILE_BOUNDS.maxX - LAB_TILE_BOUNDS.minX + 1).toBe(CHUNK_TILES);
-    expect(chunkOf(LAB_TILE_BOUNDS.minX)).toBe(chunkOf(LAB_TILE_BOUNDS.maxX));
-    expect(chunkOf(LAB_TILE_BOUNDS.minZ)).toBe(chunkOf(LAB_TILE_BOUNDS.maxZ));
+  it('is a 48 × 48 ft test lot (owner spec; spans chunks)', () => {
+    expect(LAB_SIZE_FT).toBe(48);
+    expect(LAB_TILE_BOUNDS.maxX - LAB_TILE_BOUNDS.minX + 1).toBe(48);
+    expect(LAB_TILE_BOUNDS.maxZ - LAB_TILE_BOUNDS.minZ + 1).toBe(48);
+    expect(chunkOf(LAB_TILE_BOUNDS.maxX) - chunkOf(LAB_TILE_BOUNDS.minX)).toBeGreaterThanOrEqual(1);
+    expect(CHUNK_TILES).toBe(32);
   });
 
   it('sits inside the avatar clamp and clear of the lot fence', () => {
@@ -24,18 +25,18 @@ describe('Tile Lab layout', () => {
     expect(LAB_MIN_FT.z).toBeGreaterThan(f.frontEndZ + 2);
     expect(LAB_MIN_FT.x + LAB_SIZE_FT).toBeLessThanOrEqual(b.maxX);
     expect(LAB_MIN_FT.z + LAB_SIZE_FT).toBeLessThanOrEqual(b.maxZ);
-    expect(LAB_CENTER_FT).toEqual({ x: LAB_MIN_FT.x + 16, z: LAB_MIN_FT.z + 16 });
+    expect(LAB_CENTER_FT).toEqual({ x: LAB_MIN_FT.x + 24, z: LAB_MIN_FT.z + 24 });
   });
 
-  it('round-trips lab-local tiles and refuses placement outside the chunk', () => {
-    expect(toLabTile(fromLabTile(5, 31).ix, fromLabTile(5, 31).iz)).toEqual({ lx: 5, lz: 31 });
+  it('round-trips lab-local tiles and refuses placement outside the lot', () => {
+    expect(toLabTile(fromLabTile(5, 47).ix, fromLabTile(5, 47).iz)).toEqual({ lx: 5, lz: 47 });
     const w = new WorldTiles(createDefaultTileRegistry(), { bounds: LAB_TILE_BOUNDS });
     const inside = fromLabTile(0, 0);
-    const outside = fromLabTile(32, 0);
+    const outside = fromLabTile(48, 0);
     expect(w.setGround(inside.ix, inside.iz, 'grass').ok).toBe(true);
     expect(w.setGround(outside.ix, outside.iz, 'grass')).toMatchObject({ ok: false, reason: 'out_of_bounds' });
-    expect(w.canPlaceObject('bench', fromLabTile(30, 0), 0)).toMatchObject({ ok: false, reason: 'out_of_bounds' });
-    expect(w.canPlaceObject('bench', fromLabTile(29, 0), 0).ok).toBe(true); // covers lx 28..31
+    expect(w.canPlaceObject('bench', fromLabTile(46, 0), 0)).toMatchObject({ ok: false, reason: 'out_of_bounds' });
+    expect(w.canPlaceObject('bench', fromLabTile(45, 0), 0).ok).toBe(true); // covers lx 44..47
   });
 
   it('opens with ground only and adds a layer per step', () => {

@@ -1,0 +1,40 @@
+{
+  "_doc": "Starter-home appliances + HVAC equipment (demo wave 2, owner 2026-12-22). Sizes in inches, generic archetypes only (L2: no makes, logos or model numbers). Footprints come from home_standards.items (house.py plans with them); this file adds the parts, ports and code limits. Floor units rest on z = 0, front toward -Y. Wall / ceiling units: mounting face on y = 0 or z = 0 as noted.",
+  "_sources": {
+    "ul_250": "UL 250 / UL 60335-2-24 household refrigerators: door gasket, toe grille, leveling feet, 3-prong NEMA 5-15P cord",
+    "ansi_z21_1": "ANSI Z21.1 household gas ranges: anti-tip device required, 120 V NEMA 5-15P cord for igniters + oven light, 1/2 in gas inlet at the back",
+    "ul_749": "UL 749 / UL 60335-2-5 dishwashers: under-counter mounting brackets, hot water inlet, drain hose high loop, junction box or 5-15P cord",
+    "ul_2157": "UL 2157 electric clothes washers: hot + cold 3/4 in hose inlets, drain hose to standpipe, NEMA 5-15P",
+    "ul_2158": "UL 2158 electric clothes dryers: NEMA 14-30P 4-wire cord (NEC 250.140), 4 in rigid metal exhaust (IRC M1502), lint screen",
+    "aham_dh1": "AHAM DH-1 dehumidifiers: removable bucket with full shut-off, continuous drain fitting, NEMA 5-15P",
+    "ansi_z21_47": "ANSI Z21.47 gas-fired central furnaces: 96% AFUE condensing (2 in PVC vent + combustion air per IRC G2427 / M1411.3 condensate), gas shutoff + sediment trap (IRC G2419.4), door safety switch, filter in the return",
+    "ahri_210": "AHRI 210/240 split systems: cased A-coil on top of the furnace, suction + liquid line stubs, primary + secondary condensate drains",
+    "ul_507": "UL 507 / HVI 916 exhaust fans: 80 CFM bath fan (ASHRAE 62.2 / IRC M1505 50 CFM intermittent min), 4 in duct collar with backdraft damper",
+    "irc_m1503": "IRC M1503 range hoods: ducted to the outside with a backdraft damper, 150 CFM listed hood over a 30 in range, mounted 24-30 in above the cooktop",
+    "return_grille": "Filter-return grille trade practice: 20 x 25 in filter in a hinged louvered face, quarter-turn latches, return duct behind",
+    "thermostat": "Thermostat trade practice: mount 52-60 in AFF on an interior wall (ADA 308 reach 48 in max where accessible), C-wire for a smart unit; terminals R C W Y G"
+  },
+  "colors": {
+    "stainless": [0.74, 0.75, 0.76],
+    "white": [0.93, 0.93, 0.91],
+    "black": [0.05, 0.05, 0.06],
+    "galv": [0.68, 0.7, 0.71],
+    "pvc": [0.95, 0.95, 0.93],
+    "copper": [0.72, 0.42, 0.24],
+    "gas_yellow": [0.95, 0.78, 0.15]
+  },
+  "items": {
+    "home_fridge_36": {"family": "fridge", "style": "french_door", "finish": "stainless", "plug": "nema_5_15p", "source": "ul_250"},
+    "home_range_30_gas": {"family": "range_gas", "burners": 4, "finish": "stainless", "plug": "nema_5_15p", "gas_inlet_in": 0.5, "source": "ansi_z21_1"},
+    "home_dishwasher_24": {"family": "dishwasher", "finish": "stainless", "plug": "nema_5_15p", "source": "ul_749"},
+    "home_washer": {"family": "washer", "finish": "white", "plug": "nema_5_15p", "source": "ul_2157"},
+    "home_dryer": {"family": "dryer", "finish": "white", "plug": "nema_14_30p", "exhaust_in": 4, "source": "ul_2158"},
+    "home_dehumidifier": {"family": "dehumidifier", "finish": "white", "plug": "nema_5_15p", "pints_day": 35, "source": "aham_dh1"},
+    "hvac_furnace_96_60k": {"family": "furnace", "btu": 60000, "afue": 0.96, "vent_in": 2, "gas_in": 0.5, "finish": "galv", "source": "ansi_z21_47"},
+    "hvac_evap_coil_3ton": {"family": "coil", "tons": 3, "suction_od_in": 0.875, "liquid_od_in": 0.375, "finish": "galv", "source": "ahri_210"},
+    "hvac_range_hood_ducted": {"family": "hood", "size_in": [30, 20, 6], "cfm": 150, "duct_in": 7, "above_cooktop_in": 27, "finish": "stainless", "source": "irc_m1503"},
+    "hvac_return_filter_grille_20x25": {"family": "return_grille", "filter_in": [20, 25, 1], "finish": "white", "source": "return_grille"},
+    "hvac_thermostat_smart": {"family": "thermostat", "size_in": [3.8, 1.1, 3.8], "aff_in": 54, "terminals": ["R", "C", "W", "Y", "G"], "finish": "black", "source": "thermostat"},
+    "hvac_bath_fan_80": {"family": "bath_fan", "cfm": 80, "grille_in": [10.5, 10.5], "duct_in": 4, "finish": "white", "source": "ul_507"}
+  }
+}

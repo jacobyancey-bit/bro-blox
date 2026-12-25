@@ -11,8 +11,9 @@
 import { createDefaultTileRegistry } from './worldTiles/registry';
 import { WorldTiles, type LoadResult, type WorldTilesSave } from './worldTiles/worldTiles';
 import { LAB_TILE_BOUNDS } from './tileLab';
+import { DOWNTOWN_ACTIVE } from './downtown/flag';
 
-export const TILE_LAB_STORAGE_KEY = 'hearth_and_beam_tilelab_v1';
+export const TILE_LAB_STORAGE_KEY = DOWNTOWN_ACTIVE ? 'hearth_and_beam_downtown_tiles_v1' : 'hearth_and_beam_tilelab_v1';
 export const TILE_LAB_BLUEPRINT_KIND = 'hearth-beam-tile-lab-blueprint';
 
 export interface TileLabBlueprint {
@@ -59,11 +60,12 @@ function freshParam(): boolean {
 let freshHandled = false;
 
 /**
- * The lab world to boot with: the saved lab, or an empty one (no save, unreadable save, or `?fresh=1`,
- * which also clears the save and drops `fresh` from the URL so later reloads keep new edits).
+ * The lab world to boot with: the saved lab (items you placed persist across reloads). `?fresh=1` clears
+ * the save and drops `fresh` from the URL; `keep: false` boots empty without touching the save.
  */
-export function loadLabWorld(): WorldTiles {
+export function loadLabWorld(opts: { keep?: boolean } = {}): WorldTiles {
   const ls = storage();
+  if (opts.keep === false) return newEmptyLabWorld();
   if (!freshHandled && freshParam()) {
     freshHandled = true;
     ls?.removeItem(TILE_LAB_STORAGE_KEY);

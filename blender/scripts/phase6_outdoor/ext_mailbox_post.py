@@ -95,6 +95,10 @@ flap = add_beveled_box("Mailbox_Flap", (0.82, 0.08, 0.68), (0.0, -0.73, 3.42), m
 set_origin_to_point(flap, (0.0, -0.73, 3.08))
 parent_to(flap, root)
 
+# Door hinge pin along the bottom front edge + spring latch tab at the top of the door
+parent_to(add_beveled_box("Flap_Hinge", (0.78, 0.07, 0.07), (0.0, -0.74, 3.10), mat_box, 0.02, 2), root)
+parent_to(add_beveled_box("Flap_Latch", (0.16, 0.06, 0.08), (0.0, -0.79, 3.70), mat_flag, 0.02, 2), root)
+
 # Toggleable Red Flag (pivot at right side X = 0.46, Y = -0.15, Z = 3.30)
 flag = add_beveled_box("Flag_Toggle", (0.05, 0.14, 0.62), (0.46, -0.15, 3.60), mat_flag, 0.01, 1)
 set_origin_to_point(flag, (0.46, -0.15, 3.30))
@@ -104,11 +108,9 @@ parent_to(flag, root)
 parent_to(add_empty("Socket_StandUse", (0.0, -1.5, 0.0)), root)
 parent_to(add_collider_box("Collider_Box_01", (1.0, 1.4, 3.8), (0.0, 0.0, 1.9)), root)
 
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

@@ -1,0 +1,66 @@
+{
+  "_doc": "Demo music store: a big-box music retailer archetype (generic; fictional brand only, L2). Floor plan by department with area shares and adjacency rules, the fixtures that hold the stock, the playable demo stations, back-of-house (stockroom, receiving, repair, lessons, offices, cash office, break room, restrooms) and the working business flow from the door to the safe. Inches unless _ft. Reuses inst_* models (phase10_instruments) and the retail line (retail_standards).",
+  "_sources": {
+    "retail_planning": "General big-box specialty retail planning practice: decompression zone 5-15 ft inside the door, racetrack / loop aisle, destination departments at the back, impulse accessories at the registers, 60-70% sales floor / 30-40% back of house",
+    "ada": "2010 ADA: 36 in min aisles (403.5.1), 44 in on the main loop for 2-way traffic, 34 in max sales counter (904.4), restrooms 603-604, break room counters 902",
+    "ibc_ipc": "IBC 2021 1004 occupancy loads (mercantile 60 sf/occupant gross), 1006 exits, IPC 2021 Table 403.1 fixtures (mercantile: 1 WC per 500 per sex, 1 lav per 750, drinking fountain, service sink); separate staff facilities allowed",
+    "acoustics": "STC 50+ partitions for drum / pro-audio / lesson rooms (studio practice), solid-core doors with seals; acoustic room 40-50% RH humidity control for wood instruments",
+    "nrf_pos": "NRF ARTS / typical POS flow: scan, total, tender (card / cash / gift card), receipt, EAS tag removal, bag",
+    "osha": "OSHA 1910.176 storage (stable racks, 18 in below sprinklers), 1910.141 sanitation (break room, restrooms for staff)"
+  },
+  "brand": {"name": "Tempo Grove Music", "tagline": "Play it before you buy it", "colours": [[0.12, 0.2, 0.32], [0.95, 0.62, 0.18]], "fictional": true},
+  "building": {
+    "footprint_ft": [100, 120], "ceiling_sales_ft": 18, "ceiling_bof_ft": 14, "occupants_gross": 200,
+    "storefront": "glass front with a 2-door vestibule (cart / stroller sized), bollards, accessible stalls by the door",
+    "back_door": "receiving door + dock plate for the box truck, man door with panic bar",
+    "sales_share": 0.68
+  },
+  "departments": {
+    "decompression": {"ft": [40, 12], "at": "inside the entry", "items": ["new arrivals riser", "store map + lesson sign-up kiosk"], "why": "first 10 ft: shoppers slow down; keep it open"},
+    "registers": {"ft": [28, 10], "at": "front, right of the entry (shoppers turn right)", "items": ["3 POS stations", "impulse rack: picks, strings, tuners, cables", "gift cards", "bag stand", "EAS deactivator + pedestals at the door"], "counter_h_in": [34, 38], "why": "one checkout the customer passes on the way out; 34 in accessible section"},
+    "guitars_electric": {"ft": [40, 30], "at": "the 'guitar wall' on the right side wall, 3 tiers on slatwall hangers to 12 ft", "items": ["slatwall guitar hangers (locking upper tiers)", "2 try-out stations: stool + practice amp + cable + headphones", "a ladder for the top tier (tool_ladder_rolling_warehouse_8)"], "why": "highest-margin destination, visible from the door"},
+    "basses": {"ft": [20, 30], "at": "next to electric guitars", "items": ["slatwall hangers", "bass amp try-out station"]},
+    "acoustic_room": {"ft": [24, 24], "at": "enclosed glass room off the guitar wall", "climate": {"rh_pct": [40, 50], "f": [68, 74]}, "items": ["wall hangers", "humidifiers", "2 seats + footstool", "closing glass door"], "why": "wood instruments need humidity control; quiet room to compare tone"},
+    "amps": {"ft": [30, 20], "at": "centre-back, between guitars and drums", "items": ["amp stacks on low risers", "combos on shelving", "effects pedal case + pedalboard demo station"]},
+    "drums": {"ft": [36, 28], "at": "back corner, inside an isolated room (STC 50)", "items": ["acoustic kits on risers (inst_drum_kit)", "electronic kits", "cymbal wall", "stick + head rack", "hardware display"], "why": "loudest department, isolated and far from lessons + acoustic room"},
+    "keyboards": {"ft": [30, 24], "at": "left side", "items": ["digital pianos (inst_piano_digital)", "upright (inst_piano_upright)", "grand on a platform (inst_piano_grand)", "arranger keyboards on stands with headphones", "synth wall"], "why": "pianos are a family destination; headphones keep it quiet"},
+    "pro_audio": {"ft": [30, 20], "at": "left back, near the keyboards", "items": ["PA speakers on poles", "mixers on a demo desk", "mic wall", "studio monitors in an isolated listening booth", "recording interfaces"]},
+    "dj": {"ft": [16, 12], "at": "beside pro audio", "items": ["controller demo desk", "headphone wall"]},
+    "band_orchestra": {"ft": [24, 20], "at": "left front, near lessons + rentals", "items": ["violins (inst_violin_stand)", "trumpets (inst_trumpet_stand)", "saxophones (inst_saxophone_stand)", "flutes (inst_flute_stand)", "French horns (inst_french_horn)", "harp (inst_harp_celtic)", "marimba (inst_marimba_wood)", "rental counter"], "why": "school rentals bring families in; near the front for pickup"},
+    "accessories_print": {"ft": [30, 12], "at": "centre gondolas on the main loop", "items": ["string wall", "cables", "stands", "cases", "method books + sheet music racks"], "why": "small, frequent purchases on every shopper's path"},
+    "used_vintage": {"ft": [16, 16], "at": "inside the guitar area, locked cases", "items": ["locking glass cases", "trade-in counter"]}
+  },
+  "back_of_house": {
+    "stockroom": {"ft": [40, 30], "items": ["pallet racking 12 ft (steel, anchored)", "guitar box shelving", "drum box racks", "small-parts bins", "rolling ladder", "pallet jack (forklift_pallet_jack_manual_5500)"], "rule": "18 in clear below sprinklers; heavy at the bottom"},
+    "receiving": {"ft": [20, 20], "items": ["dock door + leveler", "receiving table + scanner", "box cutter station", "cardboard baler or cardboard dumpster outside"], "why": "box truck deliveries: check against the PO, label, put away"},
+    "repair_shop": {"ft": [16, 14], "items": ["workbench with neck rests", "parts drawers", "string winder", "soldering station", "repair tag rack"], "customer_window": true},
+    "lesson_rooms": {"count": 4, "ft": [8, 10], "items": ["2 chairs", "music stand", "amp or keyboard", "acoustic panels", "window in the door (child-safety)"], "why": "STC 50 rooms by the front so parents can wait in the lobby"},
+    "office_manager": {"ft": [12, 10], "items": ["desk", "computer", "schedule board", "security monitor"]},
+    "cash_office": {"ft": [8, 8], "items": ["drop safe", "counting desk", "cash drawer storage", "camera"], "door": "steel, keypad"},
+    "break_room": {"ft": [16, 14], "items": ["table + 6 chairs", "counter with sink", "fridge", "microwave", "coffee maker", "lockers (12)", "time clock", "required notices board (labour law posters)"], "rule": "OSHA 1910.141: potable water, clean eating area"},
+    "restrooms": {"customer": {"count": 2, "type": "single-user accessible (family)", "fixtures": ["WC", "lav", "grab bars", "baby changing station", "hand dryer"]}, "staff": "shares the customer rooms off the back hall", "service_sink": 1, "drinking_fountain": "hi-lo", "rule": "IPC 403.1 mercantile; single-user rooms satisfy both sexes"},
+    "janitor": {"ft": [6, 8], "items": ["mop sink", "mop bucket", "shelving", "vacuum"]},
+    "mech_elec": {"items": ["electric panel", "telecom board", "water heater", "fire alarm panel", "sprinkler riser + FDC outside"]}
+  },
+  "fixtures": {
+    "slatwall_guitar_hanger": {"spacing_in": 12, "tiers_h_in": [54, 84, 114], "lock_upper": true},
+    "gondola_4ft": {"h_in": 54, "shelves": 4, "w_in": 48, "d_in": 24},
+    "amp_riser": {"h_in": 6, "carpet": true},
+    "drum_riser": {"ft": [8, 8], "h_in": 8, "carpet": true},
+    "pos_counter": {"run_ft": 24, "h_in": 38, "accessible_section_in": [36, 34]},
+    "eas_pedestal": {"pair_gap_in": 72, "why": "theft deterrent at the exit"},
+    "camera_dome": {"every_sf": 1500},
+    "try_station": {"items": ["stool", "practice amp or headphone amp", "10 ft cable", "headphones on a hook"], "rule": "a customer can pick up a demo instrument and play it here"}
+  },
+  "aisles": {"main_loop_in": 72, "secondary_in": 48, "min_in": 36, "why": "carts / strollers / wheelchairs pass on the loop (ADA 403.5.1 + 2-way traffic)"},
+  "business_flow": {
+    "open": ["manager unlocks the back door, disarms the alarm (sec_ keypad), lights on by zone", "cash office: count the starting drawers ($200 each), sign out to cashiers", "staff clock in at the break room time clock"],
+    "customer": ["enter through the vestibule (door chime + counter)", "greeted within 30 s", "browse departments on the loop", "ask an associate to take a guitar down (locked tier uses the rolling ladder)", "try it at a try station (plug in, play, game plays the instrument audio)", "associate scans it; accessories suggested (case, strings, cable, tuner)", "checkout at the register: scan items, total + tax, tender card / cash / gift card, receipt, EAS tag removed, bagged / boxed", "exit past the EAS pedestals (an untagged-unpaid item sets them off)"],
+    "inventory": ["each sale decrements on-hand stock", "low stock creates a restock task: associate pulls from the stockroom", "stockroom low creates a purchase order to the supply hub", "box truck delivers to receiving on a schedule; items scanned in, priced, tagged, put away"],
+    "services": ["repair drop-off: tag, estimate, due date; repair tech works the bench; customer picks up and pays", "lessons: sign-up at the kiosk, teacher + student in a lesson room at the booked time", "rentals: band instrument rental contract at the band counter"],
+    "staff": ["roles: manager, 3 associates, cashier, repair tech, lesson teacher", "breaks: 10 min per 4 h, 30 min meal per 6 h, scheduled so 2+ associates stay on the floor", "break room use, restroom use, clock in / out"],
+    "close": ["last customer out, doors locked", "count each drawer, record over / short, drop to the safe", "night stock + face the shelves", "alarm armed, lights off by zone, back door locked"],
+    "waste": ["cardboard broken down at receiving to the cardboard dumpster", "trash to the 8 yd dumpster in the enclosure", "pickup by Tidewheel 2x a week"]
+  },
+  "demo": {"block": "C", "lot": "end of the main street row (largest lot), parking lot beside it", "npcs": "2 associates + 1 cashier + 1-2 shoppers from the 8 walkers"}
+}

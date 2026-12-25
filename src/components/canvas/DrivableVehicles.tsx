@@ -6,7 +6,7 @@ import { Html } from '@react-three/drei';
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
 import { useDealershipStore, VehicleId } from '../../store/useDealershipStore';
-import { CozyAvatar } from './CozyAvatar';
+import { Person } from './Person';
 import { AnimatedPackAvatar } from './AnimatedPackAvatar';
 import { GlbModel } from './GlbModel';
 import { getModelOverride, loadNormalizedObjWithMtl, subscribeAssets } from '../../engine/assetLoader';
@@ -265,15 +265,7 @@ const PackCarMesh: React.FC<{
 /** Kept for custom setups that render the old box-style pickup */
 export const PickupDriver: React.FC = () => {
   const character = useGameStore((s) => s.character);
-  return character.animatedModelId && character.animatedModelId !== 'custom' ? (
-    <AnimatedPackAvatar
-      modelId={character.animatedModelId}
-      appearance={character}
-      forcedClip="Driving_Loop"
-    />
-  ) : (
-    <CozyAvatar appearance={character} activeTool="inspect" />
-  );
+  return <Person appearance={character} activeTool="inspect" />;
 };
 
 export const DrivableVehicles: React.FC = () => {

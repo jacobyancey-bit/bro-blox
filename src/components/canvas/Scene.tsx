@@ -11,11 +11,14 @@ import { useGameStore } from '../../store/useGameStore';
 import { HOME_SQUARE_INCLUDED, IS_SQUARE_MODE, SQUARE_STREAM_ACTIVE } from '../../world/worldSquare';
 import { useSquareStreamStore } from '../../store/useSquareStreamStore';
 import { SquareStreamDriver } from './SquareStreamDriver';
+import { BotDriver, BOT_ACTIVE } from './BotDriver';
+import { BOT_LOW_GFX } from '../../testing/botFlags';
 import { SquarePropsLayer } from './SquarePropsLayer';
 import { useLifeStore } from '../../store/useLifeStore';
 import { registerPhotoCanvas } from '../../utils/photoCapture';
 import { HouseRenderer } from './HouseRenderer';
 import { NeighborhoodWorld } from './NeighborhoodWorld';
+import { TrafficLayer } from './TrafficLayer';
 import { DrivableVehicles } from './DrivableVehicles';
 import { BuilderController } from './BuilderController';
 import { AvatarCreatorCamera } from './AvatarCreatorCamera';
@@ -628,8 +631,8 @@ export const Scene: React.FC = () => {
   return (
     <div className="relative w-full h-full">
       <Canvas
-        shadows
-        dpr={[1, 1.75]}
+        shadows={!BOT_LOW_GFX}
+        dpr={BOT_LOW_GFX ? 0.5 : [1, 1.75]}
         gl={{
           // EffectComposer + SMAA handles anti-aliasing in Ultra; skip wasted Canvas MSAA resolve!
           antialias: graphicsQuality !== 'ultra',
@@ -655,6 +658,7 @@ export const Scene: React.FC = () => {
       <BuilderController />
       <AvatarCreatorCamera />
       {SQUARE_STREAM_ACTIVE && <SquareStreamDriver />}
+      {BOT_ACTIVE && <BotDriver />}
       <Bvh firstHitOnly>
         <Suspense fallback={null}>
           <Physics gravity={[0, -28, 0]} debug={showPhysicsDebug}>
@@ -672,6 +676,8 @@ export const Scene: React.FC = () => {
         <ParticleBurst />
         {/* Outdoor 1 ft tile grid: placed tiles + Tile Build ghost (Builder mode, T) */}
         <WorldTilesLayer />
+        {/* Maple St traffic: 4 cars with seated drivers + 8 walkers, all base-avatar NPCs (?traffic=0 turns it off) */}
+        {IS_SQUARE_MODE && homeMounted && <TrafficLayer />}
         <ObjectGrabController />
         {/* Life & supply: action bubbles, needs, supply pallet, delivery truck (home square & full world) */}
         {homeMounted && <InteractionController />}

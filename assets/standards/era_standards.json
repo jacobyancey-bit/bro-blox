@@ -1,0 +1,2058 @@
+{
+ "_doc": "Houses through the decades (user 2026-12-22). One era axis over the existing factories (no factory per decade): a house names its decade + code_mode; house.py then (a) checks only the code rules in force for that year when code_mode is 'as_built' (all of today's when 'renovated'), (b) swaps devices for their era equivalent (device_swaps), (c) flags anything introduced after the house's decade (anachronism check ERA1; tag an item heirloom to allow older-than-era only - never newer). Era product ids end in _e<decade start>, e.g. tech_tv_console_e1950. L2: every make is fictional and every design is a generic CLASS archetype of its era - no real brand, model or console names, logos or trade dress.",
+ "_sources": {
+  "code_timeline": "NEC history (grounding-type receptacles 1962; GFCI outdoors 1971, bathrooms 1975, garages 1978, kitchens 1987; AFCI bedrooms 1999 edition, broader 2008; tamper-resistant 2008; 15/20A USB-combo devices listed 2010s), NFPA 72/74 + IRC R314 smoke alarms (sleeping rooms ~1976 adoption, interconnection 1990s), IRC R315 CO alarms 2009, egress windows (model codes 1970s). Adoption years are approximate national editions; local adoption varied.",
+  "styles": "Generic US house-style archetypes (McAlester field guide categories); every Hearth & Beam plan is original.",
+  "electronics": "Generic product classes by decade (console radio, B/W and colour TV, transistor radio, cartridge and disc game consoles, brick and clamshell handhelds); shapes are era archetypes, never a copy of a real product.",
+  "vehicles": "FMVSS timeline: lap belts 1964 (front outboard anchors), 3-point belts 1968, 5-mph bumpers 1973-74, sealed-beam headlamps mandatory 1940-1983, airbags phased 1990s, backup cameras 2018; US plate size standard 6x12 in 1957."
+ },
+ "id_suffix": "_e{decade}",
+ "code_mode_default": "as_built",
+ "code_timeline": {
+  "_doc": "house.py issue code -> first year it applies. as_built houses older than the year skip it.",
+  "R314": 1976,
+  "R314_LEVEL": 1988,
+  "R315_CO": 2009,
+  "R310": 1976,
+  "GFCI_BATH": 1975,
+  "GFCI_GARAGE": 1978,
+  "GFCI_KITCHEN": 1987,
+  "GFCI_OUTDOOR": 1971,
+  "AFCI_BEDROOM": 2002,
+  "AFCI_DWELLING": 2008,
+  "TR_RECEPT": 2008,
+  "GROUNDED_RECEPT": 1962,
+  "NKBA": 1990,
+  "SMART": 2010,
+  "R302.5": 1980
+ },
+ "device_swaps": {
+  "_doc": "today's product -> [[until_year, era product], ...]: the first row whose until_year > house year wins.",
+  "elec_receptacle_gfci": [
+   [
+    1930,
+    "elec_receptacle_2prong_e1920"
+   ],
+   [
+    1962,
+    "elec_receptacle_2prong_e1950"
+   ],
+   [
+    1975,
+    "elec_receptacle_duplex_15"
+   ]
+  ],
+  "elec_receptacle_duplex_15": [
+   [
+    1930,
+    "elec_receptacle_2prong_e1920"
+   ],
+   [
+    1962,
+    "elec_receptacle_2prong_e1950"
+   ]
+  ],
+  "elec_receptacle_weatherproof_cover": [
+   [
+    1930,
+    null
+   ],
+   [
+    1971,
+    "elec_receptacle_cover_flip_e1950"
+   ]
+  ],
+  "elec_breaker_afci": [
+   [
+    2002,
+    "elec_breaker_1p_15"
+   ]
+  ],
+  "elec_breaker_gfci": [
+   [
+    1975,
+    "elec_breaker_1p_15"
+   ]
+  ],
+  "elec_panel_200a": [
+   [
+    1960,
+    "elec_fuse_box_e1950"
+   ],
+   [
+    1975,
+    "elec_panel_100a"
+   ]
+  ],
+  "elec_switch_single_pole": [
+   [
+    1940,
+    "elec_switch_pushbutton_e1920"
+   ],
+   [
+    1960,
+    "elec_switch_toggle_e1950"
+   ]
+  ],
+  "elec_smoke_alarm": [
+   [
+    1976,
+    null
+   ]
+  ],
+  "elec_co_alarm": [
+   [
+    2009,
+    null
+   ]
+  ],
+  "light_recessed_6in": [
+   [
+    1950,
+    "light_ceiling_flush_e1920"
+   ],
+   [
+    1960,
+    "light_ceiling_flush_e1950"
+   ]
+  ],
+  "light_bulb_led_a19": [
+   [
+    2008,
+    "ret_bulb_a19_e26"
+   ]
+  ],
+  "light_led_shop_4ft": [
+   [
+    1938,
+    "light_bare_bulb_keyless_e1920"
+   ],
+   [
+    2008,
+    "light_fluorescent_shop_4ft"
+   ]
+  ],
+  "elec_receptacle_duplex_20": [
+   [
+    1930,
+    "elec_receptacle_2prong_e1920"
+   ],
+   [
+    1962,
+    "elec_receptacle_2prong_e1950"
+   ]
+  ]
+ },
+ "intro_year": {
+  "_doc": "product id regex -> first year the item class existed in homes (anachronism check ERA1).",
+  "tech_tv_flat|decor_tv_wall|elec_tv_flat": 1997,
+  "tech_tv_crt_color|tech_tv_console_color": 1954,
+  "tech_tv_": 1939,
+  "tech_game_console|tech_game_cart": 1972,
+  "tech_game_handheld": 1979,
+  "tech_game_disc": 1994,
+  "tech_vcr": 1975,
+  "tech_dvd": 1997,
+  "tech_cassette|tech_boombox": 1970,
+  "tech_8track": 1965,
+  "tech_turntable": 1925,
+  "tech_radio_transistor": 1954,
+  "tech_radio_": 1922,
+  "tech_phone_cell|tech_phone_smart": 1996,
+  "tech_phone_cordless": 1980,
+  "tech_phone_pushbutton": 1963,
+  "tech_phone_rotary": 1919,
+  "tech_computer|prop_laptop": 1977,
+  "prop_laptop|tech_laptop": 1990,
+  "appl_microwave": 1967,
+  "appl_dishwasher|home_dishwasher": 1950,
+  "appl_disposer|plumb_disposer": 1940,
+  "appl_fridge|kit_fridge": 1927,
+  "appl_icebox": 1880,
+  "hvac_condenser|hvac_ac": 1955,
+  "elec_smoke_alarm": 1970,
+  "elec_co_alarm": 1993,
+  "elec_receptacle_usb": 2010,
+  "elec_receptacle_gfci": 1971,
+  "elec_breaker_afci": 1999,
+  "light_bulb_led|light_led": 2008,
+  "light_fluorescent|ret_bulb_t8": 1938,
+  "smart_|hub_smart": 2010,
+  "yard_satellite_dish": 1994,
+  "yard_tv_antenna": 1948,
+  "ev_charger|elec_ev": 2010
+ },
+ "decades": {
+  "1900": {
+   "label": "1900s",
+   "house_styles": [
+    "victorian_queen_anne",
+    "american_foursquare"
+   ],
+   "palette": {
+    "wall": [
+     0.55,
+     0.42,
+     0.33
+    ],
+    "trim": [
+     0.3,
+     0.2,
+     0.13
+    ],
+    "accent": [
+     0.35,
+     0.18,
+     0.2
+    ]
+   },
+   "wall_patterns": [
+    "damask",
+    "plaster_picture_rail",
+    "beadboard"
+   ],
+   "floor_patterns": [
+    "hex_tile",
+    "oak_strip",
+    "parquet"
+   ],
+   "bath_tile": "hex_tile",
+   "electrical": {
+    "wiring": "knob_and_tube",
+    "panel": "fuse_block",
+    "receptacle": "lamp_socket_adapter",
+    "switch": "pushbutton",
+    "light": "bare_carbon_bulb"
+   },
+   "kitchen": [
+    "appl_icebox",
+    "appl_range_wood_coal",
+    "home_kitchen_hoosier"
+   ],
+   "electronics": [
+    "tech_phone_candlestick"
+   ],
+   "exterior": [
+    "yard_picket_fence",
+    "yard_hitching_post",
+    "yard_cistern_pump"
+   ],
+   "garage": {
+    "type": "carriage_house",
+    "door": "swing_pair_8x7"
+   },
+   "vehicles": [
+    {
+     "body": "brass_runabout",
+     "parts": [
+      "wood_spoke_wheels",
+      "acetylene_headlamps",
+      "crank_start",
+      "tiller_or_wheel",
+      "bulb_horn",
+      "running_boards"
+     ]
+    }
+   ]
+  },
+  "1910": {
+   "label": "1910s",
+   "house_styles": [
+    "craftsman_bungalow",
+    "american_foursquare"
+   ],
+   "palette": {
+    "wall": [
+     0.6,
+     0.52,
+     0.38
+    ],
+    "trim": [
+     0.32,
+     0.22,
+     0.14
+    ],
+    "accent": [
+     0.4,
+     0.45,
+     0.3
+    ]
+   },
+   "wall_patterns": [
+    "arts_crafts_frieze",
+    "plaster_picture_rail",
+    "wainscot_panel"
+   ],
+   "floor_patterns": [
+    "oak_strip",
+    "hex_tile"
+   ],
+   "bath_tile": "hex_tile",
+   "electrical": {
+    "wiring": "knob_and_tube",
+    "panel": "fuse_block",
+    "receptacle": "lamp_socket_adapter",
+    "switch": "pushbutton",
+    "light": "tungsten_bulb"
+   },
+   "kitchen": [
+    "appl_icebox",
+    "appl_range_gas_legs",
+    "home_kitchen_hoosier"
+   ],
+   "electronics": [
+    "tech_phone_candlestick",
+    "tech_phonograph_horn"
+   ],
+   "exterior": [
+    "yard_picket_fence",
+    "yard_porch_swing"
+   ],
+   "garage": {
+    "type": "detached_single",
+    "door": "swing_pair_8x7"
+   },
+   "vehicles": [
+    {
+     "body": "brass_touring",
+     "parts": [
+      "wood_spoke_wheels",
+      "brass_radiator",
+      "carbide_lamps",
+      "crank_start",
+      "folding_top"
+     ]
+    }
+   ]
+  },
+  "1920": {
+   "label": "1920s",
+   "house_styles": [
+    "craftsman_bungalow",
+    "tudor_revival",
+    "spanish_eclectic"
+   ],
+   "palette": {
+    "wall": [
+     0.7,
+     0.62,
+     0.48
+    ],
+    "trim": [
+     0.35,
+     0.24,
+     0.15
+    ],
+    "accent": [
+     0.2,
+     0.35,
+     0.33
+    ]
+   },
+   "wall_patterns": [
+    "floral_wallpaper",
+    "plaster_picture_rail",
+    "wainscot_panel"
+   ],
+   "floor_patterns": [
+    "oak_strip",
+    "linoleum_inlaid",
+    "hex_tile"
+   ],
+   "bath_tile": "subway",
+   "electrical": {
+    "wiring": "knob_and_tube",
+    "panel": "fuse_box",
+    "receptacle": "2prong_nonpolarized",
+    "switch": "pushbutton",
+    "light": "tungsten_bulb"
+   },
+   "kitchen": [
+    "appl_icebox",
+    "appl_range_enamel_legs",
+    "home_kitchen_hoosier"
+   ],
+   "electronics": [
+    "tech_radio_cathedral",
+    "tech_phone_candlestick",
+    "tech_turntable_console"
+   ],
+   "exterior": [
+    "yard_milk_box",
+    "yard_clothesline"
+   ],
+   "garage": {
+    "type": "detached_single_narrow",
+    "door": "swing_pair_8x7"
+   },
+   "vehicles": [
+    {
+     "body": "closed_sedan_20s",
+     "parts": [
+      "disc_or_spoke_wheels",
+      "drum_brakes_rear",
+      "running_boards",
+      "trunk_rack",
+      "radiator_cap_ornament",
+      "manual_wipers"
+     ]
+    },
+    {
+     "body": "roadster_20s",
+     "parts": [
+      "rumble_seat",
+      "folding_top",
+      "spare_on_rear"
+     ]
+    }
+   ]
+  },
+  "1930": {
+   "label": "1930s",
+   "house_styles": [
+    "tudor_revival",
+    "minimal_traditional"
+   ],
+   "palette": {
+    "wall": [
+     0.82,
+     0.78,
+     0.62
+    ],
+    "trim": [
+     0.92,
+     0.9,
+     0.84
+    ],
+    "accent": [
+     0.3,
+     0.45,
+     0.35
+    ]
+   },
+   "wall_patterns": [
+    "floral_wallpaper",
+    "plaster_smooth",
+    "tile_wainscot"
+   ],
+   "floor_patterns": [
+    "linoleum_marbled",
+    "oak_strip",
+    "checkerboard"
+   ],
+   "bath_tile": "subway",
+   "electrical": {
+    "wiring": "knob_and_tube",
+    "panel": "fuse_box",
+    "receptacle": "2prong_nonpolarized",
+    "switch": "toggle_early",
+    "light": "tungsten_bulb"
+   },
+   "kitchen": [
+    "appl_fridge_monitor_top",
+    "appl_range_enamel_console"
+   ],
+   "electronics": [
+    "tech_radio_cathedral",
+    "tech_radio_console",
+    "tech_phone_rotary_desk"
+   ],
+   "exterior": [
+    "yard_milk_box",
+    "yard_clothesline",
+    "yard_victory_garden_bed"
+   ],
+   "garage": {
+    "type": "detached_single",
+    "door": "swing_pair_8x7"
+   },
+   "vehicles": [
+    {
+     "body": "streamline_sedan_30s",
+     "parts": [
+      "teardrop_fenders",
+      "steel_wheels_hubcaps",
+      "hydraulic_drum_brakes",
+      "vacuum_wipers",
+      "radio_am_dash"
+     ]
+    }
+   ]
+  },
+  "1940": {
+   "label": "1940s",
+   "house_styles": [
+    "cape_cod",
+    "minimal_traditional"
+   ],
+   "palette": {
+    "wall": [
+     0.85,
+     0.82,
+     0.7
+    ],
+    "trim": [
+     0.95,
+     0.94,
+     0.9
+    ],
+    "accent": [
+     0.55,
+     0.2,
+     0.2
+    ]
+   },
+   "wall_patterns": [
+    "floral_wallpaper",
+    "knotty_pine",
+    "plaster_smooth"
+   ],
+   "floor_patterns": [
+    "linoleum_marbled",
+    "oak_strip",
+    "checkerboard"
+   ],
+   "bath_tile": "subway",
+   "electrical": {
+    "wiring": "knob_and_tube_to_cloth_nm",
+    "panel": "fuse_box",
+    "receptacle": "2prong_polarized",
+    "switch": "toggle",
+    "light": "incandescent"
+   },
+   "kitchen": [
+    "appl_fridge_rounded",
+    "appl_range_enamel_console",
+    "home_kitchen_steel_cabinets"
+   ],
+   "electronics": [
+    "tech_radio_tabletop_tube",
+    "tech_tv_mirror_lid",
+    "tech_phone_rotary_desk"
+   ],
+   "exterior": [
+    "yard_milk_box",
+    "yard_clothesline",
+    "yard_tv_antenna"
+   ],
+   "garage": {
+    "type": "detached_single",
+    "door": "tilt_up_8x7"
+   },
+   "vehicles": [
+    {
+     "body": "fastback_sedan_40s",
+     "parts": [
+      "sealed_beam_headlamps",
+      "pontoon_fenders",
+      "bench_seat",
+      "column_shift"
+     ]
+    },
+    {
+     "body": "woodie_wagon",
+     "parts": [
+      "wood_body_panels",
+      "tailgate",
+      "third_seat"
+     ]
+    }
+   ]
+  },
+  "1950": {
+   "label": "1950s",
+   "house_styles": [
+    "ranch",
+    "cape_cod"
+   ],
+   "palette": {
+    "wall": [
+     0.93,
+     0.83,
+     0.82
+    ],
+    "trim": [
+     0.97,
+     0.96,
+     0.93
+    ],
+    "accent": [
+     0.45,
+     0.75,
+     0.7
+    ]
+   },
+   "wall_patterns": [
+    "atomic",
+    "knotty_pine",
+    "plaster_smooth"
+   ],
+   "floor_patterns": [
+    "checkerboard",
+    "terrazzo",
+    "oak_strip",
+    "boomerang_laminate"
+   ],
+   "bath_tile": "pink_square",
+   "electrical": {
+    "wiring": "cloth_nm_no_ground",
+    "panel": "fuse_box",
+    "receptacle": "2prong_polarized",
+    "switch": "toggle",
+    "light": "incandescent"
+   },
+   "kitchen": [
+    "appl_fridge_rounded",
+    "appl_range_chrome_double_oven",
+    "home_dinette_chrome",
+    "appl_dishwasher_early",
+    "home_kitchen_steel_cabinets"
+   ],
+   "electronics": [
+    "tech_tv_console_bw",
+    "tech_radio_transistor",
+    "tech_phone_rotary_wall",
+    "tech_turntable_hifi"
+   ],
+   "exterior": [
+    "yard_tv_antenna",
+    "yard_clothesline",
+    "yard_carport",
+    "yard_flamingo",
+    "yard_picket_fence"
+   ],
+   "garage": {
+    "type": "carport_or_attached_single",
+    "door": "tilt_up_8x7"
+   },
+   "vehicles": [
+    {
+     "body": "finned_sedan_50s",
+     "parts": [
+      "tailfins",
+      "wraparound_windshield",
+      "chrome_bumpers",
+      "whitewall_bias_tires",
+      "drum_brakes",
+      "carburetor_v8",
+      "bench_seat_vinyl",
+      "am_tube_radio",
+      "sealed_beam_headlamps",
+      "crank_windows",
+      "hood_ornament"
+     ]
+    },
+    {
+     "body": "stepside_pickup_50s",
+     "parts": [
+      "running_boards",
+      "stepside_bed",
+      "steel_wheels_dogdish",
+      "bench_seat"
+     ]
+    }
+   ]
+  },
+  "1960": {
+   "label": "1960s",
+   "house_styles": [
+    "split_level",
+    "midcentury_modern",
+    "ranch"
+   ],
+   "palette": {
+    "wall": [
+     0.85,
+     0.82,
+     0.62
+    ],
+    "trim": [
+     0.4,
+     0.3,
+     0.2
+    ],
+    "accent": [
+     0.85,
+     0.5,
+     0.15
+    ]
+   },
+   "wall_patterns": [
+    "wood_paneling",
+    "geometric_mod",
+    "grasscloth"
+   ],
+   "floor_patterns": [
+    "terrazzo",
+    "parquet",
+    "sheet_vinyl"
+   ],
+   "bath_tile": "turquoise_square",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_100a",
+    "receptacle": "3prong_grounded",
+    "switch": "toggle",
+    "light": "incandescent_fluorescent_kitchen"
+   },
+   "kitchen": [
+    "appl_fridge_two_door",
+    "appl_range_wall_oven",
+    "appl_dishwasher",
+    "appl_disposer"
+   ],
+   "electronics": [
+    "tech_tv_console_color",
+    "tech_radio_transistor",
+    "tech_phone_pushbutton",
+    "tech_hifi_cabinet"
+   ],
+   "exterior": [
+    "yard_tv_antenna",
+    "yard_carport",
+    "yard_chain_link"
+   ],
+   "garage": {
+    "type": "attached_single_or_double",
+    "door": "tilt_up_9x7"
+   },
+   "vehicles": [
+    {
+     "body": "muscle_coupe_60s",
+     "parts": [
+      "hood_scoop",
+      "bucket_seats",
+      "floor_shifter",
+      "lap_belts",
+      "front_disc_option",
+      "dual_exhaust",
+      "am_fm_radio"
+     ]
+    },
+    {
+     "body": "compact_van_60s",
+     "parts": [
+      "sliding_door",
+      "flat_front",
+      "bench_rows"
+     ]
+    }
+   ]
+  },
+  "1970": {
+   "label": "1970s",
+   "house_styles": [
+    "contemporary",
+    "split_foyer",
+    "ranch"
+   ],
+   "palette": {
+    "wall": [
+     0.82,
+     0.7,
+     0.42
+    ],
+    "trim": [
+     0.35,
+     0.25,
+     0.15
+    ],
+    "accent": [
+     0.5,
+     0.55,
+     0.2
+    ]
+   },
+   "wall_patterns": [
+    "geometric_supergraphic",
+    "wood_paneling",
+    "flocked_wallpaper"
+   ],
+   "floor_patterns": [
+    "shag",
+    "sheet_vinyl_brick",
+    "parquet"
+   ],
+   "bath_tile": "avocado_square",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_100a",
+    "receptacle": "3prong_grounded",
+    "switch": "toggle",
+    "light": "incandescent_fluorescent_kitchen",
+    "gfci": "outdoor_bath"
+   },
+   "kitchen": [
+    "appl_fridge_harvest_gold",
+    "appl_range_harvest_gold",
+    "appl_microwave_early",
+    "appl_dishwasher"
+   ],
+   "electronics": [
+    "tech_tv_crt_color_dials",
+    "tech_8track",
+    "tech_turntable_stereo",
+    "tech_game_console_woodgrain",
+    "tech_phone_pushbutton"
+   ],
+   "exterior": [
+    "yard_tv_antenna",
+    "yard_chain_link",
+    "yard_wood_deck"
+   ],
+   "garage": {
+    "type": "attached_double",
+    "door": "sectional_16x7"
+   },
+   "vehicles": [
+    {
+     "body": "wagon_70s",
+     "parts": [
+      "5mph_bumpers",
+      "woodgrain_vinyl",
+      "3point_belts",
+      "front_disc_brakes",
+      "8track_radio",
+      "rear_facing_seat"
+     ]
+    },
+    {
+     "body": "compact_hatch_70s",
+     "parts": [
+      "radial_tires",
+      "4speed_manual",
+      "catalytic_converter"
+     ]
+    }
+   ]
+  },
+  "1980": {
+   "label": "1980s",
+   "house_styles": [
+    "colonial_revival",
+    "neo_eclectic"
+   ],
+   "palette": {
+    "wall": [
+     0.88,
+     0.82,
+     0.76
+    ],
+    "trim": [
+     0.95,
+     0.93,
+     0.88
+    ],
+    "accent": [
+     0.25,
+     0.4,
+     0.5
+    ]
+   },
+   "wall_patterns": [
+    "country_plaid",
+    "floral_border",
+    "mauve_paint"
+   ],
+   "floor_patterns": [
+    "berber_carpet",
+    "sheet_vinyl",
+    "oak_strip"
+   ],
+   "bath_tile": "almond_square",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_150a",
+    "receptacle": "3prong_grounded",
+    "switch": "toggle_or_rocker",
+    "light": "incandescent_track",
+    "gfci": "outdoor_bath_garage_kitchen"
+   },
+   "kitchen": [
+    "appl_fridge_almond",
+    "appl_microwave_over_range",
+    "appl_dishwasher",
+    "appl_disposer"
+   ],
+   "electronics": [
+    "tech_tv_crt_vhf_uhf",
+    "tech_vcr",
+    "tech_boombox",
+    "tech_game_console_8bit",
+    "tech_game_handheld_brick",
+    "tech_computer_beige",
+    "tech_phone_cordless",
+    "tech_answering_machine"
+   ],
+   "exterior": [
+    "yard_satellite_dish_big",
+    "yard_wood_deck"
+   ],
+   "garage": {
+    "type": "attached_double",
+    "door": "sectional_16x7_opener"
+   },
+   "vehicles": [
+    {
+     "body": "boxy_sedan_80s",
+     "parts": [
+      "composite_headlamps",
+      "fuel_injection",
+      "cassette_radio",
+      "power_windows",
+      "3point_belts"
+     ]
+    },
+    {
+     "body": "minivan_80s",
+     "parts": [
+      "sliding_door",
+      "rear_hatch",
+      "bench_rows"
+     ]
+    }
+   ]
+  },
+  "1990": {
+   "label": "1990s",
+   "house_styles": [
+    "neo_traditional",
+    "neo_eclectic"
+   ],
+   "palette": {
+    "wall": [
+     0.92,
+     0.88,
+     0.8
+    ],
+    "trim": [
+     0.97,
+     0.96,
+     0.92
+    ],
+    "accent": [
+     0.2,
+     0.35,
+     0.25
+    ]
+   },
+   "wall_patterns": [
+    "sponge_paint",
+    "wallpaper_border",
+    "faux_finish"
+   ],
+   "floor_patterns": [
+    "oak_strip",
+    "ceramic_tile_beige",
+    "berber_carpet"
+   ],
+   "bath_tile": "ceramic_tile_beige",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_200a",
+    "receptacle": "3prong_grounded",
+    "switch": "rocker",
+    "light": "incandescent_halogen",
+    "gfci": "all_wet"
+   },
+   "kitchen": [
+    "appl_fridge_side_by_side",
+    "appl_microwave_over_range",
+    "appl_dishwasher",
+    "appl_disposer"
+   ],
+   "electronics": [
+    "tech_tv_crt_rca",
+    "tech_vcr",
+    "tech_dvd",
+    "tech_game_console_disc",
+    "tech_game_handheld_color",
+    "tech_computer_tower_crt",
+    "tech_phone_cordless",
+    "tech_stereo_cd"
+   ],
+   "exterior": [
+    "yard_satellite_dish_small",
+    "yard_vinyl_fence"
+   ],
+   "garage": {
+    "type": "attached_double",
+    "door": "sectional_16x7_opener"
+   },
+   "vehicles": [
+    {
+     "body": "aero_sedan_90s",
+     "parts": [
+      "airbags_front",
+      "abs_brakes",
+      "cd_radio",
+      "alloy_wheels"
+     ]
+    },
+    {
+     "body": "suv_90s",
+     "parts": [
+      "4wd",
+      "spare_on_tailgate",
+      "roof_rack"
+     ]
+    }
+   ]
+  },
+  "2000": {
+   "label": "2000s",
+   "house_styles": [
+    "open_plan_suburban",
+    "neo_traditional"
+   ],
+   "palette": {
+    "wall": [
+     0.86,
+     0.8,
+     0.68
+    ],
+    "trim": [
+     0.97,
+     0.96,
+     0.93
+    ],
+    "accent": [
+     0.45,
+     0.25,
+     0.15
+    ]
+   },
+   "wall_patterns": [
+    "tuscan_paint",
+    "plain_paint"
+   ],
+   "floor_patterns": [
+    "travertine",
+    "maple_strip",
+    "laminate"
+   ],
+   "bath_tile": "travertine",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_200a",
+    "receptacle": "3prong_grounded",
+    "switch": "decora_rocker",
+    "light": "recessed_incandescent_cfl",
+    "gfci": "all_wet",
+    "afci": "bedrooms"
+   },
+   "kitchen": [
+    "appl_fridge_stainless_french",
+    "appl_range_stainless",
+    "appl_microwave_over_range",
+    "appl_dishwasher"
+   ],
+   "electronics": [
+    "tech_tv_flat_plasma",
+    "tech_dvd",
+    "tech_game_console_hd",
+    "tech_game_handheld_clamshell",
+    "tech_computer_laptop",
+    "tech_phone_flip"
+   ],
+   "exterior": [
+    "yard_satellite_dish_small",
+    "yard_vinyl_fence",
+    "yard_paver_patio"
+   ],
+   "garage": {
+    "type": "attached_double_or_triple",
+    "door": "sectional_16x7_opener"
+   },
+   "vehicles": [
+    {
+     "body": "crossover_00s",
+     "parts": [
+      "side_airbags",
+      "aux_input_radio",
+      "tpms"
+     ]
+    }
+   ]
+  },
+  "2010": {
+   "label": "2010s",
+   "house_styles": [
+    "modern_farmhouse",
+    "craftsman_revival"
+   ],
+   "palette": {
+    "wall": [
+     0.94,
+     0.94,
+     0.92
+    ],
+    "trim": [
+     0.98,
+     0.98,
+     0.97
+    ],
+    "accent": [
+     0.15,
+     0.15,
+     0.16
+    ]
+   },
+   "wall_patterns": [
+    "shiplap",
+    "accent_paint",
+    "subway_backsplash"
+   ],
+   "floor_patterns": [
+    "lvp_oak",
+    "white_oak_wide",
+    "porcelain_wood_look"
+   ],
+   "bath_tile": "subway",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_200a",
+    "receptacle": "tr_3prong",
+    "switch": "decora_rocker",
+    "light": "led_recessed",
+    "gfci": "all_wet",
+    "afci": "dwelling",
+    "usb": "kitchen_bedroom"
+   },
+   "kitchen": [
+    "appl_fridge_stainless_french",
+    "appl_range_stainless",
+    "appl_dishwasher",
+    "appl_microwave_drawer"
+   ],
+   "electronics": [
+    "tech_tv_flat_led",
+    "tech_game_console_modern",
+    "tech_game_hybrid_handheld",
+    "tech_phone_smart",
+    "tech_speaker_smart",
+    "tech_tablet"
+   ],
+   "exterior": [
+    "yard_cable_rail_deck",
+    "ev_charger_l2"
+   ],
+   "garage": {
+    "type": "attached_double",
+    "door": "sectional_16x7_smart"
+   },
+   "vehicles": [
+    {
+     "body": "ev_sedan_10s",
+     "parts": [
+      "charge_port",
+      "touchscreen",
+      "backup_camera",
+      "led_lamps"
+     ]
+    }
+   ]
+  },
+  "2020": {
+   "label": "2020s",
+   "house_styles": [
+    "modern",
+    "modern_farmhouse",
+    "adu_cottage"
+   ],
+   "palette": {
+    "wall": [
+     0.9,
+     0.88,
+     0.84
+    ],
+    "trim": [
+     0.2,
+     0.2,
+     0.2
+    ],
+    "accent": [
+     0.4,
+     0.5,
+     0.42
+    ]
+   },
+   "wall_patterns": [
+    "plain_paint",
+    "limewash",
+    "fluted_panel"
+   ],
+   "floor_patterns": [
+    "white_oak_wide",
+    "lvp_oak",
+    "terrazzo_modern"
+   ],
+   "bath_tile": "zellige",
+   "electrical": {
+    "wiring": "nm_with_ground",
+    "panel": "breaker_200a_smart",
+    "receptacle": "tr_usb_c",
+    "switch": "smart_dimmer",
+    "light": "led_wafer",
+    "gfci": "all_wet",
+    "afci": "dwelling",
+    "usb": "everywhere"
+   },
+   "kitchen": [
+    "appl_fridge_smart",
+    "appl_range_induction",
+    "appl_dishwasher"
+   ],
+   "electronics": [
+    "tech_tv_flat_led",
+    "tech_game_console_modern",
+    "tech_phone_smart",
+    "tech_speaker_smart",
+    "tech_vr_headset"
+   ],
+   "exterior": [
+    "ev_charger_l2",
+    "yard_solar_panels",
+    "yard_heat_pump"
+   ],
+   "garage": {
+    "type": "attached_double",
+    "door": "sectional_16x7_smart"
+   },
+   "vehicles": [
+    {
+     "body": "ev_pickup_20s",
+     "parts": [
+      "frunk",
+      "charge_port",
+      "lightbar",
+      "touchscreen",
+      "bed_outlets"
+     ]
+    }
+   ]
+  }
+ },
+ "pattern_map": {
+  "_doc": "era finish name -> pattern function (blender/scripts/_shared/patterns.py), colours (RGB or a decade palette token wall/trim/accent), tile size in feet, optional kwargs and a trim note for the house builder (picture rail, chair rail, border band). The pattern factory builds pat_<wall|floor|bath>_<name>_e<decade> swatches from this map.",
+  "plain_paint": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4
+  },
+  "accent_paint": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "accent"
+   ],
+   "tile_ft": 4
+  },
+  "mauve_paint": {
+   "fn": "plaster_smooth",
+   "colors": [
+    [
+     0.72,
+     0.56,
+     0.6
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "tuscan_paint": {
+   "fn": "sponge_paint",
+   "colors": [
+    [
+     0.8,
+     0.62,
+     0.4
+    ],
+    [
+     0.7,
+     0.5,
+     0.3
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "faux_finish": {
+   "fn": "sponge_paint",
+   "colors": [
+    "wall",
+    [
+     0.75,
+     0.68,
+     0.55
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "sponge_paint": {
+   "fn": "sponge_paint",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 4
+  },
+  "limewash": {
+   "fn": "sponge_paint",
+   "colors": [
+    "wall",
+    [
+     0.84,
+     0.82,
+     0.78
+    ]
+   ],
+   "tile_ft": 6
+  },
+  "plaster_smooth": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4
+  },
+  "plaster_picture_rail": {
+   "fn": "plaster_smooth",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4,
+   "trim": "picture_rail"
+  },
+  "damask": {
+   "fn": "damask",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 2
+  },
+  "flocked_wallpaper": {
+   "fn": "damask",
+   "colors": [
+    "accent",
+    [
+     0.9,
+     0.85,
+     0.6
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "floral_wallpaper": {
+   "fn": "floral_wallpaper",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.9,
+     0.75,
+     0.2
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "floral_border": {
+   "fn": "floral_wallpaper",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.6,
+     0.2,
+     0.3
+    ]
+   ],
+   "tile_ft": 1,
+   "trim": "border_band"
+  },
+  "wallpaper_border": {
+   "fn": "country_plaid",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 1,
+   "trim": "border_band"
+  },
+  "arts_crafts_frieze": {
+   "fn": "floral_wallpaper",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.55,
+     0.35,
+     0.15
+    ]
+   ],
+   "tile_ft": 1.5,
+   "trim": "frieze_band"
+  },
+  "atomic": {
+   "fn": "atomic",
+   "colors": [
+    "wall",
+    [
+     0.2,
+     0.2,
+     0.22
+    ],
+    [
+     0.9,
+     0.55,
+     0.2
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "geometric_mod": {
+   "fn": "geometric_supergraphic",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.95,
+     0.9,
+     0.75
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "geometric_supergraphic": {
+   "fn": "geometric_supergraphic",
+   "colors": [
+    "wall",
+    "accent",
+    [
+     0.5,
+     0.3,
+     0.12
+    ]
+   ],
+   "tile_ft": 6
+  },
+  "country_plaid": {
+   "fn": "country_plaid",
+   "colors": [
+    "wall",
+    "accent"
+   ],
+   "tile_ft": 2
+  },
+  "grasscloth": {
+   "fn": "felt",
+   "colors": [
+    [
+     0.75,
+     0.68,
+     0.5
+    ],
+    [
+     0.6,
+     0.52,
+     0.36
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "knotty_pine": {
+   "fn": "knotty_pine",
+   "colors": [
+    [
+     0.8,
+     0.62,
+     0.4
+    ],
+    [
+     0.66,
+     0.48,
+     0.28
+    ],
+    [
+     0.3,
+     0.17,
+     0.08
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "wood_paneling": {
+   "fn": "wood_paneling",
+   "colors": [
+    [
+     0.42,
+     0.28,
+     0.17
+    ],
+    [
+     0.3,
+     0.2,
+     0.12
+    ]
+   ],
+   "tile_ft": 4
+  },
+  "wainscot_panel": {
+   "fn": "beadboard",
+   "colors": [
+    "trim"
+   ],
+   "tile_ft": 3,
+   "trim": "chair_rail"
+  },
+  "beadboard": {
+   "fn": "beadboard",
+   "colors": [
+    "trim"
+   ],
+   "tile_ft": 2
+  },
+  "shiplap": {
+   "fn": "shiplap",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 4
+  },
+  "fluted_panel": {
+   "fn": "beadboard",
+   "colors": [
+    "wall"
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "beads": 6
+   }
+  },
+  "tile_wainscot": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.92,
+     0.92,
+     0.88
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 2,
+   "trim": "tile_cap"
+  },
+  "subway": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.95,
+     0.95,
+     0.93
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "subway_backsplash": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.96,
+     0.96,
+     0.95
+    ],
+    [
+     0.6,
+     0.6,
+     0.6
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "zellige": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.55,
+     0.68,
+     0.62
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 1.5,
+   "kw": {
+    "rows": 12,
+    "ratio": 1
+   }
+  },
+  "pink_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.93,
+     0.72,
+     0.74
+    ],
+    [
+     0.93,
+     0.72,
+     0.74
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "turquoise_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.45,
+     0.78,
+     0.78
+    ],
+    [
+     0.45,
+     0.78,
+     0.78
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "avocado_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.55,
+     0.58,
+     0.25
+    ],
+    [
+     0.55,
+     0.58,
+     0.25
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "almond_square": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.9,
+     0.85,
+     0.75
+    ],
+    [
+     0.9,
+     0.85,
+     0.75
+    ]
+   ],
+   "tile_ft": 1,
+   "kw": {
+    "n": 4
+   }
+  },
+  "ceramic_tile_beige": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.85,
+     0.78,
+     0.66
+    ],
+    [
+     0.85,
+     0.78,
+     0.66
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 2
+   }
+  },
+  "travertine": {
+   "fn": "subway",
+   "colors": [
+    [
+     0.85,
+     0.76,
+     0.62
+    ],
+    [
+     0.75,
+     0.66,
+     0.52
+    ]
+   ],
+   "tile_ft": 3,
+   "kw": {
+    "rows": 3,
+    "ratio": 1.5
+   }
+  },
+  "hex_tile": {
+   "fn": "hex_tile",
+   "colors": [
+    [
+     0.96,
+     0.96,
+     0.94
+    ],
+    [
+     0.15,
+     0.15,
+     0.16
+    ],
+    [
+     0.78,
+     0.77,
+     0.74
+    ]
+   ],
+   "tile_ft": 1
+  },
+  "checkerboard": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.95,
+     0.94,
+     0.9
+    ],
+    [
+     0.12,
+     0.12,
+     0.13
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 2
+   }
+  },
+  "linoleum_inlaid": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.55,
+     0.25,
+     0.18
+    ],
+    [
+     0.85,
+     0.78,
+     0.6
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 4
+   }
+  },
+  "linoleum_marbled": {
+   "fn": "sponge_paint",
+   "colors": [
+    [
+     0.6,
+     0.55,
+     0.45
+    ],
+    [
+     0.4,
+     0.35,
+     0.28
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "sheet_vinyl": {
+   "fn": "checkerboard",
+   "colors": [
+    [
+     0.88,
+     0.85,
+     0.78
+    ],
+    [
+     0.8,
+     0.76,
+     0.68
+    ]
+   ],
+   "tile_ft": 2,
+   "kw": {
+    "n": 4
+   }
+  },
+  "sheet_vinyl_brick": {
+   "fn": "brick",
+   "colors": [
+    [
+     0.62,
+     0.3,
+     0.2
+    ],
+    [
+     0.75,
+     0.72,
+     0.66
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "boomerang_laminate": {
+   "fn": "atomic",
+   "colors": [
+    [
+     0.9,
+     0.88,
+     0.82
+    ],
+    [
+     0.5,
+     0.5,
+     0.5
+    ],
+    [
+     0.85,
+     0.4,
+     0.3
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "terrazzo": {
+   "fn": "terrazzo",
+   "colors": [
+    [
+     0.88,
+     0.86,
+     0.82
+    ],
+    [
+     0.45,
+     0.45,
+     0.45
+    ],
+    [
+     0.75,
+     0.5,
+     0.45
+    ],
+    [
+     0.3,
+     0.35,
+     0.3
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "terrazzo_modern": {
+   "fn": "terrazzo",
+   "colors": [
+    [
+     0.93,
+     0.92,
+     0.9
+    ],
+    [
+     0.85,
+     0.55,
+     0.45
+    ],
+    [
+     0.5,
+     0.6,
+     0.55
+    ],
+    [
+     0.2,
+     0.2,
+     0.2
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "shag": {
+   "fn": "shag",
+   "colors": [
+    "accent",
+    [
+     0.3,
+     0.25,
+     0.12
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "berber_carpet": {
+   "fn": "berber_carpet",
+   "colors": [
+    [
+     0.78,
+     0.72,
+     0.62
+    ],
+    [
+     0.5,
+     0.44,
+     0.36
+    ]
+   ],
+   "tile_ft": 2
+  },
+  "oak_strip": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.62,
+     0.45,
+     0.28
+    ],
+    [
+     0.48,
+     0.33,
+     0.19
+    ]
+   ],
+   "tile_ft": 4,
+   "kw": {
+    "boards": 9
+   }
+  },
+  "maple_strip": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.86,
+     0.72,
+     0.52
+    ],
+    [
+     0.76,
+     0.6,
+     0.4
+    ]
+   ],
+   "tile_ft": 4,
+   "kw": {
+    "boards": 9
+   }
+  },
+  "parquet": {
+   "fn": "parquet",
+   "colors": [
+    [
+     0.62,
+     0.45,
+     0.28
+    ],
+    [
+     0.48,
+     0.33,
+     0.19
+    ]
+   ],
+   "tile_ft": 3
+  },
+  "laminate": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.7,
+     0.55,
+     0.38
+    ],
+    [
+     0.6,
+     0.46,
+     0.3
+    ]
+   ],
+   "tile_ft": 4,
+   "kw": {
+    "boards": 6
+   }
+  },
+  "lvp_oak": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.68,
+     0.6,
+     0.5
+    ],
+    [
+     0.58,
+     0.5,
+     0.4
+    ]
+   ],
+   "tile_ft": 6,
+   "kw": {
+    "boards": 7
+   }
+  },
+  "white_oak_wide": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.78,
+     0.66,
+     0.5
+    ],
+    [
+     0.66,
+     0.54,
+     0.38
+    ]
+   ],
+   "tile_ft": 6,
+   "kw": {
+    "boards": 5
+   }
+  },
+  "porcelain_wood_look": {
+   "fn": "wood_strip",
+   "colors": [
+    [
+     0.6,
+     0.55,
+     0.5
+    ],
+    [
+     0.5,
+     0.45,
+     0.4
+    ]
+   ],
+   "tile_ft": 6,
+   "kw": {
+    "boards": 6
+   }
+  }
+ }
+}

@@ -2,6 +2,7 @@ import os
 import sys
 import math
 import bpy
+from mathutils import Vector
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 REPO_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
@@ -11,9 +12,23 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)
+
+
+# Dash underside must clear the cab transmission tunnel top (cab-local 1.50 - Socket_Interior z 0.24 = 1.26).
+# Checked by assets/assembly/*_reference.json (assemble.py); keep dash tops fixed and size down to this.
+DASH_UNDERSIDE_Z = 1.28
+
+
+def dash_box(top_z):
+    """(height, center_z) for a dash whose top is top_z and underside clears the tunnel."""
+    h = top_z - DASH_UNDERSIDE_Z
+    return h, DASH_UNDERSIDE_Z + h / 2
 
 
 def mats():
@@ -72,7 +87,11 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     ign_face = add_cylinder("Accent_IgnitionFace", 0.052, 0.085, (x - 0.205, y + 0.14, z - 0.18), rot_euler=(0, math.radians(90), 0), mat=m["dash"])
     ign_slot = add_pillowy_box("Accent_IgnitionSlot", (0.02, 0.014, 0.055), (x - 0.248, y + 0.14, z - 0.18), m["charcoal"], bevel_width=0.003, segments=1)
     m_ign_key = add_empty("Mount_IgnitionKey", (x - 0.245, y + 0.14, z - 0.18))
-    for o in (col, col_shroud, ign_bezel, ign_face, ign_slot, m_ign_key):
+    # Column collar: short chrome sleeve on the column axis bridging the shroud's rear face and the hub
+    col_c = Vector((x, y - 0.02, z - 0.24))
+    col_d = Vector((0.0, -math.sin(math.radians(112)), math.cos(math.radians(112))))
+    collar = connect_between("Hardware_SteerColCollar", col_c + col_d * -0.3668, col_c + col_d * -0.4746, 0.125, mat=m["chrome"])
+    for o in (col, col_shroud, ign_bezel, ign_face, ign_slot, m_ign_key, collar):
         parent_to(o, root)
 
     # Outer mount holds the 112° rake pulled comfortably back toward the driver (+0.48 ft from dash)
@@ -139,7 +158,8 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     dash_cup_tray = add_pillowy_box("Interior_DashCupTray", (0.86, 0.16, 0.11), (0.0, -1.05, 1.15), m["dash"], bevel_width=0.03, segments=3)
     dash_cup_trim = add_pillowy_box("Hardware_DashCupPull", (0.42, 0.04, 0.035), (0.0, -0.97, 1.15), m["chrome"], bevel_width=0.012, segments=2)
     # Decorative passenger-side glovebox seam, lock cylinder & chrome handle + A-pillar grab handles
-    glovebox = add_pillowy_box("Interior_Glovebox", (1.35, 0.08, 0.36), (-1.42, ry - 0.02, 1.38), m["dash"], bevel_width=0.04, segments=4)
+    # glovebox inner edge (x -0.84) stays outboard of the cab's transmission-tunnel wall (x -0.81 .. -0.75)
+    glovebox = add_pillowy_box("Interior_Glovebox", (1.30, 0.08, 0.36), (-1.49, ry - 0.02, 1.38), m["dash"], bevel_width=0.04, segments=4)
     glove_latch = add_pillowy_box("Hardware_GloveLatch", (0.28, 0.06, 0.06), (-1.42, ry + 0.03, 1.48), m["chrome"], bevel_width=0.02, segments=3)
     glove_lock = add_cylinder("Hardware_GloveLock", 0.028, 0.04, (-1.18, ry + 0.03, 1.48), rot_euler=(math.radians(90), 0, 0), mat=m["chrome"])
     grab_l = add_pillowy_box("Interior_APillarGrab_L", (0.08, 0.12, 0.72), (2.28, ry - 0.22, 2.38), m["dash"], bevel_width=0.03, segments=3)
@@ -154,6 +174,9 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     wiper_tip = add_cylinder("Hardware_WiperStalkTip", 0.030, 0.08, (x - 0.39, y + 0.10, z - 0.10), rot_euler=(0, math.radians(-78), 0), mat=m["charcoal"])
     pedal_gas = add_pillowy_box("Hardware_Pedal_Gas", (0.14, 0.06, 0.32), (x - 0.26, y - 0.42, 0.34), m["chrome"], bevel_width=0.02, segments=3)
     pedal_brk = add_pillowy_box("Hardware_Pedal_Brake", (0.24, 0.06, 0.22), (x + 0.06, y - 0.42, 0.40), m["chrome"], bevel_width=0.02, segments=3)
+    # Hanging pedal arms: from each pedal's back face up into the underside of the dash (all dashes bottom out <= z 1.17)
+    arm_gas = connect_between("Hardware_PedalArm_Gas", (x - 0.26, y - 0.47, 0.44), (x - 0.26, y - 0.47, 1.25), 0.02, mat=m["dash"], embed=0.02)
+    arm_brk = connect_between("Hardware_PedalArm_Brake", (x + 0.06, y - 0.47, 0.46), (x + 0.06, y - 0.47, 1.25), 0.024, mat=m["dash"], embed=0.02)
 
     # Overhead sleek rounded rearview mirror & sun visors with vanity mirror bezels
     mirror_arm = add_cylinder("Hardware_MirrorArm", 0.028, 0.32, (0.0, y - 0.22, 3.12), rot_euler=(math.radians(25), 0, 0), mat=m["dash"])
@@ -161,11 +184,18 @@ def add_steering_wheel(root, m, x=1.30, y=-1.02, z=1.78, rim_mat=None):
     mirror_glass = add_pillowy_box("Mirror_Surface_Rearview", (0.78, 0.03, 0.18), (0.0, y - 0.082, 2.94), m["chrome"], bevel_width=0.008, segments=2)
     visor_l = add_pillowy_box("Interior_Visor_L", (1.45, 0.48, 0.07), (x, y - 0.16, 3.24), m["dash"], bevel_width=0.03, segments=3)
     visor_r = add_pillowy_box("Interior_Visor_R", (1.45, 0.48, 0.07), (-x, y - 0.16, 3.24), m["dash"], bevel_width=0.03, segments=3)
+    # Windshield header trim: mirror arm and both visor pivots hang from it
+    header = add_pillowy_box("Interior_HeaderTrim", (4.84, 0.30, 0.10), (0.0, -1.18, 3.255), m["dash"], bevel_width=0.04, segments=3)
+    # A-pillar trims raked 16 deg (same as the grab handles): dash top pad -> header; grab handles mount on them
+    pillar_l = add_pillowy_box("Interior_APillarTrim_L", (0.10, 0.16, 1.71), (2.37, -1.372, 2.48), m["dash"], bevel_width=0.04, segments=3)
+    pillar_l.rotation_euler = (math.radians(-16), 0, 0)
+    pillar_r = add_pillowy_box("Interior_APillarTrim_R", (0.10, 0.16, 1.71), (-2.37, -1.372, 2.48), m["dash"], bevel_width=0.04, segments=3)
+    pillar_r.rotation_euler = (math.radians(-16), 0, 0)
     for o in (
         radio_pod, radio_trim, radio_screen, m_radio, radio_knob_l, radio_knob_r,
         dash_cup_tray, dash_cup_trim, glovebox, glove_latch, glove_lock, grab_l, grab_r,
-        stalk, stalk_tip, wiper_stalk, wiper_tip, pedal_gas, pedal_brk,
-        mirror_arm, mirror_box, mirror_glass, visor_l, visor_r,
+        stalk, stalk_tip, wiper_stalk, wiper_tip, pedal_gas, pedal_brk, arm_gas, arm_brk,
+        mirror_arm, mirror_box, mirror_glass, visor_l, visor_r, header, pillar_l, pillar_r,
     ):
         parent_to(o, root)
 
@@ -185,11 +215,12 @@ def build_interior_classic_bench():
     back = add_pillowy_box("Interior_BenchBack", (4.70, 0.44, 1.52), (0, 0.96, 1.14), m["tan"], bevel_width=0.14, segments=4)
     back.rotation_euler = (math.radians(-12), 0, 0)
     # Lowered, rounded downward-sloping cream + walnut dash so driver sees the road clearly
-    dash = add_pillowy_box("Interior_Dash", (4.94, 0.80, 0.58), (0, -1.52, 1.34), m["cream"], bevel_width=0.18, segments=5)
+    dash = add_pillowy_box("Interior_Dash", (4.94, 0.80, dash_box(1.63)[0]), (0, -1.52, dash_box(1.63)[1]), m["cream"], bevel_width=0.18, segments=5)
     dash_lip = add_pillowy_box("Interior_DashTopPad", (4.92, 0.86, 0.14), (0, -1.52, 1.60), m["dash"], bevel_width=0.06, segments=5)
     dash_lip.rotation_euler = (math.radians(7), 0, 0)
-    wood_strip = add_pillowy_box("Interior_DashTrim", (4.76, 0.12, 0.20), (0, -1.12, 1.36), m["walnut"], bevel_width=0.05, segments=4)
-    chrome_strip = add_pillowy_box("Hardware_DashChromeStrip", (4.72, 0.06, 0.05), (0, -1.09, 1.48), m["chrome"], bevel_width=0.02, segments=3)
+    # trim bottom (interior z 1.31 -> cab z 1.55) clears the cab's transmission-tunnel step (top cab z 1.53)
+    wood_strip = add_pillowy_box("Interior_DashTrim", (4.76, 0.12, 0.20), (0, -1.12, 1.41), m["walnut"], bevel_width=0.05, segments=4)
+    chrome_strip = add_pillowy_box("Hardware_DashChromeStrip", (4.72, 0.06, 0.05), (0, -1.09, 1.53), m["chrome"], bevel_width=0.02, segments=3)
     shifter = add_cylinder("Hardware_ColumnShift", 0.026, 0.52, (0.98, -1.04, 1.66), rot_euler=(0, math.radians(-52), 0), mat=m["chrome"])
     col_knob = add_pillowy_box("Accent_ColumnShiftKnob", (0.09, 0.09, 0.09), (0.77, -1.04, 1.82), m["dash"], bevel_width=0.04, segments=4)
     parent_to(col_knob, shifter)
@@ -228,7 +259,7 @@ def build_interior_sport_bucket():
         segments=5,
     )
     knob.rotation_euler = (s_tilt, 0, 0)
-    dash = add_pillowy_box("Interior_SportDash", (4.92, 0.82, 0.74), (0, -1.52, 1.54), m["dash"], bevel_width=0.14, segments=4)
+    dash = add_pillowy_box("Interior_SportDash", (4.92, 0.82, dash_box(1.91)[0]), (0, -1.52, dash_box(1.91)[1]), m["dash"], bevel_width=0.14, segments=4)
     stripe = add_pillowy_box("Accent_DashStripe", (4.65, 0.08, 0.10), (0, -1.10, 1.58), m["red"], bevel_width=0.03, segments=2)
     objs.extend([console, shifter, knob, dash, stripe])
     for o in objs:
@@ -255,7 +286,7 @@ def build_interior_luxury_lounge():
         hr.rotation_euler = (math.radians(-11), 0, 0)
         objs.append(hr)
     armrest = add_pillowy_box("Interior_ArmrestConsole", (0.86, 2.25, 0.92), (0, -0.05, 0.50), m["walnut"], bevel_width=0.14, segments=4)
-    dash = add_pillowy_box("Interior_LuxuryDash", (4.94, 0.84, 0.78), (0, -1.52, 1.54), m["walnut"], bevel_width=0.16, segments=4)
+    dash = add_pillowy_box("Interior_LuxuryDash", (4.94, 0.84, dash_box(1.93)[0]), (0, -1.52, dash_box(1.93)[1]), m["walnut"], bevel_width=0.16, segments=4)
     screen = add_pillowy_box("Accent_Infotainment", (1.25, 0.08, 0.52), (0, -1.08, 1.72), m["screen"], bevel_width=0.03, segments=3)
     objs.extend([armrest, dash, screen])
     for o in objs:
@@ -273,7 +304,7 @@ def build_interior_work_utility():
     base = add_pillowy_box("Interior_WorkBench", (4.65, 1.50, 0.52), (0, 0.25, 0.34), m["charcoal"], bevel_width=0.12, segments=4)
     back = add_pillowy_box("Interior_WorkBack", (4.65, 0.42, 1.52), (0, 0.88, 1.14), m["charcoal"], bevel_width=0.12, segments=4)
     back.rotation_euler = (math.radians(8), 0, 0)
-    dash = add_pillowy_box("Interior_WorkDash", (4.90, 0.78, 0.74), (0, -1.52, 1.54), m["charcoal"], bevel_width=0.12, segments=4)
+    dash = add_pillowy_box("Interior_WorkDash", (4.90, 0.78, dash_box(1.91)[0]), (0, -1.52, dash_box(1.91)[1]), m["charcoal"], bevel_width=0.12, segments=4)
     radio = add_pillowy_box("Hardware_CBRadio", (0.72, 0.44, 0.30), (0, -1.24, 2.02), m["dash"], bevel_width=0.05, segments=3)
     grab = add_cylinder("Hardware_GrabHandle", 0.045, 0.95, (-1.42, -1.06, 1.66), rot_euler=(0, math.radians(90), 0), mat=m["chrome"])
     shifter = add_cylinder("Hardware_FloorShift", 0.04, 0.92, (-0.18, -0.62, 0.65), rot_euler=(math.radians(-10), 0, 0), mat=m["chrome"])
@@ -290,8 +321,7 @@ def main():
         build_interior_luxury_lounge,
         build_interior_work_utility,
     ]
-    for b in builders:
-        b()
+    run_builders(builders)
     print(f"[phase12_vehicles] Built {len(builders)} swappable vehicle interiors.")
 
 

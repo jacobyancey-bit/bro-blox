@@ -48,7 +48,8 @@ def add_beveled_box(name, size, center, mat, bevel_width=0.025, segments=3):
     obj.scale = size
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     bev = obj.modifiers.new(name="Bevel", type='BEVEL')
-    bev.width = bevel_width
+    # A bevel >= half the thinnest side collapses faces (zero-area polys); cap it like add_pillowy_box does.
+    bev.width = min(bevel_width, min(size) * 0.42)
     bev.segments = max(segments, 3)
     bev.limit_method = 'ANGLE'
     bpy.ops.object.modifier_apply(modifier=bev.name)
@@ -421,10 +422,148 @@ def parent_to(child, parent):
     child.matrix_parent_inverse = parent.matrix_world.inverted()
 
 
+def _ease_hard_edges(obj, hard_deg=60.0, coarse_deg=40.0, ease_ft=0.012, frac=0.2):
+    """Geometry-gate easing: true hard edges (> hard_deg, unbeveled box corners) get a 2-segment eased bevel; single
+    chamfers (coarse_deg..hard_deg) are split in two so no smooth edge exceeds the coarse-curvature limit."""
+    import bmesh
+    import math
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    # bevel clamp pattern: a builder bevel >= half a part's thickness meets itself -> coincident verts / zero-area faces
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+    bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
+    hard = [e for e in bm.edges if e.is_manifold and e.calc_face_angle(0.0) > math.radians(hard_deg)]
+    if hard:
+        dims = sorted(d for d in obj.dimensions if d > 1e-6) or [ease_ft / frac]
+        bmesh.ops.bevel(bm, geom=hard, offset=min(ease_ft, dims[0] * frac), segments=2, profile=0.5,
+                        affect='EDGES', clamp_overlap=True)
+    bm.normal_update()
+    soft = [e for e in bm.edges if e.is_manifold and math.radians(coarse_deg) < e.calc_face_angle(0.0) <= math.radians(hard_deg)]
+    if soft:   # single-segment chamfers: split each in two, sized from its own chamfer faces (no slivers)
+        bmesh.ops.bevel(bm, geom=soft, offset=25.0, offset_type='PERCENT', segments=1, affect='EDGES', clamp_overlap=True)
+    bm.to_mesh(obj.data)
+    bm.free()
+
+
+def _finish_targets(only_flat):
+    for obj in list(bpy.context.scene.objects):
+        if obj.type != 'MESH' or obj.hide_render or obj.name.lower().startswith("collider") or not obj.data.polygons:
+            continue
+        if only_flat:
+            polys = obj.data.polygons
+            smooth = sum(p.area for p in polys if p.use_smooth)
+            if smooth >= 0.5 * max(sum(p.area for p in polys), 1e-12):
+                _clean_degenerate(obj)            # already shaded by its builder: only remove collapsed faces
+                continue
+        yield obj
+
+
+def _clean_degenerate(obj):
+    """Bevel clamp pattern: merge coincident verts and dissolve zero-area faces, only where some exist."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    if any(f.calc_area() < 1e-10 for f in bm.faces):
+        bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=1e-5)
+        bmesh.ops.dissolve_degenerate(bm, edges=bm.edges[:], dist=1e-5)
+        bm.to_mesh(obj.data)
+    bm.free()
+
+
+def finish_smooth(only_flat=False):
+    """Kit finishing pass: every visible mesh is eased (_ease_hard_edges) and gets smooth faces + an applied
+    WeightedNormal (keep_sharp), so beveled boxes read as eased solids and flat faces stay flat. Colliders
+    (hide_render) are left alone. Same finish as hb_build_kit._smooth_weighted. only_flat=True (export_glb's
+    pre-export pass) touches only meshes their builder left flat-shaded, e.g. raw bpy.ops spheres/tori/cones."""
+    prev = bpy.context.view_layer.objects.active
+    for obj in _finish_targets(only_flat):
+        _ease_hard_edges(obj)
+        obj.data.polygons.foreach_set("use_smooth", [True] * len(obj.data.polygons))
+        mod = obj.modifiers.new(name="WeightedNormal", type="WEIGHTED_NORMAL")
+        mod.keep_sharp = True
+        bpy.context.view_layer.objects.active = obj
+        try:
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        except RuntimeError:
+            obj.modifiers.remove(mod)
+    bpy.context.view_layer.objects.active = prev
+
+
+def _plant_target():
+    """(asset_id, output_path) from `blender ... -- --asset X --output Y` (the plant's single-asset build), else (None, None)."""
+    import sys
+    argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    val = lambda flag: argv[argv.index(flag) + 1] if flag in argv and argv.index(flag) + 1 < len(argv) else None  # noqa: E731
+    out = val("--output")
+    asset = val("--asset") or (os.path.splitext(os.path.basename(out))[0] if out and out.lower().endswith(".glb") else None)
+    return asset, out
+
+
+_HELPER_PREFIX = ("Collider_", "Socket_", "Mount_", "Anchor_", "Port_")
+
+
+def visual_bbox():
+    """World-space bounds of every rendered mesh in the scene (the export scope), helpers and colliders excluded."""
+    lo, hi = [float("inf")] * 3, [float("-inf")] * 3
+    for ob in bpy.context.scene.objects:
+        if ob.type != "MESH" or ob.hide_render or ob.name.startswith(_HELPER_PREFIX):
+            continue
+        for c in ob.bound_box:
+            w = ob.matrix_world @ Vector(c)
+            for k in range(3):
+                lo[k], hi[k] = min(lo[k], w[k]), max(hi[k], w[k])
+    return None if lo[0] == float("inf") else (lo, hi)
+
+
+def trim_colliders(tol=1e-4):
+    """Clamp every Collider_* box to the visible mesh just before export (all builders, legacy and contract).
+    Bot finding (fix wave 1): typed collider sizes stuck out past the mesh - invisible walls, e.g. the avatar stood
+    on air 5 in above the toy chest. Colliders smaller than the mesh (trunk-only trees, walk-under canopies) are
+    kept as they are; a collider that does not overlap the mesh at all is left alone. Returns names trimmed."""
+    vb = visual_bbox()
+    if vb is None:
+        return []
+    lo, hi = vb
+    trimmed = []
+    for ob in bpy.context.scene.objects:
+        if ob.type != "MESH" or not ob.name.startswith("Collider_"):
+            continue
+        mw = ob.matrix_world
+        pts = [mw @ v.co for v in ob.data.vertices]
+        if not pts:
+            continue
+        clo = [min(p[k] for p in pts) for k in range(3)]
+        chi = [max(p[k] for p in pts) for k in range(3)]
+        if any(min(chi[k], hi[k]) - max(clo[k], lo[k]) <= tol for k in range(3)):
+            continue  # no overlap with the mesh: leave it
+        if all(clo[k] >= lo[k] - tol and chi[k] <= hi[k] + tol for k in range(3)):
+            continue  # already inside
+        inv = mw.inverted()
+        for v, p in zip(ob.data.vertices, pts):
+            v.co = inv @ Vector(tuple(min(max(p[k], lo[k]), hi[k]) for k in range(3)))
+        ob.data.update()
+        trimmed.append(ob.name)
+    if trimmed:
+        print(f"[hb_helpers] trimmed colliders to the visible mesh: {trimmed}")
+    return trimmed
+
+
 def export_glb(filepath, phase_folder=None):
+    """Export the scene as GLB. Under a plant build (--asset/--output) every legacy builder behaves like the contract:
+    only the target asset is written, to the sandbox --output path; sibling products are skipped (P4)."""
     if phase_folder is not None and not os.path.isabs(filepath):
         filepath = os.path.join(REPO_ROOT, "public", "models", phase_folder, filepath)
+    want, out = _plant_target()
+    if want is not None:
+        aid = os.path.splitext(os.path.basename(filepath))[0]
+        if aid != want:
+            print(f"[hb_helpers] skip export {aid} (target is {want})")
+            return None
+        if out:
+            filepath = out if os.path.isabs(out) else os.path.join(REPO_ROOT, out)
     os.makedirs(os.path.dirname(os.path.abspath(filepath)), exist_ok=True)
+    trim_colliders()                # bot fix wave 1: no invisible walls past the mesh
+    finish_smooth(only_flat=True)   # raw primitives a builder never shaded + collapsed bevels (geometry gate, G1)
     bpy.ops.export_scene.gltf(
         filepath=filepath,
         export_format='GLB',

@@ -14,10 +14,16 @@ export interface HeightmapMeta {
 
 export const MAPLE_CREEK_META: HeightmapMeta = { size: 3200, heightScale: 200, minHeight: -12, origin: [0, 0] };
 
-export const HEIGHTMAP_URL = '/terrain/maple_creek_height.png';
-export const HEIGHTMAP_META_URL = '/terrain/maple_creek.json';
+/**
+ * `?map=<area>` loads a real-terrain area built by scripts/geo/build_area.py (public/terrain/<area>/height.png,
+ * meta.json, splat.png - same format) instead of the hand-sculpted Maple Creek world.
+ */
+const MAP_AREA = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('map') : null;
+export const REAL_TERRAIN_AREA = MAP_AREA && /^[a-z0-9_]+$/.test(MAP_AREA) ? MAP_AREA : null;
+export const HEIGHTMAP_URL = REAL_TERRAIN_AREA ? `/terrain/${REAL_TERRAIN_AREA}/height.png` : '/terrain/maple_creek_height.png';
+export const HEIGHTMAP_META_URL = REAL_TERRAIN_AREA ? `/terrain/${REAL_TERRAIN_AREA}/meta.json` : '/terrain/maple_creek.json';
 /** 513 × 513 8-bit RGBA: R grass, G dirt/path, B rock, A sand (spec "Splat map") */
-export const SPLAT_URL = '/terrain/maple_creek_splat.png';
+export const SPLAT_URL = REAL_TERRAIN_AREA ? `/terrain/${REAL_TERRAIN_AREA}/splat.png` : '/terrain/maple_creek_splat.png';
 
 /** Checks a decoded splat PNG and returns its RGBA bytes (row = z, same grid as the heightmap). */
 export function splatPngToRgba(png: { width: number; height: number; bitDepth: number; colorType: number; samples: Uint16Array }): Uint8Array {

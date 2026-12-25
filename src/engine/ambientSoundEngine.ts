@@ -4,6 +4,7 @@
  *   night crickets, surface-aware footsteps, and the Grand Charter victory fanfare.
  * - Respects global mute state and softly attenuates outdoor ambience when indoors.
  */
+import { worldOut } from './soundBus';
 const SONNISS_AMBIENCE_URLS = {
   forestDay: '/audio/sonniss/amb_forest_day.ogg',
   forestNight: '/audio/sonniss/amb_forest_night.ogg',
@@ -35,7 +36,7 @@ class AmbientSoundEngine {
       this.ctx = new AudioCtx();
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.0;
-      this.masterGain.connect(this.ctx.destination);
+      this.masterGain.connect(worldOut(this.ctx));
 
       // Create reusable 2-second pink-ish wind noise buffer
       const sr = this.ctx.sampleRate;
@@ -253,7 +254,7 @@ class AmbientSoundEngine {
 
     src.connect(filter);
     filter.connect(g);
-    g.connect(ctx.destination);
+    g.connect(worldOut(ctx));
     src.start(now, Math.random() * 1.4, 0.09);
   }
 
@@ -274,7 +275,7 @@ class AmbientSoundEngine {
       g.gain.linearRampToValueAtTime(0.14, t + 0.04);
       g.gain.exponentialRampToValueAtTime(0.0001, t + 0.95);
       osc.connect(g);
-      g.connect(ctx.destination);
+      g.connect(worldOut(ctx));
       osc.start(t);
       osc.stop(t + 1.0);
     });

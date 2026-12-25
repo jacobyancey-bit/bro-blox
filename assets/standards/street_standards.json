@@ -1,0 +1,714 @@
+{
+  "_doc": "Street & town SSOT: MUTCD road signs (sizes, shapes, colours, legends), sign posts and mounting heights, fire hydrants (NFPA 291 flow-class colours, AWWA C502 outlet heights), bollards and streetlights. Units: inches unless the key says ft. Read by blender/scripts/_shared/street.py, build_factory_signage.py, build_factory_street_furniture.py and tests/test_phase12_pipeline.py. Street names are generic placeholders.",
+  "sources": [
+    "FHWA MUTCD 11th ed. (2023) Table 2B-1 conventional-road sign sizes (R1-1 STOP 30 in / 36 in multi-lane; R1-2 YIELD 36 in; R2-1 speed limit 24 x 30 in; R6-1 ONE WAY 36 x 12 in; R7-1 no parking 12 x 18 in), Table 2C-2 (W11-2 pedestrian 30 in), Table 7B-1 (S1-1 school 36 in), Section 2D.45 street name signs (6 in plate for 25 mph and below)",
+    "MUTCD 2A.18: mounting height >= 7 ft to the bottom of the sign where parking or pedestrian movements occur (5 ft rural)",
+    "MUTCD Table 2A-5 / Sign colours (red, white, black, yellow, fluorescent yellow-green, green)",
+    "Perforated square steel tube sign posts (ASTM A653 / A1011), 2 in x 12 ga typical; U-channel 3 lb/ft",
+    "NFPA 291 Recommended Practice for Fire Flow Testing and Marking of Hydrants, 5.1: bonnet/cap colour by rated capacity (AA light blue >= 1500 gpm, A green 1000-1499, B orange 500-999, C red < 500)",
+    "AWWA C502 dry-barrel hydrants: two 2-1/2 in hose nozzles, one 4-1/2 in pumper nozzle, 1-1/2 in pentagonal operating nut; outlets >= 18 in above finished grade",
+    "Steel pipe bollards: 6 in Sch 40 (6.625 in OD) concrete-filled, 36-48 in exposed (ADA 36 in min clear between)",
+    "IES RP-8 roadway lighting: roadway luminaire mounting height 25-40 ft; pedestrian post-top 10-16 ft",
+    "APBP Essentials of Bike Parking (2015): inverted-U rack, 2 points of contact, 36 in tall, 1.5-2.375 in tube, 36 in between racks (parking_standards.lot_items.bike_rack)",
+    "Municipal 32 gal steel-slat litter + recycling receptacles (paired, dome lids, side-door liner access), openings within the ADA 308 48 in reach",
+    "2010 ADA Standards 602 drinking fountains: low spout <= 36 in AFF with 27 in knee clearance (602.2 + 306), high spout 38-43 in (602.4); 211.2 one of each",
+    "2010 ADA Standards 703.5 visual signs + 307 protruding objects: wayfinding map panel centred 60 in AFF, leading edges <= 4 in between 27 and 80 in",
+    "2010 ADA Standards 810.2-810.3 bus stops: 96 in deep x 60 in boarding pad, shelter with a 30 x 48 in clear space fully inside; route ID + schedule case",
+    "NEMA TS 2 / ITE ATC signal controller cabinets: base-mount 'P44' class about 44 W x 26 D x 56 H in on a concrete pad, louvered vents, police panel door",
+    "MUTCD 11th ed. 4D.15 / 4D.12: vehicle signal heads 12 in lenses, 15-19 ft from the pavement to the bottom of the housing (overhead), backplates with a 1-3 in yellow retroreflective border; mast arms 20-45 ft on a 1 ft dia pole",
+    "MUTCD 11th ed. 4I (pedestrian signals): 16 x 18 in WALK person / DONT WALK hand + countdown, 7-10 ft above the sidewalk; 4K APS push button 42 in (traffic_standards.signals.pedestrian), 10 in from the curb side, arrow + vibrotactile",
+    "MUTCD 11th ed. 4L (rectangular rapid-flashing beacons): two yellow LED rectangles >= 7 x 3 in, side by side, between the W11-2 sign and the W16-7P arrow plaque; pedestrian push button + solar panel",
+    "FHWA HEC-22 (3rd ed.) curb-opening inlets: 4-6 ft throat in the curb face, 2 x 3 ft grate in the gutter, depressed gutter, precast box about 4 ft deep, 15 in outlet pipe",
+    "MUTCD 3B.18 high-visibility (continental) crosswalk: 24 in bars on 24 in gaps across a 10 ft crosswalk (parking_standards.crossings), 90 mil thermoplastic",
+    "Combined curb + gutter (6 in barrier curb, 24 in gutter pan, 1:12 pan slope) cast in 10 ft sections with 1/2 in expansion joints",
+    "2010 ADA 406 + 705 / PROWAG R304: perpendicular curb ramp 1:12 max running slope, 2% cross slope, 48 in wide, 1:10 flares, 24 in truncated-dome detectable warning (parking_standards.curb_ramps)",
+    "Residential concrete sidewalk: 5 ft wide x 4 in thick, broom finish, control joints every 5 ft, 2% cross slope (parking_standards.sidewalks)",
+    "MUTCD 11th ed. Part 6 (temporary traffic control): 6K.02 cones >= 28 in with two retroreflective white bands (6 in band 3-4 in from the top, 4 in band 2 in below); 6K.04 Type 3 barricade, 3 rails 8-12 in wide, >= 4 ft long, alternating orange + white 6 in stripes at 45 deg, >= 5 ft tall; 6F.16 W20-1 ROAD WORK AHEAD 48 in diamond, black on fluorescent orange, portable stand bottom >= 1 ft",
+    "Temporary construction fence: 6 x 10 ft galvanized chain-link panels (2 in mesh, 11.5 ga, 1-5/8 in frame), weighted stands + panel clamps (ASTM F567 practice)",
+    "Steel trench plate: 1 in plate spanning the trench with >= 12 in bearing each side, pinned, asphalt wedge ramp at the edges, 2 lifting holes (DOT temporary trench-plate practice)",
+    "USPS-B-1118 cluster box unit, Type I (16 customer doors, 2 parcel lockers, outgoing slot, rear-load master door) on a pedestal; customer locks 28-67 in AFF, accessible locks <= 48 in (ADA 308)",
+    "Little League / ASBA youth field practice: backstop >= 20 ft behind home plate, 3-panel chain-link backstop with 30 deg wings, 12-16 ft tall with a 45 deg hood, 9 ga mesh, Sch 40 posts",
+    "AASHTO LRFD Guide Specifications for the Design of Pedestrian Bridges (2009): 90 psf live load, 42 in rail (54 in for bikes), openings that reject a 4 in sphere below 34 in; ADA 405 running slope <= 5% (flat deck)",
+    "Open-air timber park pavilion: 8 x 8 posts on concrete piers, glulam beams, 6:12 gable roof with standing-seam metal, 4 in slab, 9 ft eave (IBC 2021 Group A-5, open structure)",
+    "ASTM F1487-21 + CPSC Public Playground Safety Handbook (2010): 5-12 composite structure, platforms > 30 in need guardrails (>= 29 in for 2-5 / 38 in for 5-12), > 48 in protective barriers, 6 ft use zone of impact-attenuating surfacing (ASTM F1292)",
+    "Civic monuments (generic, fictional town): dressed granite obelisk on a stepped plinth; masonry entry gateway sign with stone cap, planter bed and uplights (local sign code: <= 6 ft tall, 12 ft wide in the right-of-way setback)"
+  ],
+  "colors": {
+    "red": [
+      0.72,
+      0.06,
+      0.08
+    ],
+    "white": [
+      0.95,
+      0.95,
+      0.95
+    ],
+    "black": [
+      0.04,
+      0.04,
+      0.04
+    ],
+    "yellow": [
+      0.98,
+      0.78,
+      0.05
+    ],
+    "fyg": [
+      0.72,
+      0.9,
+      0.1
+    ],
+    "green": [
+      0.0,
+      0.42,
+      0.22
+    ],
+    "steel": [
+      0.62,
+      0.64,
+      0.66
+    ],
+    "orange": [
+      0.98,
+      0.42,
+      0.05
+    ]
+  },
+  "signs": {
+    "stop_30": {
+      "code": "R1-1",
+      "shape": "octagon",
+      "w": 30,
+      "bg": "red",
+      "border": "white",
+      "legend": [
+        "STOP"
+      ],
+      "fg": "white"
+    },
+    "stop_36": {
+      "code": "R1-1",
+      "shape": "octagon",
+      "w": 36,
+      "bg": "red",
+      "border": "white",
+      "legend": [
+        "STOP"
+      ],
+      "fg": "white"
+    },
+    "yield_36": {
+      "code": "R1-2",
+      "shape": "triangle_down",
+      "w": 36,
+      "bg": "white",
+      "border": "red",
+      "border_in": 6,
+      "legend": [
+        "YIELD"
+      ],
+      "fg": "red"
+    },
+    "speed_limit_25": {
+      "code": "R2-1",
+      "shape": "rect",
+      "w": 24,
+      "h": 30,
+      "bg": "white",
+      "border": "black",
+      "legend": [
+        "SPEED",
+        "LIMIT",
+        "25"
+      ],
+      "fg": "black"
+    },
+    "one_way_36x12": {
+      "code": "R6-1",
+      "shape": "rect",
+      "w": 36,
+      "h": 12,
+      "bg": "black",
+      "border": "white",
+      "legend": [
+        "ONE WAY"
+      ],
+      "fg": "black",
+      "arrow": "white"
+    },
+    "no_parking_12x18": {
+      "code": "R7-1",
+      "shape": "rect",
+      "w": 12,
+      "h": 18,
+      "bg": "white",
+      "border": "red",
+      "legend": [
+        "NO",
+        "PARKING"
+      ],
+      "fg": "red"
+    },
+    "ped_crossing_30": {
+      "code": "W11-2",
+      "shape": "diamond",
+      "w": 30,
+      "bg": "yellow",
+      "border": "black",
+      "symbol": "pedestrian",
+      "fg": "black"
+    },
+    "school_36": {
+      "code": "S1-1",
+      "shape": "pentagon",
+      "w": 36,
+      "bg": "fyg",
+      "border": "black",
+      "symbol": "children",
+      "fg": "black"
+    },
+    "street_name_30": {
+      "code": "D3-1",
+      "shape": "blade",
+      "w": 30,
+      "h": 6,
+      "bg": "green",
+      "border": "white",
+      "legend": [
+        "MAPLE ST"
+      ],
+      "legend2": [
+        "OAK AVE"
+      ],
+      "fg": "white"
+    }
+  },
+  "posts": {
+    "square_2in_12ft": {
+      "kind": "square",
+      "size_in": 2.0,
+      "len_ft": 12,
+      "embed_ft": 3
+    },
+    "u_channel_10ft": {
+      "kind": "u_channel",
+      "size_in": 2.0,
+      "len_ft": 10,
+      "embed_ft": 3
+    }
+  },
+  "mounting": {
+    "urban_min_ft": 7.0,
+    "rural_min_ft": 5.0,
+    "used": "urban_min_ft"
+  },
+  "hydrants": {
+    "class_aa": {
+      "gpm_min": 1500,
+      "bonnet": "light_blue"
+    },
+    "class_a": {
+      "gpm_min": 1000,
+      "bonnet": "green_hyd"
+    },
+    "class_b": {
+      "gpm_min": 500,
+      "bonnet": "orange"
+    },
+    "class_c": {
+      "gpm_min": 0,
+      "bonnet": "red"
+    }
+  },
+  "hydrant_body": {
+    "height_in": 34,
+    "barrel_od_in": 8.5,
+    "hose_nozzle_in": 2.5,
+    "pumper_nozzle_in": 4.5,
+    "nut_in": 1.5,
+    "barrel_rgb": [
+      0.95,
+      0.75,
+      0.1
+    ],
+    "hose_outlet_height_in": 20,
+    "pumper_outlet_height_in": 19
+  },
+  "hydrant_bonnet_rgb": {
+    "light_blue": [
+      0.35,
+      0.65,
+      0.95
+    ],
+    "green_hyd": [
+      0.1,
+      0.6,
+      0.25
+    ],
+    "orange": [
+      0.95,
+      0.5,
+      0.08
+    ],
+    "red": [
+      0.8,
+      0.08,
+      0.06
+    ]
+  },
+  "bollards": {
+    "steel_6in_42": {
+      "kind": "steel",
+      "od_in": 6.625,
+      "h_in": 42,
+      "rgb": [
+        0.98,
+        0.78,
+        0.05
+      ]
+    },
+    "removable_4in_36": {
+      "kind": "removable",
+      "od_in": 4.5,
+      "h_in": 36,
+      "rgb": [
+        0.15,
+        0.16,
+        0.18
+      ]
+    },
+    "concrete_12in_36": {
+      "kind": "concrete",
+      "od_in": 12,
+      "h_in": 36,
+      "rgb": [
+        0.7,
+        0.69,
+        0.66
+      ]
+    }
+  },
+  "streetlights": {
+    "cobra_30ft": {
+      "kind": "cobra",
+      "mount_ft": 30,
+      "arm_ft": 8,
+      "arms": 1
+    },
+    "cobra_twin_30ft": {
+      "kind": "cobra",
+      "mount_ft": 30,
+      "arm_ft": 6,
+      "arms": 2
+    },
+    "post_top_12ft": {
+      "kind": "post_top",
+      "mount_ft": 12,
+      "arm_ft": 0,
+      "arms": 0
+    }
+  },
+  "bands": {
+    "roadway_mount_ft": [
+      25,
+      40
+    ],
+    "pedestrian_mount_ft": [
+      10,
+      16
+    ],
+    "bollard_h_in": [
+      36,
+      48
+    ],
+    "hydrant_outlet_min_in": 18,
+    "_doc_hydrant": "AWWA C502 / local codes: centreline of the lowest outlet >= 18 in above finished grade"
+  },
+  "amenities": {
+    "bike_rack_u": {
+      "ref": "parking_standards.lot_items.bike_rack",
+      "tube_od_in": 2.375,
+      "w_in": 30,
+      "flange_in": [
+        6,
+        4,
+        0.375
+      ],
+      "anchors": 4,
+      "rgb": [
+        0.15,
+        0.17,
+        0.2
+      ]
+    },
+    "bin_trash_recycle": {
+      "cans": [
+        "trash",
+        "recycle"
+      ],
+      "gal": 32,
+      "dia_in": 24,
+      "h_in": 40,
+      "slat_in": [
+        1.5,
+        0.25
+      ],
+      "slats": 24,
+      "opening_h_in": 34,
+      "rgb": {
+        "trash": [
+          0.12,
+          0.2,
+          0.14
+        ],
+        "recycle": [
+          0.12,
+          0.25,
+          0.55
+        ]
+      },
+      "lid_rgb": [
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "fountain_hilo": {
+      "low_spout_in": 36,
+      "high_spout_in": 41,
+      "knee_in": 27,
+      "bowl_in": [
+        14,
+        12
+      ],
+      "pedestal_in": [
+        10,
+        10
+      ],
+      "spacing_in": 30,
+      "bottle_filler": true,
+      "rgb": [
+        0.25,
+        0.32,
+        0.42
+      ]
+    },
+    "kiosk_wayfinding": {
+      "w_in": 36,
+      "d_in": 10,
+      "h_in": 84,
+      "panel_in": [
+        30,
+        40
+      ],
+      "panel_center_in": 60,
+      "roof_in": 4,
+      "rgb": [
+        0.16,
+        0.24,
+        0.2
+      ]
+    },
+    "bus_shelter": {
+      "l_in": 144,
+      "d_in": 60,
+      "h_in": 96,
+      "post_in": 3,
+      "glass_t_in": 0.375,
+      "bench_in": [
+        72,
+        16,
+        18
+      ],
+      "clear_in": [
+        30,
+        48
+      ],
+      "pad_in": [
+        96,
+        60
+      ],
+      "rgb": [
+        0.2,
+        0.22,
+        0.25
+      ]
+    },
+    "mailbox_cbu_16": {
+      "asset_id": "ext_mailbox_cbu_16",
+      "w_in": 30,
+      "d_in": 18,
+      "cab_h_in": 34,
+      "ped_h_in": 28,
+      "doors": 16,
+      "parcel": 2,
+      "rgb": [
+        0.62,
+        0.6,
+        0.55
+      ]
+    }
+  },
+  "signals": {
+    "signal_cabinet": {
+      "w_in": 44,
+      "d_in": 26,
+      "h_in": 56,
+      "pad_in": [
+        60,
+        40,
+        6
+      ],
+      "rgb": [
+        0.72,
+        0.74,
+        0.74
+      ]
+    },
+    "signal_mast_arm": {
+      "pole_h_ft": 22,
+      "pole_dia_in": 12,
+      "arm_ft": 35,
+      "heads": 3,
+      "head_clear_ft": 16,
+      "lens_in": "traffic_standards.signals.heads.lens_in",
+      "backplate_border_in": 2,
+      "rgb": [
+        0.3,
+        0.32,
+        0.34
+      ]
+    },
+    "signal_ped_head": {
+      "post_h_ft": 10,
+      "post_dia_in": 4.5,
+      "head_in": [
+        18,
+        10,
+        18
+      ],
+      "head_bottom_ft": 7.5,
+      "button_h_in": "traffic_standards.signals.pedestrian.button_h_in",
+      "rgb": [
+        0.1,
+        0.1,
+        0.1
+      ]
+    },
+    "rrfb_beacon": {
+      "post_h_ft": 12,
+      "post_dia_in": 4.5,
+      "light_in": [
+        7,
+        3
+      ],
+      "sign": "ped_crossing_30",
+      "sign_bottom_ft": 7,
+      "solar_in": [
+        20,
+        14
+      ],
+      "button_h_in": 42,
+      "rgb": [
+        0.7,
+        0.72,
+        0.74
+      ]
+    }
+  },
+  "civil": {
+    "catch_basin_curb": {
+      "throat_ft": 5,
+      "opening_h_in": 6,
+      "grate_in": [
+        24,
+        36
+      ],
+      "box_in": [
+        48,
+        36,
+        48
+      ],
+      "depression_in": 2,
+      "outlet_in": 15
+    },
+    "crosswalk_ladder": {
+      "ref": "parking_standards.crossings",
+      "road_w_ft": 32,
+      "thickness_in": 0.09
+    },
+    "curb_gutter": {
+      "len_ft": 10,
+      "curb_h_in": 6,
+      "curb_top_in": 6,
+      "gutter_in": 24,
+      "base_in": 18,
+      "pan_slope": 0.083
+    },
+    "curb_ramp": {
+      "ref": "parking_standards.curb_ramps",
+      "curb_h_in": 6,
+      "slab_t_in": 4
+    },
+    "sidewalk_5ft": {
+      "ref": "parking_standards.sidewalks",
+      "len_ft": 20,
+      "t_in": 4
+    }
+  },
+  "work_zone": {
+    "cone_28in": {
+      "asset_id": "site_cone_28in",
+      "h_in": 28,
+      "base_in": 14,
+      "band_top_in": [
+        6,
+        3.5
+      ],
+      "band_low_in": [
+        4,
+        2
+      ]
+    },
+    "barricade_type3": {
+      "asset_id": "site_barricade_type3",
+      "rail_in": [
+        72,
+        8
+      ],
+      "rails": 3,
+      "h_in": 60,
+      "stripe_in": 6,
+      "sandbags": 2
+    },
+    "fence_chainlink_6ft": {
+      "asset_id": "site_fence_chainlink_6ft",
+      "panel_in": [
+        120,
+        72
+      ],
+      "frame_od_in": 1.625,
+      "mesh_in": 2,
+      "stand_in": [
+        24,
+        8,
+        4
+      ]
+    },
+    "trench_plate": {
+      "asset_id": "site_trench_plate",
+      "plate_in": [
+        72,
+        120,
+        1.0
+      ],
+      "bearing_in": 12,
+      "wedge_in": 12
+    },
+    "sign_road_work_ahead": {
+      "asset_id": "sign_road_work_ahead",
+      "code": "W20-1",
+      "w_in": 48,
+      "legend": [
+        "ROAD",
+        "WORK",
+        "AHEAD"
+      ],
+      "letter_in": 6,
+      "bottom_in": 12,
+      "stand_spread_in": 40
+    }
+  },
+  "parks": {
+    "ballfield_backstop": {
+      "asset_id": "park_ballfield_backstop",
+      "center_w_ft": 20,
+      "wing_w_ft": 12,
+      "wing_deg": 30,
+      "h_ft": 14,
+      "hood_ft": 4,
+      "post_od_in": 4.0,
+      "mesh_in": 2
+    },
+    "footbridge": {
+      "asset_id": "park_footbridge",
+      "span_ft": 30,
+      "w_ft": 8,
+      "rail_in": 42,
+      "baluster_gap_in": 3.5,
+      "beam_in": [
+        6.75,
+        24
+      ],
+      "deck_in": [
+        5.5,
+        1.5
+      ]
+    },
+    "pavilion_24x16": {
+      "asset_id": "park_pavilion_24x16",
+      "l_ft": 24,
+      "w_ft": 16,
+      "eave_ft": 9,
+      "pitch": 0.5,
+      "post_in": 7.5,
+      "beam_in": [
+        5.5,
+        12
+      ],
+      "slab_in": 4,
+      "overhang_in": 18
+    },
+    "playground_set": {
+      "asset_id": "park_playground_set",
+      "deck_in": 48,
+      "deck_ft": [
+        5,
+        5
+      ],
+      "guard_in": 38,
+      "slide_len_ft": 10,
+      "post_in": 4.5,
+      "use_zone_ft": 6,
+      "roof": true
+    },
+    "monument_obelisk": {
+      "asset_id": "town_monument_obelisk",
+      "h_ft": 16,
+      "base_ft": 2.5,
+      "plinth_ft": [
+        6,
+        4.5,
+        3
+      ],
+      "step_in": [
+        12,
+        8
+      ],
+      "inscription": [
+        "FOUNDERS",
+        "EST. 1912"
+      ]
+    },
+    "monument_gateway": {
+      "asset_id": "town_monument_gateway",
+      "w_ft": 12,
+      "h_ft": 5.5,
+      "d_ft": 2,
+      "cap_in": 6,
+      "panel_ft": [
+        8,
+        2.5
+      ],
+      "name": [
+        "WELCOME TO",
+        "MAPLE HOLLOW"
+      ],
+      "planter_ft": [
+        16,
+        5
+      ]
+    }
+  }
+}

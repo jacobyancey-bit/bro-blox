@@ -103,11 +103,9 @@ parent_to(flush, root)
 parent_to(add_empty("Socket_Seat_01", (0.0, -0.28, 1.45)), root)
 parent_to(add_collider_box("Collider_Box_01", (1.6, 2.3, 2.6), (0.0, 0.0, 1.3)), root)
 
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

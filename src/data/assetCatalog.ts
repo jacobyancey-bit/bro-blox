@@ -9,7 +9,9 @@
  *  - Every third-party catalog entry must appear in CREDITS.md by name and sourceUrl.
  */
 
-export type CatalogLicence = 'CC0-1.0' | 'Royalty-Free-Sonniss' | 'Project-Original';
+/** Public-Domain-US-Gov: USGS / USDA data (no rights reserved). ODbL-1.0: OpenStreetMap - needs the in-game credit
+ *  "(c) OpenStreetMap contributors" and, if the derived map database is ever distributed separately, share-alike. */
+export type CatalogLicence = 'CC0-1.0' | 'Royalty-Free-Sonniss' | 'Project-Original' | 'Public-Domain-US-Gov' | 'ODbL-1.0';
 
 export interface CatalogAsset {
   id: string;
@@ -139,6 +141,137 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
       '(mannequin removed, simplified to ~7k tris, positions + normals only): mint_bob ← bob-haircut, mint_short_shag ← low-poly-short-hairstyle, ' +
       'mint_spiky ← anime-boy-spiky-hairstyle, mint_long_layered ← long-female-hairstyle, mint_long_anime ← anime-girl-long-hairstyle, ' +
       'mint_twin_tails ← anime-girl-twin-tails-hairstyle.',
+  },
+  {
+    id: 'model-car-parts-mint',
+    name: 'mint.gg Free 3D Models: Car Parts',
+    kind: 'model',
+    path: 'models/car_parts',
+    author: 'mint.gg',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://mint.gg/free-3d-models',
+    usedInStep: 1,
+    notes:
+      'Placeable loose car parts (src/data/assets/car_parts.ts). Scaled to real sizes, printed marks painted out and textures reduced ' +
+      'by blender/scripts/phase12_vehicles/build_factory_imported_parts.py from the FBX downloads in assets/imported/car_parts.',
+  },
+  {
+    id: 'model-figures-mint',
+    name: 'mint.gg Free 3D Models: Display Figures',
+    kind: 'model',
+    path: 'models/figures',
+    author: 'mint.gg',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://mint.gg/free-3d-models',
+    usedInStep: 1,
+    notes:
+      'Placeable shelf figures (src/data/assets/figures.ts). Scaled to collectible size, simplified, textures reduced and stands added ' +
+      'by blender/scripts/phase12_vehicles/build_factory_imported_parts.py from the downloads in assets/imported/figures.',
+  },
+  {
+    id: 'model-home-items-mint',
+    name: 'mint.gg Free 3D Models: Household Items',
+    kind: 'model',
+    path: 'models/home_items',
+    author: 'mint.gg',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://mint.gg/free-3d-models',
+    usedInStep: 1,
+    notes:
+      'Placeable appliances, furniture sets and outdoor items (src/data/assets/home_items.ts). Scaled to real sizes, textures reduced ' +
+      'by blender/scripts/phase12_vehicles/build_factory_imported_parts.py from the downloads in assets/imported/home_items.',
+  },
+  {
+    id: 'model-mini-rooms-mint',
+    name: 'mint.gg Free 3D Models: Mini Rooms',
+    kind: 'model',
+    path: 'models/mini_rooms',
+    author: 'mint.gg',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://mint.gg/free-3d-models',
+    usedInStep: 1,
+    notes:
+      'Miniature shelf rooms (src/data/assets/home_items.ts). Scaled to 18 in, simplified, textures reduced ' +
+      'by blender/scripts/phase12_vehicles/build_factory_imported_parts.py from the downloads in assets/imported/mini_rooms.',
+  },
+  {
+    id: 'model-avatars-mint',
+    name: 'mint.gg Free 3D Models: Avatars',
+    kind: 'model',
+    path: 'models/avatars',
+    author: 'mint.gg, Hearth & Beam',
+    licence: 'CC0-1.0',
+    sourceUrl: 'https://mint.gg/free-3d-models',
+    usedInStep: 1,
+    notes:
+      'Avatar bodies, heads and hairstyles (src/engine/avatarRules.ts), rebuilt with a shared skeleton by blender/scripts/avatars ' +
+      'from the downloads in assets/imported/figures and assets/imported/hair. Hats, glasses, earrings and face jewelry are project originals.',
+  },
+  {
+    id: 'audio-town-voices',
+    name: 'Townspeople voices (recorded with Kokoro-82M, Apache-2.0)',
+    kind: 'audio',
+    path: 'audio/voices',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'https://huggingface.co/hexgrad/Kokoro-82M',
+    usedInStep: 1,
+    notes: 'Our own lines (src/engine/downtown/chats.ts, missions.ts), spoken by the Apache-2.0 Kokoro model on this computer: scripts/voices.',
+  },
+  {
+    id: 'model-town-cars',
+    name: 'Hearth & Beam Approved Town Cars',
+    kind: 'model',
+    path: 'models/town_cars',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Drivable copies of the owner-approved cars (src/engine/vehicleRules.ts), made by scripts/town_cars.mjs.',
+  },
+  {
+    id: 'audio-town-songs',
+    name: 'Hearth & Beam Town Songs',
+    kind: 'audio',
+    path: 'audio/town_songs',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Radio station and music player songs written by our own composer (src/engine/downtown/composer.ts).',
+  },
+  {
+    id: 'model-lod',
+    name: 'Hearth & Beam Far-Away Shapes',
+    kind: 'model',
+    path: 'models/lod',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Lighter far-away copies of our own models, listed in public/models/lod/index.json.',
+  },
+  {
+    id: 'model-town-kit',
+    name: 'Hearth & Beam Town Kit',
+    kind: 'model',
+    path: 'models/town_kit.glb',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Light copies of our own roof, rain and planting pieces for the downtown demo, made by scripts/town_kit.mjs.',
+  },
+  {
+    id: 'model-town-lite',
+    name: 'Hearth & Beam Town Light Shapes',
+    kind: 'model',
+    path: 'models/town_lite.glb',
+    author: 'Hearth & Beam, with shapes from the CC0 models listed in CREDITS.md',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Lighter shapes of models already in this catalog, for the downtown town\'s own copies, made by scripts/town_lite.sh.',
   },
   // --- Quaternius 3D Asset Packs (CC0 1.0 Public Domain — https://quaternius.com/) ---
   {
@@ -456,6 +589,39 @@ export const EXTRA_PUBLIC_ASSETS: CatalogAsset[] = [
   },
 
   // --- Project-Generated Terrain Maps, Manifests & Guides ---
+  {
+    id: 'data-terrain-huntsville-big-spring',
+    name: 'Huntsville Big Spring Park real terrain (heightmap, splat, squares, map features)',
+    kind: 'data',
+    path: 'terrain/huntsville_big_spring',
+    author: 'USGS 3DEP + USDA NAIP (public domain); OpenStreetMap contributors (features)',
+    licence: 'ODbL-1.0',
+    sourceUrl: 'https://www.openstreetmap.org/copyright',
+    usedInStep: 1,
+    notes: 'Built by scripts/geo/build_area.py. Heights/splat from USGS 3DEP (public domain); features.json from OSM (ODbL 1.0): credit "(c) OpenStreetMap contributors" in the game credits. Brand/shop/contact tags stripped.',
+  },
+  {
+    id: 'data-houses-cells',
+    name: 'House plan cell exports',
+    kind: 'data',
+    path: 'houses',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'Generated from assets/houses/*.json by the house pipeline.',
+  },
+  {
+    id: 'models-demo-houses',
+    name: 'Assembled demo houses (game GLB)',
+    kind: 'model',
+    path: 'models/demo',
+    author: 'Hearth & Beam',
+    licence: 'Project-Original',
+    sourceUrl: 'local',
+    usedInStep: 1,
+    notes: 'blender/scripts/demo/assemble_house.py output (shell + factory products).',
+  },
   {
     id: 'data-terrain-baked',
     name: 'Maple Creek Baked Heightmap & Splat Data',

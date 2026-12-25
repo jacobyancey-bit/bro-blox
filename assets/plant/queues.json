@@ -1,0 +1,2111 @@
+{
+  "_doc": "Durable plant queues (Q1-Q4). failed: auto-filled by `plant.py workers`. fixed: an agent fixed the cause in a factory/standard and moved it here (`plant.py queue fixed`). The next `plant.py workers --run` rebuilds fixed items: pass -> history, fail -> failed (attempts + 1).",
+  "failed": {},
+  "fixed": {},
+  "history": [
+    {
+      "id": "land_ground_gravel_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_mud_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_mulch_4x4",
+      "event": "passed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "where": "blender/scripts/_shared/flora.py",
+      "note": "ground_slab: rounded lip, no hidden flat bottom (smooth gate)",
+      "attempts": 1
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "fix_failed",
+      "utc": "2026-12-22T06:11:45+00:00",
+      "attempts": 1,
+      "detail": "QA build_error"
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "fixed",
+      "utc": "2026-12-22T06:12:12+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "note": "grass skin verts built inside the spiral loop (IndexError)"
+    },
+    {
+      "id": "ava_body_classic_a",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_classic_b",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_kid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_petite",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_a_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_a_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_a_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_b_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_b_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_classic_b_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_kid_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_kid_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_kid_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_petite_base",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_petite_mid",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_cage_petite_outer",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_a_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_classic_b_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_ear_pointed",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_ear_round",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_kid_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_foot_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_foot_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_forearm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_forearm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_five_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_five_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_four_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_four_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_mitten_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_hand_mitten_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_head",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_neck",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_pelvis",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_shin_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_shin_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_thigh_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_thigh_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_torso",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_upperarm_l",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_petite_upperarm_r",
+      "event": "failed",
+      "utc": "2026-12-22T06:41:51+00:00",
+      "detail": "QA geometry"
+    },
+    {
+      "id": "ava_body_classic_a",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_body_classic_b",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_body_kid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_body_petite",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_a_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_a_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_a_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_b_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_b_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_classic_b_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_kid_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_kid_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_kid_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_petite_base",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_petite_mid",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_cage_petite_outer",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_a_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_classic_b_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_ear_pointed",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_ear_round",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_kid_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_foot_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_foot_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_forearm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_forearm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_five_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_five_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_four_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_four_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_mitten_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_hand_mitten_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_head",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_neck",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_pelvis",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_shin_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_shin_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_thigh_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_thigh_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_torso",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_upperarm_l",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "ava_petite_upperarm_r",
+      "event": "fixed",
+      "utc": "2026-12-22T06:43:27+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py"
+    },
+    {
+      "id": "land_ground_sod_roll",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/phase12_vehicles/build_factory_ground_cover.py",
+      "note": "grass skin verts built inside the spiral loop (IndexError)",
+      "attempts": 2
+    },
+    {
+      "id": "ava_body_classic_a",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_body_classic_b",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_body_kid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_body_petite",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_a_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_a_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_a_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_b_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_b_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_classic_b_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_kid_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_kid_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_kid_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_petite_base",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_petite_mid",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_cage_petite_outer",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_a_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_classic_b_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_ear_pointed",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_ear_round",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_kid_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_foot_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_foot_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_forearm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_forearm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_five_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_five_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_four_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_four_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_mitten_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_hand_mitten_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_head",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_neck",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_pelvis",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_shin_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_shin_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_thigh_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_thigh_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_torso",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_upperarm_l",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    },
+    {
+      "id": "ava_petite_upperarm_r",
+      "event": "passed",
+      "utc": "2026-12-22T07:07:58+00:00",
+      "where": "blender/scripts/audit/geometry_audit.py",
+      "note": "audit/render glTF imports disable_bone_shape (importer invented an Icosphere); seam-end plug caps in build_factory_avatar_body.py",
+      "attempts": 1
+    }
+  ]
+}

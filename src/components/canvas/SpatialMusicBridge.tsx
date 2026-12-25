@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import * as THREE from 'three';
 import { useFrame, useThree } from '@react-three/fiber';
 import { useGameStore } from '../../store/useGameStore';
+import { useInteractiveAssetsStore } from '../../store/useInteractiveAssetsStore';
 import { useMusicPlayerStore } from '../../store/useMusicPlayerStore';
 import { musicPlayerEngine, type SpatialAudioMode } from '../../engine/musicPlayerEngine';
 import { cameraHandoff } from '../../engine/cameraHandoff';
@@ -22,7 +23,7 @@ export const SpatialMusicBridge: React.FC = () => {
 
   useFrame(() => {
     const drivingId = useGameStore.getState().drivingVehicleId;
-    const isDrivingCar = drivingId === 'pickup' || drivingId === 'hatchback';
+    const isDrivingCar = drivingId === 'pickup' || drivingId === 'hatchback' || !!useInteractiveAssetsStore.getState().drivingVehicleUid;
     const mp3 = useMusicPlayerStore.getState();
 
     let desiredMode: SpatialAudioMode = 'headphones';
@@ -36,7 +37,7 @@ export const SpatialMusicBridge: React.FC = () => {
         z: cameraHandoff.playerPos.z,
       };
     } else {
-      if (wasDrivingCarRef.current && mp3.isPlaying && mp3.leaveCarStereoOn && parkedCarRef.current) {
+      if (wasDrivingCarRef.current && mp3.isPlaying && mp3.leaveCarStereoOn && !mp3.headphonesOn && parkedCarRef.current) {
         const dist = Math.hypot(
           camera.position.x - parkedCarRef.current.x,
           camera.position.z - parkedCarRef.current.z

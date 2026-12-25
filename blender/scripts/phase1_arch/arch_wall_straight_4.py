@@ -110,11 +110,9 @@ col_1 = add_collider_box("Collider_Box_01", size=(4.0, 0.5, 8.0), center=(0.0, 0
 parent_to(col_1, root)
 
 # Export glTF 2.0 (Three.js +Y up, +Z forward)
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

@@ -15,6 +15,9 @@ import { BRUSH_SIZES, type BrushSize } from '../../engine/worldTiles/areaTools';
 import { isLinearDragSpec } from '../../engine/interactiveSnap';
 import { isGarageDoorSpecId } from '../../engine/garageDoorRules';
 import { isInstrumentSpecId } from '../../engine/instrumentAudio';
+import { DOWNTOWN_ACTIVE } from '../../engine/downtown/flag';
+import { deliveredPrice } from '../../engine/downtown/economy';
+import { useDowntownStore } from '../../store/useDowntownStore';
 import { AssetThumbnail } from './AssetThumbnail';
 
 interface DockCardItem {
@@ -45,6 +48,7 @@ export const CozyBottomDock: React.FC<CozyBottomDockProps> = ({ open, onSetOpen 
   const [searchQuery, setSearchQuery] = useState('');
   const [hoveredCard, setHoveredCard] = useState<DockCardItem | null>(null);
   const shelfRef = useRef<HTMLDivElement>(null);
+  const bag = useDowntownStore((s) => s.bag);
 
   const placingSpecId = useInteractiveAssetsStore((s) => s.placingSpecId);
   const snapEnabled = useInteractiveAssetsStore((s) => s.snapEnabled);
@@ -346,6 +350,11 @@ export const CozyBottomDock: React.FC<CozyBottomDockProps> = ({ open, onSetOpen 
                     >
                       {card.shortLabel}
                     </span>
+                    {DOWNTOWN_ACTIVE && card.kind === 'asset' && (
+                      <span className="-mt-1 text-[11px] font-semibold tabular-nums text-[#6d5b47]">
+                        {bag[card.id] ? `${bag[card.id]} in bag` : `${deliveredPrice(card.id)} coins`}
+                      </span>
+                    )}
                   </button>
                 );
               })

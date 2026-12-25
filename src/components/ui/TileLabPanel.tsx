@@ -3,6 +3,8 @@
  * (approval step, asset, grid, camera, reset). Polls at 10 Hz; it never drives the scene per frame.
  */
 import React, { useEffect, useState } from 'react';
+import { DOWNTOWN_ACTIVE } from '../../engine/downtown/flag';
+import { DowntownHud } from './DowntownHud';
 import { WALL_E, WALL_N, WALL_S, WALL_W, type PlaceCheck, type Rotation, type TileData } from '../../types/worldTiles';
 import { useWorldTileStore } from '../../store/useWorldTileStore';
 import { useTileLabStore, type LabCameraMode } from '../../store/useTileLabStore';
@@ -181,7 +183,7 @@ export const TileLabPanel: React.FC = () => {
   const transitionOverlay = useTileLabStore((s) => s.transitionOverlay);
   const camera = useTileLabStore((s) => s.camera);
   const devInspectorOpen = useTileLabStore((s) => s.devInspectorOpen);
-  const [dockOpen, setDockOpen] = useState(true);
+  const [dockOpen, setDockOpen] = useState(!DOWNTOWN_ACTIVE);
   const palette = useWorldTileStore((s) => s.palette);
   const assetId = useWorldTileStore((s) => s.assetId);
   const rotation = useWorldTileStore((s) => s.rotation);
@@ -258,6 +260,7 @@ export const TileLabPanel: React.FC = () => {
 
   return (
     <>
+      {DOWNTOWN_ACTIVE && <DowntownHud />}
       <CozyTopBar dockOpen={dockOpen} onSetDockOpen={setDockOpen} />
       {!playingInstrumentUid && <CozyBottomDock open={dockOpen} onSetOpen={setDockOpen} />}
       <CozyRadialWheel />
@@ -888,6 +891,10 @@ export const TileLabPanel: React.FC = () => {
               <span className="rounded-lg bg-[#76967a] px-2 py-0.5 font-mono text-[11px] font-extrabold text-white">
                 {ghostReadout.dragLengthFt} ft · {ghostReadout.dragCount} seg
               </span>
+            ) : ghostReadout?.problem ? (
+              <span data-testid="ghost-problem" className="rounded-lg bg-[#f8dcd6] px-2 py-0.5 text-[11px] font-bold text-[#9a2f20]">
+                {ghostReadout.problem}
+              </span>
             ) : ghostReadout?.snapped && ghostReadout.snapLabel ? (
               <span className="rounded-lg bg-[#e6efe7] px-2 py-0.5 text-[11px] font-bold text-[#46694b]">
                 {ghostReadout.snapLabel}
@@ -920,9 +927,11 @@ export const TileLabPanel: React.FC = () => {
           onMouseDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
-            useInteractiveAssetsStore
-              .getState()
-              .togglePart(activePrompt.uid, activePrompt.nodeName, activePrompt.label);
+            // Same as pressing E: a vehicle is entered and a workbench opened, not toggled like a drawer.
+            const ia = useInteractiveAssetsStore.getState();
+            if (activePrompt.nodeName === '__drive__') ia.startEnterVehicle(activePrompt.uid);
+            else if (activePrompt.nodeName === '__customize__') ia.selectAssetForCustomize(activePrompt.uid);
+            else ia.togglePart(activePrompt.uid, activePrompt.nodeName, activePrompt.label);
           }}
           className={`pointer-events-auto fixed left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#d8ccb6] bg-[#fcf7ee]/96 px-4 py-2 font-sans text-xs font-bold text-[#4a3b2c] shadow-[0_8px_24px_rgba(74,59,44,0.2)] backdrop-blur-md transition hover:bg-white ${
             dockOpen ? 'bottom-[190px]' : 'bottom-16'

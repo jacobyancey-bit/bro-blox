@@ -1,0 +1,25 @@
+{
+ "_doc": "NPC characters for the demo town: the neutral avatar mannequin (avatar_standards classes, UAL1 skeleton) dressed by layered clothing that conforms to the fit cages, plus role gear. No faces, no logos, fictional employers only (L2).",
+ "_sources": {
+  "mutcd_6e": "MUTCD Part 6 flagger control: STOP/SLOW paddle octagonal, at least 18 in wide with letters at least 6 in high (STOP white on red, SLOW black on orange), on a rigid staff giving at least 6 ft to the bottom of the sign; flaggers wear high-visibility safety apparel",
+  "ansi_isea_107": "ANSI/ISEA 107-2020 Type R Class 2 high-visibility vest: fluorescent yellow-green background, retroreflective bands at least 1.38 in wide encircling the torso",
+  "ansi_z89_1": "ANSI/ISEA Z89.1 Type I Class E hard hat: full shell with brim and crown ridge over a suspension"
+ },
+ "colors": {
+  "shirt": [0.42, 0.45, 0.5],
+  "pants": [0.2, 0.26, 0.38],
+  "boots": [0.3, 0.2, 0.12],
+  "vest": [0.78, 0.96, 0.12],
+  "band": [0.82, 0.83, 0.85],
+  "hat": [0.98, 0.5, 0.08],
+  "stop": [0.78, 0.06, 0.06],
+  "slow": [0.98, 0.5, 0.05],
+  "white": [0.96, 0.96, 0.94],
+  "black": [0.05, 0.05, 0.06],
+  "staff": [0.85, 0.82, 0.3]
+ },
+ "items": {
+  "npc_flagger": {"family": "flagger", "class": "classic_a", "hands": "four", "ring": 24, "clothes_layer": "base", "vest_layer": "outer",
+                  "paddle_in": 18, "letters_in": 6, "sign_bottom_ft": 6.0, "band_w_in": 2.0, "band_t": [0.32, 0.58], "source": "mutcd_6e"}
+ }
+}

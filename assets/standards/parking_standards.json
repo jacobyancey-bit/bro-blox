@@ -1,0 +1,105 @@
+{
+  "_doc": "Parking lots, parking garages, striping, accessible parking, carts, curb ramps, sidewalks, crossings and vehicle-to-garage fit. Inches unless a key says _ft. Feeds the parking / cart / walk-network lines and the town layout (demo_town.json). Fictional makes only (L2).",
+  "_sources": {
+    "ada": "2010 ADA Standards for Accessible Design: 208 (parking space counts), 502 (parking spaces, access aisles, vertical clearance, signs), 402-406 (accessible routes, ramps, curb ramps), 705 (detectable warnings)",
+    "prowag": "US Access Board PROWAG (2023 final rule): R203 pedestrian access route width, R304 curb ramps, R305 detectable warnings, R306 crossings",
+    "mutcd": "MUTCD 11th ed. (2023): 3B.16 stop lines, 3B.18 crosswalk markings, 3B.19 parking space markings, 3B.20 pavement word/symbol markings, 2B R7-8 reserved parking sign, 3A.05 marking colours",
+    "uli": "ULI / NPA Dimensions of Parking (6th ed.): stall + aisle modules by angle; parking structure clear heights and ramp slopes",
+    "ibc": "IBC 2021 406.4 public parking garages: 7 ft clear height minimum",
+    "irc": "IRC 2021 R309 garages; DASMA 102 / manufacturer garage door sizes",
+    "carts": "Typical North American shopping cart dimensions (retail fixture catalogues); cart corral sizing by stall count"
+  },
+  "stalls": {
+    "standard_90": {"w_ft": 9.0, "l_ft": 18.0, "aisle_two_way_ft": 24.0, "why": "ULI 90-degree module 60-62 ft (18 + 24 + 18)"},
+    "compact_90": {"w_ft": 8.0, "l_ft": 16.0, "aisle_two_way_ft": 24.0, "max_share": 0.3, "why": "compact stalls signed COMPACT, no more than 30% of a lot"},
+    "angled_60": {"w_ft": 9.0, "l_ft": 18.0, "depth_ft": 19.5, "aisle_one_way_ft": 16.0, "why": "60-degree one-way module, main street angled parking"},
+    "angled_45": {"w_ft": 9.0, "l_ft": 18.0, "depth_ft": 17.5, "aisle_one_way_ft": 13.0},
+    "parallel": {"w_ft": 8.0, "l_ft": 22.0, "end_l_ft": 20.0, "why": "MUTCD 3B.19 parallel stalls; end stalls shorter"},
+    "large_vehicle": {"w_ft": 12.0, "l_ft": 40.0, "aisle_ft": 30.0, "why": "box / bucket / derrick trucks at the work-site lot"},
+    "tractor_trailer": {"w_ft": 12.0, "l_ft": 75.0, "pull_through": true, "why": "53 ft trailer + tractor, pull-through so it never backs out"},
+    "ev": {"w_ft": 9.0, "l_ft": 18.0, "charger_offset_in": 18, "sign": "EV CHARGING ONLY", "why": "charger on a 6 in curb or bollard-protected island at the stall head"}
+  },
+  "accessible": {
+    "count_table": [[1, 25, 1], [26, 50, 2], [51, 75, 3], [76, 100, 4], [101, 150, 5], [151, 200, 6], [201, 300, 7], [301, 400, 8], [401, 500, 9]],
+    "count_table_doc": "[min stalls, max stalls, accessible stalls required] ADA 208.2; 1 of every 6 accessible stalls (at least one) is van accessible (208.2.4)",
+    "car_stall_w_in": 96, "car_aisle_w_in": 60,
+    "van_options": [{"stall_w_in": 132, "aisle_w_in": 60}, {"stall_w_in": 96, "aisle_w_in": 96}],
+    "aisle_marking": "hatched white or blue diagonal lines at 36 in max spacing; NO PARKING painted in the aisle (502.3.3)",
+    "aisle_side": "either side; van aisle on the passenger side when angled (502.3.4)",
+    "vertical_clearance_van_in": 98, "vertical_clearance_doc": "ADA 502.5: 98 in at the van stall, its aisle and the route to it",
+    "slope_max": "1:48 in stall and aisle (502.4)",
+    "location": "shortest accessible route to an accessible entrance (208.3.1)",
+    "symbol": {"colour": "white on blue (MUTCD accessible symbol)", "size_in": 60, "where": "centred in the stall, 12-24 in from the stall end"},
+    "sign": {"id": "R7-8", "size_in": [12, 18], "bottom_min_in": 60, "plaque_van": "R7-8P VAN ACCESSIBLE", "post": "street_post_u_channel", "where": "at the head of the stall, readable with a vehicle parked (502.6)"}
+  },
+  "striping": {
+    "line_w_in": 4, "line_colour": "white", "doc": "MUTCD 3B.19: 4-6 in solid white stall lines; yellow only for no-parking / fire lanes and centre lines",
+    "double_line_gap_in": 18, "double_line_doc": "hairpin / double stall lines 18 in apart keep doors from dinging",
+    "wheel_stop": {"l_in": 72, "w_in": 6, "h_in": 5, "from_stall_end_in": 30, "anchors": 2, "colour": "concrete grey, yellow ends"},
+    "arrows": {"len_ft": 8, "where": "aisle entries and one-way aisles"},
+    "stop_bar": {"w_in": 24, "doc": "MUTCD 3B.16: 12-24 in solid white, 4 ft before the crosswalk"},
+    "fire_lane": {"colour": "red curb", "text": "FIRE LANE NO PARKING", "w_ft": 20, "doc": "IFC 503.2.1: 20 ft clear width"},
+    "walkway_hatch": {"w_ft": 6, "bars_in": 12, "gap_in": 24, "colour": "white", "doc": "painted pedestrian walkway through a lot to the store door"},
+    "curb_paint": {"red": "no parking (hydrant 15 ft each side, fire lane)", "yellow": "commercial loading", "white": "passenger loading", "green": "short-term", "blue": "accessible"},
+    "paint": {"type": "waterborne traffic paint + glass beads", "thick_mil": 15, "retroreflective": true}
+  },
+  "lot_items": {
+    "light_pole": {"h_ft": 25, "spacing_ft": 80, "base": "30 in concrete pier, 24 in exposed", "fc_avg": 1.0, "doc": "IES RP-20 parking lots ~1 fc average"},
+    "cart_corral": {"l_ft": 18, "w_in": 54, "h_in": 42, "carts": 20, "stalls_used": 1, "every_stalls": 40, "doc": "one corral per ~40 stalls, inside a stall at aisle ends"},
+    "landscape_island": {"w_ft": 9, "l_ft": 18, "every_stalls": 10, "curb_h_in": 6},
+    "bike_rack": {"type": "inverted U", "spacing_in": 36, "h_in": 36, "clear_in": 24},
+    "bollard": "street_bollard: storefront protection where stalls face the building",
+    "speed_bump": {"h_in": 3, "w_ft": 12, "paint": "yellow chevrons"},
+    "loading_zone": {"w_ft": 12, "l_ft": 35, "clear_h_ft": 14, "paint": "yellow LOADING ONLY"}
+  },
+  "garage_structure": {
+    "clear_h_in": 84, "clear_h_doc": "IBC 406.4.1: 7 ft min clear height to the lowest projection",
+    "van_level_clear_h_in": 98, "entry_clearance_bar": "hanging bar at the entry at the posted clearance",
+    "floor_to_floor_ft": 10.5, "span_ft": 60, "column_grid_ft": [30, 60],
+    "ramp_parking_slope": 0.05, "ramp_speed_slope_max": 0.15, "ramp_transition": "half-slope 10 ft transitions at top and bottom",
+    "signs": ["CLEARANCE 7'-0\"", "level numbers on every column", "UP / DOWN / EXIT", "stall row letters"],
+    "core": "stair + elevator core at the entrance side; accessible stalls on the ground level by the core",
+    "guard_h_in": 42, "vehicle_barrier": "IBC 406.4.3 barrier 6000 lb at 18-27 in"
+  },
+  "curb_ramps": {
+    "running_slope_max": 0.0833, "cross_slope_max": 0.02, "width_min_in": 48, "width_min_doc": "PROWAG R304.5.1 48 in (ADA 406 36 in min in sites)",
+    "flare_slope_max": 0.10, "landing_in": [48, 48], "detectable_warning": {"depth_in": 24, "width": "full ramp width", "domes_in": {"dia_base": 0.9, "h": 0.2, "spacing": 2.35}, "colour": "contrasting (yellow)"},
+    "where": "every crosswalk end, lot-to-sidewalk edge on the accessible route, cart-corral path to the store",
+    "types": ["perpendicular", "parallel", "blended transition", "depressed corner"]
+  },
+  "sidewalks": {
+    "residential_w_ft": 5, "main_street_w_ft": 10, "min_par_w_in": 48, "passing_space_ft": [5, 5], "passing_every_ft": 200,
+    "cross_slope_max": 0.02, "planting_strip_ft": 4, "driveway_apron": "walk stays level across the apron at 2% cross slope; the ramp is in the strip",
+    "joints_ft": 5, "surface": "broom-finished concrete"
+  },
+  "crossings": {
+    "crosswalk_types": {"transverse": {"lines_w_in": 12, "gap_ft": 6}, "continental": {"bar_w_in": 24, "bar_gap_in": 24, "doc": "high-visibility, MUTCD 3B.18"}},
+    "crosswalk_w_ft": 10, "stop_bar_back_ft": 4,
+    "signs": ["W11-2 pedestrian crossing at uncontrolled crossings", "R1-1 STOP at controlled corners"],
+    "signals": "pedestrian signal heads with countdown and push button (APS) where signalised",
+    "nav_rule": "NPCs, players and carts cross only at crosswalks or painted walkways; ramps at both ends"
+  },
+  "carts": {
+    "standard": {"l_in": 38, "w_in": 22, "h_in": 40, "basket_l_in": 32, "basket_cuft": 4.2, "bottom_rack": true, "child_seat": true, "nest_in": 9, "casters": 4, "front_swivel": true, "load_lb": 300},
+    "small": {"l_in": 30, "w_in": 18, "h_in": 38, "basket_cuft": 2.1, "nest_in": 7},
+    "flatbed": {"l_in": 48, "w_in": 24, "h_in": 36, "deck_h_in": 12, "load_lb": 1000, "why": "hardware store lumber cart"},
+    "hand_basket": {"l_in": 17, "w_in": 12, "h_in": 9, "carry": true},
+    "store_cart_bay": {"rows": 2, "carts_per_row": 15, "where": "inside the entry vestibule"},
+    "physics": "pushed from the handle; items placed in the basket ride with it; ramps needed at curbs (no casters over a 6 in curb)"
+  },
+  "garages": {
+    "residential": {
+      "single": {"bay_ft": [12, 22], "doors": [[9, 7], [10, 8]], "ceiling_ft": 8},
+      "double": {"bay_ft": [22, 22], "doors": [[16, 7], [16, 8]], "alt_doors": "two 9x7", "ceiling_ft": 8},
+      "triple": {"bay_ft": [32, 24], "doors": [[16, 7], [9, 7]], "ceiling_ft": 9},
+      "tall_bay": {"bay_ft": [14, 40], "doors": [[12, 14]], "ceiling_ft": 16, "why": "RV / pickup with ladder rack / tall work van"},
+      "ceiling_over_door_in": 12, "ceiling_over_door_doc": "torsion spring headroom 12 in (low-headroom track 4.5 in)"
+    },
+    "commercial": {
+      "service_bay": {"doors": [[14, 14], [16, 16]], "bay_ft": [16, 60], "ceiling_ft": 20, "lift": "2-post 10,000 lb or a pit", "why": "bucket / derrick / box trucks and tractors"},
+      "loading_dock_door": [[9, 10]],
+      "door_margin_in": {"width": 12, "height": 12}
+    },
+    "fit_rule": "a vehicle enters only if door width >= body width + 12 in (mirrors folded), door height >= vehicle height incl. racks + 3 in residential / 12 in commercial, ceiling above, and the bay leaves 36 in at the driver door and 30 in walk front + rear; otherwise park outside with the reason"
+  }
+}

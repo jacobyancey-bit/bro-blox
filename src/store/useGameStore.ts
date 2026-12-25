@@ -1,4 +1,6 @@
+import { setVoiceVolume } from '../engine/avatarVoice';
 import { create } from 'zustand';
+import { BOT_LOW_GFX } from '../testing/botFlags';
 import {
   BuilderTool,
   CameraPreset,
@@ -508,7 +510,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
     furnishRotationY: 0,
     furnishCustomGlb: null,
     timeOfDay: 'day',
-    graphicsQuality: 'ultra',
+    graphicsQuality: BOT_LOW_GFX ? 'fast' : 'ultra',
     showPhysicsDebug: false,
     cameraPresetRequest: null,
     wallFocusRequest: null,
@@ -560,6 +562,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
       set({
         mode,
         drawWallStart: null,
+        hoveredPart: null, // contextual HUD: the inspector opens on the next hover, not on a stale walking aim
         isPointerLocked: false,
         isCrouching: false,
         ...(mode === 'builder' ? { selectedFurnitureId: null, grabbedObject: null } : {}),
@@ -1082,6 +1085,7 @@ export const useGameStore = hmrSingleton('useGameStore', () =>
     toggleMute: () => {
       const next = !get().isMuted;
       soundFX.muted = next;
+      setVoiceVolume(next ? 0 : 0.8);
       set({ isMuted: next });
     },
     setHoveredPart: (hoveredPart) => set({ hoveredPart }),

@@ -1,0 +1,255 @@
+{
+  "_doc": "Aerospace SSOT (night backlog 'aerospace'). Light-aircraft CLASS archetypes (rounded, no copied designs, L2). Units: ft, lb, hp, in for tires/props, kt for speeds.",
+  "_source": {
+    "airfoils": "NACA 4-digit series (NACA Report 460): thickness/camber closed-form, public",
+    "tail": "tail volume coefficients for light aircraft: horizontal Vh 0.5-0.7, vertical Vv 0.02-0.05 (Raymer, Aircraft Design, typical values)",
+    "stall": "Vs = sqrt(2 W / (rho S CLmax)), sea level rho = 0.002377 slug/ft^3; 14 CFR 23 (pre-amendment 64) single-engine Vs0 <= 61 kt; 14 CFR 103 ultralight: empty <= 254 lb, fuel <= 5 US gal, stall <= 24 kt CAS, max level speed 55 kt",
+    "cg": "conventional light aircraft CG range ~15-35% of the mean aerodynamic chord (MAC)",
+    "tires": "aircraft tire sizes (TRA): 5.00-5 OD 14.2 in / W 5.0 in; 6.00-6 OD 17.5 in / W 6.3 in",
+    "props": "fixed-pitch 2-blade prop diameter by power class (typical light aircraft)",
+    "mass": "component weight shares and stations: classic light-aircraft group weight statement proportions (Raymer ch. 15 / Roskam Part V, rounded)"
+  },
+  "rho_slug_ft3": 0.002377,
+  "kt_per_fps": 0.592484,
+  "person_lb": 170,
+  "fuel_lb_gal": 6.0,
+  "tires": {
+    "500_5": {
+      "od_in": 14.2,
+      "w_in": 5.0,
+      "rim_in": 5
+    },
+    "600_6": {
+      "od_in": 17.5,
+      "w_in": 6.3,
+      "rim_in": 6
+    },
+    "ul_13x5": {
+      "od_in": 13.0,
+      "w_in": 5.0,
+      "rim_in": 6
+    }
+  },
+  "engines": {
+    "flat4_100": {
+      "name": "100 hp flat-four",
+      "hp": 100,
+      "dry_lb": 210,
+      "dims_in": [
+        31,
+        29,
+        23
+      ],
+      "prop_in": 69,
+      "cyl": 4
+    },
+    "flat4_180": {
+      "name": "180 hp flat-four",
+      "hp": 180,
+      "dry_lb": 290,
+      "dims_in": [
+        33,
+        32,
+        25
+      ],
+      "prop_in": 76,
+      "cyl": 4
+    },
+    "twin_2stroke_50": {
+      "name": "50 hp two-stroke twin",
+      "hp": 50,
+      "dry_lb": 80,
+      "dims_in": [
+        17,
+        15,
+        18
+      ],
+      "prop_in": 60,
+      "cyl": 2
+    }
+  },
+  "aircraft": {
+    "trainer_2": {
+      "name": "2-seat high-wing trainer",
+      "wing": "high",
+      "span_ft": 33.0,
+      "area_ft2": 160,
+      "taper": 1.0,
+      "dihedral_deg": 1.5,
+      "airfoil": "2412",
+      "length_ft": 23.5,
+      "fuse_d_ft": 3.6,
+      "mtow_lb": 1670,
+      "empty_lb": 1110,
+      "seats": 2,
+      "fuel_gal": 26,
+      "engine": "flat4_100",
+      "gear": "tricycle",
+      "tire": "500_5",
+      "cl_max": 1.6,
+      "vh": 0.65,
+      "vv": 0.04,
+      "struts": true,
+      "class": "part23_single"
+    },
+    "highwing_4": {
+      "name": "4-seat high-wing",
+      "wing": "high",
+      "span_ft": 36.0,
+      "area_ft2": 174,
+      "taper": 0.85,
+      "dihedral_deg": 1.7,
+      "airfoil": "2412",
+      "length_ft": 27.0,
+      "fuse_d_ft": 4.0,
+      "mtow_lb": 2450,
+      "empty_lb": 1680,
+      "seats": 4,
+      "fuel_gal": 53,
+      "engine": "flat4_180",
+      "gear": "tricycle",
+      "tire": "600_6",
+      "cl_max": 2.0,
+      "vh": 0.65,
+      "vv": 0.04,
+      "struts": true,
+      "class": "part23_single"
+    },
+    "lowwing_4": {
+      "name": "4-seat low-wing",
+      "wing": "low",
+      "span_ft": 35.0,
+      "area_ft2": 170,
+      "taper": 0.7,
+      "dihedral_deg": 6.0,
+      "airfoil": "4415",
+      "length_ft": 24.0,
+      "fuse_d_ft": 4.0,
+      "mtow_lb": 2550,
+      "empty_lb": 1650,
+      "seats": 4,
+      "fuel_gal": 50,
+      "engine": "flat4_180",
+      "gear": "tricycle",
+      "tire": "600_6",
+      "cl_max": 1.9,
+      "vh": 0.6,
+      "vv": 0.04,
+      "struts": false,
+      "canopy": true,
+      "class": "part23_single"
+    },
+    "ultralight": {
+      "name": "single-seat ultralight",
+      "wing": "high",
+      "span_ft": 30.0,
+      "area_ft2": 165,
+      "taper": 1.0,
+      "dihedral_deg": 2.0,
+      "airfoil": "4415",
+      "length_ft": 18.0,
+      "fuse_d_ft": 2.6,
+      "mtow_lb": 540,
+      "empty_lb": 250,
+      "seats": 1,
+      "fuel_gal": 5,
+      "engine": "twin_2stroke_50",
+      "gear": "tricycle",
+      "tire": "ul_13x5",
+      "cl_max": 1.8,
+      "vh": 0.5,
+      "vv": 0.035,
+      "struts": true,
+      "pusher": true,
+      "boom": true,
+      "class": "part103"
+    },
+    "glider": {
+      "name": "15 m single-seat glider",
+      "wing": "mid",
+      "span_ft": 49.2,
+      "area_ft2": 110,
+      "taper": 0.45,
+      "dihedral_deg": 3.0,
+      "airfoil": "4412",
+      "length_ft": 22.0,
+      "fuse_d_ft": 2.3,
+      "mtow_lb": 1100,
+      "empty_lb": 640,
+      "seats": 1,
+      "fuel_gal": 0,
+      "engine": null,
+      "gear": "monowheel",
+      "tire": "500_5",
+      "cl_max": 1.5,
+      "vh": 0.5,
+      "vv": 0.02,
+      "struts": false,
+      "canopy": true,
+      "class": "glider",
+      "_cl_doc": "flapped 15 m class CLmax ~1.5 (A5: 1.4 was the unflapped value and stalled above the class band)"
+    }
+  },
+  "bands": {
+    "wing_loading_lb_ft2": {
+      "part23_single": [
+        9,
+        17
+      ],
+      "part103": [
+        2,
+        5
+      ],
+      "glider": [
+        6,
+        11
+      ]
+    },
+    "stall_kt_max": {
+      "part23_single": 61,
+      "part103": 24,
+      "glider": 45
+    },
+    "cg_mac": [
+      0.15,
+      0.35
+    ],
+    "part103": {
+      "empty_lb_max": 254,
+      "fuel_gal_max": 5
+    }
+  },
+  "mass_fractions": {
+    "_doc": "empty weight = engine install (engine dry x 1.25: mount, prop, cowl, exhaust) + the rest split by share; station = fraction of fuselage length from the nose ('wing' = 40% of the wing MAC; pusher engines sit at 45%)",
+    "engine_install_factor": 1.25,
+    "engine_station": 0.06,
+    "pusher_engine_station": 0.45,
+    "rest": {
+      "fuselage": [
+        0.34,
+        0.42
+      ],
+      "wing": [
+        0.27,
+        "wing"
+      ],
+      "tail": [
+        0.06,
+        0.93
+      ],
+      "gear": [
+        0.08,
+        0.33
+      ],
+      "systems": [
+        0.25,
+        0.3
+      ]
+    },
+    "seat_rows": [
+      0.36,
+      0.5
+    ],
+    "fuel": "wing"
+  }
+}

@@ -1,0 +1,266 @@
+{
+ "fleet_bus_school": {
+  "lod1": "/models/lod/fleet_bus_school_lod1.glb",
+  "tris_full": 187840,
+  "tris_lod1": 107762,
+  "budget": 120000
+ },
+ "fleet_bus_transit_35": {
+  "lod1": "/models/lod/fleet_bus_transit_35_lod1.glb",
+  "tris_full": 159872,
+  "tris_lod1": 107811,
+  "budget": 120000
+ },
+ "fleet_tractor_daycab": {
+  "lod1": "/models/lod/fleet_tractor_daycab_lod1.glb",
+  "tris_full": 276292,
+  "tris_lod1": 107785,
+  "budget": 120000
+ },
+ "fleet_tractor_sleeper": {
+  "lod1": "/models/lod/fleet_tractor_sleeper_lod1.glb",
+  "tris_full": 274808,
+  "tris_lod1": 107768,
+  "budget": 120000
+ },
+ "fleet_trailer_flatbed_48": {
+  "lod1": "/models/lod/fleet_trailer_flatbed_48_lod1.glb",
+  "tris_full": 175396,
+  "tris_lod1": 107918,
+  "budget": 120000
+ },
+ "fleet_trailer_lowboy": {
+  "lod1": "/models/lod/fleet_trailer_lowboy_lod1.glb",
+  "tris_full": 231212,
+  "tris_lod1": 107839,
+  "budget": 120000
+ },
+ "fleet_trailer_van_53": {
+  "lod1": "/models/lod/fleet_trailer_van_53_lod1.glb",
+  "tris_full": 180232,
+  "tris_lod1": 107849,
+  "budget": 120000
+ },
+ "fleet_truck_box_26_liftgate": {
+  "lod1": "/models/lod/fleet_truck_box_26_liftgate_lod1.glb",
+  "tris_full": 220880,
+  "tris_lod1": 107751,
+  "budget": 120000
+ },
+ "fleet_truck_bucket_55": {
+  "lod1": "/models/lod/fleet_truck_bucket_55_lod1.glb",
+  "tris_full": 256224,
+  "tris_lod1": 107717,
+  "budget": 120000
+ },
+ "fleet_truck_digger_derrick": {
+  "lod1": "/models/lod/fleet_truck_digger_derrick_lod1.glb",
+  "tris_full": 315480,
+  "tris_lod1": 107675,
+  "budget": 120000
+ },
+ "fleet_truck_drywall_boom": {
+  "lod1": "/models/lod/fleet_truck_drywall_boom_lod1.glb",
+  "tris_full": 290320,
+  "tris_lod1": 107677,
+  "budget": 120000
+ },
+ "fleet_truck_dump_tandem": {
+  "lod1": "/models/lod/fleet_truck_dump_tandem_lod1.glb",
+  "tris_full": 249920,
+  "tris_lod1": 107772,
+  "budget": 120000
+ },
+ "fleet_truck_fire_engine": {
+  "lod1": "/models/lod/fleet_truck_fire_engine_lod1.glb",
+  "tris_full": 275160,
+  "tris_lod1": 107697,
+  "budget": 120000
+ },
+ "fleet_truck_flatbed_26": {
+  "lod1": "/models/lod/fleet_truck_flatbed_26_lod1.glb",
+  "tris_full": 207540,
+  "tris_lod1": 107778,
+  "budget": 120000
+ },
+ "fleet_truck_service_electric": {
+  "lod1": "/models/lod/fleet_truck_service_electric_lod1.glb",
+  "tris_full": 243484,
+  "tris_lod1": 107777,
+  "budget": 120000
+ },
+ "fleet_truck_service_plumb": {
+  "lod1": "/models/lod/fleet_truck_service_plumb_lod1.glb",
+  "tris_full": 259788,
+  "tris_lod1": 107667,
+  "budget": 120000
+ },
+ "fleet_truck_tow_wrecker": {
+  "lod1": "/models/lod/fleet_truck_tow_wrecker_lod1.glb",
+  "tris_full": 223204,
+  "tris_lod1": 107667,
+  "budget": 120000
+ },
+ "forklift_lpg_5000": {
+  "lod1": "/models/lod/forklift_lpg_5000_lod1.glb",
+  "tris_full": 45236,
+  "tris_lod1": 35934,
+  "budget": 40000
+ },
+ "land_shrub_round_3": {
+  "lod1": "/models/lod/land_shrub_round_3_lod1.glb",
+  "tris_full": 252480,
+  "tris_lod1": 134950,
+  "budget": 150000
+ },
+ "land_tree_birch_mature": {
+  "lod1": "/models/lod/land_tree_birch_mature_lod1.glb",
+  "tris_full": 513896,
+  "tris_lod1": 134794,
+  "budget": 150000
+ },
+ "land_tree_birch_old": {
+  "lod1": "/models/lod/land_tree_birch_old_lod1.glb",
+  "tris_full": 566660,
+  "tris_lod1": 134862,
+  "budget": 150000
+ },
+ "land_tree_birch_sapling": {
+  "lod1": "/models/lod/land_tree_birch_sapling_lod1.glb",
+  "tris_full": 171112,
+  "tris_lod1": 134926,
+  "budget": 150000
+ },
+ "land_tree_birch_young": {
+  "lod1": "/models/lod/land_tree_birch_young_lod1.glb",
+  "tris_full": 250176,
+  "tris_lod1": 134914,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_mature": {
+  "lod1": "/models/lod/land_tree_coconut_palm_mature_lod1.glb",
+  "tris_full": 337000,
+  "tris_lod1": 134974,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_old": {
+  "lod1": "/models/lod/land_tree_coconut_palm_old_lod1.glb",
+  "tris_full": 344360,
+  "tris_lod1": 134982,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_sapling": {
+  "lod1": "/models/lod/land_tree_coconut_palm_sapling_lod1.glb",
+  "tris_full": 237080,
+  "tris_lod1": 134982,
+  "budget": 150000
+ },
+ "land_tree_coconut_palm_young": {
+  "lod1": "/models/lod/land_tree_coconut_palm_young_lod1.glb",
+  "tris_full": 296520,
+  "tris_lod1": 134975,
+  "budget": 150000
+ },
+ "land_tree_maple_mature": {
+  "lod1": "/models/lod/land_tree_maple_mature_lod1.glb",
+  "tris_full": 569548,
+  "tris_lod1": 134620,
+  "budget": 150000
+ },
+ "land_tree_maple_old": {
+  "lod1": "/models/lod/land_tree_maple_old_lod1.glb",
+  "tris_full": 663860,
+  "tris_lod1": 134922,
+  "budget": 150000
+ },
+ "land_tree_maple_sapling": {
+  "lod1": "/models/lod/land_tree_maple_sapling_lod1.glb",
+  "tris_full": 188696,
+  "tris_lod1": 134912,
+  "budget": 150000
+ },
+ "land_tree_maple_young": {
+  "lod1": "/models/lod/land_tree_maple_young_lod1.glb",
+  "tris_full": 304920,
+  "tris_lod1": 134838,
+  "budget": 150000
+ },
+ "land_tree_oak_mature": {
+  "lod1": "/models/lod/land_tree_oak_mature_lod1.glb",
+  "tris_full": 486172,
+  "tris_lod1": 134867,
+  "budget": 150000
+ },
+ "land_tree_oak_old": {
+  "lod1": "/models/lod/land_tree_oak_old_lod1.glb",
+  "tris_full": 566660,
+  "tris_lod1": 134862,
+  "budget": 150000
+ },
+ "land_tree_oak_sapling": {
+  "lod1": "/models/lod/land_tree_oak_sapling_lod1.glb",
+  "tris_full": 161048,
+  "tris_lod1": 134962,
+  "budget": 150000
+ },
+ "land_tree_oak_young": {
+  "lod1": "/models/lod/land_tree_oak_young_lod1.glb",
+  "tris_full": 279872,
+  "tris_lod1": 134924,
+  "budget": 150000
+ },
+ "land_tree_pine_mature": {
+  "lod1": "/models/lod/land_tree_pine_mature_lod1.glb",
+  "tris_full": 202260,
+  "tris_lod1": 134808,
+  "budget": 150000
+ },
+ "land_tree_pine_old": {
+  "lod1": "/models/lod/land_tree_pine_old_lod1.glb",
+  "tris_full": 322984,
+  "tris_lod1": 134774,
+  "budget": 150000
+ },
+ "land_tree_pine_sapling": {
+  "lod1": "/models/lod/land_tree_pine_sapling_lod1.glb",
+  "tris_full": 265960,
+  "tris_lod1": 134956,
+  "budget": 150000
+ },
+ "land_tree_pine_young": {
+  "lod1": "/models/lod/land_tree_pine_young_lod1.glb",
+  "tris_full": 291288,
+  "tris_lod1": 134857,
+  "budget": 150000
+ },
+ "land_tree_spruce_mature": {
+  "lod1": "/models/lod/land_tree_spruce_mature_lod1.glb",
+  "tris_full": 283128,
+  "tris_lod1": 134804,
+  "budget": 150000
+ },
+ "land_tree_spruce_old": {
+  "lod1": "/models/lod/land_tree_spruce_old_lod1.glb",
+  "tris_full": 251216,
+  "tris_lod1": 134860,
+  "budget": 150000
+ },
+ "land_tree_spruce_sapling": {
+  "lod1": "/models/lod/land_tree_spruce_sapling_lod1.glb",
+  "tris_full": 259072,
+  "tris_lod1": 134844,
+  "budget": 150000
+ },
+ "land_tree_spruce_young": {
+  "lod1": "/models/lod/land_tree_spruce_young_lod1.glb",
+  "tris_full": 283728,
+  "tris_lod1": 134934,
+  "budget": 150000
+ },
+ "wh_pallet_stack_10": {
+  "lod1": "/models/lod/wh_pallet_stack_10_lod1.glb",
+  "tris_full": 53280,
+  "tris_lod1": 35960,
+  "budget": 40000
+ }
+}

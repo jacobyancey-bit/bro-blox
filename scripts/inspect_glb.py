@@ -3,7 +3,14 @@ import sys
 from pathlib import Path
 import bpy
 
+from mathutils import Vector
+
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+out_json = Path("final_check.json")
+if "--out" in argv:
+    i = argv.index("--out")
+    out_json = Path(argv[i + 1])
+    argv = argv[:i] + argv[i + 2:]
 glb_paths = [Path(p) for p in argv]
 
 out = []
@@ -14,7 +21,7 @@ for p in glb_paths:
         out.append(info)
         continue
 
-    bpy.ops.import_scene.gltf(filepath=str(p))
+    bpy.ops.import_scene.gltf(filepath=str(p), disable_bone_shape=True)
     meshes = [o for o in bpy.data.objects if o.type == "MESH"]
     verts = sum(len(o.data.vertices) for o in meshes)
     polys = sum(len(o.data.polygons) for o in meshes)
@@ -24,9 +31,8 @@ for p in glb_paths:
     xs, ys, zs = [], [], []
     for o in meshes:
         for c in o.bound_box:
-            mw = o.matrix_world @ bpy.mathutils.Vector(c) if hasattr(bpy, "mathutils") else None
-            xs.append(c[0]); ys.append(c[1]); zs.append(c[2])
-    _ = mw
+            w = o.matrix_world @ Vector(c)
+            xs.append(w.x); ys.append(w.y); zs.append(w.z)
     dims = [
         round(max(xs) - min(xs), 4) if xs else 0.0,
         round(max(ys) - min(ys), 4) if ys else 0.0,
@@ -43,6 +49,7 @@ for p in glb_paths:
     })
     out.append(info)
 
-Path("final_check.json").write_text(json.dumps(out, indent=2), encoding="utf-8")
+out_json.parent.mkdir(parents=True, exist_ok=True)
+out_json.write_text(json.dumps(out, indent=2), encoding="utf-8")
 for row in out:
     print(row)

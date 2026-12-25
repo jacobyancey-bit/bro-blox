@@ -214,6 +214,8 @@ export const DEFAULT_TILE_ASSETS: readonly TileAssetDef[] = [
   { id: 'table_lamp', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
   { id: 'vase', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'solid', stackable: true },
   { id: 'painting', layer: 'object', footprint: { w: 1, d: 1 }, collisionTier: 'none', wallMount: true },
+  // Building floors (levels.ts): climbs one 8 ft floor over 12 ft toward -Z at rotation 0; walked on, not a wall.
+  { id: 'stairs', layer: 'object', footprint: { w: 3, d: 12 }, collisionTier: 'none' },
 ];
 
 export function createDefaultTileRegistry(): TileAssetRegistry {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useHudStore } from '../../store/useHudStore';
 import { Download, FlaskConical, RotateCcw, Upload, X } from 'lucide-react';
 import { buildTestSaveFixtures, TestSaveSnapshot } from '../../testing/testSaveFixtures';
 import {
@@ -22,6 +23,7 @@ import { isAuthoredSquare, squareBadgeText } from '../../world/squareStream';
  */
 export const TestSaveDrawer: React.FC = () => {
   const [open, setOpen] = useState(false);
+  const hudAll = useHudStore((st) => st.allPanels);
   // Phase 7: the square the avatar is in (stream mode), for the HUD badge and Export square.
   const streamCenter = useSquareStreamStore((s) => s.center);
   const [status, setStatus] = useState(() => getTestSaveStatus());
@@ -124,8 +126,9 @@ export const TestSaveDrawer: React.FC = () => {
 
   return (
     <>
-      {/* Clean square / stream Export action pill when ?square= is active */}
-      {IS_SQUARE_MODE && !open && (
+      {/* Square / stream dev pill when ?square= is active. Contextual HUD: the Export/Reset dev buttons show only with
+          All panels on; the stream badge stays (square-stream QA reads it). */}
+      {IS_SQUARE_MODE && !open && (hudAll || SQUARE_STREAM_ACTIVE) && (
         <div
           data-hud="true"
           data-square-export-bar="true"
@@ -147,6 +150,7 @@ export const TestSaveDrawer: React.FC = () => {
               {`Square (${ACTIVE_WORLD_SQUARE?.sx ?? 0},${ACTIVE_WORLD_SQUARE?.sz ?? 0})`}
             </span>
           )}
+          {hudAll && (<>
           <button
             type="button"
             onClick={handleExportSquare}
@@ -164,6 +168,7 @@ export const TestSaveDrawer: React.FC = () => {
             <RotateCcw className="w-3 h-3" />
             Reset to baseline
           </button>
+          </>)}
         </div>
       )}
       {/* Active Test Save Banner Pill (always visible while in a test fixture so real save is never forgotten) */}

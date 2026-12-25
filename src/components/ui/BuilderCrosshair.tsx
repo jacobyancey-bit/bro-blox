@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAvatarCreatorStore } from '../../store/useAvatarCreatorStore';
 import { useGameStore } from '../../store/useGameStore';
 import { useDealershipStore } from '../../store/useDealershipStore';
@@ -8,6 +8,14 @@ import { NEIGHBORHOOD_JOBS } from '../../data/jobs';
 export const BuilderCrosshair: React.FC = () => {
   const mode = useGameStore((s) => s.mode);
   const isPointerLocked = useGameStore((s) => s.isPointerLocked);
+  // Contextual HUD: the 'click to look around' hint shows for a few seconds each time the cursor is freed, then fades.
+  const [lookHint, setLookHint] = useState(true);
+  useEffect(() => {
+    if (isPointerLocked) return;
+    setLookHint(true);
+    const t = setTimeout(() => setLookHint(false), 5000);
+    return () => clearTimeout(t);
+  }, [isPointerLocked]);
   const isCrouching = useGameStore((s) => s.isCrouching);
   const activeTool = useGameStore((s) => s.activeTool);
   const nearbyDoorId = useGameStore((s) => s.nearbyDoorId);
@@ -104,7 +112,7 @@ export const BuilderCrosshair: React.FC = () => {
 
       {/* Contextual Prompts Right Below Crosshair */}
       <div className="mt-4 flex flex-col items-center gap-1.5">
-        {!isPointerLocked && (
+        {!isPointerLocked && lookHint && (
           <div className="bg-[#3c2f2f]/88 text-[#fff8ee] text-xs font-extrabold px-3.5 py-1.5 rounded-full shadow-lg border border-[#7c6655]">
             Click anywhere to look around • Press Esc to pick tools &amp; colors
           </div>

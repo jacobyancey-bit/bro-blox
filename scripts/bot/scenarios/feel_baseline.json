@@ -1,0 +1,105 @@
+{
+ "id": "feel_baseline",
+ "url": "square=0,0&traffic=0",
+ "steps": [
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "teleport",
+   "x": 0,
+   "z": 34,
+   "yaw": 0
+  },
+  {
+   "do": "faceToward",
+   "dx": 0,
+   "dz": 20
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "record"
+  },
+  {
+   "do": "walkTo",
+   "dx": 0,
+   "dz": 20,
+   "tol": 1.5
+  },
+  {
+   "do": "wait",
+   "ms": 800
+  },
+  {
+   "do": "measure",
+   "name": "walk_straight"
+  },
+  {
+   "do": "faceToward",
+   "dx": 0,
+   "dz": 0
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "record"
+  },
+  {
+   "do": "walkTo",
+   "dx": 0,
+   "dz": 0,
+   "tol": 1.5,
+   "run": true
+  },
+  {
+   "do": "wait",
+   "ms": 800
+  },
+  {
+   "do": "measure",
+   "name": "run_back"
+  },
+  {
+   "do": "faceToward",
+   "dx": 12,
+   "dz": 2
+  },
+  {
+   "do": "wait",
+   "ms": 1500
+  },
+  {
+   "do": "record"
+  },
+  {
+   "do": "walkTo",
+   "dx": 12,
+   "dz": 2,
+   "tol": 1.5
+  },
+  {
+   "do": "walkTo",
+   "dx": 12,
+   "dz": 14,
+   "tol": 1.5
+  },
+  {
+   "do": "wait",
+   "ms": 800
+  },
+  {
+   "do": "measure",
+   "name": "turn_90"
+  },
+  {
+   "do": "snap",
+   "name": "end"
+  }
+ ]
+}

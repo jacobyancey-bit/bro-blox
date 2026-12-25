@@ -1,0 +1,70 @@
+{
+  "_doc": "Step stools and ladders as carry + climb tools, their duty ratings and labels, and how vehicles store them. Inches unless _ft. Feeds the ladder line, the carry system (carry_standards.json) and the transport factory racks. Fictional makes only (L2).",
+  "_sources": {
+    "ansi_a14_1": "ANSI-ASC A14.1-2017 wood ladders",
+    "ansi_a14_2": "ANSI-ASC A14.2-2017 portable metal ladders (aluminium)",
+    "ansi_a14_5": "ANSI-ASC A14.5-2017 portable reinforced plastic (fibreglass) ladders",
+    "ansi_a14_7": "ANSI-ASC A14.7-2011 mobile ladder stands and platforms (rolling warehouse ladders)",
+    "ansi_a14_9": "ANSI-ASC A14.9 attic ladders (folding / sliding, 250 lb)",
+    "osha": "OSHA 29 CFR 1910.23 (general industry ladders) and 1926.1053 (construction): 4:1 angle, 3 ft past the landing, rung spacing 10-14 in, no standing on top cap / top step of a stepladder",
+    "dot": "FMCSA 49 CFR 393.100-136 cargo securement: tie-downs prevent shifting; working load limit >= half the cargo weight"
+  },
+  "duty": {
+    "III": {"lb": 200, "use": "light household"},
+    "II": {"lb": 225, "use": "medium commercial"},
+    "I": {"lb": 250, "use": "heavy industrial"},
+    "IA": {"lb": 300, "use": "extra heavy professional"},
+    "IAA": {"lb": 375, "use": "special duty professional"},
+    "label_doc": "duty sticker on the side rail: type, load, length, material, standard; danger stickers on the top cap and top step ('this is not a step')"
+  },
+  "materials": {
+    "aluminium": {"conductive": true, "weight_factor": 1.0, "use": "general use, never near power"},
+    "fibreglass": {"conductive": false, "weight_factor": 1.35, "colour": "yellow / orange rails", "use": "electrical and utility work (non-conductive rails)"},
+    "wood": {"conductive": false, "weight_factor": 1.4, "use": "era / farm; step stools"}
+  },
+  "items": {
+    "tool_step_stool_1": {"kind": "step_stool", "steps": 1, "h_in": 9, "base_in": [14, 11], "duty": "II", "material": "plastic", "folding": false, "carry": "one_hand"},
+    "tool_step_stool_2": {"kind": "step_stool", "steps": 2, "h_in": 18, "top_step_in": 18, "base_in": [20, 17], "duty": "I", "material": "steel", "folding": true, "carry": "one_hand"},
+    "tool_step_stool_3": {"kind": "step_stool", "steps": 3, "h_in": 32, "top_step_in": 27, "base_in": [22, 25], "duty": "I", "material": "steel", "folding": true, "handrail": true, "carry": "one_hand", "doc": "A14.2 step stool: 32 in max height"},
+    "tool_ladder_step_4": {"kind": "stepladder", "len_ft": 4, "steps": 3, "max_stand_in": 22, "reach_ft": 8, "duty": "IA", "material": "fibreglass", "carry": "one_hand"},
+    "tool_ladder_step_6": {"kind": "stepladder", "len_ft": 6, "steps": 5, "max_stand_in": 46, "reach_ft": 10, "duty": "IA", "material": "fibreglass", "carry": "shoulder"},
+    "tool_ladder_step_8": {"kind": "stepladder", "len_ft": 8, "steps": 7, "max_stand_in": 70, "reach_ft": 12, "duty": "IA", "material": "fibreglass", "carry": "shoulder"},
+    "tool_ladder_step_10": {"kind": "stepladder", "len_ft": 10, "steps": 9, "max_stand_in": 94, "reach_ft": 14, "duty": "IA", "material": "fibreglass", "carry": "shoulder"},
+    "tool_ladder_step_12": {"kind": "stepladder", "len_ft": 12, "steps": 11, "max_stand_in": 118, "reach_ft": 16, "duty": "IA", "material": "fibreglass", "carry": "shoulder"},
+    "tool_ladder_twin_8": {"kind": "twin_step", "len_ft": 8, "steps": 7, "both_sides": true, "duty": "IA", "material": "fibreglass", "carry": "shoulder"},
+    "tool_ladder_platform_6": {"kind": "platform", "len_ft": 6, "platform_h_in": 72, "guard_rail": true, "tool_tray": true, "duty": "IA", "material": "fibreglass", "carry": "shoulder"},
+    "tool_ladder_multi_17": {"kind": "multi_position", "len_ft": 17, "modes": ["stepladder", "extension", "stairway", "90-degree wall"], "duty": "IA", "material": "aluminium", "carry": "shoulder"},
+    "tool_ladder_telescoping_12": {"kind": "telescoping", "len_ft": 12.5, "closed_in": 33, "rung_in": 12, "duty": "I", "material": "aluminium", "carry": "one_hand"},
+    "tool_ladder_ext_16": {"kind": "extension", "len_ft": 16, "sections": 2, "max_working_ft": 13, "overlap_ft": 3, "duty": "IA", "material": "fibreglass", "carry": "shoulder_two_hand"},
+    "tool_ladder_ext_24": {"kind": "extension", "len_ft": 24, "sections": 2, "max_working_ft": 21, "overlap_ft": 3, "duty": "IA", "material": "fibreglass", "carry": "shoulder_two_hand"},
+    "tool_ladder_ext_28": {"kind": "extension", "len_ft": 28, "sections": 2, "max_working_ft": 25, "overlap_ft": 3, "duty": "IA", "material": "fibreglass", "carry": "shoulder_two_hand"},
+    "tool_ladder_ext_32": {"kind": "extension", "len_ft": 32, "sections": 2, "max_working_ft": 29, "overlap_ft": 3, "duty": "IA", "material": "aluminium", "carry": "two_person"},
+    "tool_ladder_ext_40": {"kind": "extension", "len_ft": 40, "sections": 2, "max_working_ft": 35, "overlap_ft": 5, "duty": "IA", "material": "aluminium", "carry": "two_person"},
+    "arch_ladder_attic_folding": {"kind": "attic", "ceiling_h_ft": [8, 10], "opening_in": [22.5, 54], "duty": "IA", "material": "wood", "fixed": true, "doc": "A14.9, in the ceiling of a hall or garage"},
+    "tool_ladder_rolling_warehouse_8": {"kind": "rolling", "steps": 8, "platform_h_in": 80, "handrails": true, "lock": "spring-loaded casters lock under load", "duty": "IA", "material": "steel", "fixed": false, "doc": "A14.7 mobile ladder stand, store + warehouse aisles"}
+  },
+  "use_rules": {
+    "extension_angle": "4:1 (1 ft out at the base per 4 ft of working height), about 75.5 degrees",
+    "extension_past_landing_ft": 3,
+    "stepladder_no_stand": "top cap and the step below it",
+    "three_points": "two hands + one foot or two feet + one hand while climbing",
+    "electrical": "only non-conductive (fibreglass) ladders within 10 ft of power lines or for electrical work",
+    "reach_rule": "reach height ~= stand height + 4 ft for a 5 ft 9 in adult (game uses avatar shoulder height + arm reach)"
+  },
+  "animations": {
+    "carry_one_hand": "stool / small stepladder held by the rail at the side",
+    "carry_shoulder": "rail on the shoulder, balanced at the middle rung, front end slightly low",
+    "setup_step": "stand it up, pull the back section apart, lock both spreaders",
+    "setup_extension": "foot the base against a wall, walk it up hand-over-hand, pull the halyard to raise the fly, lock the rung locks, set 4:1",
+    "climb": "rung by rung, three points of contact; the camera stays behind the player",
+    "work": "free hand reaches; tool use is allowed at the top work height"
+  },
+  "vehicle_storage": {
+    "overhead_rack": {"for": ["fleet_truck_service_electric", "fleet_truck_service_plumb", "fleet_truck_box_26_liftgate"], "holds": ["tool_ladder_ext_24", "tool_ladder_ext_28", "tool_ladder_step_8"], "clamps": 2, "rollers": true, "doc": "rack over the cab / body with rear roller and two locking ladder clamps"},
+    "drop_down_rack": {"for": ["fleet_truck_drywall_boom"], "holds": ["tool_ladder_ext_32"], "doc": "gas-strut rack lowers the ladder to waist height beside the body"},
+    "side_rack": {"for": ["fleet_truck_bucket_55", "fleet_truck_digger_derrick"], "holds": ["tool_ladder_ext_28", "tool_ladder_step_8"], "doc": "ladder rides along the side of the service body on hooks with a strap"},
+    "pickup_rack": {"for": ["veh_pickup", "car_pickup_crewcab"], "holds": ["tool_ladder_step_8", "tool_ladder_multi_17"], "doc": "bed rack or headache rack with ratchet straps"},
+    "compartment": {"for": ["all service bodies"], "holds": ["tool_step_stool_2", "tool_step_stool_3", "tool_ladder_telescoping_12"], "doc": "a vertical compartment holds the stool or telescoping ladder"},
+    "tie_down": {"strap": "1 in ratchet strap, WLL 500 lb", "rule": "two tie-downs per ladder, front and rear (FMCSA 393.110), plus the rack clamps"}
+  }
+}

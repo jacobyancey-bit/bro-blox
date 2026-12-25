@@ -53,6 +53,7 @@ export const TILE_SOUND_SPECS: Readonly<Record<string, TileSoundSpec>> = {
   table_lamp: { place: { bank: 'screw', volume: 0.45, pitch: 1.3 }, remove: { bank: 'pop', volume: 0.4, pitch: 1.0 } },
   vase: { place: { bank: 'pop', volume: 0.45, pitch: 1.35 }, remove: { bank: 'pop', volume: 0.38, pitch: 1.1 } },
   painting: { place: { bank: 'hammer', volume: 0.4, pitch: 1.3 }, remove: { bank: 'landWood', volume: 0.38, pitch: 1.05 } },
+  stairs: { place: { bank: 'landWood', volume: 0.6, pitch: 0.72, lowpassHz: 2400 }, remove: { bank: 'landWood', volume: 0.5, pitch: 0.65 } },
 };
 
 export const FALLBACK_SOUND_SPEC: TileSoundSpec = {

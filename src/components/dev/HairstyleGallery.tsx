@@ -1,7 +1,7 @@
 import React from 'react';
 import { Canvas } from '@react-three/fiber';
 import { DEFAULT_CHARACTER, HAIR_STYLES, type HairStyleId } from '../../types/character';
-import { CozyAvatar } from '../canvas/CozyAvatar';
+import { RetiredDoll as CozyAvatar } from '../canvas/CozyAvatar';
 
 const BASE_APPEARANCE = {
   ...DEFAULT_CHARACTER,

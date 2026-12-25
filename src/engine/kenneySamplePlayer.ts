@@ -7,6 +7,7 @@
  *   to procedural Web Audio synthesis (zero silence, zero errors in tests/headless).
  */
 
+import { worldOut } from './soundBus';
 export interface SamplePlayOptions {
   volume?: number;
   pitchMin?: number;
@@ -207,6 +208,20 @@ export const KENNEY_SFX_BANKS = {
 
 export type KenneyBankId = keyof typeof KENNEY_SFX_BANKS;
 
+const quiet = new WeakMap<AudioBuffer, number>();
+/** Seconds of near silence at the front of a recording. */
+export function quietStart(b: AudioBuffer): number {
+  const hit = quiet.get(b);
+  if (hit !== undefined) return hit;
+  const d = b.getChannelData(0);
+  let peak = 0;
+  for (let i = 0; i < d.length; i++) peak = Math.max(peak, Math.abs(d[i]));
+  let i = 0;
+  while (i < d.length && Math.abs(d[i]) < peak * 0.12) i++;
+  const at = Math.max(0, i / b.sampleRate - 0.002);
+  quiet.set(b, at);
+  return at;
+}
 class KenneySamplePlayer {
   private ctx: AudioContext | null = null;
   private cache = new Map<string, AudioBuffer>();
@@ -334,9 +349,10 @@ class KenneySamplePlayer {
       tail.connect(lp);
       tail = lp;
     }
-    tail.connect(gain).connect(ctx.destination);
+    tail.connect(gain).connect(worldOut(ctx));
 
-    src.start();
+    // Some recordings open with a little silence: skip it, so a sound is heard the moment it is asked for.
+    src.start(0, quietStart(buffer));
     return true;
   }
 }

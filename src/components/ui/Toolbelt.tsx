@@ -27,6 +27,8 @@ import { furniturePrice, MaterialId } from '../../data/interactions';
 import { FurnitureThumbnail } from './FurnitureThumbnail';
 import { DEFAULT_LOT_ID, LOTS } from '../../data/lots';
 import { WorldTileHud } from './WorldTileHud';
+import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { useHudStore } from '../../store/useHudStore';
 
 const TOOL_MATERIAL_MAP: Partial<Record<BuilderTool, MaterialId>> = {
   sheathing: 'sheathing',
@@ -84,6 +86,7 @@ const SHEENS: { id: PaintSheen; label: string }[] = [
 
 /** Two-tap Clear Lot: the first tap arms it (turns red), a second tap within 3 s clears. */
 function ClearLotButton() {
+  const hudAll = useHudStore((s) => s.allPanels);
   const clearLot = useGameStore((s) => s.clearLot);
   const [armed, setArmed] = useState(false);
   const lot = LOTS[DEFAULT_LOT_ID];
@@ -106,15 +109,17 @@ function ClearLotButton() {
       onClick={handleClick}
       title="Remove everything built on this lot (Undo brings it back)"
       className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl transition cursor-pointer ${
-        armed ? 'bg-rose-600 text-white shadow-md' : 'bg-rose-100 text-rose-800 hover:bg-rose-200'
+        armed ? 'bg-[#c0392b] text-white shadow-md' : 'bg-[#fde2e2] text-[#8a1c1c] hover:bg-[#fbcaca]'
       }`}
     >
       <span aria-hidden>🧹</span>
       <div className="text-left leading-tight">
         <div className="text-xs font-extrabold">{armed ? 'Tap again to clear' : 'Clear Lot'}</div>
-        <div className="text-[10px] opacity-80">
-          Whole {lot.widthFt}′ × {lot.depthFt}′ lot
-        </div>
+        {hudAll && (
+          <div className="text-[11px]">
+            Whole {lot.widthFt}′ × {lot.depthFt}′ lot
+          </div>
+        )}
       </div>
     </button>
   );
@@ -122,6 +127,8 @@ function ClearLotButton() {
 
 export const Toolbelt: React.FC = () => {
   const mode = useGameStore((s) => s.mode);
+  const tileActive = useWorldTileStore((s) => s.active);
+  const hudAll = useHudStore((s) => s.allPanels);
   const activeTool = useGameStore((s) => s.activeTool);
   const paintColor = useGameStore((s) => s.paintColor);
   const paintSheen = useGameStore((s) => s.paintSheen);
@@ -194,6 +201,15 @@ export const Toolbelt: React.FC = () => {
 
   const currentPack = DECOR_PACKS.find((p) => p.id === activeDecorPack) ?? DECOR_PACKS[0];
   const showPaintPicker = activeTab === 'carpentry' && (activeTool === 'paintbrush' || activeTool === 'roller');
+
+  // Tile Build (contextual HUD): only the tile palette, not the house tools.
+  if (mode === 'builder' && tileActive && !hudAll) {
+    return (
+      <div data-toolbelt="true" className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
+        <WorldTileHud />
+      </div>
+    );
+  }
 
   return (
     <div data-toolbelt="true" className="pointer-events-none fixed bottom-3 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center gap-2 max-w-[96vw]">
@@ -290,7 +306,8 @@ export const Toolbelt: React.FC = () => {
       <div className="pointer-events-auto bg-[#fffaf2]/95 backdrop-blur-md border border-[#e5d5c0] rounded-3xl p-2 shadow-xl flex flex-col items-center gap-1.5 max-w-full transition-all duration-300">
         {/* Top Row: Build/Play switch + 3 category tabs */}
         <div className="flex items-center gap-1.5">
-          {/* One big, obvious mode switch — the same spot every time, like Bloxburg's Build button */}
+          {/* Mode switch: only with All panels (the radial menu has Walk / Build in the contextual HUD). */}
+          {hudAll && (
           <button
             onClick={() => goToMode(isPlaying ? 'architect' : 'builder')}
             title={isPlaying ? 'Go to Build Mode (B)' : 'Walk around as your avatar (B)'}
@@ -302,11 +319,12 @@ export const Toolbelt: React.FC = () => {
             <span>{isPlaying ? 'Build' : 'Play'}</span>
             <kbd className="ml-0.5 text-[9px] font-black bg-white/25 rounded px-1 py-px">B</kbd>
           </button>
+          )}
 
           <div className="flex items-center gap-1 bg-[#f3eadc] rounded-2xl p-1">
             <button
               onClick={() => handleTabSwitch('build')}
-              className={`flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 activeTab === 'build'
                   ? 'bg-[#5c7c66] text-white shadow-xs'
                   : 'text-[#5c4838] hover:bg-[#e8dac6]'
@@ -317,7 +335,7 @@ export const Toolbelt: React.FC = () => {
             </button>
             <button
               onClick={() => handleTabSwitch('carpentry')}
-              className={`flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 activeTab === 'carpentry'
                   ? 'bg-[#c8714e] text-white shadow-xs'
                   : 'text-[#5c4838] hover:bg-[#e8dac6]'
@@ -328,7 +346,7 @@ export const Toolbelt: React.FC = () => {
             </button>
             <button
               onClick={() => handleTabSwitch('decorate')}
-              className={`flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 activeTab === 'decorate'
                   ? 'bg-[#8a5a83] text-white shadow-xs'
                   : 'text-[#5c4838] hover:bg-[#e8dac6]'
@@ -339,7 +357,7 @@ export const Toolbelt: React.FC = () => {
             </button>
             <button
               onClick={() => handleTabSwitch('terrain')}
-              className={`flex items-center gap-1.5 px-3.5 py-1 rounded-xl text-xs font-extrabold transition cursor-pointer ${
+              className={`flex items-center gap-1.5 h-9 px-3.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${
                 activeTab === 'terrain'
                   ? 'bg-[#4f772d] text-white shadow-xs'
                   : 'text-[#5c4838] hover:bg-[#e8dac6]'
@@ -428,6 +446,7 @@ export const Toolbelt: React.FC = () => {
                 <button
                   key={tool.id}
                   onClick={() => setActiveTool(tool.id)}
+                  title={tool.hint}
                   className={`flex items-center gap-2 px-3.5 py-2 rounded-2xl transition cursor-pointer ${
                     active
                       ? 'bg-[#5c7c66] text-white shadow-md'
@@ -437,9 +456,9 @@ export const Toolbelt: React.FC = () => {
                   <Icon className="w-4 h-4" />
                   <div className="text-left leading-tight">
                     <div className="text-xs font-extrabold">{tool.label}</div>
-                    <div className={`text-[10px] ${active ? 'text-[#e2f2e5]' : 'text-[#8c735f]'}`}>
-                      {tool.hint}
-                    </div>
+                    {hudAll && (
+                      <div className={`text-[11px] ${active ? 'text-white' : 'text-[#5c4838]'}`}>{tool.hint}</div>
+                    )}
                   </div>
                 </button>
               );

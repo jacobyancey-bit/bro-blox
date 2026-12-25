@@ -1,0 +1,83 @@
+{
+ "id": "smoke",
+ "url": "square=0,0&traffic=0",
+ "steps": [
+  {
+   "do": "wait",
+   "frames": 30
+  },
+  {
+   "do": "teleport",
+   "x": 0,
+   "z": 34,
+   "yaw": 0
+  },
+  {
+   "do": "snap",
+   "name": "start"
+  },
+  {
+   "do": "spawn",
+   "id": "sedan",
+   "glb": "car_sedan_4door",
+   "dx": 0,
+   "dz": 14,
+   "rot": 90
+  },
+  {
+   "do": "assert",
+   "spawned": "sedan",
+   "minSize": [
+    4,
+    3,
+    4
+   ],
+   "maxSize": [
+    20,
+    7,
+    20
+   ]
+  },
+  {
+   "do": "walkTo",
+   "dx": 6,
+   "dz": 6,
+   "tol": 1.5
+  },
+  {
+   "do": "assert",
+   "near": {
+    "dx": 6,
+    "dz": 6,
+    "r": 2
+   }
+  },
+  {
+   "do": "walkTo",
+   "dx": 0,
+   "dz": 8,
+   "tol": 1.5
+  },
+  {
+   "do": "assert",
+   "object": "^bot-prop-sedan$",
+   "r": 10
+  },
+  {
+   "do": "snap",
+   "name": "at_sedan"
+  },
+  {
+   "do": "press",
+   "key": "Space"
+  },
+  {
+   "do": "wait",
+   "frames": 20
+  },
+  {
+   "do": "remove",
+   "id": "sedan"
+  }
+ ]
+}

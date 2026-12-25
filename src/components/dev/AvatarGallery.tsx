@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { CozyAvatar } from '../canvas/CozyAvatar';
-import { ALL_GALLERY_TILES, type GalleryTile } from './avatarGalleryTiles';
+import { RetiredDoll as CozyAvatar } from '../canvas/CozyAvatar';
+import { ALL_GALLERY_TILES, NPC_TILES, type GalleryTile } from './avatarGalleryTiles';
 import { hairModelCache } from '../canvas/HairModelMesh';
 
 declare global {
@@ -18,6 +18,10 @@ const FEET_MARGIN = 0.45;
 const FACE_FRAME = { worldH: 1.9, feetMargin: 1.9 / 2 - 4.3 } as const;
 /** Head-to-hips framing for the 3D hairstyles (long styles reach past the shoulders). */
 const HAIR_FRAME = { worldH: 3.4, feetMargin: 3.4 / 2 - 3.55 } as const;
+/** Hands close-up: 2.4 ft tall frame centred at hand height (~2.5 ft). */
+const HANDS_FRAME = { worldH: 2.4, feetMargin: 2.4 / 2 - 2.5 } as const;
+/** Feet close-up: 2.6 ft tall frame from just below the soles. */
+const FEET_FRAME = { worldH: 2.6, feetMargin: 0.15 } as const;
 
 const GalleryAvatar: React.FC<{ tile: GalleryTile }> = ({ tile }) => {
   const animStateRef = useRef({
@@ -202,6 +206,8 @@ export const AvatarGallery: React.FC = () => {
     const tile = ALL_GALLERY_TILES.find((t) => t.id === tileId);
     const face = tile?.group === 'faces';
     const hair = tile?.group === 'hairmodels';
+    const hands = tile?.group === 'hands';
+    const feet = tile?.group === 'feet';
     return (
       <div className="min-h-screen bg-[#f6efe5] p-4 font-sans text-[#3c2f2f]">
         {tile ? (
@@ -209,9 +215,9 @@ export const AvatarGallery: React.FC = () => {
             tiles={[tile]}
             cols={1}
             cellW={420}
-            cellH={face || hair ? 420 : 620}
+            cellH={face || hair || hands || feet ? 420 : 620}
             testId="avatar-sheet"
-            {...(face ? FACE_FRAME : hair ? HAIR_FRAME : {})}
+            {...(face ? FACE_FRAME : hair ? HAIR_FRAME : hands ? HANDS_FRAME : feet ? FEET_FRAME : {})}
           />
         ) : (
           <p>Unknown tile “{tileId}”.</p>
@@ -225,6 +231,8 @@ export const AvatarGallery: React.FC = () => {
   const faces = ALL_GALLERY_TILES.filter((t) => t.group === 'faces');
   const modularTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'modular');
   const hairModelTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'hairmodels');
+  const handTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'hands');
+  const feetTiles = ALL_GALLERY_TILES.filter((t) => t.group === 'feet');
   const show = (id: string) => !sheet || sheet === id;
 
   return (
@@ -249,6 +257,15 @@ export const AvatarGallery: React.FC = () => {
       )}
       {show('hairmodels') && (
         <AvatarSheet title="3D hairstyles (mint.gg CC0)" tiles={hairModelTiles} cols={6} cellW={200} cellH={200} testId="avatar-sheet-hairmodels" {...HAIR_FRAME} />
+      )}
+      {show('hands') && (
+        <AvatarSheet title="Hands: fingers + thumb per action" tiles={handTiles} cols={4} cellW={240} cellH={240} testId="avatar-sheet-hands" {...HANDS_FRAME} />
+      )}
+      {show('npcs') && (
+        <AvatarSheet title="Base NPC factory: 2 seeded NPCs per role" tiles={NPC_TILES} cols={7} cellW={180} cellH={280} testId="avatar-sheet-npcs" worldH={CELL_WORLD_H * 1.15} />
+      )}
+      {show('feet') && (
+        <AvatarSheet title="Feet: toes + shoes through the walk cycle" tiles={feetTiles} cols={4} cellW={240} cellH={200} testId="avatar-sheet-feet" {...FEET_FRAME} />
       )}
     </div>
   );

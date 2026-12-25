@@ -1,10 +1,13 @@
 import React, { Component, Suspense, lazy, useEffect } from 'react';
+import { useWorldTileStore } from './store/useWorldTileStore';
+import { useHudStore } from './store/useHudStore';
+import { RadialMenu } from './components/ui/RadialMenu';
 import { Scene } from './components/canvas/Scene';
 import { TILE_LAB_ACTIVE } from './engine/tileLab';
 import { TileLabScene } from './components/canvas/TileLabScene';
 import { TileLabPanel } from './components/ui/TileLabPanel';
 import { TopBar } from './components/ui/TopBar';
-import { AvatarCreatorDrawer } from './components/ui/AvatarCreatorDrawer';
+import { AvatarMenu } from './components/ui/AvatarMenu';
 import { useAvatarCreatorStore } from './store/useAvatarCreatorStore';
 import { InspectorCard } from './components/ui/InspectorCard';
 import { CameraNavBar } from './components/ui/CameraNavBar';
@@ -34,7 +37,6 @@ import { initAssetManifests, registerRuntimeGlb } from './engine/assetLoader';
 // Code-split heavy modals so initial page load & memory footprint stay fast!
 const FreeHomesModal = lazy(() => import('./components/ui/Modals').then((m) => ({ default: m.FreeHomesModal })));
 const FieldGuideModal = lazy(() => import('./components/ui/Modals').then((m) => ({ default: m.FieldGuideModal })));
-const CharacterCreatorModal = lazy(() => import('./components/ui/CharacterCreatorModal').then((m) => ({ default: m.CharacterCreatorModal })));
 const JobsModal = lazy(() => import('./components/ui/JobsModal').then((m) => ({ default: m.JobsModal })));
 const ShopModal = lazy(() => import('./components/ui/ShopModal').then((m) => ({ default: m.ShopModal })));
 const RepairCompanyModal = lazy(() => import('./components/ui/RepairCompanyModal').then((m) => ({ default: m.RepairCompanyModal })));
@@ -92,6 +94,10 @@ export const App: React.FC = () => {
   const togglePhysicsDebug = useGameStore((s) => s.togglePhysicsDebug);
   const toastMessage = useGameStore((s) => s.toastMessage);
   const photoMode = useGameStore((s) => s.photoMode);
+  const hudAll = useHudStore((s) => s.allPanels);
+  const selectedWallId = useGameStore((s) => s.selectedWallId);
+  const hoveredPart = useGameStore((s) => s.hoveredPart);
+  const tileBuild = useWorldTileStore((s) => s.active) && mode === 'builder';
   const setPhotoMode = useGameStore((s) => s.setPhotoMode);
   const drivingVehicleId = useGameStore((s) => s.drivingVehicleId);
   const characterCreatorOpen = useGameStore((s) => s.characterCreatorOpen);
@@ -172,7 +178,9 @@ export const App: React.FC = () => {
         if (e.key === 'Tab' || e.key === 'F3') e.preventDefault();
         return;
       }
-      const isModeKey = e.key === 'Tab' || ((e.key === 'b' || e.key === 'B') && !e.repeat);
+      // B means Build only (WorldTilesLayer toggles tile building); plan view lives in the radial menu (hold Tab).
+      // Tab is claimed by the radial menu before this handler sees it.
+      const isModeKey = false;
       if (isModeKey) {
         e.preventDefault();
         // Don't yank the player out of a car or the avatar creator
@@ -265,7 +273,7 @@ export const App: React.FC = () => {
           {terrainReady ? <TileLabScene /> : <div className="absolute inset-0 flex items-center justify-center text-sm font-extrabold text-[#5c7c66]">Opening the Tile Lab…</div>}
         </SceneErrorBoundary>
         <TileLabPanel />
-        <AvatarCreatorDrawer />
+        <AvatarMenu showToggle />
       </div>
     );
   }
@@ -292,18 +300,22 @@ export const App: React.FC = () => {
         <PhotoModeBar />
       ) : (
         <>
-          <TopBar />
-          <CameraNavBar />
-          <InspectorCard />
+          {/* Contextual HUD (docs/GAME_FEEL_MATH.md 7): walking shows only the crosshair, prompts, toasts and
+              the Menu button; building adds its tools; plan view adds the architect panels; "All panels"
+              (radial menu) restores everything. */}
+          {hudAll && <TopBar />}
+          {hudAll && <CameraNavBar />}
+          {(hudAll || selectedWallId != null || (mode === 'architect' && hoveredPart != null)) && <InspectorCard />}
           <BuilderCrosshair />
-          <Toolbelt />
-          <GridEditPanel />
-          <LifeHud />
-          <StarterJourneyCard />
-          <WeatherWidget />
-          <ControlsHintBar />
-          <WaypointCompass />
-          <AvatarCreatorDrawer showToggle={false} />
+          {(hudAll || mode === 'architect' || tileBuild) && <Toolbelt />}
+          {(hudAll || tileBuild) && <GridEditPanel />}
+          {hudAll && <LifeHud />}
+          {hudAll && <StarterJourneyCard />}
+          {hudAll && <WeatherWidget />}
+          {hudAll && <ControlsHintBar />}
+          {hudAll && <WaypointCompass />}
+          <AvatarMenu />
+          <RadialMenu />
 
           {/* Shared Top-Center Stack: Tutorial Banner + Floating Toast (no transform so fixed modals stay viewport-anchored!) */}
           <div
@@ -371,7 +383,6 @@ export const App: React.FC = () => {
       <Suspense fallback={null}>
         <FreeHomesModal />
         <FieldGuideModal />
-        <CharacterCreatorModal />
         <JobsModal />
         <ShopModal />
         <RepairCompanyModal />

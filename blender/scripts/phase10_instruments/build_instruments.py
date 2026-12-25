@@ -762,7 +762,24 @@ def build_accessories():
     root = bpy.data.objects.new("part_inst_brass_mute", None)
     bpy.context.collection.objects.link(root)
     m_copper = make_mat("Mat_Mute_Copper", (0.82, 0.46, 0.32, 1.0), roughness=0.28, metallic=0.82)
-    parent_to(add_cone("Hardware_MuteCone", 0.22, 0.07, 0.42, (0.0, 0.0, 0.0), (0, -math.pi / 2, 0), m_copper, 18), root)
+    m_cork = make_mat("Mat_Mute_Cork", (0.66, 0.50, 0.34, 1.0), roughness=0.9)
+    # straight mute, built along +Z then laid along -X: hollow-look cone, rolled bell-end rim + cap, 3 cork strips
+    mute_r = lambda z: 0.22 - 0.15 * (z + 0.21) / 0.42  # noqa: E731
+    parts = [add_cone("Hardware_MuteCone", 0.22, 0.07, 0.42, (0.0, 0.0, 0.0), (0, 0, 0), m_copper, 32),
+             add_torus("Hardware_MuteRim", 0.215, 0.016, (0.0, 0.0, -0.21), (0, 0, 0), m_copper, 40, 10),
+             add_cylinder("Hardware_MuteCap", 0.205, 0.02, (0.0, 0.0, -0.222), (0, 0, 0), m_copper, 32),
+             add_torus("Hardware_MuteTip", 0.066, 0.012, (0.0, 0.0, 0.21), (0, 0, 0), m_copper, 28, 8)]
+    slope = math.atan(0.15 / 0.42)
+    for i in range(3):
+        phi = i * 2 * math.pi / 3
+        rr = mute_r(0.12) + 0.008
+        strip = add_beveled_box(f"Accent_MuteCork_{i}", (0.016, 0.04, 0.15), (rr * math.cos(phi), rr * math.sin(phi), 0.12),
+                                m_cork, 0.006, 3)
+        strip.rotation_euler = (0.0, -slope, phi)
+        parts.append(strip)
+    for obj in parts:
+        parent_to(obj, root)
+    root.rotation_euler = (0.0, -math.pi / 2, 0.0)
     export_glb(os.path.join(PART_OUT, "part_inst_brass_mute.glb"))
 
     # 4. Vintage Tweed Mini Amp (adds warm guitar overdrive/reverb!)
@@ -812,7 +829,25 @@ def build_accessories():
     root = bpy.data.objects.new("part_inst_cowbell", None)
     bpy.context.collection.objects.link(root)
     m_steel = make_mat("Mat_Cowbell_Steel", (0.28, 0.30, 0.34, 1.0), roughness=0.35, metallic=0.80)
-    parent_to(add_cone("Hardware_Cowbell", 0.18, 0.08, 0.42, (0.0, 0.0, 0.18), (0.35, 0, 0), m_steel, 4), root)
+    m_clamp = make_mat("Mat_Cowbell_Clamp", (0.70, 0.71, 0.73, 1.0), roughness=0.3, metallic=0.9)
+
+    def _rounded(obj, width):
+        bev = obj.modifiers.new(name="Bevel", type='BEVEL')
+        bev.width, bev.segments, bev.limit_method = width, 4, 'ANGLE'
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.modifier_apply(modifier=bev.name)
+        return obj
+
+    # rounded-corner tapered bell with a rolled mouth band, top mounting block, clamp rod and wing screw
+    parts = [_rounded(add_cone("Hardware_Cowbell", 0.18, 0.08, 0.42, (0.0, 0.0, 0.18), (0, 0, math.pi / 4), m_steel, 4), 0.03),
+             _rounded(add_cone("Hardware_CowbellMouth", 0.19, 0.182, 0.035, (0.0, 0.0, -0.013), (0, 0, math.pi / 4), m_steel, 4), 0.012),
+             add_beveled_box("Hardware_CowbellMount", (0.07, 0.05, 0.06), (0.0, 0.0, 0.42), m_clamp, 0.01, 3),
+             add_cylinder("Hardware_CowbellRod", 0.018, 0.14, (0.0, 0.0, 0.47), (math.pi / 2, 0, 0), m_clamp, 24),
+             add_cylinder("Hardware_CowbellScrew", 0.008, 0.06, (0.05, 0.0, 0.43), (0, math.pi / 2, 0), m_clamp, 16),
+             add_beveled_box("Hardware_CowbellWing", (0.012, 0.06, 0.025), (0.085, 0.0, 0.43), m_clamp, 0.004, 3)]
+    for obj in parts:
+        parent_to(obj, root)
+    root.rotation_euler = (0.35, 0.0, 0.0)
     export_glb(os.path.join(PART_OUT, "part_inst_cowbell.glb"))
 
     # 8. Tufted Velvet Music Stool

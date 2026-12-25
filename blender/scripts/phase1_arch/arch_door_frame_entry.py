@@ -127,6 +127,13 @@ knob_back = add_cylinder("Door_Handle_Back", 0.09, 0.22, (1.28, 0.16, 3.35), (ma
 parent_to(knob_front, handle_pivot)
 parent_to(knob_back, handle_pivot)
 
+# Prehung hardware from the shared door kit (depth card entry_door: jambs, 3 hinges, strike, deadbolt, weatherstrip, sweep)
+import sys as _sys0  # noqa: E402
+_sys0.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from door_kit import prehung_parts  # noqa: E402
+prehung_parts(root, door_leaf, u=1 / 12, open_w=3.2, open_h=6.9, wall_d=0.5, leaf_y=-0.02, leaf_t=0.16,
+              lock_x=1.28, lock_z=3.35, hinge_side="L", mat_wood=mat_wood, mat_metal=mat_brass, threshold=False)
+
 # Stand-use interaction sockets (outside = Blender -Y -> glTF +Z; inside = +Y -> -Z)
 sock_out = add_empty("Socket_StandUse_Out", (0.0, -1.6, 0.0), (0.0, 0.0, 0.0))
 sock_in = add_empty("Socket_StandUse_In", (0.0, 1.6, 0.0), (0.0, 0.0, math.pi))
@@ -140,11 +147,9 @@ col_t = add_collider_box("Collider_Box_03", (3.2, 0.5, 1.1), (0.0, 0.0, 7.45))
 for c in (col_l, col_r, col_t):
     parent_to(c, root)
 
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

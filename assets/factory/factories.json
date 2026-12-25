@@ -1,0 +1,2898 @@
+{
+  "_doc": "One factory per part family: what it consumes (SSOT standards + stock), which builder runs it, which audits it must pass. Every manifest asset belongs to exactly one factory. Regenerate: python scripts/factory.py init (keeps hand edits to consumes/audits/notes).",
+  "factories": {
+    "chassis": {
+      "prefixes": [
+        "base_chassis_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicles_batch1.py",
+        "blender/scripts/phase9_workshop/base_chassis_truck.py"
+      ],
+      "products": [
+        "base_chassis_car_sedan",
+        "base_chassis_truck",
+        "base_chassis_van"
+      ],
+      "consumes": {
+        "standards": [
+          "platforms.*.wheelbase_in",
+          "platforms.*.track_*",
+          "platforms.*.frame",
+          "interfaces.wheel_bolt_patterns"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "front_body": {
+      "prefixes": [
+        "mod_body_front_clip_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicles_batch1.py"
+      ],
+      "products": [
+        "mod_body_front_clip_sedan",
+        "mod_body_front_clip_van"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "rear_body": {
+      "prefixes": [
+        "mod_body_rear_deck_",
+        "mod_truck_bed_",
+        "mod_suv_rear_canopy"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicles_batch2.py",
+        "blender/scripts/phase9_workshop/mod_truck_bed_short.py"
+      ],
+      "products": [
+        "mod_body_rear_deck_sedan",
+        "mod_suv_rear_canopy",
+        "mod_truck_bed_flatbed",
+        "mod_truck_bed_long",
+        "mod_truck_bed_short"
+      ],
+      "consumes": {
+        "standards": [
+          "platforms.*.bed"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "cab": {
+      "prefixes": [
+        "mod_truck_cab_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicles_batch2.py",
+        "blender/scripts/phase9_workshop/mod_truck_cab_crew.py"
+      ],
+      "products": [
+        "mod_truck_cab_crew",
+        "mod_truck_cab_extended",
+        "mod_truck_cab_regular"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "interior": {
+      "prefixes": [
+        "mod_interior_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicle_interiors.py"
+      ],
+      "products": [
+        "mod_interior_classic_bench",
+        "mod_interior_luxury_lounge",
+        "mod_interior_sport_bucket",
+        "mod_interior_work_utility"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "seat": {
+      "prefixes": [
+        "mod_seat"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_interior_batch_b.py"
+      ],
+      "products": [
+        "mod_seat_front_bench",
+        "mod_seat_front_bucket_cloth",
+        "mod_seat_front_luxury_leather",
+        "mod_seat_front_sport_bolster",
+        "mod_seat_rear_bench",
+        "mod_seat_rear_captain_pair",
+        "mod_seat_rear_fold_storage",
+        "mod_seat_rear_split_6040",
+        "mod_seatbelt_3pt_standard",
+        "mod_seatbelt_racing_harness"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "engine": {
+      "prefixes": [
+        "mod_engine_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py",
+        "blender/scripts/phase12_vehicles/build_vehicles_batch1.py"
+      ],
+      "products": [
+        "mod_engine_battery",
+        "mod_engine_cold_air_intake",
+        "mod_engine_ev_dual",
+        "mod_engine_inline4",
+        "mod_engine_radiator",
+        "mod_engine_supercharger"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "transmission": {
+      "prefixes": [
+        "mod_trans_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicles_batch1.py"
+      ],
+      "products": [
+        "mod_trans_manual_6spd",
+        "mod_trans_transfer_4wd"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "wheel": {
+      "prefixes": [
+        "mod_wheel_steelie",
+        "mod_wheel_classic",
+        "mod_wheel_mud",
+        "mod_wheel_sport"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_vehicles_batch1.py"
+      ],
+      "products": [
+        "mod_wheel_classic_mesh",
+        "mod_wheel_mud_beadlock",
+        "mod_wheel_sport_split_y",
+        "mod_wheel_steelie_car16",
+        "mod_wheel_steelie_work"
+      ],
+      "consumes": {
+        "standards": [
+          "interfaces.tire_size_codes",
+          "interfaces.wheel_bolt_patterns"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "steering": {
+      "prefixes": [
+        "mod_wheel_steer_",
+        "mod_steer"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_interior_batch_b.py"
+      ],
+      "products": [
+        "mod_wheel_steer_classic_wood",
+        "mod_wheel_steer_sport_flat",
+        "mod_wheel_steer_utility_grip"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "suspension": {
+      "prefixes": [
+        "mod_susp_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py"
+      ],
+      "products": [
+        "mod_susp_heavy_leaf",
+        "mod_susp_offroad_lift",
+        "mod_susp_sport_lowered",
+        "mod_susp_stock_coil"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "brake": {
+      "prefixes": [
+        "mod_brake_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py"
+      ],
+      "products": [
+        "mod_brake_disc_stock",
+        "mod_brake_heavy_caliper",
+        "mod_brake_slotted_sport"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "exhaust": {
+      "prefixes": [
+        "mod_exhaust_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py"
+      ],
+      "products": [
+        "mod_exhaust_dual_chrome",
+        "mod_exhaust_offroad_stack",
+        "mod_exhaust_side_exit",
+        "mod_exhaust_stock_single"
+      ],
+      "consumes": {
+        "standards": [
+          "stock.tubes"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "connector": {
+      "prefixes": [
+        "mod_exhaust_downpipe_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py"
+      ],
+      "products": [
+        "mod_exhaust_downpipe_sedan",
+        "mod_exhaust_downpipe_van"
+      ],
+      "consumes": {
+        "standards": [
+          "stock.tubes"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "fuel_system": {
+      "prefixes": [
+        "mod_fuel_tank_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py"
+      ],
+      "products": [
+        "mod_fuel_tank_extended",
+        "mod_fuel_tank_std"
+      ],
+      "consumes": {
+        "standards": [
+          "stock.tubes.fuel_line_3_8in"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "lighting": {
+      "prefixes": [
+        "mod_light",
+        "mod_taillight_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_exterior_lights_batch_de.py",
+        "blender/scripts/phase12_vehicles/build_vehicles_batch3.py"
+      ],
+      "products": [
+        "mod_light_car_popup",
+        "mod_light_car_round_classic",
+        "mod_light_car_sedan_sleek",
+        "mod_light_roof_lightbar",
+        "mod_light_suv_fog_bumper",
+        "mod_light_suv_matrix",
+        "mod_light_truck_halogen_dual",
+        "mod_light_truck_projector_black",
+        "mod_lightpkg_bed_led_strip",
+        "mod_lightpkg_chase_bar",
+        "mod_lightpkg_ditch_apillar",
+        "mod_lightpkg_grille_amber3",
+        "mod_lightpkg_rock_underbody",
+        "mod_lightpkg_roof_clearance5",
+        "mod_taillight_car_bar",
+        "mod_taillight_suv_wrap",
+        "mod_taillight_truck_blade"
+      ],
+      "consumes": {
+        "standards": [
+          "interfaces.sealed_beam_headlamps_in"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "grille": {
+      "prefixes": [
+        "mod_grille_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_exterior_lights_batch_de.py"
+      ],
+      "products": [
+        "mod_grille_chrome_slat",
+        "mod_grille_honeycomb_black"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "bumper": {
+      "prefixes": [
+        "mod_bumper_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_exterior_lights_batch_de.py"
+      ],
+      "products": [
+        "mod_bumper_chrome_stock",
+        "mod_bumper_offroad_bullbar",
+        "mod_bumper_rear_step_hitch",
+        "mod_bumper_winch_steel"
+      ],
+      "consumes": {
+        "standards": [
+          "interfaces.hitch_receivers",
+          "interfaces.license_plate_na_in"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "cockpit": {
+      "prefixes": [
+        "mod_dash",
+        "mod_gauges_",
+        "mod_console_",
+        "mod_pedals_",
+        "mod_doorpanel_",
+        "mod_shifter",
+        "mod_hvac",
+        "mod_radio",
+        "mod_mirror",
+        "mod_floormat_",
+        "mod_overhead_",
+        "mod_sunvisors_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_cockpit_batch_c.py",
+        "blender/scripts/phase12_vehicles/build_exterior_lights_batch_de.py",
+        "blender/scripts/phase12_vehicles/build_interior_batch_b.py"
+      ],
+      "products": [
+        "mod_console_armrest_storage",
+        "mod_console_cupholder_tray",
+        "mod_console_sport_tunnel",
+        "mod_console_work_desk",
+        "mod_dash_classic_wood",
+        "mod_dash_modern_soft",
+        "mod_dash_utility_rugged",
+        "mod_doorpanel_classic",
+        "mod_doorpanel_luxury_wood",
+        "mod_doorpanel_sport_stitch",
+        "mod_floormat_allweather",
+        "mod_floormat_carpet",
+        "mod_gauges_analog_triple",
+        "mod_gauges_digital_hud",
+        "mod_gauges_retro_chrome",
+        "mod_mirror_aero_paint",
+        "mod_mirror_tow_extended",
+        "mod_overhead_dome_console",
+        "mod_pedals_alloy_sport",
+        "mod_pedals_rubber",
+        "mod_radio_cb_trucker",
+        "mod_radio_modern_din",
+        "mod_radio_retro_amfm",
+        "mod_radio_touchscreen_nav",
+        "mod_shifter_4wd_twin",
+        "mod_shifter_auto_console",
+        "mod_shifter_manual_stick",
+        "mod_sunvisors_pair"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "accessory": {
+      "prefixes": [
+        "mod_acc_",
+        "mod_antenna_",
+        "mod_bed_",
+        "mod_fender_",
+        "mod_roof",
+        "mod_hitch",
+        "mod_mudflap",
+        "mod_step",
+        "mod_winch",
+        "mod_sidesteps_",
+        "mod_wipers_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_exterior_lights_batch_de.py"
+      ],
+      "products": [
+        "mod_acc_cb_antenna",
+        "mod_acc_dash_bobblehead",
+        "mod_acc_dash_phone_mount",
+        "mod_acc_mirror_fuzzy_dice",
+        "mod_acc_mirror_pine_freshener",
+        "mod_acc_subwoofer_box",
+        "mod_antenna_stubby_thick",
+        "mod_antenna_whip_thin",
+        "mod_bed_headache_rack",
+        "mod_bed_spare_carrier",
+        "mod_bed_tonneau_roll",
+        "mod_bed_toolbox_chrome",
+        "mod_fender_flares_pocket",
+        "mod_mudflaps_heavy_set",
+        "mod_roof_rack_basket",
+        "mod_sidesteps_tubular",
+        "mod_wipers_front_pair"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "ev_powertrain": {
+      "prefixes": [
+        "mod_ev_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_ev_powertrain.py"
+      ],
+      "products": [
+        "mod_ev_battery_pack_t1",
+        "mod_ev_battery_pack_u1",
+        "mod_ev_charge_port_ccs1",
+        "mod_ev_drive_unit_compact",
+        "mod_ev_drive_unit_heavy"
+      ],
+      "consumes": {
+        "standards": [
+          "ev.pack",
+          "ev.drive_units",
+          "ev.charge_ports"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "wall_framing": {
+      "prefixes": [
+        "res_wall_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_wall_framing.py"
+      ],
+      "products": [
+        "res_wall_2x6_h8_l12_door36",
+        "res_wall_2x6_h8_l12_plain",
+        "res_wall_2x6_h8_l12_win36",
+        "res_wall_2x6_h8_l8_plain"
+      ],
+      "consumes": {
+        "standards": [
+          "residential.framing",
+          "residential.rough_openings_in",
+          "commodity.lumber",
+          "commodity.sheet_goods"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "consumer_lighting": {
+      "prefixes": [
+        "ret_bulb_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_consumer_lighting.py"
+      ],
+      "products": [
+        "ret_bulb_a19_e26",
+        "ret_bulb_a21_e26",
+        "ret_bulb_b11_e12",
+        "ret_bulb_br30_e26",
+        "ret_bulb_g25_e26",
+        "ret_bulb_mr16_gu10",
+        "ret_bulb_par38_e26",
+        "ret_bulb_st19_e26",
+        "ret_bulb_t8_48_g13"
+      ],
+      "consumes": {
+        "standards": [
+          "retail.lighting"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "batteries": {
+      "prefixes": [
+        "ret_batt_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_batteries.py"
+      ],
+      "products": [
+        "ret_batt_9v",
+        "ret_batt_aa",
+        "ret_batt_aaa",
+        "ret_batt_c",
+        "ret_batt_cr2032",
+        "ret_batt_d"
+      ],
+      "consumes": {
+        "standards": [
+          "retail.batteries"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "packaged_goods": {
+      "prefixes": [
+        "ret_pkg_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_packaged_goods.py"
+      ],
+      "products": [
+        "ret_pkg_bev_bottle_pet_2l",
+        "ret_pkg_bev_bottle_pet_500ml",
+        "ret_pkg_bev_can_12oz",
+        "ret_pkg_box_cereal",
+        "ret_pkg_box_crackers",
+        "ret_pkg_box_pasta",
+        "ret_pkg_can_202x214",
+        "ret_pkg_can_211x400",
+        "ret_pkg_can_300x407",
+        "ret_pkg_can_303x406",
+        "ret_pkg_can_401x411",
+        "ret_pkg_can_404x414",
+        "ret_pkg_can_603x700",
+        "ret_pkg_can_610x711",
+        "ret_pkg_carton_egg_12",
+        "ret_pkg_jug_detergent_100oz",
+        "ret_pkg_jug_gallon_hdpe",
+        "ret_pkg_roll_bath_tissue",
+        "ret_pkg_roll_paper_towel"
+      ],
+      "consumes": {
+        "standards": [
+          "retail.containers"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "hardware_goods": {
+      "prefixes": [
+        "ret_hw_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_hardware_goods.py"
+      ],
+      "products": [
+        "ret_hw_ext_cord_12awg",
+        "ret_hw_ext_cord_14awg",
+        "ret_hw_ext_cord_16awg",
+        "ret_hw_roll_duct_tape"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "tableware": {
+      "prefixes": [
+        "hearth_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_tableware.py"
+      ],
+      "products": [
+        "hearth_bowl",
+        "hearth_mug",
+        "hearth_pitcher",
+        "hearth_plate",
+        "hearth_saucer",
+        "hearth_spoon"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "decor": {
+      "prefixes": [
+        "decor_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_decor.py"
+      ],
+      "products": [
+        "decor_clock_modern",
+        "decor_clock_pendulum",
+        "decor_guitar_hanger",
+        "decor_mirror_arched",
+        "decor_mirror_full",
+        "decor_mirror_round",
+        "decor_outlet_duplex_fancy",
+        "decor_painting_lg",
+        "decor_painting_md",
+        "decor_painting_sm",
+        "decor_painting_triptych",
+        "decor_sconce_globe",
+        "decor_sconce_lantern",
+        "decor_sconce_picture_light",
+        "decor_shelf_bracket",
+        "decor_shelf_cubby",
+        "decor_shelf_floating",
+        "decor_switch_double_fancy",
+        "decor_switch_single_fancy",
+        "decor_tv_wall_55"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "underbody": {
+      "prefixes": [
+        "mod_skid",
+        "mod_diff",
+        "mod_driveshaft",
+        "mod_driveline_",
+        "mod_axle"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_underbody_batch_a.py"
+      ],
+      "products": [
+        "mod_driveline_driveshaft"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "prop": {
+      "prefixes": [
+        "prop_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_home_props.py",
+        "blender/scripts/phase12_vehicles/build_gas_props.py"
+      ],
+      "products": [
+        "prop_book_stack",
+        "prop_cafe_espresso",
+        "prop_cash_register",
+        "prop_coffee_mug",
+        "prop_cutting_board_bread",
+        "prop_frying_pan",
+        "prop_gas_can",
+        "prop_gas_pump",
+        "prop_laptop_desk",
+        "prop_plate_stack",
+        "prop_potted_fern",
+        "prop_retro_radio",
+        "prop_soup_pot",
+        "prop_teapot_ceramic"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "garage_storage": {
+      "prefixes": [
+        "arch_garage_door_carriage",
+        "arch_garage_door_classic",
+        "arch_garage_door_modern_glass",
+        "arch_garage_door_roll",
+        "arch_garage_switch_wall",
+        "cab_carcass_base_2",
+        "cab_carcass_upper_2",
+        "part_counter_butcher",
+        "part_counter_sink_cutout",
+        "part_counter_stone",
+        "part_door_arch",
+        "part_door_beadboard",
+        "part_door_glass_frame",
+        "part_door_shaker",
+        "part_door_slab",
+        "part_glass_clear",
+        "part_glass_frosted",
+        "part_glass_mullion",
+        "part_hw_bar_pull",
+        "part_hw_cup_pull",
+        "part_hw_ring_pull",
+        "part_hw_round_knob",
+        "part_hw_wood_knob",
+        "part_insert_plate_rack",
+        "part_insert_pullout_drawers",
+        "part_insert_shelves_2",
+        "part_insert_shelves_3",
+        "part_insert_wine_rack",
+        "part_insert_wire_baskets"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase9_structural/build_garage_doors.py",
+        "blender/scripts/phase9_structural/build_cabinet_system.py"
+      ],
+      "products": [
+        "arch_garage_door_carriage",
+        "arch_garage_door_classic",
+        "arch_garage_door_modern_glass",
+        "arch_garage_door_roll",
+        "arch_garage_switch_wall",
+        "cab_carcass_base_2",
+        "cab_carcass_upper_2",
+        "part_counter_butcher",
+        "part_counter_sink_cutout",
+        "part_counter_stone",
+        "part_door_arch",
+        "part_door_beadboard",
+        "part_door_glass_frame",
+        "part_door_shaker",
+        "part_door_slab",
+        "part_glass_clear",
+        "part_glass_frosted",
+        "part_glass_mullion",
+        "part_hw_bar_pull",
+        "part_hw_cup_pull",
+        "part_hw_ring_pull",
+        "part_hw_round_knob",
+        "part_hw_wood_knob",
+        "part_insert_plate_rack",
+        "part_insert_pullout_drawers",
+        "part_insert_shelves_2",
+        "part_insert_shelves_3",
+        "part_insert_wine_rack",
+        "part_insert_wire_baskets"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line residential.garage_storage (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "machinery_workshop": {
+      "prefixes": [
+        "base_chassis_truck",
+        "base_garage_lift",
+        "base_guitar_body",
+        "base_tablesaw",
+        "base_tool_chest",
+        "base_workbench",
+        "mod_floor_jack",
+        "mod_guitar_neck_maple",
+        "mod_guitar_neck_rosewood",
+        "mod_guitar_pickup_humbucker",
+        "mod_guitar_pickup_single",
+        "mod_suv_rear_shell",
+        "mod_tool_drill",
+        "mod_tool_hammer",
+        "mod_tool_screwdriver",
+        "mod_tool_wrench",
+        "mod_truck_bed_short",
+        "mod_truck_cab_crew",
+        "mod_truck_engine_v8",
+        "mod_truck_headlights_led",
+        "mod_truck_transmission",
+        "mod_wheel_offroad",
+        "mod_wheel_street"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase9_workshop/base_chassis_truck.py",
+        "blender/scripts/phase9_workshop/base_garage_lift.py",
+        "blender/scripts/phase9_workshop/base_guitar_body.py",
+        "blender/scripts/phase9_workshop/base_tablesaw.py",
+        "blender/scripts/phase9_workshop/base_tool_chest.py",
+        "blender/scripts/phase9_workshop/base_workbench.py",
+        "blender/scripts/phase9_workshop/mod_floor_jack.py",
+        "blender/scripts/phase9_workshop/mod_guitar_neck_maple.py",
+        "blender/scripts/phase9_workshop/mod_guitar_neck_rosewood.py",
+        "blender/scripts/phase9_workshop/mod_guitar_pickup_humbucker.py",
+        "blender/scripts/phase9_workshop/mod_guitar_pickup_single.py",
+        "blender/scripts/phase9_workshop/mod_suv_rear_shell.py",
+        "blender/scripts/phase9_workshop/mod_tool_drill.py",
+        "blender/scripts/phase9_workshop/mod_tool_hammer.py",
+        "blender/scripts/phase9_workshop/mod_tool_screwdriver.py",
+        "blender/scripts/phase9_workshop/mod_tool_wrench.py",
+        "blender/scripts/phase9_workshop/mod_truck_bed_short.py",
+        "blender/scripts/phase9_workshop/mod_truck_cab_crew.py",
+        "blender/scripts/phase9_workshop/mod_truck_engine_v8.py",
+        "blender/scripts/phase9_workshop/mod_truck_headlights_led.py",
+        "blender/scripts/phase9_workshop/mod_truck_transmission.py",
+        "blender/scripts/phase9_workshop/mod_wheel_offroad.py",
+        "blender/scripts/phase9_workshop/mod_wheel_street.py"
+      ],
+      "products": [
+        "base_chassis_truck",
+        "base_garage_lift",
+        "base_guitar_body",
+        "base_guitar_body_acoustic_dread",
+        "base_guitar_body_acoustic_parlor",
+        "base_guitar_body_hollow_archtop",
+        "base_guitar_body_lp",
+        "base_guitar_body_offset",
+        "base_guitar_body_semi_hollow",
+        "base_guitar_body_superstrat",
+        "base_guitar_body_t",
+        "base_tablesaw",
+        "base_tool_chest",
+        "base_workbench",
+        "mod_floor_jack",
+        "mod_guitar_neck_maple",
+        "mod_guitar_neck_rosewood",
+        "mod_guitar_pickup_humbucker",
+        "mod_guitar_pickup_single",
+        "mod_suv_rear_shell",
+        "mod_tool_drill",
+        "mod_tool_hammer",
+        "mod_tool_screwdriver",
+        "mod_tool_wrench",
+        "mod_truck_bed_short",
+        "mod_truck_cab_crew",
+        "mod_truck_engine_v8",
+        "mod_truck_headlights_led",
+        "mod_truck_transmission",
+        "mod_wheel_offroad",
+        "mod_wheel_street"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line industrial.machinery_workshop (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "structural_steel": {
+      "prefixes": [
+        "arch_door_modular",
+        "furn_office_chair_mod",
+        "furn_rocking_chair_mod",
+        "furn_storage_chest_mod",
+        "part_chair_arms_loop",
+        "part_chair_arms_padded",
+        "part_chair_arms_wood",
+        "part_chair_wheels_brass",
+        "part_chair_wheels_sport",
+        "part_chair_wheels_std",
+        "part_chest_lid_domed",
+        "part_chest_lid_flat",
+        "part_chest_tray_divider",
+        "part_rocker_back_slat",
+        "part_rocker_back_spindle",
+        "part_rocker_runners_iron",
+        "part_rocker_runners_wood",
+        "part_veh_bumpers_chrome",
+        "part_veh_bumpers_offroad",
+        "part_veh_bumpers_sport",
+        "part_veh_fenders_stock",
+        "part_veh_fenders_wide",
+        "part_veh_roof_moonroof",
+        "part_veh_roof_solid",
+        "part_veh_roof_sunroof",
+        "part_veh_skirts_running",
+        "part_veh_skirts_sport",
+        "part_veh_tires_offroad",
+        "part_veh_tires_street",
+        "part_veh_tires_whitewall",
+        "veh_coupe_modular"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase9_structural/build_universal_customizables.py"
+      ],
+      "products": [
+        "arch_door_modular",
+        "furn_office_chair_mod",
+        "furn_rocking_chair_mod",
+        "furn_storage_chest_mod",
+        "part_chair_arms_loop",
+        "part_chair_arms_padded",
+        "part_chair_arms_wood",
+        "part_chair_wheels_brass",
+        "part_chair_wheels_sport",
+        "part_chair_wheels_std",
+        "part_chest_lid_domed",
+        "part_chest_lid_flat",
+        "part_chest_tray_divider",
+        "part_rocker_back_slat",
+        "part_rocker_back_spindle",
+        "part_rocker_runners_iron",
+        "part_rocker_runners_wood",
+        "part_veh_bumpers_chrome",
+        "part_veh_bumpers_offroad",
+        "part_veh_bumpers_sport",
+        "part_veh_fenders_stock",
+        "part_veh_fenders_wide",
+        "part_veh_roof_moonroof",
+        "part_veh_roof_solid",
+        "part_veh_roof_sunroof",
+        "part_veh_skirts_running",
+        "part_veh_skirts_sport",
+        "part_veh_tires_offroad",
+        "part_veh_tires_street",
+        "part_veh_tires_whitewall",
+        "veh_coupe_modular"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line industrial.structural_steel (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "consumer_goods_instruments": {
+      "prefixes": [
+        "base_guitar_body_acoustic_dread",
+        "base_guitar_body_acoustic_parlor",
+        "base_guitar_body_hollow_archtop",
+        "base_guitar_body_lp",
+        "base_guitar_body_offset",
+        "base_guitar_body_semi_hollow",
+        "base_guitar_body_superstrat",
+        "base_guitar_body_t",
+        "inst_drum_kit",
+        "inst_flute_stand",
+        "inst_french_horn",
+        "inst_guitar_acoustic",
+        "inst_harp_celtic",
+        "inst_marimba_wood",
+        "inst_piano_digital",
+        "inst_piano_grand",
+        "inst_piano_upright",
+        "inst_saxophone_stand",
+        "inst_trumpet_stand",
+        "inst_violin_stand",
+        "mod_guitar_bridge_floyd",
+        "mod_guitar_bridge_hardtail",
+        "mod_guitar_bridge_trem_2pt",
+        "mod_guitar_bridge_tuneomatic",
+        "mod_guitar_neck_3x3_rosewood",
+        "mod_guitar_neck_4x2_maple",
+        "mod_guitar_neck_7string",
+        "mod_guitar_neck_baritone",
+        "mod_guitar_neck_classical",
+        "mod_guitar_neck_headless",
+        "mod_guitar_pickup_active",
+        "mod_guitar_pickup_p90",
+        "mod_guitar_pickup_piezo",
+        "mod_strings_bronze",
+        "mod_strings_flatwound",
+        "mod_strings_nickel_light",
+        "mod_strings_nylon",
+        "part_inst_amp_vintage",
+        "part_inst_brass_mute",
+        "part_inst_candelabra",
+        "part_inst_cowbell",
+        "part_inst_flower_garland",
+        "part_inst_metronome",
+        "part_inst_music_stool",
+        "part_inst_sheet_music"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase11_guitars/build_guitar_bodies_batch2.py",
+        "blender/scripts/phase11_guitars/build_guitar_bodies.py",
+        "blender/scripts/phase10_instruments/build_instruments.py",
+        "blender/scripts/phase11_guitars/build_guitar_hardware.py",
+        "blender/scripts/phase11_guitars/build_guitar_necks.py"
+      ],
+      "products": [
+        "base_guitar_body_acoustic_dread",
+        "base_guitar_body_acoustic_parlor",
+        "base_guitar_body_hollow_archtop",
+        "base_guitar_body_lp",
+        "base_guitar_body_offset",
+        "base_guitar_body_semi_hollow",
+        "base_guitar_body_superstrat",
+        "base_guitar_body_t",
+        "inst_drum_kit",
+        "inst_flute_stand",
+        "inst_french_horn",
+        "inst_guitar_acoustic",
+        "inst_harp_celtic",
+        "inst_marimba_wood",
+        "inst_piano_digital",
+        "inst_piano_grand",
+        "inst_piano_upright",
+        "inst_saxophone_stand",
+        "inst_trumpet_stand",
+        "inst_violin_stand",
+        "mod_guitar_bridge_floyd",
+        "mod_guitar_bridge_hardtail",
+        "mod_guitar_bridge_trem_2pt",
+        "mod_guitar_bridge_tuneomatic",
+        "mod_guitar_neck_3x3_rosewood",
+        "mod_guitar_neck_4x2_maple",
+        "mod_guitar_neck_7string",
+        "mod_guitar_neck_baritone",
+        "mod_guitar_neck_classical",
+        "mod_guitar_neck_headless",
+        "mod_guitar_pickup_active",
+        "mod_guitar_pickup_p90",
+        "mod_guitar_pickup_piezo",
+        "mod_strings_bronze",
+        "mod_strings_flatwound",
+        "mod_strings_nickel_light",
+        "mod_strings_nylon",
+        "part_inst_amp_vintage",
+        "part_inst_brass_mute",
+        "part_inst_candelabra",
+        "part_inst_cowbell",
+        "part_inst_flower_garland",
+        "part_inst_metronome",
+        "part_inst_music_stool",
+        "part_inst_sheet_music"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line commercial.consumer_goods_instruments (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "site_furnishings": {
+      "prefixes": [
+        "ext_bench_park",
+        "ext_fence_picket_4",
+        "ext_gate_picket_3_5",
+        "ext_lantern_post",
+        "ext_mailbox_post",
+        "ext_planter_box",
+        "ext_table_picnic",
+        "ext_wall_garden_stone_4",
+        "town_awning_stripe_4",
+        "town_counter_shop_4",
+        "town_sign_hanging"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase6_outdoor/ext_bench_park.py",
+        "blender/scripts/phase6_outdoor/build_phase6_batch2.py",
+        "blender/scripts/phase6_outdoor/ext_gate_picket_3_5.py",
+        "blender/scripts/phase6_outdoor/ext_mailbox_post.py"
+      ],
+      "products": [
+        "ext_bench_park",
+        "ext_fence_picket_4",
+        "ext_gate_picket_3_5",
+        "ext_lantern_post",
+        "ext_mailbox_post",
+        "ext_planter_box",
+        "ext_table_picnic",
+        "ext_wall_garden_stone_4",
+        "town_awning_stripe_4",
+        "town_counter_shop_4",
+        "town_sign_hanging"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line commercial.site_furnishings (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "characters": {
+      "prefixes": [
+        "avatar_base_blended"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase8_avatar/build_phase8_avatar.py"
+      ],
+      "products": [
+        "avatar_base_blended"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line commercial.characters (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step",
+      "hold": "avatar GLB carries shape keys tuned by the avatar self-check loop (avatar:snap); the plant audits it but a long run never rebuilds it"
+    },
+    "architecture": {
+      "prefixes": [
+        "arch_beam_horizontal_4",
+        "arch_beam_vertical_post",
+        "arch_door_frame_entry",
+        "arch_floor_tile_4x4",
+        "arch_porch_deck_4x4",
+        "arch_roof_gable_cutaway",
+        "arch_staircase_straight",
+        "arch_trim_foundation_4",
+        "arch_trim_wainscot_4",
+        "arch_wall_corner_l",
+        "arch_wall_straight_4",
+        "arch_wall_tee",
+        "arch_window_casement",
+        "arch_window_sash",
+        "base_beam_box",
+        "base_beam_glulam_arched",
+        "base_beam_i_steel",
+        "base_beam_round_log",
+        "base_beam_truss_gable",
+        "base_wall_arch_opening",
+        "base_wall_board_batten",
+        "base_wall_brick_exposed",
+        "base_wall_corner_post",
+        "base_wall_drywall_flat",
+        "base_wall_half_pony",
+        "base_wall_partition_glass",
+        "base_wall_shiplap_horiz",
+        "base_wall_slat_wood",
+        "base_wall_stone_stacked",
+        "base_win_arched_transom",
+        "base_win_awning_high",
+        "base_win_bay_3panel",
+        "base_win_casement",
+        "base_win_mullion_grid",
+        "base_win_picture_fixed",
+        "base_win_single_hung",
+        "mod_beam_bracket_iron_t",
+        "mod_beam_bracket_l_corner",
+        "mod_beam_bracket_u_strap",
+        "mod_trim_baseboard_colonial",
+        "mod_trim_baseboard_craftsman",
+        "mod_trim_baseboard_modern",
+        "mod_trim_casing_colonial",
+        "mod_trim_casing_craftsman",
+        "mod_trim_casing_minimal",
+        "mod_trim_chair_rail_bevel",
+        "mod_trim_chair_rail_bullnose",
+        "mod_trim_chair_rail_flat",
+        "mod_trim_crown_cove",
+        "mod_trim_crown_dentil",
+        "mod_trim_crown_stepped"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase1_arch/build_phase1_beams_trim.py",
+        "blender/scripts/phase1_arch/arch_door_frame_entry.py",
+        "blender/scripts/phase1_arch/build_phase1_batch2.py",
+        "blender/scripts/phase1_arch/arch_wall_straight_4.py",
+        "blender/scripts/phase1_arch/arch_window_casement.py",
+        "blender/scripts/phase10_architecture/build_beams_brackets.py",
+        "blender/scripts/phase10_architecture/build_walls_windows.py",
+        "blender/scripts/phase10_architecture/build_trim_profiles.py"
+      ],
+      "products": [
+        "arch_beam_horizontal_4",
+        "arch_beam_vertical_post",
+        "arch_door_frame_entry",
+        "arch_floor_tile_4x4",
+        "arch_porch_deck_4x4",
+        "arch_roof_gable_cutaway",
+        "arch_staircase_straight",
+        "arch_trim_foundation_4",
+        "arch_trim_wainscot_4",
+        "arch_wall_corner_l",
+        "arch_wall_straight_4",
+        "arch_wall_tee",
+        "arch_window_casement",
+        "arch_window_sash",
+        "base_beam_box",
+        "base_beam_glulam_arched",
+        "base_beam_i_steel",
+        "base_beam_round_log",
+        "base_beam_truss_gable",
+        "base_wall_arch_opening",
+        "base_wall_board_batten",
+        "base_wall_brick_exposed",
+        "base_wall_corner_post",
+        "base_wall_drywall_flat",
+        "base_wall_half_pony",
+        "base_wall_partition_glass",
+        "base_wall_shiplap_horiz",
+        "base_wall_slat_wood",
+        "base_wall_stone_stacked",
+        "base_win_arched_transom",
+        "base_win_awning_high",
+        "base_win_bay_3panel",
+        "base_win_casement",
+        "base_win_mullion_grid",
+        "base_win_picture_fixed",
+        "base_win_single_hung",
+        "mod_beam_bracket_iron_t",
+        "mod_beam_bracket_l_corner",
+        "mod_beam_bracket_u_strap",
+        "mod_trim_baseboard_colonial",
+        "mod_trim_baseboard_craftsman",
+        "mod_trim_baseboard_modern",
+        "mod_trim_casing_colonial",
+        "mod_trim_casing_craftsman",
+        "mod_trim_casing_minimal",
+        "mod_trim_chair_rail_bevel",
+        "mod_trim_chair_rail_bullnose",
+        "mod_trim_chair_rail_flat",
+        "mod_trim_crown_cove",
+        "mod_trim_crown_dentil",
+        "mod_trim_crown_stepped"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line residential.architecture (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "kitchen": {
+      "prefixes": [
+        "kit_cabinet_base_2",
+        "kit_cabinet_upper_2",
+        "kit_chair_dining",
+        "kit_counter_sink_3",
+        "kit_fridge_retro_2_5",
+        "kit_stove_oven_2_5",
+        "kit_table_dining_4"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase2_kitchen/kit_cabinet_base_2.py",
+        "blender/scripts/phase2_kitchen/build_phase2_batch2.py",
+        "blender/scripts/phase2_kitchen/kit_fridge_retro_2_5.py",
+        "blender/scripts/phase2_kitchen/kit_stove_oven_2_5.py"
+      ],
+      "products": [
+        "kit_cabinet_base_2",
+        "kit_cabinet_upper_2",
+        "kit_chair_dining",
+        "kit_counter_sink_3",
+        "kit_fridge_retro_2_5",
+        "kit_stove_oven_2_5",
+        "kit_table_dining_4"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line residential.kitchen (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "living": {
+      "prefixes": [
+        "liv_armchair_cozy",
+        "liv_bookshelf_tall",
+        "liv_desk_study",
+        "liv_fireplace_hearth",
+        "liv_frame_art",
+        "liv_lamp_floor",
+        "liv_lamp_table",
+        "liv_rug_woven_6x4",
+        "liv_sofa_loveseat",
+        "liv_switch_wall",
+        "liv_table_coffee"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase3_living/build_phase3_batch2.py",
+        "blender/scripts/phase3_living/liv_fireplace_hearth.py",
+        "blender/scripts/phase3_living/liv_lamp_table.py",
+        "blender/scripts/phase3_living/liv_sofa_loveseat.py"
+      ],
+      "products": [
+        "liv_armchair_cozy",
+        "liv_bookshelf_tall",
+        "liv_desk_study",
+        "liv_fireplace_hearth",
+        "liv_frame_art",
+        "liv_lamp_floor",
+        "liv_lamp_table",
+        "liv_rug_woven_6x4",
+        "liv_sofa_loveseat",
+        "liv_switch_wall",
+        "liv_table_coffee"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line residential.living (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "bedroom": {
+      "prefixes": [
+        "bed_double_cozy",
+        "bed_dresser_3drawer",
+        "bed_nightstand",
+        "bed_single_cozy",
+        "bed_wardrobe_double"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase4_bedroom/bed_double_cozy.py",
+        "blender/scripts/phase4_bedroom/bed_dresser_3drawer.py",
+        "blender/scripts/phase4_bedroom/bed_nightstand.py",
+        "blender/scripts/phase4_bedroom/build_phase4_batch2.py"
+      ],
+      "products": [
+        "bed_double_cozy",
+        "bed_dresser_3drawer",
+        "bed_nightstand",
+        "bed_single_cozy",
+        "bed_wardrobe_double"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line residential.bedroom (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "bathroom": {
+      "prefixes": [
+        "bath_mirror_cabinet",
+        "bath_toilet_ceramic",
+        "bath_towel_rack",
+        "bath_trim_tile_4",
+        "bath_tub_clawfoot",
+        "bath_vanity_sink"
+      ],
+      "exact": true,
+      "builders": [
+        "blender/scripts/phase5_bathroom/build_phase5_batch2.py",
+        "blender/scripts/phase5_bathroom/bath_toilet_ceramic.py",
+        "blender/scripts/phase5_bathroom/bath_tub_clawfoot.py",
+        "blender/scripts/phase5_bathroom/bath_vanity_sink.py"
+      ],
+      "products": [
+        "bath_mirror_cabinet",
+        "bath_toilet_ceramic",
+        "bath_towel_rack",
+        "bath_trim_tile_4",
+        "bath_tub_clawfoot",
+        "bath_vanity_sink"
+      ],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ],
+      "notes": "onboarded legacy line residential.bathroom (2026-12-21): hand-built geometry wired to the plant (single-asset export, gates, queues); SSOT conversion is the next kaizen step"
+    },
+    "linen": {
+      "prefixes": [
+        "ret_lin_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_linen.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "marine_hull": {
+      "prefixes": [
+        "mar_boat_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_marine_hull.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "outboard": {
+      "prefixes": [
+        "mar_ob_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_outboard.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "marine_hardware": {
+      "prefixes": [
+        "mar_hw_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_marine_hardware.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "airframe": {
+      "prefixes": [
+        "aero_plane_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_airframe.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "aero_engine": {
+      "prefixes": [
+        "aero_eng_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_aero_engine.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "landing_gear": {
+      "prefixes": [
+        "aero_gear_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_landing_gear.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "bicycle": {
+      "prefixes": [
+        "bike_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_bicycle.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "trailer": {
+      "prefixes": [
+        "trl_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_trailer.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "trees": {
+      "prefixes": [
+        "land_tree_",
+        "land_leaf_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_trees.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "shrubs": {
+      "prefixes": [
+        "land_shrub_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_shrubs.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "woody_debris": {
+      "prefixes": [
+        "land_debris_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_woody_debris.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "rocks": {
+      "prefixes": [
+        "land_rock_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_rocks.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "ground_cover": {
+      "prefixes": [
+        "land_ground_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_ground_cover.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "avatar_body": {
+      "prefixes": [
+        "ava_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_avatar_body.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "sporting_goods": {
+      "prefixes": [
+        "sport_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_sporting_goods.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "signage": {
+      "prefixes": [
+        "street_sign_",
+        "street_post_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_signage.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "street_furniture": {
+      "prefixes": [
+        "street_hydrant_",
+        "street_bollard_",
+        "street_light_",
+        "street_bike_rack_u",
+        "street_bin_trash_recycle",
+        "street_fountain_hilo",
+        "street_kiosk_wayfinding",
+        "street_bus_shelter",
+        "street_signal_cabinet",
+        "street_signal_mast_arm",
+        "street_signal_ped_head",
+        "street_rrfb_beacon",
+        "street_catch_basin_curb",
+        "street_crosswalk_ladder",
+        "street_curb_gutter",
+        "street_curb_ramp",
+        "street_sidewalk_5ft",
+        "ext_mailbox_cbu_16",
+        "site_cone_28in",
+        "site_barricade_type3",
+        "site_fence_chainlink_6ft",
+        "site_trench_plate",
+        "sign_road_work_ahead",
+        "park_ballfield_backstop",
+        "park_footbridge",
+        "park_pavilion_24x16",
+        "park_playground_set",
+        "town_monument_obelisk",
+        "town_monument_gateway"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_street_furniture.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "street.amenities",
+          "street.signals",
+          "street.civil",
+          "parking.curb_ramps",
+          "parking.sidewalks",
+          "parking.crossings",
+          "traffic.signals",
+          "street.work_zone",
+          "street.parks"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "golf_car": {
+      "prefixes": [
+        "golf_car_",
+        "golf_battery_",
+        "golf_wheel_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_golf_car.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "furniture": {
+      "prefixes": [
+        "home_sofa_",
+        "home_sectional_",
+        "home_armchair",
+        "home_ottoman",
+        "home_bench_",
+        "home_beanbag",
+        "home_table_",
+        "home_desk_",
+        "home_chair_",
+        "home_stool_",
+        "home_bed_",
+        "home_nightstand",
+        "home_dresser_",
+        "home_chest_",
+        "home_sideboard_",
+        "home_media_console_",
+        "home_bookcase_",
+        "home_toy_chest",
+        "home_vanity_",
+        "home_kitchen_island_",
+        "home_shelving_",
+        "home_pantry_shelving"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_furniture.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "home.items",
+          "home.construction",
+          "home.materials",
+          "home.density_lb_ft3"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "patterns": {
+      "prefixes": [
+        "pat_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_patterns.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "era.decades",
+          "era.pattern_map"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "electrical": {
+      "prefixes": [
+        "elec_",
+        "garage_opener_rail_motor",
+        "garage_opener_remote",
+        "garage_keypad_exterior",
+        "ev_charger_l2_pedestal"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_electrical.py"
+      ],
+      "products": [
+        "elec_garage_opener",
+        "elec_night_light",
+        "elec_sensor_clap",
+        "elec_sensor_occupancy_ceiling",
+        "elec_smoke_co",
+        "elec_switch_fan_light_control",
+        "elec_timer_switch_bath_fan",
+        "elec_tv_65",
+        "ev_charger_l2_pedestal",
+        "garage_keypad_exterior",
+        "garage_opener_rail_motor",
+        "garage_opener_remote"
+      ],
+      "consumes": {
+        "standards": [
+          "mep.devices",
+          "mep.plugs",
+          "mep.cords",
+          "era.device_swaps",
+          "mep.devices.garage_remote",
+          "mep.devices.garage_keypad",
+          "mep.devices.ev_charger_l2_pedestal"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "plumbing": {
+      "prefixes": [
+        "plumb_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_plumbing.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "mep.pipe",
+          "mep.fixture_products",
+          "mep.fixtures_rules",
+          "mep.plumbing"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "tires": {
+      "prefixes": [
+        "tire_",
+        "rim_",
+        "wheel_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_tires.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "tire.tread_classes",
+          "tire.valves",
+          "tire.rim_styles",
+          "tire.fitment",
+          "tire.tires",
+          "tire.rims",
+          "tire.wheels",
+          "interfaces.wheel_bolt_patterns"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "lights": {
+      "prefixes": [
+        "light_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_lights.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "light.products",
+          "light.cells",
+          "light.mounts",
+          "light.rules",
+          "retail.batteries.sizes"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "carry": {
+      "prefixes": [
+        "carry_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_carry.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "carry.products",
+          "carry.pockets",
+          "carry.rules"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "utility": {
+      "prefixes": [
+        "util_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_utility.py"
+      ],
+      "products": [
+        "util_backflow_rpz_hotbox",
+        "util_corridor_hatch",
+        "util_meter_bank",
+        "util_meter_set_residential",
+        "util_telecom_pedestal"
+      ],
+      "consumes": {
+        "standards": [
+          "utility.poles",
+          "utility.transformers",
+          "utility.conductors",
+          "utility.reels",
+          "utility.pipes",
+          "utility.structures",
+          "utility.limits"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "utility_code"
+      ]
+    },
+    "transport": {
+      "prefixes": [
+        "fleet_",
+        "car_",
+        "veh_sedan_reference"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_transport.py"
+      ],
+      "products": [
+        "car_hatchback_5door",
+        "car_pickup_crewcab",
+        "car_sedan_4door",
+        "car_wagon",
+        "fleet_bus_school",
+        "fleet_bus_transit_35",
+        "fleet_truck_fire_engine",
+        "fleet_truck_police_cruiser",
+        "fleet_truck_tow_wrecker",
+        "veh_sedan_reference"
+      ],
+      "consumes": {
+        "standards": [
+          "transport.vehicles",
+          "transport.tires",
+          "transport.wheel_bolts",
+          "transport.lift_gates",
+          "transport.limits",
+          "transport.securement"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "transport_code"
+      ]
+    },
+    "dock": {
+      "prefixes": [
+        "forklift_",
+        "dock_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_dock.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "dock.forklifts",
+          "dock.dock",
+          "dock.procedures",
+          "dock.grade_pct"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "dock_code"
+      ]
+    },
+    "warehouse": {
+      "prefixes": [
+        "wh_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_warehouse.py"
+      ],
+      "products": [],
+      "consumes": {
+        "standards": [
+          "warehouse.rack",
+          "warehouse.pallet",
+          "warehouse.shelving",
+          "warehouse.bins",
+          "warehouse.clearance",
+          "warehouse.slotting"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth",
+        "warehouse_code"
+      ]
+    },
+    "security": {
+      "prefixes": [
+        "sec_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_security.py"
+      ],
+      "products": [
+        "sec_alarm_keypad",
+        "sec_alarm_panel",
+        "sec_contact_door",
+        "sec_contact_window",
+        "sec_deadbolt_double",
+        "sec_deadbolt_single",
+        "sec_key_cut",
+        "sec_key_ring",
+        "sec_lock_privacy_emergency_key",
+        "sec_lockbox_key",
+        "sec_lockset_entry_knob",
+        "sec_lockset_lever_passage",
+        "sec_motion_pir",
+        "sec_patio_bar",
+        "sec_siren_indoor",
+        "sec_smart_lock_keypad",
+        "sec_smoke_co_combo",
+        "sec_spare_key_rock",
+        "sec_storm_door_latch",
+        "sec_strike_plate",
+        "sec_window_sash_lock"
+      ],
+      "consumes": {
+        "standards": [
+          "security.items",
+          "security.door",
+          "mep.devices"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "hand_tools": {
+      "prefixes": [
+        "tool_shovel_round_point",
+        "tool_tape_measure_25",
+        "tool_multitool",
+        "tool_gloves_work",
+        "tech_phone_smart",
+        "tool_chest_set"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_hand_tools.py"
+      ],
+      "products": [
+        "tech_phone_smart",
+        "tool_chest_set",
+        "tool_gloves_work",
+        "tool_multitool",
+        "tool_shovel_round_point",
+        "tool_tape_measure_25"
+      ],
+      "consumes": {
+        "standards": [
+          "tool.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "household": {
+      "prefixes": [
+        "bath_towel_bar",
+        "bath_towel_ring",
+        "bath_tp_holder",
+        "home_bath_accessory_set",
+        "home_mirror_vanity_20",
+        "home_bath_mat",
+        "home_mat_welcome",
+        "clean_broom",
+        "clean_dustpan",
+        "clean_mop_bucket",
+        "clean_caddy",
+        "clean_vacuum_upright",
+        "home_hamper",
+        "home_laundry_basket",
+        "home_ironing_board",
+        "home_storage_bin_set",
+        "home_toy_bin_set",
+        "home_shoe_rack",
+        "home_coat_hooks",
+        "home_closet_rod_shelf",
+        "home_pegboard_tools",
+        "home_trash_recycle_pullout",
+        "home_books_row",
+        "home_centerpiece_bowl",
+        "home_fire_extinguisher",
+        "home_rug_9x12",
+        "home_curtain_set",
+        "home_shower_curtain_set",
+        "home_kitchen_counter_set",
+        "home_smart_hub",
+        "home_toy_floor_set"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_household.py"
+      ],
+      "products": [
+        "bath_towel_bar",
+        "bath_towel_ring",
+        "bath_tp_holder",
+        "clean_broom",
+        "clean_caddy",
+        "clean_dustpan",
+        "clean_mop_bucket",
+        "clean_vacuum_upright",
+        "home_bath_accessory_set",
+        "home_bath_mat",
+        "home_books_row",
+        "home_centerpiece_bowl",
+        "home_closet_rod_shelf",
+        "home_coat_hooks",
+        "home_curtain_set",
+        "home_fire_extinguisher",
+        "home_hamper",
+        "home_ironing_board",
+        "home_kitchen_counter_set",
+        "home_laundry_basket",
+        "home_mat_welcome",
+        "home_mirror_vanity_20",
+        "home_pegboard_tools",
+        "home_rug_9x12",
+        "home_shoe_rack",
+        "home_shower_curtain_set",
+        "home_smart_hub",
+        "home_storage_bin_set",
+        "home_toy_bin_set",
+        "home_toy_floor_set",
+        "home_trash_recycle_pullout"
+      ],
+      "consumes": {
+        "standards": [
+          "household.items"
+        ],
+        "stock": [
+          "linen.shapes (rug_slab, curtain_panel)"
+        ]
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "appliances": {
+      "prefixes": [
+        "home_fridge_36",
+        "home_range_30_gas",
+        "home_dishwasher_24",
+        "home_washer",
+        "home_dryer",
+        "home_dehumidifier",
+        "hvac_furnace_96_60k",
+        "hvac_evap_coil_3ton",
+        "hvac_range_hood_ducted",
+        "hvac_return_filter_grille_20x25",
+        "hvac_thermostat_smart",
+        "hvac_bath_fan_80"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_appliances.py"
+      ],
+      "products": [
+        "home_dehumidifier",
+        "home_dishwasher_24",
+        "home_dryer",
+        "home_fridge_36",
+        "home_range_30_gas",
+        "home_washer",
+        "hvac_bath_fan_80",
+        "hvac_evap_coil_3ton",
+        "hvac_furnace_96_60k",
+        "hvac_range_hood_ducted",
+        "hvac_return_filter_grille_20x25",
+        "hvac_thermostat_smart"
+      ],
+      "consumes": {
+        "standards": [
+          "appliance.items",
+          "home.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "home_lighting": {
+      "prefixes": [
+        "light_fan_52",
+        "light_fan_44",
+        "light_chandelier",
+        "light_lamp_table_kid",
+        "light_recessed_6in",
+        "light_recessed_4in",
+        "light_flush_mount",
+        "light_keyless_porcelain",
+        "light_led_shop_4ft",
+        "light_fluorescent_shop_4ft",
+        "light_vanity_bar_3",
+        "light_wall_lantern"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_home_lighting.py"
+      ],
+      "products": [
+        "light_chandelier",
+        "light_fan_44",
+        "light_fan_52",
+        "light_fluorescent_shop_4ft",
+        "light_flush_mount",
+        "light_keyless_porcelain",
+        "light_lamp_table_kid",
+        "light_led_shop_4ft",
+        "light_recessed_4in",
+        "light_recessed_6in",
+        "light_vanity_bar_3",
+        "light_wall_lantern"
+      ],
+      "consumes": {
+        "standards": [
+          "fixture.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "yard": {
+      "prefixes": [
+        "yard_bird_bath",
+        "yard_bird_feeder_pole",
+        "yard_chalk_drawing",
+        "yard_compost_bin",
+        "yard_deck_16x12",
+        "yard_flower_bed",
+        "yard_grill_gas",
+        "yard_hose_reel",
+        "yard_house_numbers",
+        "yard_patio_set",
+        "yard_planter_porch",
+        "yard_playhouse_6x8",
+        "yard_porch_swing",
+        "yard_rain_barrel",
+        "yard_raised_bed_4x8",
+        "yard_recycle_cart_96gal",
+        "yard_trash_cart_96gal",
+        "yard_sandbox_6x6",
+        "yard_scooter_kids",
+        "yard_shed_10x8",
+        "yard_sign_lemonade",
+        "yard_swing_set_slide",
+        "yard_trampoline_12",
+        "yard_wagon_red"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_yard.py"
+      ],
+      "products": [
+        "yard_bird_bath",
+        "yard_bird_feeder_pole",
+        "yard_chalk_drawing",
+        "yard_compost_bin",
+        "yard_deck_16x12",
+        "yard_flower_bed",
+        "yard_grill_gas",
+        "yard_hose_reel",
+        "yard_house_numbers",
+        "yard_patio_set",
+        "yard_planter_porch",
+        "yard_playhouse_6x8",
+        "yard_porch_swing",
+        "yard_rain_barrel",
+        "yard_raised_bed_4x8",
+        "yard_recycle_cart_96gal",
+        "yard_sandbox_6x6",
+        "yard_scooter_kids",
+        "yard_shed_10x8",
+        "yard_sign_lemonade",
+        "yard_swing_set_slide",
+        "yard_trampoline_12",
+        "yard_trash_cart_96gal",
+        "yard_wagon_red"
+      ],
+      "consumes": {
+        "standards": [
+          "yard.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "npc": {
+      "prefixes": [
+        "npc_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_npc.py"
+      ],
+      "products": [
+        "npc_flagger"
+      ],
+      "consumes": {
+        "standards": [
+          "npc.items",
+          "avatar.classes",
+          "avatar.fit_cages"
+        ],
+        "stock": [
+          "avatar_body"
+        ]
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules"
+      ]
+    },
+    "cabinetry": {
+      "prefixes": [
+        "home_cab_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_cabinetry.py"
+      ],
+      "products": [
+        "home_cab_base_15",
+        "home_cab_base_21",
+        "home_cab_base_36",
+        "home_cab_blind_corner_24",
+        "home_cab_filler",
+        "home_cab_filler_upper",
+        "home_cab_sink_base_36",
+        "home_cab_upper_15x36",
+        "home_cab_upper_18x36",
+        "home_cab_upper_27x36",
+        "home_cab_upper_fridge_36x15"
+      ],
+      "consumes": {
+        "standards": [
+          "cabinet.base",
+          "cabinet.upper",
+          "cabinet.countertop",
+          "cabinet.door",
+          "cabinet.items"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    },
+    "millwork": {
+      "prefixes": [
+        "res_door_",
+        "res_window_",
+        "res_cased_opening_"
+      ],
+      "builders": [
+        "blender/scripts/phase12_vehicles/build_factory_millwork.py"
+      ],
+      "products": [
+        "res_cased_opening_30",
+        "res_cased_opening_33",
+        "res_cased_opening_48",
+        "res_cased_opening_60",
+        "res_cased_opening_72",
+        "res_door_bifold_5068",
+        "res_door_entry_6panel_3068",
+        "res_door_exterior_halflite_2868",
+        "res_door_exterior_halflite_3068",
+        "res_door_fire_rated_3068",
+        "res_door_overhead_8070",
+        "res_door_overhead_9070",
+        "res_door_passage_2068",
+        "res_door_passage_2468",
+        "res_door_passage_2868",
+        "res_door_passage_3068",
+        "res_door_patio_slider_6068",
+        "res_door_pocket_2468",
+        "res_window_awning_2020",
+        "res_window_awning_2420",
+        "res_window_bay_bay72x60",
+        "res_window_casement_2848",
+        "res_window_double_hung_2446",
+        "res_window_double_hung_3046",
+        "res_window_double_hung_3050",
+        "res_window_egress_slider_4040",
+        "res_window_hopper_3216",
+        "res_window_slider_4030"
+      ],
+      "consumes": {
+        "standards": [
+          "millwork.kinds",
+          "millwork.wall_in",
+          "millwork.casing"
+        ],
+        "stock": []
+      },
+      "audits": [
+        "geometry",
+        "assembly",
+        "test_line",
+        "conformance",
+        "rules",
+        "depth"
+      ]
+    }
+  },
+  "unassigned": []
+}

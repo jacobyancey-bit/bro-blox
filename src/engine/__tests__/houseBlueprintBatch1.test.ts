@@ -205,22 +205,23 @@ describe('Tile Lab persistence and blueprint export / import', () => {
     expect(() => labWorldFromBlueprint('{"nope":1}')).toThrow();
   });
 
-  it('every mutation persists to hearth_and_beam_tilelab_v1 and a reload / hot update hydrates it', () => {
+  it('every mutation persists to hearth_and_beam_tilelab_v1 and the lot reloads it (keep: false boots empty)', () => {
     const w = fullHouse();
     scheduleLabSave(w);
     expect(mem.has(TILE_LAB_STORAGE_KEY)).toBe(false); // debounced…
     flushLabSave(); // …and flushed on unload / HMR dispose
     expect(mem.has(TILE_LAB_STORAGE_KEY)).toBe(true);
+    expect(census(loadLabWorld({ keep: false }))).toEqual([]); // explicit empty boot leaves the save alone
     const reloaded = loadLabWorld();
     expect(census(reloaded)).toEqual(census(w));
     clearLabSave(); // Reset lab
     expect(mem.has(TILE_LAB_STORAGE_KEY)).toBe(false);
-    expect(census(loadLabWorld())).toEqual([]);
+    expect(census(loadLabWorld({ keep: true }))).toEqual([]);
   });
 
   it('an unreadable save boots an empty lab instead of crashing', () => {
     mem.set(TILE_LAB_STORAGE_KEY, '{broken');
-    expect(census(loadLabWorld())).toEqual([]);
+    expect(census(loadLabWorld({ keep: true }))).toEqual([]);
   });
 });
 

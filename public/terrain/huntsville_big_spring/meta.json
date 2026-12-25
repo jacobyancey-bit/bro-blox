@@ -1,0 +1,10 @@
+{
+ "size": 3200.0,
+ "heightScale": 75,
+ "minHeight": -20,
+ "origin": [
+  0,
+  0
+ ],
+ "_note": "real terrain huntsville_big_spring; world y = -0.48 + minHeight + code/65535*heightScale"
+}

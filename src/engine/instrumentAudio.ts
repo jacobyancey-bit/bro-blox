@@ -7,6 +7,7 @@
  *   - Woodwinds (Concert Flute, Alto Saxophone)
  *   - Percussion (5-Piece Drum Kit + Cowbell, Rosewood Concert Marimba)
  */
+import { worldOut } from './soundBus';
 import { soundFX } from './soundEffects';
 import {
   DRUM_SAMPLE_MANIFEST,
@@ -58,6 +59,15 @@ export const INSTRUMENT_PROFILES: Record<string, InstrumentProfile> = {
     defaultOctave: 4,
     icon: '🎹',
     tagline: 'Intimate cottage upright with bright felt hammers',
+  },
+  inst_piano_digital: {
+    specId: 'inst_piano_digital',
+    voice: 'piano_grand', // stage pianos play back recordings of a concert grand
+    family: 'Keys',
+    layout: 'piano',
+    defaultOctave: 4,
+    icon: '🎹',
+    tagline: 'Stage piano with a clean concert grand sound',
   },
   inst_guitar_acoustic: {
     specId: 'inst_guitar_acoustic',
@@ -347,7 +357,7 @@ class InstrumentAudioEngine {
       chain = warm;
     }
 
-    chain.connect(gain).connect(ctx.destination);
+    chain.connect(gain).connect(worldOut(ctx));
     src.start(now);
     src.stop(now + tailSec + 0.04);
   }
@@ -457,7 +467,7 @@ class InstrumentAudioEngine {
     osc1.connect(filter);
     osc2.connect(g2).connect(filter);
     osc3.connect(g3).connect(filter);
-    filter.connect(gain).connect(ctx.destination);
+    filter.connect(gain).connect(worldOut(ctx));
 
     osc1.start(now);
     osc2.start(now);
@@ -507,9 +517,9 @@ class InstrumentAudioEngine {
         curve[i] = Math.tanh(x * 2.4);
       }
       shaper.curve = curve;
-      filter.connect(shaper).connect(gain).connect(ctx.destination);
+      filter.connect(shaper).connect(gain).connect(worldOut(ctx));
     } else {
-      filter.connect(gain).connect(ctx.destination);
+      filter.connect(gain).connect(worldOut(ctx));
     }
 
     osc.start(now);
@@ -538,7 +548,7 @@ class InstrumentAudioEngine {
 
     osc.connect(gain);
     over.connect(gOver).connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(worldOut(ctx));
 
     osc.start(now);
     over.start(now);
@@ -570,7 +580,7 @@ class InstrumentAudioEngine {
     gain.gain.setValueAtTime(0.19 * vel, now + dur * 0.65);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
-    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.connect(filter).connect(gain).connect(worldOut(ctx));
     osc.start(now);
     lfo.start(now);
     osc.stop(now + dur + 0.05);
@@ -611,7 +621,7 @@ class InstrumentAudioEngine {
     gain.gain.setValueAtTime((mutedBrass ? 0.16 : 0.19) * vel, now + dur * 0.7);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
-    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.connect(filter).connect(gain).connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + dur + 0.05);
   }
@@ -638,14 +648,14 @@ class InstrumentAudioEngine {
     const nGain = ctx.createGain();
     nGain.gain.setValueAtTime(0.035 * vel, now);
     nGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.09);
-    noise.connect(nFilter).connect(nGain).connect(ctx.destination);
+    noise.connect(nFilter).connect(nGain).connect(worldOut(ctx));
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.0001, now);
     gain.gain.linearRampToValueAtTime(0.21 * vel, now + 0.055);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
-    osc.connect(gain).connect(ctx.destination);
+    osc.connect(gain).connect(worldOut(ctx));
     osc.start(now);
     lfo.start(now);
     noise.start(now);
@@ -677,7 +687,7 @@ class InstrumentAudioEngine {
     gain.gain.setValueAtTime(0.16 * vel, now + dur * 0.68);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
 
-    osc.connect(filter).connect(gain).connect(ctx.destination);
+    osc.connect(filter).connect(gain).connect(worldOut(ctx));
     osc.start(now);
     lfo.start(now);
     osc.stop(now + dur + 0.05);
@@ -704,7 +714,7 @@ class InstrumentAudioEngine {
 
     osc.connect(gain);
     over.connect(gOver).connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(worldOut(ctx));
 
     osc.start(now);
     over.start(now);
@@ -729,7 +739,7 @@ class InstrumentAudioEngine {
         src.playbackRate.setValueAtTime(humanize, now);
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.68 * vel, now);
-        src.connect(g).connect(ctx.destination);
+        src.connect(g).connect(worldOut(ctx));
         src.start(now);
         return;
       }
@@ -744,7 +754,7 @@ class InstrumentAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(42, now + 0.12);
       gain.gain.setValueAtTime(0.42 * vel, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(worldOut(ctx));
       osc.start(now);
       osc.stop(now + 0.3);
       return;
@@ -759,7 +769,7 @@ class InstrumentAudioEngine {
       const nGain = ctx.createGain();
       nGain.gain.setValueAtTime((pad === 'rimshot' ? 0.2 : 0.28) * vel, now);
       nGain.gain.exponentialRampToValueAtTime(0.001, now + (pad === 'rimshot' ? 0.07 : 0.19));
-      noise.connect(hp).connect(nGain).connect(ctx.destination);
+      noise.connect(hp).connect(nGain).connect(worldOut(ctx));
       noise.start(now);
       noise.stop(now + 0.22);
 
@@ -770,7 +780,7 @@ class InstrumentAudioEngine {
       tone.frequency.exponentialRampToValueAtTime(110, now + 0.08);
       tGain.gain.setValueAtTime(0.22 * vel, now);
       tGain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-      tone.connect(tGain).connect(ctx.destination);
+      tone.connect(tGain).connect(worldOut(ctx));
       tone.start(now);
       tone.stop(now + 0.12);
       return;
@@ -786,7 +796,7 @@ class InstrumentAudioEngine {
       osc.frequency.exponentialRampToValueAtTime(endF, now + 0.22);
       gain.gain.setValueAtTime(0.32 * vel, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-      osc.connect(gain).connect(ctx.destination);
+      osc.connect(gain).connect(worldOut(ctx));
       osc.start(now);
       osc.stop(now + 0.32);
       return;
@@ -804,7 +814,7 @@ class InstrumentAudioEngine {
         bp.Q.value = 3.0;
         g.gain.setValueAtTime(0.15 * vel, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(bp).connect(g).connect(ctx.destination);
+        osc.connect(bp).connect(g).connect(worldOut(ctx));
         osc.start(now);
         osc.stop(now + 0.26);
       }
@@ -822,7 +832,7 @@ class InstrumentAudioEngine {
     const gain = ctx.createGain();
     gain.gain.setValueAtTime((pad === 'crash' ? 0.24 : 0.17) * vel, now);
     gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-    noise.connect(hp).connect(gain).connect(ctx.destination);
+    noise.connect(hp).connect(gain).connect(worldOut(ctx));
     noise.start(now);
     noise.stop(now + dur + 0.03);
   }

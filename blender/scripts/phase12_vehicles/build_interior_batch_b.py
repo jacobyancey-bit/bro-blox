@@ -24,6 +24,9 @@ from hb_helpers import (  # noqa: E402
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, set_origin_to_point, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, finish, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 from hb_vehicle_profile import (  # noqa: E402
     add_contoured_console_waterfall, add_sculpted_seat_bolster,
 )
@@ -45,11 +48,6 @@ def mats():
         "belt": make_mat("Accent_Webbing_Black", (0.13, 0.14, 0.16, 1.0), roughness=0.82),
         "rubber": make_mat("Accent_Rubber_Pad", (0.12, 0.12, 0.13, 1.0), roughness=0.86),
     }
-
-
-def finish(root, aid, size, center):
-    parent_to(add_collider_box("Collider_Box_01", size, center), root)
-    export_glb(os.path.join(OUT, f"{aid}.glb"))
 
 
 # =====================================================================
@@ -466,7 +464,9 @@ def build_pedals_rubber():
     brk = add_pillowy_box("Accent_PedalBrake", (0.24, 0.05, 0.22), (0.06, 0, 0.30), m["rubber"], bevel_width=0.02, segments=3)
     arm_g = add_cylinder("Hardware_GasArm", 0.02, 0.38, (-0.24, -0.08, 0.42), rot_euler=(math.radians(-22), 0, 0), mat=m["dash"])
     arm_b = add_cylinder("Hardware_BrakeArm", 0.024, 0.38, (0.06, -0.08, 0.48), rot_euler=(math.radians(-22), 0, 0), mat=m["dash"])
-    for o in (gas, brk, arm_g, arm_b):
+    # Common pivot shaft across both arm tops (arm tops at z ~0.60 / ~0.66, y ~-0.01): real hanging-pedal box
+    shaft = connect_between("Hardware_PedalPivotShaft", (-0.30, -0.009, 0.625), (0.12, -0.009, 0.625), 0.035, mat=m["dash"])
+    for o in (gas, brk, arm_g, arm_b, shaft):
         parent_to(o, root)
     finish(root, aid, (0.56, 0.24, 0.66), (-0.08, -0.04, 0.33))
 
@@ -509,8 +509,7 @@ def main():
         build_pedals_rubber,
         build_pedals_alloy_sport,
     ]
-    for fn in builders:
-        fn()
+    run_builders(builders)
     print(f"[phase12_vehicles] Built {len(builders)} Batch B modular interior parts.")
 
 

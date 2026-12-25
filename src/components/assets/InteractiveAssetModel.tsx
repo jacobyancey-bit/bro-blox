@@ -1,6 +1,7 @@
 import React, { Suspense, useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { createPortal, useFrame, type ThreeEvent } from '@react-three/fiber';
+import { finish, longSide, seedOf } from '../../engine/surfaceFinish';
 import { useGLTF } from '@react-three/drei';
 import type { AssetInteractionPart, InteractiveAssetSpec } from '../../data/assets/types';
 import {
@@ -222,7 +223,7 @@ const StructuralSocketChild: React.FC<{
         if (Array.isArray(mesh.material)) {
           mesh.material = mesh.material.map((m) => m.clone());
         } else if (mesh.material) {
-          mesh.material = mesh.material.clone();
+          mesh.material = finish(mesh.material.clone() as THREE.MeshStandardMaterial, longSide(mesh.geometry), seedOf(mesh.name));
         }
       }
     });
@@ -467,7 +468,7 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
         if (Array.isArray(mesh.material)) {
           mesh.material = mesh.material.map((m) => m.clone());
         } else if (mesh.material) {
-          mesh.material = mesh.material.clone();
+          mesh.material = finish(mesh.material.clone() as THREE.MeshStandardMaterial, longSide(mesh.geometry), seedOf(mesh.name));
         }
       }
     });
@@ -973,21 +974,23 @@ export const InteractiveAssetModel: React.FC<InteractiveAssetModelProps> = ({
 export const InteractiveAssetGhostMesh: React.FC<{
   spec: InteractiveAssetSpec;
   snapped: boolean;
-}> = ({ spec, snapped }) => {
+  /** Red: the rules of this lot do not allow it here. */
+  blocked?: boolean;
+}> = ({ spec, snapped, blocked = false }) => {
   const gltf = useGLTF(spec.modelUrl);
 
   const ghostMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: snapped ? '#34d399' : '#38bdf8',
-        emissive: snapped ? '#059669' : '#0284c7',
+        color: blocked ? '#ef6a5b' : snapped ? '#34d399' : '#38bdf8',
+        emissive: blocked ? '#b3261e' : snapped ? '#059669' : '#0284c7',
         emissiveIntensity: 0.45,
         transparent: true,
         opacity: 0.56,
         roughness: 0.5,
         depthWrite: false,
       }),
-    [snapped]
+    [snapped, blocked]
   );
 
   useEffect(() => () => ghostMat.dispose(), [ghostMat]);

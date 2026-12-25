@@ -1,3 +1,5 @@
+// Must run before any store module reads its save (one-time cache cleanup).
+import './boot/purgeOldCaches';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { bootstrapTestSaveFromUrl, installWindowTestApi } from './testing/testSaveManager';
@@ -21,6 +23,17 @@ async function startApp() {
         <AvatarGallery />
       </React.StrictMode>
     );
+    return;
+  }
+
+  if (new URLSearchParams(window.location.search).has('avatar-rules')) {
+    const { default: Page } = await import('./components/ui/AvatarMenu');
+    ReactDOM.createRoot(document.getElementById('root')!).render(<Page />);
+    return;
+  }
+  if (new URLSearchParams(window.location.search).has('avatar-lineup')) {
+    const { default: Lineup } = await import('./components/dev/AvatarLineup');
+    ReactDOM.createRoot(document.getElementById('root')!).render(<Lineup />);
     return;
   }
 

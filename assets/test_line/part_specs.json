@@ -1,0 +1,248 @@
+{
+  "_doc": "Factory test line inputs. Reference part data (real-world ballpark, arcade-tuned) + class targets. Geometry supplies WHERE mass sits and HOW parts touch; this file supplies HOW MUCH. Unlisted parts fall back to volume x density x fill (marked 'estimated'). Materials moved to assets/standards/stock.json (single source of truth).",
+  "parts": {
+    "base_chassis_car_sedan": {
+      "mass_lb": 650,
+      "suspension": {
+        "front_wheel_rate_lb_in": 190,
+        "rear_wheel_rate_lb_in": 135,
+        "travel_in": 8.0,
+        "unsprung_lb_per_corner": 85,
+        "_note": "front rate 190 lb/in: compact-sedan class with the front-heavy engine bay (~59% front) needs ~50% of travel as static sag (1.6 Hz)",
+        "target_ride_hz": [
+          1.55,
+          1.6
+        ],
+        "_target_doc": "springs are sized per vehicle at curb to these ride frequencies (car ~1.5 Hz; pickups stiffer rear for payload); the *_wheel_rate_lb_in values are the fallback"
+      },
+      "tire": {
+        "mu": 0.95,
+        "_note": "radius comes from the wheel actually fitted (tyre geometry / wheel product sheet), not a literal (S1)"
+      },
+      "brake": {
+        "efficiency": 0.92
+      },
+      "_mass_doc": "mass_lb is a fallback: the chassis factory product sheet (frame/pan stock + running gear) wins"
+    },
+    "base_chassis_van": {
+      "mass_lb": 900,
+      "suspension": {
+        "front_wheel_rate_lb_in": 210,
+        "rear_wheel_rate_lb_in": 250,
+        "travel_in": 8.0,
+        "unsprung_lb_per_corner": 110,
+        "target_ride_hz": [
+          1.6,
+          1.9
+        ],
+        "_target_doc": "springs are sized per vehicle at curb to these ride frequencies (car ~1.5 Hz; pickups stiffer rear for payload); the *_wheel_rate_lb_in values are the fallback"
+      },
+      "tire": {
+        "mu": 0.85,
+        "_note": "radius comes from the wheel actually fitted (tyre geometry / wheel product sheet), not a literal (S1)"
+      },
+      "brake": {
+        "efficiency": 0.88
+      },
+      "_mass_doc": "mass_lb is a fallback: the chassis factory product sheet (frame/pan stock + running gear) wins"
+    },
+    "mod_engine_inline4": {
+      "mass_lb": 300,
+      "engine": {
+        "hp": 160,
+        "torque_lbft": 150,
+        "drivetrain_eff": 0.85
+      }
+    },
+    "mod_trans_manual_6spd": {
+      "mass_lb": 110
+    },
+    "mod_truck_cab_regular": {
+      "mass_lb": 550
+    },
+    "mod_truck_cab_extended": {
+      "mass_lb": 680
+    },
+    "mod_interior_classic_bench": {
+      "mass_lb": 180
+    },
+    "mod_interior_sport_bucket": {
+      "mass_lb": 150
+    },
+    "mod_interior_luxury_lounge": {
+      "mass_lb": 230
+    },
+    "mod_interior_work_utility": {
+      "mass_lb": 170
+    },
+    "mod_wheel_steelie_work": {
+      "mass_lb": 55
+    },
+    "mod_wheel_classic_mesh": {
+      "mass_lb": 48
+    },
+    "mod_wheel_mud_beadlock": {
+      "mass_lb": 75
+    },
+    "mod_wheel_sport_split_y": {
+      "mass_lb": 42
+    },
+    "mod_exhaust_stock_single": {
+      "mass_lb": 45
+    },
+    "mod_fuel_tank_std": {
+      "mass_lb": 110,
+      "_note": "15 gal full: tank 20 + fuel 90"
+    },
+    "mod_body_front_clip_sedan": {
+      "mass_lb": 150
+    },
+    "mod_body_front_clip_van": {
+      "mass_lb": 175
+    },
+    "mod_body_rear_deck_sedan": {
+      "mass_lb": 140
+    },
+    "mod_truck_bed_long": {
+      "mass_lb": 300
+    },
+    "mod_grille_chrome_slat": {
+      "mass_lb": 8
+    },
+    "mod_light_truck_halogen_dual": {
+      "mass_lb": 12
+    },
+    "mod_taillight_car_bar": {
+      "mass_lb": 6
+    },
+    "mod_taillight_truck_blade": {
+      "mass_lb": 10
+    },
+    "mod_exhaust_downpipe_sedan": {
+      "mass_lb": 8
+    },
+    "mod_exhaust_downpipe_van": {
+      "mass_lb": 11
+    }
+  },
+  "occupants": {
+    "driver_lb": 170
+  },
+  "load_cases": {
+    "_doc": "g multiples applied to every joint's carried mass. bump = pothole/curb strike, the factory durability case.",
+    "static": {
+      "vertical": 1.0,
+      "longitudinal": 0.0,
+      "lateral": 0.0
+    },
+    "bump": {
+      "vertical": 3.0,
+      "longitudinal": 0.0,
+      "lateral": 0.0
+    },
+    "braking": {
+      "vertical": 1.0,
+      "longitudinal": 1.0,
+      "lateral": 0.0
+    },
+    "cornering": {
+      "vertical": 1.0,
+      "longitudinal": 0.0,
+      "lateral": 1.0
+    }
+  },
+  "classes": {
+    "_doc": "Pass bands per root chassis, per configuration (curb = driver only, laden = design payload at a cargo socket), like a plant's curb-weight and GVWR runs. Arcade-first: generous, but catch broken builds. NOTE static sag and ride frequency are linked: sag = g/(2*pi*f)^2 (1.5 Hz -> 4.3 in), so max_sag_frac * travel must allow the ride_hz band.",
+    "base_chassis_car_sedan": {
+      "min_joint_safety": 2.0,
+      "ssf": [
+        1.15,
+        1.8
+      ],
+      "ride_hz": [
+        0.9,
+        2.0
+      ],
+      "cd": [
+        0.25,
+        0.75
+      ],
+      "zero_60_s": [
+        3.5,
+        14.0
+      ],
+      "brake_60_0_ft": [
+        100,
+        170
+      ],
+      "front_weight_pct": [
+        40,
+        65
+      ],
+      "max_sag_frac": 0.6,
+      "configs": {
+        "curb": {},
+        "laden": {
+          "payload_lb": 400,
+          "payload_at": "mod_body_rear_deck_sedan.Socket_ItemPlace_01",
+          "_note": "passenger + luggage stand-in, carried in the trunk (worst case for the rear axle)",
+          "bands": {
+            "max_sag_frac": 0.75
+          }
+        }
+      },
+      "_zero_60_note": "compact sedans run 6-9 s (ICE) and 3.5-6 s as dual-motor EVs"
+    },
+    "base_chassis_van": {
+      "min_joint_safety": 2.0,
+      "ssf": [
+        1.0,
+        1.6
+      ],
+      "ride_hz": [
+        0.9,
+        2.2
+      ],
+      "cd": [
+        0.3,
+        0.95
+      ],
+      "zero_60_s": [
+        3.0,
+        18.0
+      ],
+      "brake_60_0_ft": [
+        110,
+        190
+      ],
+      "front_weight_pct": [
+        40,
+        65
+      ],
+      "max_sag_frac": 0.6,
+      "configs": {
+        "curb": {
+          "_note": "empty cab-over truck: real ones run 60-70% front and a stiff rear (springs sized for payload)",
+          "bands": {
+            "front_weight_pct": [
+              45,
+              70
+            ],
+            "ride_hz": [
+              0.9,
+              2.7
+            ]
+          }
+        },
+        "laden": {
+          "payload_lb": 1000,
+          "payload_at": "mod_truck_bed_long.Socket_ItemPlace_01",
+          "bands": {
+            "max_sag_frac": 0.75
+          }
+        }
+      },
+      "_zero_60_note": "full-size pickups run 6-8 s (ICE) and 3-4.5 s as dual-motor EVs"
+    }
+  }
+}

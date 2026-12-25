@@ -9,6 +9,8 @@
  *     - 'car_exterior' : True 3D HRTF PannerNode anchored to the parked car in world space!
  */
 
+import { PLAYER_SONGS, songUrl } from './composer';
+
 export type SpatialAudioMode = 'headphones' | 'car_inside' | 'car_exterior';
 
 export interface ProceduralSongPattern {
@@ -21,10 +23,6 @@ export interface ProceduralSongPattern {
   /** Gentle chord tones per bar */
   chords: number[][];
   wave: OscillatorType;
-}
-
-function midiToHz(midi: number): number {
-  return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
 /** 6 Original Zero-Copyright Nintendo-Style Cozy Procedural Songs */
@@ -121,9 +119,7 @@ class SpatialMusicPlayerEngine {
   private mediaSource: MediaElementAudioSourceNode | null = null;
   private activeObjectUrl: string | null = null;
 
-  private synthTimer: number | null = null;
-  private synthStep = 0;
-  private activeSynthId: string | null = null;
+  private look: AnalyserNode | null = null;
 
   private volume = 0.55;
   private spatialMode: SpatialAudioMode = 'headphones';
@@ -260,14 +256,6 @@ class SpatialMusicPlayerEngine {
     }
   }
 
-  private stopSynth() {
-    if (this.synthTimer !== null) {
-      window.clearInterval(this.synthTimer);
-      this.synthTimer = null;
-    }
-    this.activeSynthId = null;
-  }
-
   private stopHtmlAudio() {
     if (this.audioEl) {
       this.audioEl.pause();
@@ -281,7 +269,6 @@ class SpatialMusicPlayerEngine {
 
   stop() {
     this.playing = false;
-    this.stopSynth();
     this.stopHtmlAudio();
   }
 
@@ -290,10 +277,9 @@ class SpatialMusicPlayerEngine {
   }
 
   /** Plays a real .mp3/.wav/.ogg URL or Blob through the spatial Web Audio bus */
-  async playAudioUrl(url: string, isBlobObjectUrl = false): Promise<boolean> {
+  async playAudioUrl(url: string, isBlobObjectUrl = false, from = 0): Promise<boolean> {
     const ctx = this.ensureGraph();
     if (!ctx || !this.busInput) return false;
-    this.stopSynth();
     this.stopHtmlAudio();
 
     if (isBlobObjectUrl) this.activeObjectUrl = url;
@@ -311,6 +297,7 @@ class SpatialMusicPlayerEngine {
     }
 
     this.audioEl.src = url;
+    if (from > 0) this.audioEl.currentTime = from;
     try {
       await this.audioEl.play();
       this.playing = true;
@@ -321,79 +308,28 @@ class SpatialMusicPlayerEngine {
     }
   }
 
-  /** Plays one of the 6 original zero-copyright Nintendo-style procedural tracks */
-  playProcedural(synthId: string): boolean {
-    const pattern = PROCEDURAL_SONGS[synthId];
-    if (!pattern) return false;
+  /** Plays one of the six built-in songs, properly arranged by engine/composer, from `from` seconds in. */
+  playProcedural(synthId: string, from = 0): boolean {
+    if (!PROCEDURAL_SONGS[synthId]) return false;
     const ctx = this.ensureGraph();
     if (!ctx || !this.busInput) return false;
-
-    this.stopHtmlAudio();
-    this.stopSynth();
-
-    this.activeSynthId = synthId;
-    this.synthStep = 0;
+    void this.playAudioUrl(songUrl(PLAYER_SONGS[synthId]), false, from);
     this.playing = true;
-
-    const stepMs = (60 / pattern.bpm / 2) * 1000; // eighth-note steps
-    const playStep = () => {
-      if (!this.ctx || !this.busInput || !this.playing || this.activeSynthId !== synthId) return;
-      const now = this.ctx.currentTime;
-      const idx = this.synthStep % pattern.melody.length;
-
-      // Melody note (warm Nintendo marimba/bell)
-      const melMidi = pattern.melody[idx];
-      if (melMidi > 0) {
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = pattern.wave;
-        osc.frequency.setValueAtTime(midiToHz(melMidi), now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.16, now + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + stepMs / 1000 * 1.45);
-        osc.connect(g).connect(this.busInput);
-        osc.start(now);
-        osc.stop(now + stepMs / 1000 * 1.55);
-      }
-
-      // Warm bass note
-      const bassMidi = pattern.bass[idx];
-      if (bassMidi > 0) {
-        const osc = this.ctx.createOscillator();
-        const g = this.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(midiToHz(bassMidi), now);
-        g.gain.setValueAtTime(0.0001, now);
-        g.gain.linearRampToValueAtTime(0.18, now + 0.015);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + stepMs / 1000 * 1.8);
-        osc.connect(g).connect(this.busInput);
-        osc.start(now);
-        osc.stop(now + stepMs / 1000 * 1.9);
-      }
-
-      // Soft chord pad every 4 steps
-      if (idx % 4 === 0) {
-        const chord = pattern.chords[Math.floor(idx / 4) % pattern.chords.length];
-        for (const cMidi of chord) {
-          const osc = this.ctx.createOscillator();
-          const g = this.ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(midiToHz(cMidi), now);
-          g.gain.setValueAtTime(0.0001, now);
-          g.gain.linearRampToValueAtTime(0.045, now + 0.06);
-          g.gain.exponentialRampToValueAtTime(0.0008, now + (stepMs / 1000) * 3.8);
-          osc.connect(g).connect(this.busInput);
-          osc.start(now);
-          osc.stop(now + (stepMs / 1000) * 3.9);
-        }
-      }
-
-      this.synthStep++;
-    };
-
-    playStep();
-    this.synthTimer = window.setInterval(playStep, stepMs);
     return true;
+  }
+
+  /** How far into the song it is (s). */
+  position(): number {
+    return this.audioEl?.currentTime ?? 0;
+  }
+
+  /** For checks: how loud it is right now (0 to 1). */
+  meter(): number {
+    if (!this.ctx || !this.masterGain) return 0;
+    if (!this.look) { this.look = this.ctx.createAnalyser(); this.look.fftSize = 2048; this.masterGain.connect(this.look); }
+    const d = new Float32Array(2048);
+    this.look.getFloatTimeDomainData(d);
+    return Math.sqrt(d.reduce((n, v) => n + v * v, 0) / d.length);
   }
 }
 

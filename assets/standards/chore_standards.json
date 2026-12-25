@@ -1,0 +1,822 @@
+{
+  "_doc": "Household chores: the tools (every size), what each does to its environment (surface soil + wet layers, liquids, bags, piles), the animation ruleset per action, and the handling physics (lift, grip, carry, push / drag, stroke effort) that applies to every item the avatar holds, carries, pushes or drags. Feeds the cleaning / yard / laundry tool factories (clean_, yard_, laundry_), the game's chore engine and src/engine/handlingPhysics.ts. Fictional makes only (L2). SI for physics (kg, N, s); inches for sizes.",
+  "_sources": {
+    "niosh": "NIOSH Revised Lifting Equation (1991, Applications Manual 1994): load constant 23 kg (51 lb) under ideal conditions; recommended weight limit falls with reach, height, twist and frequency",
+    "snook_ciriello": "Snook & Ciriello (1991) / Liberty Mutual manual-handling tables: acceptable push / pull forces, initial ~ 200-300 N, sustained ~ 120-200 N for most adults; carry ~ 15-25 kg at short distances",
+    "friction": "Engineering friction tables (static / kinetic, furniture and boxes on floors): wood on carpet 0.5-0.6, on hardwood 0.25-0.35, on tile 0.35-0.45, on concrete 0.55-0.65; ice 0.05; caster rolling resistance 0.01-0.05 hard floors, 0.04-0.08 carpet, 0.1+ grass",
+    "water": "water 8.34 lb/gal (1 kg/L); detergent solutions ~ 1.0 kg/L",
+    "cleaning_practice": "ISSA / janitorial practice: top-to-bottom, dry before wet, dust then vacuum, two-bucket mopping (clean / dirty), dwell time for sprays (30-60 s), squeegee overlap strokes, vacuum overlapping passes; laundry care symbols ASTM D5489",
+    "yard_practice": "manufacturer manuals for push mowers (21 in deck, 3 in cut), leaf blowers, string trimmers, snow shovel technique (push, bend knees, lift small loads)",
+    "teen_norms": "Average 16-year-old female baselines (approximate 50th percentile): CDC 2000 growth charts (weight ~55 kg, stature ~162 cm at 16); hand-grip normative data (dominant hand ~27-29 kg at 15-17, e.g. NHANES 2011-14 and published paediatric grip norms); push / pull and lift values scaled from Snook & Ciriello (1991) female tables (50th percentile acceptable forces / weights) toward the smaller adolescent body; treat as game baselines, not clinical values"
+  },
+  "handling": {
+    "_doc": "Applies to EVERY held / carried / pushed / dragged item, not just chore tools.",
+    "grip": {
+      "one_hand_max_len_in": 60,
+      "bulky_dims_in": 30,
+      "bulky_rule": "any side over 30 in needs two hands (or a shoulder carry if long and narrow)",
+      "team_rule": "heavier than squat x 2 (two-hand max) needs a second person, a dolly / hand truck, or a drag"
+    },
+    "lift": {
+      "floor_from": "squat",
+      "waist_to_shoulder": "raise",
+      "overhead": "extend",
+      "twist_factor": 0.85,
+      "rule": "allowed mass = the category's lift_kg x skill multiplier (x twist factor if turning); above it: slow strain lift up to 1.3x for 3 s, otherwise slide, drag or get help"
+    },
+    "carry": {
+      "speed_by_share": "carryInventory.speedFactor (comfortable / heavy / max share of body mass)",
+      "one_hand_lean": "torso leans away from a one-hand load over 5 kg",
+      "two_hand_view": "a two-hand load over 40 in tall blocks part of the view (third person shows it, first person lowers the camera)"
+    },
+    "push_pull": {
+      "rule": "required force = (mu or crr) * m * g + m * g * sin(slope); within sustained: speed = 1 - 0.6 * (F / sustained)^2; between sustained and initial: shuffle with breaks; over initial: it will not move"
+    },
+    "surfaces": {
+      "carpet": {
+        "mu": 0.55,
+        "crr": 0.05,
+        "dry_s": 900
+      },
+      "rug": {
+        "mu": 0.5,
+        "crr": 0.05,
+        "dry_s": 900
+      },
+      "hardwood": {
+        "mu": 0.3,
+        "crr": 0.015,
+        "dry_s": 180
+      },
+      "tile": {
+        "mu": 0.4,
+        "crr": 0.012,
+        "dry_s": 240
+      },
+      "vinyl": {
+        "mu": 0.35,
+        "crr": 0.012,
+        "dry_s": 200
+      },
+      "concrete": {
+        "mu": 0.6,
+        "crr": 0.015,
+        "dry_s": 600
+      },
+      "asphalt": {
+        "mu": 0.65,
+        "crr": 0.02,
+        "dry_s": 600
+      },
+      "grass": {
+        "mu": 0.6,
+        "crr": 0.12,
+        "dry_s": 1800
+      },
+      "gravel": {
+        "mu": 0.7,
+        "crr": 0.2,
+        "dry_s": 900
+      },
+      "ice": {
+        "mu": 0.05,
+        "crr": 0.01,
+        "dry_s": 0
+      }
+    },
+    "stroke": {
+      "ref_tool_kg": 1.0,
+      "rule": "stroke / swing time scales with sqrt(tool mass / ref); a heavy vacuum or a full mop slows each pass",
+      "stamina": "effort per second ~ force x speed; stamina drains with effort and recovers when idle; low stamina slows every action 30%"
+    },
+    "drag": {
+      "rule": "an item too heavy to carry can be dragged if push_pull allows; dragging leaves scuffs on hardwood / vinyl if mu > 0.3 without felt pads, and furrows in grass and gravel",
+      "pads": "furniture sliders cut mu to 0.1 on hard floors, 0.2 on carpet"
+    },
+    "profile": {
+      "id": "teen_female_16_avg",
+      "note": "owner rule 2026-12-22: every avatar starts at the average strength of a 16-year-old girl in all movement categories; a skill system raises each category",
+      "body_kg": 55,
+      "stature_cm": 162,
+      "categories": {
+        "push": {
+          "initial_N": 230,
+          "sustained_N": 140,
+          "what": "carts, mowers, furniture, mop buckets, doors"
+        },
+        "pull": {
+          "initial_N": 220,
+          "sustained_N": 130,
+          "what": "dragging bags / boxes, a canister vacuum, rope, a wagon"
+        },
+        "squat": {
+          "lift_kg": 15,
+          "what": "floor-to-waist lift (bins, bags, laundry basket, buckets)"
+        },
+        "raise": {
+          "lift_kg": 11,
+          "what": "waist-to-shoulder lift (shelving a bin, loading a washer top)"
+        },
+        "extend": {
+          "lift_kg": 7,
+          "what": "overhead / arms-out (top shelf, holding a duster or a ladder up, hanging things)"
+        },
+        "grip": {
+          "grip_kg": 28,
+          "one_hand_kg": 8,
+          "carry_kg": 15,
+          "hold_s_at_max": 20,
+          "what": "one-hand items, bail handles, carrying time before a rest"
+        }
+      },
+      "stamina": {
+        "pool": 100,
+        "drain_per_kJ": 4,
+        "recover_per_s": 6
+      }
+    },
+    "skill": {
+      "levels": 10,
+      "per_category": true,
+      "max_mult": 1.8,
+      "curve": "mult = 1 + (max_mult - 1) * (level / levels) ^ 0.8",
+      "xp": "each category earns XP from work done in it (N*m for push / pull, kg*m lifted for squat / raise / extend, kg*s held for grip); level n needs 100 * n^1.5 XP",
+      "note": "hook for the owner's coming skill system; the game reads strength only through these multipliers"
+    }
+  },
+  "soil": {
+    "_doc": "Every floor, counter, fixture, window and wall face carries soil layers 0..1 that drive its look (decals / roughness / tint) and what cleans it.",
+    "layers": {
+      "dust": {
+        "grows_per_day": 0.08,
+        "look": "grey film, more on flat tops",
+        "cleaned_by": [
+          "duster",
+          "cloth_dry",
+          "vacuum",
+          "cloth_damp"
+        ]
+      },
+      "debris": {
+        "grows_per_day": 0.05,
+        "look": "crumbs, leaves, dirt specks (instanced bits)",
+        "cleaned_by": [
+          "broom",
+          "vacuum",
+          "blower",
+          "rake"
+        ]
+      },
+      "grime": {
+        "grows_per_day": 0.03,
+        "look": "dull, darker traffic paths, soap scum in baths",
+        "cleaned_by": [
+          "mop_wet",
+          "scrub",
+          "spray_wipe",
+          "steam"
+        ]
+      },
+      "stain": {
+        "grows_on": "spills",
+        "look": "coloured blotch",
+        "cleaned_by": [
+          "spray_dwell_scrub",
+          "carpet_cleaner"
+        ],
+        "rule": "stains need a spray, 30 s dwell, then scrub; old stains (> 1 day) need 2 passes"
+      },
+      "wet": {
+        "look": "glossy, darker; WET FLOOR sign recommended",
+        "dries": "surfaces.dry_s",
+        "slip": "mu x 0.5 while wet > 0.3 (avatar can slip when running)"
+      },
+      "streak": {
+        "look": "smears on glass / mirrors",
+        "cleaned_by": [
+          "squeegee",
+          "cloth_microfiber_dry"
+        ],
+        "from": "wiping glass with a dirty or wet cloth"
+      }
+    },
+    "spread": "a dirty tool spreads soil: mop water above 0.6 dirt leaves grime; a full vacuum bag loses suction (efficiency x 0.5); a dirty cloth leaves streaks",
+    "zones": "kitchens and entries soil fastest; bathrooms gain grime and stains; garages debris"
+  },
+  "tools": {
+    "clean_spray_bottle": {
+      "sizes_oz": [
+        16,
+        24,
+        32
+      ],
+      "mass_full_kg": [
+        0.55,
+        0.8,
+        1.05
+      ],
+      "grip": "one_hand",
+      "action": "spray",
+      "effect": "cone 8-12 in at 12 in, wets + loosens stain / grime; trigger pulls empty it (~1 ml each)",
+      "animation": "aim at the surface, 2-3 trigger pulls, mist particles, then wipe with a cloth",
+      "liquids": [
+        "all-purpose",
+        "glass",
+        "disinfectant (needs 60 s dwell)"
+      ]
+    },
+    "clean_cloth_microfiber": {
+      "sizes_in": [
+        [
+          12,
+          12
+        ],
+        [
+          16,
+          16
+        ]
+      ],
+      "mass_kg": 0.03,
+      "states": [
+        "dry",
+        "damp",
+        "dirty"
+      ],
+      "action": "wipe",
+      "effect": "removes dust (dry) / grime (damp); gets dirty after ~4 sq ft of soil; rinse at a sink",
+      "animation": "palm-flat circles or S-strokes, fold to a clean side"
+    },
+    "clean_sponge": {
+      "sizes_in": [
+        [
+          3,
+          4.5,
+          1
+        ],
+        [
+          4,
+          6,
+          1.5
+        ]
+      ],
+      "mass_kg": 0.02,
+      "action": "scrub",
+      "effect": "grime + dishes; scour side for baked-on soil (never on glass / stainless grain)"
+    },
+    "clean_scrub_brush_hand": {
+      "sizes_in": [
+        [
+          8,
+          3
+        ]
+      ],
+      "mass_kg": 0.2,
+      "action": "scrub",
+      "effect": "grout, tubs, stains; needs wet surface",
+      "animation": "short back-and-forth strokes, kneeling for floors"
+    },
+    "clean_scrub_brush_long": {
+      "len_in": 48,
+      "mass_kg": 0.9,
+      "action": "scrub",
+      "effect": "deck / garage floor / tub without kneeling"
+    },
+    "clean_toilet_brush": {
+      "len_in": 15,
+      "mass_kg": 0.2,
+      "action": "scrub",
+      "effect": "bowl grime; sits in its caddy"
+    },
+    "clean_plunger_flange": {
+      "len_in": 20,
+      "mass_kg": 0.5,
+      "action": "plunge",
+      "effect": "clears a clogged toilet (flange) / sink (cup) in 5-15 pushes",
+      "animation": "seal, push down slowly, pull up sharply, repeat"
+    },
+    "clean_duster_extendable": {
+      "len_in": [
+        24,
+        72
+      ],
+      "mass_kg": 0.3,
+      "action": "dust",
+      "effect": "dust off high shelves, fans, ceiling corners (top to bottom); dust falls to the floor (debris + 0.02)"
+    },
+    "clean_squeegee_window": {
+      "sizes_in": [
+        10,
+        14,
+        18
+      ],
+      "mass_kg": [
+        0.25,
+        0.3,
+        0.4
+      ],
+      "action": "squeegee",
+      "effect": "removes wet + streak on glass; overlap S-strokes, wipe the blade between strokes"
+    },
+    "clean_squeegee_floor": {
+      "size_in": 24,
+      "len_in": 54,
+      "mass_kg": 1.1,
+      "action": "push water to a drain"
+    },
+    "clean_broom_angle": {
+      "len_in": 54,
+      "head_in": 12,
+      "mass_kg": 0.6,
+      "action": "sweep",
+      "effect": "gathers debris into a pile in 12-18 in strokes toward you; fine dust partly stays (dust x 0.6)",
+      "animation": "short pulling strokes, angled bristles into corners"
+    },
+    "clean_broom_push": {
+      "sizes_in": [
+        18,
+        24,
+        36
+      ],
+      "len_in": 60,
+      "mass_kg": [
+        1.2,
+        1.5,
+        2.2
+      ],
+      "action": "sweep",
+      "effect": "garage / sidewalk / shop floor, pushes debris forward"
+    },
+    "clean_broom_whisk": {
+      "len_in": 12,
+      "mass_kg": 0.15,
+      "action": "sweep small"
+    },
+    "clean_dustpan_hand": {
+      "size_in": 12,
+      "mass_kg": 0.25,
+      "action": "pan",
+      "effect": "kneel, set the lip at the pile, sweep in, carry to the trash; holds ~ 1 L"
+    },
+    "clean_dustpan_upright": {
+      "len_in": 34,
+      "size_in": 12,
+      "mass_kg": 0.7,
+      "action": "pan",
+      "effect": "no kneeling; lobby pan"
+    },
+    "clean_mop_string": {
+      "len_in": 54,
+      "head_oz": 24,
+      "mass_dry_kg": 1.1,
+      "mass_wet_kg": 2.0,
+      "action": "mop",
+      "effect": "figure-8 strokes, wets the floor (wet 0.6) and lifts grime; head dirties with area; wring in the bucket",
+      "animation": "dip, wring (wringer lever / twist), figure-8 strokes walking backward out of the room"
+    },
+    "clean_mop_flat_microfiber": {
+      "head_in": [
+        18,
+        24
+      ],
+      "len_in": 58,
+      "mass_kg": 0.9,
+      "action": "mop",
+      "effect": "damp (wet 0.3, dries fast), dust + light grime; pads swap / wash"
+    },
+    "clean_mop_steam": {
+      "head_in": 12,
+      "mass_kg": 2.8,
+      "tank_ml": 350,
+      "cord_ft": 20,
+      "action": "steam",
+      "effect": "grime + sanitise on sealed hard floors only (never unsealed wood); needs an outlet within cord reach"
+    },
+    "clean_mop_bucket_household": {
+      "gal": 3.5,
+      "mass_empty_kg": 0.6,
+      "fill_gal": 2.5,
+      "mass_full_kg": 10.1,
+      "action": "tote",
+      "grip": "one_hand (bail) - heavy",
+      "effect": "water goes from clean to dirty as the mop is rinsed; dump in a utility / laundry sink or outside, never a kitchen sink"
+    },
+    "clean_mop_bucket_wringer_35qt": {
+      "qt": 35,
+      "mass_empty_kg": 6.5,
+      "fill_gal": 5,
+      "mass_full_kg": 25.4,
+      "casters": 4,
+      "action": "push",
+      "effect": "side-press wringer; rolls (crr) - too heavy to carry full"
+    },
+    "clean_vacuum_handheld": {
+      "mass_kg": 1.4,
+      "bin_l": 0.4,
+      "battery_min": 16,
+      "action": "vacuum",
+      "effect": "spills, stairs, car seats"
+    },
+    "clean_vacuum_stick": {
+      "mass_kg": 2.7,
+      "bin_l": 0.6,
+      "battery_min": 40,
+      "head_in": 10,
+      "action": "vacuum",
+      "effect": "debris + dust on hard floors and low carpet; bin fills"
+    },
+    "clean_vacuum_upright": {
+      "mass_kg": 8.0,
+      "bag_l": 3.5,
+      "cord_ft": 30,
+      "head_in": 14,
+      "action": "vacuum",
+      "effect": "carpet: debris 1.0, dust 0.8 per overlapping pass; beater bar raises nap lines (visible stripes); full bag halves suction",
+      "animation": "push-pull overlapping lanes, tilt back to move, lift at stairs, cord management (unplug + re-plug when out of reach)"
+    },
+    "clean_vacuum_canister": {
+      "mass_kg": 6.0,
+      "hose_ft": 7,
+      "cord_ft": 25,
+      "action": "vacuum",
+      "effect": "body follows on wheels (drag physics), wand reaches under furniture"
+    },
+    "clean_vacuum_shop_5gal": {
+      "gal": 5,
+      "mass_kg": 5.5,
+      "action": "vacuum wet / dry",
+      "effect": "garage debris, water pickup (adds tank mass 1 kg/L)"
+    },
+    "clean_vacuum_shop_12gal": {
+      "gal": 12,
+      "mass_kg": 9.5,
+      "casters": true,
+      "action": "vacuum wet / dry"
+    },
+    "clean_carpet_cleaner": {
+      "mass_empty_kg": 8.5,
+      "tank_l": 3.8,
+      "action": "wash carpet",
+      "effect": "stains + grime on carpet; leaves wet 0.7 for dry_s"
+    },
+    "clean_bucket_caddy": {
+      "mass_kg": 0.4,
+      "slots": 4,
+      "action": "tote",
+      "effect": "holds spray bottles, brushes, cloths; one-hand carry between rooms"
+    },
+    "clean_sign_wet_floor": {
+      "h_in": 25,
+      "mass_kg": 0.8,
+      "action": "place",
+      "effect": "NPCs walk around wet zones"
+    },
+    "laundry_basket": {
+      "sizes_bu": [
+        1.5,
+        2.0
+      ],
+      "mass_empty_kg": 0.9,
+      "load_kg": [
+        6,
+        9
+      ],
+      "grip": "two_hand",
+      "action": "tote",
+      "effect": "clothes from hampers to the washer, dryer to the bedroom"
+    },
+    "laundry_hamper": {
+      "mass_kg": 1.5,
+      "action": "store"
+    },
+    "laundry_iron": {
+      "mass_kg": 1.3,
+      "cord_ft": 8,
+      "action": "iron",
+      "effect": "removes wrinkles from a garment on the board; hot - never left face down"
+    },
+    "laundry_ironing_board": {
+      "len_in": 54,
+      "mass_kg": 6.5,
+      "action": "set up (unfold, lock)",
+      "grip": "two_hand"
+    },
+    "home_trash_bag_13": {
+      "gal": 13,
+      "mass_full_kg": 4,
+      "action": "tie + carry",
+      "effect": "kitchen can -> outside cart"
+    },
+    "home_trash_bag_33": {
+      "gal": 33,
+      "mass_full_kg": 9,
+      "action": "tie + carry / drag",
+      "effect": "drags on the ground if over 9 kg and tears on gravel"
+    },
+    "waste_cart_trash_96": {
+      "mass_empty_kg": 15,
+      "mass_full_kg": 60,
+      "action": "tilt + roll",
+      "effect": "tip back on the wheels, roll to the curb (crr x m x g)"
+    },
+    "home_storage_bin_18": {
+      "gal": 18,
+      "mass_empty_kg": 1.4,
+      "load_kg": 12,
+      "action": "tote / store",
+      "stack": 3
+    },
+    "home_storage_bin_27": {
+      "gal": 27,
+      "mass_empty_kg": 2.0,
+      "load_kg": 18,
+      "action": "tote / store",
+      "stack": 3
+    },
+    "home_storage_bin_40": {
+      "gal": 40,
+      "mass_empty_kg": 2.8,
+      "load_kg": 25,
+      "action": "tote (two hand) / store",
+      "stack": 2
+    },
+    "yard_rake_leaf": {
+      "len_in": 60,
+      "head_in": 24,
+      "mass_kg": 0.9,
+      "action": "rake",
+      "effect": "gathers leaves into piles, piles go in bags or the yard cart"
+    },
+    "yard_rake_bow": {
+      "len_in": 60,
+      "mass_kg": 1.6,
+      "action": "rake soil / gravel"
+    },
+    "yard_leaf_blower_handheld": {
+      "mass_kg": 2.8,
+      "battery_min": 25,
+      "action": "blow",
+      "effect": "pushes leaves / debris in a cone (30 ft), loud (NPCs react)"
+    },
+    "yard_mower_push_21": {
+      "deck_in": 21,
+      "mass_kg": 30,
+      "self_propelled": false,
+      "action": "mow",
+      "effect": "cuts grass to the deck height, stripes, bag fills; push physics on grass (crr 0.12)",
+      "animation": "pull-start (battery: button), push lanes with 2 in overlap, empty the bag"
+    },
+    "yard_mower_self_propelled_21": {
+      "deck_in": 21,
+      "mass_kg": 36,
+      "self_propelled": true,
+      "action": "mow",
+      "effect": "drive assist: push force needed x 0.2"
+    },
+    "yard_string_trimmer": {
+      "mass_kg": 4.5,
+      "action": "trim",
+      "effect": "edges along walks, fences, trees"
+    },
+    "yard_snow_shovel_24": {
+      "size_in": 24,
+      "mass_kg": 1.5,
+      "load_kg": 7,
+      "action": "shovel snow",
+      "effect": "push then lift small loads, bend the knees (NIOSH floor factor)"
+    },
+    "yard_hose_reel_100": {
+      "len_ft": 100,
+      "mass_kg": 9,
+      "action": "water / wash",
+      "effect": "wets plants, rinses the car / siding"
+    },
+    "yard_wheelbarrow_6cuft": {
+      "cuft": 6,
+      "mass_kg": 18,
+      "load_kg": 130,
+      "action": "push",
+      "effect": "the wheel carries ~ 70% of the load; tip forward to dump"
+    },
+    "yard_watering_can_2gal": {
+      "gal": 2,
+      "mass_full_kg": 8.3,
+      "action": "water"
+    },
+    "kit_dish_rack": {
+      "action": "store (dry dishes)"
+    },
+    "kit_dish_brush": {
+      "mass_kg": 0.1,
+      "action": "scrub dishes"
+    }
+  },
+  "chores": {
+    "make_bed": {
+      "tools": [],
+      "steps": [
+        "pull sheet + blanket up",
+        "smooth",
+        "pillows to the head"
+      ],
+      "effect": "bed state tidy",
+      "s": 40
+    },
+    "dust_room": {
+      "tools": [
+        "clean_duster_extendable",
+        "clean_cloth_microfiber"
+      ],
+      "steps": [
+        "top to bottom: fan, shelves, furniture tops",
+        "dust falls to the floor"
+      ],
+      "then": "vacuum / sweep"
+    },
+    "vacuum_room": {
+      "tools": [
+        "clean_vacuum_upright"
+      ],
+      "steps": [
+        "move light chairs (carry) / heavy ones (drag with pads)",
+        "plug in",
+        "overlapping lanes",
+        "edges with the wand",
+        "empty the bag when full"
+      ]
+    },
+    "sweep_floor": {
+      "tools": [
+        "clean_broom_angle",
+        "clean_dustpan_hand"
+      ],
+      "steps": [
+        "sweep from the edges to one pile",
+        "pan the pile",
+        "trash"
+      ]
+    },
+    "mop_floor": {
+      "tools": [
+        "clean_mop_string",
+        "clean_mop_bucket_household",
+        "clean_sign_wet_floor"
+      ],
+      "steps": [
+        "sweep / vacuum first (dry before wet)",
+        "fill the bucket at the laundry sink",
+        "place the wet sign",
+        "dip, wring, figure-8 from the far corner backward to the door",
+        "rinse when the head is dirty; change water when dirty > 0.6",
+        "dump the bucket in the utility sink"
+      ]
+    },
+    "clean_bathroom": {
+      "tools": [
+        "clean_spray_bottle",
+        "clean_toilet_brush",
+        "clean_scrub_brush_hand",
+        "clean_cloth_microfiber",
+        "clean_squeegee_window"
+      ],
+      "steps": [
+        "spray tub, sink, toilet (dwell 60 s disinfectant)",
+        "scrub bowl + tub",
+        "wipe counter + fixtures",
+        "glass: spray + squeegee / dry cloth",
+        "mop the floor last"
+      ]
+    },
+    "clean_kitchen": {
+      "tools": [
+        "clean_spray_bottle",
+        "clean_sponge",
+        "clean_cloth_microfiber"
+      ],
+      "steps": [
+        "dishes (wash / rack / dishwasher)",
+        "spray + wipe counters",
+        "wipe appliance fronts with the grain",
+        "sweep + mop"
+      ]
+    },
+    "wash_windows": {
+      "tools": [
+        "clean_spray_bottle",
+        "clean_squeegee_window",
+        "clean_cloth_microfiber"
+      ],
+      "steps": [
+        "spray glass",
+        "S-strokes top to bottom",
+        "wipe the blade",
+        "dry cloth on the edges"
+      ],
+      "outdoor": "ladder for upper windows (ladder_standards)"
+    },
+    "laundry": {
+      "tools": [
+        "laundry_basket",
+        "laundry_iron",
+        "laundry_ironing_board"
+      ],
+      "steps": [
+        "carry hampers to the washer (basket)",
+        "sort by colour + care symbol",
+        "load, detergent, start (60 min)",
+        "move to the dryer (45 min) or line",
+        "fold / iron / hang",
+        "carry back and put away"
+      ]
+    },
+    "take_out_trash": {
+      "tools": [
+        "home_trash_bag_13",
+        "waste_cart_trash_96"
+      ],
+      "steps": [
+        "tie the kitchen bag",
+        "carry out to the cart",
+        "sort recyclables into the blue cart (waste_standards.recycling)",
+        "roll carts to the curb by 06:00 on trash day",
+        "bring them back after pickup"
+      ]
+    },
+    "tidy_store": {
+      "tools": [
+        "home_storage_bin_27",
+        "laundry_basket"
+      ],
+      "steps": [
+        "pick up toys / items into a bin",
+        "carry the bin to its shelf",
+        "stack bins (stack limit, shelf load rating)"
+      ]
+    },
+    "mow_lawn": {
+      "tools": [
+        "yard_mower_push_21",
+        "yard_string_trimmer"
+      ],
+      "steps": [
+        "clear toys and sticks",
+        "mow lanes with overlap",
+        "empty the bag into the yard cart",
+        "trim the edges",
+        "blow off the walks"
+      ]
+    },
+    "rake_leaves": {
+      "tools": [
+        "yard_rake_leaf",
+        "home_trash_bag_33"
+      ],
+      "steps": [
+        "rake to piles",
+        "bag or cart the piles",
+        "yard cart to the curb on yard day"
+      ]
+    },
+    "shovel_snow": {
+      "tools": [
+        "yard_snow_shovel_24"
+      ],
+      "steps": [
+        "push snow off the walk + driveway",
+        "lift small loads to the side",
+        "salt"
+      ]
+    },
+    "wash_car": {
+      "tools": [
+        "yard_hose_reel_100",
+        "clean_bucket_caddy",
+        "clean_sponge",
+        "clean_cloth_microfiber"
+      ],
+      "steps": [
+        "rinse",
+        "two-bucket wash top down",
+        "rinse",
+        "dry"
+      ]
+    },
+    "unclog_toilet": {
+      "tools": [
+        "clean_plunger_flange"
+      ],
+      "steps": [
+        "seal the flange in the outlet",
+        "5-15 slow push / sharp pull strokes",
+        "flush test"
+      ]
+    }
+  },
+  "rules": [
+    "an item's mass, grip and bulk come from its product sheet (mass_kg, dims) - every carried thing follows handling, not only chore tools",
+    "liquids add mass as they fill (1 kg/L) and spill when tipped past 45 degrees or when the avatar runs with an open container",
+    "tools change state (dry / wet / dirty / full / empty / charged) and their state changes what they do",
+    "cleaning effect per pass = tool efficiency for that soil layer x (1 - tool dirt) x coverage; passes overlap",
+    "a chore is done when every surface in the room is under 0.15 on every layer; the room shows a tidy sparkle and NPC comments",
+    "corded tools need an outlet within cord reach (the house electrical devices); battery tools drain and recharge on their dock"
+  ]
+}

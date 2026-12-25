@@ -1,0 +1,7 @@
+{
+  "_doc": "Avatar ground movement springs (docs/GAME_FEEL_MATH.md section 1). Velocity follows its target through a critically damped spring, so acceleration rises and falls smoothly (no jolt on key press/release). omega in rad/s: ~90% of target speed after 3.9/omega s. accel_cap_ftps2 keeps the old maximum push as a safety limit. Measured by scripts/bot/scenarios/feel_baseline.json (move.jerk_rms, move.t90_s, move.accel_peak).",
+  "start_omega": 12.0,
+  "stop_omega": 14.0,
+  "air_omega": 5.0,
+  "accel_cap_ftps2": 30.0
+}

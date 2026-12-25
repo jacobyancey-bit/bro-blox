@@ -72,6 +72,24 @@ def parent_to(child, parent):
     child.matrix_parent_inverse = parent.matrix_world.inverted()
 
 
+def build_drawer(name, w, h, depth, front_y, cz, mat_front, mat_box, pulls, mat_pull):
+    """Drawer = overlay front + open-top box (bottom, sides, back) parented to the front; pivot on the front face so it
+    slides along -Y. pulls: x offsets of the pulls."""
+    front = add_beveled_box(f"{name}_Front", (w, 0.06, h), (0.0, front_y - 0.03, cz), mat_front, 0.02, 3)
+    set_origin_to_point(front, (0.0, front_y, cz))
+    parent_to(front, root)
+    bw, bh, t = w - 0.3, h - 0.16, 0.04
+    y0, y1 = front_y, front_y + depth
+    for part, size, c in (("Bottom", (bw, depth, t), (0.0, (y0 + y1) / 2, cz - bh / 2 + t / 2)),
+                          ("SideL", (t, depth, bh), (-bw / 2 + t / 2, (y0 + y1) / 2, cz)),
+                          ("SideR", (t, depth, bh), (bw / 2 - t / 2, (y0 + y1) / 2, cz)),
+                          ("Back", (bw, t, bh), (0.0, y1 - t / 2, cz))):
+        parent_to(add_beveled_box(f"{name}_DrawerBox_{part}", size, c, mat_box, 0.01, 3), front)
+    for i, kx in enumerate(pulls):
+        parent_to(add_beveled_box(f"{name}_Pull_{i}", (0.14, 0.10, 0.12), (kx, front_y - 0.11, cz), mat_pull, 0.02, 3), front)
+    return front
+
+
 # ---------------------------------------------------------------------------
 # Build Asset
 # ---------------------------------------------------------------------------
@@ -94,22 +112,19 @@ top = add_beveled_box("Nightstand_Top", (1.60, 1.50, 0.14), (0.0, 0.0, 1.93), ma
 for o in (shelf, carcass, top):
     parent_to(o, root)
 
-# Sliding Drawer
-drw = add_beveled_box("Drawer_01", (1.28, 1.15, 0.56), (0.0, -0.16, 1.44), mat_body, 0.025, 2)
-set_origin_to_point(drw, (0.0, -0.73, 1.44))
-parent_to(drw, root)
-pull = add_beveled_box("Drawer_01_Pull", (0.16, 0.10, 0.12), (0.0, -0.80, 1.44), mat_brass, 0.02, 2)
-parent_to(pull, drw)
+# Case side panels + 2 drawers (overlay fronts with even reveals, open boxes behind)
+for t, sx in (("L", -1), ("R", 1)):
+    parent_to(add_beveled_box(f"Nightstand_Side_{t}", (0.05, 1.42, 0.88), (sx * 0.75, 0.0, 1.44), mat_body, 0.015, 3), root)
+for idx, dz in enumerate([1.23, 1.65], start=1):
+    build_drawer(f"Drawer_0{idx}", 1.44, 0.4, 1.15, -0.70, dz, mat_body, mat_wood, (0.0,), mat_brass)
 
 # Sockets & Collider
 parent_to(add_empty("Socket_ItemPlace_01", (0.0, 0.0, 2.0)), root)
 parent_to(add_collider_box("Collider_Box_01", (1.6, 1.5, 2.0), (0.0, 0.0, 1.0)), root)
 
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

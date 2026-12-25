@@ -102,7 +102,7 @@ heal = {heal!r}
 prefixes = {FORBIDDEN_PREFIXES!r}
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=glb)
+bpy.ops.import_scene.gltf(filepath=glb, disable_bone_shape=True)
 names = sorted(o.name for o in bpy.data.objects)
 bad = [o for o in bpy.data.objects if is_chassis and o.name.startswith(prefixes)]
 print("OBJECTS_BEFORE:", len(names), "BAD:", [o.name for o in bad])
@@ -112,7 +112,7 @@ if bad and heal:
         bpy.data.objects.remove(o, do_unlink=True)
     bpy.ops.export_scene.gltf(filepath=glb, export_format="GLB")
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=glb)
+    bpy.ops.import_scene.gltf(filepath=glb, disable_bone_shape=True)
     bad = [o for o in bpy.data.objects if is_chassis and o.name.startswith(prefixes)]
 
 assert not bad, f"Forbidden chassis shells remain: {{[o.name for o in bad]}}"

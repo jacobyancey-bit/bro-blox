@@ -1,0 +1,110 @@
+{
+  "_about": "Per-class reference spec for the vehicle verification gate (contract stage 5; scripts/vehicle_gate.py). Ranges are the game's pinned targets in inches. Cabins are sized from assets/standards/avatar_fit.json (the base avatar), not from adult SAE manikins, so heights run taller than the real class.",
+  "_sources": [
+    "US EPA size classes (40 CFR 600.315): interior-volume classes for compact / mid-size / large cars and small pickups",
+    "SAE J1100 interior and exterior dimension definitions (L101 wheelbase, L103 length, W103 width, H101 height, H61 effective headroom)",
+    "Game avatar fit: assets/standards/avatar_fit.json (generated from src/engine/avatarPoseRig.ts)"
+  ],
+  "gate": {
+    "contact_tol_ft": 0.05,
+    "min_arch_clearance_in": 0.75,
+    "tile_px": [900, 560],
+    "dims_exclude": ["Mirror_", "Antenna_", "Wiper_"],
+    "graph_roots": ["Body_Shell"],
+    "arch_panels": ["Body_", "Door_", "Bumper_", "Trim_", "Lamp_", "Pillar_", "Deck_", "Bed_", "Tailgate"],
+    "cabin_ignore": ["Seat_", "Steering_", "Dash_", "Mirror_Interior", "_Envelope"],
+    "cabin_cutaway": ["Door_", "Glass_Side", "Glass_Quarter", "Pillar_B", "Pillar_Quarter", "Pillar_C", "Mirror_", "Trim_Belt", "Trim_Character", "Handle_", "Trim_Door_Inner", "Switch_Window"],
+    "views": ["front34", "rear34", "side", "arch", "cabin", "driver"],
+    "ortho_ppi": 8,
+    "ortho_groups": {
+      "lamp": ["Lamp_"],
+      "tire": ["Tire_", "Wheel_"],
+      "not_body": ["Lamp_", "Tire_", "Wheel_", "Mirror_", "Antenna_", "Wiper_", "Axle_", "Suspension_", "Mount_", "Seat_", "Steering_", "Dash_", "Collider", "_Envelope"]
+    },
+    "master_template": {
+      "_about": "Applied to EVERY vehicle: flat ortho masks from all four blueprint angles (mask_<view>_<body|lamp|tire>.png) and overhang checks in each. lamp_outside_px = lamp pixels more than tolerance_in outside the body silhouette (= the 0.12 in lens rule; a pixel centre is 0.5 px inside its edge, so a lamp pixel counts when it lies more than tolerance_in * ortho_ppi + 0.5 px from the body; the 0-tolerance count is reported as lamp_outside_px_raw); tire_outside_px = tyre pixels laterally beyond the body (front, rear, top). Mirrors are excluded from the body (they are meant to stand out). mode 'warn' records overhang_warnings; 'enforce' makes them fails. lines: advisory interior feature lines (creases > crease_deg, open borders, material boundaries; outer silhouette excluded) rendered per view as mask_<view>_lines.png and compared with the reference sheets' multi-scale interior edges in overlay_lines.png / line_audit - never graded (A2/L2).",
+      "ortho_views": ["side", "front", "rear", "top"],
+      "overhang": {"mode": "enforce", "lamp_outside_px_max": 8, "tire_outside_px_max": 0, "tolerance_in": 0.12},
+      "lines": {"crease_deg": 35, "ref_scales": [0, 1, 2], "ref_threshold": 48, "match_tol_in": 0.5, "grid": [4, 3], "missing_coverage_below": 0.35, "min_ref_px_frac": 0.04}
+    },
+    "mode_waivers": {
+      "_about": "Vehicles that stay in warn mode for one check while its mode is enforce (scripts/vehicle_gate.py effective_mode); the ledger records the effective mode and the warnings. A waiver only keeps the warn mode the vehicle already had before the flip: it is never a pass (AGENT_DIRECTIVES s7: a warn-mode miss is not a pass for a variant; it goes back to rework or to the owner). A Tier-1 class master (classes.<cls>.tier1) can never be waived. Remove an entry once the vehicle is reworked and gates with 0 warnings.",
+      "overhang": {
+        "car_hatchback_5door": "1 overhang warning on the committed GLB; working-tree factory build fails (Reflector_Side_Rear buried) - rework pending",
+        "car_pickup_crewcab": "1 overhang warning on the committed GLB - rework pending",
+        "car_wagon": "1 overhang warning on the committed GLB - rework pending",
+        "veh_sedan_reference": "1 overhang warning on the committed (pre-cand_11) GLB - rebuild from the locked sedan master pending owner decision"
+      },
+      "cabin_checklist": {
+        "veh_sedan_reference": "13 cabin checklist warnings on the committed (pre-cand_11) GLB - rebuild from the locked sedan master pending owner decision"
+      }
+    }
+  },
+  "vehicles": {
+    "_about": "Per-vehicle blueprint anchors (AGENT_DIRECTIVES s6 + L2/A2). Each reference sheet is pinned by SHA-256 with its pixel crop boxes [x0, y0, x1, y1] per view, its mask kind (blue_fill | line_art) and which way the side and top views face (top: left | right | up | down = where the car's front points); they feed ONLY the advisory overlay_ortho.png / IoU and are never graded. bands are rounded CLASS lessons (3-box roof / C-pillar, flush lamp lenses, fender-flush track) measured numerically on the GLB. bands_mode 'warn' records band_warnings without failing; flip to 'enforce' after the owner approves and promotes a reworked look.",
+    "car_sedan_4door": {
+      "references": [
+        {"image": "reference/vehicles/ref_25.jpg", "sha256": "b59f0fcf22671381bee43a70a2958286b9bd41297ef4e334d529fc6a61ffdf62", "mask": "blue_fill", "side_faces": "left", "top_faces": "left",
+         "views": {"side": [4, 24, 262, 92], "front": [281, 44, 384, 93], "rear": [281, 166, 379, 219], "top": [5, 144, 261, 246]}},
+        {"image": "reference/vehicles/ref_26.gif", "sha256": "fcabfa0bac08e591243dd5ab5f8c1efdb55c0d1993ffcf29b7cad644b8b879bf", "mask": "line_art", "side_faces": "right", "top_faces": "left",
+         "views": {"side": [138, 1305, 1474, 1699], "front": [82, 95, 767, 562], "rear": [835, 93, 1523, 558], "top": [142, 685, 1460, 1243]}},
+        {"image": "reference/vehicles/ref_27.gif", "sha256": "5ffa5094d0f6ebc1f77167349051cd3d24b46341c48052c6fbc2cd6688a05140", "mask": "line_art", "side_faces": "left", "top_faces": "left",
+         "views": {"side": [5, 194, 401, 315], "front": [408, 38, 575, 155], "rear": [409, 196, 575, 315], "top": [0, 12, 395, 176]}},
+        {"image": "reference/vehicles/ref_28.png", "sha256": "ed390e3e479c6e2a5056d48fd7ebd5441785c55e80368e290b99362b04063bd1", "mask": "line_art", "side_faces": "left", "top_faces": "down",
+         "views": {"side": [818, 409, 1524, 626], "front": [417, 410, 724, 626], "rear": [421, 124, 719, 342], "top": [25, 25, 328, 732]}}
+      ],
+      "cabin_references": [
+        {"image": "reference/vehicles/ref_29.webp", "sha256": "8f755ed1f675ade47cc210c97d18f73976eb581f32ff6b3ba4e6e6122a7b184a", "kind": "perspective", "shows": "dash: cluster, centre stack, climate panel, vents, dash-top sensor, steering pad switches"},
+        {"image": "reference/vehicles/ref_30.jpg", "sha256": "6341dc144853c9d394fee31f51293c3be1435caa910336a700430a01593c2821", "kind": "perspective", "shows": "cabin: vents, cluster, centre stack, glovebox, shifter, console, armrest, rear vents, door switches, visors, interior mirror"}
+      ],
+      "bands_mode": "enforce",
+      "bands": {
+        "roof_end_frac": [0.74, 0.8],
+        "rear_glass_run_frac": [0.1, 0.15],
+        "lamp_proud_in_max": 0.12,
+        "tire_inset_in": [0.5, 1.0]
+      }
+    }
+  },
+  "classes": {
+    "sedan": {
+      "ids": ["car_sedan_4door", "veh_sedan_reference"],
+      "tier1": "car_sedan_4door",
+      "cabin_checklist": {
+        "_about": "Class cabin layout (rounded US mid-size sedan lessons; L2: zones only, no copied shapes), checked on the GLB: a part counts when its bounding-box centre lies in the zone. Frame: t = 0 at the dash centre, 1 at the driver seat centre (fore-aft); w = lateral fraction of the half width, + = driver side (w_abs: either side); dz = inches above the dash centre. mode 'warn' records cabin_warnings; 'enforce' makes them fails. Visual comparison: the driver view on the look sheet vs vehicles.<id>.cabin_references (advisory).",
+        "mode": "enforce",
+        "anchors": {"dash": "Dash", "driver_seat": "Seat_Driver"},
+        "items": {
+          "dash":               {"prefixes": ["Dash"], "min": 1, "t": [-0.3, 0.3], "w": [-1.0, 1.0], "dz": [-6, 6]},
+          "steering_wheel":     {"prefixes": ["Steering_"], "min": 1, "t": [0.1, 0.6], "w": [0.15, 0.6], "dz": [-6, 10]},
+          "instrument_cluster": {"prefixes": ["Dash_Cluster", "Cluster_"], "min": 1, "t": [-0.3, 0.3], "w": [0.15, 0.6], "dz": [-2, 10]},
+          "center_stack":       {"prefixes": ["Dash_Center_Stack", "Center_Stack"], "min": 1, "t": [-0.3, 0.4], "w": [-0.2, 0.2], "dz": [-16, 6]},
+          "dash_vents":         {"prefixes": ["Dash_Vent", "Vent_Dash"], "min": 4, "t": [-0.3, 0.3], "w": [-1.0, 1.0], "dz": [-6, 8]},
+          "glovebox":           {"prefixes": ["Dash_Glovebox", "Glovebox"], "min": 1, "t": [-0.3, 0.4], "w": [-0.75, -0.15], "dz": [-14, 2]},
+          "dash_top_sensor":    {"prefixes": ["Dash_Sensor", "Sensor_Solar"], "min": 1, "t": [-0.6, 0.2], "w": [-0.25, 0.25], "dz": [0, 10]},
+          "shifter":            {"prefixes": ["Console_Shifter", "Shifter"], "min": 1, "t": [0.3, 1.1], "w": [-0.2, 0.2], "dz": [-20, 0]},
+          "center_console":     {"prefixes": ["Console_"], "min": 1, "t": [0.3, 1.4], "w": [-0.25, 0.25], "dz": [-26, 0]},
+          "console_armrest":    {"prefixes": ["Console_Armrest", "Armrest_Center"], "min": 1, "t": [0.8, 1.5], "w": [-0.25, 0.25], "dz": [-20, 0]},
+          "rear_vents":         {"prefixes": ["Console_Rear_Vent", "Vent_Rear"], "min": 1, "t": [1.1, 1.8], "w": [-0.25, 0.25], "dz": [-26, -4]},
+          "door_trim":          {"prefixes": ["Door_Trim_Inner", "Trim_Door_Inner"], "min": 4, "t": [-0.2, 2.6], "w_abs": [0.6, 1.0], "dz": [-24, 12]},
+          "door_switches":      {"prefixes": ["Door_Switch", "Switch_Window"], "min": 2, "t": [0.0, 1.5], "w_abs": [0.55, 1.0], "dz": [-16, 4]},
+          "interior_mirror":    {"prefixes": ["Mirror_Interior"], "min": 1, "t": [-0.4, 0.6], "w": [-0.25, 0.25], "dz": [8, 30]},
+          "sun_visors":         {"prefixes": ["Visor_"], "min": 2, "t": [-0.2, 0.8], "w_abs": [0.1, 0.9], "dz": [8, 30]}
+        }
+      },
+      "ranges_in": {"length_in": [180, 200], "width_in": [70, 80], "height_in": [56, 72]}
+    },
+    "hatchback": {
+      "ids": ["car_hatchback_5door"],
+      "ranges_in": {"length_in": [155, 175], "width_in": [66, 78], "height_in": [56, 74]}
+    },
+    "wagon": {
+      "ids": ["car_wagon"],
+      "ranges_in": {"length_in": [180, 200], "width_in": [70, 80], "height_in": [58, 76]}
+    },
+    "pickup": {
+      "ids": ["car_pickup_crewcab"],
+      "ranges_in": {"length_in": [215, 245], "width_in": [75, 86], "height_in": [68, 84]}
+    }
+  }
+}

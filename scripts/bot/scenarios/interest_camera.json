@@ -1,0 +1,24 @@
+{
+ "id": "interest_camera",
+ "url": "square=0,0&traffic=0",
+ "steps": [
+  { "do": "wait", "frames": 30 },
+  { "do": "teleport", "x": 50, "z": 40, "yaw": 0 },
+  { "do": "wait", "ms": 2200 },
+  { "do": "assert", "expr": "window.__bot.cam().target === null && window.__bot.cam().leanFt < 0.2", "show": "window.__bot.cam()" },
+  { "do": "assert", "expr": "(() => { const s = window.__bot.state(); window.__bot.ping(s.x + 12, s.y + 3, s.z - 4, 1.2, 2500); return true; })()" },
+  { "do": "wait", "ms": 450 },
+  { "do": "snap", "name": "glance" },
+  { "do": "assert", "expr": "window.__bot.cam().target === 'bot:sound' && window.__bot.cam().leanFt > 0.6", "show": "window.__bot.cam()" },
+  { "do": "press", "key": "KeyA", "ms": 120 },
+  { "do": "assert", "expr": "window.__bot.cam().target === null && window.__bot.cam().leanFt < 0.35", "show": "window.__bot.cam()" },
+  { "do": "wait", "ms": 3200 },
+  { "do": "assert", "expr": "window.__bot.cam().target === null && window.__bot.cam().leanFt < 0.15", "show": "window.__bot.cam()" },
+  { "do": "assert", "expr": "(() => { const s = window.__bot.state(); window.__bot.interest(s.x - 8, s.y + 3, s.z - 10, 1, 'npc'); return true; })()" },
+  { "do": "wait", "ms": 1500 },
+  { "do": "assert", "expr": "window.__bot.cam().target === 'bot:point' && window.__bot.cam().leanFt > 0.5", "show": "window.__bot.cam()" },
+  { "do": "assert", "expr": "(() => { window.__bot.interest(0, 0, 0, 0); return true; })()" },
+  { "do": "walkTo", "x": 50, "z": 20, "tol": 1.5, "timeoutMs": 9000, "run": true },
+  { "do": "assert", "expr": "window.__bot.cam().fov > 46.5 || window.__bot.cam().leadFt > 0.3", "show": "window.__bot.cam()" }
+ ]
+}

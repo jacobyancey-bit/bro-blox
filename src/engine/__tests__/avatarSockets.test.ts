@@ -40,8 +40,8 @@ describe('Modular socket-based avatar clothing & accessory system', () => {
 
   it('resolves DEFAULT_CHARACTER and supports simultaneous mixed modular loadouts without slot conflicts', () => {
     const def = resolveModularLoadout(DEFAULT_CHARACTER);
-    expect(def.hair.itemId).toBe('ponytail');
-    expect(def.headTop.itemId).toBe('bow');
+    expect(def.hair.itemId).toBe('none');
+    expect(def.headTop.itemId).toBe('none');
     expect(def.outer.itemId).toBe('overalls');
     expect(def.bottom.itemId).toBe('jeans');
     expect(def.shoes.itemId).toBe('sneakers');

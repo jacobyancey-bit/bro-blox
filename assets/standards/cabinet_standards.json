@@ -1,0 +1,29 @@
+{
+  "_doc": "Stock kitchen cabinets for house.kitchen() runs (Starter Home demo, owner 2026-12-22; golden rule G1). Parametric: the id carries the size (home_cab_base_<w>, home_cab_sink_base_<w>, home_cab_blind_corner_<w>, home_cab_upper_<w>x<h>, home_cab_upper_fridge_<w>x<h>, home_cab_filler, home_cab_filler_upper). Inches. Generic shaker archetype, no makes (L2). Frame: face -Y, origin bottom centre of the box (base on the floor, upper at its bottom edge); the countertop overhangs the face by countertop.overhang_in.",
+  "_sources": {
+    "kcma_a161": "ANSI/KCMA A161.1 kitchen cabinets: base 34.5 in box on a 4.5 x 3 in toe kick, 24 in deep; wall cabinets 12 in deep, 30/36/42 in tall; widths in 3 in steps from 9 in",
+    "nkba_kitchen": "NKBA Kitchen Planning Guidelines: 36 in counter height (34.5 in box + 1.5 in top), 15-18 in from counter to the wall cabinets, fillers at walls and appliances so doors and drawers clear",
+    "stock_practice": "Stock-cabinet practice: one door up to 21 in wide, a pair from 24 in; base cabinets have a top drawer over the doors; sink bases a tilt-out false front; blind corners a blind panel against the return run; 1/2 in overlay shaker doors with 3/4 in face frames"
+  },
+  "base": {"box_h_in": 34.5, "depth_in": 24, "toe_h_in": 4.5, "toe_d_in": 3, "drawer_h_in": 6, "frame_in": 1.5},
+  "upper": {"depth_in": 12, "shelves": {"30": 2, "36": 2, "42": 3, "15": 0}, "frame_in": 1.5},
+  "fridge_upper": {"depth_in": 24},
+  "countertop": {"t_in": 1.5, "overhang_in": 1.0, "backsplash_h_in": 4.0, "sink_cutout_in": [31, 16]},
+  "door": {"overlay_in": 0.5, "rail_in": 2.25, "reveal_in": 0.125, "t_in": 0.75, "panel_inset_in": 0.25, "single_max_w_in": 21},
+  "pull": {"len_in": 5.0, "dia_in": 0.4, "standoff_in": 1.1},
+  "filler_w_in": 3,
+  "colors": {"box_white": [0.93, 0.93, 0.9], "toe": [0.2, 0.19, 0.18], "counter_quartz": [0.86, 0.85, 0.82], "pull_nickel": [0.66, 0.65, 0.62], "interior": [0.88, 0.85, 0.78]},
+  "items": {
+    "home_cab_base_15": {"kind": "base", "w_in": 15},
+    "home_cab_base_21": {"kind": "base", "w_in": 21},
+    "home_cab_base_36": {"kind": "base", "w_in": 36},
+    "home_cab_sink_base_36": {"kind": "sink_base", "w_in": 36},
+    "home_cab_blind_corner_24": {"kind": "blind_corner", "w_in": 24, "door_w_in": 15},
+    "home_cab_filler": {"kind": "filler", "w_in": 3},
+    "home_cab_upper_15x36": {"kind": "upper", "w_in": 15, "h_in": 36},
+    "home_cab_upper_18x36": {"kind": "upper", "w_in": 18, "h_in": 36},
+    "home_cab_upper_27x36": {"kind": "upper", "w_in": 27, "h_in": 36},
+    "home_cab_upper_fridge_36x15": {"kind": "upper_fridge", "w_in": 36, "h_in": 15},
+    "home_cab_filler_upper": {"kind": "filler_upper", "w_in": 3, "h_in": 36}
+  }
+}

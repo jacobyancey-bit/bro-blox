@@ -1,0 +1,543 @@
+{
+ "_about": "Written by blender/scripts/avatars/clip_check.py. room: degrees the elbows move out for this outfit and move. arm: deepest overlap left, inches at game height.",
+ "jacket": {
+  "stand": {
+   "room": 8,
+   "arm": 0.2
+  },
+  "walk": {
+   "room": 8,
+   "arm": 0.27
+  },
+  "run": {
+   "room": 16,
+   "arm": 0.34
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 4,
+   "arm": 0.21
+  },
+  "talk": {
+   "room": 4,
+   "arm": 0.21
+  },
+  "work": {
+   "room": 8,
+   "arm": 0.2
+  },
+  "sit": {
+   "room": 8,
+   "arm": 0.36
+  },
+  "drive": {
+   "room": 4,
+   "arm": 0.23
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 25,
+   "arm": 0.43
+  }
+ },
+ "jacket_f": {
+  "stand": {
+   "room": 8,
+   "arm": 0.38
+  },
+  "walk": {
+   "room": 12,
+   "arm": 0.1
+  },
+  "run": {
+   "room": 16,
+   "arm": 0.21
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 4,
+   "arm": 0.41
+  },
+  "talk": {
+   "room": 0,
+   "arm": 0.29
+  },
+  "work": {
+   "room": 8,
+   "arm": 0.35
+  },
+  "sit": {
+   "room": 8,
+   "arm": 0.0
+  },
+  "drive": {
+   "room": 0,
+   "arm": 0.07
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 8,
+   "arm": 0.46
+  }
+ },
+ "tee": {
+  "stand": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "talk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "work": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "sit": {
+   "room": 4,
+   "arm": 0.11
+  },
+  "drive": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 0,
+   "arm": 0.0
+  }
+ },
+ "tee_f": {
+  "stand": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "talk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "work": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "sit": {
+   "room": 4,
+   "arm": 0.22
+  },
+  "drive": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 0,
+   "arm": 0.0
+  }
+ },
+ "leather": {
+  "stand": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 12,
+   "arm": 0.0
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 4,
+   "arm": 0.15
+  },
+  "talk": {
+   "room": 4,
+   "arm": 0.36
+  },
+  "work": {
+   "room": 0,
+   "arm": 0.29
+  },
+  "sit": {
+   "room": 8,
+   "arm": 0.52
+  },
+  "drive": {
+   "room": 4,
+   "arm": 0.19
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 0,
+   "arm": 0.0
+  }
+ },
+ "leather_f": {
+  "stand": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 4,
+   "arm": 0.17
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 0,
+   "arm": 0.35
+  },
+  "talk": {
+   "room": 4,
+   "arm": 0.0
+  },
+  "work": {
+   "room": 0,
+   "arm": 0.23
+  },
+  "sit": {
+   "room": 8,
+   "arm": 0.86
+  },
+  "drive": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 0,
+   "arm": 0.04
+  }
+ },
+ "pilot": {
+  "stand": {
+   "room": 8,
+   "arm": 0.0
+  },
+  "walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 30,
+   "arm": 0.32
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 8,
+   "arm": 0.27
+  },
+  "talk": {
+   "room": 8,
+   "arm": 0.37
+  },
+  "work": {
+   "room": 4,
+   "arm": 0.19
+  },
+  "sit": {
+   "room": 12,
+   "arm": 0.38
+  },
+  "drive": {
+   "room": 4,
+   "arm": 0.26
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 20,
+   "arm": 0.47
+  }
+ },
+ "pilot_f": {
+  "stand": {
+   "room": 4,
+   "arm": 0.01
+  },
+  "walk": {
+   "room": 16,
+   "arm": 0.24
+  },
+  "run": {
+   "room": 20,
+   "arm": 0.48
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 8,
+   "arm": 0.09
+  },
+  "talk": {
+   "room": 0,
+   "arm": 0.48
+  },
+  "work": {
+   "room": 4,
+   "arm": 0.24
+  },
+  "sit": {
+   "room": 12,
+   "arm": 0.27
+  },
+  "drive": {
+   "room": 0,
+   "arm": 0.03
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 16,
+   "arm": 0.32
+  }
+ },
+ "police": {
+  "stand": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 20,
+   "arm": 0.0
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 0,
+   "arm": 0.73
+  },
+  "talk": {
+   "room": 4,
+   "arm": 0.41
+  },
+  "work": {
+   "room": 0,
+   "arm": 0.95
+  },
+  "sit": {
+   "room": 30,
+   "arm": 0.28
+  },
+  "drive": {
+   "room": 8,
+   "arm": 0.33
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 30,
+   "arm": 1.79
+  }
+ },
+ "police_f": {
+  "stand": {
+   "room": 30,
+   "arm": 0.27
+  },
+  "walk": {
+   "room": 4,
+   "arm": 0.0
+  },
+  "run": {
+   "room": 20,
+   "arm": 0.0
+  },
+  "crouch": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "crouch_walk": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "jump": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "interact": {
+   "room": 25,
+   "arm": 0.41
+  },
+  "talk": {
+   "room": 0,
+   "arm": 0.43
+  },
+  "work": {
+   "room": 20,
+   "arm": 0.53
+  },
+  "sit": {
+   "room": 20,
+   "arm": 0.5
+  },
+  "drive": {
+   "room": 4,
+   "arm": 0.08
+  },
+  "push": {
+   "room": 0,
+   "arm": 0.0
+  },
+  "party": {
+   "room": 30,
+   "arm": 1.29
+  }
+ }
+}

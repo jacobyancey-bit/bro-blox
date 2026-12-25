@@ -1,3 +1,4 @@
+import { worldOut } from './soundBus';
 import type { TerrainCategory } from '../data/biomeRulesets';
 import { soundFX } from './soundEffects';
 import { kenneySamples, type KenneyBankId } from './kenneySamplePlayer';
@@ -195,6 +196,8 @@ class TerrainFoleyEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private footSide = 1;
+  /** Step log for tests and the bot (kept even when muted): count, feet in order (last 16), last voice. */
+  readonly stepLog = { count: 0, feet: [] as ('l' | 'r' | '?')[], pitch: 1 };
 
   private ensureCtx(): AudioContext | null {
     if (soundFX.muted) return null;
@@ -250,7 +253,7 @@ class TerrainFoleyEngine {
       g.gain.linearRampToValueAtTime(0.11 * masterVol, now + 0.008);
       g.gain.exponentialRampToValueAtTime(0.0008, now + profile.noiseDurationSec);
 
-      src.connect(filter).connect(g).connect(ctx.destination);
+      src.connect(filter).connect(g).connect(worldOut(ctx));
       src.start(now, Math.random() * 0.08, profile.noiseDurationSec + 0.02);
     }
 
@@ -266,7 +269,7 @@ class TerrainFoleyEngine {
       hg.gain.setValueAtTime(0.0001, now);
       hg.gain.linearRampToValueAtTime(0.045 * masterVol, now + 0.008);
       hg.gain.exponentialRampToValueAtTime(0.0008, now + 0.06);
-      heel.connect(hp).connect(hg).connect(ctx.destination);
+      heel.connect(hp).connect(hg).connect(worldOut(ctx));
       heel.start(now, Math.random() * 0.08, 0.07);
     }
 
@@ -281,7 +284,7 @@ class TerrainFoleyEngine {
       cg.gain.setValueAtTime(0.0001, now + 0.015);
       cg.gain.linearRampToValueAtTime(0.055 * masterVol, now + 0.024);
       cg.gain.exponentialRampToValueAtTime(0.0008, now + 0.075);
-      crunch.connect(hp).connect(cg).connect(ctx.destination);
+      crunch.connect(hp).connect(cg).connect(worldOut(ctx));
       crunch.start(now + 0.015, Math.random() * 0.1, 0.07);
     }
 
@@ -298,19 +301,33 @@ class TerrainFoleyEngine {
         dg.gain.setValueAtTime(0.0001, t0);
         dg.gain.linearRampToValueAtTime(0.055 * masterVol, t0 + 0.008);
         dg.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.065);
-        drop.connect(dg).connect(ctx.destination);
+        drop.connect(dg).connect(worldOut(ctx));
         drop.start(t0);
         drop.stop(t0 + 0.07);
       }
     }
   }
 
-  playFootstep(terrain: TerrainCategory, cadence: StepCadence, isIndoorsWood = false) {
+  /**
+   * `voice` (avatarLocomotionFx.footstepVoice) shapes the step for the walker's shoe and body; `foot` pins the
+   * left/right pitch offset to the foot that actually struck (otherwise the sides alternate).
+   */
+  playFootstep(
+    terrain: TerrainCategory,
+    cadence: StepCadence,
+    isIndoorsWood = false,
+    voice?: { pitch: number; volume: number; brightness: number },
+    foot?: 'l' | 'r'
+  ) {
+    this.stepLog.count++;
+    this.stepLog.feet.push(foot ?? '?');
+    if (this.stepLog.feet.length > 16) this.stepLog.feet.shift();
+    this.stepLog.pitch = voice?.pitch ?? 1;
     if (soundFX.muted) return;
     const banks = resolveKenneyTerrainBanks(terrain, isIndoorsWood);
-    const intensity = cadence === 'crouch' ? 0.34 : cadence === 'run' ? 0.88 : 0.6;
-    this.footSide *= -1;
-    const sideShift = this.footSide > 0 ? 1.03 : 0.97;
+    const intensity = (cadence === 'crouch' ? 0.34 : cadence === 'run' ? 0.88 : 0.6) * (voice?.volume ?? 1);
+    this.footSide = foot ? (foot === 'l' ? 1 : -1) : -this.footSide;
+    const sideShift = (this.footSide > 0 ? 1.03 : 0.97) * (voice?.pitch ?? 1);
 
     // 1) Real studio surface footstep with 165Hz highpass so it never sounds boomy/drum-like
     const playedSample = kenneySamples.playBank(banks.stepBank, {
@@ -318,7 +335,7 @@ class TerrainFoleyEngine {
       pitchMin: banks.pitchShift * sideShift * 0.94,
       pitchMax: banks.pitchShift * sideShift * 1.06,
       highpassHz: 165,
-      lowpassHz: banks.lowpassHz,
+      lowpassHz: banks.lowpassHz && banks.lowpassHz * (voice?.brightness ?? 1),
     });
 
     // 2) Real Sonniss clothing rustle micro-layer (the secret to living-character movement!)
@@ -382,7 +399,7 @@ class TerrainFoleyEngine {
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.075, now + 0.015);
     g.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
-    osc.connect(g).connect(ctx.destination);
+    osc.connect(g).connect(worldOut(ctx));
     osc.start(now);
     osc.stop(now + 0.14);
   }
@@ -428,7 +445,7 @@ class TerrainFoleyEngine {
     g.gain.setValueAtTime(0.0001, now);
     g.gain.linearRampToValueAtTime(0.12, now + 0.03);
     g.gain.exponentialRampToValueAtTime(0.0008, now + 0.2);
-    src.connect(bp).connect(g).connect(ctx.destination);
+    src.connect(bp).connect(g).connect(worldOut(ctx));
     src.start(now, 0, 0.22);
   }
 }

@@ -542,6 +542,12 @@ const BUILDERS: Record<string, () => TileVisualPart[]> = {
       slab(0.76, 0.22, 0.022, 0, 0.07, 0.072, '#7fae6a'), // hills
       slab(0.14, 0.14, 0.024, 0.2, 0.48, 0.073, '#ffd56b'), // sun
     ]),
+  // 12 risers of 8/12 ft over the 3 x 12 ft footprint, climbing toward -Z; solid under the treads.
+  stairs: () =>
+    assemble([
+      ...Array.from({ length: 12 }, (_, i) => slab(2.7, (i + 1) * (8 / 12), 1.0, 0, 0, 5.5 - i, i % 2 ? '#b58a5f' : '#a97f55')),
+      ...Array.from({ length: 12 }, (_, i) => slab(2.74, 0.06, 1.0, 0, (i + 1) * (8 / 12) - 0.06, 5.5 - i, '#d9c2a0')), // tread nosing
+    ]),
 };
 
 // House structure numbers (feet).

@@ -1,0 +1,62 @@
+{
+  "_doc": "Quick-connect utility hookups (residential / commercial / industrial water + power), the transition gear between the street network and buildings (pad-mount transformers, pull boxes, splice vaults, switch cabinets, pedestals), and the walkable underground utility corridor. Extends utility_standards.json (poles, transformers, conductors, pipes, manholes). Inches unless _ft. Fictional makes only (L2).",
+  "_sources": {
+    "nec": "NEC 2023: 550/551 RV + park power (TT-30, 14-50), 590 temporary power, 702 optional standby (generator inlets, transfer switches), 110.26 working space, 230 services",
+    "nema": "NEMA WD 6 plug and receptacle configurations (5-20R, TT-30R, 14-50R, L14-30R, L21-30R); single-pole cam connectors (E1016 series) for 400 A temporary / generator feeds",
+    "awwa": "AWWA M14 backflow prevention (RPZ / double-check on temporary and fire hydrant meters); AWWA C502 hydrants",
+    "ansi_c57": "IEEE/ANSI C57.12.25 / .34 pad-mounted transformers (tamper-resistant, padlockable, 10 ft front clearance for hot-stick work)",
+    "sct": "SCTE 77 / ANSI underground enclosures (pull boxes, handholes): Tier 8 / 15 / 22 load ratings",
+    "apwa": "APWA uniform colour code for buried utilities (via utility_standards.colors)",
+    "tunnels": "Utility corridor / utilidor practice (municipal and campus utility tunnels): 7 ft clear walkway height, lighting, ventilation, two exits, cable trays on one side, pipes on the other"
+  },
+  "hookups": {
+    "residential": {
+      "svc_rv_pedestal_50a": {"outlets": ["14-50R", "TT-30R", "5-20R GFCI"], "breakers": [50, 30, 20], "meter": true, "water": "3/4 in hose bib with vacuum breaker", "sewer": "4 in cleanout with cap", "h_in": 48, "why": "camper / RV pad beside a house or at the park (NEC 551.77)"},
+      "svc_generator_inlet_30a": {"inlet": "L14-30P flanged inlet in a weatherproof box", "transfer": "interlock kit or manual transfer switch at the panel", "h_in": 24, "why": "portable generator hookup outside the garage (NEC 702.7, never backfeed without interlock)"},
+      "svc_ev_charger_wall_48a": {"supply": "60 A 2-pole on 6 AWG", "connector": "J1772 / NACS", "mount_h_in": 42, "why": "level 2 charging in the garage (NEC 625)"},
+      "svc_hose_quick_connect": {"thread": "3/4 GHT", "body": "brass quick coupler", "why": "garden hose / pressure washer at the hose bibb"},
+      "svc_irrigation_backflow_pvb": {"standard": "ASSE 1020", "h_above_highest_head_in": 12}
+    },
+    "commercial": {
+      "svc_generator_docking_400a": {"connectors": "5 single-pole cam-type connectors (A, B, C, N, G colour-coded) + 3-pole switch", "enclosure": "NEMA 3R, padlockable", "why": "roll-up rental generator tie-in for a store or shop (NEC 700/701/702)"},
+      "svc_temp_power_pole": {"service": "100 A / 200 A meter on a 6x6 post or pole", "outlets": ["5-20R GFCI x4", "L14-30R"], "grounding": "8 ft ground rod", "why": "construction site temporary power (NEC 590, GFCI on all 125 V outlets)"},
+      "svc_shore_power_pedestal": {"outlets": ["L5-30R", "CS8365C 50 A"], "why": "loading dock / marina / food truck power"},
+      "svc_food_truck_pedestal": {"outlets": ["14-50R", "L14-30R"], "water": "3/4 in potable with RPZ", "why": "event / market hookups"},
+      "svc_fire_dept_connection": {"inlets": "2 x 2.5 in NST Siamese", "h_in": [18, 48], "sign": "FDC", "why": "sprinkler / standpipe feed from the pumper (NFPA 13/14)"},
+      "svc_backflow_rpz_2in": {"standard": "ASSE 1013", "enclosure": "insulated hot box on a pad", "test_cocks": 4, "why": "commercial domestic water service"}
+    },
+    "industrial": {
+      "svc_camlock_panel_400a": {"connectors": "cam-type 16 series, colour coded per phase", "volts": 480, "why": "temporary generator / load bank tie-in at a plant"},
+      "svc_pin_sleeve_inlet_100a": {"standard": "IEC 60309 pin-and-sleeve", "volts": 480, "why": "portable equipment and shop machines"},
+      "svc_hydrant_meter_3in": {"meter": "3 in turbine on hydrant 2.5 in outlet", "backflow": "RPZ", "why": "metered temporary water for paving, dust control, filling a tank truck (AWWA M14)"},
+      "svc_air_quick_connect": {"coupler": "industrial interchange 3/8 in", "psi": 120, "why": "shop air drops"},
+      "svc_water_quick_connect_2in": {"coupler": "2 in cam-and-groove (Type C/E)", "why": "tank truck fill / dewatering pumps"}
+    },
+    "game_rule": "a hookup links only to a matching connector (plug pattern / thread / cam size); the game refuses a mismatch and names the right adapter"
+  },
+  "transitions": {
+    "util_xfmr_pad_1ph_50kva": {"see": "utility_standards.transformers", "front_clear_ft": 10, "side_clear_ft": 3, "pad_in": [54, 60, 6], "homes_per": [4, 8], "where": "rear-lot or side-lot easement on a residential block, secondary pedestals to each house"},
+    "util_pullbox_17x30": {"lid": "polymer concrete, Tier 15, ELECTRIC", "depth_in": 24, "use": "secondary / street-light pull point every 300 ft or at each bend > 180 degrees total"},
+    "util_pullbox_24x36": {"lid": "Tier 22, two-piece", "depth_in": 36, "use": "primary cable pulls"},
+    "util_splice_vault_4x6": {"inside_ft": [4, 6, 6], "lid": "36 in round cast-iron hatch", "ladder": true, "use": "primary splices, sectionalizing; walk-in for crews"},
+    "util_switch_cabinet_padmount": {"size_in": [72, 60, 48], "ways": 4, "use": "loop-feed switching on the primary (sectionalizing cabinet)"},
+    "util_secondary_pedestal": {"size_in": [10, 10, 30], "use": "secondary splice point between the transformer and up to 4 houses"},
+    "comm_pedestal_telecom": {"size_in": [10, 12, 36], "colour": "green", "use": "copper / fibre drops"},
+    "comm_fiber_handhole": {"size_in": [24, 36, 24], "lid": "COMMUNICATIONS", "use": "fibre slack loop + splice case"},
+    "util_riser_pole_primary": {"parts": ["cutout + arrester", "U-guard", "terminator"], "use": "overhead-to-underground transition on the pole"},
+    "util_meter_pedestal_200a": {"use": "free-standing meter + main for a lot without a building service wall"},
+    "water_curb_stop_box": {"use": "service shutoff at the property line, 5 ft deep, key-operated"},
+    "sewer_cleanout_property": {"use": "two-way cleanout at the property line"},
+    "fire_alarm_pull_station": {"h_in": [42, 48], "standard": "NFPA 72 17.15 / ADA reach", "use": "commercial buildings: within 5 ft of each exit door (the store and shop get these)"}
+  },
+  "utility_corridor": {
+    "id": "util_corridor_walkable",
+    "clear_h_in": 84, "clear_w_in": 96, "walkway_w_in": 36,
+    "access": {"from_sidewalk": "locked hatch + fixed ladder (OSHA 1910.23 ladder cage over 24 ft) or a stair kiosk", "every_ft": 300, "two_exits": true},
+    "layout": "cable trays (power, comms) on one wall; water + reclaimed pipes on hangers on the other; sewer stays in its own gravity line below; gas never in the corridor",
+    "lighting_fc": 5, "ventilation": "exhaust fan at each access, gas detector, sump pump at the low point",
+    "signs": ["CONFINED SPACE - PERMIT REQUIRED at hatches", "pipe labels with flow arrows (ASME A13.1)", "tray labels"],
+    "game": "the player can walk the corridor from the sidewalk hatch near the work site to a vault under main street; doors / hatches lock; a flashlight is needed",
+    "why": "lets maintenance (and the player) reach underground services without digging; matches campus / downtown utilidor practice"
+  }
+}

@@ -1,0 +1,14 @@
+{
+ "_about": "Golden vehicle approval list. A vehicle becomes golden only when the owner approves its look sheet (python scripts/vehicle_gate.py <id> --approve). A golden vehicle's GLB is locked (tests/test_vehicle_gate.py): its parts are the perfected reference for that vehicle; changing it needs a new owner approval. 'candidate' = in review.",
+ "vehicles": {
+  "car_sedan_4door": {
+   "name": "Greenlark Wren",
+   "note": "in review: sealed greenhouse, long cabin, quarter glass, C sail, mid-size class targets",
+   "ref_class": {
+    "class": "2000s mid-size sedan",
+    "ref": "ref_25"
+   },
+   "status": "candidate"
+  }
+ }
+}

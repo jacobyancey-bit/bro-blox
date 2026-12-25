@@ -1,0 +1,106 @@
+{
+ "id": "huntsville_terrain",
+ "url": "map=huntsville_big_spring",
+ "gfx": "full",
+ "steps": [
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "teleport",
+   "x": 0,
+   "z": 40,
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "assert",
+   "expr": "Math.abs(window.__bot.ground(0,40).y - (0.821)) < 0.5",
+   "name": "ground_0"
+  },
+  {
+   "do": "snap",
+   "name": "view_0"
+  },
+  {
+   "do": "teleport",
+   "x": 450,
+   "z": -600,
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "assert",
+   "expr": "Math.abs(window.__bot.ground(450,-600).y - (3.697)) < 0.5",
+   "name": "ground_1"
+  },
+  {
+   "do": "snap",
+   "name": "view_1"
+  },
+  {
+   "do": "teleport",
+   "x": -1000,
+   "z": 150,
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "assert",
+   "expr": "Math.abs(window.__bot.ground(-1000,150).y - (0.093)) < 0.5",
+   "name": "ground_2"
+  },
+  {
+   "do": "snap",
+   "name": "view_2"
+  },
+  {
+   "do": "teleport",
+   "x": 700,
+   "z": 650,
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "assert",
+   "expr": "Math.abs(window.__bot.ground(700,650).y - (13.007)) < 0.5",
+   "name": "ground_3"
+  },
+  {
+   "do": "snap",
+   "name": "view_3"
+  },
+  {
+   "do": "teleport",
+   "x": -350,
+   "z": -950,
+   "yaw": 0
+  },
+  {
+   "do": "wait",
+   "frames": 40
+  },
+  {
+   "do": "assert",
+   "expr": "Math.abs(window.__bot.ground(-350,-950).y - (17.082)) < 0.5",
+   "name": "ground_4"
+  },
+  {
+   "do": "snap",
+   "name": "view_4"
+  }
+ ]
+}

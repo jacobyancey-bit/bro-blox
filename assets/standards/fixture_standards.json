@@ -1,0 +1,44 @@
+{
+  "_doc": "Hard-wired + plug-in home light fixtures for the starter home (demo wave 2, owner 2026-12-22). Sizes in inches, generic archetypes only (L2). Ceiling fixtures hang from the ceiling plane z = 0 downward (built upside-down safe: the factory lifts the lowest point to z = 0 and records ceiling_drop_in); lamps rest on z = 0.",
+  "_sources": {
+    "nec_314_27": "NEC 314.27(C): ceiling fans need a box listed for fan support (70 lb max); 314.27(A)(2): luminaires over 50 lb need independent support",
+    "ul_507_fan": "UL 507 ceiling fans: blades at least 7 ft (84 in) above the floor; ENERGY STAR fan guide: 8-9 ft blade height, 10-12 in below the ceiling with a downrod",
+    "fan_sizing": "Fan sizing trade practice: 44 in fan up to 144 sq ft (hugger mount under 8 ft ceilings), 52 in fan for 144-225 sq ft rooms; blade pitch 12-14 deg",
+    "ul_1598": "UL 1598 luminaires: canopy covers the outlet box, crossbar mounting strap, candelabra E12 sockets for chandelier arms",
+    "ul_153": "UL 153 portable lamps: polarized NEMA 1-15P plug, strain relief bushing at the base, SPT-2 cord, E26 socket shell with a switch",
+    "ansi_c78": "ANSI C78 lamp shapes: A19 / A15 (E26), B10 candelabra (E12)",
+    "ul_1598_recessed": "UL 1598 / NEC 410.116: recessed IC-rated housings (cans) with hanger bars between joists, a junction box on the frame, trim ring overlapping the ceiling cut; 4 in and 6 in apertures are the residential sizes",
+    "ul_496_lampholder": "UL 496 lampholders: keyless porcelain E26 lampholder on a 4 in box (closets, basements, garages, attics)",
+    "shop_light": "Garage / basement shop lights: 4 ft (48 in) strip on chains or surface mount; 2-lamp T8 fluorescent (F32T8, G13 bi-pin) until LED integral strips replaced them (DOE 2008+)",
+    "vanity_bar": "Bath vanity bars: 3-light 24 in bar centred over a 24-36 in vanity at 75-80 in AFF (NKBA bath guideline 'lighting at mirror'), damp-location listed (UL 1598)",
+    "wall_lantern": "Exterior wall lanterns: wet-location listed (UL 1598), one each side of the entry door at ~66 in AFF (top third of the door), 1/4-1/3 of the door height"
+  },
+  "colors": {
+    "white": [0.94, 0.94, 0.92],
+    "brushed_nickel": [0.66, 0.65, 0.62],
+    "oil_bronze": [0.18, 0.12, 0.08],
+    "walnut": [0.36, 0.24, 0.15],
+    "glass_frost": [0.95, 0.95, 0.92],
+    "kid_blue": [0.42, 0.65, 0.88],
+    "linen": [0.93, 0.9, 0.82],
+    "porcelain": [0.95, 0.94, 0.9],
+    "matte_black": [0.06, 0.06, 0.06],
+    "chrome": [0.85, 0.86, 0.88],
+    "galv": [0.7, 0.72, 0.74],
+    "seeded_glass": [0.92, 0.94, 0.92]
+  },
+  "items": {
+    "light_fan_52": {"family": "ceiling_fan", "sweep_in": 52, "blades": 5, "blade_pitch_deg": 13, "downrod_in": 6, "blade_aff_min_in": 84, "finish": "brushed_nickel", "blade": "walnut", "light_kit": true, "source": "ul_507_fan"},
+    "light_fan_44": {"family": "ceiling_fan", "sweep_in": 44, "blades": 5, "blade_pitch_deg": 12, "downrod_in": 0, "blade_aff_min_in": 84, "finish": "white", "blade": "white", "light_kit": true, "source": "fan_sizing"},
+    "light_chandelier": {"family": "chandelier", "dia_in": 24, "height_in": 22, "arms": 5, "chain_in": 12, "socket": "E12", "bulb": "B10", "finish": "oil_bronze", "source": "ul_1598"},
+    "light_lamp_table_kid": {"family": "table_lamp", "height_in": 18, "shade_in": [10, 9, 7], "socket": "E26", "bulb": "A15", "plug": "nema_1_15p", "base": "kid_blue", "source": "ul_153"},
+    "light_recessed_6in": {"family": "recessed", "aperture_in": 6, "trim_od_in": 7.6, "can_h_in": 6.5, "lamp": "LED retrofit module (BR30 equiv)", "finish": "white", "source": "ul_1598_recessed"},
+    "light_recessed_4in": {"family": "recessed", "aperture_in": 4, "trim_od_in": 5.3, "can_h_in": 5.0, "lamp": "LED retrofit module (PAR20 equiv)", "finish": "white", "source": "ul_1598_recessed"},
+    "light_flush_mount": {"family": "flush_mount", "dia_in": 13, "h_in": 6, "lamps": 2, "socket": "E26", "finish": "brushed_nickel", "source": "ul_1598"},
+    "light_keyless_porcelain": {"family": "keyless", "base_dia_in": 4.5, "socket": "E26", "bulb": "A19", "finish": "porcelain", "source": "ul_496_lampholder"},
+    "light_led_shop_4ft": {"family": "shop", "len_in": 48, "w_in": 5.5, "h_in": 2.2, "chain_in": 6, "tubes": 0, "lamp": "integral LED, 4000 lm", "finish": "white", "source": "shop_light"},
+    "light_fluorescent_shop_4ft": {"family": "shop", "len_in": 48, "w_in": 8.5, "h_in": 3.2, "chain_in": 6, "tubes": 2, "lamp": "2 x F32T8 (G13)", "finish": "white", "source": "shop_light"},
+    "light_vanity_bar_3": {"family": "vanity_bar", "len_in": 24, "plate_h_in": 4.75, "lights": 3, "shade_dia_in": 4.75, "socket": "E26", "finish": "chrome", "aff_in": 78, "source": "vanity_bar"},
+    "light_wall_lantern": {"family": "wall_lantern", "h_in": 14, "w_in": 7, "proj_in": 8, "socket": "E26", "finish": "matte_black", "glass": "seeded_glass", "aff_in": 66, "source": "wall_lantern"}
+  }
+}

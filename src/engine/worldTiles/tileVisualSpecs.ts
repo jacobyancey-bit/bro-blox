@@ -51,6 +51,7 @@ export const TILE_VISUAL_SPECS: Readonly<Record<string, TileVisualSpec>> = {
   table_lamp: { swatch: '#ffe2a8', heightFt: 1.12, juice: 'bouncy' },
   vase: { swatch: '#5f8fb8', heightFt: 1.1, juice: 'bouncy', sway: { tilt: 0.03, breath: 0.01, speed: 1.4 } },
   painting: { swatch: '#a9cde3', heightFt: 0.76, juice: 'crisp' },
+  stairs: { swatch: '#b58a5f', heightFt: 8, juice: 'heavy' },
 };
 
 export const FALLBACK_VISUAL_SPEC: TileVisualSpec = { swatch: '#ff00ff', heightFt: 1, juice: 'crisp' };

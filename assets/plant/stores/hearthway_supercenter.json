@@ -1,0 +1,192 @@
+{
+  "_doc": "Retail supplier (RT1): one general-merchandise supercenter. Its planogram is DEMAND - workers fill every shelf need from (1) the supply hub (supplier SKUs, `hub` patterns), (2) existing factory products (`products`), (3) retail factories building the geometry for retail_standards.json types (`retail_types`), or (4) legacy lines that must be onboarded (`lines`). Whatever the store stocks becomes supply in the hub for other builds (kitchen props, house fixtures, vehicle interiors). `python scripts/p12.py store` shows fill status.",
+  "id": "hearthway_supercenter",
+  "name": "Hearthway Supercenter",
+  "kind": "general_merchandise",
+  "store_brand": "hearthway_basics",
+  "departments": {
+    "lighting": {
+      "retail_types": [
+        "light_bulb"
+      ]
+    },
+    "batteries": {
+      "retail_types": [
+        "battery"
+      ]
+    },
+    "grocery": {
+      "retail_types": [
+        "canned_food",
+        "beverage",
+        "boxed_food",
+        "dairy"
+      ]
+    },
+    "household": {
+      "retail_types": [
+        "household_paper",
+        "cleaning"
+      ]
+    },
+    "paint": {
+      "retail_types": [
+        "paint"
+      ]
+    },
+    "hardware": {
+      "retail_types": [
+        "duct_tape",
+        "extension_cord"
+      ],
+      "hub": [
+        "FST-*",
+        "ELE-DEV-*",
+        "ELE-PLT-*",
+        "ELE-BOX-*",
+        "ELE-CBL-*",
+        "FIT-pvc_dwv_sch40-*",
+        "FIT-pex-*",
+        "PIP-pex-*"
+      ]
+    },
+    "lumber_building": {
+      "hub": [
+        "LUM-SPF-*",
+        "SHT-*"
+      ]
+    },
+    "automotive": {
+      "hub": [
+        "AUT-BAT-*",
+        "AUT-TIRE-*",
+        "AUT-LAMP-*",
+        "AUT-BALL-*"
+      ],
+      "products": [
+        "mod_acc_mirror_fuzzy_dice",
+        "mod_acc_mirror_pine_freshener",
+        "mod_acc_dash_phone_mount",
+        "mod_acc_dash_bobblehead",
+        "mod_wheel_steelie_car16",
+        "trl_hitch_ball_1_7_8",
+        "trl_hitch_ball_2",
+        "trl_hitch_ball_2_5_16",
+        "trl_ball_mount_2"
+      ]
+    },
+    "housewares": {
+      "retail_types": [
+        "tableware"
+      ],
+      "products": [
+        "prop_frying_pan",
+        "prop_soup_pot",
+        "prop_teapot_ceramic",
+        "prop_coffee_mug",
+        "prop_cutting_board_bread",
+        "prop_plate_stack",
+        "prop_potted_fern",
+        "prop_book_stack",
+        "prop_retro_radio",
+        "prop_laptop_desk",
+        "prop_cafe_espresso"
+      ]
+    },
+    "home_decor": {
+      "products": [
+        "decor_painting_sm",
+        "decor_painting_md",
+        "decor_painting_lg",
+        "decor_painting_triptych",
+        "decor_mirror_round",
+        "decor_mirror_arched",
+        "decor_mirror_full",
+        "decor_shelf_floating",
+        "decor_shelf_bracket",
+        "decor_shelf_cubby",
+        "decor_clock_modern",
+        "decor_clock_pendulum",
+        "decor_sconce_globe",
+        "decor_sconce_lantern",
+        "decor_sconce_picture_light",
+        "decor_guitar_hanger",
+        "decor_tv_wall_55",
+        "decor_switch_single_fancy",
+        "decor_switch_double_fancy",
+        "decor_outlet_duplex_fancy"
+      ]
+    },
+    "bed_bath": {
+      "retail_types": [
+        "linen"
+      ]
+    },
+    "outdoors_marine": {
+      "products": [
+        "mar_boat_kayak_12",
+        "mar_boat_canoe_16",
+        "mar_hw_paddle_canoe",
+        "mar_hw_paddle_kayak",
+        "mar_hw_anchor_8lb",
+        "mar_hw_anchor_13lb",
+        "mar_hw_cleat_4_5",
+        "mar_hw_cleat_6",
+        "mar_hw_cleat_8"
+      ]
+    },
+    "sporting_bikes": {
+      "products": [
+        "bike_road_54",
+        "bike_mtb_m",
+        "bike_cruiser_26",
+        "bike_kids_20",
+        "bike_kids_16",
+        "bike_wheel_622",
+        "bike_wheel_584"
+      ]
+    },
+    "garden_center": {
+      "products": [
+        "land_shrub_perennial_1",
+        "land_shrub_fern_1",
+        "land_shrub_round_3",
+        "land_shrub_spreading_3",
+        "land_shrub_grass_ornamental_3",
+        "land_shrub_upright_5",
+        "land_shrub_flowering_7",
+        "land_shrub_round_15",
+        "land_tree_oak_sapling",
+        "land_tree_maple_sapling",
+        "land_tree_birch_sapling",
+        "land_tree_pine_sapling",
+        "land_tree_spruce_sapling",
+        "land_tree_fan_palm_sapling",
+        "land_tree_coconut_palm_sapling",
+        "land_debris_mulch_pile_medium",
+        "land_ground_sod_roll",
+        "land_rock_pebble_40mm",
+        "land_rock_cobble_150mm"
+      ]
+    },
+    "sporting_goods": {
+      "products": [
+        "sport_ball_basketball_7",
+        "sport_ball_basketball_6",
+        "sport_ball_basketball_5",
+        "sport_ball_soccer_5",
+        "sport_ball_soccer_4",
+        "sport_ball_soccer_3",
+        "sport_ball_volleyball",
+        "sport_ball_tennis",
+        "sport_ball_baseball",
+        "sport_ball_softball_12",
+        "sport_ball_football_9",
+        "sport_ball_kickball_10",
+        "sport_hoop_portable_54",
+        "sport_goal_soccer_small",
+        "sport_goal_hockey_street"
+      ]
+    }
+  }
+}

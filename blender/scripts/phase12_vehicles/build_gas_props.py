@@ -8,6 +8,9 @@ from hb_helpers import (
     reset_scene, make_mat, add_pillowy_box, add_cylinder,
     add_empty, add_collider_box, parent_to, export_glb,
 )
+# --- PHASE12 CONTRACT (managed by scripts/wire_phase12_contracts.py) ---
+from phase12_contract import export_glb, make_mat, connect_between, add_mount, run_builders  # noqa: E402,F811
+# --- END PHASE12 CONTRACT ---
 
 OUT = os.path.join(REPO_ROOT, "public", "models", "phase12_vehicles")
 os.makedirs(OUT, exist_ok=True)
@@ -51,9 +54,13 @@ def build_gas_pump():
     globe = add_cylinder("Lamp_Bulb_Emissive_Top", 0.56, 0.34, (0, 0, 5.95), rot_euler=(math.radians(90), 0, 0), mat=mat_glow)
     nozzle_hook = add_pillowy_box("Hardware_NozzleDock", (0.28, 0.38, 0.72), (1.06, -0.10, 3.15), mat_chrome, bevel_width=0.04, segments=3)
     hose = add_cylinder("Accent_FuelHose", 0.065, 2.45, (1.12, 0.08, 2.15), rot_euler=(0, math.radians(10), 0), mat=mat_dark)
+    # pump nozzle hung in the dock: grip body, trigger guard and the spout pointing down into the boot
+    nozzle = add_pillowy_box("Hardware_Nozzle_Grip", (0.16, 0.46, 0.22), (1.13, -0.16, 3.30), mat_chrome, bevel_width=0.05, segments=3)
+    guard = add_pillowy_box("Hardware_Nozzle_Guard", (0.06, 0.34, 0.05), (1.13, -0.18, 3.13), mat_chrome, bevel_width=0.02, segments=3)
+    spout = add_cylinder("Hardware_Nozzle_Spout", 0.035, 0.42, (1.13, -0.40, 3.05), rot_euler=(math.radians(20), 0, 0), mat=mat_chrome)
     s_use = add_empty("Socket_StandUse_01", (0.0, -2.5, 0.0))
     col = add_collider_box("Collider_Box_01", (2.4, 1.8, 6.4), (0, 0, 3.2))
-    for o in (base, column, face, bezel, globe_neck, globe, nozzle_hook, hose, s_use, col):
+    for o in (base, column, face, bezel, globe_neck, globe, nozzle_hook, hose, nozzle, guard, spout, s_use, col):
         parent_to(o, root)
     export_glb(os.path.join(OUT, f"{aid}.glb"))
 

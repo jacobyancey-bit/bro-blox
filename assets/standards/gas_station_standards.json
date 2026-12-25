@@ -1,0 +1,41 @@
+{
+  "_doc": "Gas / service stations through the decades (generic era archetypes, fictional brands only - L2) for imaging and the demo's working station. Each era lists the building, pumps, signs, services and the jobs a player can do there. Inches unless _ft. Fuel safety per NFPA 30A applies to every era's modern rebuild in the game (the era look stays). Feeds the gas station line, the era layer (era_standards.json) and the vehicle fuel system.",
+  "_sources": {
+    "nfpa_30a": "NFPA 30A Code for Motor Fuel Dispensing Facilities: dispenser 10 ft from property lines and 10 ft from buildings, emergency shutoff (ESO) 20-100 ft from dispensers within sight, impact protection (bollards / 6 in island), breakaway hoses, no smoking signs, fire extinguisher within 75 ft",
+    "epa_ust": "40 CFR 280 underground storage tanks: double-wall tanks, spill buckets, overfill prevention, leak detection, monitoring wells; stage I vapour recovery at the fill",
+    "ada": "2010 ADA 309 operable parts at dispensers (48 in max reach), accessible route to the store, accessible restroom",
+    "mutcd": "MUTCD 2I / 2J general service signs (GAS, 24 HR) on the road approach",
+    "history": "Roadside architecture histories (curbside pumps 1910s-20s, house-with-canopy and 'oblong box' porcelain-enamel stations 1930s-50s, canopy islands 1960s-70s, convenience-store pumpers 1980s+); generic forms only",
+    "j1772_nacs": "SAE J1772 / J3400 (NACS) and CCS1 DC fast chargers for the modern station"
+  },
+  "eras": {
+    "e1920": {"name": "curbside filling station", "building": "small brick or frame office (10x12 ft) behind the curb", "pumps": "1-2 visible-register gravity pumps: hand-crank fills a 10 gal glass cylinder, gravity feeds the tank", "signs": "porcelain enamel round sign, painted brand letters", "services": ["gas", "oil from glass bottles", "air", "water"], "jobs": ["attendant pumps the hand crank and fills"], "surface": "gravel / dirt apron", "fictional_brand": "Comet Motor Oil"},
+    "e1930": {"name": "house-type station", "building": "cottage-style office with a porte-cochere, 1 service bay", "pumps": "clock-face electric pumps with glass globes", "services": ["gas", "oil change", "tire repair", "maps", "restrooms (outside door)"], "jobs": ["attendant", "mechanic"], "surface": "concrete apron"},
+    "e1950": {"name": "oblong box service station", "building": "white porcelain-enamel steel panel box, office + 2 service bays with roll-up glass doors, flat roof, pylon sign", "pumps": "3 rounded computer-face pumps with lighted globes on a raised island, bell hose that rings on each car", "signs": "tall pylon with a rotating brand disc, price numerals on hooks", "services": ["full service: pump, windshield, oil + tire check", "lube bay with a hydraulic in-ground lift", "tires + batteries + accessories (TBA) display", "vending cooler", "road maps free", "restrooms (outside doors)"], "jobs": ["pump attendant (full service: pump, wash glass, check oil + air)", "mechanic on the lift", "tow truck driver"], "uniform": "attendant cap + bow tie", "fictional_brand": "Starline Service"},
+    "e1960": {"name": "ranch / canopy station", "building": "low brick office with mansard roof, 2-3 bays", "pumps": "squared electro-mechanical pumps, 2 islands under a flat canopy", "services": ["full + self service", "car wash bay (rollover)", "repair"], "jobs": ["attendant", "mechanic", "car wash"]},
+    "e1970": {"name": "self-serve canopy station", "building": "small kiosk, 2 bays", "pumps": "mechanical blenders, prepay window, odd-even rationing sign (1973 / 1979)", "services": ["self serve", "kiosk cashier", "air / water"], "jobs": ["kiosk cashier"]},
+    "e1980": {"name": "gas + convenience store", "building": "convenience store (40x60 ft) with fountain drinks, no bays", "pumps": "electronic dispensers with card readers starting late decade", "services": ["self serve", "store", "car wash tunnel"], "jobs": ["cashier", "stocker"]},
+    "e1990": {"name": "pay-at-pump c-store", "building": "c-store 60x80 ft, restrooms inside", "pumps": "multi-product dispensers, pay at pump, stage II vapour recovery nozzles", "services": ["pay at pump", "store", "car wash", "ATM", "propane exchange cage"], "jobs": ["cashier", "stocker", "car wash attendant"]},
+    "e2000": {"name": "travel / c-store with deli", "pumps": "dispensers with screens, diesel lanes", "services": ["deli", "coffee bar", "air machine (coin)", "ice", "propane cage"], "jobs": ["cashier", "deli"]},
+    "e2020": {"name": "modern fuel + EV station", "building": "c-store 4,000 sf, LED canopy, solar on the roof", "pumps": "8 fuelling positions (4 dispensers) + 4 DC fast chargers (CCS1 + NACS) + 2 level 2", "services": ["pay at pump (tap)", "EV charging app / card", "store + food", "air + water free", "car wash tunnel with app"], "jobs": ["cashier", "stocker", "food", "fuel delivery driver (tanker)"], "fictional_brand": "Northstar Fuel & Charge"}
+  },
+  "site": {
+    "lot_ft": [150, 150], "corner": true, "driveways": "two per frontage, 30-36 ft wide, 50 ft from the intersection",
+    "canopy": {"h_clear_ft": 14.5, "w_ft": 60, "d_ft": 24, "lights": "flush LED, 30-50 fc under canopy", "why": "14.5 ft clears box trucks and RVs"},
+    "island": {"l_ft": 12, "w_in": 48, "h_in": 6, "bollards": 2, "spacing_ft": 24},
+    "dispenser": {"h_in": 90, "w_in": 50, "d_in": 30, "hoses": "breakaway, 9-12 ft", "nozzle_colours": {"regular": "black", "plus": "blue", "premium": "red", "diesel": "green", "e85": "yellow"}, "reach_max_in": 48},
+    "tanks": {"regular_gal": 12000, "premium_gal": 8000, "diesel_gal": 8000, "type": "double-wall fibreglass UST", "fills": "spill buckets in a fill sump on the lot, colour-coded lids (API RP 1637)", "vents": "12 ft vent pipes at the back of the lot", "monitor": "tank gauge console in the store"},
+    "eso": {"dist_ft": [20, 100], "sign": "EMERGENCY FUEL SHUT OFF", "colour": "red mushroom button"},
+    "air_water": {"h_in": 54, "hose_ft": 25},
+    "car_wash": {"tunnel_ft": [100, 16], "door_h_ft": 10, "queue_cars": 6},
+    "store": {"ft": [60, 70], "items": ["2 registers", "fountain + coffee", "coolers (walk-in behind)", "snack gondolas", "auto aisle (oil, washer fluid, wipers)", "ice chest outside", "restrooms (accessible)", "office with tank monitor + safe"]},
+    "service_bays": {"count": 2, "door_ft": [10, 12], "lift": "2-post 10,000 lb", "why": "e1930-e1960 bays; the demo station keeps 2 repair bays"},
+    "signs": ["price sign (LED) at the corner, 20 ft max", "canopy fascia brand band", "NO SMOKING / STOP MOTOR at each dispenser (NFPA 30A 11.3)", "ESO sign", "air / water / ice signs"],
+    "fuel_delivery": {"truck": "fleet_truck_fuel_tanker_9000", "how": "tanker parks over the fill sumps, driver grounds the truck, connects vapour hose then product hose, drops by gravity, gauge checked before and after"}
+  },
+  "game": {
+    "fuel": "every vehicle has a tank (gal) and burn rate; the gauge drops with distance and idle; EVs have kWh and range",
+    "pump_flow": "pick a grade (diesel only for diesel vehicles; refuse wrong nozzle size), pay at pump or inside, 8-10 gpm, auto shutoff when full, receipt",
+    "decades_imaging": "one station model per era above (buildings + pumps + signs) for renders and the era layer; the demo town uses e2020 with a e1950 restored station as a landmark next door"
+  }
+}

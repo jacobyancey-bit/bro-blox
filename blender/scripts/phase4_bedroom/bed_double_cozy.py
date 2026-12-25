@@ -93,7 +93,10 @@ blanket = add_beveled_box("Blanket_Fold_Toggle", (4.78, 4.35, 0.22), (0.0, -0.82
 pil_l = add_beveled_box("Bed_Pillow_L", (1.85, 1.15, 0.38), (-1.10, 2.25, 1.84), mat_pillow, 0.12, 3)
 pil_r = add_beveled_box("Bed_Pillow_R", (1.85, 1.15, 0.38), (1.10, 2.25, 1.84), mat_pillow, 0.12, 3)
 
-for o in (frame, headboard, footboard, mattress, blanket, pil_l, pil_r):
+# Side rails (bolted between headboard and footboard posts, slightly proud of the slat deck)
+rails = [add_beveled_box(f"Bed_Side_Rail_{t}", (0.12, 5.9, 0.56), (sx * 2.5, 0.0, 0.80), mat_wood, 0.03, 3)
+         for t, sx in (("L", -1), ("R", 1))]
+for o in rails + [frame, headboard, footboard, mattress, blanket, pil_l, pil_r]:
     parent_to(o, root)
 
 # Lie sockets
@@ -103,11 +106,9 @@ parent_to(add_empty("Socket_Lie_02", (1.10, -0.25, 1.65)), root)
 # Collider
 parent_to(add_collider_box("Collider_Box_01", (5.0, 6.5, 2.0), (0.0, 0.0, 1.0)), root)
 
-bpy.ops.export_scene.gltf(
-    filepath=OUT_PATH,
-    export_format='GLB',
-    export_yup=True,
-    export_apply=True,
-    export_extras=True,
-)
-print(f"Exported {OUT_PATH}")
+# Plant routing (P4): the shared exporter honours --asset/--output so this builds in the sandbox like every factory
+import sys as _sys  # noqa: E402
+_sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "_shared"))
+from hb_helpers import export_glb as _plant_export_glb, finish_smooth as _plant_finish  # noqa: E402
+_plant_finish()
+_plant_export_glb(OUT_PATH)

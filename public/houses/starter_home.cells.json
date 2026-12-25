@@ -1,0 +1,7071 @@
+{
+"house": "starter_home",
+"units": "ft",
+"frame": "plan x across the front, y back from the front wall, z up from the L1 floor",
+"lot_ft": [
+60,
+120
+],
+"house_origin_on_lot_ft": [
+7,
+31
+],
+"footprint": [
+0.0,
+0.0,
+34.0,
+28.0
+],
+"garage": [
+[
+34,
+4,
+48,
+28
+]
+],
+"cells": [
+{
+"id": "b_rec",
+"level": "B",
+"name": "Rec / playroom",
+"rect": [
+0,
+0,
+21,
+16
+],
+"floor_z": -9.625,
+"ceil_z": -0.875,
+"items": [
+{
+"k": "media",
+"product": "home_media_console_72",
+"x": 1.5833,
+"y": 8.2396,
+"z": -9.625,
+"rot": 270,
+"size_in": [
+72,
+18,
+24
+],
+"layer": "floor"
+},
+{
+"k": "tv",
+"product": "elec_tv_65",
+"x": 1.5833,
+"y": 8.2396,
+"z": -7.625,
+"rot": 270,
+"size_in": [
+57,
+2.5,
+33
+],
+"layer": "on"
+},
+{
+"k": "sect",
+"product": "home_sectional_l",
+"x": 11.0833,
+"y": 8.2396,
+"z": -9.625,
+"rot": 90,
+"size_in": [
+112,
+86,
+34
+],
+"layer": "floor"
+},
+{
+"k": "rug",
+"product": "home_rug_9x12",
+"x": 7.0,
+"y": 8.2396,
+"z": -9.625,
+"rot": 90,
+"size_in": [
+108,
+144,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "coffee",
+"product": "home_table_coffee",
+"x": 9.0,
+"y": 8.2396,
+"z": -9.625,
+"rot": 90,
+"size_in": [
+48,
+24,
+18
+],
+"layer": "floor"
+},
+{
+"k": "game",
+"product": "home_table_game",
+"x": 2.6667,
+"y": 13.8125,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+36,
+36,
+30
+],
+"layer": "floor"
+},
+{
+"k": "toys",
+"product": "home_toy_bin_set",
+"x": 12.7542,
+"y": 1.3333,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+36,
+14,
+30
+],
+"layer": "floor"
+},
+{
+"k": "beanbag",
+"product": "home_beanbag",
+"x": 2.25,
+"y": 2.25,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+36,
+36,
+24
+],
+"layer": "floor"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 10.7396,
+"y": 8.2396,
+"z": -1.0417,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-b_rec-1",
+"product": "light_recessed_6in",
+"x": 2.681,
+"y": 2.56,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-2",
+"product": "light_recessed_6in",
+"x": 2.681,
+"y": 6.346,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-3",
+"product": "light_recessed_6in",
+"x": 2.681,
+"y": 10.133,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-4",
+"product": "light_recessed_6in",
+"x": 2.681,
+"y": 13.919,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-5",
+"product": "light_recessed_6in",
+"x": 6.71,
+"y": 2.56,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-6",
+"product": "light_recessed_6in",
+"x": 6.71,
+"y": 6.346,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-7",
+"product": "light_recessed_6in",
+"x": 6.71,
+"y": 10.133,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-8",
+"product": "light_recessed_6in",
+"x": 6.71,
+"y": 13.919,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-9",
+"product": "light_recessed_6in",
+"x": 10.74,
+"y": 2.56,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-10",
+"product": "light_recessed_6in",
+"x": 10.74,
+"y": 6.346,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-11",
+"product": "light_recessed_6in",
+"x": 10.74,
+"y": 10.133,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-12",
+"product": "light_recessed_6in",
+"x": 10.74,
+"y": 13.919,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-13",
+"product": "light_recessed_6in",
+"x": 14.769,
+"y": 2.56,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-14",
+"product": "light_recessed_6in",
+"x": 14.769,
+"y": 6.346,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-15",
+"product": "light_recessed_6in",
+"x": 14.769,
+"y": 10.133,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-16",
+"product": "light_recessed_6in",
+"x": 14.769,
+"y": 13.919,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-17",
+"product": "light_recessed_6in",
+"x": 18.798,
+"y": 2.56,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-18",
+"product": "light_recessed_6in",
+"x": 18.798,
+"y": 6.346,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-19",
+"product": "light_recessed_6in",
+"x": 18.798,
+"y": 10.133,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-20",
+"product": "light_recessed_6in",
+"x": 18.798,
+"y": 13.919,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_rec-21",
+"product": "light_flush_mount",
+"x": 19.5,
+"y": 10.167,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-1",
+"product": "elec_receptacle_duplex_15",
+"x": 5.703,
+"y": 0.667,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-2",
+"product": "elec_receptacle_duplex_15",
+"x": 15.776,
+"y": 0.667,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-3",
+"product": "elec_receptacle_duplex_15",
+"x": 5.703,
+"y": 15.812,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-4",
+"product": "elec_receptacle_duplex_15",
+"x": 15.776,
+"y": 15.812,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-5",
+"product": "elec_receptacle_duplex_15",
+"x": 0.667,
+"y": 4.453,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-6",
+"product": "elec_receptacle_duplex_15",
+"x": 0.667,
+"y": 12.026,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-7",
+"product": "elec_receptacle_duplex_15",
+"x": 20.812,
+"y": 4.083,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_rec-8",
+"product": "elec_receptacle_duplex_15",
+"x": 20.812,
+"y": 13.156,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_rec-1",
+"product": "elec_switch_3way",
+"x": 17.7,
+"y": 4.333,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_rec-2",
+"product": "elec_switch_single_pole",
+"x": 20.812,
+"y": 10.833,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-b_rec",
+"product": "elec_smoke_co",
+"x": 10.7396,
+"y": 8.2396,
+"z": -1.0417,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "b_storage",
+"level": "B",
+"name": "Storage",
+"rect": [
+21,
+0,
+34,
+12
+],
+"floor_z": -9.625,
+"ceil_z": -0.875,
+"items": [
+{
+"k": "shelving_front",
+"product": "home_shelving_wire_48",
+"x": 27.2604,
+"y": 1.4167,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+145.75000000000003,
+18,
+72
+],
+"layer": "floor"
+},
+{
+"k": "shelving_right",
+"product": "home_shelving_wire_48",
+"x": 32.5833,
+"y": 7.0313,
+"z": -9.625,
+"rot": 90,
+"size_in": [
+114.75,
+18,
+72
+],
+"layer": "floor"
+},
+{
+"k": "bins",
+"product": "home_storage_bin_set",
+"x": 27.2604,
+"y": 1.4167,
+"z": -3.625,
+"rot": 0,
+"size_in": [
+48,
+16,
+60
+],
+"layer": "on"
+},
+{
+"k": "tools",
+"product": "tool_chest_set",
+"x": 22.0208,
+"y": 4.0104,
+"z": -9.625,
+"rot": 270,
+"size_in": [
+42,
+18,
+54
+],
+"layer": "floor"
+},
+{
+"k": "LI-b_storage-1",
+"product": "light_keyless_porcelain",
+"x": 24.224,
+"y": 6.24,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_storage-2",
+"product": "light_keyless_porcelain",
+"x": 30.297,
+"y": 6.24,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_storage-3",
+"product": "light_led_shop_4ft",
+"x": 24.224,
+"y": 6.24,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_storage-4",
+"product": "light_led_shop_4ft",
+"x": 30.297,
+"y": 6.24,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_storage-1",
+"product": "elec_receptacle_gfci",
+"x": 24.224,
+"y": 0.667,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_storage-2",
+"product": "elec_receptacle_gfci",
+"x": 30.297,
+"y": 0.667,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_storage-3",
+"product": "elec_receptacle_gfci",
+"x": 24.224,
+"y": 11.812,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_storage-4",
+"product": "elec_receptacle_gfci",
+"x": 30.297,
+"y": 11.812,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_storage-5",
+"product": "elec_receptacle_gfci",
+"x": 21.188,
+"y": 4.083,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_storage-6",
+"product": "elec_receptacle_gfci",
+"x": 33.333,
+"y": 6.24,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_storage-1",
+"product": "elec_sensor_occupancy_ceiling",
+"x": 27.26,
+"y": 6.24,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "b_guest",
+"level": "B",
+"name": "Guest bedroom",
+"rect": [
+0,
+16,
+14,
+28
+],
+"floor_z": -9.625,
+"ceil_z": -0.875,
+"items": [
+{
+"k": "bed",
+"product": "home_bed_full",
+"x": 7.2396,
+"y": 23.875,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+58,
+81,
+46
+],
+"layer": "floor"
+},
+{
+"k": "ns_l",
+"product": "home_nightstand",
+"x": 3.5729,
+"y": 26.5,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+24,
+18,
+25
+],
+"layer": "floor"
+},
+{
+"k": "ns_r",
+"product": "home_nightstand",
+"x": 10.9063,
+"y": 26.5,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+24,
+18,
+25
+],
+"layer": "floor"
+},
+{
+"k": "lamp_l",
+"product": "liv_lamp_table",
+"x": 3.5729,
+"y": 26.5,
+"z": -7.5417,
+"rot": 180,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "lamp_r",
+"product": "liv_lamp_table",
+"x": 10.9063,
+"y": 26.5,
+"z": -7.5417,
+"rot": 180,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "dresser",
+"product": "home_dresser_6drawer",
+"x": 8.5542,
+"y": 17.0208,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+60,
+18,
+32
+],
+"layer": "floor"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_5x8",
+"x": 7.2396,
+"y": 21.75,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+96.0,
+60.0,
+0.7044
+],
+"layer": "rug"
+},
+{
+"k": "art",
+"product": "decor_painting_md",
+"x": 7.2396,
+"y": 27.2733,
+"z": -4.9583,
+"rot": 180,
+"size_in": [
+30.0,
+1.44,
+24.0
+],
+"layer": "wall"
+},
+{
+"k": "fan",
+"product": "light_fan_44",
+"x": 7.2396,
+"y": 21.7604,
+"z": -2.0417,
+"rot": 0,
+"size_in": [
+44,
+44,
+14
+],
+"layer": "ceiling"
+},
+{
+"k": "curtains_W-gst",
+"product": "home_curtain_set",
+"x": 0.8333,
+"y": 22.0,
+"z": -9.625,
+"rot": 270,
+"size_in": [
+68.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 10.8125,
+"y": 18.0,
+"z": -1.0417,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-b_guest-1",
+"product": "light_fan_44",
+"x": 7.24,
+"y": 21.76,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_guest-1",
+"product": "elec_receptacle_duplex_15",
+"x": 3.953,
+"y": 16.188,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_guest-2",
+"product": "elec_receptacle_duplex_15",
+"x": 10.526,
+"y": 16.188,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_guest-3",
+"product": "elec_receptacle_duplex_15",
+"x": 3.953,
+"y": 27.333,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_guest-4",
+"product": "elec_receptacle_duplex_15",
+"x": 10.526,
+"y": 27.333,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_guest-5",
+"product": "elec_receptacle_duplex_15",
+"x": 0.667,
+"y": 21.76,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_guest-6",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 23.333,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_guest-1",
+"product": "elec_switch_single_pole",
+"x": 13.812,
+"y": 19.667,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_guest-2",
+"product": "elec_switch_fan_light_control",
+"x": 13.812,
+"y": 19.667,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-b_guest",
+"product": "elec_smoke_co",
+"x": 10.8125,
+"y": 18.0,
+"z": -1.0417,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "b_bath",
+"level": "B",
+"name": "3/4 bath",
+"rect": [
+14,
+20,
+21,
+28
+],
+"floor_z": -9.625,
+"ceil_z": -0.875,
+"items": [
+{
+"k": "shower",
+"product": "plumb_shower_stall_36",
+"x": 19.2292,
+"y": 25.75,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+36,
+36,
+78
+],
+"layer": "floor"
+},
+{
+"k": "valve",
+"product": "plumb_valve_shower_mixing",
+"x": 20.6875,
+"y": 26.4758,
+"z": -5.9167,
+"rot": 90,
+"size_in": [
+7,
+3,
+7
+],
+"layer": "wall"
+},
+{
+"k": "head",
+"product": "plumb_showerhead",
+"x": 20.4792,
+"y": 26.4758,
+"z": -3.125,
+"rot": 90,
+"size_in": [
+6,
+8,
+4
+],
+"layer": "wall"
+},
+{
+"k": "vanity",
+"product": "home_vanity_24",
+"x": 19.9375,
+"y": 22.3313,
+"z": -9.625,
+"rot": 90,
+"size_in": [
+24,
+21,
+34
+],
+"layer": "floor"
+},
+{
+"k": "sink",
+"product": "plumb_sink_bath_undermount",
+"x": 19.9375,
+"y": 22.3313,
+"z": -7.375,
+"rot": 90,
+"size_in": [
+19,
+15,
+7
+],
+"layer": "in"
+},
+{
+"k": "faucet",
+"product": "plumb_faucet_bath_widespread",
+"x": 19.9375,
+"y": 22.3313,
+"z": -6.7917,
+"rot": 90,
+"size_in": [
+8,
+6,
+7
+],
+"layer": "on"
+},
+{
+"k": "toilet",
+"product": "plumb_toilet_two_piece",
+"x": 15.3958,
+"y": 23.4031,
+"z": -9.625,
+"rot": 270,
+"size_in": [
+20,
+29,
+30
+],
+"layer": "floor"
+},
+{
+"k": "mirror",
+"product": "home_mirror_vanity_20",
+"x": 20.75,
+"y": 22.3313,
+"z": -6.2917,
+"rot": 90,
+"size_in": [
+20,
+1.5,
+30
+],
+"layer": "wall"
+},
+{
+"k": "tp",
+"product": "bath_tp_holder",
+"x": 14.3542,
+"y": 24.9031,
+"z": -7.4583,
+"rot": 270,
+"size_in": [
+8,
+4,
+4
+],
+"layer": "wall"
+},
+{
+"k": "fan",
+"product": "hvac_bath_fan_80",
+"x": 17.5,
+"y": 23.7604,
+"z": -1.4583,
+"rot": 0,
+"size_in": [
+10,
+10,
+7
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-b_bath-1",
+"product": "light_vanity_bar_3",
+"x": 19.938,
+"y": 22.331,
+"z": -3.125,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_bath-2",
+"product": "light_recessed_4in",
+"x": 15.844,
+"y": 21.974,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_bath-3",
+"product": "light_recessed_4in",
+"x": 15.844,
+"y": 25.547,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_bath-4",
+"product": "light_recessed_4in",
+"x": 19.156,
+"y": 21.974,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_bath-5",
+"product": "light_recessed_4in",
+"x": 19.156,
+"y": 25.547,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_bath-1",
+"product": "elec_receptacle_gfci",
+"x": 19.938,
+"y": 20.831,
+"z": -6.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_bath-1",
+"product": "elec_switch_single_pole",
+"x": 19.0,
+"y": 20.188,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "FN-b_bath",
+"product": "hvac_bath_fan_80",
+"x": 17.5,
+"y": 23.7604,
+"z": -1.4583,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-fan-b_bath",
+"product": "elec_timer_switch_bath_fan",
+"x": 17.5,
+"y": 23.7604,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "b_mech",
+"level": "B",
+"name": "Mechanical + laundry",
+"rect": [
+21,
+12,
+34,
+28
+],
+"floor_z": -9.625,
+"ceil_z": -0.875,
+"items": [
+{
+"k": "furnace",
+"product": "hvac_furnace_96_60k",
+"x": 25.2604,
+"y": 17.4885,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+17.5,
+29,
+40
+],
+"layer": "floor"
+},
+{
+"k": "coil",
+"product": "hvac_evap_coil_3ton",
+"x": 25.2604,
+"y": 17.4885,
+"z": -6.2917,
+"rot": 0,
+"size_in": [
+17.5,
+21,
+20
+],
+"layer": "on"
+},
+{
+"k": "wh",
+"product": "plumb_water_heater_50gal",
+"x": 28.4062,
+"y": 17.4885,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+22,
+22,
+60
+],
+"layer": "floor"
+},
+{
+"k": "panel",
+"product": "elec_panel_200a",
+"x": 33.1667,
+"y": 17.4885,
+"z": -6.875,
+"rot": 90,
+"size_in": [
+14.5,
+4,
+30
+],
+"layer": "wall"
+},
+{
+"k": "sump",
+"product": "plumb_sump_basin_pump",
+"x": 32.5,
+"y": 13.0208,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+18,
+18,
+6
+],
+"layer": "floor"
+},
+{
+"k": "washer",
+"product": "home_washer",
+"x": 27.8677,
+"y": 25.75,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+27,
+30,
+38
+],
+"layer": "floor"
+},
+{
+"k": "dryer",
+"product": "home_dryer",
+"x": 30.2844,
+"y": 26.0,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+27,
+30,
+38
+],
+"layer": "floor"
+},
+{
+"k": "sink",
+"product": "plumb_laundry_sink",
+"x": 25.576,
+"y": 26.3333,
+"z": -9.625,
+"rot": 180,
+"size_in": [
+24,
+22,
+34
+],
+"layer": "floor"
+},
+{
+"k": "fold",
+"product": "home_table_folding",
+"x": 22.2708,
+"y": 21.9,
+"z": -9.625,
+"rot": 270,
+"size_in": [
+48,
+24,
+30
+],
+"layer": "floor"
+},
+{
+"k": "iron",
+"product": "home_ironing_board",
+"x": 21.3958,
+"y": 25.0688,
+"z": -9.625,
+"rot": 270,
+"size_in": [
+54,
+5,
+15
+],
+"layer": "wall"
+},
+{
+"k": "basket",
+"product": "home_laundry_basket",
+"x": 22.2708,
+"y": 21.9,
+"z": -7.125,
+"rot": 270,
+"size_in": [
+22,
+15,
+12
+],
+"layer": "on"
+},
+{
+"k": "dehum",
+"product": "home_dehumidifier",
+"x": 21.8958,
+"y": 12.7292,
+"z": -9.625,
+"rot": 0,
+"size_in": [
+15,
+11,
+24
+],
+"layer": "floor"
+},
+{
+"k": "caddy",
+"product": "clean_caddy",
+"x": 22.2708,
+"y": 21.9,
+"z": -7.125,
+"rot": 270,
+"size_in": [
+14,
+9,
+10
+],
+"layer": "on"
+},
+{
+"k": "manifold",
+"product": "plumb_pex_manifold_12",
+"x": 23.0094,
+"y": 27.1667,
+"z": -5.5417,
+"rot": 180,
+"size_in": [
+24,
+4,
+10
+],
+"layer": "wall"
+},
+{
+"k": "main",
+"product": "plumb_water_main_set",
+"x": 31.5115,
+"y": 12.5208,
+"z": -8.125,
+"rot": 0,
+"size_in": [
+14,
+8,
+12
+],
+"layer": "wall"
+},
+{
+"k": "LI-b_mech-1",
+"product": "light_keyless_porcelain",
+"x": 27.26,
+"y": 15.974,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_mech-2",
+"product": "light_keyless_porcelain",
+"x": 27.26,
+"y": 23.547,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_mech-3",
+"product": "light_led_shop_4ft",
+"x": 24.224,
+"y": 19.76,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_mech-4",
+"product": "light_led_shop_4ft",
+"x": 30.297,
+"y": 19.76,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-1",
+"product": "elec_receptacle_gfci",
+"x": 24.224,
+"y": 12.188,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-2",
+"product": "elec_receptacle_gfci",
+"x": 30.297,
+"y": 12.188,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-3",
+"product": "elec_receptacle_gfci",
+"x": 24.224,
+"y": 27.333,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-4",
+"product": "elec_receptacle_gfci",
+"x": 30.297,
+"y": 27.333,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-5",
+"product": "elec_receptacle_gfci",
+"x": 21.188,
+"y": 14.344,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-6",
+"product": "elec_receptacle_gfci",
+"x": 21.188,
+"y": 23.417,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-7",
+"product": "elec_receptacle_gfci",
+"x": 33.333,
+"y": 15.974,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_mech-8",
+"product": "elec_receptacle_gfci",
+"x": 33.333,
+"y": 23.547,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_mech-1",
+"product": "elec_switch_single_pole",
+"x": 21.188,
+"y": 19.833,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "b_hall",
+"level": "B",
+"name": "Hall",
+"rect": [
+14,
+16,
+21,
+20
+],
+"floor_z": -9.625,
+"ceil_z": -0.875,
+"items": [
+{
+"k": "art",
+"product": "decor_painting_md",
+"x": 14.2475,
+"y": 18.0,
+"z": -5.875,
+"rot": 270,
+"size_in": [
+30.0,
+1.44,
+24.0
+],
+"layer": "wall"
+},
+{
+"k": "LI-b_hall-1",
+"product": "light_recessed_6in",
+"x": 15.844,
+"y": 18.0,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-b_hall-2",
+"product": "light_recessed_6in",
+"x": 19.156,
+"y": 18.0,
+"z": -0.875,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_hall-1",
+"product": "elec_receptacle_duplex_15",
+"x": 17.5,
+"y": 16.188,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_hall-2",
+"product": "elec_receptacle_duplex_15",
+"x": 15.26,
+"y": 19.812,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-b_hall-3",
+"product": "elec_receptacle_duplex_15",
+"x": 19.74,
+"y": 19.812,
+"z": -8.2917,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_hall-1",
+"product": "elec_switch_3way",
+"x": 14.188,
+"y": 19.667,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-b_hall-2",
+"product": "elec_switch_3way",
+"x": 20.812,
+"y": 16.167,
+"z": -5.625,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_living",
+"level": "L1",
+"name": "Living room",
+"rect": [
+0,
+0,
+14,
+16
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "sofa",
+"product": "home_sofa_3seat",
+"x": 2.4583,
+"y": 8.1771,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+84,
+38,
+34
+],
+"layer": "floor"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_8x10",
+"x": 7.5416,
+"y": 8.1771,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+96,
+120,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "coffee",
+"product": "home_table_coffee",
+"x": 6.5416,
+"y": 8.1771,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+48,
+24,
+18
+],
+"layer": "floor"
+},
+{
+"k": "end_l",
+"product": "home_table_end",
+"x": 1.5417,
+"y": 3.5938,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+22,
+22,
+24
+],
+"layer": "floor"
+},
+{
+"k": "end_r",
+"product": "home_table_end",
+"x": 1.5417,
+"y": 12.7604,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+22,
+22,
+24
+],
+"layer": "floor"
+},
+{
+"k": "lamp_l",
+"product": "liv_lamp_table",
+"x": 1.5417,
+"y": 3.5938,
+"z": 2.0,
+"rot": 270,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "lamp_r",
+"product": "liv_lamp_table",
+"x": 1.5417,
+"y": 12.7604,
+"z": 2.0,
+"rot": 270,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "chair_a",
+"product": "home_armchair",
+"x": 11.5416,
+"y": 5.6771,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+34,
+36,
+34
+],
+"layer": "floor"
+},
+{
+"k": "chair_b",
+"product": "home_armchair",
+"x": 11.5416,
+"y": 10.6771,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+34,
+36,
+34
+],
+"layer": "floor"
+},
+{
+"k": "art",
+"product": "decor_painting_lg",
+"x": 0.6117,
+"y": 8.1771,
+"z": 3.5833,
+"rot": 270,
+"size_in": [
+48.0,
+1.6800000000000002,
+33.599999999999994
+],
+"layer": "wall"
+},
+{
+"k": "fire",
+"product": "liv_fireplace_hearth",
+"x": 3.8594,
+"y": 1.5442,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+55.199999999999996,
+24.06,
+96.0
+],
+"layer": "floor"
+},
+{
+"k": "shelf",
+"product": "home_bookcase_36",
+"x": 3.8594,
+"y": 15.1875,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+36,
+13,
+72
+],
+"layer": "floor"
+},
+{
+"k": "books",
+"product": "home_books_row",
+"x": 3.8594,
+"y": 15.1875,
+"z": 6.0,
+"rot": 180,
+"size_in": [
+30,
+9,
+10
+],
+"layer": "on"
+},
+{
+"k": "floor_lamp",
+"product": "liv_lamp_floor",
+"x": 12.442,
+"y": 1.8476,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+30.892799999999998,
+29.342399999999998,
+64.19999999999999
+],
+"layer": "floor"
+},
+{
+"k": "plant",
+"product": "land_shrub_fern_1",
+"x": 13.0473,
+"y": 15.0073,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+16.3656,
+17.3256,
+17.8308
+],
+"layer": "floor"
+},
+{
+"k": "curtains_W-liv1",
+"product": "home_curtain_set",
+"x": 3.5,
+"y": 0.7083,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+56.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-livB",
+"product": "home_curtain_set",
+"x": 9.5,
+"y": 0.7083,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+92.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-liv2",
+"product": "home_curtain_set",
+"x": 0.7083,
+"y": 8.0,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+56.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "LI-l1_living-1",
+"product": "light_recessed_6in",
+"x": 2.753,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-2",
+"product": "light_recessed_6in",
+"x": 2.753,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-3",
+"product": "light_recessed_6in",
+"x": 2.753,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-4",
+"product": "light_recessed_6in",
+"x": 2.753,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-5",
+"product": "light_recessed_6in",
+"x": 7.177,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-6",
+"product": "light_recessed_6in",
+"x": 7.177,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-7",
+"product": "light_recessed_6in",
+"x": 7.177,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-8",
+"product": "light_recessed_6in",
+"x": 7.177,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-9",
+"product": "light_recessed_6in",
+"x": 11.601,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-10",
+"product": "light_recessed_6in",
+"x": 11.601,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-11",
+"product": "light_recessed_6in",
+"x": 11.601,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_living-12",
+"product": "light_recessed_6in",
+"x": 11.601,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-1",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 0.542,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-2",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 0.542,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-3",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 15.812,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-4",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 15.812,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-5",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 4.359,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-6",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 11.995,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-7",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 2.271,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_living-8",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 12.906,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_living-1",
+"product": "elec_switch_dimmer",
+"x": 13.812,
+"y": 10.333,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_entry",
+"level": "L1",
+"name": "Entry hall",
+"rect": [
+14,
+0,
+21,
+16
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "console",
+"product": "home_table_console_48",
+"x": 14.8542,
+"y": 12.3698,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+48,
+14,
+30
+],
+"layer": "floor"
+},
+{
+"k": "mirror",
+"product": "decor_mirror_round",
+"x": 14.2425,
+"y": 12.3698,
+"z": 3.1667,
+"rot": 270,
+"size_in": [
+27.6948,
+1.32,
+31.248
+],
+"layer": "wall"
+},
+{
+"k": "mat",
+"product": "home_mat_welcome",
+"x": 16.1,
+"y": 4.4917,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+30,
+18,
+0.5
+],
+"layer": "rug"
+},
+{
+"k": "runner",
+"product": "ret_lin_rug_runner_2x8",
+"x": 17.5,
+"y": 8.1771,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+30,
+96,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "hooks",
+"product": "home_coat_hooks",
+"x": 14.3542,
+"y": 14.7435,
+"z": 5.0833,
+"rot": 270,
+"size_in": [
+30,
+4,
+6
+],
+"layer": "wall"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 17.5,
+"y": 8.1771,
+"z": 8.8854,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "tstat",
+"product": "hvac_thermostat_smart",
+"x": 20.7708,
+"y": 8.9406,
+"z": 4.3333,
+"rot": 90,
+"size_in": [
+4,
+1,
+4
+],
+"layer": "wall"
+},
+{
+"k": "LI-l1_entry-1",
+"product": "light_recessed_6in",
+"x": 15.844,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_entry-2",
+"product": "light_recessed_6in",
+"x": 15.844,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_entry-3",
+"product": "light_recessed_6in",
+"x": 15.844,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_entry-4",
+"product": "light_recessed_6in",
+"x": 15.844,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_entry-5",
+"product": "light_recessed_6in",
+"x": 19.156,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_entry-6",
+"product": "light_flush_mount",
+"x": 19.5,
+"y": 9.562,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_entry-1",
+"product": "elec_receptacle_duplex_15",
+"x": 19.206,
+"y": 0.542,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_entry-2",
+"product": "elec_receptacle_duplex_15",
+"x": 14.188,
+"y": 2.271,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_entry-3",
+"product": "elec_receptacle_duplex_15",
+"x": 14.188,
+"y": 12.906,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_entry-4",
+"product": "elec_receptacle_duplex_15",
+"x": 20.812,
+"y": 6.203,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_entry-5",
+"product": "elec_receptacle_duplex_15",
+"x": 20.812,
+"y": 12.609,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_entry-1",
+"product": "elec_switch_3way",
+"x": 17.7,
+"y": 3.0,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_entry-2",
+"product": "elec_switch_3way",
+"x": 17.933,
+"y": 0.542,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_entry-3",
+"product": "elec_switch_3way",
+"x": 17.083,
+"y": 15.812,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-ext-D-front",
+"product": "elec_switch_single_pole",
+"x": 17.933333333333334,
+"y": 0.5416666666666666,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-l1_entry",
+"product": "elec_smoke_co",
+"x": 17.5,
+"y": 8.1771,
+"z": 8.8854,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_family",
+"level": "L1",
+"name": "Family room",
+"rect": [
+21,
+0,
+34,
+16
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "media",
+"product": "home_media_console_60",
+"x": 27.3229,
+"y": 1.4583,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+60,
+18,
+24
+],
+"layer": "floor"
+},
+{
+"k": "tv",
+"product": "elec_tv_65",
+"x": 27.3229,
+"y": 1.4583,
+"z": 2.0,
+"rot": 0,
+"size_in": [
+57,
+2.5,
+33
+],
+"layer": "on"
+},
+{
+"k": "sect",
+"product": "home_sectional_l",
+"x": 26.4896,
+"y": 10.125,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+112,
+86,
+34
+],
+"layer": "floor"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_8x10",
+"x": 26.4896,
+"y": 8.0417,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+120,
+96,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "ottoman",
+"product": "home_ottoman",
+"x": 26.4896,
+"y": 8.0417,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+36,
+24,
+17
+],
+"layer": "floor"
+},
+{
+"k": "end",
+"product": "home_table_end",
+"x": 32.2396,
+"y": 10.125,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+22,
+22,
+24
+],
+"layer": "floor"
+},
+{
+"k": "lamp",
+"product": "liv_lamp_table",
+"x": 32.2396,
+"y": 10.125,
+"z": 2.0,
+"rot": 180,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "shelves",
+"product": "decor_shelf_floating",
+"x": 33.0983,
+"y": 8.9406,
+"z": 4.3975,
+"rot": 90,
+"size_in": [
+36.0,
+8.64,
+2.46
+],
+"layer": "wall"
+},
+{
+"k": "photos",
+"product": "decor_painting_triptych",
+"x": 33.4083,
+"y": 8.9406,
+"z": 5.075,
+"rot": 90,
+"size_in": [
+42.12,
+1.2000000000000002,
+22.200000000000003
+],
+"layer": "wall"
+},
+{
+"k": "toys",
+"product": "home_toy_bin_set",
+"x": 32.7917,
+"y": 2.3742,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+36,
+14,
+30
+],
+"layer": "floor"
+},
+{
+"k": "hub",
+"product": "home_smart_hub",
+"x": 27.3229,
+"y": 1.4583,
+"z": 2.0,
+"rot": 0,
+"size_in": [
+5,
+5,
+2
+],
+"layer": "on"
+},
+{
+"k": "curtains_W-fam1",
+"product": "home_curtain_set",
+"x": 23.0,
+"y": 0.7083,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+56.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-fam2",
+"product": "home_curtain_set",
+"x": 31.65,
+"y": 0.7083,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+56.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "LI-l1_family-1",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-2",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-3",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-4",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-5",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-6",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-7",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-8",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-9",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 2.451,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-10",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 6.268,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-11",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 10.086,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_family-12",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 13.904,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_family-1",
+"product": "elec_receptacle_duplex_15",
+"x": 24.255,
+"y": 0.542,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_family-2",
+"product": "elec_receptacle_duplex_15",
+"x": 30.391,
+"y": 0.542,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_family-3",
+"product": "elec_receptacle_duplex_15",
+"x": 21.188,
+"y": 6.203,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_family-4",
+"product": "elec_receptacle_duplex_15",
+"x": 21.188,
+"y": 12.609,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_family-5",
+"product": "elec_receptacle_duplex_15",
+"x": 33.458,
+"y": 4.359,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_family-6",
+"product": "elec_receptacle_duplex_15",
+"x": 33.458,
+"y": 11.995,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_family-1",
+"product": "elec_switch_3way",
+"x": 21.188,
+"y": 3.333,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_family-2",
+"product": "elec_switch_3way",
+"x": 33.458,
+"y": 15.812,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_dining",
+"level": "L1",
+"name": "Dining",
+"rect": [
+0,
+16,
+14,
+28
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "table",
+"product": "home_table_dining_72",
+"x": 7.1771,
+"y": 21.8229,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+72,
+40,
+30
+],
+"layer": "floor"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_8x10",
+"x": 7.1771,
+"y": 21.8229,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+96,
+120,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "chairs_0",
+"product": "home_chair_dining",
+"x": 5.6771,
+"y": 19.8229,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+19,
+22,
+38
+],
+"layer": "floor"
+},
+{
+"k": "chairs_1",
+"product": "home_chair_dining",
+"x": 5.6771,
+"y": 23.8229,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+19,
+22,
+38
+],
+"layer": "floor"
+},
+{
+"k": "chairs_2",
+"product": "home_chair_dining",
+"x": 8.6771,
+"y": 19.8229,
+"z": 0.0,
+"rot": 0,
+"size_in": [
+19,
+22,
+38
+],
+"layer": "floor"
+},
+{
+"k": "chairs_3",
+"product": "home_chair_dining",
+"x": 8.6771,
+"y": 23.8229,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+19,
+22,
+38
+],
+"layer": "floor"
+},
+{
+"k": "chairs_4",
+"product": "home_chair_dining",
+"x": 3.8438,
+"y": 21.8229,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+19,
+22,
+38
+],
+"layer": "floor"
+},
+{
+"k": "chairs_5",
+"product": "home_chair_dining",
+"x": 10.5104,
+"y": 21.8229,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+19,
+22,
+38
+],
+"layer": "floor"
+},
+{
+"k": "chand",
+"product": "light_chandelier",
+"x": 7.1771,
+"y": 21.8229,
+"z": 5.1667,
+"rot": 0,
+"size_in": [
+24,
+24,
+22
+],
+"layer": "ceiling"
+},
+{
+"k": "buffet",
+"product": "home_sideboard_60",
+"x": 1.375,
+"y": 21.8229,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+60,
+18,
+34
+],
+"layer": "floor"
+},
+{
+"k": "center",
+"product": "home_centerpiece_bowl",
+"x": 7.1771,
+"y": 21.8229,
+"z": 2.5,
+"rot": 0,
+"size_in": [
+14,
+14,
+6
+],
+"layer": "on"
+},
+{
+"k": "art",
+"product": "decor_mirror_arched",
+"x": 0.5967,
+"y": 21.8229,
+"z": 3.6667,
+"rot": 270,
+"size_in": [
+24.044399999999996,
+1.32,
+38.4216
+],
+"layer": "wall"
+},
+{
+"k": "curtains_D-patio",
+"product": "home_curtain_set",
+"x": 7.0,
+"y": 27.2917,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+92.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-din1",
+"product": "home_curtain_set",
+"x": 0.7083,
+"y": 22.0,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+56.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "LI-l1_dining-1",
+"product": "light_chandelier",
+"x": 7.177,
+"y": 21.823,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_dining-1",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 16.188,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_dining-2",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 16.188,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_dining-3",
+"product": "elec_receptacle_duplex_15",
+"x": 2.271,
+"y": 27.458,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_dining-4",
+"product": "elec_receptacle_duplex_15",
+"x": 11.906,
+"y": 27.458,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_dining-5",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 21.823,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_dining-6",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 23.979,
+"z": 1.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_dining-1",
+"product": "elec_switch_dimmer",
+"x": 10.333,
+"y": 27.458,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-ext-D-patio",
+"product": "elec_switch_single_pole",
+"x": 10.333333333333334,
+"y": 27.458333333333332,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_pass",
+"level": "L1",
+"name": "Passage",
+"rect": [
+14,
+16,
+21,
+21
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "SW-l1_pass-1",
+"product": "elec_switch_3way",
+"x": 17.7,
+"y": 16.0,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_pass-1",
+"product": "light_recessed_6in",
+"x": 15.844,
+"y": 18.5,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_pass-2",
+"product": "light_recessed_6in",
+"x": 19.156,
+"y": 18.5,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_pass-2",
+"product": "elec_switch_single_pole",
+"x": 17.083,
+"y": 16.188,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_powder",
+"level": "L1",
+"name": "Powder",
+"rect": [
+14,
+21,
+17.5,
+28
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "toilet",
+"product": "plumb_toilet_two_piece",
+"x": 15.75,
+"y": 26.25,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+20,
+29,
+30
+],
+"layer": "floor"
+},
+{
+"k": "vanity",
+"product": "home_vanity_24",
+"x": 15.0625,
+"y": 23.6958,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+24,
+21,
+34
+],
+"layer": "floor"
+},
+{
+"k": "sink",
+"product": "plumb_sink_bath_undermount",
+"x": 15.0625,
+"y": 23.6958,
+"z": 2.25,
+"rot": 270,
+"size_in": [
+19,
+15,
+7
+],
+"layer": "in"
+},
+{
+"k": "faucet",
+"product": "plumb_faucet_bath_widespread",
+"x": 15.0625,
+"y": 23.6958,
+"z": 2.8333,
+"rot": 270,
+"size_in": [
+8,
+6,
+7
+],
+"layer": "on"
+},
+{
+"k": "mirror",
+"product": "home_mirror_vanity_20",
+"x": 14.25,
+"y": 23.6958,
+"z": 3.3333,
+"rot": 270,
+"size_in": [
+20,
+1.5,
+30
+],
+"layer": "wall"
+},
+{
+"k": "tp",
+"product": "bath_tp_holder",
+"x": 17.25,
+"y": 27.2917,
+"z": 2.1667,
+"rot": 180,
+"size_in": [
+8,
+4,
+4
+],
+"layer": "wall"
+},
+{
+"k": "towel",
+"product": "bath_towel_ring",
+"x": 14.3125,
+"y": 25.5771,
+"z": 3.8333,
+"rot": 270,
+"size_in": [
+7,
+3,
+8
+],
+"layer": "wall"
+},
+{
+"k": "bath_set",
+"product": "home_bath_accessory_set",
+"x": 15.0625,
+"y": 23.6958,
+"z": 2.8333,
+"rot": 270,
+"size_in": [
+12,
+5,
+8
+],
+"layer": "on"
+},
+{
+"k": "fan",
+"product": "hvac_bath_fan_80",
+"x": 15.75,
+"y": 24.3229,
+"z": 8.4688,
+"rot": 0,
+"size_in": [
+10,
+10,
+7
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-l1_powder-1",
+"product": "light_vanity_bar_3",
+"x": 15.062,
+"y": 23.696,
+"z": 6.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_powder-2",
+"product": "light_recessed_4in",
+"x": 15.75,
+"y": 22.755,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_powder-3",
+"product": "light_recessed_4in",
+"x": 15.75,
+"y": 25.891,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_powder-1",
+"product": "elec_receptacle_gfci",
+"x": 15.062,
+"y": 25.196,
+"z": 3.3333,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_powder-1",
+"product": "elec_switch_single_pole",
+"x": 17.25,
+"y": 21.188,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "FN-l1_powder",
+"product": "hvac_bath_fan_80",
+"x": 15.75,
+"y": 24.3229,
+"z": 8.4688,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-fan-l1_powder",
+"product": "elec_timer_switch_bath_fan",
+"x": 15.75,
+"y": 24.3229,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_pantry",
+"level": "L1",
+"name": "Pantry",
+"rect": [
+17.5,
+21,
+21.0,
+28
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "shelving_right",
+"product": "home_pantry_shelving",
+"x": 20.2292,
+"y": 24.3229,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+75.24999999999999,
+14,
+84
+],
+"layer": "floor"
+},
+{
+"k": "shelving_back",
+"product": "home_pantry_shelving",
+"x": 18.625,
+"y": 26.875,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+22.500000000000004,
+14,
+84
+],
+"layer": "floor"
+},
+{
+"k": "food_0",
+"product": "ret_pkg_box_cereal",
+"x": 18.1562,
+"y": 26.875,
+"z": 7.0,
+"rot": 180,
+"size_in": [
+7.749600000000001,
+2.7720000000000002,
+12.0
+],
+"layer": "on"
+},
+{
+"k": "broom",
+"product": "clean_broom",
+"x": 17.8125,
+"y": 22.1281,
+"z": 3.0,
+"rot": 270,
+"size_in": [
+12,
+3,
+54
+],
+"layer": "wall"
+},
+{
+"k": "dustpan",
+"product": "clean_dustpan",
+"x": 18.1875,
+"y": 23.2948,
+"z": 3.0,
+"rot": 270,
+"size_in": [
+12,
+10,
+36
+],
+"layer": "wall"
+},
+{
+"k": "mop",
+"product": "clean_mop_bucket",
+"x": 18.2708,
+"y": 23.3823,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+16,
+12,
+46
+],
+"layer": "floor"
+},
+{
+"k": "vac",
+"product": "clean_vacuum_upright",
+"x": 18.2708,
+"y": 24.95,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+14,
+12,
+44
+],
+"layer": "floor"
+},
+{
+"k": "LI-l1_pantry-1",
+"product": "light_flush_mount",
+"x": 19.25,
+"y": 24.323,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_pantry-1",
+"product": "elec_sensor_occupancy_ceiling",
+"x": 19.25,
+"y": 24.323,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l1_kitchen",
+"level": "L1",
+"name": "Kitchen",
+"rect": [
+21,
+16,
+34,
+28
+],
+"floor_z": 0.0,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "sink",
+"product": "plumb_sink_kitchen_double",
+"x": 28.0,
+"y": 26.4583,
+"z": 2.25,
+"rot": 180,
+"size_in": [
+33,
+22,
+9
+],
+"layer": "in"
+},
+{
+"k": "faucet",
+"product": "plumb_faucet_kitchen_pulldown",
+"x": 28.0,
+"y": 26.4583,
+"z": 3.0,
+"rot": 180,
+"size_in": [
+10,
+10,
+16
+],
+"layer": "on"
+},
+{
+"k": "disposer",
+"product": "plumb_disposer",
+"x": 28.0,
+"y": 26.4583,
+"z": 1.1667,
+"rot": 180,
+"size_in": [
+9,
+9,
+13
+],
+"layer": "in"
+},
+{
+"k": "dishwasher",
+"product": "home_dishwasher_24",
+"x": 25.1875,
+"y": 26.4583,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+24,
+24,
+34.5
+],
+"layer": "appliance"
+},
+{
+"k": "range",
+"product": "home_range_30_gas",
+"x": 32.4583,
+"y": 22.875,
+"z": 0.0,
+"rot": 90,
+"size_in": [
+30,
+27,
+36
+],
+"layer": "appliance"
+},
+{
+"k": "hood",
+"product": "hvac_range_hood_ducted",
+"x": 32.625,
+"y": 22.875,
+"z": 5.5,
+"rot": 90,
+"size_in": [
+30,
+20,
+10
+],
+"layer": "wall"
+},
+{
+"k": "fridge",
+"product": "home_fridge_36",
+"x": 22.4375,
+"y": 23.875,
+"z": 0.0,
+"rot": 270,
+"size_in": [
+36,
+30,
+70
+],
+"layer": "appliance"
+},
+{
+"k": "small",
+"product": "home_kitchen_counter_set",
+"x": 23.2708,
+"y": 26.4583,
+"z": 3.0,
+"rot": 180,
+"size_in": [
+48,
+12,
+14
+],
+"layer": "on"
+},
+{
+"k": "trash",
+"product": "home_trash_recycle_pullout",
+"x": 22.6875,
+"y": 26.4583,
+"z": 0.0,
+"rot": 180,
+"size_in": [
+15,
+22,
+20
+],
+"layer": "in"
+},
+{
+"k": "extinguisher",
+"product": "home_fire_extinguisher",
+"x": 21.3958,
+"y": 17.8781,
+"z": 3.3333,
+"rot": 270,
+"size_in": [
+5,
+5,
+16
+],
+"layer": "wall"
+},
+{
+"k": "LI-l1_kitchen-1",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 18.066,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-2",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 21.823,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-3",
+"product": "light_recessed_6in",
+"x": 23.233,
+"y": 25.58,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-4",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 18.066,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-5",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 21.823,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-6",
+"product": "light_recessed_6in",
+"x": 27.323,
+"y": 25.58,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-7",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 18.066,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-8",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 21.823,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l1_kitchen-9",
+"product": "light_recessed_6in",
+"x": 31.413,
+"y": 25.58,
+"z": 9.0521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-1",
+"product": "elec_receptacle_gfci",
+"x": 22.688,
+"y": 26.458,
+"z": 3.6667,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-2",
+"product": "elec_receptacle_gfci",
+"x": 30.375,
+"y": 26.458,
+"z": 3.6667,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-3",
+"product": "elec_receptacle_gfci",
+"x": 32.458,
+"y": 26.458,
+"z": 3.6667,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-4",
+"product": "elec_receptacle_gfci",
+"x": 32.458,
+"y": 24.75,
+"z": 3.6667,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-5",
+"product": "elec_receptacle_gfci",
+"x": 32.458,
+"y": 21.0,
+"z": 3.6667,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-6",
+"product": "elec_receptacle_duplex_20",
+"x": 22.438,
+"y": 23.875,
+"z": 1.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-7",
+"product": "elec_receptacle_duplex_20",
+"x": 25.188,
+"y": 26.458,
+"z": 1.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-8",
+"product": "elec_receptacle_duplex_20",
+"x": 32.458,
+"y": 22.875,
+"z": 1.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l1_kitchen-9",
+"product": "elec_receptacle_duplex_20",
+"x": 22.688,
+"y": 26.458,
+"z": 1.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_kitchen-1",
+"product": "elec_switch_3way",
+"x": 33.458,
+"y": 19.583,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_kitchen-2",
+"product": "elec_switch_4way",
+"x": 21.188,
+"y": 20.833,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l1_kitchen-3",
+"product": "elec_switch_3way",
+"x": 33.458,
+"y": 16.188,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-ext-D-garage",
+"product": "elec_switch_single_pole",
+"x": 33.458333333333336,
+"y": 19.583333333333332,
+"z": 4.0,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_kid_a",
+"level": "L2",
+"name": "Kid bedroom A",
+"rect": [
+0,
+0,
+14,
+14
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "bed",
+"product": "home_bed_bunk_twin",
+"x": 4.0,
+"y": 10.4271,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+42,
+81,
+64
+],
+"layer": "floor"
+},
+{
+"k": "ns",
+"product": "home_nightstand_kid",
+"x": 1.2917,
+"y": 7.6771,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+18,
+16,
+21
+],
+"layer": "floor"
+},
+{
+"k": "lamp",
+"product": "light_lamp_table_kid",
+"x": 1.2917,
+"y": 7.6771,
+"z": 11.6771,
+"rot": 270,
+"size_in": [
+12,
+12,
+18
+],
+"layer": "on"
+},
+{
+"k": "dresser",
+"product": "home_dresser_4drawer",
+"x": 4.5229,
+"y": 12.9792,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+36,
+18,
+40
+],
+"layer": "floor"
+},
+{
+"k": "desk",
+"product": "home_desk_kid",
+"x": 7.1771,
+"y": 1.5417,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+42,
+22,
+26
+],
+"layer": "floor"
+},
+{
+"k": "desk_chair",
+"product": "home_chair_desk_kid",
+"x": 7.1771,
+"y": 3.625,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+16,
+16,
+28
+],
+"layer": "floor"
+},
+{
+"k": "toy_chest",
+"product": "home_toy_chest",
+"x": 9.8312,
+"y": 12.9792,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+36,
+18,
+20
+],
+"layer": "floor"
+},
+{
+"k": "bookshelf",
+"product": "home_bookcase_kid",
+"x": 12.4792,
+"y": 1.125,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+30,
+12,
+48
+],
+"layer": "floor"
+},
+{
+"k": "books",
+"product": "home_books_row",
+"x": 12.4792,
+"y": 1.125,
+"z": 13.9271,
+"rot": 0,
+"size_in": [
+30,
+9,
+10
+],
+"layer": "on"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_5x8",
+"x": 7.1771,
+"y": 7.1771,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+96.0,
+60.0,
+0.7044
+],
+"layer": "rug"
+},
+{
+"k": "toys",
+"product": "home_toy_floor_set",
+"x": 7.1771,
+"y": 7.1771,
+"z": 9.9858,
+"rot": 0,
+"size_in": [
+36,
+30,
+10
+],
+"layer": "on"
+},
+{
+"k": "art",
+"product": "decor_painting_md",
+"x": 4.5229,
+"y": 13.7525,
+"z": 14.0938,
+"rot": 180,
+"size_in": [
+30.0,
+1.44,
+24.0
+],
+"layer": "wall"
+},
+{
+"k": "fan",
+"product": "light_fan_44",
+"x": 7.1771,
+"y": 7.1771,
+"z": 16.8125,
+"rot": 0,
+"size_in": [
+44,
+44,
+14
+],
+"layer": "ceiling"
+},
+{
+"k": "night",
+"product": "elec_night_light",
+"x": 4.0,
+"y": 10.4271,
+"z": 11.2604,
+"rot": 270,
+"size_in": [
+3,
+2,
+4
+],
+"layer": "wall"
+},
+{
+"k": "hamper",
+"product": "home_hamper",
+"x": 1.9396,
+"y": 13.1458,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+18,
+14,
+24
+],
+"layer": "floor"
+},
+{
+"k": "curtains_W-kA1",
+"product": "home_curtain_set",
+"x": 4.0,
+"y": 0.7083,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+51.99999999999999,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-kA2",
+"product": "home_curtain_set",
+"x": 10.0,
+"y": 0.7083,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+52.000000000000014,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-kA3",
+"product": "home_curtain_set",
+"x": 0.7083,
+"y": 7.0,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+52.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 10.8125,
+"y": 11.5,
+"z": 17.8125,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-l2_kid_a-1",
+"product": "light_fan_44",
+"x": 7.177,
+"y": 7.177,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-1",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 0.542,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-2",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 0.542,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-3",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 13.812,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-4",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 13.812,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-5",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 3.859,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-6",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 10.495,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_a-7",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 8.833,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_kid_a-1",
+"product": "elec_sensor_clap",
+"x": 1.292,
+"y": 7.677,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_kid_a-2",
+"product": "elec_switch_single_pole",
+"x": 13.812,
+"y": 13.167,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_kid_a-3",
+"product": "elec_switch_fan_light_control",
+"x": 13.812,
+"y": 13.167,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-l2_kid_a",
+"product": "elec_smoke_co",
+"x": 10.8125,
+"y": 11.5,
+"z": 17.8125,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_kid_b",
+"level": "L2",
+"name": "Kid bedroom B",
+"rect": [
+0,
+14,
+14,
+28
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "bed",
+"product": "home_bed_twin",
+"x": 4.0,
+"y": 17.5729,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+42,
+81,
+40
+],
+"layer": "floor"
+},
+{
+"k": "ns",
+"product": "home_nightstand_kid",
+"x": 1.2917,
+"y": 20.3229,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+18,
+16,
+21
+],
+"layer": "floor"
+},
+{
+"k": "lamp",
+"product": "light_lamp_table_kid",
+"x": 1.2917,
+"y": 20.3229,
+"z": 11.6771,
+"rot": 270,
+"size_in": [
+12,
+12,
+18
+],
+"layer": "on"
+},
+{
+"k": "dresser",
+"product": "home_dresser_4drawer",
+"x": 7.1771,
+"y": 15.0208,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+36,
+18,
+40
+],
+"layer": "floor"
+},
+{
+"k": "desk",
+"product": "home_desk_kid",
+"x": 7.1771,
+"y": 26.4583,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+42,
+22,
+26
+],
+"layer": "floor"
+},
+{
+"k": "desk_chair",
+"product": "home_chair_desk_kid",
+"x": 7.1771,
+"y": 24.375,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+16,
+16,
+28
+],
+"layer": "floor"
+},
+{
+"k": "toy_chest",
+"product": "home_toy_chest",
+"x": 2.5323,
+"y": 15.0208,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+36,
+18,
+20
+],
+"layer": "floor"
+},
+{
+"k": "bookshelf",
+"product": "home_bookcase_kid",
+"x": 12.4792,
+"y": 26.875,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+30,
+12,
+48
+],
+"layer": "floor"
+},
+{
+"k": "books",
+"product": "home_books_row",
+"x": 12.4792,
+"y": 26.875,
+"z": 13.9271,
+"rot": 180,
+"size_in": [
+30,
+9,
+10
+],
+"layer": "on"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_5x8",
+"x": 7.1771,
+"y": 20.8229,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+96.0,
+60.0,
+0.7044
+],
+"layer": "rug"
+},
+{
+"k": "toys",
+"product": "home_toy_floor_set",
+"x": 7.1771,
+"y": 20.8229,
+"z": 9.9858,
+"rot": 0,
+"size_in": [
+36,
+30,
+10
+],
+"layer": "on"
+},
+{
+"k": "art",
+"product": "decor_painting_md",
+"x": 0.6017,
+"y": 17.5729,
+"z": 14.0938,
+"rot": 270,
+"size_in": [
+30.0,
+1.44,
+24.0
+],
+"layer": "wall"
+},
+{
+"k": "fan",
+"product": "light_fan_44",
+"x": 7.1771,
+"y": 20.8229,
+"z": 16.8125,
+"rot": 0,
+"size_in": [
+44,
+44,
+14
+],
+"layer": "ceiling"
+},
+{
+"k": "hamper",
+"product": "home_hamper",
+"x": 9.7604,
+"y": 14.8542,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+18,
+14,
+24
+],
+"layer": "floor"
+},
+{
+"k": "curtains_W-kB1",
+"product": "home_curtain_set",
+"x": 4.0,
+"y": 27.2917,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+51.99999999999999,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-kB2",
+"product": "home_curtain_set",
+"x": 10.0,
+"y": 27.2917,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+52.000000000000014,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-kB3",
+"product": "home_curtain_set",
+"x": 0.7083,
+"y": 21.0,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+52.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 10.8125,
+"y": 16.5,
+"z": 17.8125,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-l2_kid_b-1",
+"product": "light_fan_44",
+"x": 7.177,
+"y": 20.823,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-1",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 14.188,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-2",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 14.188,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-3",
+"product": "elec_receptacle_duplex_15",
+"x": 3.859,
+"y": 27.458,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-4",
+"product": "elec_receptacle_duplex_15",
+"x": 10.495,
+"y": 27.458,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-5",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 17.505,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-6",
+"product": "elec_receptacle_duplex_15",
+"x": 0.542,
+"y": 24.141,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-7",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 18.917,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_kid_b-8",
+"product": "elec_receptacle_duplex_15",
+"x": 13.812,
+"y": 26.229,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_kid_b-1",
+"product": "elec_switch_single_pole",
+"x": 13.812,
+"y": 18.167,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_kid_b-2",
+"product": "elec_switch_fan_light_control",
+"x": 13.812,
+"y": 18.167,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-l2_kid_b",
+"product": "elec_smoke_co",
+"x": 10.8125,
+"y": 16.5,
+"z": 17.8125,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_hall",
+"level": "L2",
+"name": "Hall",
+"rect": [
+14,
+0,
+21,
+20
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "runner",
+"product": "ret_lin_rug_runner_2x8",
+"x": 17.5,
+"y": 10.1771,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+30,
+96,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "art",
+"product": "decor_painting_md",
+"x": 14.2475,
+"y": 11.1406,
+"z": 13.6771,
+"rot": 270,
+"size_in": [
+30.0,
+1.44,
+24.0
+],
+"layer": "wall"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 17.5,
+"y": 10.1771,
+"z": 17.8125,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "return",
+"product": "hvac_return_filter_grille_20x25",
+"x": 20.7708,
+"y": 5.3594,
+"z": 17.0104,
+"rot": 90,
+"size_in": [
+27,
+1,
+22
+],
+"layer": "wall"
+},
+{
+"k": "SW-l2_hall-1",
+"product": "elec_switch_3way",
+"x": 17.7,
+"y": 16.125,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_hall-1",
+"product": "light_flush_mount",
+"x": 17.5,
+"y": 5.359,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_hall-2",
+"product": "light_flush_mount",
+"x": 17.5,
+"y": 14.995,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_hall-1",
+"product": "elec_receptacle_duplex_15",
+"x": 17.5,
+"y": 0.542,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_hall-2",
+"product": "elec_receptacle_duplex_15",
+"x": 14.188,
+"y": 5.354,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_hall-3",
+"product": "elec_receptacle_duplex_15",
+"x": 14.188,
+"y": 14.0,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_hall-4",
+"product": "elec_receptacle_duplex_15",
+"x": 20.812,
+"y": 5.604,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_hall-5",
+"product": "elec_receptacle_duplex_15",
+"x": 20.812,
+"y": 14.917,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_hall-2",
+"product": "elec_switch_3way",
+"x": 14.188,
+"y": 13.167,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_hall-3",
+"product": "elec_switch_3way",
+"x": 20.812,
+"y": 18.833,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-l2_hall",
+"product": "elec_smoke_co",
+"x": 17.5,
+"y": 10.1771,
+"z": 17.8125,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_bath",
+"level": "L2",
+"name": "Hall bath",
+"rect": [
+14,
+20,
+21,
+28
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "tub",
+"product": "plumb_tub_shower_combo_60",
+"x": 17.5,
+"y": 26.2083,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+60,
+30,
+72
+],
+"layer": "floor"
+},
+{
+"k": "valve",
+"product": "plumb_valve_shower_mixing",
+"x": 14.3125,
+"y": 26.2223,
+"z": 11.9688,
+"rot": 270,
+"size_in": [
+7,
+3,
+7
+],
+"layer": "wall"
+},
+{
+"k": "head",
+"product": "plumb_showerhead",
+"x": 14.5208,
+"y": 26.2223,
+"z": 16.4271,
+"rot": 270,
+"size_in": [
+6,
+8,
+4
+],
+"layer": "wall"
+},
+{
+"k": "spout",
+"product": "plumb_tub_spout",
+"x": 14.4792,
+"y": 26.2223,
+"z": 11.4688,
+"rot": 270,
+"size_in": [
+3,
+7,
+3
+],
+"layer": "wall"
+},
+{
+"k": "rod",
+"product": "home_shower_curtain_set",
+"x": 17.5,
+"y": 24.875,
+"z": 16.4271,
+"rot": 180,
+"size_in": [
+60,
+2,
+72
+],
+"layer": "wall"
+},
+{
+"k": "vanity",
+"product": "home_vanity_36",
+"x": 19.9375,
+"y": 23.0958,
+"z": 9.9271,
+"rot": 90,
+"size_in": [
+36,
+21,
+34
+],
+"layer": "floor"
+},
+{
+"k": "sink",
+"product": "plumb_sink_bath_undermount",
+"x": 19.9375,
+"y": 23.0958,
+"z": 12.1771,
+"rot": 90,
+"size_in": [
+19,
+15,
+7
+],
+"layer": "in"
+},
+{
+"k": "faucet",
+"product": "plumb_faucet_bath_widespread",
+"x": 19.9375,
+"y": 23.0958,
+"z": 12.7604,
+"rot": 90,
+"size_in": [
+8,
+6,
+7
+],
+"layer": "on"
+},
+{
+"k": "mirror",
+"product": "decor_mirror_round",
+"x": 20.7575,
+"y": 23.0958,
+"z": 13.2604,
+"rot": 90,
+"size_in": [
+27.6948,
+1.32,
+31.248
+],
+"layer": "wall"
+},
+{
+"k": "toilet",
+"product": "plumb_toilet_two_piece",
+"x": 15.3958,
+"y": 23.4594,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+20,
+29,
+30
+],
+"layer": "floor"
+},
+{
+"k": "tp",
+"product": "bath_tp_holder",
+"x": 14.3542,
+"y": 24.9594,
+"z": 12.0938,
+"rot": 270,
+"size_in": [
+8,
+4,
+4
+],
+"layer": "wall"
+},
+{
+"k": "towel",
+"product": "bath_towel_bar",
+"x": 19.1562,
+"y": 20.3125,
+"z": 13.8021,
+"rot": 0,
+"size_in": [
+24,
+3,
+3
+],
+"layer": "wall"
+},
+{
+"k": "bathmat",
+"product": "home_bath_mat",
+"x": 17.5,
+"y": 23.9166,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+34,
+21,
+0.5
+],
+"layer": "rug"
+},
+{
+"k": "fan",
+"product": "hvac_bath_fan_80",
+"x": 17.5,
+"y": 23.8229,
+"z": 17.3958,
+"rot": 0,
+"size_in": [
+10,
+10,
+7
+],
+"layer": "ceiling"
+},
+{
+"k": "bath_set",
+"product": "home_bath_accessory_set",
+"x": 19.9375,
+"y": 23.0958,
+"z": 12.7604,
+"rot": 90,
+"size_in": [
+12,
+5,
+8
+],
+"layer": "on"
+},
+{
+"k": "LI-l2_bath-1",
+"product": "light_vanity_bar_3",
+"x": 19.938,
+"y": 23.096,
+"z": 16.4271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_bath-2",
+"product": "light_recessed_4in",
+"x": 15.844,
+"y": 22.005,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_bath-3",
+"product": "light_recessed_4in",
+"x": 15.844,
+"y": 25.641,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_bath-4",
+"product": "light_recessed_4in",
+"x": 19.156,
+"y": 22.005,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_bath-5",
+"product": "light_recessed_4in",
+"x": 19.156,
+"y": 25.641,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_bath-1",
+"product": "elec_receptacle_gfci",
+"x": 19.938,
+"y": 21.096,
+"z": 13.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_bath-1",
+"product": "elec_switch_single_pole",
+"x": 19.167,
+"y": 20.188,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "FN-l2_bath",
+"product": "hvac_bath_fan_80",
+"x": 17.5,
+"y": 23.8229,
+"z": 17.3958,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-fan-l2_bath",
+"product": "elec_timer_switch_bath_fan",
+"x": 17.5,
+"y": 23.8229,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_primary",
+"level": "L2",
+"name": "Primary bedroom",
+"rect": [
+21,
+0,
+34,
+15
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "bed",
+"product": "home_bed_queen",
+"x": 24.8542,
+"y": 5.6792,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+64,
+86,
+50
+],
+"layer": "floor"
+},
+{
+"k": "ns_l",
+"product": "home_nightstand",
+"x": 22.0208,
+"y": 1.7625,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+24,
+18,
+25
+],
+"layer": "floor"
+},
+{
+"k": "ns_r",
+"product": "home_nightstand",
+"x": 22.0208,
+"y": 9.5959,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+24,
+18,
+25
+],
+"layer": "floor"
+},
+{
+"k": "lamp_l",
+"product": "liv_lamp_table",
+"x": 22.0208,
+"y": 1.7625,
+"z": 12.0104,
+"rot": 270,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "lamp_r",
+"product": "liv_lamp_table",
+"x": 22.0208,
+"y": 9.5959,
+"z": 12.0104,
+"rot": 270,
+"size_in": [
+29.0424,
+24.252,
+20.64
+],
+"layer": "on"
+},
+{
+"k": "rug",
+"product": "ret_lin_rug_8x10",
+"x": 27.7709,
+"y": 5.6792,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+120,
+96,
+0.4
+],
+"layer": "rug"
+},
+{
+"k": "dresser",
+"product": "home_dresser_6drawer",
+"x": 32.625,
+"y": 11.7448,
+"z": 9.9271,
+"rot": 90,
+"size_in": [
+60,
+18,
+32
+],
+"layer": "floor"
+},
+{
+"k": "mirror",
+"product": "decor_mirror_full",
+"x": 23.6417,
+"y": 14.7525,
+"z": 10.3271,
+"rot": 180,
+"size_in": [
+22.799999999999997,
+1.44,
+62.400000000000006
+],
+"layer": "wall"
+},
+{
+"k": "chest",
+"product": "home_chest_5drawer",
+"x": 27.3115,
+"y": 13.9792,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+34,
+18,
+50
+],
+"layer": "floor"
+},
+{
+"k": "bench",
+"product": "home_bench_bed",
+"x": 29.1042,
+"y": 5.6792,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+50,
+16,
+18
+],
+"layer": "floor"
+},
+{
+"k": "art",
+"product": "decor_painting_lg",
+"x": 21.2575,
+"y": 5.6792,
+"z": 14.9271,
+"rot": 270,
+"size_in": [
+48.0,
+1.6800000000000002,
+33.599999999999994
+],
+"layer": "wall"
+},
+{
+"k": "fan",
+"product": "light_fan_52",
+"x": 27.3229,
+"y": 7.6771,
+"z": 16.8125,
+"rot": 0,
+"size_in": [
+52,
+52,
+14
+],
+"layer": "ceiling"
+},
+{
+"k": "chair",
+"product": "home_armchair",
+"x": 31.9583,
+"y": 2.125,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+34,
+36,
+34
+],
+"layer": "floor"
+},
+{
+"k": "curtains_W-p1",
+"product": "home_curtain_set",
+"x": 25.0,
+"y": 0.7083,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+51.99999999999999,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-p2",
+"product": "home_curtain_set",
+"x": 30.0,
+"y": 0.7083,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+52.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "curtains_W-p3",
+"product": "home_curtain_set",
+"x": 33.2917,
+"y": 7.5,
+"z": 9.9271,
+"rot": 90,
+"size_in": [
+52.0,
+4,
+96
+],
+"layer": "wall"
+},
+{
+"k": "smoke",
+"product": "elec_smoke_co",
+"x": 24.1875,
+"y": 12.0,
+"z": 17.8125,
+"rot": 0,
+"size_in": [
+6,
+6,
+2
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-l2_primary-1",
+"product": "light_fan_52",
+"x": 27.323,
+"y": 7.677,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_primary-2",
+"product": "light_recessed_6in",
+"x": 24.255,
+"y": 4.109,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_primary-3",
+"product": "light_recessed_6in",
+"x": 24.255,
+"y": 11.245,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_primary-4",
+"product": "light_recessed_6in",
+"x": 30.391,
+"y": 4.109,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_primary-5",
+"product": "light_recessed_6in",
+"x": 30.391,
+"y": 11.245,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_primary-1",
+"product": "elec_receptacle_duplex_15",
+"x": 24.255,
+"y": 0.542,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_primary-2",
+"product": "elec_receptacle_duplex_15",
+"x": 30.391,
+"y": 0.542,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_primary-3",
+"product": "elec_receptacle_duplex_15",
+"x": 25.177,
+"y": 14.812,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_primary-4",
+"product": "elec_receptacle_duplex_15",
+"x": 21.188,
+"y": 5.604,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_primary-5",
+"product": "elec_receptacle_duplex_15",
+"x": 33.458,
+"y": 4.109,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_primary-6",
+"product": "elec_receptacle_duplex_15",
+"x": 33.458,
+"y": 11.245,
+"z": 11.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_primary-1",
+"product": "elec_switch_3way",
+"x": 21.188,
+"y": 13.667,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_primary-2",
+"product": "elec_switch_fan_light_control",
+"x": 21.188,
+"y": 13.667,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_primary-3",
+"product": "elec_switch_3way",
+"x": 32.167,
+"y": 14.812,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SM-l2_primary",
+"product": "elec_smoke_co",
+"x": 24.1875,
+"y": 12.0,
+"z": 17.8125,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_linen",
+"level": "L2",
+"name": "Linen",
+"rect": [
+21,
+15,
+27,
+20
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "shelving_back",
+"product": "home_shelving_wire_48",
+"x": 26.1562,
+"y": 19.0625,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+15.75000000000001,
+18,
+72
+],
+"layer": "floor"
+},
+{
+"k": "towels_0",
+"product": "ret_lin_towel_bath",
+"x": 25.8281,
+"y": 19.0625,
+"z": 15.9271,
+"rot": 180,
+"size_in": [
+17.388,
+9.096,
+3.4632000000000005
+],
+"layer": "on"
+},
+{
+"k": "caddy",
+"product": "clean_caddy",
+"x": 26.1562,
+"y": 19.0625,
+"z": 15.9271,
+"rot": 180,
+"size_in": [
+14,
+9,
+10
+],
+"layer": "on"
+},
+{
+"k": "LI-l2_linen-1",
+"product": "light_flush_mount",
+"x": 24.0,
+"y": 17.5,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_linen-1",
+"product": "elec_switch_single_pole",
+"x": 21.188,
+"y": 18.833,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_wic",
+"level": "L2",
+"name": "Walk-in closet",
+"rect": [
+21,
+20,
+27,
+28
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "rods_left",
+"product": "home_closet_rod_shelf",
+"x": 21.7708,
+"y": 23.8229,
+"z": 15.4271,
+"rot": 270,
+"size_in": [
+87.24999999999999,
+14,
+4
+],
+"layer": "wall"
+},
+{
+"k": "rods_right",
+"product": "home_closet_rod_shelf",
+"x": 26.2292,
+"y": 23.8229,
+"z": 15.4271,
+"rot": 90,
+"size_in": [
+87.24999999999999,
+14,
+4
+],
+"layer": "wall"
+},
+{
+"k": "rods_back",
+"product": "home_closet_rod_shelf",
+"x": 24.0,
+"y": 26.875,
+"z": 15.4271,
+"rot": 180,
+"size_in": [
+37.5,
+14,
+4
+],
+"layer": "wall"
+},
+{
+"k": "hamper",
+"product": "home_hamper",
+"x": 22.0208,
+"y": 20.8542,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+18,
+14,
+24
+],
+"layer": "floor"
+},
+{
+"k": "shoes",
+"product": "home_shoe_rack",
+"x": 24.0,
+"y": 26.875,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+30,
+12,
+18
+],
+"layer": "floor"
+},
+{
+"k": "LI-l2_wic-1",
+"product": "light_flush_mount",
+"x": 24.0,
+"y": 23.823,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_wic-1",
+"product": "elec_sensor_occupancy_ceiling",
+"x": 24.0,
+"y": 23.823,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "l2_pbath",
+"level": "L2",
+"name": "Primary bath",
+"rect": [
+27,
+15,
+34,
+28
+],
+"floor_z": 9.9271,
+"ceil_z": 17.9792,
+"items": [
+{
+"k": "shower",
+"product": "plumb_shower_stall_36",
+"x": 31.875,
+"y": 25.875,
+"z": 9.9271,
+"rot": 180,
+"size_in": [
+36,
+36,
+78
+],
+"layer": "floor"
+},
+{
+"k": "valve",
+"product": "plumb_valve_shower_mixing",
+"x": 33.3333,
+"y": 25.6177,
+"z": 13.6354,
+"rot": 90,
+"size_in": [
+7,
+3,
+7
+],
+"layer": "wall"
+},
+{
+"k": "head",
+"product": "plumb_showerhead",
+"x": 33.125,
+"y": 25.6177,
+"z": 16.4271,
+"rot": 90,
+"size_in": [
+6,
+8,
+4
+],
+"layer": "wall"
+},
+{
+"k": "vanity",
+"product": "home_vanity_60_double",
+"x": 28.0625,
+"y": 21.9365,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+60,
+21,
+34
+],
+"layer": "floor"
+},
+{
+"k": "sinks",
+"product": "plumb_sink_bath_undermount",
+"x": 28.0625,
+"y": 21.9365,
+"z": 12.1771,
+"rot": 270,
+"size_in": [
+19,
+15,
+7
+],
+"layer": "in"
+},
+{
+"k": "faucets",
+"product": "plumb_faucet_bath_widespread",
+"x": 28.0625,
+"y": 20.6865,
+"z": 12.7604,
+"rot": 270,
+"size_in": [
+8,
+6,
+7
+],
+"layer": "on"
+},
+{
+"k": "faucets_1",
+"product": "plumb_faucet_bath_widespread",
+"x": 28.0625,
+"y": 23.1865,
+"z": 12.7604,
+"rot": 270,
+"size_in": [
+8,
+6,
+7
+],
+"layer": "on"
+},
+{
+"k": "mirror",
+"product": "decor_mirror_full",
+"x": 27.2475,
+"y": 21.9365,
+"z": 13.2604,
+"rot": 270,
+"size_in": [
+22.799999999999997,
+1.44,
+62.400000000000006
+],
+"layer": "wall"
+},
+{
+"k": "toilet",
+"product": "plumb_toilet_two_piece",
+"x": 32.25,
+"y": 21.3229,
+"z": 9.9271,
+"rot": 90,
+"size_in": [
+20,
+29,
+30
+],
+"layer": "floor"
+},
+{
+"k": "tp",
+"product": "bath_tp_holder",
+"x": 33.2917,
+"y": 22.8229,
+"z": 12.0938,
+"rot": 90,
+"size_in": [
+8,
+4,
+4
+],
+"layer": "wall"
+},
+{
+"k": "towel",
+"product": "bath_towel_bar",
+"x": 31.8906,
+"y": 15.3125,
+"z": 13.8021,
+"rot": 0,
+"size_in": [
+24,
+3,
+3
+],
+"layer": "wall"
+},
+{
+"k": "bathmat",
+"product": "home_bath_mat",
+"x": 30.8542,
+"y": 21.9365,
+"z": 9.9271,
+"rot": 270,
+"size_in": [
+21,
+34,
+0.5
+],
+"layer": "rug"
+},
+{
+"k": "fan",
+"product": "hvac_bath_fan_80",
+"x": 30.3229,
+"y": 21.3229,
+"z": 17.3958,
+"rot": 0,
+"size_in": [
+10,
+10,
+7
+],
+"layer": "ceiling"
+},
+{
+"k": "hamper",
+"product": "home_hamper",
+"x": 32.625,
+"y": 15.8542,
+"z": 9.9271,
+"rot": 0,
+"size_in": [
+18,
+14,
+24
+],
+"layer": "floor"
+},
+{
+"k": "LI-l2_pbath-1",
+"product": "light_vanity_bar_3",
+"x": 28.062,
+"y": 21.936,
+"z": 16.4271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_pbath-2",
+"product": "light_recessed_4in",
+"x": 28.755,
+"y": 17.233,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_pbath-3",
+"product": "light_recessed_4in",
+"x": 28.755,
+"y": 21.323,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_pbath-4",
+"product": "light_recessed_4in",
+"x": 28.755,
+"y": 25.413,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_pbath-5",
+"product": "light_recessed_4in",
+"x": 31.891,
+"y": 17.233,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_pbath-6",
+"product": "light_recessed_4in",
+"x": 31.891,
+"y": 21.323,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-l2_pbath-7",
+"product": "light_recessed_4in",
+"x": 31.891,
+"y": 25.413,
+"z": 17.9792,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-l2_pbath-1",
+"product": "elec_receptacle_gfci",
+"x": 28.062,
+"y": 24.936,
+"z": 13.2604,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-l2_pbath-1",
+"product": "elec_switch_single_pole",
+"x": 32.167,
+"y": 15.188,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "FN-l2_pbath",
+"product": "hvac_bath_fan_80",
+"x": 30.3229,
+"y": 21.3229,
+"z": 17.3958,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-fan-l2_pbath",
+"product": "elec_timer_switch_bath_fan",
+"x": 30.3229,
+"y": 21.3229,
+"z": 13.9271,
+"rot": 0,
+"layer": "mep"
+}
+]
+},
+{
+"id": "garage",
+"level": "L1",
+"name": "Garage",
+"rect": [
+34,
+4,
+48,
+28
+],
+"floor_z": -0.5,
+"ceil_z": 9.0521,
+"items": [
+{
+"k": "car",
+"product": "veh_sedan_reference",
+"x": 40.8229,
+"y": 13.625,
+"z": -0.5,
+"rot": 180,
+"size_in": [
+71,
+182,
+56
+],
+"layer": "vehicle"
+},
+{
+"k": "bench",
+"product": "base_workbench",
+"x": 40.5729,
+"y": 26.0775,
+"z": -0.5,
+"rot": 180,
+"size_in": [
+60.0,
+31.14,
+63.0
+],
+"layer": "floor"
+},
+{
+"k": "chest",
+"product": "base_tool_chest",
+"x": 35.9379,
+"y": 26.3975,
+"z": -0.5,
+"rot": 180,
+"size_in": [
+39.24,
+23.46,
+37.74
+],
+"layer": "floor"
+},
+{
+"k": "pegboard",
+"product": "home_pegboard_tools",
+"x": 40.5729,
+"y": 27.375,
+"z": 5.25,
+"rot": 180,
+"size_in": [
+48,
+2,
+32
+],
+"layer": "wall"
+},
+{
+"k": "bikes",
+"product": "bike_kids_20",
+"x": 41.0,
+"y": 7.5417,
+"z": 6.0171,
+"rot": 0,
+"size_in": [
+20.5572,
+52.5972,
+30.42
+],
+"layer": "ceiling"
+},
+{
+"k": "shelving",
+"product": "home_shelving_wire_48",
+"x": 46.625,
+"y": 17.1458,
+"z": -0.5,
+"rot": 90,
+"size_in": [
+48,
+18,
+72
+],
+"layer": "floor"
+},
+{
+"k": "opener",
+"product": "elec_garage_opener",
+"x": 40.8229,
+"y": 16.0,
+"z": 7.5521,
+"rot": 0,
+"size_in": [
+16,
+120,
+12
+],
+"layer": "ceiling"
+},
+{
+"k": "LI-garage-1",
+"product": "light_led_shop_4ft",
+"x": 36.399,
+"y": 16.0,
+"z": 8.5521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-garage-2",
+"product": "light_led_shop_4ft",
+"x": 40.823,
+"y": 16.0,
+"z": 8.5521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "LI-garage-3",
+"product": "light_led_shop_4ft",
+"x": 45.247,
+"y": 16.0,
+"z": 8.5521,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-1",
+"product": "elec_receptacle_gfci",
+"x": 35.344,
+"y": 4.542,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-2",
+"product": "elec_receptacle_gfci",
+"x": 38.844,
+"y": 27.458,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-3",
+"product": "elec_receptacle_gfci",
+"x": 34.188,
+"y": 10.396,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-4",
+"product": "elec_receptacle_gfci",
+"x": 34.188,
+"y": 23.354,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-5",
+"product": "elec_receptacle_gfci",
+"x": 47.458,
+"y": 10.271,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-6",
+"product": "elec_receptacle_gfci",
+"x": 47.458,
+"y": 21.729,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-garage-1",
+"product": "elec_switch_3way",
+"x": 46.833,
+"y": 27.458,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-garage-2",
+"product": "elec_switch_3way",
+"x": 34.188,
+"y": 19.583,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "SW-ext-D-gsvc",
+"product": "elec_switch_single_pole",
+"x": 46.833333333333336,
+"y": 27.458333333333332,
+"z": 3.5,
+"rot": 0,
+"layer": "mep"
+},
+{
+"k": "RE-garage-opener",
+"product": "elec_receptacle_duplex_15",
+"x": 40.8229,
+"y": 16.0,
+"z": 7.5521,
+"rot": 0,
+"layer": "mep"
+}
+]
+}
+],
+"portals": [
+{
+"id": "D-front",
+"kind": "door",
+"a": "l1_entry",
+"b": "exterior",
+"p0": [
+14.6,
+0
+],
+"p1": [
+17.6,
+0
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-patio",
+"kind": "door",
+"a": "l1_dining",
+"b": "exterior",
+"p0": [
+4.0,
+28
+],
+"p1": [
+10.0,
+28
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-garage",
+"kind": "door",
+"a": "l1_kitchen",
+"b": "garage",
+"p0": [
+34,
+16.25
+],
+"p1": [
+34,
+19.25
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-ohd",
+"kind": "door",
+"a": "garage",
+"b": "exterior",
+"p0": [
+36.5,
+4
+],
+"p1": [
+45.5,
+4
+],
+"z0": 0.0,
+"z1": 7.0
+},
+{
+"id": "D-gsvc",
+"kind": "door",
+"a": "garage",
+"b": "exterior",
+"p0": [
+43.5,
+28
+],
+"p1": [
+46.5,
+28
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "C-liv",
+"kind": "open",
+"a": "l1_living",
+"b": "l1_entry",
+"p0": [
+14,
+4.0
+],
+"p1": [
+14,
+10.0
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "C-fam",
+"kind": "open",
+"a": "l1_entry",
+"b": "l1_family",
+"p0": [
+21,
+0.2
+],
+"p1": [
+21,
+3.0
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "C-din",
+"kind": "open",
+"a": "l1_dining",
+"b": "l1_pass",
+"p0": [
+14,
+16.5
+],
+"p1": [
+14,
+20.5
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "C-kit",
+"kind": "open",
+"a": "l1_kitchen",
+"b": "l1_pass",
+"p0": [
+21,
+16.5
+],
+"p1": [
+21,
+20.5
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-pow",
+"kind": "door",
+"a": "l1_powder",
+"b": "l1_pass",
+"p0": [
+14.5833,
+21
+],
+"p1": [
+16.9167,
+21
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-pan",
+"kind": "door",
+"a": "l1_pantry",
+"b": "l1_pass",
+"p0": [
+18.0833,
+21
+],
+"p1": [
+20.4167,
+21
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "C-pass",
+"kind": "open",
+"a": "l1_pass",
+"b": "l1_entry",
+"p0": [
+14.25,
+16
+],
+"p1": [
+16.75,
+16
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-bsmt",
+"kind": "door",
+"a": "l1_pass",
+"b": "l1_entry",
+"p0": [
+17.9167,
+16
+],
+"p1": [
+20.5833,
+16
+],
+"z0": 0.0,
+"z1": 6.6667
+},
+{
+"id": "D-kidA",
+"kind": "door",
+"a": "l2_kid_a",
+"b": "l2_hall",
+"p0": [
+14,
+10.1667
+],
+"p1": [
+14,
+12.8333
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-kidB",
+"kind": "door",
+"a": "l2_kid_b",
+"b": "l2_hall",
+"p0": [
+14,
+15.1667
+],
+"p1": [
+14,
+17.8333
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-bath2",
+"kind": "door",
+"a": "l2_bath",
+"b": "l2_hall",
+"p0": [
+16.1667,
+20
+],
+"p1": [
+18.8333,
+20
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-prim",
+"kind": "door",
+"a": "l2_primary",
+"b": "l2_hall",
+"p0": [
+21,
+10.6667
+],
+"p1": [
+21,
+13.3333
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-linen",
+"kind": "door",
+"a": "l2_linen",
+"b": "l2_hall",
+"p0": [
+21,
+16.5
+],
+"p1": [
+21,
+18.5
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-wic",
+"kind": "door",
+"a": "l2_wic",
+"b": "l2_linen",
+"p0": [
+22.8333,
+20
+],
+"p1": [
+25.1667,
+20
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-pbath",
+"kind": "door",
+"a": "l2_pbath",
+"b": "l2_primary",
+"p0": [
+29.1667,
+15
+],
+"p1": [
+31.8333,
+15
+],
+"z0": 9.9271,
+"z1": 16.5938
+},
+{
+"id": "D-guest",
+"kind": "door",
+"a": "b_guest",
+"b": "b_hall",
+"p0": [
+14,
+16.6667
+],
+"p1": [
+14,
+19.3333
+],
+"z0": -9.625,
+"z1": -2.9583
+},
+{
+"id": "D-bbath",
+"kind": "door",
+"a": "b_bath",
+"b": "b_hall",
+"p0": [
+16.3333,
+20
+],
+"p1": [
+18.6667,
+20
+],
+"z0": -9.625,
+"z1": -2.9583
+},
+{
+"id": "D-mech",
+"kind": "door",
+"a": "b_mech",
+"b": "b_hall",
+"p0": [
+21,
+16.5
+],
+"p1": [
+21,
+19.5
+],
+"z0": -9.625,
+"z1": -2.9583
+},
+{
+"id": "D-stor",
+"kind": "door",
+"a": "b_storage",
+"b": "b_rec",
+"p0": [
+21,
+7.5
+],
+"p1": [
+21,
+10.5
+],
+"z0": -9.625,
+"z1": -2.9583
+},
+{
+"id": "W-liv1",
+"kind": "window",
+"a": "l1_living",
+"b": "exterior",
+"p0": [
+2.0,
+0
+],
+"p1": [
+5.0,
+0
+],
+"z0": 1.6667,
+"z1": 6.6667
+},
+{
+"id": "W-livB",
+"kind": "window",
+"a": "l1_living",
+"b": "exterior",
+"p0": [
+6.5,
+0
+],
+"p1": [
+12.5,
+0
+],
+"z0": 1.6667,
+"z1": 6.6667
+},
+{
+"id": "W-liv2",
+"kind": "window",
+"a": "l1_living",
+"b": "exterior",
+"p0": [
+0,
+6.5
+],
+"p1": [
+0,
+9.5
+],
+"z0": 1.6667,
+"z1": 6.6667
+},
+{
+"id": "W-din1",
+"kind": "window",
+"a": "l1_dining",
+"b": "exterior",
+"p0": [
+0,
+20.5
+],
+"p1": [
+0,
+23.5
+],
+"z0": 1.6667,
+"z1": 6.6667
+},
+{
+"id": "W-fam1",
+"kind": "window",
+"a": "l1_family",
+"b": "exterior",
+"p0": [
+21.5,
+0
+],
+"p1": [
+24.5,
+0
+],
+"z0": 1.6667,
+"z1": 6.6667
+},
+{
+"id": "W-fam2",
+"kind": "window",
+"a": "l1_family",
+"b": "exterior",
+"p0": [
+30.15,
+0
+],
+"p1": [
+33.15,
+0
+],
+"z0": 1.6667,
+"z1": 6.6667
+},
+{
+"id": "W-kit",
+"kind": "window",
+"a": "l1_kitchen",
+"b": "exterior",
+"p0": [
+26.0,
+28
+],
+"p1": [
+30.0,
+28
+],
+"z0": 3.5,
+"z1": 6.5
+},
+{
+"id": "W-pow",
+"kind": "window",
+"a": "l1_powder",
+"b": "exterior",
+"p0": [
+14.75,
+28
+],
+"p1": [
+16.75,
+28
+],
+"z0": 4.6667,
+"z1": 6.6667
+},
+{
+"id": "W-ent",
+"kind": "window",
+"a": "l2_hall",
+"b": "exterior",
+"p0": [
+16.0,
+0
+],
+"p1": [
+19.0,
+0
+],
+"z0": 12.0937,
+"z1": 16.5938
+},
+{
+"id": "W-kA1",
+"kind": "window",
+"a": "l2_kid_a",
+"b": "exterior",
+"p0": [
+2.6667,
+0
+],
+"p1": [
+5.3333,
+0
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-kA2",
+"kind": "window",
+"a": "l2_kid_a",
+"b": "exterior",
+"p0": [
+8.6667,
+0
+],
+"p1": [
+11.3333,
+0
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-kA3",
+"kind": "window",
+"a": "l2_kid_a",
+"b": "exterior",
+"p0": [
+0,
+5.6667
+],
+"p1": [
+0,
+8.3333
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-kB1",
+"kind": "window",
+"a": "l2_kid_b",
+"b": "exterior",
+"p0": [
+2.6667,
+28
+],
+"p1": [
+5.3333,
+28
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-kB2",
+"kind": "window",
+"a": "l2_kid_b",
+"b": "exterior",
+"p0": [
+8.6667,
+28
+],
+"p1": [
+11.3333,
+28
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-kB3",
+"kind": "window",
+"a": "l2_kid_b",
+"b": "exterior",
+"p0": [
+0,
+19.6667
+],
+"p1": [
+0,
+22.3333
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-p1",
+"kind": "window",
+"a": "l2_primary",
+"b": "exterior",
+"p0": [
+23.6667,
+0
+],
+"p1": [
+26.3333,
+0
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-p2",
+"kind": "window",
+"a": "l2_primary",
+"b": "exterior",
+"p0": [
+28.6667,
+0
+],
+"p1": [
+31.3333,
+0
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-p3",
+"kind": "window",
+"a": "l2_primary",
+"b": "exterior",
+"p0": [
+34,
+6.1667
+],
+"p1": [
+34,
+8.8333
+],
+"z0": 11.9271,
+"z1": 16.5938
+},
+{
+"id": "W-bath2",
+"kind": "window",
+"a": "l2_bath",
+"b": "exterior",
+"p0": [
+16.3333,
+28
+],
+"p1": [
+18.6667,
+28
+],
+"z0": 14.5937,
+"z1": 16.5938
+},
+{
+"id": "W-pbath",
+"kind": "window",
+"a": "l2_pbath",
+"b": "exterior",
+"p0": [
+29.3333,
+28
+],
+"p1": [
+31.6667,
+28
+],
+"z0": 14.5937,
+"z1": 16.5938
+},
+{
+"id": "W-rec1",
+"kind": "window",
+"a": "b_rec",
+"b": "exterior",
+"p0": [
+4.0,
+0
+],
+"p1": [
+8.0,
+0
+],
+"z0": -6.125,
+"z1": -2.125
+},
+{
+"id": "W-gst",
+"kind": "window",
+"a": "b_guest",
+"b": "exterior",
+"p0": [
+0,
+20.0
+],
+"p1": [
+0,
+24.0
+],
+"z0": -6.125,
+"z1": -2.125
+},
+{
+"id": "W-stor",
+"kind": "window",
+"a": "b_storage",
+"b": "exterior",
+"p0": [
+25.9167,
+0
+],
+"p1": [
+29.0833,
+0
+],
+"z0": -2.875,
+"z1": -1.375
+},
+{
+"id": "W-mech",
+"kind": "window",
+"a": "b_mech",
+"b": "exterior",
+"p0": [
+25.9167,
+28
+],
+"p1": [
+29.0833,
+28
+],
+"z0": -2.875,
+"z1": -1.375
+},
+{
+"id": "open-l1_family-l1_kitchen",
+"kind": "open",
+"a": "l1_family",
+"b": "l1_kitchen",
+"p0": [
+21,
+16
+],
+"p1": [
+34,
+16
+],
+"z0": 0.0,
+"z1": 9.0521
+},
+{
+"id": "st_main",
+"kind": "stair",
+"a": "l1_entry",
+"b": "l2_hall",
+"rect": [
+18.0,
+5.489,
+21.0,
+16.125
+],
+"z0": 9.9271,
+"z1": 9.9271
+},
+{
+"id": "st_bsmt",
+"kind": "stair",
+"a": "b_rec",
+"b": "l1_entry",
+"rect": [
+18.0,
+6.206,
+21.0,
+16.0
+],
+"z0": 0.0,
+"z1": 0.0
+}
+],
+"yard": [
+{
+"product": "land_tree_maple_mature",
+"lot": [
+16,
+14
+]
+},
+{
+"product": "land_tree_oak_old",
+"lot": [
+6,
+112
+]
+},
+{
+"product": "land_tree_birch_young",
+"lot": [
+55,
+70
+]
+},
+{
+"product": "land_tree_birch_sapling",
+"lot": [
+3,
+8
+]
+},
+{
+"product": "yard_swing_set_slide",
+"lot": [
+17,
+89
+]
+},
+{
+"product": "yard_sandbox_6x6",
+"lot": [
+7.5,
+80
+]
+},
+{
+"product": "yard_playhouse_6x8",
+"lot": [
+25,
+99
+]
+},
+{
+"product": "yard_trampoline_12",
+"lot": [
+36,
+108
+]
+},
+{
+"product": "yard_raised_bed_4x8",
+"lot": [
+40,
+82
+]
+},
+{
+"product": "yard_raised_bed_4x8",
+"lot": [
+47,
+82
+]
+},
+{
+"product": "yard_raised_bed_4x8",
+"lot": [
+40,
+93
+]
+},
+{
+"product": "yard_raised_bed_4x8",
+"lot": [
+47,
+93
+]
+},
+{
+"product": "yard_compost_bin",
+"lot": [
+55,
+93.5
+]
+},
+{
+"product": "yard_shed_10x8",
+"lot": [
+53,
+110
+]
+},
+{
+"product": "ext_gate_picket_3_5",
+"lot": [
+42,
+59
+]
+},
+{
+"product": "ext_mailbox_post",
+"lot": [
+54,
+3
+]
+},
+{
+"product": "ext_lantern_post",
+"lot": [
+22,
+11
+]
+},
+{
+"product": "yard_deck_16x12",
+"lot": [
+10,
+65
+]
+},
+{
+"product": "sport_hoop_portable_54",
+"lot": [
+47,
+20
+]
+},
+{
+"product": "sport_goal_soccer_small",
+"lot": [
+15,
+70
+]
+},
+{
+"product": "bike_kids_16",
+"lot": [
+30,
+62
+]
+},
+{
+"product": "yard_scooter_kids",
+"lot": [
+33,
+62
+]
+},
+{
+"product": "yard_wagon_red",
+"lot": [
+27,
+75
+]
+},
+{
+"product": "sport_ball_soccer_4",
+"lot": [
+18,
+72
+]
+},
+{
+"product": "sport_ball_basketball_6",
+"lot": [
+46,
+18
+]
+},
+{
+"product": "yard_bird_bath",
+"lot": [
+30,
+74
+]
+},
+{
+"product": "yard_bird_feeder_pole",
+"lot": [
+8,
+98
+]
+},
+{
+"product": "yard_rain_barrel",
+"lot": [
+41.5,
+60
+]
+},
+{
+"product": "yard_hose_reel",
+"lot": [
+8,
+60
+]
+},
+{
+"product": "yard_trash_cart_96gal",
+"lot": [
+57.5,
+50
+]
+},
+{
+"product": "yard_recycle_cart_96gal",
+"lot": [
+57.5,
+53
+]
+},
+{
+"product": "yard_porch_swing",
+"lot": [
+2,
+28
+]
+},
+{
+"product": "yard_sign_lemonade",
+"lot": [
+24,
+6
+]
+}
+]
+}

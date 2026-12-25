@@ -1,0 +1,21 @@
+{
+  "id": "pickup_ev_reference",
+  "_doc": "EV line: same platform, cab, bodies and wheels as van_reference (EV1 multi-energy platform); only the powertrain differs. `python scripts/vehicles.py compose` writes assets/assembly/pickup_ev_reference.json.",
+  "platform": "frame_T1",
+  "top_hats": {
+    "cab": "mod_truck_cab_regular",
+    "interior": "mod_interior_classic_bench",
+    "front_body": "mod_body_front_clip_van",
+    "grille": "mod_grille_chrome_slat",
+    "headlights": "mod_light_truck_halogen_dual",
+    "rear_body": "mod_truck_bed_long",
+    "taillights": "mod_taillight_truck_blade"
+  },
+  "wheel": "STEEL-17",
+  "electrical": "12V-STD",
+  "complete": true,
+  "powertrain": "ev",
+  "ev_battery": "PACK-T1",
+  "ev_drive_unit": "DU-HEAVY",
+  "ev_charge_port": "CCS1"
+}

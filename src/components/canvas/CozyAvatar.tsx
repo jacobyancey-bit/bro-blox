@@ -76,7 +76,16 @@ import {
 } from '../../engine/fabricPhysics';
 import { useGameStore } from '../../store/useGameStore';
 import { useLifeStore } from '../../store/useLifeStore';
-import { useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarTileWorld, useWorldTileStore } from '../../store/useWorldTileStore';
+import { avatarFloor, levelOffsetFt } from '../../engine/worldTiles/levels';
+import { ToonHand, ToonShoe, type HandCurlState, type ToeState } from './AvatarDetailParts';
+import { DETAIL_LIMITS, NECK, SHOE_SHELLS, groundToeBend, handCurl, toeFromAnkle, type HandAction, type ShoeId } from '../../engine/avatarBaseSkeleton';
+import { computeLegJoints } from '../../engine/avatarPoseRig';
+import { cameraInterestState } from '../../engine/cameraInterest';
+
+/** Poses where the right hand grips a tool or object (finger curl 'grip'). */
+const GRIP_POSES: ReadonlySet<string> = new Set(['carry', 'hammer', 'roll', 'trowel', 'prime', 'pull', 'cook', 'eat', 'read', 'wash']);
+const _neckOffset = new THREE.Vector3();
 import { tileColliderRects, type ColliderRect } from '../../engine/worldTiles/tileColliders';
 import { visualSpecOf } from '../../engine/worldTiles/tileVisualSpecs';
 import { tileGroundHeight } from '../../engine/worldTiles/tileGround';
@@ -115,6 +124,8 @@ interface CozyAvatarProps {
     interactSeq?: number;
     /** Optional world-space yaw for head-lead look toward a targeted build tile or interactable */
     lookTargetYaw?: number | null;
+    /** A standing gesture (NPC wave / cheer) played while not moving. */
+    gesture?: StudioPoseId | null;
   }>;
   /** Replaces the hand-held tool (e.g. hammer while framing, book while reading) */
   heldOverride?: HeldOverride;
@@ -283,7 +294,8 @@ function getGarmentShells() {
   return _garmentShells;
 }
 
-export const CozyAvatar: React.FC<CozyAvatarProps> = ({
+/** The old egg-headed doll. Retired by avatar golden rule A1: only the dev galleries may draw it. */
+export const RetiredDoll: React.FC<CozyAvatarProps> = ({
   appearance,
   activeTool = 'paintbrush',
   paintColor = '#9db59b',
@@ -304,6 +316,12 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const rightElbowRef = useRef<THREE.Group>(null);
   const leftWristRef = useRef<THREE.Group>(null);
   const rightWristRef = useRef<THREE.Group>(null);
+  // Base-avatar detail joints (avatarBaseSkeleton.ts): finger/thumb curl, toe bend, neck look.
+  const lHandCurl = useRef<HandCurlState>({ ...handCurl('relaxed') });
+  const rHandCurl = useRef<HandCurlState>({ ...handCurl('relaxed') });
+  const lToe = useRef<ToeState>({ bend: 0 });
+  const rToe = useRef<ToeState>({ bend: 0 });
+  const neckLook = useRef({ yaw: 0, pitch: 0 });
   const torsoRef = useRef<THREE.Group>(null);
   const upperBodyRef = useRef<THREE.Group>(null);
   const headRef = useRef<THREE.Group>(null);
@@ -454,6 +472,8 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
     const targets = clampAvatarJointTargets(
       !animStateRef && studioPose !== 'idle'
         ? studioPoseTargets(studioPose, t)
+        : anim?.gesture && !moving
+        ? studioPoseTargets(anim.gesture, t)
         : pose === 'stand' || (pose === 'carry' && moving)
         ? locomotionPoseTargets({
             phase,
@@ -560,10 +580,54 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         pose === 'stand' && !moving && !jumping
           ? Math.sin(t * 1.4) * 0.025 - juice.idleWeightShift * 0.03
           : -juice.turnBank * 0.35 + headCounterRoll;
-      headRef.current.position.y = D.headCenterY + (frozen ? 0 : juice.headBobY);
-      headRef.current.rotation.x += (juice.headPitch + headBobPitch - headRef.current.rotation.x) * k(12);
-      headRef.current.rotation.y += (juice.headLeadYaw - headRef.current.rotation.y) * k(12);
+      // Neck look: the live avatar turns her head toward what the interest camera is looking at (doors, sounds).
+      const look = neckLook.current;
+      let lookYaw = 0, lookPitch = 0;
+      const ip = animStateRef && !frozen ? cameraInterestState.point : null;
+      if (ip && rootRef.current) {
+        const hx = rootWorldPosRef.current.x, hz = rootWorldPosRef.current.z;
+        const dyaw = Math.atan2(ip.x - hx, ip.z - hz) - rootWorldYaw;
+        const wrapped = Math.atan2(Math.sin(dyaw), Math.cos(dyaw));
+        if (Math.abs(wrapped) < 2.0) {
+          lookYaw = Math.max(DETAIL_LIMITS.neckYaw[0], Math.min(DETAIL_LIMITS.neckYaw[1], wrapped * 0.75));
+          const dist = Math.hypot(ip.x - hx, ip.z - hz);
+          lookPitch = Math.max(-0.3, Math.min(0.3, -Math.atan2(ip.y - (rootWorldPosRef.current.y + D.headCenterY), Math.max(1, dist)) * 0.6));
+        }
+      }
+      look.yaw += (lookYaw - look.yaw) * k(5);
+      look.pitch += (lookPitch - look.pitch) * k(5);
+      headRef.current.rotation.x += (juice.headPitch + headBobPitch + look.pitch - headRef.current.rotation.x) * k(12);
+      headRef.current.rotation.y += (juice.headLeadYaw + look.yaw - headRef.current.rotation.y) * k(12);
       headRef.current.rotation.z += (targetHeadZ - headRef.current.rotation.z) * k(12);
+      // The head turns about the neck pivot at the collar, not its own centre.
+      _neckOffset.set(0, NECK.headOffset, 0).applyEuler(headRef.current.rotation);
+      headRef.current.position.set(_neckOffset.x, NECK.pivot[1] + _neckOffset.y + (frozen ? 0 : juice.headBobY), _neckOffset.z);
+    }
+
+    // Base-avatar detail joints: finger/thumb curl from the action, toe bend from ankle + floor contact.
+    {
+      const activeHeld = !!held;
+      const studioOpen = !animStateRef && (studioPose === 'wave' || studioPose === 'cheer');
+      const gait: HandAction = jumping ? 'open' : running ? 'run' : moving ? 'walk' : studioOpen ? 'open' : 'relaxed';
+      const rightAction: HandAction = activeHeld || GRIP_POSES.has(pose) ? 'grip' : gait;
+      const leftAction: HandAction = pose === 'carry' ? 'grip' : gait;
+      const lc = handCurl(leftAction), rc = handCurl(rightAction);
+      const kc = k(10);
+      lHandCurl.current.finger += (lc.finger - lHandCurl.current.finger) * kc;
+      lHandCurl.current.thumb += (lc.thumb - lHandCurl.current.thumb) * kc;
+      rHandCurl.current.finger += (rc.finger - rHandCurl.current.finger) * kc;
+      rHandCurl.current.thumb += (rc.thumb - rHandCurl.current.thumb) * kc;
+      if (!seatedNow) {
+        const legs = computeLegJoints({ ...targets, lLeg: finalLLeg, rLeg: finalRLeg, lKnee: finalLKnee, rKnee: finalRKnee, lAnkle: finalLAnkle, rAnkle: finalRAnkle });
+        const shell = SHOE_SHELLS[shoeId];
+        const lt = Math.max(toeFromAnkle(finalLAnkle), groundToeBend(legs.left.ankleMatrix, shell));
+        const rt = Math.max(toeFromAnkle(finalRAnkle), groundToeBend(legs.right.ankleMatrix, shell));
+        lToe.current.bend += (lt - lToe.current.bend) * k(18);
+        rToe.current.bend += (rt - rToe.current.bend) * k(18);
+      } else {
+        lToe.current.bend += (0 - lToe.current.bend) * k(8);
+        rToe.current.bend += (0 - rToe.current.bend) * k(8);
+      }
     }
 
     // === NINTENDO HAIR SPRING PHYSICS & LIVE BODY/WORLD ANTI-CLIPPING ===
@@ -595,14 +659,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
         const wx = headWorldPosRef.current.x;
         const wy = rootWorldPosRef.current.y;
         const wz = headWorldPosRef.current.z;
-        const world = useWorldTileStore.getState().world;
+        const world = avatarTileWorld();
         const [ox, oz] = world.origin;
         const cix = Math.floor((wx - ox) / TILE_SIZE_FT);
         const ciz = Math.floor((wz - oz) / TILE_SIZE_FT);
         const rects = tileRectScratchRef.current;
         rects.length = 0;
         const sizedTileRects: { x0: number; z0: number; x1: number; z1: number; topY: number; bottomY?: number }[] = [];
-        const baseY = tileGroundHeight(wx, wz);
+        const baseY = tileGroundHeight(wx, wz) + levelOffsetFt(avatarFloor.level);
 
         for (let ix = cix - 2; ix <= cix + 2; ix++) {
           for (let iz = ciz - 2; iz <= ciz + 2; iz++) {
@@ -877,6 +941,9 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const bottomColor = loadout.bottom.color || appearance.bottomColor;
   const shoeItem = loadout.shoes.itemId;
   const shoeColor = loadout.shoes.color || appearance.shoeColor;
+  const shoeId: ShoeId = shoeItem === 'boots' || shoeItem === 'loafers' ? shoeItem : 'sneakers';
+  const shoeUpperMat = useMemo(() => new THREE.MeshStandardMaterial({ color: shoeColor, roughness: shoeId === 'loafers' ? 0.68 : 0.78 }), [shoeColor, shoeId]);
+  const shoeSoleMat = useMemo(() => new THREE.MeshStandardMaterial({ color: shoeId === 'boots' ? '#3f352e' : '#f5f0e6', roughness: 0.88 }), [shoeId]);
   const headTopItem = loadout.headTop.itemId;
   const headTopColor = loadout.headTop.color || '#ec7f97';
   const faceItem = loadout.face.itemId;
@@ -907,6 +974,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
   const held: HeldOverride = heldOverride ?? activeTool;
   const heldColor = held === 'primer' ? '#f6f4ef' : paintColor;
   const { fabricMap, fabricNormal, skinMap } = useAvatarTextures();
+  const skinMat = useMemo(() => new THREE.MeshStandardMaterial({ color: skinTone, map: skinMap ?? null, roughness: 0.78 }), [skinTone, skinMap]);
   const fabricNormalScale = useMemo(() => new THREE.Vector2(0.35, 0.35), []);
   const vestGeometryProfile = useMemo(() => vestProfile(), []);
   const shawlPanelGeometryProfile = useMemo(() => shawlPanelProfile(), []);
@@ -1227,24 +1295,14 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
                       <meshStandardMaterial color={shoeColor} roughness={0.82} />
                     </mesh>
                   )}
-                  <mesh
-                    position={[0, soleInAnkleY + (shoeItem === 'loafers' ? 0.08 : 0.095), 0.08]}
-                    rotation={[Math.PI / 2, 0, 0]}
-                    scale={[shoeItem === 'loafers' ? 1.02 : 1.08, 1.0, shoeItem === 'loafers' ? 0.64 : 0.76]}
-                    castShadow
-                  >
-                    <capsuleGeometry args={[0.185, 0.24, 10, 16]} />
-                    <meshStandardMaterial color={shoeColor} roughness={shoeItem === 'loafers' ? 0.68 : 0.78} />
-                  </mesh>
-                  <mesh
-                    position={[0, soleInAnkleY, 0.08]}
-                    rotation={[Math.PI / 2, 0, 0]}
-                    scale={[1.14, 1.0, 0.34]}
-                    castShadow
-                  >
-                    <capsuleGeometry args={[0.185, 0.26, 8, 14]} />
-                    <meshStandardMaterial color={shoeItem === 'boots' ? '#3f352e' : '#f5f0e6'} roughness={0.88} />
-                  </mesh>
+                  {/* Shoe split at the ball of the foot: the toe section bends (avatarBaseSkeleton SHOE_MESH) */}
+                  <ToonShoe
+                    id={shoeId}
+                    soleY={soleInAnkleY}
+                    toe={side === 'l' ? lToe.current : rToe.current}
+                    upperMaterial={shoeUpperMat}
+                    soleMaterial={shoeSoleMat}
+                  />
                 </group>
               </group>
             </group>
@@ -1753,10 +1811,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               <cylinderGeometry args={[0.148, 0.14, 0.09, 14]} />
             </mesh>
             <group ref={leftWristRef} position={AVATAR_LIMB_PIVOTS.wrist}>
-              <mesh scale={[1.0, 1.04, 1.0]} castShadow>
-                <sphereGeometry args={[AVATAR_RIG.handRadius, 14, 12]} />
-                <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
-              </mesh>
+              <ToonHand side={-1} curl={lHandCurl.current} material={skinMat} />
             </group>
           </group>
         </group>
@@ -1786,10 +1841,7 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
               <cylinderGeometry args={[0.148, 0.14, 0.09, 14]} />
             </mesh>
             <group ref={rightWristRef} position={AVATAR_LIMB_PIVOTS.wrist}>
-              <mesh scale={[1.0, 1.04, 1.0]} castShadow>
-                <sphereGeometry args={[AVATAR_RIG.handRadius, 14, 12]} />
-                <meshStandardMaterial color={skinTone} map={skinMap ?? undefined} roughness={0.78} />
-              </mesh>
+              <ToonHand side={1} curl={rHandCurl.current} material={skinMat} />
 
               {/* Item Held in Hand (heldItemSocket follows shoulder -> elbow -> wrist) */}
               <group position={AVATAR_LIMB_PIVOTS.heldItemSocket} rotation={[Math.PI * 0.35, 0, 0]}>
@@ -2203,14 +2255,20 @@ export const CozyAvatar: React.FC<CozyAvatarProps> = ({
 
           {/* === HEAD_TOP SOCKET (hats, bows, beanie, catears, crowns) === */}
           {headTopItem === 'hardhat' && (
-            <group position={[0, 0.56, 0]}>
-              <mesh castShadow>
-                <sphereGeometry args={[0.64, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55]} />
-                <meshStandardMaterial color="#f5b82e" roughness={0.35} />
+            // Fitted like the cap: rim just above the brows, shell a little roomier than the cap so hair sits inside,
+            // a ridge over the crown and a short brim all round (longer at the front).
+            <group position={[0, CAP_RIM_Y - 0.02, -0.02]}>
+              <mesh scale={[1.12, 1.04, 1.1]} castShadow>
+                <sphereGeometry args={[CAP_CROWN_R + 0.04, 24, 14, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+                <meshStandardMaterial color={loadout.headTop.color || '#f5b82e'} roughness={0.35} side={THREE.DoubleSide} />
               </mesh>
-              <mesh position={[0, 0.02, 0.14]} castShadow>
-                <cylinderGeometry args={[0.72, 0.72, 0.08, 18]} />
-                <meshStandardMaterial color="#f5b82e" roughness={0.35} />
+              <mesh position={[0, (CAP_CROWN_R + 0.04) * 1.04 - 0.05, 0]} scale={[0.16, 0.1, 1.05]}>
+                <sphereGeometry args={[CAP_CROWN_R, 16, 10]} />
+                <meshStandardMaterial color={loadout.headTop.color || '#f5b82e'} roughness={0.35} />
+              </mesh>
+              <mesh position={[0, 0.01, 0.06]} scale={[1.1, 1, 1.16]} castShadow>
+                <cylinderGeometry args={[CAP_CROWN_R + 0.1, CAP_CROWN_R + 0.12, 0.05, 28]} />
+                <meshStandardMaterial color={loadout.headTop.color || '#f5b82e'} roughness={0.35} />
               </mesh>
             </group>
           )}

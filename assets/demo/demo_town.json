@@ -1,0 +1,2137 @@
+{
+ "_doc": "Demo town: 3 x 3 TOWN HUB, 1,120 x 1,000 ft, north up (owner approved 2026-12-22; geometry rev 2 per the owner's layout brief). layoutSpec is the single source of truth: every street, band, radius, pocket, setback, clearance and utility rule is here, and scripts/town_layout.py derives ALL geometry from it (parcels from road centreline offsets, never hand-placed). Site rects are parcel-relative [x, y, w, d] with y north from the parcel's south edge. Units ft. Frame: x east, y north, origin at the town's south-west corner. Street names are generic placeholders; every brand is fictional (L2).",
+ "_sources": {
+  "streets": "AASHTO Green Book local / collector streets; ITE residential street guidance: 50 ft ROW local (28 ft curb-to-curb = two 10 ft lanes + one 8 ft parking lane), 60 ft ROW collector / main street (36 ft = two 11 ft lanes + two 7 ft parking lanes); collector: 60 ft ROW, 32 ft curb to curb = two 11 ft lanes + two 5 ft bike lanes (AASHTO Bike Guide 4.6); arterial main street: 70 ft ROW, 46 ft = two 11 ft lanes + 10 ft two-way left-turn lane (MUTCD 3B.03) + two 7 ft parking lanes",
+  "sidewalk": "ADA / PROWAG R302: 4 ft min clear, 5 ft passing space; commercial walks 10-12 ft",
+  "curb_ramps": "ADA PROWAG R304 curb ramps at every marked crosswalk, 1:12 max running slope",
+  "crosswalks": "MUTCD 3C.02: crosswalk lines >= 6 ft apart (10 ft used); high-visibility ladder at the main intersection",
+  "signs": "MUTCD 2B.05-2B.07 STOP / multi-way stop, 2A.19 lateral offset >= 2 ft from the curb face, 2A.18 bottom >= 7 ft in urban areas, 2D.45 street name signs at intersections, 2B.13 speed limit signs past each intersection",
+  "hydrants": "IFC Appendix C Table C102.1: average hydrant spacing <= 500 ft, max 250 ft from any frontage; AWWA M17: set 2-6 ft behind the curb, at intersections",
+  "streetlights": "ANSI/IES RP-8: light every intersection; residential spacing 150-300 ft",
+  "poles": "NESC / utility practice: distribution spans 100-150 ft, poles in the planting strip on one side, on lot lines",
+  "lots": "placement_rules.lot setbacks (front 25, side 5, rear 25 ft); starter_home.json lot 60 x 120 ft",
+  "mailbox": "USPS STD-7 / postal guidance: box bottom 41-45 in above the road, door 6-8 in behind the curb face",
+  "driveway": "placement_rules.lot driveway_max_slope_pct 12; residential apron 12 ft",
+  "work_zone": "MUTCD Part 6 Table 6C-1 (urban low speed: advance warning sign spacing A = 100 ft), 6C.08 merging taper L = W x S^2 / 60 for S <= 40 mph, channelizer spacing in a taper = S ft, 6D pedestrian route kept open",
+  "traffic": "speed limit 25 mph; lane-centre loops; all-way stop at the centre intersection, minor-street stops elsewhere",
+  "commercial": "small-town main street storefronts 30 ft wide x 80 ft deep, zero front setback, rear parking + loading",
+  "signals": "MUTCD 4C warrants (volume + pedestrian) met at Main St x the two collectors; 4D.11 one signal face per approach lane minimum 2 per approach; 4E pedestrian signals + push buttons at every marked crosswalk of a signalized corner",
+  "school": "MUTCD 7B.08-7B.15: SCHOOL S1-1 assembly in advance of the school grounds, 'SPEED LIMIT 20 WHEN FLASHING' zone along the frontage",
+  "parking_lots": "ITE / ULI: 9 x 18 ft stalls on a 60 ft double-loaded module; ADA 2010 Table 208.2 accessible stalls by count, 1 in 6 van",
+  "park": "NRPA facility guidance: playground fall zones 6 ft; pavilion + restrooms by the parking edge; walking loop 6-8 ft path; Little League practice field 60 ft bases",
+  "cross_sections": "AASHTO Green Book 2018 ch. 7 (urban arterials: 10-12 ft lanes, raised medians, 12 ft left-turn lanes), ch. 6 (collectors), ch. 5 (locals 28-32 ft curb to curb); NACTO Urban Street Design Guide (verges / furnishing zones, curb extensions)",
+  "turn_lanes": "AASHTO Green Book 9.7.3: urban low-speed left-turn storage >= 2 vehicles (50 ft), 3-4 vehicles (75-100 ft) at signals; short urban bay tapers 50-100 ft; TWLTL transitions to an exclusive pocket at the approach without a taper",
+  "corner_radii": "AASHTO Green Book 9.5: effective radius 25 ft for passenger / local, 30-35 ft where buses, fire apparatus and service trucks turn",
+  "sight_triangles": "Municipal clear sight triangle easements (typical codes, after AASHTO 9.5.3): measured from the curb-line intersection, 50 ft legs local x local, 70 ft legs where a collector or arterial is involved; nothing over 3 ft tall inside; signalized corners exempt (AASHTO Case D)",
+  "driveways": "Access management (TRB Access Management Manual, typical codes): driveway corner clearance from the cross street's curb line >= 50 ft local, 100 ft collector, 115 ft arterial; no drive inside a turn pocket or decel lane",
+  "utilities": "Ten States Standards 8.8.2 / AWWA: water main >= 10 ft horizontal from sanitary and storm sewers; IFC 507.5.5: 3 ft clear around hydrants, typical codes 5 ft from a driveway; catch basins at intersection low points upstream of crosswalks; sanitary manholes at intersections and <= 400 ft apart (Ten States 34.1); joint electric + fibre duct bank in the verge; pad-mount transformers with 10 ft clear in front of the doors, outside sight triangles and >= 10 ft from driveways",
+  "verge": "NACTO / ITE: 8-12 ft landscape + utility verge (tree lawn, planters, bioswales, lights, hydrants) between the back of curb and the walk",
+  "sidewalk_easement": "Local streets keep the owner's 50 ft ROW with a 28 ft street and an 8 ft verge, so the outer 2.5 ft of each 5 ft walk sits in a public sidewalk easement on the lot (common subdivision practice); setbacks are measured from the lot line",
+  "egress": "IBC 2021: Table 1004.5 occupant load factors; 1006.3.3 exits by occupant load (1 to 49 / 2 to 500 / 3 to 1,000 / 4 above); 1005.3.2 0.2 in per occupant (sprinklered); 1007.1.1 exit separation >= 1/3 of the diagonal (sprinklered); 1028.5 exit discharge to a public way; ADA 402 accessible routes 5-6 ft",
+  "fire": "IFC 2021 503.2.1 fire lanes >= 20 ft clear; 503.1.1 within 150 ft of every exterior wall; D103.4 dead ends > 150 ft need a turnaround; 503.3 red curbs / FIRE LANE marking; CVC 22514 15 ft each side of a hydrant",
+  "ada_parking": "ADA 2010 208.2 accessible stalls by count, 208.2.4 one in six van; 502.2 8 ft stalls, 5 ft aisle (car) / 8 ft aisle (van); 208.3.1 on the shortest route to the entrance; 705 detectable warnings 24 in deep at curb ramps",
+  "markings": "MUTCD 2009/2023: 3B.01 centerlines, 3B.04 lane lines, 3B.16 stop lines, 3B.18 crosswalks (continental), 3B.20 lane-use arrows, 3B.19 loading-zone hatching; 4E pedestrian countdown heads + push buttons; 4D.? cabinets outside clear zones",
+  "mobility": "AASHTO Guide for the Development of Bicycle Facilities 2012: shared-use path 10-12 ft; FHWA STEP: refuge islands >= 6 ft on multi-lane / wide crossings, RRFB at mid-block crossings",
+  "service": "Typical municipal codes: rear service alleys 16-20 ft; dumpster enclosures 12 x 10 ft on concrete pads with 6 ft screen walls; loading bays off the fire lane",
+  "streetscape": "NACTO furnishing zone: bollards, benches, trash + recycling, fountains, wayfinding, EV chargers in the verge or plazas; USPS 632.6: cluster box units for new residential delivery on accessible pads",
+  "zoning": "Typical small-town zoning: residential 25/5/25 ft, 40 % lot coverage; main-street commercial build-to 0 ft, 90 %; civic / institutional 10 ft, 60 %; industrial 10 ft, 70 %; parks 10 ft, 10 %"
+ },
+ "parked": [
+  {
+   "product": "fleet_truck_service_electric",
+   "where": "main@E",
+   "why": "service truck on a call at the shop row"
+  },
+  {
+   "product": "fleet_truck_box_26_liftgate",
+   "where": "loading_e",
+   "why": "deliveries to the shops at the loading bay"
+  },
+  {
+   "product": "fleet_truck_flatbed_26",
+   "where": "util_yard",
+   "why": "carries the new pole and materials"
+  },
+  {
+   "product": "fleet_tractor_sleeper",
+   "where": "truck_court",
+   "trailer": "fleet_trailer_van_53",
+   "why": "53 ft van at the warehouse dock"
+  }
+ ],
+ "moving_cars": 4,
+ "walkers": 8,
+ "waste_service": {
+  "spec": "waste_standards.json",
+  "hauler": "Tidewheel Waste & Recycling",
+  "trash_day": "Tuesday",
+  "residential_trucks": [
+   "fleet_truck_refuse_asl_27",
+   "fleet_truck_refuse_rearload_25"
+  ],
+  "why": "NW uses the automated arm, N the rear-loader crew, so both pickups are seen"
+ },
+ "bus": {
+  "route": "loop",
+  "product": "street_bus_shelter",
+  "why": "one stop per district + the hub; school bus runs the residential streets"
+ },
+ "ties": {
+  "roads": "traffic signals at Main x Central and Main x the two cross streets; 4-way stops in residential; truck route Main St -> industrial; painted lanes, crosswalks, bike lanes on Central",
+  "utilities": "substation (SE) -> primary feeders west under Main St (walkable utility corridor) -> pad-mount transformers at the commercial, civic and school blocks, pole lines with pole transformers on the residential alleys; water tower -> mains loop with hydrants at every corner; sewer gravity to a lift station at SE; gas mains; fibre",
+  "transit": "bus loop with 6 shelters (each district); school bus route",
+  "jobs": "every vehicle has a job loop (traffic_standards.vehicle_jobs); every business has a shift the player can work"
+ },
+ "layoutSpec": {
+  "units": "ft",
+  "scale_px_per_ft": 1,
+  "north": "up",
+  "extent_ft": [
+   1120,
+   1000
+  ],
+  "streets": {
+   "ns": [
+    {
+     "id": "west",
+     "name": "West Rd",
+     "kind": "local",
+     "perimeter": true
+    },
+    {
+     "id": "civic",
+     "name": "Civic Ave",
+     "kind": "collector"
+    },
+    {
+     "id": "central",
+     "name": "Central Ave",
+     "kind": "collector"
+    },
+    {
+     "id": "east",
+     "name": "East Rd",
+     "kind": "local",
+     "perimeter": true
+    }
+   ],
+   "ew": [
+    {
+     "id": "south",
+     "name": "South Rd",
+     "kind": "local",
+     "perimeter": true
+    },
+    {
+     "id": "main",
+     "name": "Main St",
+     "kind": "arterial"
+    },
+    {
+     "id": "park",
+     "name": "Park Blvd",
+     "kind": "arterial"
+    },
+    {
+     "id": "north",
+     "name": "North Rd",
+     "kind": "local",
+     "perimeter": true
+    }
+   ],
+   "entries": "arterials and collectors run through the town edge (8 gateways); perimeter locals end in corner bends"
+  },
+  "parcel_ft": {
+   "cols": [
+    300,
+    300,
+    300
+   ],
+   "rows": [
+    250,
+    240,
+    250
+   ]
+  },
+  "cross_sections": {
+   "arterial": {
+    "row": 80,
+    "curb": 0.5,
+    "verge": 8,
+    "walk": 5,
+    "easement": 0,
+    "mph": 30,
+    "bands": [
+     {
+      "kind": "parking_decel",
+      "w": 10
+     },
+     {
+      "kind": "lane",
+      "w": 10.5
+     },
+     {
+      "kind": "median",
+      "w": 12
+     },
+     {
+      "kind": "lane",
+      "w": 10.5
+     },
+     {
+      "kind": "parking_decel",
+      "w": 10
+     }
+    ],
+    "why": "two through lanes, a 12 ft raised median that opens into 12 ft left-turn bays, and 10 ft outer lanes that park mid-block and become right-turn decel lanes at the signals"
+   },
+   "collector": {
+    "row": 60,
+    "curb": 0.5,
+    "verge": 8,
+    "walk": 5,
+    "easement": 0,
+    "mph": 30,
+    "bands": [
+     {
+      "kind": "lane",
+      "w": 11
+     },
+     {
+      "kind": "twltl",
+      "w": 11
+     },
+     {
+      "kind": "lane",
+      "w": 11
+     }
+    ],
+    "why": "two-way left-turn lane mid-block that becomes an exclusive left pocket at each intersection"
+   },
+   "local": {
+    "row": 50,
+    "curb": 0.5,
+    "verge": 8,
+    "walk": 5,
+    "easement": 2.5,
+    "mph": 25,
+    "bands": [
+     {
+      "kind": "parking",
+      "w": 8
+     },
+     {
+      "kind": "lane",
+      "w": 10
+     },
+     {
+      "kind": "lane",
+      "w": 10
+     }
+    ],
+    "curb_extensions": {
+     "side": "parking",
+     "w": 6,
+     "len": 20,
+     "why": "bulb-outs at the stop-controlled crosswalks shorten the crossing and protect parked cars"
+    },
+    "why": "28 ft street with parking on one side"
+   }
+  },
+  "radii_ft": {
+   "local x local": 25,
+   "default": 30,
+   "why": "30 ft wherever buses, fire apparatus or trucks turn; 25 ft at local corners"
+  },
+  "control": {
+   "arterial x collector": "signal",
+   "arterial x local": "stop the local (two-way stop); crosswalks with RRFB beacons across the through legs",
+   "collector x local": "stop the local (two-way stop); crosswalks with RRFB beacons across the through legs",
+   "local x local": "all-way stop",
+   "L": "corner bend, no control"
+  },
+  "stop_bar_ft": 4,
+  "crosswalk_ft": 10,
+  "turn_pockets": {
+   "arterial": {
+    "left": {
+     "storage": 60,
+     "taper": 50,
+     "w": 12,
+     "at": "signal"
+    },
+    "left_minor": {
+     "storage": 50,
+     "taper": 50,
+     "w": 12,
+     "at": "stop"
+    },
+    "right_decel": {
+     "storage": 60,
+     "taper": 50,
+     "w": 10,
+     "at": "signal"
+    }
+   },
+   "collector": {
+    "left": {
+     "storage": 75,
+     "taper": 0,
+     "w": 11,
+     "at": "signal"
+    },
+    "left_minor": {
+     "storage": 50,
+     "taper": 0,
+     "w": 11,
+     "at": "stop"
+    }
+   },
+   "min_storage_ft": 50,
+   "min_taper_ft": 50
+  },
+  "sight_triangle_legs_ft": {
+   "local x local": 50,
+   "default": 70,
+   "max_height_in": 36
+  },
+  "corner_clearance_ft": {
+   "local": 50,
+   "collector": 100,
+   "arterial": 115
+  },
+  "lot_ft": [
+   60,
+   115
+  ],
+  "alley_ft": 20,
+  "setbacks_ft": {
+   "house_front": 25,
+   "house_side": 5,
+   "house_rear": 25,
+   "perimeter_buffer": 10
+  },
+  "perimeter_buffer_parcels": [
+   "W",
+   "NE",
+   "SE"
+  ],
+  "tall_site_kinds": [
+   "building",
+   "civic",
+   "commercial",
+   "industrial",
+   "utility",
+   "canopy",
+   "garage"
+  ],
+  "utilities": {
+   "offsets_ft": {
+    "water": -10,
+    "storm": 0,
+    "sanitary": 4,
+    "duct_bank_from_curb": 6.5,
+    "light_from_curb": 2.5,
+    "hydrant_from_curb": 3,
+    "tree_from_curb": 4.5,
+    "gas": 9
+   },
+   "min_sep_ft": {
+    "water-sanitary": 10,
+    "water-storm": 10,
+    "gas-sanitary": 5
+   },
+   "hydrant_clear_ft": 3,
+   "hydrant_from_driveway_ft": 5,
+   "transformer_pad_ft": [
+    8,
+    8
+   ],
+   "transformer_door_clear_ft": 10,
+   "transformer_from_driveway_ft": 10,
+   "manhole_max_spacing_ft": 400,
+   "light_max_spacing_ft": 300,
+   "hydrant_max_frontage_ft": 250,
+   "tree_spacing_ft": 40,
+   "storm_outfall": "NE pond",
+   "sanitary_outlet": "SE lift station",
+   "duct_source": "SE substation",
+   "inlet_max_spacing_ft": 300
+  },
+  "parcels": {
+   "NW": {
+    "col": 0,
+    "row": 2,
+    "district": "residential",
+    "use": "Starter Home street (North Rd)",
+    "why": "houses face quiet North Rd; the half on Park Blvd is alley-loaded (no driveways on an arterial)",
+    "north_row": [
+     {
+      "lot": "NW1",
+      "lawn": true,
+      "why": "corner pocket lawn: a driveway here would be inside West Rd's 50 ft corner clearance"
+     },
+     {
+      "lot": "NW2",
+      "house": "starter_home",
+      "furnished": true,
+      "mirror": true,
+      "why": "approved checklist: Starter Home fully furnished, all floors"
+     },
+     {
+      "lot": "NW3",
+      "house": "starter_home",
+      "palette": "sage",
+      "why": "neighbour (verified plan recoloured)"
+     },
+     {
+      "lot": "NW4",
+      "house": "starter_home",
+      "palette": "blue",
+      "why": "neighbour"
+     },
+     {
+      "lot": "NW5",
+      "lawn": true,
+      "why": "corner pocket lawn: Civic Ave's 100 ft corner clearance rules out a driveway"
+     }
+    ],
+    "south_row": "lawn",
+    "south_why": "reserved alley-loaded lots on Park Blvd (no driveways on the arterial)",
+    "alley": true,
+    "alley_entries": [
+     "west",
+     "east"
+    ],
+    "transformer": "util_xfmr_pole_25kva"
+   },
+   "N": {
+    "col": 1,
+    "row": 2,
+    "district": "residential + school",
+    "use": "houses on North Rd + K-5 school on Park Blvd",
+    "why": "houses face North Rd; the school fronts Park Blvd with its bus loop off the alley",
+    "north_row": [
+     {
+      "lot": "N1",
+      "lawn": true,
+      "why": "corner lawn at Civic Ave (100 ft corner clearance)"
+     },
+     {
+      "lot": "N2",
+      "house": "starter_home",
+      "palette": "gray",
+      "mirror": true,
+      "why": "neighbour"
+     },
+     {
+      "lot": "N3",
+      "house": "ranch_1950",
+      "palette": "1950s",
+      "why": "the 1950s ranch among the houses (decades): assets/houses/ranch_1950.json, house.py format, era 1950 as_built, house.issues() clean"
+     },
+     {
+      "lot": "N4",
+      "house": "starter_home",
+      "palette": "white",
+      "why": "neighbour"
+     },
+     {
+      "lot": "N5",
+      "lawn": true,
+      "why": "corner lawn at Central Ave (100 ft corner clearance)"
+     }
+    ],
+    "alley": true,
+    "alley_entries": [
+     "west",
+     "east"
+    ],
+    "transformer": "util_xfmr_pole_25kva",
+    "sites": [
+     {
+      "id": "school",
+      "name": "Larkspur Elementary (K-5)",
+      "kind": "civic",
+      "rect": [
+       80,
+       22,
+       140,
+       70
+      ],
+      "faces": "south",
+      "max_setback_ft": 25,
+      "why": "small K-5 school; front door on Park Blvd",
+      "rule": "front walk 20 ft deep"
+     },
+     {
+      "id": "school_play",
+      "name": "School playground",
+      "kind": "park",
+      "rect": [
+       10,
+       15,
+       60,
+       85
+      ],
+      "why": "recess yard behind a fence",
+      "rule": "6 ft fall zones (CPSC)"
+     },
+     {
+      "id": "school_bus",
+      "name": "Bus + parent drop-off loop",
+      "kind": "service_drive",
+      "rect": [
+       230,
+       15,
+       60,
+       100
+      ],
+      "why": "buses and parents use the loop from the alley, never stopping on Park Blvd",
+      "rule": "one-way loop, curbside loading on the school side"
+     }
+    ],
+    "school_zone": {
+     "street": "park",
+     "mph": 20
+    }
+   },
+   "NE": {
+    "col": 2,
+    "row": 2,
+    "district": "park",
+    "use": "town park",
+    "why": "park on the north-east corner next to the homes and the school",
+    "sites": [
+     {
+      "id": "ballfield",
+      "name": "Little League practice field",
+      "kind": "park",
+      "rect": [
+       20,
+       25,
+       160,
+       115
+      ],
+      "why": "60 ft bases, backstop away from the corner",
+      "rule": "NRPA practice field"
+     },
+     {
+      "id": "pavilion",
+      "name": "Picnic pavilion",
+      "kind": "building",
+      "rect": [
+       200,
+       50,
+       40,
+       30
+      ],
+      "why": "shade + tables near the East Rd walk",
+      "rule": "with the restrooms"
+     },
+     {
+      "id": "restrooms",
+      "name": "Park restrooms",
+      "kind": "building",
+      "rect": [
+       250,
+       50,
+       30,
+       20
+      ],
+      "why": "next to the pavilion and the field",
+      "rule": "accessible route from the walk"
+     },
+     {
+      "id": "garden",
+      "name": "Community garden",
+      "kind": "park",
+      "rect": [
+       190,
+       90,
+       95,
+       45
+      ],
+      "why": "raised beds with a hose bib",
+      "rule": "water service from the main"
+     },
+     {
+      "id": "playground",
+      "name": "Playground",
+      "kind": "park",
+      "rect": [
+       15,
+       150,
+       85,
+       80
+      ],
+      "why": "near the homes on North Rd",
+      "rule": "6 ft fall zones, soft surfacing"
+     },
+     {
+      "id": "pond",
+      "name": "Stormwater detention pond + footbridge",
+      "kind": "water",
+      "rect": [
+       110,
+       150,
+       120,
+       80
+      ],
+      "why": "the town's storm trunks outfall here; a footbridge carries the loop",
+      "rule": "shallow edges, railing on the bridge"
+     },
+     {
+      "id": "dog_run",
+      "name": "Dog run",
+      "kind": "park",
+      "rect": [
+       240,
+       150,
+       45,
+       80
+      ],
+      "why": "fenced, double gate",
+      "rule": "4 ft fence"
+     }
+    ],
+    "loop_path_ft": 6,
+    "transformer": {
+     "product": "util_xfmr_pad_1ph_50kva",
+     "at": [
+      245,
+      20
+     ]
+    }
+   },
+   "W": {
+    "col": 0,
+    "row": 1,
+    "district": "civic",
+    "use": "fire, police, post office",
+    "why": "emergency vehicles leave straight onto Main St and Civic Ave",
+    "sites": [
+     {
+      "id": "fire",
+      "name": "Fire Station 1 (2 bays)",
+      "kind": "civic",
+      "rect": [
+       205,
+       40,
+       85,
+       70
+      ],
+      "faces": "south",
+      "max_setback_ft": 45,
+      "why": "Main St + Civic Ave: two directions out",
+      "rule": "40 ft apron in front of the bays"
+     },
+     {
+      "id": "fire_apron",
+      "name": "Fire apron",
+      "kind": "paved",
+      "rect": [
+       205,
+       0,
+       85,
+       40
+      ],
+      "why": "the engine pulls out without backing into traffic",
+      "rule": "apron depth >= engine length"
+     },
+     {
+      "id": "police",
+      "name": "Police station",
+      "kind": "civic",
+      "rect": [
+       110,
+       20,
+       85,
+       55
+      ],
+      "faces": "south",
+      "max_setback_ft": 25,
+      "why": "beside the fire station on Main St",
+      "rule": "front walk on Main St"
+     },
+     {
+      "id": "post",
+      "name": "Post office",
+      "kind": "civic",
+      "rect": [
+       25,
+       30,
+       75,
+       55
+      ],
+      "faces": "south",
+      "max_setback_ft": 35,
+      "why": "mail trucks reach every street from Main St",
+      "rule": "loading at the rear"
+     },
+     {
+      "id": "civic_lot",
+      "name": "Civic parking",
+      "kind": "parking",
+      "rect": [
+       15,
+       120,
+       275,
+       105
+      ],
+      "why": "staff + visitor parking and the police / mail fleet",
+      "rule": "60 ft module + a single-loaded row"
+     },
+     {
+      "id": "civic_plaza",
+      "name": "Civic plaza (muster zone)",
+      "kind": "park",
+      "rect": [
+       25,
+       88,
+       170,
+       28
+      ],
+      "why": "front plaza between the civic buildings; emergency assembly point",
+      "rule": "7 sq ft per person"
+     }
+    ],
+    "access": [
+     {
+      "street": "civic",
+      "at": 125,
+      "w": 24,
+      "to": "civic_lot"
+     },
+     {
+      "street": "west",
+      "at": 150,
+      "w": 24,
+      "to": "civic_lot"
+     },
+     {
+      "street": "main",
+      "at": 247,
+      "w": 30,
+      "to": "fire_apron",
+      "emergency": true
+     }
+    ],
+    "transformer": {
+     "product": "util_xfmr_pad_3ph_500kva",
+     "at": [
+      150,
+      95
+     ]
+    }
+   },
+   "C": {
+    "col": 1,
+    "row": 1,
+    "district": "government",
+    "use": "Town Hall + square + library + bus hub",
+    "why": "government at the centre of the grid on Main St; the square is the meeting place",
+    "sites": [
+     {
+      "id": "townhall",
+      "name": "Town Hall",
+      "kind": "civic",
+      "rect": [
+       15,
+       10,
+       125,
+       85
+      ],
+      "faces": "south",
+      "max_setback_ft": 15,
+      "why": "council chamber, clerk counter, permits, utility billing",
+      "rule": "front steps + ramp on Main St"
+     },
+     {
+      "id": "gov_lot",
+      "name": "Town Hall parking",
+      "kind": "parking",
+      "rect": [
+       15,
+       105,
+       125,
+       50
+      ],
+      "why": "visitor + staff parking off Civic Ave",
+      "rule": "single-loaded row + aisle"
+     },
+     {
+      "id": "library",
+      "name": "Library",
+      "kind": "civic",
+      "rect": [
+       15,
+       165,
+       125,
+       65
+      ],
+      "faces": "west",
+      "max_setback_ft": 20,
+      "why": "faces Civic Ave",
+      "rule": "book drop at the curb"
+     },
+     {
+      "id": "square",
+      "name": "Town square",
+      "kind": "park",
+      "rect": [
+       165,
+       10,
+       60,
+       220
+      ],
+      "why": "promenade square beside the civic spine, monument at its centre",
+      "rule": "paths from every side"
+     },
+     {
+      "id": "bus_hub",
+      "name": "Bus hub",
+      "kind": "paved",
+      "rect": [
+       235,
+       10,
+       55,
+       200
+      ],
+      "why": "every route meets here off Central Ave",
+      "rule": "sawtooth bays + shelters"
+     }
+    ],
+    "access": [
+     {
+      "street": "central",
+      "at": 120,
+      "w": 24,
+      "to": "bus_hub"
+     },
+     {
+      "street": "civic",
+      "at": 120,
+      "w": 24,
+      "to": "gov_lot"
+     }
+    ],
+    "monument": {
+     "name": "Founders' monument",
+     "why": "generic stone obelisk with a plaque, centre of the square"
+    },
+    "transformer": {
+     "product": "util_xfmr_pad_3ph_500kva",
+     "at": [
+      230,
+      225
+     ]
+    }
+   },
+   "E": {
+    "col": 2,
+    "row": 1,
+    "district": "commercial",
+    "use": "main street shop row + bank + clinic",
+    "why": "the busiest frontage: Main St between Central Ave and East Rd",
+    "stores": 8,
+    "store_ft": [
+     25,
+     80
+    ],
+    "names": [
+     "Bramble Hardware",
+     "Copperkettle Diner",
+     "Fiddlehead Books",
+     "Puddle Jump Toys",
+     "Lantern Lane Grocers",
+     "Thimble & Thread",
+     "Sprocket Bike Shop",
+     "Maple Leaf Pharmacy"
+    ],
+    "sites": [
+     {
+      "id": "bank",
+      "name": "Halfmoon Savings Bank",
+      "kind": "commercial",
+      "rect": [
+       200,
+       0,
+       50,
+       80
+      ],
+      "faces": "south",
+      "why": "end of the row; the corner plaza keeps East Rd's sight triangle clear",
+      "rule": "zero setback like the row"
+     },
+     {
+      "id": "corner_plaza",
+      "name": "Corner plaza",
+      "kind": "park",
+      "rect": [
+       250,
+       0,
+       50,
+       80
+      ],
+      "why": "low planting + benches inside the sight triangle easement",
+      "rule": "nothing over 3 ft in the triangle"
+     },
+     {
+      "id": "alley_e",
+      "name": "Rear service alley",
+      "kind": "service_drive",
+      "rect": [
+       0,
+       80,
+       300,
+       20
+      ],
+      "why": "deliveries + dumpsters behind the stores",
+      "rule": "20 ft service alley (fire lane)"
+     },
+     {
+      "id": "shop_lot",
+      "name": "Shop parking",
+      "kind": "parking",
+      "rect": [
+       0,
+       100,
+       300,
+       60
+      ],
+      "why": "customers park behind the row so Main St keeps its walk",
+      "rule": "60 ft module"
+     },
+     {
+      "id": "clinic",
+      "name": "Willowbrook Clinic",
+      "kind": "commercial",
+      "rect": [
+       20,
+       175,
+       140,
+       60
+      ],
+      "faces": "north",
+      "max_setback_ft": 20,
+      "why": "faces Park Blvd",
+      "rule": "drop-off at the door"
+     },
+     {
+      "id": "clinic_lot",
+      "name": "Clinic parking",
+      "kind": "parking",
+      "rect": [
+       175,
+       170,
+       115,
+       70
+      ],
+      "why": "patients + staff",
+      "rule": "60 ft module"
+     },
+     {
+      "id": "loading_e",
+      "name": "Shop row loading bay",
+      "kind": "loading",
+      "rect": [
+       100,
+       100,
+       60,
+       12
+      ],
+      "why": "box trucks unload here, never in the fire-lane alley",
+      "rule": "hatched loading zone"
+     }
+    ],
+    "access": [
+     {
+      "street": "central",
+      "at": 130,
+      "w": 24,
+      "to": "shop_lot"
+     },
+     {
+      "street": "east",
+      "at": 90,
+      "w": 20,
+      "to": "alley_e"
+     },
+     {
+      "street": "east",
+      "at": 185,
+      "w": 24,
+      "to": "clinic_lot"
+     }
+    ],
+    "transformer": {
+     "product": "util_xfmr_pad_3ph_500kva",
+     "at": [
+      167,
+      166
+     ]
+    },
+    "waste": [
+     "dumpster enclosure per 4 shops in the alley",
+     "grease bin behind the diner"
+    ]
+   },
+   "SW": {
+    "col": 0,
+    "row": 0,
+    "district": "gas / service",
+    "use": "gas stations (e2020 + e1950 landmark)",
+    "why": "on Main St at the west gateway, where traffic arrives",
+    "sites": [
+     {
+      "id": "gas_canopy",
+      "name": "Northstar Fuel & Charge canopy (e2020)",
+      "kind": "canopy",
+      "rect": [
+       40,
+       150,
+       100,
+       50
+      ],
+      "why": "4 islands, 8 fueling positions under a 14.5 ft canopy",
+      "rule": "gas_station_standards e2020"
+     },
+     {
+      "id": "gas_store",
+      "name": "Northstar convenience store",
+      "kind": "commercial",
+      "rect": [
+       20,
+       70,
+       90,
+       60
+      ],
+      "faces": "north",
+      "max_setback_ft": 130,
+      "why": "store faces the pumps",
+      "rule": "pumps between the store and Main St"
+     },
+     {
+      "id": "gas_bays",
+      "name": "2 repair bays",
+      "kind": "commercial",
+      "rect": [
+       120,
+       70,
+       50,
+       60
+      ],
+      "faces": "north",
+      "max_setback_ft": 130,
+      "why": "oil, tires, inspections; tow truck based here",
+      "rule": "12 x 14 ft bay doors"
+     },
+     {
+      "id": "gas_wash",
+      "name": "Car wash",
+      "kind": "commercial",
+      "rect": [
+       125,
+       10,
+       45,
+       50
+      ],
+      "why": "tunnel with a 5-car stacking lane",
+      "rule": "stacking lane"
+     },
+     {
+      "id": "gas_ev",
+      "name": "EV charging row",
+      "kind": "parking",
+      "rect": [
+       25,
+       15,
+       90,
+       45
+      ],
+      "why": "chargers at the edge of the lot",
+      "rule": "single-loaded row, one accessible"
+     },
+     {
+      "id": "gas_service",
+      "name": "Service drive",
+      "kind": "service_drive",
+      "rect": [
+       180,
+       10,
+       20,
+       230
+      ],
+      "why": "tanker + tow truck route behind the islands, from South Rd to Main St",
+      "rule": "24 ft one-way service drive (20 ft + shoulders)"
+     },
+     {
+      "id": "gas_1950",
+      "name": "Starline Service (restored e1950 landmark)",
+      "kind": "commercial",
+      "rect": [
+       210,
+       140,
+       80,
+       80
+      ],
+      "faces": "north",
+      "max_setback_ft": 40,
+      "why": "the 1950s station next door, restored as a landmark",
+      "rule": "set back behind one island, as built"
+     },
+     {
+      "id": "gas_forecourt",
+      "name": "Fuel forecourt",
+      "kind": "paved",
+      "rect": [
+       10,
+       140,
+       170,
+       100
+      ],
+      "why": "drive aisles around the islands",
+      "rule": "one-way circulation under the canopy"
+     }
+    ],
+    "access": [
+     {
+      "street": "west",
+      "at": 180,
+      "w": 30,
+      "to": "gas_forecourt"
+     },
+     {
+      "street": "main",
+      "at": 138.5,
+      "w": 28,
+      "to": "gas_forecourt",
+      "rule": "right-in / right-out past the decel lane"
+     },
+     {
+      "street": "south",
+      "at": 190,
+      "w": 24,
+      "to": "gas_service"
+     }
+    ],
+    "transformer": {
+     "product": "util_xfmr_pad_3ph_500kva",
+     "at": [
+      70,
+      65
+     ]
+    },
+    "tanks": "3 underground tanks between the canopy and the store, fill ports by the service drive"
+   },
+   "S": {
+    "col": 1,
+    "row": 0,
+    "district": "mixed use",
+    "use": "Tempo Grove Music + grocer + parking garage + surface lot",
+    "why": "the big-box stores share one lot and a garage behind Main St",
+    "sites": [
+     {
+      "id": "music",
+      "name": "Tempo Grove Music",
+      "kind": "commercial",
+      "rect": [
+       30,
+       140,
+       110,
+       110
+      ],
+      "faces": "north",
+      "spec": "music_store_standards.json",
+      "why": "big-box music store with the full business flow",
+      "rule": "zero setback on Main St"
+     },
+     {
+      "id": "grocer",
+      "name": "Lantern Lane Market",
+      "kind": "commercial",
+      "rect": [
+       160,
+       140,
+       130,
+       110
+      ],
+      "faces": "north",
+      "why": "grocer with carts + corrals",
+      "rule": "zero setback on Main St"
+     },
+     {
+      "id": "service_s",
+      "name": "Rear service alley",
+      "kind": "service_drive",
+      "rect": [
+       10,
+       110,
+       280,
+       20
+      ],
+      "why": "deliveries + trash behind both stores, Civic Ave to Central Ave",
+      "rule": "20 ft service alley (fire lane)"
+     },
+     {
+      "id": "loading_music",
+      "name": "Music store loading bay",
+      "kind": "loading",
+      "rect": [
+       50,
+       130,
+       60,
+       10
+      ],
+      "why": "box truck bay at the stockroom door, off the fire lane",
+      "rule": "hatched loading zone"
+     },
+     {
+      "id": "loading_grocer",
+      "name": "Grocer loading bay",
+      "kind": "loading",
+      "rect": [
+       190,
+       130,
+       60,
+       10
+      ],
+      "why": "delivery bay at the receiving door",
+      "rule": "hatched loading zone"
+     },
+     {
+      "id": "garage_s",
+      "name": "Parking garage (2 levels)",
+      "kind": "garage",
+      "rect": [
+       45,
+       10,
+       85,
+       95
+      ],
+      "why": "round 5: structured parking",
+      "rule": "one 60 ft module per level, 7 ft clear"
+     },
+     {
+      "id": "surface_s",
+      "name": "Surface lot",
+      "kind": "parking",
+      "rect": [
+       140,
+       5,
+       150,
+       105
+      ],
+      "why": "shared lot with cart corrals",
+      "rule": "60 ft module + single row"
+     }
+    ],
+    "access": [
+     {
+      "street": "south",
+      "at": 85,
+      "w": 24,
+      "to": "garage_s"
+     },
+     {
+      "street": "south",
+      "at": 230,
+      "w": 24,
+      "to": "surface_s"
+     },
+     {
+      "street": "civic",
+      "at": 120,
+      "w": 20,
+      "to": "service_s"
+     },
+     {
+      "street": "central",
+      "at": 120,
+      "w": 20,
+      "to": "service_s"
+     }
+    ],
+    "transformer": {
+     "product": "util_xfmr_pad_3ph_500kva",
+     "at": [
+      15,
+      50
+     ]
+    }
+   },
+   "SE": {
+    "col": 2,
+    "row": 0,
+    "district": "industrial",
+    "use": "warehouse, fleet shop, utility yard, substation, water tower, recycling, fuel depot",
+    "why": "trucks reach it from Main St and Central Ave without passing homes",
+    "sites": [
+     {
+      "id": "warehouse",
+      "name": "Warehouse + dock",
+      "kind": "industrial",
+      "rect": [
+       10,
+       145,
+       140,
+       95
+      ],
+      "faces": "south",
+      "why": "dock doors face the truck court",
+      "rule": "warehouse_standards"
+     },
+     {
+      "id": "truck_court",
+      "name": "Truck court",
+      "kind": "service_drive",
+      "rect": [
+       10,
+       80,
+       140,
+       60
+      ],
+      "why": "53 ft trailers back to the dock",
+      "rule": "court depth >= 1 trailer + apron"
+     },
+     {
+      "id": "fleet_shop",
+      "name": "Fleet service shop",
+      "kind": "industrial",
+      "rect": [
+       175,
+       160,
+       50,
+       80
+      ],
+      "faces": "south",
+      "why": "14 x 14 + 16 x 16 ft doors for trucks too big for house garages",
+      "rule": "parking_standards garages.commercial"
+     },
+     {
+      "id": "water_tower",
+      "name": "Water tower + pump house",
+      "kind": "utility",
+      "rect": [
+       230,
+       140,
+       50,
+       50
+      ],
+      "why": "pressure for the whole mains loop",
+      "rule": "fenced"
+     },
+     {
+      "id": "substation",
+      "name": "Substation",
+      "kind": "utility",
+      "rect": [
+       230,
+       80,
+       50,
+       50
+      ],
+      "why": "feeds the town; feeders run west in the duct banks",
+      "rule": "fenced, 7 ft + barbed top"
+     },
+     {
+      "id": "util_yard",
+      "name": "Utility yard + work-site staging",
+      "kind": "yard",
+      "rect": [
+       175,
+       70,
+       50,
+       80
+      ],
+      "why": "pole stock, flatbed, pipe, materials off the street",
+      "rule": "6 ft chain-link, gate on the service drive"
+     },
+     {
+      "id": "se_service",
+      "name": "Rear service drive",
+      "kind": "service_drive",
+      "rect": [
+       150,
+       10,
+       20,
+       230
+      ],
+      "why": "internal drive linking South Rd to the truck court and yard",
+      "rule": "20 ft service drive (fire lane)"
+     },
+     {
+      "id": "recycling",
+      "name": "Recycling + transfer drop-off",
+      "kind": "utility",
+      "rect": [
+       60,
+       30,
+       75,
+       50
+      ],
+      "why": "residents bring recycling; trucks transfer loads",
+      "rule": "waste_standards"
+     },
+     {
+      "id": "fuel_depot",
+      "name": "Fuel depot (tanker)",
+      "kind": "industrial",
+      "rect": [
+       175,
+       20,
+       55,
+       45
+      ],
+      "why": "the tanker loads here and supplies the gas stations",
+      "rule": "containment berm"
+     },
+     {
+      "id": "lift_station",
+      "name": "Sanitary lift station",
+      "kind": "utility",
+      "rect": [
+       245,
+       20,
+       30,
+       30
+      ],
+      "why": "every sanitary main drains here and is pumped out of town",
+      "rule": "low point of the sewer network"
+     }
+    ],
+    "access": [
+     {
+      "street": "central",
+      "at": 110,
+      "w": 30,
+      "to": "truck_court"
+     },
+     {
+      "street": "south",
+      "at": 160,
+      "w": 24,
+      "to": "se_service"
+     },
+     {
+      "street": "south",
+      "at": 97,
+      "w": 24,
+      "to": "recycling"
+     }
+    ],
+    "transformer": {
+     "product": "util_xfmr_pad_3ph_500kva",
+     "at": [
+      141,
+      100
+     ]
+    },
+    "work": [
+     {
+      "what": "pole replacement",
+      "street": "south",
+      "at_ft": [
+       185,
+       215
+      ],
+      "vehicles": [
+       "fleet_truck_digger_derrick",
+       "fleet_truck_bucket_55"
+      ],
+      "why": "derrick sets the new pole on the South Rd feeder, bucket truck transfers the conductors"
+     },
+     {
+      "what": "street resurfacing",
+      "street": "east",
+      "vehicles": [
+       "fleet_paver_asphalt",
+       "fleet_roller_tandem",
+       "fleet_truck_dump_tandem"
+      ],
+      "why": "paver lays the mat fed by the dump truck, roller compacts behind it"
+     }
+    ],
+    "utility_corridor": {
+     "spec": "service_hookup_standards.json utility_corridor",
+     "from": "hatch by the substation",
+     "to": "vault under Main St",
+     "why": "round 6: walkable underground services along the feeder route"
+    }
+   }
+  },
+  "bus_stops": [
+   {
+    "street": "park",
+    "side": 1,
+    "parcel": "N",
+    "at": 150
+   },
+   {
+    "street": "main",
+    "side": 1,
+    "parcel": "W",
+    "at": 75
+   },
+   {
+    "street": "main",
+    "side": -1,
+    "parcel": "S",
+    "at": 150
+   },
+   {
+    "street": "civic",
+    "side": -1,
+    "parcel": "NW",
+    "at": 60
+   },
+   {
+    "street": "central",
+    "side": 1,
+    "parcel": "SE",
+    "at": 205
+   },
+   {
+    "street": "central",
+    "side": -1,
+    "parcel": "C",
+    "at": 172,
+    "hub": true
+   }
+  ],
+  "gateway_monuments": {
+   "from_intersection_ft": 110,
+   "product": "town_monument_gateway",
+   "height_in": 60
+  },
+  "emergency_access": {
+   "rule": "a fire-station apron may sit inside corner clearance / turn-pocket zones when the signal has emergency pre-emption and the apron is marked KEEP CLEAR (MUTCD 4F emergency-vehicle signals)",
+   "preemption": true
+  },
+  "zoning": {
+   "residential": {
+    "lot": true,
+    "front": 25,
+    "side": 5,
+    "rear": 25,
+    "max_coverage": 0.4,
+    "max_height_ft": 35
+   },
+   "residential + school": {
+    "setback": {
+     "arterial": 10,
+     "collector": 10,
+     "local": 10
+    },
+    "max_coverage": 0.5,
+    "max_height_ft": 35
+   },
+   "park": {
+    "setback": {
+     "arterial": 10,
+     "collector": 10,
+     "local": 10
+    },
+    "max_coverage": 0.1,
+    "max_height_ft": 25
+   },
+   "civic": {
+    "setback": {
+     "arterial": 10,
+     "collector": 10,
+     "local": 10
+    },
+    "max_coverage": 0.6,
+    "max_height_ft": 45
+   },
+   "government": {
+    "setback": {
+     "arterial": 10,
+     "collector": 10,
+     "local": 10
+    },
+    "max_coverage": 0.6,
+    "max_height_ft": 50
+   },
+   "commercial": {
+    "setback": {
+     "arterial": 0,
+     "collector": 0,
+     "local": 0
+    },
+    "max_coverage": 0.9,
+    "max_height_ft": 45
+   },
+   "gas / service": {
+    "setback": {
+     "arterial": 10,
+     "collector": 10,
+     "local": 10
+    },
+    "max_coverage": 0.5,
+    "max_height_ft": 30
+   },
+   "mixed use": {
+    "setback": {
+     "arterial": 0,
+     "collector": 0,
+     "local": 0
+    },
+    "max_coverage": 0.85,
+    "max_height_ft": 55
+   },
+   "industrial": {
+    "setback": {
+     "arterial": 10,
+     "collector": 10,
+     "local": 10
+    },
+    "max_coverage": 0.7,
+    "max_height_ft": 60
+   }
+  },
+  "occupancy": {
+   "_doc": "IBC Table 1004.5 occupant load factors (sq ft per occupant); sprinklered buildings",
+   "shop": {
+    "group": "M",
+    "olf": 60
+   },
+   "music": {
+    "group": "M",
+    "olf": 60
+   },
+   "grocer": {
+    "group": "M",
+    "olf": 60
+   },
+   "gas_store": {
+    "group": "M",
+    "olf": 60
+   },
+   "gas_1950": {
+    "group": "M",
+    "olf": 60
+   },
+   "townhall": {
+    "group": "A-3",
+    "olf": 15
+   },
+   "library": {
+    "group": "A-3",
+    "olf": 50
+   },
+   "school": {
+    "group": "E",
+    "olf": 20
+   },
+   "clinic": {
+    "group": "B",
+    "olf": 150
+   },
+   "bank": {
+    "group": "B",
+    "olf": 150
+   },
+   "police": {
+    "group": "B",
+    "olf": 150
+   },
+   "post": {
+    "group": "B",
+    "olf": 150
+   },
+   "fire": {
+    "group": "B / S-2",
+    "olf": 150
+   },
+   "warehouse": {
+    "group": "S-1",
+    "olf": 500
+   },
+   "fleet_shop": {
+    "group": "S-1",
+    "olf": 200
+   },
+   "gas_bays": {
+    "group": "S-1",
+    "olf": 200
+   },
+   "gas_wash": {
+    "group": "S-1",
+    "olf": 200
+   },
+   "garage_s": {
+    "group": "S-2",
+    "olf": 200
+   },
+   "pavilion": {
+    "group": "A-5",
+    "olf": 15
+   },
+   "restrooms": {
+    "group": "B",
+    "olf": 150
+   },
+   "house": {
+    "group": "R-3",
+    "olf": 200
+   },
+   "utility": {
+    "group": "U",
+    "olf": 0
+   }
+  },
+  "egress": {
+   "walk_w": 6,
+   "res_walk_w": 5,
+   "step_out": 5,
+   "width_in_per_occ": 0.2,
+   "door_clear_in": 32,
+   "exits_by_load": [
+    [
+     49,
+     1
+    ],
+    [
+     500,
+     2
+    ],
+    [
+     1000,
+     3
+    ],
+    [
+     1000000,
+     4
+    ]
+   ],
+   "muster_sf_per_person": 7,
+   "discharge": "every exit gets an accessible walkway to a public sidewalk (parcel frontage); walks may cross drives / lots on marked crossings",
+   "pair_door_load": 100,
+   "pair_clear_in": 64,
+   "_pair": "occupant load > 100: every exit is a pair of 36 in leaves (2 x 32 in clear)"
+  },
+  "muster_zones": [
+   {
+    "id": "muster_ne",
+    "parcel": "NE",
+    "rect": [
+     20,
+     25,
+     160,
+     115
+    ],
+    "name": "NE park ballfield muster zone"
+   },
+   {
+    "id": "muster_w",
+    "parcel": "W",
+    "rect": [
+     25,
+     88,
+     170,
+     28
+    ],
+    "name": "W civic plaza muster zone"
+   }
+  ],
+  "fire": {
+   "lane_w": 20,
+   "coverage_ft": 150,
+   "dead_end_max_ft": 150,
+   "access_radius_ft": 28,
+   "hydrant_red_curb_ft": 15,
+   "crosswalk_red_curb_ft": 20,
+   "lanes": [
+    {
+     "parcel": "E",
+     "rect": [
+      0,
+      80,
+      300,
+      20
+     ],
+     "name": "E rear alley fire lane"
+    },
+    {
+     "parcel": "S",
+     "rect": [
+      10,
+      110,
+      280,
+      20
+     ],
+     "name": "S rear alley fire lane"
+    },
+    {
+     "parcel": "SE",
+     "rect": [
+      150,
+      10,
+      20,
+      230
+     ],
+     "name": "SE service drive fire lane"
+    },
+    {
+     "parcel": "SW",
+     "rect": [
+      180,
+      10,
+      20,
+      230
+     ],
+     "name": "SW service drive fire lane"
+    },
+    {
+     "parcel": "W",
+     "rect": [
+      0,
+      138,
+      300,
+      24
+     ],
+     "name": "W civic lot fire lane"
+    },
+    {
+     "parcel": "C",
+     "rect": [
+      0,
+      105,
+      140,
+      24
+     ],
+     "name": "C Town Hall lot fire lane"
+    }
+   ]
+  },
+  "ada": {
+   "stall_w": 8,
+   "car_aisle": 5,
+   "van_aisle": 8,
+   "stall_d": 18,
+   "tactile_d": 2,
+   "serves": {
+    "civic_lot": "police",
+    "gov_lot": "townhall",
+    "shop_lot": "E4",
+    "clinic_lot": "clinic",
+    "garage_s": "music",
+    "surface_s": "grocer",
+    "gas_ev": "gas_store"
+   }
+  },
+  "mobility": {
+   "path_w": 12,
+   "greenway": [
+    {
+     "parcel": "NW",
+     "rect": [
+      0,
+      0,
+      300,
+      12
+     ],
+     "name": "Park Blvd greenway (easement over the reserved lots)"
+    },
+    {
+     "parcel": "N",
+     "rect": [
+      0,
+      0,
+      300,
+      12
+     ],
+     "name": "Park Blvd greenway (school frontage)"
+    },
+    {
+     "parcel": "NE",
+     "rect": [
+      0,
+      0,
+      300,
+      12
+     ],
+     "name": "Park Blvd greenway (park edge)"
+    },
+    {
+     "parcel": "C",
+     "rect": [
+      144,
+      0,
+      12,
+      240
+     ],
+     "name": "Civic spine (between Town Hall and the square)"
+    },
+    {
+     "parcel": "S",
+     "rect": [
+      144,
+      130,
+      12,
+      120
+     ],
+     "name": "Market spine (between the music store and the grocer)"
+    }
+   ],
+   "crossings": [
+    {
+     "street": "park",
+     "parcel": "N",
+     "at": 150,
+     "refuge": true,
+     "name": "Park Blvd mid-block crossing"
+    },
+    {
+     "street": "main",
+     "parcel": "C",
+     "at": 150,
+     "refuge": true,
+     "name": "Main St mid-block crossing"
+    }
+   ],
+   "refuge_min_ft": 6
+  },
+  "service": {
+   "dumpster_ft": [
+    12,
+    10
+   ],
+   "dumpsters": [
+    {
+     "parcel": "E",
+     "at": [
+      20,
+      100
+     ],
+     "name": "E dumpster enclosure (shops 1-4)"
+    },
+    {
+     "parcel": "E",
+     "at": [
+      170,
+      100
+     ],
+     "name": "E dumpster enclosure (shops 5-8 + bank)"
+    },
+    {
+     "parcel": "E",
+     "at": [
+      55,
+      101
+     ],
+     "ft": [
+      8,
+      8
+     ],
+     "name": "Grease bin (diner)"
+    },
+    {
+     "parcel": "S",
+     "at": [
+      125,
+      130
+     ],
+     "ft": [
+      14,
+      10
+     ],
+     "name": "S dumpster enclosure"
+    },
+    {
+     "parcel": "SW",
+     "at": [
+      200,
+      40
+     ],
+     "name": "SW dumpster enclosure"
+    },
+    {
+     "parcel": "SE",
+     "at": [
+      138,
+      20
+     ],
+     "name": "SE dumpster enclosure"
+    },
+    {
+     "parcel": "W",
+     "at": [
+      262,
+      225
+     ],
+     "name": "W dumpster enclosure"
+    },
+    {
+     "parcel": "C",
+     "at": [
+      120,
+      155
+     ],
+     "name": "C dumpster enclosure"
+    }
+   ],
+   "alley_w_range": [
+    16,
+    20
+   ]
+  },
+  "ev_stalls": {
+   "gas_ev": 4,
+   "surface_s": 6,
+   "gov_lot": 2,
+   "civic_lot": 2,
+   "clinic_lot": 2,
+   "shop_lot": 4
+  },
+  "cbus": [
+   {
+    "parcel": "NW",
+    "street": "north",
+    "at": 50,
+    "serves": [
+     "NW2",
+     "NW3",
+     "NW4"
+    ]
+   },
+   {
+    "parcel": "N",
+    "street": "north",
+    "at": 58,
+    "serves": [
+     "N2",
+     "N3",
+     "N4"
+    ]
+   }
+  ],
+  "furniture": {
+   "light_cone_ft": 60,
+   "fountains": [
+    [
+     "NE",
+     245,
+     80
+    ],
+    [
+     "C",
+     195,
+     120
+    ],
+    [
+     "W",
+     110,
+     100
+    ]
+   ],
+   "kiosks": [
+    [
+     "C",
+     262,
+     205,
+     "bus hub"
+    ],
+    [
+     "C",
+     195,
+     225,
+     "square"
+    ],
+    [
+     "NE",
+     150,
+     18,
+     "park + greenway"
+    ],
+    [
+     "W",
+     30,
+     100,
+     "civic plaza"
+    ]
+   ],
+   "benches_plaza": [
+    [
+     "W",
+     60,
+     95
+    ],
+    [
+     "W",
+     150,
+     95
+    ],
+    [
+     "E",
+     285,
+     55
+    ],
+    [
+     "NE",
+     230,
+     140
+    ]
+   ]
+  },
+  "routes": {
+   "fire_ems": {
+    "name": "Fire / EMS loop",
+    "color": "#ff6b5b",
+    "stops": [
+     "site:fire_apron",
+     "centralxmain",
+     "centralxnorth",
+     "westxnorth",
+     "westxsouth",
+     "eastxsouth",
+     "eastxmain",
+     "site:fire_apron"
+    ]
+   },
+   "trash": {
+    "name": "Trash + recycling pickup",
+    "color": "#7ee0a1",
+    "stops": [
+     "site:recycling",
+     "westxnorth",
+     "centralxnorth",
+     "site:alley_e",
+     "site:gov_lot",
+     "site:civic_lot",
+     "site:service_s",
+     "site:gas_service",
+     "site:recycling"
+    ]
+   },
+   "delivery": {
+    "name": "Delivery truck alley loop",
+    "color": "#ffb547",
+    "stops": [
+     "eastxmain",
+     "site:loading_e",
+     "site:alley_e",
+     "centralxmain",
+     "site:service_s",
+     "site:truck_court",
+     "eastxmain"
+    ]
+   },
+   "bus": {
+    "name": "Bus transit loop",
+    "color": "#c58cff",
+    "stops": [
+     "bus:C",
+     "bus:N",
+     "bus:NW",
+     "bus:W",
+     "bus:S",
+     "bus:SE",
+     "bus:C"
+    ]
+   }
+  }
+ }
+}

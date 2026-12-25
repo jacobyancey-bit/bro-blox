@@ -137,7 +137,8 @@ const MAX_DRAG_SEGMENTS = 16;
 export function getPlacementRole(spec: InteractiveAssetSpec): PlacementRole {
   if (spec.id === 'arch_beam_vertical_post') return 'beam_vertical';
   if (spec.id === 'arch_beam_horizontal_4') return 'beam_horizontal';
-  if (WALL_TRIM_IDS.has(spec.id)) return 'wall_trim';
+  if (WALL_TRIM_IDS.has(spec.id) || spec.mount === 'wall') return 'wall_trim';
+  if (spec.mount === 'ceiling') return 'floor_object';
   if (WALL_LINEAR_IDS.has(spec.id)) return 'wall_linear';
   if (FLOOR_TILE_IDS.has(spec.id)) return 'floor_tile';
   if (spec.phase === 'props' || spec.id === 'liv_lamp_table') return 'surface_prop';
@@ -168,7 +169,8 @@ export function defaultLayerElevationFt(spec: InteractiveAssetSpec): number {
   if (spec.id === 'kit_cabinet_upper_2' || spec.id === 'cab_carcass_upper_2') return 4.6;
   if (spec.id === 'bath_mirror_cabinet') return 4.2;
   if (spec.id === 'liv_switch_wall' || spec.id === 'arch_garage_switch_wall') return 4.0;
-  return 0;
+  if (spec.mount === 'ceiling') return spec.mountHeightFt ?? Math.max(0, 8 - spec.heightFt);
+  return spec.mountHeightFt ?? 0;
 }
 
 /**
@@ -610,11 +612,12 @@ export function resolveGhostPlacement(
       }
 
       if (role === 'wall_trim' && best.kind === 'wall_face') {
+        const inset = placingSpec.wallInsetFt ?? 0;
         return {
           position: [
-            best.pos[0],
+            best.pos[0] + best.dirX * inset,
             best.pos[1] + defaultLayerElevationFt(placingSpec) + elevationOffsetFt,
-            best.pos[2],
+            best.pos[2] + best.dirZ * inset,
           ],
           rotationY: manualRotateOverride ? baseRotY : best.rotY,
           snapped: true,
